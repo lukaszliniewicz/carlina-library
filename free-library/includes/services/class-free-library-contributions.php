@@ -160,6 +160,12 @@ final class Free_Library_Contributions {
 			if ( true === Free_Library_Transaction_State::is_active( $wpdb ) ) {
 				return $this->forget( $version_id, array() );
 			}
+			// Mostly nothing was said, and then no transaction is needed. The list is
+			// gone, so nobody adds anything after this look.
+			$said = $this->select( 'version_id = %d LIMIT 1', array( $version_id ), false );
+			if ( is_wp_error( $said ) || array() === $said ) {
+				return is_wp_error( $said ) ? $said : true;
+			}
 			$done = $this->transaction(
 				function () use ( $version_id ): array|WP_Error {
 					$locked = $this->lock_lists( array( $version_id ) );

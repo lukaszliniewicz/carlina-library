@@ -1545,8 +1545,8 @@ function filecmd_author_profile_read_cases( array $users ): array {
 			$collection_ids = array_map( static fn( array $row ): int => (int) ( $row['id'] ?? 0 ), $collection_data );
 			filecmd_assert(
 				in_array( $author_ids['empty'], $collection_ids, true )
-				&& ! in_array( $author_ids['profile'], $collection_ids, true ),
-				'Literal-zero collection did not select the zero-name author and exclude the zero-free profile author.'
+				&& in_array( $author_ids['profile'], $collection_ids, true ),
+				'Literal-zero collection did not return both the canonical-name and alias-only author matches.'
 			);
 			$empty_collection_rows = array_values(
 				array_filter(
@@ -1566,7 +1566,7 @@ function filecmd_author_profile_read_cases( array $users ): array {
 			$collection_zero_filter = array_values(
 				array_filter(
 					$collection_observed['queries'],
-					static fn( string $query ): bool => str_contains( $query, $authors_table ) && str_contains( $query, "WHERE name LIKE '%0%'" )
+					static fn( string $query ): bool => str_contains( $query, $authors_table ) && str_contains( $query, "WHERE (name LIKE '%0%' OR EXISTS (" )
 				)
 			);
 			filecmd_assert( 2 === count( $collection_zero_filter ), 'Literal-zero collection did not prepare its count and page author-name LIKE filters.' );
@@ -1726,7 +1726,10 @@ function filecmd_author_profile_read_cases( array $users ): array {
 					filecmd_assert( isset( $row['aliases'] ) && is_array( $row['aliases'] ) && array_map( 'get_object_vars', $row['aliases'] ) === $expected, 'Full author projection changed opaque aliases or genuine absence: ' . $projection );
 				}
 			}
-			$projection_aliases = array_values( array_filter( array_slice( $queries, $query_start ), static fn( string $query ): bool => 1 === preg_match( $alias_boundary, $query ) ) );
+			// The count and page queries of a search only filter by an alias;
+			// they read none, so they are not counted here.
+			$alias_filter       = '/\bEXISTS\s*\(\s*SELECT\s+1\s+FROM\s+[`]?' . preg_quote( $aliases_table, '/' ) . '[`]?\s+author_alias\b/i';
+			$projection_aliases = array_values( array_filter( array_slice( $queries, $query_start ), static fn( string $query ): bool => 1 === preg_match( $alias_boundary, $query ) && 1 !== preg_match( $alias_filter, $query ) ) );
 			if ( 'directory' === $projection ) {
 				$expected_queries = array();
 			} elseif ( 'full_collection' === $projection ) {
@@ -3088,6 +3091,9 @@ function filecmd_author_delete_alias_cases( array $users ): array {
 	filecmd_assert( 1 === preg_match( '/\Afl_filecmd_[a-f0-9]{8}\z/', (string) DB_NAME ) && false === Free_Library_Transaction_State::is_active( $original ), 'Author deletion requires its idle disposable database.' );
 	$authors       = filecmd_table( 'authors' );
 	$aliases       = filecmd_table( 'author_aliases' );
+	$identifiers   = filecmd_table( 'author_identifiers' );
+	$addresses     = filecmd_table( 'author_addresses' );
+	$people        = array();
 	$owned         = array(
 		$authors => array(),
 		$aliases => array(),
@@ -3104,6 +3110,14 @@ function filecmd_author_delete_alias_cases( array $users ): array {
 
 	$whole_controls = static fn( array $events ): array => array_values( array_filter( $events, static fn( array $event ): bool => 1 === preg_match( '/\A\s*(?:START|BEGIN|COMMIT|ROLLBACK)\b/i', $event['query'] ) ) );
 	$mutations      = static fn( array $events ): array => array_values( array_filter( $events, static fn( array $event ): bool => 1 === preg_match( '/\A\s*(?:INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|TRUNCATE|SET)\b/i', $event['query'] ) ) );
+	// The person's identifiers and former addresses, which a deletion also removes.
+	$kept = static function ( wpdb $driver, int $author_id ) use ( $identifiers, $addresses ): array {
+		$rows = array( 'identifiers' => $driver->get_results( $driver->prepare( 'SELECT scheme, value FROM %i WHERE author_id = %d ORDER BY scheme ASC', $identifiers, $author_id ), ARRAY_A ) );
+		filecmd_assert( is_array( $rows['identifiers'] ) && '' === $driver->last_error, 'Native identifier image is unavailable.' );
+		$rows['addresses'] = $driver->get_col( $driver->prepare( 'SELECT slug FROM %i WHERE author_id = %d ORDER BY slug ASC', $addresses, $author_id ) );
+		filecmd_assert( '' === $driver->last_error, 'Native former address image is unavailable.' );
+		return $rows;
+	};
 	try {
 		wp_set_current_user( $users['admin'] );
 		$controller = new Free_Library_REST_Authors_Controller();
@@ -3144,6 +3158,28 @@ function filecmd_author_delete_alias_cases( array $users ): array {
 			);
 			$alias_id            = (int) $original->insert_id;
 			$owned[ $aliases ][] = $alias_id;
+			$people[]            = $author_id;
+			$former_slug         = 'former-' . $author_id . '-' . $token;
+			filecmd_assert(
+				1 === $original->insert(
+					$identifiers,
+					array(
+						'author_id'    => $author_id,
+						'scheme'       => 'viaf',
+						'value'        => (string) $author_id,
+						'date_created' => '2026-10-20 00:00:00',
+					)
+				) && 1 === $original->insert(
+					$addresses,
+					array(
+						'slug'         => $former_slug,
+						'author_id'    => $author_id,
+						'date_created' => '2026-10-20 00:00:00',
+					)
+				) && '' === $original->last_error,
+				'Author deletion identifier and former address seed failed.'
+			);
+			$kept_before         = $kept( $original, $author_id );
 			$witness_name        = 'fl_native_delete_' . $point . '_' . $token;
 			$cache_baseline      = 'native-delete-cache-' . $point . '-' . $token;
 			if ( 'cache_ack_failure' === $point ) {
@@ -3258,6 +3294,11 @@ function filecmd_author_delete_alias_cases( array $users ): array {
 			$controls     = $whole_controls( $actor->alias_events );
 			$alias_events = array_values( array_filter( $actor->alias_events, static fn( array $event ): bool => $actor->alias_sql === $event['query'] ) );
 			$after        = filecmd_author_boundary_image( $original, array( $witness_name ) );
+			$kept_expected = in_array( $point, array( 'healthy', 'cache_ack_failure' ), true ) ? array(
+				'identifiers' => array(),
+				'addresses'   => array(),
+			) : $kept_before;
+			filecmd_assert( $kept( $original, $author_id ) === $kept_expected, 'Author deletion did not remove, or a refusal did not keep, the identifiers and former addresses: ' . $point );
 			if ( in_array( $point, array( 'healthy', 'cache_ack_failure' ), true ) ) {
 				if ( 'cache_ack_failure' === $point ) {
 					filecmd_assert(
@@ -3294,7 +3335,7 @@ function filecmd_author_delete_alias_cases( array $users ): array {
 					$cache_observed = wp_cache_get( 'last_changed', free_library_public_cache_group() );
 					$write_events   = $mutations( $actor->alias_events );
 					$commit_index   = array_search( 'COMMIT AND NO CHAIN NO RELEASE', array_column( $actor->alias_events, 'query' ), true );
-					filecmd_assert( 1 === $cache_attempts && is_string( $cache_token ) && $cache_token === $cache_observed && $cache_baseline !== $cache_observed && 3 === count( $write_events ) && 1 === preg_match( $child_boundary, $write_events[0]['query'] ) && 1 === $write_events[0]['result'] && 1 === preg_match( '/\A\s*DELETE\s+FROM\s+[`]?' . preg_quote( $authors, '/' ) . '[`]?(?=\s|$)/i', $write_events[1]['query'] ) && 1 === $write_events[1]['result'] && 1 === preg_match( '/\A\s*DELETE\s+FROM\s+[`]?' . preg_quote( filecmd_table( 'item_author_relationships' ), '/' ) . '[`]?(?=\s|$)/i', $write_events[2]['query'] ) && 0 === $write_events[2]['result'] && false !== $commit_index && array() === $mutations( array_slice( $actor->alias_events, $commit_index + 1 ) ), 'Incomplete author deletion repeated mutation, lost its known partial cache effect or wrote after its confirmed commit.' );
+					filecmd_assert( 1 === $cache_attempts && is_string( $cache_token ) && $cache_token === $cache_observed && $cache_baseline !== $cache_observed && 5 === count( $write_events ) && 1 === preg_match( $child_boundary, $write_events[0]['query'] ) && 1 === $write_events[0]['result'] && 1 === preg_match( '/\A\s*DELETE\s+FROM\s+[`]?' . preg_quote( $identifiers, '/' ) . '[`]?(?=\s|$)/i', $write_events[1]['query'] ) && 1 === $write_events[1]['result'] && 1 === preg_match( '/\A\s*DELETE\s+FROM\s+[`]?' . preg_quote( $addresses, '/' ) . '[`]?(?=\s|$)/i', $write_events[2]['query'] ) && 1 === $write_events[2]['result'] && 1 === preg_match( '/\A\s*DELETE\s+FROM\s+[`]?' . preg_quote( $authors, '/' ) . '[`]?(?=\s|$)/i', $write_events[3]['query'] ) && 1 === $write_events[3]['result'] && 1 === preg_match( '/\A\s*DELETE\s+FROM\s+[`]?' . preg_quote( filecmd_table( 'item_author_relationships' ), '/' ) . '[`]?(?=\s|$)/i', $write_events[4]['query'] ) && 0 === $write_events[4]['result'] && false !== $commit_index && array() === $mutations( array_slice( $actor->alias_events, $commit_index + 1 ) ), 'Incomplete author deletion repeated mutation, lost its known partial cache effect or wrote after its confirmed commit.' );
 				}
 				filecmd_assert( $after === $expected && filecmd_author_boundary_image( $actor, array( $witness_name ) ) === $expected && null === $after['options'][ $witness_name ], 'Committed author deletion changed unexpected author-boundary rows or cache options.' );
 				$owned[ $authors ] = array_values( array_diff( $owned[ $authors ], array( $author_id ) ) );
@@ -3380,6 +3421,11 @@ function filecmd_author_delete_alias_cases( array $users ): array {
 			}
 		}
 		filecmd_assert( $connections_clean, 'Author deletion owned connection cleanup failed.' );
+		foreach ( $people as $id ) {
+			foreach ( array( $identifiers, $addresses ) as $table ) {
+				filecmd_assert( false !== $original->delete( $table, array( 'author_id' => $id ), array( '%d' ) ) && '' === $original->last_error, 'Author deletion cleanup retained an identifier or former address.' );
+			}
+		}
 		foreach ( array( $aliases, $authors ) as $table ) {
 			foreach ( $owned[ $table ] as $id ) {
 				$removed    = $original->delete( $table, array( 'id' => $id ), array( '%d' ) );
@@ -3419,6 +3465,9 @@ function filecmd_author_merge_owner_cases( array $users ): array {
 		$tables[ $logical ] = filecmd_table( $logical );
 	}
 	$owned         = array_fill_keys( array_values( $tables ), array() );
+	$identifiers   = filecmd_table( 'author_identifiers' );
+	$addresses     = filecmd_table( 'author_addresses' );
+	$people        = array();
 	$owned_options = array();
 	$actor         = null;
 	$foreign       = null;
@@ -3433,6 +3482,15 @@ function filecmd_author_merge_owner_cases( array $users ): array {
 	$cache_found   = false;
 	$cache_value   = wp_cache_get( 'last_changed', free_library_public_cache_group(), false, $cache_found );
 	$cases         = array();
+	// Identifiers and former addresses, which the person who remains takes over.
+	$held = static function ( wpdb $driver ) use ( $identifiers, $addresses ): array {
+		$rows = array( 'identifiers' => $driver->get_results( $driver->prepare( 'SELECT author_id, scheme, value, date_created FROM %i ORDER BY author_id ASC, scheme ASC', $identifiers ), ARRAY_A ) );
+		filecmd_assert( is_array( $rows['identifiers'] ) && '' === $driver->last_error, 'Native identifier image is unavailable.' );
+		$rows['addresses'] = $driver->get_results( $driver->prepare( 'SELECT slug, author_id FROM %i ORDER BY slug ASC', $addresses ), ARRAY_A );
+		filecmd_assert( is_array( $rows['addresses'] ) && '' === $driver->last_error, 'Native former address image is unavailable.' );
+		return $rows;
+	};
+	$entry_held = $held( $original );
 	try {
 		wp_set_current_user( $users['admin'] );
 		$controller = new Free_Library_REST_Authors_Controller();
@@ -3477,7 +3535,41 @@ function filecmd_author_merge_owner_cases( array $users ): array {
 				);
 				$owned[ $tables['author_aliases'] ][] = (int) $original->insert_id;
 			}
-			$item_ids = array();
+			$people      = array_merge( $people, array_values( $ids ) );
+			$former_slug = 'former-merge-' . $ids['first'] . '-' . $token;
+			// The first source has an identifier the target lacks, the second one
+			// that differs from the target's.
+			foreach ( array(
+				array( $ids['target'], 'viaf', '1' . $ids['target'] ),
+				array( $ids['first'], 'orcid', '2' . $ids['first'] ),
+				array( $ids['second'], 'viaf', '3' . $ids['second'] ),
+			) as [ $author_id, $scheme, $value ] ) {
+				filecmd_assert(
+					1 === $original->insert(
+						$identifiers,
+						array(
+							'author_id'    => $author_id,
+							'scheme'       => $scheme,
+							'value'        => $value,
+							'date_created' => '2026-10-20 00:00:00',
+						)
+					) && '' === $original->last_error,
+					'Author merge identifier seed failed.'
+				);
+			}
+			filecmd_assert(
+				1 === $original->insert(
+					$addresses,
+					array(
+						'slug'         => $former_slug,
+						'author_id'    => $ids['first'],
+						'date_created' => '2026-10-20 00:00:00',
+					)
+				) && '' === $original->last_error,
+				'Author merge former address seed failed.'
+			);
+			$held_before = $held( $original );
+			$item_ids    = array();
 			foreach ( array( 'one', 'two' ) as $key ) {
 				$item_ids[ $key ]            = filecmd_item( 'native-merge-' . $key . '-' . $point . '-' . $token, $users['owner'] );
 				$owned[ $tables['items'] ][] = $item_ids[ $key ];
@@ -3667,11 +3759,15 @@ function filecmd_author_merge_owner_cases( array $users ): array {
 			}
 			$controls     = array_values( array_filter( $actor->alias_events, static fn( array $event ): bool => 1 === preg_match( '/\A\s*(?:START|BEGIN|COMMIT|ROLLBACK)\b/i', $event['query'] ) ) );
 			$writes       = array_values( array_filter( $actor->alias_events, static fn( array $event ): bool => 1 === preg_match( '/\A\s*(?:INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|TRUNCATE|SET)\b/i', $event['query'] ) ) );
-			$write_tables = array_merge( array_values( $tables ), array( $actor->options ) );
-			$write_target = '/\A\s*(?:INSERT\s+INTO|UPDATE(?:\s+IGNORE)?|DELETE\s+FROM)\s+[`]?(' . implode( '|', array_map( static fn( string $table ): string => preg_quote( $table, '/' ), $write_tables ) ) . ')[`]?(?=\s|$)/i';
+			$write_tables = array_merge( array_values( $tables ), array( $identifiers, $addresses, $actor->options ) );
+			$write_target = '/\A\s*(?:INSERT\s+INTO|REPLACE\s+INTO|UPDATE(?:\s+IGNORE)?|DELETE\s+FROM)\s+[`]?(' . implode( '|', array_map( static fn( string $table ): string => preg_quote( $table, '/' ), $write_tables ) ) . ')[`]?(?=\s|$)/i';
+			$taken_over = array();
 			foreach ( $writes as $event ) {
 				$target = array();
 				filecmd_assert( 1 === preg_match( $write_target, $event['query'], $target ) && is_int( $event['result'] ) && $event['result'] >= 0, 'Author merge attempted an unexplained write or did not acknowledge its native result.' );
+				if ( in_array( $target[1], array( $identifiers, $addresses ), true ) ) {
+					$taken_over[] = array( strtoupper( (string) strtok( ltrim( $event['query'] ), " \n\t" ) ), $target[1], $event['result'] );
+				}
 				if ( $actor->options === $target[1] ) {
 					$known_option = str_contains( $event['query'], $external_name );
 					if ( $cache_completed ) {
@@ -3738,6 +3834,46 @@ function filecmd_author_merge_owner_cases( array $users ): array {
 					$expected['options']['free_library_public_cache_version']['option_value'] = $cache_token;
 					$expected['options']['free_library_public_cache_version']['autoload']     = 'off';
 				}
+			}
+			// Both happen in the merge's transaction, before the sources go. A lost
+			// transaction stops the merge before either.
+			$expected_taken_over = in_array( $point, array( 'references_callback_swap', 'references_callback_idle' ), true ) ? array() : array(
+				array( 'DELETE', $identifiers, 1 ),
+				array( 'UPDATE', $identifiers, 1 ),
+				array( 'DELETE', $identifiers, 0 ),
+				array( 'UPDATE', $addresses, 1 ),
+				array( 'REPLACE', $addresses, 1 ),
+				array( 'REPLACE', $addresses, 1 ),
+			);
+			filecmd_assert( $expected_taken_over === $taken_over, 'Author merge did not move identifiers and former addresses with exactly its expected writes: ' . $point );
+			$held_after = $held( $original );
+			if ( $persisted ) {
+				$mine = static fn( array $row ): bool => in_array( (int) $row['author_id'], $ids, true );
+				filecmd_assert(
+					array(
+						array(
+							'author_id'    => (string) $ids['target'],
+							'scheme'       => 'orcid',
+							'value'        => '2' . $ids['first'],
+							'date_created' => '2026-10-20 00:00:00',
+						),
+						array(
+							'author_id'    => (string) $ids['target'],
+							'scheme'       => 'viaf',
+							'value'        => '1' . $ids['target'],
+							'date_created' => '2026-10-20 00:00:00',
+						),
+					) === array_values( array_filter( $held_after['identifiers'], $mine ) ),
+					'Committed merge did not keep exactly the identifiers the person who remains should hold.'
+				);
+				$led        = array_values( array_filter( $held_after['addresses'], $mine ) );
+				$led_slugs  = array_column( $led, 'slug' );
+				$want_slugs = array( $former_slug, sanitize_title( $names['first'] ), sanitize_title( $names['second'] ) );
+				sort( $led_slugs, SORT_STRING );
+				sort( $want_slugs, SORT_STRING );
+				filecmd_assert( $want_slugs === $led_slugs && array_fill( 0, 3, (string) $ids['target'] ) === array_column( $led, 'author_id' ), 'Committed merge did not lead exactly the source and former addresses to the person who remains.' );
+			} else {
+				filecmd_assert( $held_before === $held_after, 'Refused merge changed identifiers or former addresses: ' . $point );
 			}
 			if ( $persisted || 'references_callback_idle' === $point ) {
 				$expected['options'][ $external_name ]['option_value'] = $external_value;
@@ -3847,6 +3983,12 @@ function filecmd_author_merge_owner_cases( array $users ): array {
 			}
 		}
 		filecmd_assert( $connections_clean, 'Author merge fixture connection cleanup failed.' );
+		foreach ( $people as $id ) {
+			foreach ( array( $identifiers, $addresses ) as $table ) {
+				filecmd_assert( false !== $original->delete( $table, array( 'author_id' => $id ), array( '%d' ) ) && '' === $original->last_error, 'Author merge cleanup retained an identifier or former address.' );
+			}
+		}
+		filecmd_assert( $held( $original ) === $entry_held, 'Author merge cleanup did not restore the identifiers and former addresses.' );
 		foreach ( array( 'item_author_relationships', 'author_aliases', 'items', 'authors' ) as $logical ) {
 			$table = $tables[ $logical ];
 			foreach ( $owned[ $table ] as $id ) {
@@ -3887,6 +4029,7 @@ function filecmd_author_credit_sync_cases( array $users ): array {
 	$items         = filecmd_table( 'items' );
 	$relations     = filecmd_table( 'item_author_relationships' );
 	$aliases       = filecmd_table( 'author_aliases' );
+	$addresses     = filecmd_table( 'author_addresses' );
 	$owned         = array_fill_keys( array( $authors, $items, $relations, $aliases ), array() );
 	$actor         = null;
 	$query_filter  = null;
@@ -3997,6 +4140,7 @@ function filecmd_author_credit_sync_cases( array $users ): array {
 			filecmd_assert( false !== $original->update( $authors, array_intersect_key( $before[ $authors ][0], array_fill_keys( array( 'name', 'slug', 'date_modified' ), true ) ), array( 'id' => $owned[ $authors ][0] ) ) && false !== $original->update( $items, array( 'item_author' => $before[ $items ][0]['item_author'] ), array( 'id' => $owned[ $items ][0] ), array( '%s' ), array( '%d' ) ) && $snapshot( $original ) === $before, 'Credit case reset changed an unexpected full preimage.' );
 			$cache_before = 'native-credit-before-' . $point . '-' . $token;
 			filecmd_assert( true === update_option( 'free_library_public_cache_version', $cache_before, false ) && true === wp_cache_set( 'last_changed', $cache_before, free_library_public_cache_group() ) && get_option( 'free_library_public_cache_version' ) === $cache_before, 'Credit cache baseline is unavailable.' );
+			filecmd_assert( false !== $original->delete( $addresses, array( 'author_id' => $owned[ $authors ][0] ), array( '%d' ) ) && '' === $original->last_error, 'Credit case reset could not remove former addresses.' );
 			$actor = new class( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST ) extends wpdb {
 				/**
 				 * Whether only the service call is being observed.
@@ -4046,6 +4190,12 @@ function filecmd_author_credit_sync_cases( array $users ): array {
 				 * @var string
 				 */
 				public string $credit_authors = '';
+				/**
+				 * Table that keeps the former addresses of people.
+				 *
+				 * @var string
+				 */
+				public string $credit_addresses = '';
 				/**
 				 * Actual native item-update acknowledgments.
 				 *
@@ -4098,6 +4248,9 @@ function filecmd_author_credit_sync_cases( array $users ): array {
 					$item_update     = $this->credit_armed && str_starts_with( $query, 'UPDATE `' . $this->credit_items . '` SET ' );
 					$author_update   = $this->credit_armed && str_starts_with( $query, 'UPDATE `' . $this->credit_authors . '` SET ' );
 					$cache_update    = $this->credit_armed && '' !== $this->credit_cache_update_sql && $query === $this->credit_cache_update_sql;
+					// A changed slug keeps the former one, in the primary save only.
+					$address_write   = $this->credit_armed && $this->credit_public_save && ! $this->credit_sync_seen
+						&& str_starts_with( $query, 'REPLACE INTO `' . $this->credit_addresses . '` ' );
 					$passive         = $this->credit_armed && 1 === preg_match( '/\A(?:SAVEPOINT|RELEASE SAVEPOINT) free_library_command_guard_[a-f0-9]{32}\z/', $query );
 					if ( $passive ) {
 						++$this->credit_passive_controls;
@@ -4108,13 +4261,13 @@ function filecmd_author_credit_sync_cases( array $users ): array {
 					if ( $author_update ) {
 						++$this->credit_primary_updates;
 					}
-					if ( $this->credit_armed && ! $item_update && ! $author_update && ! $cache_update && ! $passive && ! $primary_control && 1 === preg_match( '/\A\s*(?:INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|TRUNCATE|START|BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE|SET)\b/i', $query ) ) {
+					if ( $this->credit_armed && ! $item_update && ! $author_update && ! $cache_update && ! $passive && ! $primary_control && ! $address_write && 1 === preg_match( '/\A\s*(?:INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|TRUNCATE|START|BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE|SET)\b/i', $query ) ) {
 						++$this->credit_unexpected_mutations;
 					}
 					$result = parent::query( $query );
-					if ( $primary_control ) {
+					if ( $primary_control || $address_write ) {
 						$this->credit_primary_controls[] = array(
-							'sql'    => $query,
+							'sql'    => $address_write ? 'former address' : $query,
 							'result' => $result,
 						);
 					}
@@ -4130,6 +4283,7 @@ function filecmd_author_credit_sync_cases( array $users ): array {
 			$actor->set_prefix( $original->prefix );
 			$actor->credit_items       = $items;
 			$actor->credit_authors     = $authors;
+			$actor->credit_addresses   = $addresses;
 			$actor->credit_public_save = $public_save;
 			$actor->credit_ids_sql     = $id_sql;
 			$connection                = $actor->get_var( 'SELECT CONNECTION_ID()' );
@@ -4225,6 +4379,10 @@ function filecmd_author_credit_sync_cases( array $users ): array {
 					'result' => 0,
 				),
 				array(
+					'sql'    => 'former address',
+					'result' => 1,
+				),
+				array(
 					'sql'    => 'COMMIT AND NO CHAIN NO RELEASE',
 					'result' => 0,
 				),
@@ -4269,6 +4427,8 @@ function filecmd_author_credit_sync_cases( array $users ): array {
 				$expected[ $items ][0]['item_author'] = 'Visible coauthor, Renamed native credit author ' . $token . ', 0';
 			}
 			filecmd_assert( $after === $expected, 'Native credit synchronization changed unexpected full author/item/relation/alias images.' );
+			$former = $original->get_col( $original->prepare( 'SELECT slug FROM %i WHERE author_id = %d', $addresses, $owned[ $authors ][0] ) );
+			filecmd_assert( ( $public_save ? array( $before[ $authors ][0]['slug'] ) : array() ) === $former && '' === $original->last_error, 'A changed slug did not keep exactly its former address: ' . $point );
 			$expected_updates = match ( $point ) {
 				'healthy_and_unchanged' => array( 1, 0 ),
 				'postimage_mismatch', 'borrowed', 'save_completed', 'post_save_cache_failure', 'post_save_response_failure' => array( 1 ),
@@ -4331,6 +4491,9 @@ function filecmd_author_credit_sync_cases( array $users ): array {
 				filecmd_assert( 0 === $actor->query( 'ROLLBACK AND NO CHAIN NO RELEASE' ), 'Native credit actor cleanup failed.' );
 			}
 			$actor->close();
+		}
+		foreach ( $owned[ $authors ] as $id ) {
+			filecmd_assert( false !== $original->delete( $addresses, array( 'author_id' => $id ), array( '%d' ) ) && '' === $original->last_error, 'Native credit cleanup could not remove former addresses.' );
 		}
 		foreach ( array( $relations, $aliases, $items, $authors ) as $table ) {
 			foreach ( $owned[ $table ] as $id ) {
@@ -4607,8 +4770,11 @@ function filecmd_anonymous_author_list_read_cases( array $users ): array {
 			);
 			foreach ( array( $count_queries[0], $page_queries[0] ) as $policy_query ) {
 				filecmd_assert(
-					1 === preg_match( '/\bEXISTS\s*\(/i', $policy_query ) && str_contains( $policy_query, 'ar_public' ),
-					'Anonymous author SQL did not execute the public item-author EXISTS predicate.'
+					1 === preg_match( '/\bEXISTS\s*\(/i', $policy_query )
+					&& str_contains( $policy_query, $author_rel_table )
+					&& str_contains( $policy_query, filecmd_table( 'version_toc_entries' ) )
+					&& str_contains( $policy_query, "i.visibility = 'public'" ),
+					'Anonymous author SQL did not limit the credits of items and contents lists to public items.'
 				);
 			}
 		}
