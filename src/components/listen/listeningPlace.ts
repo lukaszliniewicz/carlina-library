@@ -3,7 +3,9 @@ import { isRecord } from '../../utils/records';
 /** So close to the end, the next visit begins again at the beginning. */
 const NEARLY_OVER = 10;
 
-const visitorKey = (versionId: number) => `freeLibraryListening:${versionId}`;
+/** Two libraries on one address each have a file number 8. */
+const visitorKey = (versionId: number) =>
+    `freeLibraryListening:${window.freeLibrarySettings?.rest_url ?? ''}:${versionId}`;
 
 export interface ListeningLocator {
     format: 'audio';

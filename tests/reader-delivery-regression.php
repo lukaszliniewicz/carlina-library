@@ -1305,9 +1305,19 @@ foreach ( array( 17, 0 ) as $listener ) {
 	reader_delivery_assert( $response instanceof WP_REST_Response && 'audio' === $response->data['format'], 'reader-recording-metadata-loads' );
 	parse_str( (string) parse_url( $response->data['asset_url'], PHP_URL_QUERY ), $recording_query );
 	reader_delivery_assert( ( $listener ? 'synthetic-reader-nonce-17' : null ) === ( $recording_query['_wpnonce'] ?? null ), 'reader-recording-goes-on-with-the-session-of-somebody-signed-in' );
-	reader_delivery_assert( ( $listener ? Free_Library_Media_Capability::DEFAULT_TTL : Free_Library_Media_Capability::MAX_TTL ) === $lifetime( $recording_query['media_cap'] ), 'reader-recording-address-of-a-visitor-holds-as-long-as-one-may' );
+	if ( $listener ) {
+		reader_delivery_assert( ! isset( $recording_query['media_cap'] ), 'reader-recording-address-of-somebody-signed-in-is-of-no-use-to-anybody-else' );
+	} else {
+		reader_delivery_assert( Free_Library_Media_Capability::MAX_TTL === $lifetime( $recording_query['media_cap'] ), 'reader-recording-address-of-a-visitor-holds-as-long-as-one-may' );
+	}
 }
 reader_delivery_assert( Free_Library_Media_Capability::DEFAULT_TTL === $lifetime( $standalone_query['media_cap'] ), 'reader-text-address-keeps-its-short-life' );
+// The session alone would not open what only a share link opens.
+reader_delivery_reset( $private_item, reader_delivery_version( array( 'original_filename' => 'talk.mp3', 'file_type' => 'mp3' ) ) );
+$GLOBALS['reader_delivery_current_user'] = 17;
+$response = $controller->get_reader_version( new Reader_Delivery_Request( array( 'id' => 111 ), array( 'share_token' => $private_item->sharing_token ) ) );
+parse_str( (string) parse_url( $response->data['asset_url'] ?? '', PHP_URL_QUERY ), $shared_query );
+reader_delivery_assert( isset( $shared_query['media_cap'], $shared_query['_wpnonce'] ), 'reader-shared-recording-carries-the-permission-of-its-link' );
 
 reader_delivery_reset( $private_item, reader_delivery_version( array( 'source_type' => 'google_drive', 'source_value' => 'provider-fixture-id' ) ) );
 $GLOBALS['reader_delivery_access_override'] = false;

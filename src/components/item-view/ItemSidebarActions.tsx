@@ -1,6 +1,7 @@
 import { readItemActionFiles, type ActionReadingCopy } from './itemActionFiles';
 import { selectRecording } from './itemReadPanel';
 import ItemActionDownloads from './ItemActionDownloads';
+import ListenAction from './ListenAction';
 import { __ } from '@wordpress/i18n';
 import { useState, useMemo } from '@wordpress/element';
 import { Link } from 'react-router-dom';
@@ -8,7 +9,6 @@ import useAuth from '../../hooks/useAuth';
 import { useSettings } from '../../contexts/SettingsContext';
 import { canReadLibraryItemContent, getLibraryUrl, getLoginUrl } from '../../utils/libraryAccess';
 
-import { Headphones } from 'lucide-react';
 import Icon from '../Icon';
 import { getRecommendationDestination } from '../../utils/recommendations';
 import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
@@ -193,17 +193,14 @@ const CurrentItemSidebarActions = ({
                 ) : null)}
 
             {!isRecommendation && recording && canAccessFiles && (
-                <Link
-                    to={withShareTokenFragment(`/listen/${recording.id}`, shareToken)}
-                    className={`inline-flex items-center justify-center px-4 py-2 border text-sm font-medium rounded-md shadow-sm w-full ${
-                        readableFile
-                            ? 'fl-border-control-border fl-text-text fl-bg-surface hover:fl-bg-sunken'
-                            : 'border-transparent fl-text-on-action fl-bg-action hover:fl-bg-action-hover'
-                    }`}
-                >
-                    <Icon name={Headphones} className="mr-2 align-middle" />
-                    {__('Listen', 'free-library')}
-                </Link>
+                <ListenAction
+                    itemId={data.id}
+                    recording={recording}
+                    recordings={media.listenable}
+                    userId={isLoggedIn ? currentUserId : 0}
+                    shareToken={shareToken}
+                    beside={Boolean(readableFile)}
+                />
             )}
 
             {requiresReadLogin && getLoginToReadUrl(readableFile) && (

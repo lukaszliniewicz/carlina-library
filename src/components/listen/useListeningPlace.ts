@@ -26,6 +26,11 @@ interface Loaded {
     failed: boolean;
 }
 
+/** A question to the account, with what played on until it was answered. */
+interface Question {
+    played: { seconds: number; duration: number } | null;
+}
+
 /** Why the place is kept: the recording played on, somebody moved it, or the page is being left. */
 export type Keeping = 'played' | 'moved' | 'leaving';
 
@@ -41,6 +46,9 @@ export function useListeningPlace({ owner, payload, session, shareToken }: Optio
     const known = useRef(0);
     /** The account's place could not be read, so it must not be written over unasked. */
     const unread = useRef(false);
+    /** Counts what was kept here: an answer that was on its way meanwhile is out of date. */
+    const changes = useRef(0);
+    const asking = useRef<Question | null>(null);
 
     const read = useCallback(
         async (signal?: AbortSignal): Promise<unknown> => {
@@ -64,6 +72,7 @@ export function useListeningPlace({ owner, payload, session, shareToken }: Optio
 
     useEffect(() => {
         setSaveFailed(false);
+        asking.current = null;
         if (!owner || !itemId || !versionId) return undefined;
         const request = new AbortController();
         const settle = (locator: unknown, failed: boolean) => {
@@ -96,29 +105,18 @@ export function useListeningPlace({ owner, payload, session, shareToken }: Optio
         setLoaded((value) => value && { ...value, failed: false });
     }, []);
 
-    /** Where the person has gone on since, on another device or page; null when nowhere. */
-    const elsewhere = useCallback(async (): Promise<number | null> => {
-        const before = known.current;
-        let locator: unknown;
-        try {
-            locator = await read();
-        } catch {
-            return null;
-        }
-        // Whatever happened here meanwhile is later than the answer.
-        if (!owner?.isCurrent() || known.current !== before) return null;
-        found();
-        const seconds = savedSeconds(locator);
-        if (seconds === null || Math.abs(seconds - before) < 1) return null;
-        known.current = seconds;
-        return seconds;
-    }, [owner, read, found]);
-
     /** False when the place was not kept because the saved one is not known yet. */
     const keep = useCallback(
         (seconds: number, duration: number, why: Keeping): boolean => {
-            if (unread.current && why !== 'moved') return false;
+            if (why !== 'moved') {
+                if (asking.current) {
+                    asking.current.played = { seconds, duration };
+                    return true;
+                }
+                if (unread.current) return false;
+            }
             found();
+            changes.current += 1;
             const locator = listeningLocator(seconds, duration);
             known.current = locator.seconds;
             if (onAccount)
@@ -136,6 +134,39 @@ export function useListeningPlace({ owner, payload, session, shareToken }: Optio
         },
         [onAccount, versionId, write, found],
     );
+
+    /** Where the person has gone on since, on another device or page; null when nowhere. */
+    const elsewhere = useCallback(async (): Promise<number | null> => {
+        if (asking.current) return null;
+        const question: Question = { played: null };
+        const before = changes.current;
+        asking.current = question;
+        let locator: unknown;
+        let failed = false;
+        try {
+            locator = await read();
+        } catch {
+            failed = true;
+        }
+        // Another recording was opened meanwhile.
+        if (asking.current !== question) return null;
+        asking.current = null;
+        // A place that was chosen here meanwhile is later than the answer.
+        if (!owner?.isCurrent() || changes.current !== before) return null;
+        if (failed) {
+            unread.current = true;
+            return null;
+        }
+        found();
+        const seconds = savedSeconds(locator);
+        if (seconds === null || Math.abs(seconds - known.current) < 1) {
+            const { played } = question;
+            if (played) keep(played.seconds, played.duration, 'played');
+            return null;
+        }
+        known.current = seconds;
+        return seconds;
+    }, [owner, read, found, keep]);
 
     const ready = loaded !== null && loaded.owner === owner;
     return {

@@ -46,8 +46,8 @@ export function useSleepTimer({ playing, chapter, pause }: Options) {
 
     useEffect(() => {
         if (choice !== 'chapter' || chapter === stopAfter.current) return;
-        // Playing on into the next chapter ends it.
-        const next = chapter === stopAfter.current + 1 && playing;
+        // Playing on into a later chapter ends it. A short one can be passed between two looks.
+        const next = chapter > stopAfter.current && playing;
         stopAfter.current = chapter;
         if (!next) return;
         setChoice('off');

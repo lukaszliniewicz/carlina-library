@@ -189,6 +189,38 @@ it('goes on listening where the last place was in the recording', () => {
     expect(hrefs()).toEqual(['/listen/51', '/reader/44', '/reader/41']);
 });
 
+it('says of the recording one is in the middle of, not of the usual one, how it was made', () => {
+    mockReader = readerState({
+        status: 'ready',
+        saved: true,
+        progress: {
+            id: 1,
+            item_id: 9,
+            version_id: 52,
+            format: 'audio',
+            locator: { format: 'audio', seconds: 10, duration: 100 },
+            progress_percent: 10,
+            last_read_at: '',
+            created_at: '',
+            updated_at: '',
+        },
+    });
+    render(
+        book({
+            assets: [
+                asset(44, 'epub'),
+                asset(51, 'pdf', { file_type: 'm4b', is_primary: true }),
+                asset(52, 'pdf', {
+                    file_type: 'm4b',
+                    edition: { kind: 'audio', source_format: 'epub' },
+                }),
+            ],
+        }),
+    );
+    expect(hrefs()[0]).toBe('/listen/52');
+    expect(host.textContent).toContain('Read by a synthetic voice from the EPUB.');
+});
+
 it('names the format inside a single tile', () => {
     render(book({ assets: [asset(41, 'pdf')] }));
     const tile = host.querySelector('a[href="/reader/41"]');

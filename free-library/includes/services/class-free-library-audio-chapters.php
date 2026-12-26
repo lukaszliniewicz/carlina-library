@@ -22,6 +22,8 @@ final class Free_Library_Audio_Chapters {
 	const MAX_TITLE    = 300;
 	/** Seconds an answer about a file is remembered. */
 	const TTL = 2592000;
+	/** The same for a file in Google Drive, which can be exchanged there without the Library's knowledge. */
+	const DRIVE_TTL = 86400;
 	/** Seconds after which a storage that did not deliver is asked again. */
 	const FAILED_TTL = 600;
 
@@ -69,7 +71,7 @@ final class Free_Library_Audio_Chapters {
 		}
 
 		$found = $none;
-		$ttl   = self::TTL;
+		$ttl   = 'google_drive' === ( $version->source_type ?? '' ) ? self::DRIVE_TTL : self::TTL;
 		$file  = null;
 		$bytes = null;
 		try {

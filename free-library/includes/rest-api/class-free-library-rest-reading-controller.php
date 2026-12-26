@@ -146,16 +146,15 @@ class Free_Library_REST_Reading_Controller {
 		} else {
 			// Where was I reading. A client that opens only text does not know a place in
 			// a recording, so it is told of one when it asks.
-			$row = $wpdb->get_row(
-				$wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table identifier is fixed by Free_Library_Database; current-user and item IDs remain typed placeholders.
-					"SELECT * FROM {$table} WHERE user_id = %d AND item_id = %d AND ( 1 = %d OR format <> 'audio' ) ORDER BY updated_at DESC, id DESC LIMIT 1",
-					$user_id,
-					(int) $context['item_id'],
-					empty( $params['with_recordings'] ) ? 0 : 1
-				),
-				ARRAY_A
-			);
+			$where  = array( 'p.user_id = %d', 'p.item_id = %d', "( 1 = %d OR p.format <> 'audio' )" );
+			$values = array( $user_id, (int) $context['item_id'], empty( $params['with_recordings'] ) ? 0 : 1 );
+			$hidden = $this->leave_out_hidden_editions( $where, $values, 'p', $table );
+			if ( is_wp_error( $hidden ) ) {
+				return $hidden;
+			}
+			$where = implode( ' AND ', $where );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Fixed conditions and typed placeholders over the plugin's own table.
+			$row = $wpdb->get_row( $wpdb->prepare( "SELECT p.* FROM {$table} p WHERE {$where} ORDER BY p.updated_at DESC, p.id DESC LIMIT 1", ...$values ), ARRAY_A );
 		}
 
 		if ( ! empty( $wpdb->last_error ) ) {

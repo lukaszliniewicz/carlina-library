@@ -168,24 +168,25 @@ class Free_Library_REST_Reader_Controller {
 
 		// A text is fetched at once, a recording for as long as somebody listens. A visitor's address therefore
 		// holds for as long as one may, and that of somebody signed in goes on with their session (below).
+		$in_session = is_user_logged_in() && ( ! class_exists( 'Free_Library_OAuth_Context' ) || null === Free_Library_OAuth_Context::current() );
 		$capability = class_exists( 'Free_Library_Media_Capability' )
 			? Free_Library_Media_Capability::issue( $record['item'], 'reader', 'version', (int) $record['version']->id, 'audio' === $format && ! is_user_logged_in() ? Free_Library_Media_Capability::MAX_TTL : 0, null, $share_token )
 			: '';
 		if ( '' === $capability ) {
 			return new WP_Error( 'reader_capability_failed', __( 'The protected reader URL could not be created.', 'free-library' ), array( 'status' => 500 ) );
 		}
-		$asset_url = add_query_arg(
-			'media_cap',
-			$capability,
-			rest_url( $this->namespace . '/' . $this->rest_base . '/assets/' . (int) $record['version']->id )
-		);
+		$asset_url = rest_url( $this->namespace . '/' . $this->rest_base . '/assets/' . (int) $record['version']->id );
+		// The session alone opens a recording: an address without a signature is of no use to anybody else.
+		// Whoever came by a share link needs the signature, which carries the link's permission.
+		if ( 'audio' !== $format || ! $in_session || '' !== $share_token ) {
+			$asset_url = add_query_arg( 'media_cap', $capability, $asset_url );
+		}
 
 		// Native course readers and players preserve their cookie principal on direct
 		// asset fetches. OAuth media capabilities reprove their explicit actor without
 		// cookies; a browser nonce would reject that request before verification.
 		$projection = Free_Library_LMS_Projection_Classifier::classify( $record['item'] );
-		if ( ( 'audio' === $format || in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) ) && is_user_logged_in()
-			&& ( ! class_exists( 'Free_Library_OAuth_Context' ) || null === Free_Library_OAuth_Context::current() ) ) {
+		if ( $in_session && ( 'audio' === $format || in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) ) ) {
 			$asset_url = add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), $asset_url );
 		}
 

@@ -96,14 +96,14 @@ function check( $condition, string $message ): void {
 }
 
 /** Ask about a file as the reader endpoint does. */
-function heard( Free_Library_Open_File|WP_Error $file, string $type = 'm4b', ?string $key = null ): array {
+function heard( Free_Library_Open_File|WP_Error $file, string $type = 'm4b', ?string $key = null, string $source = 'local_file' ): array {
 	static $next = 0;
 	$chapters    = new Free_Library_Audio_Chapters( static fn() => $file );
 	return $chapters->read(
 		(object) array(
 			'id'          => 1,
 			'file_type'   => $type,
-			'source_type' => 'local_file',
+			'source_type' => $source,
 		),
 		$key ?? (string) ++$next
 	);
@@ -206,6 +206,9 @@ check( $file->reads <= 8 && $file->asked <= 140000 && $file->closed, "Little is 
 
 $found = heard( Test_File::of( FTYP . long_box( 'moov', mvhd( 0, 1, 60 ) . chpl( $two ) ) ) );
 check( 60.0 === $found['duration'] && array( 'One' ) === titles( $found ), 'A 64-bit box size is read, and a start past the end is dropped: ' . json_encode( $found ) );
+
+heard( Test_File::of( FTYP . box( 'moov', mvhd( 0, 1, 60 ) ) ), 'm4b', null, 'google_drive' );
+check( 86400 === end( $GLOBALS['transients'] )[1], 'A file that can be exchanged in Google Drive is looked at again after a day.' );
 
 $none = array(
 	'duration' => null,

@@ -67,6 +67,8 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
     const readOn = selectContinueTarget(reader.progress, media.readable);
     const listenOn = selectContinueTarget(reader.progress, media.listenable);
     const continueTarget = readOn ?? listenOn;
+    /** The recording that is offered: the one somebody is in the middle of, or the usual one. */
+    const heard = listenOn?.copy ?? recording;
     const bookmark = useBookmarkState({
         itemId,
         initialIsBookmarked: reader.saved,
@@ -239,9 +241,9 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                                 </p>
                             ),
                     )}
-                    {recording?.machine && (
+                    {heard?.machine && (
                         <p className="m-0 mt-2 text-sm fl-text-muted">
-                            {machineNote(recording.machine)}
+                            {machineNote(heard.machine)}
                         </p>
                     )}
                 </>

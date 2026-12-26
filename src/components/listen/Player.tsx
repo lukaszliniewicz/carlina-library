@@ -47,13 +47,20 @@ interface PlayerProps {
 export function Player({ payload, byline, start, renew, place: saved }: PlayerProps) {
     const { chapters, item, cover } = payload;
     const fieldId = useId();
+    const { elsewhere: ask } = saved;
+    const landed = useRef<(chapter: number) => void>(() => undefined);
+    const elsewhere = useCallback(async () => {
+        const at = await ask();
+        if (at !== null) landed.current(chapterAt(chapters, at));
+        return at;
+    }, [ask, chapters]);
     const recording = useRecording({
         address: payload.asset_url,
         renew,
         start,
         knownDuration: payload.duration,
         onPlace: saved.keep,
-        elsewhere: saved.elsewhere,
+        elsewhere,
     });
     const { element, seconds, duration, status, trouble, speed, play, pause } = recording;
     const playing = status !== 'paused';
@@ -67,6 +74,7 @@ export function Player({ payload, byline, start, renew, place: saved }: PlayerPr
 
     const { jumpTo: moveTo } = recording;
     const { jumped } = sleep;
+    landed.current = jumped;
     const jumpTo = useCallback(
         (value: number) => {
             jumped(chapterAt(chapters, Math.max(0, value)));

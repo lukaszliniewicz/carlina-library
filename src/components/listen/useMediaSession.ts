@@ -88,7 +88,7 @@ export function useMediaSession({
 
     // The system counts on by itself from what it was last told: a jump, a pause or
     // another speed is news, every passing second is not.
-    const told = useRef({ at: 0, seconds: 0, speed: 0, playing: false });
+    const told = useRef({ at: 0, seconds: 0, duration: 0, speed: 0, playing: false });
     useEffect(() => {
         const media = session();
         if (!media) return;
@@ -99,9 +99,14 @@ export function useMediaSession({
         if (!media || typeof media.setPositionState !== 'function' || !(duration > 0)) return;
         const last = told.current;
         const expected = last.seconds + (playing ? ((Date.now() - last.at) / 1000) * speed : 0);
-        if (last.speed === speed && last.playing === playing && Math.abs(expected - seconds) < 2)
+        if (
+            last.duration === duration &&
+            last.speed === speed &&
+            last.playing === playing &&
+            Math.abs(expected - seconds) < 2
+        )
             return;
-        told.current = { at: Date.now(), seconds, speed, playing };
+        told.current = { at: Date.now(), seconds, duration, speed, playing };
         try {
             media.setPositionState({
                 duration,

@@ -28,6 +28,18 @@ const idle: Omit<ItemReaderState, 'retry'> = {
     savedFailed: false,
 };
 
+/** Where somebody signed in was last in this item, in a text or a recording. */
+export async function readItemPlace(
+    itemId: number,
+    signal: AbortSignal,
+): Promise<ReadingProgress | null> {
+    const value = await apiFetch<unknown>({
+        path: `reader/progress?item_id=${itemId}&with_recordings=1`,
+        signal,
+    });
+    return value === null ? null : readReadingProgressRecord(value);
+}
+
 /**
  * A signed-in reader's place in this book and whether it is in My Books. Two
  * small reads, made only for a signed-in person on a book they may read.
@@ -58,14 +70,8 @@ export function useItemReaderState(
                 savedFailed: false,
             },
         });
-        const progress = apiFetch<unknown>({
-            path: `reader/progress?item_id=${itemId}&with_recordings=1`,
-            signal: controller.signal,
-        })
-            .then((value) => ({
-                ok: true,
-                value: value === null ? null : readReadingProgressRecord(value),
-            }))
+        const progress = readItemPlace(itemId, controller.signal)
+            .then((value) => ({ ok: true, value }))
             .catch(() => ({ ok: false, value: null }));
         const saved = readBookmarkState(userId, itemId, controller.signal)
             .then((value) => ({ ok: true, value }))

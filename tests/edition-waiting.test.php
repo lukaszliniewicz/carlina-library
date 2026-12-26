@@ -486,6 +486,14 @@ $of_file = $reading->get_progress( new Test_Request( array( 'version_id' => EPUB
 check( 'audio' === $of_file->data['format'], 'Asked by the recording, it is the place in it.' );
 check( ! str_contains( answer( $reading->get_progress( new Test_Request( array() ) ) ), '"format":"audio"' ), 'The list of places leaves it out for a client that knows only text.' );
 check( str_contains( answer( $reading->get_progress( new Test_Request( array( 'with_recordings' => '1' ) ) ) ), '"format":"audio"' ), 'A client that asks for recordings has it in the list.' );
+$last = static fn() => $reading->get_progress( new Test_Request( array( 'item_id' => 5, 'with_recordings' => '1' ) ) );
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_reading_progress SET updated_at = '2099-01-01 00:00:00' WHERE user_id = " . EDITOR . ' AND version_id = ' . EPUB );
+check( 'audio' === $last()->data['format'], 'A client that asks for recordings is told of the later place in one: ' . answer( $last() ) );
+$GLOBALS['wpdb']->pdo->exec( 'UPDATE wp_free_library_reading_progress SET user_id = ' . MEMBER . ' WHERE user_id = ' . EDITOR );
+$GLOBALS['current'] = MEMBER;
+check( PDF === $last()->data['version_id'], 'Somebody who may no longer edit is told of the place in the text, not of the edition that waits: ' . answer( $last() ) );
+$GLOBALS['wpdb']->pdo->exec( 'UPDATE wp_free_library_reading_progress SET user_id = ' . EDITOR . ' WHERE user_id = ' . MEMBER );
+$GLOBALS['current'] = EDITOR;
 
 $beside = ( new Free_Library_REST_Reader_Controller() )->get_reader_version( new Test_Request( array( 'id' => PDF ) ) );
 check( array() === $beside->data['recordings'] && ! isset( $beside->data['audio'] ), 'A waiting recording is not offered beside a text.' );

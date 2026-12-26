@@ -136,6 +136,7 @@ const signIn = (userId: number) => {
         is_logged_in: userId > 0,
         user_id: userId,
         rest_nonce: userId ? 'nonce' : '',
+        rest_url: 'https://library.example/wp-json/free-library/v1/',
     } as typeof window.freeLibrarySettings;
 };
 const open = async () => {
@@ -187,6 +188,7 @@ const select = async (label: string, value: string) => {
     });
     await settle();
 };
+const visitorKey = 'freeLibraryListening:https://library.example/wp-json/free-library/v1/:8';
 const saves = () => mockCalls.filter(({ method }) => method === 'PUT').map(({ data }) => data);
 
 beforeEach(() => {
@@ -511,9 +513,126 @@ test('play after standing still for long looks first, but a chosen chapter stand
     expect(audio().currentTime).toBe(600);
 });
 
+/** The account answers this question only when the test says so. */
+const slowly = () => {
+    const usual = mockAnswer;
+    let answerWith: (value: unknown) => void = () => undefined;
+    let fail: () => void = () => undefined;
+    mockAnswer = (request) =>
+        request.path.startsWith('reader/progress?')
+            ? new Promise((resolve, reject) => {
+                  answerWith = resolve;
+                  fail = () => reject(new Error('no'));
+              })
+            : usual(request);
+    return {
+        answer: async (seconds: number) => {
+            answerWith(saved(seconds));
+            await settle();
+            await settle();
+        },
+        fail: async () => {
+            fail();
+            await settle();
+            await settle();
+        },
+        usual: () => {
+            mockAnswer = usual;
+        },
+    };
+};
+const standStillAt = async (seconds: number) => {
+    await open();
+    await known();
+    await press(button('Play'));
+    await say('timeupdate', { time: seconds });
+    await press(button('Pause'));
+    act(() => void jest.advanceTimersByTime(3600000));
+    await settle();
+    mockCalls.length = 0;
+};
+const later = async () => {
+    act(() => void jest.advanceTimersByTime(60000));
+    await settle();
+};
+
+test('playing on while the account is asked writes nothing over the newer place', async () => {
+    await standStillAt(100);
+    const account = slowly();
+    await press(button('Play'));
+    expect(audio().paused).toBe(false);
+    await say('timeupdate', { time: 116 });
+    await later();
+    expect(saves()).toHaveLength(0);
+    await account.answer(1500);
+    expect(audio().currentTime).toBe(1500);
+    await later();
+    expect(saves()).toHaveLength(0);
+});
+
+test('what played on while the account was asked is kept when nobody went on elsewhere', async () => {
+    await standStillAt(100);
+    const account = slowly();
+    await press(button('Play'));
+    await say('timeupdate', { time: 116 });
+    await account.answer(100);
+    await later();
+    expect(audio().currentTime).toBe(116);
+    expect(saves().at(-1)?.locator).toMatchObject({ seconds: 116 });
+});
+
+test('a later question without an answer is asked again before anything is written', async () => {
+    await standStillAt(100);
+    const account = slowly();
+    await press(button('Play'));
+    await account.fail();
+    account.usual();
+    elsewhere(1500);
+    await say('timeupdate', { time: 116 });
+    await settle();
+    expect(audio().currentTime).toBe(1500);
+    await later();
+    expect(saves()).toHaveLength(0);
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+});
+
+test('going away and back to the same second still outdates the answer', async () => {
+    await standStillAt(600);
+    const account = slowly();
+    await show();
+    await press(button('Forward 30 seconds'));
+    await press(button('Second'));
+    // What was kept has reached the account, so nothing unsent speaks for this page.
+    await later();
+    expect(saves().at(-1)?.locator).toMatchObject({ seconds: 600 });
+    await account.answer(1500);
+    expect(audio().currentTime).toBe(600);
+});
+
+test('going on where another device was does not end the sleep timer', async () => {
+    await standStillAt(100);
+    await select('Sleep timer', 'chapter');
+    elsewhere(1300);
+    await press(button('Play'));
+    await settle();
+    expect(audio().currentTime).toBe(1300);
+    await say('timeupdate', { time: 1301 });
+    expect(audio().paused).toBe(false);
+});
+
+test('the sleep timer stops also when a short chapter was passed unseen', async () => {
+    await open();
+    await known();
+    await press(button('Play'));
+    await select('Sleep timer', 'chapter');
+    await say('timeupdate', { time: 598 });
+    await say('timeupdate', { time: 1200.5 });
+    expect(audio().paused).toBe(true);
+});
+
 test('somebody who signs in goes on from the place in the browser', async () => {
     localStorage.setItem(
-        'freeLibraryListening:8',
+        visitorKey,
         JSON.stringify({ format: 'audio', seconds: 840, duration: 1800 }),
     );
     await open();
@@ -526,7 +645,7 @@ test('a visitor keeps the place in the browser, and nothing is sent', async () =
     await open();
     await known();
     await press(button('Second'));
-    expect(JSON.parse(localStorage.getItem('freeLibraryListening:8') ?? 'null')).toEqual({
+    expect(JSON.parse(localStorage.getItem(visitorKey) ?? 'null')).toEqual({
         format: 'audio',
         seconds: 600,
         duration: 1800,
@@ -538,6 +657,29 @@ test('a visitor keeps the place in the browser, and nothing is sent', async () =
     expect(audio().currentTime).toBe(600);
     act(() => void jest.advanceTimersByTime(60000));
     expect(mockCalls.every(({ path }) => path.startsWith('reader/versions/8'))).toBe(true);
+});
+
+test('the place of another library on the same address is left alone', async () => {
+    signIn(0);
+    const other = 'freeLibraryListening:https://library.example/other/wp-json/free-library/v1/:8';
+    localStorage.setItem(other, JSON.stringify({ format: 'audio', seconds: 50, duration: 90 }));
+    await open();
+    await known();
+    expect(audio().currentTime).toBe(0);
+    await press(button('Second'));
+    expect(localStorage.getItem(other)).toContain('"seconds":50');
+});
+
+test('the lock screen is told a corrected length', async () => {
+    const setPositionState = jest.fn();
+    Object.defineProperty(navigator, 'mediaSession', {
+        configurable: true,
+        value: { setActionHandler: jest.fn(), setPositionState, playbackState: 'none' },
+    });
+    await open();
+    await say('loadedmetadata', { length: 1805, ready: 4, error: null });
+    expect(setPositionState).toHaveBeenLastCalledWith(expect.objectContaining({ duration: 1805 }));
+    Reflect.deleteProperty(navigator, 'mediaSession');
 });
 
 test('a place that could not be read is said, and can be asked for again', async () => {

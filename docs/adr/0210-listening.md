@@ -17,10 +17,11 @@ The Library stores recordings and offers them as files to download. Nobody can l
    They are not a contents list with times. Wrong chapters are corrected in the file.
 4. **Short answers.** A browser asks for everything from a point on and stops reading when it has enough; the PHP process behind it would wait for hours. Such a request for a recording gets at most 1 MiB, about two
    minutes at 64 kbit/s. A request that names its end, as Safari's do, is answered in full. With a one-hour M4B and MP3, answers of 1 MiB played, jumped and went on in Chrome and Firefox. Not tried on an Apple device.
-5. **An address that runs out** would interrupt a recording that is not public every five minutes. The address of somebody signed in carries the session's nonce, as those of course files do: it goes on with
-   their session, the rights are read again for each piece, and it is of no use to anybody else. A visitor's holds for 15 minutes, the longest there is. After that the page asks for a new one and goes on at the same second.
+5. **An address that runs out** would interrupt a recording that is not public every five minutes. The address of somebody signed in carries the session's nonce and no signature: it goes on with
+   their session, the rights are read again for each piece, and it is of no use to anybody else. Only one that came by a share link is signed as well, for the link's permission. A visitor's holds for 15 minutes, the longest there is. After that the page asks for a new one and goes on at the same second.
 6. **The place** is kept in `reading_progress` with the format `audio` and a locator in seconds. It is private, as reading places are, and in the personal export. Notes on a recording are not offered.
-   A page that stood still asks where the person has gone on since before it plays, and one that could not read the saved place does not write over it. Lists of places name recordings only for clients that ask
+   A page that stood still asks where the person has gone on since before it plays, and one that could not read the saved place does not write over it. When two devices play at once, or one was
+   without a connection, the later save counts, as in the text reader. Lists of places name recordings only for clients that ask
    (`with_recordings=1`), because earlier ones refuse a format they do not know.
 7. **Editions of a recording** come back by the command of ADR-0209, with the voice named, and readers are told that a synthetic voice reads them.
 
