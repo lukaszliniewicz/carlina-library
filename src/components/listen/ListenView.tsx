@@ -133,11 +133,18 @@ const ListenView = () => {
             texts.find((row) => row.format === format);
         return file ? [file] : [];
     });
+    const details = ({
+        language_code: code,
+        variant_label: label,
+    }: ListeningPayload['recordings'][number]) =>
+        fileDetailLine(label, code && code !== 'und' ? getItemLanguageLabel(code) : '');
+    /** The file's own name helps where two recordings would read the same. */
     const recordingName = (recording: ListeningPayload['recordings'][number]) => {
-        const { language_code: code, variant_label: label, original_filename: file } = recording;
-        return (
-            fileDetailLine(label, code && code !== 'und' ? getItemLanguageLabel(code) : '') || file
-        );
+        const name = details(recording);
+        const alike = recordings.filter((each) => details(each) === name).length > 1;
+        return [name, alike || !name ? recording.original_filename : '']
+            .filter(Boolean)
+            .join(' · ');
     };
 
     return (

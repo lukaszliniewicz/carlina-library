@@ -760,6 +760,24 @@ test('offers the text, the other recordings, and what a machine made', async () 
     expect(where).toBe('/listen/12');
 });
 
+test('recordings that read the same are told apart by their files', async () => {
+    const usual = mockAnswer;
+    mockAnswer = (request) =>
+        request.path.startsWith('reader/versions/8')
+            ? answer({ recordings: [recording(8), recording(12), recording(13, 'Read by Alex')] })
+            : usual(request);
+    await open();
+    const names = [...host.querySelectorAll('select')]
+        .flatMap((field) => [...field.options])
+        .filter(({ value }) => ['8', '12', '13'].includes(value))
+        .map(({ text }) => text);
+    expect(names).toEqual([
+        'English · book-8.m4b',
+        'English · book-12.m4b',
+        'Read by Alex · English',
+    ]);
+});
+
 test('an answer for something to read is not taken for a recording', async () => {
     mockAnswer = () => readerPayload();
     await open();
