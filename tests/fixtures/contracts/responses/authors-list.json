@@ -23,6 +23,7 @@
         "date_created": "<datetime>",
         "date_modified": "<datetime>",
         "aliases": [],
+        "identifiers": {},
         "network_user_name": "",
         "network_user_avatar": "",
         "network_user_link": "",
@@ -42,6 +43,8 @@
                     "attributes": []
                 }
             ]
-        }
+        },
+        "certainty": "printed",
+        "certainty_note": ""
     }
 ]

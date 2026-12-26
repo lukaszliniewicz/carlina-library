@@ -108,6 +108,18 @@ final class Filecmd_Author_Alias_WPDB extends wpdb {
 	 * @var int
 	 */
 	public int $author_unexpected_effects = 0;
+	/**
+	 * Table that keeps the former addresses of people.
+	 *
+	 * @var string
+	 */
+	public string $author_address_table = '';
+	/**
+	 * Armed writes of a former address, which a changed slug makes.
+	 *
+	 * @var int
+	 */
+	public int $author_address_writes = 0;
 
 	/**
 	 * Observe native calls and send selected invalid-column faults to the engine.
@@ -149,6 +161,8 @@ final class Filecmd_Author_Alias_WPDB extends wpdb {
 			if ( 1 === preg_match( '/^(SAVEPOINT|RELEASE|START|ROLLBACK|COMMIT)\b/i', $query, $control ) ) {
 				$name                                 = strtolower( $control[1] );
 				$this->author_control_counts[ $name ] = ( $this->author_control_counts[ $name ] ?? 0 ) + 1;
+			} elseif ( '' !== $this->author_address_table && str_starts_with( $query, 'REPLACE INTO `' . $this->author_address_table . '` ' ) ) {
+				++$this->author_address_writes;
 			} elseif ( ! $primary_update && ! $control_update ) {
 				++$this->author_unexpected_effects;
 			}
@@ -393,6 +407,7 @@ function filecmd_author_public_save_case( string $point, int $principal_id ): ar
 	$original         = $wpdb;
 	$authors          = filecmd_table( 'authors' );
 	$aliases          = filecmd_table( 'author_aliases' );
+	$addresses        = filecmd_table( 'author_addresses' );
 	$ids              = array();
 	$actor            = null;
 	$effects          = array(
@@ -489,6 +504,7 @@ function filecmd_author_public_save_case( string $point, int $principal_id ): ar
 		$actor->author_read_table     = $authors;
 		$actor->author_primary_target = $ids[0];
 		$actor->author_user_table     = $original->users;
+		$actor->author_address_table  = $addresses;
 		$actor->author_identity_user  = $principal_id;
 		$connection                   = $actor->get_var( 'SELECT CONNECTION_ID()' );
 		filecmd_assert( is_string( $connection ) && (int) $connection > 0 && $connection !== $original->get_var( 'SELECT CONNECTION_ID()' ) && false === Free_Library_Transaction_State::is_active( $actor ), 'Native custom slug actor lacks an independent idle connection.' );
@@ -566,6 +582,8 @@ function filecmd_author_public_save_case( string $point, int $principal_id ): ar
 		if ( $control_case ) {
 			$writes = in_array( $point, array( 'control_healthy', 'commit_refused' ), true ) ? 1 : 0;
 			filecmd_assert( $writes === $actor->author_primary_attempts && 0 === $actor->author_primary_failures && 0 === $actor->author_read_native_failures && 0 === $actor->author_unexpected_effects, 'Native control case missed its exact primary attempt or reached other DML.' );
+			$former = $original->get_col( $original->prepare( 'SELECT slug FROM %i WHERE author_id = %d', $addresses, $ids[0] ) );
+			filecmd_assert( $writes === $actor->author_address_writes && ( $healthy ? array( $before['authors'][0]['slug'] ) : array() ) === $former, 'A changed slug did not keep exactly its former address, or a refused save kept one.' );
 			filecmd_assert( ( $healthy ? 0 : 1 ) === $refusals, 'Native control refusal did not intercept exactly its selected actual wpdb query.' );
 			filecmd_assert( array() === array_diff( array_keys( $actor->author_control_counts ), array( 'savepoint', 'release', 'start', 'commit', 'rollback' ) ) && 1 === ( $actor->author_control_counts['start'] ?? 0 ) && ( $writes ? 1 : 0 ) === ( $actor->author_control_counts['commit'] ?? 0 ) && ( $healthy ? 0 : 1 ) === ( $actor->author_control_counts['rollback'] ?? 0 ), 'Native control case retried or used an unexpected transaction control.' );
 		} elseif ( $primary ) {
@@ -632,6 +650,7 @@ function filecmd_author_public_save_case( string $point, int $principal_id ): ar
 			$actor->close();
 		}
 		foreach ( $ids as $id ) {
+			filecmd_assert( false !== $original->delete( $addresses, array( 'author_id' => $id ), array( '%d' ) ), 'Native custom slug cleanup could not remove its former addresses.' );
 			filecmd_assert( false !== $original->delete( $aliases, array( 'author_id' => $id ), array( '%d' ) ) && 1 === $original->delete( $authors, array( 'id' => $id ), array( '%d' ) ), 'Native custom slug cleanup could not remove its exact owned rows.' );
 			filecmd_assert( array() === filecmd_author_alias_image( $original, $aliases, $id ) && null === $original->get_var( $original->prepare( 'SELECT id FROM %i WHERE id = %d', $authors, $id ) ) && '' === $original->last_error, 'Native custom slug cleanup retained a seeded row.' );
 		}
