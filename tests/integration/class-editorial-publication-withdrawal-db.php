@@ -119,12 +119,18 @@ final class Editorial_Publication_Withdrawal_DB extends wpdb {
 	 * @return bool Whether the fixed language write matches.
 	 */
 	private function is_language_update( string $query ): bool {
-		$expected = $this->prepare(
-			"UPDATE %i SET workflow_status = 'approved' WHERE course_id = %d AND workflow_status = 'published'",
-			$this->prefix . 'iarf_lms_course_languages',
-			$this->withdrawal_course_id
-		);
-		return is_string( $expected ) && $expected === $query;
+		// Newer versions of the host also write the time of the change.
+		foreach ( array( '', ', updated_at = UTC_TIMESTAMP()' ) as $time ) {
+			$expected = $this->prepare(
+				"UPDATE %i SET workflow_status = 'approved'{$time} WHERE course_id = %d AND workflow_status = 'published'",
+				$this->prefix . 'iarf_lms_course_languages',
+				$this->withdrawal_course_id
+			);
+			if ( is_string( $expected ) && $expected === $query ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
