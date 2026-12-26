@@ -298,6 +298,9 @@ final class File_Service_Test_DB {
 			if ( false !== strpos( $query, 'content_revision' ) ) return $this->items[ $id ]['content_revision'];
 			if ( false !== strpos( $query, 'extra_data' ) ) return $this->items[ $id ]['extra_data'];
 		}
+		if ( 'versions' === $table && 0 === strpos( $query, 'SELECT source_metadata ' ) ) {
+			return $this->versions[ $this->id_arg( $query, 'id' ) ]['source_metadata'] ?? null;
+		}
 		if ( 'versions' === $table && false !== strpos( $query, 'COUNT(*)' ) ) {
 			$item_id = $this->id_arg( $query, 'item_id' );
 			$exclude_id = $this->id_arg( $query, 'id <>' );
@@ -2071,11 +2074,21 @@ $db->items[91]['source_value'] = 'local://old-epub';
 seed_version( $db, 910, array( 'item_id' => 91, 'file_type' => 'epub', 'source_value' => 'local://old-epub', 'original_filename' => 'old.epub', 'is_primary' => 1 ) );
 $upload = array( 'item_id' => 0, 'author_id' => 91, 'file_type' => 'epub', 'source_value' => 'local://cipher-epub', 'original_filename' => 'new.epub.enc', 'is_encrypted' => 1 );
 seed_version( $db, 911, $upload );
+// A contents list was read from it when it came.
+$contents = static function ( int $id ) use ( $db ): void {
+	$json = '[{"id":"one","label":"One","children":[]}]';
+	$db->tocs[ $id ] = array( 'version_id' => $id, 'draft_json' => $json, 'draft_content_hash' => hash( 'sha256', $json ), 'draft_source_fingerprint' => ( new Free_Library_Version_TOC_Service() )->source_fingerprint( (object) $db->versions[ $id ] ) );
+};
+$current = static fn( int $id ): bool => ( new Free_Library_Version_TOC_Service() )->source_fingerprint( (object) $db->versions[ $id ] ) === $db->tocs[ $id ]['draft_source_fingerprint'];
+$contents( 911 );
 $ask = array( 'staged_version_id' => 911, 'expected_revision' => 1, 'idempotency_key' => 'epub-encrypted-attach', 'expected_sha256' => $new_epub_sha );
 check( is_array( $svc->preview_attach_epub( 91, $ask, 91 ) ) && is_array( $svc->execute_attach_epub( 91, $ask, 91 ) ) && 'new.epub' === $db->versions[911]['original_filename'], 'an encrypted e-book is attached under its own name' );
+check( $current( 911 ), 'and its contents list is still of this file' );
 seed_version( $db, 912, $upload );
+$contents( 912 );
 $ask = array( 'old_version_id' => 910, 'staged_version_id' => 912, 'expected_revision' => 2, 'idempotency_key' => 'epub-encrypted-replace', 'expected_sha256' => $new_epub_sha );
 check( is_array( $svc->execute_replace_epub( 91, $ask, 91 ) ) && 'new.epub' === $db->versions[912]['original_filename'], 'and replaces another one under it' );
+check( $current( 912 ) && isset( json_decode( (string) $db->versions[912]['source_metadata'], true )['epub_replacement'] ), 'with its contents list and the mark of the replacement' );
 check( 'new.epub.enc' === Free_Library_Item_File_Service::uploaded_name( (object) array( 'original_filename' => 'new.epub.enc', 'is_encrypted' => 0 ) ), 'the ending of a file that is not encrypted is its own' );
 @unlink( $cipher_epub_path );
 

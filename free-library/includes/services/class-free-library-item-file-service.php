@@ -2887,6 +2887,12 @@ class Free_Library_Item_File_Service {
 				$this->cleanup_temp( $materialized );
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'item_file_replace_failed', 500 ) );
 			}
+			// A contents list that was read from the upload goes on with it under its own name.
+			$toc_result = Free_Library_Version_TOC_Rebind::locked( $locked_staged, array( 'original_filename' => $safe_name ) );
+			if ( is_wp_error( $toc_result ) ) {
+				$this->cleanup_temp( $materialized );
+				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, $toc_result );
+			}
 			$mark_old = $wpdb->update(
 				$versions_table,
 				$old_updates,
@@ -3532,6 +3538,12 @@ class Free_Library_Item_File_Service {
 			if ( false === $attach || ! empty( $wpdb->last_error ) ) {
 				$this->cleanup_temp( $materialized );
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'item_file_attach_failed', 500 ) );
+			}
+			// A contents list that was read from the upload goes on with it under its own name.
+			$toc_result = Free_Library_Version_TOC_Rebind::locked( $locked_staged, array( 'original_filename' => $safe_name ) );
+			if ( is_wp_error( $toc_result ) ) {
+				$this->cleanup_temp( $materialized );
+				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, $toc_result );
 			}
 
 			$new_revision = $current_revision + 1;

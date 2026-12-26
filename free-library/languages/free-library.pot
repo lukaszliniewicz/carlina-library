@@ -428,7 +428,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:299
 #: free-library/includes/services/class-free-library-bibliography-service.php:426
 #: free-library/includes/services/class-free-library-document-resource-service.php:145
-#: free-library/includes/services/class-free-library-edition-service.php:1172
+#: free-library/includes/services/class-free-library-edition-service.php:1177
 #: free-library/includes/services/class-free-library-item-command-service.php:650
 #: free-library/includes/services/class-free-library-item-read-service.php:3221
 #: free-library/includes/services/class-free-library-item-read-service.php:3296
@@ -2470,7 +2470,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:754
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
 #: free-library/includes/services/class-free-library-doctor.php:168
-#: free-library/includes/services/class-free-library-edition-service.php:1155
+#: free-library/includes/services/class-free-library-edition-service.php:1160
 #: free-library/includes/services/class-free-library-upload-storage.php:80
 msgid "The request is incomplete or a value in it is not valid. Check what you typed."
 msgstr ""
@@ -2847,7 +2847,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-item-activity-command.php:117
 #: free-library/includes/services/class-free-library-item-command-service.php:1536
 #: free-library/includes/services/class-free-library-item-file-service.php:237
-#: free-library/includes/services/class-free-library-item-file-service.php:4813
+#: free-library/includes/services/class-free-library-item-file-service.php:4825
 #: free-library/includes/services/class-free-library-item-pdf-cover-service.php:128
 #: free-library/includes/services/class-free-library-item-pdf-cover-service.php:320
 #: free-library/includes/services/class-free-library-item-write-service.php:2268
@@ -3630,7 +3630,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:223
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:277
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:378
-#: free-library/includes/services/class-free-library-item-file-service.php:4789
+#: free-library/includes/services/class-free-library-item-file-service.php:4801
 #: free-library/includes/services/class-free-library-version-navigation-service.php:1177
 #: free-library/includes/services/class-free-library-version-toc-service.php:2048
 msgid "The media version was not found."
@@ -3674,8 +3674,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:390
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:398
 #: free-library/includes/services/class-free-library-doctor.php:231
-#: free-library/includes/services/class-free-library-edition-service.php:1171
-#: free-library/includes/services/class-free-library-item-file-service.php:4788
+#: free-library/includes/services/class-free-library-edition-service.php:1176
+#: free-library/includes/services/class-free-library-item-file-service.php:4800
 msgid "The item was not found."
 msgstr ""
 
@@ -4292,7 +4292,7 @@ msgid "No book found for this ISBN with Open Library."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-bucket-storage.php:362
-#: free-library/includes/services/class-free-library-edition-service.php:1174
+#: free-library/includes/services/class-free-library-edition-service.php:1179
 msgid "This file is too large."
 msgstr ""
 
@@ -4468,78 +4468,78 @@ msgstr ""
 msgid "A requested version was replaced by a newer copy."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1156
+#: free-library/includes/services/class-free-library-edition-service.php:1161
 msgid "The request has a field that this command does not know."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1157
+#: free-library/includes/services/class-free-library-edition-service.php:1162
 msgid "This key was already used for another edition. Choose a new one."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1158
+#: free-library/includes/services/class-free-library-edition-service.php:1163
 msgid "The original file is not a file of this item."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1159
+#: free-library/includes/services/class-free-library-edition-service.php:1164
 msgid "An edition cannot be made from this file. An e-book is made from a PDF, a recording from a PDF or an EPUB, and the item has to still have it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1160
+#: free-library/includes/services/class-free-library-edition-service.php:1165
 msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1161
+#: free-library/includes/services/class-free-library-edition-service.php:1166
 msgid "The original file has changed since the edition was made from it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1162
+#: free-library/includes/services/class-free-library-edition-service.php:1167
 msgid "The original file could not be read just now. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1163
-#: free-library/includes/services/class-free-library-item-file-service.php:4790
+#: free-library/includes/services/class-free-library-edition-service.php:1168
+#: free-library/includes/services/class-free-library-item-file-service.php:4802
 msgid "The staged file was not found."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1164
+#: free-library/includes/services/class-free-library-edition-service.php:1169
 msgid "This item already has this file as an edition. Look among its files and in its trash."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1165
+#: free-library/includes/services/class-free-library-edition-service.php:1170
 msgid "The uploaded file is not the one the request describes. Upload it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1166
+#: free-library/includes/services/class-free-library-edition-service.php:1171
 msgid "This item has no such edition."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1167
+#: free-library/includes/services/class-free-library-edition-service.php:1172
 msgid "This edition is in the trash. Restore it before you publish it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1168
+#: free-library/includes/services/class-free-library-edition-service.php:1173
 msgid "State by what right the Library may publish this before you publish it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1169
+#: free-library/includes/services/class-free-library-edition-service.php:1174
 msgid "The item already states its rights. Change them with the item’s details."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1170
+#: free-library/includes/services/class-free-library-edition-service.php:1175
 msgid "The editions could not be read just now. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1173
-#: free-library/includes/services/class-free-library-item-file-service.php:4791
+#: free-library/includes/services/class-free-library-edition-service.php:1178
+#: free-library/includes/services/class-free-library-item-file-service.php:4803
 msgid "The uploaded file is not a recording. Upload an MP3, M4A, M4B, Ogg, WAV or FLAC file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-edition-service.php:1176
+#: free-library/includes/services/class-free-library-edition-service.php:1181
 #: free-library/includes/services/class-free-library-item-file-service.php:225
 #: free-library/includes/services/class-free-library-item-file-service.php:379
 #: free-library/includes/services/class-free-library-item-file-service.php:545
 #: free-library/includes/services/class-free-library-item-file-service.php:687
-#: free-library/includes/services/class-free-library-item-file-service.php:4800
+#: free-library/includes/services/class-free-library-item-file-service.php:4812
 #: free-library/includes/services/class-free-library-version-toc-rebind.php:286
 msgid "The file command could not be completed."
 msgstr ""
@@ -5033,31 +5033,31 @@ msgstr ""
 msgid "The item relation could not be removed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-file-service.php:4792
+#: free-library/includes/services/class-free-library-item-file-service.php:4804
 msgid "A recording cannot be replaced in place. Add the new one beside it and move the old one to the trash."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-file-service.php:4793
+#: free-library/includes/services/class-free-library-item-file-service.php:4805
 msgid "This file is read from a folder on the server. Remove it and add another file instead."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-file-service.php:4794
+#: free-library/includes/services/class-free-library-item-file-service.php:4806
 msgid "The primary file cannot be withdrawn from readers. Make another file primary first."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-file-service.php:4795
+#: free-library/includes/services/class-free-library-item-file-service.php:4807
 msgid "Subtitle files cannot be withdrawn from readers on their own."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-file-service.php:4796
+#: free-library/includes/services/class-free-library-item-file-service.php:4808
 msgid "This file is already withdrawn from readers."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-file-service.php:4797
+#: free-library/includes/services/class-free-library-item-file-service.php:4809
 msgid "This file is not withdrawn from readers."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-file-service.php:4798
+#: free-library/includes/services/class-free-library-item-file-service.php:4810
 msgid "A program made this file. State by what right the Library may publish the work, then offer it again."
 msgstr ""
 
