@@ -184,6 +184,9 @@ final class Uploads_Media_Delivery_WPDB {
 			if ( false !== strpos( $query, "readiness_status='ready'" ) && 'ready' !== ( $version->readiness_status ?? '' ) ) {
 				return null;
 			}
+			if ( false !== strpos( $query, "readiness_status IN ('ready','waiting')" ) && ! in_array( $version->readiness_status ?? '', array( 'ready', 'waiting' ), true ) ) {
+				return null;
+			}
 			if ( preg_match( '/WHERE id = ([0-9]+)/', $query, $match ) && (int) ( $version->id ?? 0 ) !== (int) $match[1] ) {
 				return null;
 			}

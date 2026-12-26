@@ -71,6 +71,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-frontend-ass
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-media-capability.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-projection-classifier.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-version-withdrawal.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-derived-editions.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-authoring-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-membership-adapter.php';
@@ -88,6 +89,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-files-moving.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-stored-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-doctor.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-edition-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-group-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-directory-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-creator-presentation-adapter.php';
@@ -375,6 +377,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-links-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-stored-files-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-doctor-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-editions-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-upload-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-storage-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-document-resource-controller.php';
@@ -434,6 +437,7 @@ class Free_Library {
 		Free_Library_Document_Fingerprints::register_hooks();
 		Free_Library_Contents_Index::register_hooks();
 		Free_Library_Origins::register_hooks();
+		Free_Library_Derived_Editions::register_hooks();
 		Free_Library_Stored_Files_Look::register_hooks();
 		Free_Library_Stored_Files_Deletion::register_hooks();
 		Free_Library_Stored_Files_Moving::register_hooks();
@@ -1667,6 +1671,12 @@ class Free_Library {
 			if ( ! Free_Library_Origins::exists() ) {
 				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
 				error_log( 'Free Library upgrade: the table of file origins is missing; retrying after a short backoff.' );
+				return;
+			}
+			// Editions made by machine cannot be taken in without their record.
+			if ( ! Free_Library_Derived_Editions::exists() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the table of derived editions is missing; retrying after a short backoff.' );
 				return;
 			}
 			// People are saved with a certainty, identifiers and former addresses.

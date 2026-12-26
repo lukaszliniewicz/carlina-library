@@ -19,7 +19,7 @@ final class Free_Library_MCP_Tool_Schemas {
 	 * @return array<array-key,mixed>
 	 */
 	public static function get_list_input_schema() {
-		$resources = array( 'items', 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'terms', 'comments', 'reading_progress', 'annotations', 'digest', 'user_bookmarks' );
+		$resources = array( 'items', 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'terms', 'comments', 'reading_progress', 'annotations', 'digest', 'user_bookmarks', 'editions' );
 		$defs      = array(
 			'params'   => self::get_open_params_schema(),
 			'response' => self::get_response_input_schema(),
@@ -44,7 +44,7 @@ final class Free_Library_MCP_Tool_Schemas {
 				'properties'           => array(
 					'resource' => array(
 						'type' => 'string',
-						'enum' => array( 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'comments', 'reading_progress', 'annotations', 'digest' ),
+						'enum' => array( 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'comments', 'reading_progress', 'annotations', 'digest', 'editions' ),
 					),
 					'params'   => $params,
 					'response' => $response,
@@ -966,7 +966,7 @@ final class Free_Library_MCP_Tool_Schemas {
 		return array(
 			'type'                 => 'object',
 			'additionalProperties' => false,
-			'description'          => 'Revision-checked bibliography patch. An omitted relations, provenance, or language_codes section is preserved; a supplied relations array replaces the typed edges (never reference edges), an explicit provenance object replaces its section, and an explicit language array (including []) replaces the stored codes. Does not translate bytes, publish an item, or modify the source record.',
+			'description'          => 'Revision-checked bibliography patch. An omitted relations, provenance, language_codes, or rights section is preserved; a supplied rights object replaces the statement of rights; a supplied relations array replaces the typed edges (never reference edges), an explicit provenance object replaces its section, and an explicit language array (including []) replaces the stored codes. Does not translate bytes, publish an item, or modify the source record.',
 			'properties'           => array(
 				'expected_revision' => array(
 					'type'    => 'integer',
@@ -987,6 +987,28 @@ final class Free_Library_MCP_Tool_Schemas {
 						'maxLength' => 35,
 					),
 					'description' => 'Actual document languages. Empty means not established, not the interface or course language.',
+				),
+				'rights'            => array(
+					'type'                 => 'object',
+					'additionalProperties' => false,
+					'description'          => 'Why this item may be offered; an edition made by machine cannot be published without it. State only what the person has told you. An empty basis takes the statement back.',
+					'properties'           => array(
+						'basis' => array(
+							'type' => 'string',
+							'enum' => array( '', 'public_domain', 'own', 'permission' ),
+						),
+						'from'  => array(
+							'type'        => 'string',
+							'maxLength'   => 300,
+							'description' => 'Who gave permission. Required for permission, otherwise empty.',
+						),
+						'date'  => array(
+							'type'      => 'string',
+							'maxLength' => 50,
+						),
+						'note'  => $short_text,
+					),
+					'required'             => array( 'basis' ),
 				),
 				'provenance'        => array(
 					'type'                 => 'object',
@@ -2630,11 +2652,137 @@ final class Free_Library_MCP_Tool_Schemas {
 			'required'             => array( 'action', 'data' ),
 		);
 
+		$hex_schema      = array(
+			'type'    => 'string',
+			'pattern' => '^[a-f0-9]{64}$',
+		);
+		$attach_edition  = array(
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'properties'           => array_merge(
+				$file_command_properties,
+				array(
+					'action' => array(
+						'const'       => 'attach_edition',
+						'description' => 'Bring back an EPUB a program made from a PDF of the item. It waits, unseen by readers, until somebody publishes it.',
+					),
+					'data'   => array(
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'properties'           => array(
+							'item_id'                         => array( '$ref' => '#/$defs/id' ),
+							'kind'                            => array( 'const' => 'text' ),
+							'source_version_id'               => array( '$ref' => '#/$defs/id' ),
+							'source_sha256'                   => $hex_schema + array( 'description' => 'SHA-256 of the original bytes the program worked on.' ),
+							'staged_version_id'               => array( '$ref' => '#/$defs/staged_version_id' ),
+							'sha256'                          => $hex_schema + array( 'description' => 'SHA-256 of the uploaded EPUB.' ),
+							'made_with'                       => array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => array(
+									'tool'     => array(
+										'type'      => 'string',
+										'minLength' => 1,
+										'maxLength' => 100,
+									),
+									'version'  => array(
+										'type'      => 'string',
+										'maxLength' => 50,
+									),
+									'model'    => array(
+										'type'      => 'string',
+										'maxLength' => 200,
+									),
+									'voice'    => array(
+										'type'      => 'string',
+										'maxLength' => 200,
+									),
+									'settings' => array(
+										'type'                 => 'object',
+										'maxProperties'        => 40,
+										'additionalProperties' => array( 'type' => array( 'string', 'number', 'boolean' ) ),
+									),
+									'made_at'  => array(
+										'type'   => 'string',
+										'format' => 'date-time',
+									),
+								),
+								'required'             => array( 'tool' ),
+							),
+							'language_code'                   => array( 'type' => 'string' ),
+							'label'                           => array(
+								'type'      => 'string',
+								'maxLength' => 100,
+							),
+							'file_name'                       => array( '$ref' => '#/$defs/file_name' ),
+							'key'                             => array(
+								'type'        => 'string',
+								'minLength'   => 16,
+								'maxLength'   => 128,
+								'description' => 'Your own key. Repeat it to ask again after a lost answer.',
+							),
+							'live_change_authorized'          => $live_change_schema,
+							'iarf_mcp_live_change_authorized' => $live_change_schema,
+						),
+						'required'             => array( 'item_id', 'kind', 'source_version_id', 'source_sha256', 'staged_version_id', 'sha256', 'made_with', 'key' ),
+					),
+				)
+			),
+			'required'             => array( 'action', 'data' ),
+		);
+		$publish_edition = array(
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'properties'           => array_merge(
+				$file_command_properties,
+				array(
+					'action' => array(
+						'const'       => 'publish_edition',
+						'description' => 'Offer a waiting edition to readers. Only when the person asks for it.',
+					),
+					'data'   => array(
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'properties'           => array(
+							'item_id'                         => array( '$ref' => '#/$defs/id' ),
+							'version_id'                      => array( '$ref' => '#/$defs/id' ),
+							'rights'                          => array(
+								'type'                 => 'object',
+								'description'          => 'Why the Library may publish it, when the item does not say yet. Ask the person; never guess.',
+								'additionalProperties' => false,
+								'properties'           => array(
+									'basis' => array( 'enum' => array( 'public_domain', 'own', 'permission' ) ),
+									'from'  => array(
+										'type'        => 'string',
+										'maxLength'   => 300,
+										'description' => 'Who gave permission; only with basis=permission.',
+									),
+									'date'  => array(
+										'type'      => 'string',
+										'maxLength' => 50,
+									),
+									'note'  => array(
+										'type'      => 'string',
+										'maxLength' => 500,
+									),
+								),
+								'required'             => array( 'basis' ),
+							),
+							'live_change_authorized'          => $live_change_schema,
+							'iarf_mcp_live_change_authorized' => $live_change_schema,
+						),
+						'required'             => array( 'item_id', 'version_id' ),
+					),
+				)
+			),
+			'required'             => array( 'action', 'data' ),
+		);
+
 		return array(
 			'$schema' => 'https://json-schema.org/draft/2020-12/schema',
 			'type'    => 'object',
 			'$defs'   => $defs,
-			'oneOf'   => array( $gdrive_stage, $gdrive_process, $item_pdf_cover, $other_actions, $cancel_staged_file, $rename_item_file, $replace_item_pdf, $rollback_item_pdf, $attach_staged_epub, $trash_item_file, $restore_item_file, $purge_item_file, $replace_item_epub, $rollback_item_epub, $withdraw_item_file, $reinstate_item_file ),
+			'oneOf'   => array( $gdrive_stage, $gdrive_process, $item_pdf_cover, $other_actions, $cancel_staged_file, $rename_item_file, $replace_item_pdf, $rollback_item_pdf, $attach_staged_epub, $trash_item_file, $restore_item_file, $purge_item_file, $replace_item_epub, $rollback_item_epub, $withdraw_item_file, $reinstate_item_file, $attach_edition, $publish_edition ),
 		);
 	}
 

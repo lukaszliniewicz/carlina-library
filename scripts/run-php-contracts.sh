@@ -28,6 +28,7 @@ php_tests=(
   tests/uploads-staging-authority-regression.php
   tests/lms-material-metadata-policy.test.php
   tests/lms-reader-preview.test.php
+  tests/edition-waiting.test.php
   tests/public-document-resource.test.php
   tests/version-navigation-service.test.php
   tests/sharing-token-regression.php
@@ -235,6 +236,7 @@ php_tests=(
   tests/stored-files-deletion.test.php
   tests/stored-files-move.test.php
   tests/doctor.test.php
+  tests/derived-editions.test.php
   tests/item-read-editable-canonical-media-regression.php
   tests/item-read-content-policy-boundary-regression.php
   tests/item-cover-policy-boundary-regression.php
@@ -366,6 +368,7 @@ php_tests=(
   tests/reconciliation-legacy-schema.test.php
   tests/rest-controller-regressions.php
   tests/resource-translation-backend.test.php
+  tests/item-rights-writers.test.php
   tests/router-sql-boundary-regression.php
   tests/search-digest-boundary-regression.php
   tests/searches-rest-boundary-regression.php

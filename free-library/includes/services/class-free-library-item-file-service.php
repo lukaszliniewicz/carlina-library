@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/class-free-library-item-file-materializer.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
 
 if ( ! class_exists( 'Free_Library_Version_TOC_Rebind' ) ) {
 	require_once __DIR__ . '/class-free-library-version-toc-rebind.php';
@@ -1365,7 +1366,8 @@ class Free_Library_Item_File_Service {
 		if ( (int) ( $version->item_id ?? 0 ) !== (int) $item_id ) {
 			return self::invalid( 'library_version_item_mismatch', 409 );
 		}
-		if ( 'ready' !== strtolower( trim( (string) ( $version->readiness_status ?? 'ready' ) ) ) ) {
+		// An edition that waits to be published is named like any file (ADR-0209).
+		if ( ! in_array( strtolower( trim( (string) ( $version->readiness_status ?? 'ready' ) ) ), array( 'ready', Free_Library_Derived_Editions::WAITING ), true ) ) {
 			return self::invalid( 'library_version_not_ready', 409 );
 		}
 		if ( self::version_is_superseded( $version ) ) {
@@ -1466,6 +1468,9 @@ class Free_Library_Item_File_Service {
 			return $stage_check;
 		}
 		$old_check = $this->validate_replaceable_old_row( $old, $format );
+		if ( ! is_wp_error( $old_check ) ) {
+			$old_check = $this->assert_rights_stated( $item, $old );
+		}
 		if ( is_wp_error( $old_check ) ) {
 			return $old_check;
 		}
@@ -1602,6 +1607,10 @@ class Free_Library_Item_File_Service {
 			return self::invalid( 'library_version_not_ready', 409 );
 		} elseif ( array_key_exists( 'file_trash_v1', self::decode_version_meta( $predecessor->source_metadata ?? null ) ) ) {
 			return self::invalid( 'item_file_trash_marker_invalid', 409 );
+		}
+		$rights_check = $this->assert_rights_stated( $item, $predecessor );
+		if ( is_wp_error( $rights_check ) ) {
+			return $rights_check;
 		}
 		$prior_cover = 'pdf' === $format ? self::replacement_prior_cover( $predecessor ) : null;
 		return array(
@@ -2069,7 +2078,7 @@ class Free_Library_Item_File_Service {
 			if ( (int) ( $version->item_id ?? 0 ) !== $item_id ) {
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'library_version_item_mismatch', 409 ) );
 			}
-			if ( 'ready' !== strtolower( trim( (string) ( $version->readiness_status ?? 'ready' ) ) ) ) {
+			if ( ! in_array( strtolower( trim( (string) ( $version->readiness_status ?? 'ready' ) ) ), array( 'ready', Free_Library_Derived_Editions::WAITING ), true ) ) {
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'library_version_not_ready', 409 ) );
 			}
 			if ( self::version_is_superseded( $version ) ) {
@@ -2405,7 +2414,7 @@ class Free_Library_Item_File_Service {
 				$metadata = self::decode_version_meta( $version->source_metadata ?? null );
 				unset( $metadata['file_trash_v1'] );
 				$version_updates = array(
-					'readiness_status' => 'ready',
+					'readiness_status' => $decision['state'],
 					'is_primary'       => $decision['primary'] ? 1 : 0,
 					'source_metadata'  => wp_json_encode( $metadata ),
 				);
@@ -2616,6 +2625,9 @@ class Free_Library_Item_File_Service {
 			return self::invalid( 'library_version_item_mismatch', 409 );
 		}
 		$old_check = $this->validate_replaceable_old_row( $old, $format );
+		if ( ! is_wp_error( $old_check ) ) {
+			$old_check = $this->assert_rights_stated( $auth['item'], $old );
+		}
 		if ( is_wp_error( $old_check ) ) {
 			return $old_check;
 		}
@@ -2730,6 +2742,9 @@ class Free_Library_Item_File_Service {
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'library_version_item_mismatch', 409 ) );
 			}
 			$locked_old_check = $this->validate_replaceable_old_row( $locked_old, $format );
+			if ( ! is_wp_error( $locked_old_check ) ) {
+				$locked_old_check = $this->assert_rights_stated( $locked_item, $locked_old );
+			}
 			if ( is_wp_error( $locked_old_check ) ) {
 				$this->cleanup_temp( $materialized );
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, $locked_old_check );
@@ -2878,6 +2893,11 @@ class Free_Library_Item_File_Service {
 				array( 'id' => $normalized['old_version_id'] )
 			);
 			if ( false === $mark_old || ! empty( $wpdb->last_error ) ) {
+				$this->cleanup_temp( $materialized );
+				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'item_file_replace_failed', 500 ) );
+			}
+			// A corrected e-book made by machine is still one, so the record goes with it.
+			if ( 'epub' === $format && ! Free_Library_Derived_Editions::inherit( $locked_old, $normalized['staged_version_id'], $materialized['sha256'], (int) $materialized['bytes'] ) ) {
 				$this->cleanup_temp( $materialized );
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'item_file_replace_failed', 500 ) );
 			}
@@ -3141,6 +3161,10 @@ class Free_Library_Item_File_Service {
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'library_version_not_ready', 409 ) );
 			} elseif ( array_key_exists( 'file_trash_v1', self::decode_version_meta( $locked_old->source_metadata ?? null ) ) ) {
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'item_file_trash_marker_invalid', 409 ) );
+			}
+			$rights_check = $this->assert_rights_stated( $locked_item, $locked_old );
+			if ( is_wp_error( $rights_check ) ) {
+				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, $rights_check );
 			}
 
 			$capacity = Free_Library_Item_File_Receipt_Journal::assert_receipt_capacity( $locked_extra, $normalized['idempotency_key'] );
@@ -4100,7 +4124,8 @@ class Free_Library_Item_File_Service {
 		if ( (int) ( $version->item_id ?? 0 ) < 1 || (int) ( $version->item_id ?? 0 ) !== (int) ( $item->id ?? 0 ) ) {
 			return self::invalid( 'library_version_item_mismatch', 409 );
 		}
-		if ( 'ready' !== strtolower( trim( (string) ( $version->readiness_status ?? '' ) ) ) ) {
+		// A waiting edition is discarded by putting it in the trash (ADR-0209).
+		if ( ! in_array( strtolower( trim( (string) ( $version->readiness_status ?? '' ) ) ), array( 'ready', Free_Library_Derived_Editions::WAITING ), true ) ) {
 			return self::invalid( 'library_version_not_ready', 409 );
 		}
 		$source_type = strtolower( trim( (string) ( $version->source_type ?? '' ) ) );
@@ -4187,7 +4212,23 @@ class Free_Library_Item_File_Service {
 		if ( ! Free_Library_Version_Withdrawal::is_withdrawn( $version ) ) {
 			return self::invalid( 'item_file_not_withdrawn', 409 );
 		}
-		return true;
+		// The statement of rights may have been taken back while the file was withdrawn.
+		return $this->assert_rights_stated( $item, $version );
+	}
+
+	/**
+	 * Refuse to offer readers a file that a program made while the item does not say by what right (ADR-0209).
+	 *
+	 * @param object $item Raw SELECT * item row with dynamic properties.
+	 * @param object $version Version to be offered, or the one whose correction takes its place.
+	 * @return true|WP_Error
+	 */
+	private function assert_rights_stated( $item, $version ) {
+		$covered = Free_Library_Bibliography_Service::rights_cover( $version, $item->extra_data ?? null );
+		if ( null === $covered ) {
+			return self::invalid( 'item_file_database_unavailable', 500 );
+		}
+		return $covered ? true : self::invalid( 'item_file_rights_missing', 409 );
 	}
 
 	/**
@@ -4232,14 +4273,33 @@ class Free_Library_Item_File_Service {
 	 * @param object               $item Raw SELECT * item row with dynamic properties.
 	 * @param object               $version Raw SELECT * item-version row with dynamic properties.
 	 * @param ValidatedTrashMarker $marker Validated trash marker.
-	 * @return RestoreDecision|WP_Error
+	 * @return array{primary:bool,state:'ready'|'waiting'}|WP_Error
 	 */
 	private function restore_decision( $item, $version, $marker ) {
 		$has_primary = $this->other_active_primary_exists( (int) $item->id, (int) $version->id );
 		if ( is_wp_error( $has_primary ) ) {
 			return $has_primary;
 		}
-		return Free_Library_Item_File_Trash_State::restore_decision( (bool) $has_primary, $marker );
+		// Restoring never publishes: an edition that nobody published, or whose
+		// item no longer says why it may be, waits again and is not the main file (ADR-0209).
+		$records = Free_Library_Derived_Editions::of_files( array( $version ) );
+		if ( null === $records ) {
+			return self::invalid( 'item_file_database_unavailable', 500 );
+		}
+		$record  = $records[ (int) $version->id ] ?? null;
+		$covered = null === $record || null !== Free_Library_Bibliography_Service::rights_from_extra( $item->extra_data ?? null );
+		if ( null !== $record && (int) $record['version_id'] !== (int) $version->id ) {
+			// A link to an edition of another item has no record of its own, so nobody could publish it here.
+			if ( ! $covered ) {
+				return self::invalid( 'item_file_rights_missing', 409 );
+			}
+		} elseif ( null !== $record && ( null === ( $record['published_at'] ?? null ) || ! $covered ) ) {
+			return array(
+				'primary' => false,
+				'state'   => Free_Library_Derived_Editions::WAITING,
+			);
+		}
+		return Free_Library_Item_File_Trash_State::restore_decision( (bool) $has_primary, $marker ) + array( 'state' => 'ready' );
 	}
 
 	/**
@@ -4398,6 +4458,28 @@ class Free_Library_Item_File_Service {
 			return self::invalid( 'item_file_version_superseded', 409 );
 		}
 		return true;
+	}
+
+	/**
+	 * The checks an uploaded EPUB must pass before another command may attach it.
+	 *
+	 * @param object $staged   Raw version row.
+	 * @param int    $actor_id Who attaches it.
+	 * @return true|WP_Error
+	 */
+	public function check_staged_epub( $staged, $actor_id ) {
+		return $this->validate_epub_staged_row( $staged, $actor_id );
+	}
+
+	/**
+	 * Lock the item's row for this transaction and repeat the right to edit it.
+	 *
+	 * @param int $item_id  Item.
+	 * @param int $actor_id Who.
+	 * @return array{item:object}|WP_Error
+	 */
+	public function authorize_item_locked( $item_id, $actor_id ) {
+		return $this->authorize_locked( $item_id, $actor_id );
 	}
 
 	/**
@@ -4678,6 +4760,7 @@ class Free_Library_Item_File_Service {
 			'item_file_withdraw_role_unsupported' => __( 'Subtitle files cannot be withdrawn from readers on their own.', 'free-library' ),
 			'item_file_already_withdrawn'         => __( 'This file is already withdrawn from readers.', 'free-library' ),
 			'item_file_not_withdrawn'             => __( 'This file is not withdrawn from readers.', 'free-library' ),
+			'item_file_rights_missing'            => __( 'A program made this file. State by what right the Library may publish the work, then offer it again.', 'free-library' ),
 		);
 		$message  = $messages[ $code ] ?? __( 'The file command could not be completed.', 'free-library' );
 		return new WP_Error( $code, $message, array_merge( array( 'status' => $status ), $data ) );

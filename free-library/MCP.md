@@ -50,7 +50,7 @@ Derived results such as collection shortcodes retain the same REST read authorit
 | `library_toc`                | Read, replace, and publish a version TOC          | editable state, complete draft replacement, reviewed publication, what entries are and where else they are printed                                                           |
 | `library_translation_runs`   | Run passive metadata translation                  | start, overview, list, status, claim, get_batch, renew, release, submit, cancel, delete                                                                                      |
 | `library_translation_review` | Review translated items by hand                   | summary, items, item, save, publish, check, withdraw, discard, history, version, confirm, accept, return, restore, suggestions, decide_suggestion                                                              |
-| `library_list`               | Paginated and filtered lists                      | items, authors, collections, taxonomies/terms, comments, reading state, annotations, digest, bookmarks, shared records                                                       |
+| `library_list`               | Paginated and filtered lists                      | items, authors, collections, taxonomies/terms, comments, reading state, annotations, digest, bookmarks, shared records, waiting editions                                                       |
 | `library_search`             | Internal and external discovery                   | items, authors, users, contents entries, books, articles                                                                                                                     |
 | `library_preview`            | Side-effect-free mutation planning                | create, update, delete, ensure, upload, TOC, translation-run start/delete, translation-review write actions                                                                   |
 | `library_private_pdf_import` | Durable owner-bound private PDF workflow          | preflight, stage, process, finalize, status                                                                                                                                  |
@@ -58,7 +58,7 @@ Derived results such as collection shortcodes retain the same REST read authorit
 | `library_ensure`             | Idempotently resolve linked records               | canonical Library author for a WordPress user                                                                                                                                |
 | `library_update`             | Update and workflow actions                       | metadata PATCH, relation commands, bibliography sections, activity publication, legacy records, ordering, merges, reading state, bookmarks, moderation                       |
 | `library_delete`             | Permanent deletion or unsharing                   | items, authors, collections, terms, comments, annotations, shares                                                                                                            |
-| `library_upload`             | Prepare/process remote media, attach EPUB formats | Google Drive, YouTube, PDF previews, existing-PDF first-page covers, staged EPUB attach                                                                                      |
+| `library_upload`             | Prepare/process remote media, attach EPUB formats | Google Drive, YouTube, PDF previews, existing-PDF first-page covers, staged EPUB attach, taking in and publishing editions made by machine                                                                                      |
 
 Optional integrations shape the listing, never the contract: `library_upload` shows only the Google Drive and YouTube actions this installation is authorized for, `library_private_pdf_import` is listed only with Google Drive, and item activity is listed only where the host can publish it. The `free-library/contract` metadata still describes the complete static tool set; the legacy `net.iarf.free-library/contract` key carries the same value.
 
@@ -99,6 +99,12 @@ sources you cannot edit. `edit` requires bibliography write authority and,
 unlike `view`, keeps relations to unpublished sources (subject to the source's
 own read policy). Read with `edit` before replacing relations, so the
 replacement is built from the complete set you were shown.
+
+`library_update resource=bibliography` with `data.rights`
+(`{basis, from, date, note}`) states why the item may be offered; an edition
+made by machine needs it before it is published. Leave the section out to keep
+the statement, and state only what the person has told you. `recorded` is
+written by the server.
 
 Each tool publishes closed `oneOf` branches carrying only the top-level
 arguments its resolver consumes, with per-resource required fields such as

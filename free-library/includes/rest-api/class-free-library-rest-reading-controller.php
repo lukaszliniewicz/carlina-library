@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 /**
  * Provides the reading workspace REST routes and response projections.
  *
@@ -212,6 +214,10 @@ class Free_Library_REST_Reading_Controller {
 		if ( is_wp_error( $collection_filter ) ) {
 			return $collection_filter;
 		}
+		$hidden = $this->leave_out_hidden_editions( $where, $values, 'p', $progress_table );
+		if ( is_wp_error( $hidden ) ) {
+			return $hidden;
+		}
 
 		if ( $date_filter ) {
 			$where[] = $this->get_date_filter_sql( 'p.last_read_at', 'p.updated_at', $date_filter, $values );
@@ -273,6 +279,39 @@ class Free_Library_REST_Reading_Controller {
 		$response = new WP_REST_Response( $progress, 200 );
 		$response->header( 'X-WP-Total', (string) $total );
 		return $this->private_response( $response );
+	}
+
+	/**
+	 * A person keeps their places and notes when they lose sight of an item, but
+	 * not those in an edition that waits and that they may no longer edit: the
+	 * row would tell them that it is there (ADR-0209).
+	 *
+	 * @param list<string>     $where  Conditions of the list.
+	 * @param list<int|string> $values Their values.
+	 * @param 'p'|'a'          $alias  Alias of the listed table.
+	 * @param string           $table  The listed table.
+	 * @return true|WP_Error
+	 */
+	private function leave_out_hidden_editions( array &$where, array &$values, string $alias, string $table ): true|WP_Error {
+		global $wpdb;
+		$db   = Free_Library_Database::instance();
+		$user = (int) get_current_user_id();
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT DISTINCT v.id, v.item_id, v.readiness_status FROM %i r INNER JOIN %i v ON v.id = r.version_id WHERE r.user_id = %d AND v.readiness_status = %s', $table, $db->get_table_name( 'item_versions' ), $user, Free_Library_Derived_Editions::WAITING ) );
+		if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+			return $this->reading_workspace_database_error( __( 'Could not load the reading item.', 'free-library' ) );
+		}
+		$hidden = array();
+		foreach ( $rows as $row ) {
+			$item = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $db->get_table_name( 'items' ), (int) $row->item_id ) );
+			if ( ! $item || ! Free_Library_Policy_Service::allows_version_state( $row, $item, $user ) ) {
+				$hidden[] = (int) $row->id;
+			}
+		}
+		if ( $hidden ) {
+			$where[] = "{$alias}.version_id NOT IN (" . implode( ',', array_fill( 0, count( $hidden ), '%d' ) ) . ')';
+			array_push( $values, ...$hidden );
+		}
+		return true;
 	}
 
 	/** Creates or updates the current user's reading progress.
@@ -581,6 +620,10 @@ class Free_Library_REST_Reading_Controller {
 		$collection_filter = $this->add_collection_filter_sql( $where, $values, 'a.item_id', $collection_id );
 		if ( is_wp_error( $collection_filter ) ) {
 			return $collection_filter;
+		}
+		$hidden = $this->leave_out_hidden_editions( $where, $values, 'a', $annotations_table );
+		if ( is_wp_error( $hidden ) ) {
+			return $hidden;
 		}
 
 		$displayed_note = "( TRIM( COALESCE( a.selected_text, '' ) ) <> '' AND TRIM( COALESCE( a.note, '' ) ) <> '' )";
@@ -1034,8 +1077,19 @@ class Free_Library_REST_Reading_Controller {
 			if ( ! empty( $wpdb->last_error ) ) {
 				return $this->reading_workspace_database_error( __( 'Could not load the file version.', 'free-library' ) );
 			}
-			if ( ! $version || (int) $version->item_id <= 0 || 'ready' !== (string) ( $version->readiness_status ?? '' ) ) {
+			if ( ! $version || (int) $version->item_id <= 0 || ! in_array( (string) ( $version->readiness_status ?? '' ), array( 'ready', Free_Library_Derived_Editions::WAITING ), true ) ) {
 				return new WP_Error( 'reader_version_not_found', __( 'File version not found.', 'free-library' ), array( 'status' => 404 ) );
+			}
+			// Before any other answer: a waiting edition is there only for those who
+			// may edit the item (ADR-0209).
+			if ( Free_Library_Derived_Editions::WAITING === $version->readiness_status ) {
+				$owner = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $items_table, (int) $version->item_id ) );
+				if ( ! empty( $wpdb->last_error ) ) {
+					return $this->reading_workspace_database_error( __( 'Could not load the reading item.', 'free-library' ) );
+				}
+				if ( ! $owner || ! Free_Library_Policy_Service::allows_version_state( $version, $owner, (int) get_current_user_id() ) ) {
+					return new WP_Error( 'reader_version_not_found', __( 'File version not found.', 'free-library' ), array( 'status' => 404 ) );
+				}
 			}
 
 			if ( $item_id && $item_id !== (int) $version->item_id ) {

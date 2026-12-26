@@ -779,27 +779,54 @@ final class Free_Library_Policy_Service {
 	 */
 	public static function allows_publication_state( $item, int $principal_id ): bool {
 		try {
-			if ( 'publish' === (string) self::item_value( $item, 'status', '' ) ) {
-				return true;
-			}
-			if ( $principal_id <= 0 ) {
-				return false;
-			}
-			$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
-			if ( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) ) {
-				return false;
-			}
-			$user = function_exists( 'get_userdata' ) ? get_userdata( $principal_id ) : false;
-			if ( ! is_object( $user ) || self::positive_id( self::item_value( $user, 'ID', null ) ) !== $principal_id
-				|| ! Free_Library_Membership_Adapter::is_approved_principal( $principal_id )
-				|| ! function_exists( 'free_library_user_can_edit_item' )
-				|| true !== free_library_user_can_edit_item( $item, array(), $principal_id ) ) {
-				return false;
-			}
-			return true;
+			return 'publish' === (string) self::item_value( $item, 'status', '' ) || self::may_see_unpublished( $item, $principal_id );
 		} catch ( Throwable $error ) {
 			return false;
 		}
+	}
+
+	/**
+	 * Whether the state of one file of an item admits this principal.
+	 *
+	 * A file that is ready passes and the ordinary policy decides. An edition that
+	 * nobody has published yet (ADR-0209) is there only for those who would also
+	 * see the item before it is published. Files in any other state, rows read
+	 * without their state, and exceptions are refused.
+	 *
+	 * @param object|array<string,mixed> $version      Current version row, with its readiness_status.
+	 * @param object|array<string,mixed> $item         Current canonical item.
+	 * @param int                        $principal_id Exact principal to admit.
+	 * @return bool
+	 */
+	public static function allows_version_state( $version, $item, int $principal_id ): bool {
+		try {
+			$state = self::item_value( $version, 'readiness_status', '' );
+			return 'ready' === $state || ( Free_Library_Derived_Editions::WAITING === $state && self::may_see_unpublished( $item, $principal_id ) );
+		} catch ( Throwable $error ) {
+			return false;
+		}
+	}
+
+	/**
+	 * Whether this principal is an approved member who may edit the item.
+	 *
+	 * @param object|array<string,mixed> $item         Current canonical item.
+	 * @param int                        $principal_id Exact principal.
+	 * @return bool
+	 */
+	private static function may_see_unpublished( $item, int $principal_id ): bool {
+		if ( $principal_id <= 0 ) {
+			return false;
+		}
+		$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
+		if ( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) ) {
+			return false;
+		}
+		$user = function_exists( 'get_userdata' ) ? get_userdata( $principal_id ) : false;
+		return is_object( $user ) && self::positive_id( self::item_value( $user, 'ID', null ) ) === $principal_id
+			&& Free_Library_Membership_Adapter::is_approved_principal( $principal_id )
+			&& function_exists( 'free_library_user_can_edit_item' )
+			&& true === free_library_user_can_edit_item( $item, array(), $principal_id );
 	}
 
 	/**

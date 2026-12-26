@@ -8,6 +8,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
 if ( ! class_exists( 'Free_Library_Media_Storage_Migration' ) ) {
 	require_once __DIR__ . '/class-free-library-media-storage-migration.php';
 }
@@ -570,7 +572,7 @@ class Free_Library_Media_Service {
 				}
 				$target = $this->checked_media_row_read(
 					static function () use ( $database, $items, $item_id ) {
-						return $database->query( $database->prepare( 'SELECT id,visibility,language_code FROM %i WHERE id = %d FOR UPDATE', $items, $item_id ) );
+						return $database->query( $database->prepare( 'SELECT id,visibility,language_code,extra_data FROM %i WHERE id = %d FOR UPDATE', $items, $item_id ) );
 					},
 					$item_id,
 					array( 'id' => $item_id ),
@@ -626,8 +628,21 @@ class Free_Library_Media_Service {
 					$result = new WP_Error( 'media_version_trashed', __( 'Restore this file from trash before attaching it.', 'free-library' ), array( 'status' => 409 ) );
 					break;
 				}
+				// A copy would not be hidden with its original once that is published elsewhere (ADR-0209).
+				if ( Free_Library_Derived_Editions::WAITING === (string) $source->readiness_status || Free_Library_Derived_Editions::WAITING === (string) $canonical->readiness_status ) {
+					$result = new WP_Error( 'media_version_waiting', __( 'This edition is waiting to be published. Publish it before linking it.', 'free-library' ), array( 'status' => 409 ) );
+					break;
+				}
 				if ( Free_Library_Version_Withdrawal::is_withdrawn( $source ) || Free_Library_Version_Withdrawal::is_withdrawn( $canonical ) ) {
 					$result = new WP_Error( 'media_version_withdrawn', __( 'This file is withdrawn from readers. Offer it to readers again before linking it.', 'free-library' ), array( 'status' => 409 ) );
+					break;
+				}
+				$covered = Free_Library_Bibliography_Service::rights_cover( $source, $target->extra_data ?? null );
+				if ( null === $covered || ! $active() ) {
+					break;
+				}
+				if ( ! $covered ) {
+					$result = new WP_Error( 'media_version_rights_missing', __( 'A program made this file. State at this item by what right the Library may publish the work, then link the file.', 'free-library' ), array( 'status' => 409 ) );
 					break;
 				}
 				if ( self::DELETE_PENDING_STATUS === (string) $source->readiness_status || self::DELETE_PENDING_STATUS === (string) $canonical->readiness_status ) {
@@ -1026,6 +1041,14 @@ class Free_Library_Media_Service {
 					if ( self::DELETE_PENDING_STATUS === (string) ( $existing->readiness_status ?? '' ) ) {
 						return new WP_Error( 'media_version_deletion_pending', __( 'This media version is already pending physical deletion and cannot be attached again.', 'free-library' ), array( 'status' => 409 ) );
 					}
+					$waits = Free_Library_Derived_Editions::WAITING === (string) ( $existing->readiness_status ?? '' );
+					if ( $waits && ! empty( $v['is_primary'] ) ) {
+						return new WP_Error( 'media_version_waiting_primary', __( 'An edition that is waiting to be published cannot be the primary file. Publish it first.', 'free-library' ), array( 'status' => 409 ) );
+					}
+					// As a subtitle it would be rewritten and made ready, which only publishing may do.
+					if ( $waits && 'subtitle' === $version_role ) {
+						return new WP_Error( 'media_version_waiting_role', __( 'An edition that is waiting to be published cannot be turned into a subtitle.', 'free-library' ), array( 'status' => 409 ) );
+					}
 					$claim_allowed = $this->assert_version_claim_allowed( $existing, $item_id, $current_user, $lms_claim_allowed );
 					if ( is_wp_error( $claim_allowed ) ) {
 						return $claim_allowed;
@@ -1062,7 +1085,7 @@ class Free_Library_Media_Service {
 						'source_version_id'    => ! empty( $existing->source_version_id ) ? (int) $existing->source_version_id : null,
 						// Readiness, codec validation and provider ownership are
 						// server-managed facts, never client assertions.
-							'readiness_status' => in_array( $existing->readiness_status ?? 'ready', array( 'pending', 'processing', 'ready', 'failed', 'quarantined', 'draft', 'superseded' ), true ) ? $existing->readiness_status : 'pending',
+							'readiness_status' => in_array( $existing->readiness_status ?? 'ready', array( 'pending', 'processing', 'ready', 'failed', 'quarantined', 'draft', 'superseded', Free_Library_Derived_Editions::WAITING ), true ) ? $existing->readiness_status : 'pending',
 						'playback_compatible'  => 'youtube' === $existing->source_type ? 1 : (int) ( $existing->playback_compatible ?? 0 ),
 						'provider_managed'     => (int) ( $existing->provider_managed ?? 0 ),
 						'source_hash'          => ! empty( $existing->source_hash ) ? $existing->source_hash : hash( 'sha256', (string) $existing->source_type . ':' . (string) $existing->source_value ),
@@ -1953,7 +1976,7 @@ class Free_Library_Media_Service {
 					),
 					array( 'id' => $successor_id )
 				);
-				if ( false === $successor_saved ) {
+				if ( false === $successor_saved || ! Free_Library_Derived_Editions::pass_on( (int) $id, $successor_id, (int) ( $successor['item_id'] ?? 0 ) ) ) {
 					return new WP_Error( 'library_version_successor_failed', __( 'Provider ownership could not be transferred to a surviving media reference.', 'free-library' ), array( 'status' => 500 ) );
 				}
 

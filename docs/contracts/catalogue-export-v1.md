@@ -279,7 +279,12 @@ parent reference. Ordered by `id`.
 `og_image` (media identifier or null), `contributors` (`author` author
 identifier or null, `author_origin_id` only when the author row is missing,
 `role`, `display_name`, `sort_order`), `terms` (term identifiers in
-taxonomy/slug order), `shared_access_count`, `origin`.
+taxonomy/slug order), `shared_access_count`, `origin`, `rights`.
+
+`rights` is the item's stated reason why it may be offered (ADR-0209), or null:
+`basis` (`public_domain`, `own` or `permission`), `from`, `date`, `note`. The
+full scope adds `recorded` (`at` and `through`, without the user who stated it);
+the public scope never does.
 
 `author_id`, `sharing_token`, `localization_source_hash` and `extra_data`
 are never exported.
@@ -295,6 +300,16 @@ null), `is_encrypted`, `original_filename`, `language_code`, `variant_label`,
 `version_role`, `is_primary`, `timeline_group`, `source_version` (version
 identifier or null), `readiness_status`, `playback_compatible`,
 `provider_managed`, `origin`.
+
+A version that a program made from another one (ADR-0209), and a copy of it,
+also has `edition`: `kind`, `source_format`, `source_version` (version
+identifier or null). Scope `all` adds `source_hash`, `content_hash`, `size`,
+`tool`, `tool_version`, `model`, `voice`, `settings` (an object, cleaned like
+other free-form values), `made_at`, `brought_at`, `brought_through`,
+`published_at` and `published_through`. Who handed it in and who published it
+are accounts and are not exported. A version that nobody has published has the
+`readiness_status` `waiting`; scope `public` leaves it, its contents list and
+its media reference out.
 
 `author_id` and `source_metadata` are never exported.
 

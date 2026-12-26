@@ -11,6 +11,7 @@ import { getItemLanguageLabel } from './languagePresentation';
 import ContentAccessNotice from './ContentAccessNotice';
 import SectionHeading from './SectionHeading';
 import Icon from '../Icon';
+import { machineNote } from '../../editions/edition';
 
 type Row = ReturnType<typeof readRootDownloads>['groups'][number]['rows'][number];
 const fileIcon = (file: Row) => {
@@ -119,6 +120,11 @@ function renderRows(model: ReturnType<typeof readRootDownloads>, shareToken: str
                                     <p className="truncate text-xs fl-text-muted">
                                         {file.external ? file.url : file.variant || file.format}
                                     </p>
+                                    {file.machine && (
+                                        <p className="mt-0.5 text-xs fl-text-muted">
+                                            {machineNote(file.machine)}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                             <div className="mt-3 grid w-full flex-shrink-0 grid-cols-2 gap-2 sm:ml-4 sm:mt-0 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">

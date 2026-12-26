@@ -4,6 +4,7 @@ import { readItemTypeConfiguration, type MetadataField } from './typeConfigurati
 import { readMetadataValue, readOwnMetadataValue, readMetadataSubjects } from './metadataFields';
 import { fieldLabel } from '../../utils/fieldLabels';
 import SectionHeading from './SectionHeading';
+import { readRights, rightsSentence } from '../../editions/rights';
 
 interface DynamicMetadataRendererProps {
     item: unknown;
@@ -52,6 +53,14 @@ const DynamicMetadataRenderer = ({ item }: DynamicMetadataRendererProps) => {
     const terms = source.terms;
     const subjects = readMetadataSubjects(isRecord(terms) ? terms.content_category : undefined);
     if (subjects !== null) fields.push({ label: __('Subject', 'free-library'), value: subjects });
+
+    const rights = readRights(source.rights);
+    if (rights)
+        fields.push({
+            label: __('Rights', 'free-library'),
+            value: rightsSentence(rights),
+            fullWidth: true,
+        });
 
     if (fields.length === 0) return null;
 

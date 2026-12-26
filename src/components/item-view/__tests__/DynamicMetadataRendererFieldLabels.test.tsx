@@ -11,6 +11,8 @@ jest.mock('@wordpress/i18n', () => ({
                 Details: 'Szczegóły',
             }) as Record<string, string>
         )[text] ?? text,
+    sprintf: (text: string, ...values: string[]) =>
+        text.replace(/%(\d)?\$?s/g, (_, place?: string) => values[Number(place ?? 1) - 1] ?? ''),
 }));
 
 import DynamicMetadataRenderer from '../DynamicMetadataRenderer';
@@ -62,4 +64,17 @@ it('keeps an editor-renamed field label exactly as stored', () => {
     );
     expect(mount.textContent).toContain('Imprint');
     expect(mount.textContent).not.toContain('Wydawca');
+});
+
+it('says why the work may be published, once somebody stated it', () => {
+    const show = (rights: unknown) =>
+        act(() => root.render(<DynamicMetadataRenderer item={{ publisher: 'House', rights }} />));
+    show({ basis: 'public_domain', from: '', date: '', note: 'The author died in 1901.' });
+    expect(mount.textContent).toContain('RightsIn the public domain. The author died in 1901.');
+    show({ basis: 'permission', from: 'The estate', date: 'May 2020', note: '' });
+    expect(mount.textContent).toContain('Published with permission from The estate (May 2020)');
+    show({ basis: 'hearsay' });
+    expect(mount.textContent).not.toContain('Rights');
+    show(null);
+    expect(mount.textContent).not.toContain('Rights');
 });

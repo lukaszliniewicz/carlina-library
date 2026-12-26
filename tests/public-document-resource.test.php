@@ -147,6 +147,11 @@ final class Free_Library_Bibliography_Service {
 		return null;
 	}
 
+	public static function rights_from_extra( $extra ) {
+		unset( $extra );
+		return null;
+	}
+
 	public static function provenance_from_extra( $extra ) {
 		unset( $extra );
 		return array(
@@ -613,7 +618,7 @@ pdr_version( 101, 10 );
 $descriptor = Free_Library_Document_Resource_Service::describe_public_resource( 10, array( 101 ) );
 pdr_assert( is_array( $descriptor ), 'a public independent item with a readable pinned version returns a descriptor' );
 pdr_assert( 101 === $descriptor['versions'][0]['id'], 'the exact pinned version is delegated and retained' );
-pdr_assert( array( 'item_id', 'title', 'language_codes', 'edition_label', 'contributors', 'provenance', 'permalink', 'metadata_only', 'versions' ) === array_keys( $descriptor ), 'public descriptor exposes only the canonical top-level field whitelist' );
+pdr_assert( array( 'item_id', 'title', 'language_codes', 'edition_label', 'contributors', 'provenance', 'rights', 'permalink', 'metadata_only', 'versions' ) === array_keys( $descriptor ), 'public descriptor exposes only the canonical top-level field whitelist' );
 pdr_assert( array( 'id', 'language_codes', 'file_type', 'label', 'reader_url', 'download_url', 'external_url' ) === array_keys( $descriptor['versions'][0] ), 'public version exposes only the canonical version field whitelist' );
 $encoded_descriptor = serialize( $descriptor );
 pdr_assert( false === strpos( $encoded_descriptor, '/private/provider/path' ) && false === strpos( $encoded_descriptor, 'provider_secret' ) && false === strpos( $encoded_descriptor, 'stored-bearer-secret' ), 'provider locator, extra metadata, and bearer are absent from the result' );
@@ -820,7 +825,7 @@ foreach (
 	if ( $actor_case[3] ) {
 		pdr_assert( is_array( $descriptor ) && 'members_only' === $descriptor['content_access'], $actor_case[4] . ' in the redacted descriptor' );
 		pdr_assert(
-			array( 'item_id', 'title', 'language_codes', 'edition_label', 'contributors', 'provenance', 'permalink', 'metadata_only', 'versions', 'content_access' ) === array_keys( $descriptor ),
+			array( 'item_id', 'title', 'language_codes', 'edition_label', 'contributors', 'provenance', 'rights', 'permalink', 'metadata_only', 'versions', 'content_access' ) === array_keys( $descriptor ),
 			'linkable descriptor adds only its finite content-access classification'
 		);
 		pdr_assert(

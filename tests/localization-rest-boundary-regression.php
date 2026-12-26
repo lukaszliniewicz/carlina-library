@@ -1845,6 +1845,15 @@ $response = $controller->update_media_variant( $variant_request );
 localization_rest_assert( localization_rest_error_is( $response, 'media_variant_save_failed', 500 ), 'localization-rest-media-variant-version-read-error-is-reported' );
 localization_rest_assert( array() === $GLOBALS['wpdb']->queries && array() === $GLOBALS['wpdb']->updates && $cache_before_version_lookup_failure === $GLOBALS['localization_rest_cache_bumps'], 'localization-rest-media-variant-version-read-error-precedes-transaction-and-cache' );
 
+// An edition that waits to be published (ADR-0209) is neither made the main file nor a subtitle.
+foreach ( array( array( 'is_primary' => true ), array( 'version_role' => 'subtitle' ) ) as $asked ) {
+    $GLOBALS['wpdb'] = new Localization_REST_WPDB();
+    $GLOBALS['wpdb']->item = array( 'content_revision' => 4 );
+    $GLOBALS['wpdb']->version = array( 'id' => 8, 'item_id' => 51, 'version_role' => 'main', 'source_type' => 'remote', 'language_code' => 'pl', 'timeline_group' => 'original', 'readiness_status' => 'waiting' );
+    $response = $controller->update_media_variant( new Localization_REST_Request( array( 'id' => 51, 'version_id' => 8, 'expected_revision' => 4 ) + $asked ) );
+    localization_rest_assert( localization_rest_error_is( $response, 'media_version_waiting', 409 ) && array() === $GLOBALS['wpdb']->updates, 'localization-rest-media-variant-never-publishes-a-waiting-edition' );
+}
+
 $GLOBALS['localization_rest_migration_ready'] = false;
 $response = $controller->save_localization( $localization_request );
 localization_rest_assert( localization_rest_error_is( $response, 'free_library_migration_required', 503 ), 'localization-rest-migration-gate-precedes-localization-mutation' );

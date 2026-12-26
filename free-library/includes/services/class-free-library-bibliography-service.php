@@ -22,7 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * free_library_item_relations table (parent = owned item, child = source
  * item or 0 for an unknown/external source with a citation) with per-edge
  * JSON in the additive relation_metadata column. Provenance lives in the
- * owned item's extra_data JSON under a dedicated validated key.
+ * owned item's extra_data JSON under a dedicated validated key. So does the
+ * statement of why the item may be offered (`rights`), which an edition made by
+ * machine needs before it is published (ADR-0209).
  *
  * @phpstan-type BibliographyRelation array{
  *     relation_type:string,
@@ -45,6 +47,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     language_codes:list<string>,
  *     relations:list<BibliographyRelation>,
  *     provenance:BibliographyProvenance,
+ *     rights:array<string,mixed>|null,
  *     translation_group_id:string
  * }
  */
@@ -60,6 +63,12 @@ class Free_Library_Bibliography_Service {
 	const MAX_SCOPE_NOTE_LENGTH       = 1000;
 	const MAX_PROVENANCE_FIELD_LENGTH = 500;
 	const MAX_REVIEW_SCOPE_LENGTH     = 1000;
+
+	const RIGHTS_KEY             = 'rights';
+	const RIGHTS_BASES           = array( 'public_domain', 'own', 'permission' );
+	const MAX_RIGHTS_FROM_LENGTH = 300;
+	const MAX_RIGHTS_DATE_LENGTH = 50;
+	const MAX_RIGHTS_NOTE_LENGTH = 500;
 
 	/**
 	 * Return the directed bibliography relation types recognized by this service.
@@ -178,12 +187,17 @@ class Free_Library_Bibliography_Service {
 				: strtolower( trim( (string) ( $item->language_code ?? '' ) ) );
 			$codes           = '' !== $legacy_language && 'und' !== $legacy_language ? array( $legacy_language ) : array();
 		}
+		$rights = self::rights_from_extra( $item->extra_data ?? null );
+		if ( null !== $rights && 'edit' !== $context ) {
+			unset( $rights['recorded'] );
+		}
 		return array(
 			'item_id'              => $item_id,
 			'expected_revision'    => (int) $item->content_revision,
 			'language_codes'       => $codes,
 			'relations'            => $relations,
 			'provenance'           => self::provenance_from_extra( isset( $item->extra_data ) ? $item->extra_data : null ),
+			'rights'               => $rights,
 			'translation_group_id' => isset( $item->translation_group_id ) && is_string( $item->translation_group_id ) ? $item->translation_group_id : '',
 		);
 	}
@@ -216,7 +230,7 @@ class Free_Library_Bibliography_Service {
 		}
 		// Strict shape: only the documented keys, a native integer revision,
 		// and an actor matching the current policy principal.
-		$unknown_keys = array_diff( array_keys( $input ), array( 'expected_revision', 'relations', 'provenance', 'language_codes' ) );
+		$unknown_keys = array_diff( array_keys( $input ), array( 'expected_revision', 'relations', 'provenance', 'language_codes', 'rights' ) );
 		if ( ! empty( $unknown_keys ) ) {
 			return new WP_Error( 'bibliography_input_invalid', __( 'The bibliography contains unsupported fields.', 'free-library' ), array( 'status' => 400 ) );
 		}
@@ -258,6 +272,15 @@ class Free_Library_Bibliography_Service {
 			}
 		}
 
+		$rights_provided   = array_key_exists( 'rights', $input );
+		$normalized_rights = null;
+		if ( $rights_provided ) {
+			$normalized_rights = self::normalize_rights( $input['rights'] );
+			if ( is_wp_error( $normalized_rights ) ) {
+				return $normalized_rights;
+			}
+		}
+
 		// Own-item authority first: LMS-managed items stay fail-closed and no
 		// row is touched before the guard passes.
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is fixed by Free_Library_Database; the ID remains a prepared value.
@@ -276,7 +299,7 @@ class Free_Library_Bibliography_Service {
 			return new WP_Error( 'bibliography_forbidden', __( 'You do not have permission to edit this item.', 'free-library' ), array( 'status' => 403 ) );
 		}
 
-		if ( ! $relations_provided && ! $provenance_provided && ! $languages_provided ) {
+		if ( ! $relations_provided && ! $provenance_provided && ! $languages_provided && ! $rights_provided ) {
 			// Revision check with no writes.
 			if ( (int) $item->content_revision !== $expected_revision ) {
 				return new WP_Error(
@@ -350,6 +373,16 @@ class Free_Library_Bibliography_Service {
 
 		if ( ! self::save_transaction_ready( $items_table, $relations_table ) ) {
 			return self::save_failure();
+		}
+		// The item form, cover jobs and file commands read extra_data, then write
+		// it whole, under this lock. Without it one of them could write back what
+		// it read before this statement.
+		$locks = $rights_provided && class_exists( 'Free_Library_Media_Storage_Migration' );
+		if ( $locks ) {
+			$lock = Free_Library_Media_Storage_Migration::acquire_item_storage_lock( $item_id );
+			if ( is_wp_error( $lock ) ) {
+				return $lock;
+			}
 		}
 		$needs_rollback = true;
 		$failure_code   = 'bibliography_transaction_failed';
@@ -434,10 +467,25 @@ class Free_Library_Bibliography_Service {
 			$item_update                       = array( 'content_revision' => $new_revision );
 			$item_formats                      = array( '%d' );
 			$expected_item['content_revision'] = $new_revision;
-			if ( $provenance_provided || $languages_provided ) {
-				$merged_extra = self::merge_bibliography_extra( $locked->extra_data, $provenance_provided ? $normalized_provenance : null, $languages_provided ? $normalized_languages : null );
-				if ( is_wp_error( $merged_extra ) ) {
-					return $merged_extra;
+			if ( $provenance_provided || $languages_provided || $rights_provided ) {
+				$merged_extra = $locked->extra_data;
+				if ( $provenance_provided || $languages_provided ) {
+					$merged_extra = self::merge_bibliography_extra( $merged_extra, $provenance_provided ? $normalized_provenance : null, $languages_provided ? $normalized_languages : null );
+					if ( is_wp_error( $merged_extra ) ) {
+						return $merged_extra;
+					}
+				}
+				if ( null !== $normalized_rights ) {
+					if ( '' === $normalized_rights['basis'] ) {
+						$needed = self::assert_rights_not_needed( $item_id );
+						if ( is_wp_error( $needed ) ) {
+							return $needed;
+						}
+					}
+					$merged_extra = self::extra_with_rights( $merged_extra, $normalized_rights, $actor_id );
+					if ( is_wp_error( $merged_extra ) ) {
+						return $merged_extra;
+					}
 				}
 				$item_update['extra_data']   = $merged_extra;
 				$item_formats[]              = '%s';
@@ -475,7 +523,11 @@ class Free_Library_Bibliography_Service {
 		} catch ( Throwable $error ) {
 			return self::save_failure( $failure_code );
 		} finally {
-			if ( $needs_rollback && ! self::save_transaction_query( 'ROLLBACK AND NO CHAIN NO RELEASE' ) ) {
+			$rolled_back = ! $needs_rollback || self::save_transaction_query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+			if ( $locks ) {
+				Free_Library_Media_Storage_Migration::release_item_storage_lock( $item_id );
+			}
+			if ( ! $rolled_back ) {
 				return self::save_failure();
 			}
 		}
@@ -1418,6 +1470,156 @@ class Free_Library_Bibliography_Service {
 	}
 
 	/**
+	 * Check a statement of rights as a client gives it. It is taken whole: a
+	 * field left out is empty. `recorded` is the server's and is refused.
+	 *
+	 * @param mixed $rights Raw statement.
+	 * @return array{basis:string,from:string,date:string,note:string}|WP_Error
+	 */
+	public static function normalize_rights( mixed $rights ): array|WP_Error {
+		$invalid = new WP_Error( 'bibliography_rights_invalid', __( 'The statement of rights is not valid.', 'free-library' ), array( 'status' => 400 ) );
+		$limits  = array(
+			'basis' => 20,
+			'from'  => self::MAX_RIGHTS_FROM_LENGTH,
+			'date'  => self::MAX_RIGHTS_DATE_LENGTH,
+			'note'  => self::MAX_RIGHTS_NOTE_LENGTH,
+		);
+		if ( ! is_array( $rights ) || array_diff_key( $rights, $limits ) ) {
+			return $invalid;
+		}
+		$text = array();
+		foreach ( $limits as $field => $max ) {
+			$value = array_key_exists( $field, $rights ) ? $rights[ $field ] : '';
+			$value = is_string( $value ) ? self::bounded_text( $value, $max ) : null;
+			if ( null === $value ) {
+				return $invalid;
+			}
+			$text[ $field ] = $value;
+		}
+		$basis = $text['basis'];
+		if ( '' === $basis ) {
+			return '' === implode( '', $text ) ? $text : $invalid;
+		}
+		// Permission is somebody's, so it names them; nothing else does.
+		if ( ! in_array( $basis, self::RIGHTS_BASES, true ) || ( 'permission' === $basis ) !== ( '' !== $text['from'] ) ) {
+			return $invalid;
+		}
+		return $text;
+	}
+
+	/**
+	 * The stored statement of rights. One that is damaged, or that the server
+	 * did not record, is none: it never reads as a permission.
+	 *
+	 * @param mixed $raw Raw extra_data value.
+	 * @return array{basis:string,from:string,date:string,note:string,recorded:array{at:string,by:int,through:string}}|null
+	 */
+	public static function rights_from_extra( mixed $raw ): ?array {
+		$decoded = is_string( $raw ) && '' !== $raw ? json_decode( $raw, true ) : null;
+		$stored  = is_array( $decoded ) ? ( $decoded[ self::RIGHTS_KEY ] ?? null ) : null;
+		if ( ! is_array( $stored ) ) {
+			return null;
+		}
+		$recorded = $stored['recorded'] ?? null;
+		unset( $stored['recorded'] );
+		$rights = self::normalize_rights( $stored );
+		if ( is_wp_error( $rights ) || '' === $rights['basis'] || ! is_array( $recorded )
+			|| ! is_string( $recorded['at'] ?? null ) || '' === $recorded['at']
+			|| ! is_int( $recorded['by'] ?? null ) || $recorded['by'] < 1
+			|| ! in_array( $recorded['through'] ?? null, array( 'person', 'agent' ), true ) ) {
+			return null;
+		}
+		return $rights + array(
+			'recorded' => array(
+				'at'      => $recorded['at'],
+				'by'      => $recorded['by'],
+				'through' => (string) $recorded['through'],
+			),
+		);
+	}
+
+	/**
+	 * Whether readers may be offered this file as far as rights go: one that a
+	 * program made needs the item's statement, any other file does not (ADR-0209).
+	 *
+	 * @param object|array<string,mixed> $version Version row with `id` and `source_version_id`.
+	 * @param mixed                      $raw     Raw extra_data of the item that offers it.
+	 * @return bool|null Null when the records could not be read.
+	 */
+	public static function rights_cover( object|array $version, mixed $raw ): ?bool {
+		$records = Free_Library_Derived_Editions::of_files( array( $version ) );
+		return null === $records ? null : ( ! $records || null !== self::rights_from_extra( $raw ) );
+	}
+
+	/**
+	 * The item's extra_data with this statement, recorded now. A statement
+	 * without a basis takes the stored one away. The caller holds the item and
+	 * decides whether it may be taken away.
+	 *
+	 * @param string|null                                         $raw     Stored extra_data JSON.
+	 * @param array{basis:string,from:string,date:string,note:string} $rights  Statement.
+	 * @param int                                                 $user_id Who states it.
+	 * @return string|WP_Error New extra_data JSON.
+	 */
+	public static function extra_with_rights( ?string $raw, array $rights, int $user_id ): string|WP_Error {
+		$rights = self::normalize_rights( $rights );
+		if ( is_wp_error( $rights ) ) {
+			return $rights;
+		}
+		$decoded = null === $raw || '' === $raw ? array() : json_decode( $raw, true );
+		if ( ! is_array( $decoded ) ) {
+			return new WP_Error( 'bibliography_extra_conflict', __( 'The stored item metadata could not be merged.', 'free-library' ), array( 'status' => 409 ) );
+		}
+		unset( $decoded[ self::RIGHTS_KEY ] );
+		if ( '' !== $rights['basis'] ) {
+			$decoded[ self::RIGHTS_KEY ] = $rights + array(
+				'recorded' => array(
+					'at'      => gmdate( 'Y-m-d\TH:i:s\Z' ),
+					'by'      => $user_id,
+					'through' => Free_Library_Derived_Editions::through(),
+				),
+			);
+		}
+		$encoded = wp_json_encode( $decoded );
+		if ( ! is_string( $encoded ) ) {
+			return new WP_Error( 'bibliography_extra_failed', __( 'The item metadata could not be saved.', 'free-library' ), array( 'status' => 500 ) );
+		}
+		return $encoded;
+	}
+
+	/**
+	 * Refuse to take the statement away while readers are offered an edition
+	 * made by machine, directly or as a copy.
+	 *
+	 * @param int $item_id Item.
+	 * @return true|WP_Error
+	 */
+	private static function assert_rights_not_needed( int $item_id ): true|WP_Error {
+		global $wpdb;
+		$unavailable      = new WP_Error( 'bibliography_item_unavailable', __( 'The item could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
+		$wpdb->last_error = '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read under the item lock, just before the write it decides.
+		$versions = $wpdb->get_results( $wpdb->prepare( "SELECT id, source_version_id, source_metadata FROM %i WHERE item_id = %d AND readiness_status = 'ready'", Free_Library_Database::instance()->get_table_name( 'item_versions' ), $item_id ), ARRAY_A );
+		if ( ! is_array( $versions ) || ! empty( $wpdb->last_error ) ) {
+			return $unavailable;
+		}
+		$ids = array();
+		foreach ( $versions as $version ) {
+			if ( ! Free_Library_Version_Withdrawal::is_withdrawn( $version ) ) {
+				array_push( $ids, (int) $version['id'], (int) ( $version['source_version_id'] ?? 0 ) );
+			}
+		}
+		$editions = Free_Library_Derived_Editions::of_versions( $ids );
+		if ( null === $editions ) {
+			return $unavailable;
+		}
+		if ( $editions ) {
+			return new WP_Error( 'bibliography_rights_needed', __( 'This item offers an edition made by machine, so its statement of rights cannot be taken back. Withdraw the edition or move it to the trash first.', 'free-library' ), array( 'status' => 409 ) );
+		}
+		return true;
+	}
+
+	/**
 	 * Safe public provenance projection from raw extra_data JSON.
 	 *
 	 * @param mixed $raw Raw extra_data value inspected for provenance JSON.
@@ -1493,7 +1695,8 @@ class Free_Library_Bibliography_Service {
 	 * payload so a stale editor blob can never clear them. Stored values win
 	 * for the protected keys; every other key follows the incoming payload.
 	 * The main item form never manages bibliography; PATCH bibliography is
-	 * the only writer of these keys.
+	 * the only writer of these keys. A statement of rights is never taken from
+	 * the payload, also when none is stored, so nobody can write its record.
 	 *
 	 * @param string|null $previous_raw Stored extra_data JSON.
 	 * @param string|null $prepared_json Incoming extra_data JSON (null/empty = none).
@@ -1506,14 +1709,17 @@ class Free_Library_Bibliography_Service {
 			if ( ! is_array( $parsed ) ) {
 				return new WP_Error( 'bibliography_extra_conflict', __( 'The stored item metadata could not be merged.', 'free-library' ), array( 'status' => 409 ) );
 			}
-			foreach ( array( self::PROVENANCE_KEY, self::LANGUAGE_CODES_KEY ) as $key ) {
+			foreach ( array( self::PROVENANCE_KEY, self::LANGUAGE_CODES_KEY, self::RIGHTS_KEY ) as $key ) {
 				if ( array_key_exists( $key, $parsed ) ) {
 					$protected[ $key ] = $parsed[ $key ];
 				}
 			}
 		}
 		if ( empty( $protected ) ) {
-			return null === $prepared_json ? '' : (string) $prepared_json;
+			$submitted = is_string( $prepared_json ) ? json_decode( $prepared_json, true ) : null;
+			if ( ! is_array( $submitted ) || ! array_key_exists( self::RIGHTS_KEY, $submitted ) ) {
+				return null === $prepared_json ? '' : (string) $prepared_json;
+			}
 		}
 		$incoming = array();
 		if ( is_string( $prepared_json ) && '' !== $prepared_json ) {
@@ -1523,6 +1729,7 @@ class Free_Library_Bibliography_Service {
 			}
 			$incoming = $decoded;
 		}
+		unset( $incoming[ self::RIGHTS_KEY ] );
 		foreach ( $protected as $key => $value ) {
 			$incoming[ $key ] = $value;
 		}

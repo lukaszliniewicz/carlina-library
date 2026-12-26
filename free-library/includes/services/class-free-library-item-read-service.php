@@ -8,6 +8,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
 if ( ! class_exists( 'Free_Library_Item_Edit_Read_Context' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-item-edit-read-context.php';
 }
@@ -2403,6 +2405,16 @@ class Free_Library_Item_Read_Service {
 		if ( ! is_array( $all_versions ) || ! empty( $wpdb->last_error ) ) {
 			return $this->catalogue_unavailable();
 		}
+		// What each file was made of, asked once for the whole page. A list does
+		// without it when that cannot be read; the read of one item does not.
+		$editions = $this->with_editions( $all_versions, 'for_readers' );
+		if ( null === $editions && $include_detail ) {
+			return $this->catalogue_unavailable();
+		}
+		if ( null === $editions ) {
+			$wpdb->last_error = '';
+		}
+		$all_versions     = $editions ?? $all_versions;
 		$versions_by_item = array();
 		foreach ( $all_versions as $version ) {
 			$versions_by_item[ $version['item_id'] ][] = $version;
@@ -2698,6 +2710,27 @@ class Free_Library_Item_Read_Service {
 	}
 
 	/**
+	 * Add `edition` to version rows: what a program made the file from and how
+	 * (ADR-0209), or null. One query for all rows.
+	 *
+	 * @param array<array-key,mixed>    $versions Version rows.
+	 * @param 'for_readers'|'for_editors' $audience How much is said.
+	 * @return array<array-key,mixed>|null The rows, or null when the records cannot be read.
+	 */
+	private function with_editions( array $versions, string $audience ): ?array {
+		$records = Free_Library_Derived_Editions::of_files( $versions );
+		if ( null === $records ) {
+			return null;
+		}
+		foreach ( $versions as &$version ) {
+			$record             = is_array( $version ) ? ( $records[ (int) ( $version['id'] ?? 0 ) ] ?? null ) : null;
+			$version['edition'] = null === $record ? null : Free_Library_Derived_Editions::$audience( $record );
+		}
+		unset( $version );
+		return $versions;
+	}
+
+	/**
 	 * What the links say of the linked versions among some, in one query.
 	 *
 	 * @param wpdb                   $wpdb     Database.
@@ -2854,6 +2887,7 @@ class Free_Library_Item_Read_Service {
 			'date_end'              => $item->date_end ?? null,
 
 			'extra_data'            => $this->item_extra_data_for_response( $item->extra_data ?? '' ),
+			'rights'                => $this->item_rights_for_response( $item->extra_data ?? '', true ),
 
 			'taxonomies'            => array(),
 			'authors'               => array(),
@@ -3015,12 +3049,20 @@ class Free_Library_Item_Read_Service {
 			if ( null === $file_states ) {
 				return $this->catalogue_unavailable();
 			}
-			foreach ( $versions_raw as $ver ) {
+			$editions      = $this->with_editions( $versions_raw, 'for_editors' );
+			$context_error = $context->guard();
+			if ( null !== $context_error ) {
+				return $context_error;
+			}
+			if ( null === $editions ) {
+				return $this->catalogue_unavailable();
+			}
+			foreach ( $editions as $ver ) {
 				// Trashed files are managed through the explicit trash/restore commands.
 				if ( 'trashed' === ( $ver['readiness_status'] ?? '' ) ) {
 					continue;
 				}
-				$ver = array_intersect_key( $ver, self::VERSION_ROW_KEYS );
+				$ver = array_intersect_key( $ver, self::VERSION_ROW_KEYS ) + array( 'edition' => $ver['edition'] );
 				if ( 'media_library_id' === $ver['source_type'] && $ver['source_value'] ) {
 					$ver['source_media_filename'] = basename( get_attached_file( intval( $ver['source_value'] ) ) );
 					$context_error                = $context->guard();
@@ -3510,6 +3552,14 @@ class Free_Library_Item_Read_Service {
 		if ( null === $file_states ) {
 			return $this->catalogue_unavailable();
 		}
+		$all_versions  = $this->with_editions( $all_versions, 'for_editors' );
+		$context_error = $context->guard();
+		if ( null !== $context_error ) {
+			return $context_error;
+		}
+		if ( null === $all_versions ) {
+			return $this->catalogue_unavailable();
+		}
 		$versions_by_item = array();
 		foreach ( $all_versions as $version_row ) {
 			if ( ! is_array( $version_row ) || ! isset( $version_row['item_id'] ) || ! is_numeric( $version_row['item_id'] ) || (int) $version_row['item_id'] < 1 ) {
@@ -3600,7 +3650,7 @@ class Free_Library_Item_Read_Service {
 				return $context_error;
 			}
 			foreach ( $versions as &$ver ) {
-				$ver = array_intersect_key( $ver, self::VERSION_ROW_KEYS );
+				$ver = array_intersect_key( $ver, self::VERSION_ROW_KEYS ) + array( 'edition' => $ver['edition'] );
 				if ( 'media_library_id' === $ver['source_type'] && $ver['source_value'] ) {
 					$ver['source_media_filename'] = basename( get_attached_file( intval( $ver['source_value'] ) ) );
 					$context_error                = $context->guard();
@@ -3818,6 +3868,7 @@ class Free_Library_Item_Read_Service {
 		$data['extent']             = stripslashes( $item->extent ?? '' );
 		$data['date_display']       = stripslashes( $item->date_display ?? '' );
 		$data['extra_data']         = $this->item_extra_data_for_response( $item->extra_data ?? '' );
+		$data['rights']             = $this->item_rights_for_response( $item->extra_data ?? '', false );
 		$projection                 = Free_Library_LMS_Projection_Classifier::classify( $data );
 		$data['lms_authority_kind'] = $projection['kind'];
 		$data['lms_managed']        = in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true );
@@ -3902,6 +3953,7 @@ class Free_Library_Item_Read_Service {
 				'playback_compatible' => ! empty( $ver['playback_compatible'] ),
 				'provider_managed'    => ! empty( $ver['provider_managed'] ),
 				'source_hash'         => $ver['source_hash'] ?? null,
+				'edition'             => $ver['edition'] ?? null,
 			);
 			// Replacement-superseded rows stay in the master versions list so
 			// edit history, old direct-reader links, annotations, and TOC
@@ -4699,7 +4751,24 @@ class Free_Library_Item_Read_Service {
 		unset( $extra_data['file_operation_receipts_v1'] );
 		unset( $extra_data['issue_request'] );
 		unset( $extra_data[ Free_Library_Recommendations::META_KEY ] );
+		// Shown as `rights`, so that who recorded it stays with the editors.
+		unset( $extra_data['rights'] );
 		return $extra_data;
+	}
+
+	/**
+	 * The item's statement of rights, or null.
+	 *
+	 * @param mixed $raw      Raw item `extra_data` value.
+	 * @param bool  $recorded Whether to say who recorded it, for those who edit.
+	 * @return array<string,mixed>|null
+	 */
+	private function item_rights_for_response( $raw, bool $recorded ): ?array {
+		$rights = class_exists( 'Free_Library_Bibliography_Service' ) ? Free_Library_Bibliography_Service::rights_from_extra( $raw ) : null;
+		if ( null !== $rights && ! $recorded ) {
+			unset( $rights['recorded'] );
+		}
+		return $rights;
 	}
 
 	/**
@@ -4864,7 +4933,7 @@ class Free_Library_Item_Read_Service {
 			$normalized = sanitize_key( (string) $key );
 			if (
 				0 === strpos( $normalized, 'lms_' )
-				|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'periodical_cover_collage_v1', 'issue_request' ), true )
+				|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'periodical_cover_collage_v1', 'issue_request', 'rights' ), true )
 				|| Free_Library_Recommendations::META_KEY === $key
 			) {
 				continue;
@@ -4991,6 +5060,10 @@ class Free_Library_Item_Read_Service {
 			if ( ! is_array( $all_versions ) || ! empty( $wpdb->last_error ) ) {
 				return $this->catalogue_unavailable();
 			}
+			$all_versions = $this->with_editions( $all_versions, 'for_readers' );
+			if ( null === $all_versions ) {
+				return $this->catalogue_unavailable();
+			}
 			foreach ( $all_versions as $ver ) {
 				// Ensure ID is integer for lookup.
 				$versions_by_item[ (int) $ver['item_id'] ][] = $ver;
@@ -5074,7 +5147,7 @@ class Free_Library_Item_Read_Service {
 					if ( 'subtitle' === $role && ! $this->is_valid_public_subtitle_version( $version ) ) {
 						continue;
 					}
-					$public_versions[] = array_intersect_key( $version, self::VERSION_ROW_KEYS );
+					$public_versions[] = array_intersect_key( $version, self::VERSION_ROW_KEYS ) + array( 'edition' => $version['edition'] ?? null );
 				}
 				$child_obj->versions = $public_versions;
 			}

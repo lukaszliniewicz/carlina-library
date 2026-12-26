@@ -432,6 +432,8 @@ if ( is_object( $private_projection ) ) {
 		unset( $expected_private_main[ $field ] );
 	}
 	$expected_private_main['version_role'] = sanitize_key( $expected_private_main['version_role'] );
+	// What the file was made of, said of every offered file (ADR-0209).
+	$expected_private_main['edition'] = null;
 	$expected_private_main['is_encrypted'] = (int) $expected_private_main['is_encrypted'];
 	if ( 'private' === ( $private_projection->visibility ?? 'public' ) && 'youtube' !== $expected_private_main['source_type'] ) {
 		$expected_private_main['source_value'] = '';

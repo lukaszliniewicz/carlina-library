@@ -292,6 +292,7 @@ class Free_Library_REST_Document_Resource_Controller extends WP_REST_Controller 
 					),
 				),
 				'provenance'     => array( 'type' => 'object' ),
+				'rights'         => array( 'type' => array( 'object', 'null' ) ),
 				'permalink'      => array( 'type' => 'string' ),
 				'metadata_only'  => array( 'type' => 'boolean' ),
 				'versions'       => array(
@@ -430,6 +431,31 @@ class Free_Library_REST_Document_Resource_Controller extends WP_REST_Controller 
 						'review_scope'  => array(
 							'type'      => 'string',
 							'maxLength' => Free_Library_Bibliography_Service::MAX_REVIEW_SCOPE_LENGTH,
+						),
+					),
+				),
+				'rights'               => array(
+					'type'       => array( 'object', 'null' ),
+					'properties' => array(
+						'basis'    => array(
+							'type' => 'string',
+							'enum' => array_merge( array( '' ), Free_Library_Bibliography_Service::RIGHTS_BASES ),
+						),
+						'from'     => array(
+							'type'      => 'string',
+							'maxLength' => Free_Library_Bibliography_Service::MAX_RIGHTS_FROM_LENGTH,
+						),
+						'date'     => array(
+							'type'      => 'string',
+							'maxLength' => Free_Library_Bibliography_Service::MAX_RIGHTS_DATE_LENGTH,
+						),
+						'note'     => array(
+							'type'      => 'string',
+							'maxLength' => Free_Library_Bibliography_Service::MAX_RIGHTS_NOTE_LENGTH,
+						),
+						'recorded' => array(
+							'type'     => 'object',
+							'readonly' => true,
 						),
 					),
 				),

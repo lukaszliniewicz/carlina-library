@@ -14,7 +14,7 @@ test('advanced catalogue text editing stays separate from translated editions', 
     assert.match(panel, /This does not translate its files or create another edition/);
     assert.doesNotMatch(panel, /Create translated edition|Open media & content/);
     const bibliography = read('src/components/translation/TranslationBibliographyPanel.tsx');
-    assert.match(bibliography, /Translations & editions/);
+    assert.match(bibliography, /Translations, editions and rights/);
     assert.match(bibliography, /translation_of=\$\{encodeURIComponent\(String\(itemId\)\)\}/);
     assert.match(bibliography, /Create translated edition/);
     const form = read('src/components/ItemForm.tsx');

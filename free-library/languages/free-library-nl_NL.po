@@ -10577,21 +10577,9 @@ msgstr "Een veld voor de herkomst overschrijdt de maximale lengte."
 msgid "The bibliography revision could not be loaded. Reload the editor before saving."
 msgstr "De revisie van de bibliografie kon niet worden geladen. Laad de editor opnieuw voordat je opslaat."
 
-#: src/components/translation/TranslationBibliographyPanel.tsx:506
-msgid "Languages and relationships saved."
-msgstr "Talen en relaties opgeslagen."
-
 #: src/components/translation/TranslationBibliographyPanel.tsx:517 src/components/translation/TranslationBibliographyPanel.tsx:596
 msgid "The bibliography save could not be confirmed. Reopen the item before saving again."
 msgstr "Het opslaan van de bibliografie kon niet worden bevestigd. Open het item opnieuw voordat je weer opslaat."
-
-#: src/components/translation/TranslationBibliographyPanel.tsx:532 src/components/translation/TranslationBibliographyPanel.tsx:545
-msgid "Translations & editions"
-msgstr "Vertalingen en edities"
-
-#: src/components/translation/TranslationBibliographyPanel.tsx:548
-msgid "Link a translation to its original, or record another edition of the same work."
-msgstr "Koppel een vertaling aan het origineel of leg een andere editie van hetzelfde werk vast."
 
 #: src/components/translation/TranslationBibliographyPanel.tsx:559
 msgid "Adding a translation of this work? Create an item with its own files and translator credits."
@@ -10756,10 +10744,6 @@ msgstr "bijv. volledige tekst vergeleken met de bron – geen vertrouwelijke not
 #: src/components/translation/TranslationBibliographyPanel.tsx:1158
 msgid "These changes are saved separately from the item details. Add translators in Authors & Contributors; keep PDF and EPUB files of the same edition together in Content."
 msgstr "Deze wijzigingen worden apart van de gegevens van het item opgeslagen. Voeg vertalers toe bij “Auteurs en bijdragers”; houd PDF- en EPUB-bestanden van dezelfde editie bij elkaar onder “Inhoud”."
-
-#: src/components/translation/TranslationBibliographyPanel.tsx:1172
-msgid "Save languages & relationships"
-msgstr "Talen en relaties opslaan"
 
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:15
 msgid "Loading translations"
@@ -22160,3 +22144,319 @@ msgstr "Rubriek"
 msgctxt "kind of contents entry"
 msgid "Something else"
 msgstr "Iets anders"
+
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:620
+msgid "An edition that is waiting to be published can be neither the primary file nor a subtitle. Publish it first."
+msgstr "Een editie die op publicatie wacht, kan niet het primaire bestand of een ondertitel zijn. Publiceer haar eerst."
+
+#: free-library/includes/services/class-free-library-bibliography-service.php:1480
+msgid "The statement of rights is not valid."
+msgstr "De opgave van de rechten is niet geldig."
+
+#: free-library/includes/services/class-free-library-bibliography-service.php:1617
+msgid "This item offers an edition made by machine, so its statement of rights cannot be taken back. Withdraw the edition or move it to the trash first."
+msgstr "Dit item biedt een automatisch gemaakte editie aan, daarom kan de opgave van de rechten niet worden teruggenomen. Trek de editie eerst in of verplaats haar naar de prullenbak."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1086
+msgid "The request has a field that this command does not know."
+msgstr "Het verzoek bevat een veld dat deze opdracht niet kent."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1087
+msgid "This key was already used for another edition. Choose a new one."
+msgstr "Deze sleutel is al gebruikt voor een andere editie. Kies een nieuwe."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1088
+msgid "The original file is not a file of this item."
+msgstr "Het originele bestand is geen bestand van dit item."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1089
+msgid "An edition cannot be made from this file. It has to be a PDF that the item still has."
+msgstr "Van dit bestand kan geen editie worden gemaakt. Het moet een pdf zijn die het item nog heeft."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1090
+msgid "The original file has changed since the edition was made from it."
+msgstr "Het originele bestand is gewijzigd sinds de editie ervan is gemaakt."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1091
+msgid "The original file could not be read just now. Try again in a moment."
+msgstr "Het originele bestand kon zojuist niet worden gelezen. Probeer het zo meteen opnieuw."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1093
+msgid "This item already has this file as an edition. Look among its files and in its trash."
+msgstr "Dit item heeft dit bestand al als editie. Kijk bij de bestanden en in de prullenbak van het item."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1094
+msgid "The uploaded file is not the one the request describes. Upload it again."
+msgstr "Het geüploade bestand is niet het bestand dat in het verzoek wordt beschreven. Upload het opnieuw."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1095
+msgid "This item has no such edition."
+msgstr "Dit item heeft zo’n editie niet."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1096
+msgid "This edition is in the trash. Restore it before you publish it."
+msgstr "Deze editie ligt in de prullenbak. Herstel haar voordat je haar publiceert."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1097
+msgid "State by what right the Library may publish this before you publish it."
+msgstr "Geef vóór publicatie op met welk recht de Bibliotheek dit mag publiceren."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1098
+msgid "The item already states its rights. Change them with the item’s details."
+msgstr "Bij het item zijn de rechten al opgegeven. Wijzig ze bij de gegevens van het item."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1099
+msgid "The editions could not be read just now. Try again in a moment."
+msgstr "De edities konden zojuist niet worden gelezen. Probeer het zo meteen opnieuw."
+
+#: free-library/includes/services/class-free-library-item-file-service.php:4757
+msgid "A program made this file. State by what right the Library may publish the work, then offer it again."
+msgstr "Dit bestand is door een programma gemaakt. Geef op met welk recht de Bibliotheek het werk mag publiceren en bied het dan opnieuw aan."
+
+#: free-library/includes/services/class-free-library-media-service.php:633
+msgid "This edition is waiting to be published. Publish it before linking it."
+msgstr "Deze editie wacht op publicatie. Publiceer haar voordat je haar koppelt."
+
+#: free-library/includes/services/class-free-library-media-service.php:645
+msgid "A program made this file. State at this item by what right the Library may publish the work, then link the file."
+msgstr "Dit bestand is door een programma gemaakt. Geef bij dit item op met welk recht de Bibliotheek het werk mag publiceren en koppel het bestand daarna."
+
+#: free-library/includes/services/class-free-library-media-service.php:1046
+msgid "An edition that is waiting to be published cannot be the primary file. Publish it first."
+msgstr "Een editie die op publicatie wacht, kan niet het primaire bestand zijn. Publiceer haar eerst."
+
+#: free-library/includes/services/class-free-library-media-service.php:1050
+msgid "An edition that is waiting to be published cannot be turned into a subtitle."
+msgstr "Een editie die op publicatie wacht, kan niet in een ondertitel worden omgezet."
+
+#. translators: 1: file format such as PDF, 2: file name.
+#: src/components/editions/editionWords.ts:11
+#, js-format
+msgid "E-book made from the %1$s “%2$s”"
+msgstr "E-book gemaakt van het %1$s-bestand “%2$s”"
+
+#. translators: %s: file format such as PDF.
+#: src/components/editions/editionWords.ts:17
+#, js-format
+msgid "E-book made from the %s"
+msgstr "E-book gemaakt van het %s-bestand"
+
+#. translators: 1: name of a program, 2: name of a language or vision model.
+#: src/components/editions/editionWords.ts:27
+#, js-format
+msgid "Made with %1$s, model %2$s."
+msgstr "Gemaakt met %1$s, model %2$s."
+
+#: src/components/editions/editionWords.ts:32
+#, js-format
+msgid "Made with %s."
+msgstr "Gemaakt met %s."
+
+#: src/components/editions/editionWords.ts:36
+msgid "somebody whose account is gone"
+msgstr "iemand van wie het account niet meer bestaat"
+
+#. translators: 1: person, 2: date.
+#: src/components/editions/editionWords.ts:42
+#, js-format
+msgid "Added by an agent for %1$s on %2$s."
+msgstr "Op %2$s toegevoegd door een AI-agent namens %1$s."
+
+#: src/components/editions/editionWords.ts:47
+#, js-format
+msgid "Added by %1$s on %2$s."
+msgstr "Op %2$s toegevoegd door %1$s."
+
+#. translators: 1: person, 2: date.
+#: src/components/editions/editionWords.ts:53
+#, js-format
+msgid "Published by an agent for %1$s on %2$s."
+msgstr "Op %2$s gepubliceerd door een AI-agent namens %1$s."
+
+#. translators: 1: person, 2: date.
+#: src/components/editions/editionWords.ts:59
+#, js-format
+msgid "Published by %1$s on %2$s."
+msgstr "Op %2$s gepubliceerd door %1$s."
+
+#: src/components/editions/PublishEdition.tsx:27
+msgid "This is asked once for each work. You can change it later when you edit the item, under “Translations, editions and rights”."
+msgstr "Dit wordt per werk één keer gevraagd. Je kunt het later wijzigen wanneer je het item bewerkt, onder “Vertalingen, edities en rechten”."
+
+#: src/components/editions/RightsChoice.tsx:10
+msgid "It is in the public domain"
+msgstr "Het behoort tot het publiek domein"
+
+#: src/components/editions/RightsChoice.tsx:12
+msgid "We hold the rights ourselves"
+msgstr "Wij hebben zelf de rechten"
+
+#: src/components/editions/RightsChoice.tsx:13
+msgid "We have permission"
+msgstr "Wij hebben toestemming"
+
+#: src/components/editions/RightsChoice.tsx:22
+msgid "Why may this library publish it?"
+msgstr "Waarom mag deze bibliotheek het publiceren?"
+
+#: src/components/editions/RightsChoice.tsx:85
+msgid "From whom"
+msgstr "Van wie"
+
+#: src/components/editions/RightsChoice.tsx:86
+msgid "When (optional)"
+msgstr "Wanneer (optioneel)"
+
+#: src/components/editions/RightsChoice.tsx:92
+msgid "Note (optional)"
+msgstr "Toelichting (optioneel)"
+
+#: src/components/editions/RightsChoice.tsx:94
+msgid "Readers see it. For example: the author died in 1901, the translator in 1923."
+msgstr "Lezers zien dit. Bijvoorbeeld: de auteur is in 1901 overleden, de vertaler in 1923."
+
+#: src/components/editions/RightsChoice.tsx:98
+msgid "Readers see it."
+msgstr "Lezers zien dit."
+
+#: src/components/editions/WaitingEditions.tsx:114
+msgid "Editions to look at"
+msgstr "Te bekijken edities"
+
+#. translators: %s: number of e-books that a program made.
+#: src/components/editions/WaitingEditions.tsx:120
+#, js-format
+msgid "%s e-book made by machine from a file of this library. Readers do not see it before you publish it."
+msgid_plural "%s e-books made by machine from files of this library. Readers do not see them before you publish them."
+msgstr[0] "%s e-book dat automatisch is gemaakt van een bestand uit deze bibliotheek. Lezers zien het pas als je het publiceert."
+msgstr[1] "%s e-books die automatisch zijn gemaakt van bestanden uit deze bibliotheek. Lezers zien ze pas als je ze publiceert."
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:135
+#, js-format
+msgid "“%s” is published."
+msgstr "“%s” is gepubliceerd."
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:141
+#, js-format
+msgid "The edition of “%s” is discarded. Its file is kept for 30 days."
+msgstr "De editie van “%s” is verworpen. Het bestand wordt 30 dagen bewaard."
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:149
+#, js-format
+msgid "The edition of “%s” waits again."
+msgstr "De editie van “%s” wacht weer."
+
+#: src/components/editions/WaitingEditions.tsx:170
+msgid "Bring it back"
+msgstr "Terughalen"
+
+#: src/components/editions/WaitingEditions.tsx:200
+msgid "Pages of editions to look at"
+msgstr "Pagina’s met te bekijken edities"
+
+#: src/components/editions/WaitingEditions.tsx:233
+msgid "The editions to look at could not be read."
+msgstr "De te bekijken edities konden niet worden gelezen."
+
+#: src/components/editions/WaitingEditions.tsx:289
+msgid "Open the original"
+msgstr "Het origineel openen"
+
+#. translators: %s: why the work may be published, such as "In the public domain".
+#: src/components/editions/WaitingEditions.tsx:302
+#, js-format
+msgid "Rights: %s"
+msgstr "Rechten: %s"
+
+#: src/components/editions/WaitingEditions.tsx:315
+#: src/components/form/EditionNote.tsx:98
+msgid "Read it"
+msgstr "Lezen"
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:326
+#, js-format
+msgid "Publish the edition of “%s”"
+msgstr "De editie van “%s” publiceren"
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:339
+#, js-format
+msgid "Discard the edition of “%s”"
+msgstr "De editie van “%s” verwerpen"
+
+#: src/components/form/EditionNote.tsx:65
+msgid "Readers can open the e-book now."
+msgstr "Lezers kunnen het e-book nu openen."
+
+#: src/components/form/EditionNote.tsx:80
+#: src/components/reader/ReaderWorkspaceSidebar.tsx:130
+msgid "Readers do not see this file yet"
+msgstr "Lezers zien dit bestand nog niet"
+
+#: src/components/item-view/DynamicMetadataRenderer.tsx:60
+#: src/components/translation/TranslationBibliographyPanel.tsx:1060
+msgid "Rights"
+msgstr "Rechten"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:442
+msgid "Say who gave the permission."
+msgstr "Vermeld wie toestemming heeft gegeven."
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:549
+msgid "These details are saved."
+msgstr "Deze gegevens zijn opgeslagen."
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:575
+#: src/components/translation/TranslationBibliographyPanel.tsx:588
+msgid "Translations, editions and rights"
+msgstr "Vertalingen, edities en rechten"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:591
+msgid "Link a translation to its original, record another edition of the same work, or say why the Library may publish it."
+msgstr "Koppel een vertaling aan het origineel, leg een andere editie van hetzelfde werk vast of geef aan waarom de Bibliotheek het mag publiceren."
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:1074
+msgid "Not stated"
+msgstr "Niet opgegeven"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:1237
+msgid "Save these details"
+msgstr "Deze gegevens opslaan"
+
+#. translators: %s: file format such as PDF.
+#: src/editions/edition.ts:52
+#, js-format
+msgid "Made by machine from the %s. It may contain mistakes."
+msgstr "Automatisch gemaakt van het %s-bestand. Er kunnen fouten in zitten."
+
+#: src/editions/edition.ts:55
+msgid "Made by machine. It may contain mistakes."
+msgstr "Automatisch gemaakt. Er kunnen fouten in zitten."
+
+#: src/editions/rights.ts:52
+msgid "In the public domain"
+msgstr "Publiek domein"
+
+#: src/editions/rights.ts:53
+msgid "Held by this library"
+msgstr "In handen van deze bibliotheek"
+
+#. translators: 1: person or organisation, 2: date as an editor wrote it.
+#: src/editions/rights.ts:57
+#, js-format
+msgid "Published with permission from %1$s (%2$s)"
+msgstr "Gepubliceerd met toestemming van %1$s (%2$s)"
+
+#. translators: %s: person or organisation.
+#: src/editions/rights.ts:63
+#, js-format
+msgid "Published with permission from %s"
+msgstr "Gepubliceerd met toestemming van %s"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1107
+msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
+msgstr "Het geüploade bestand kan via een eigen adres worden geopend, waardoor lezers het vóór publicatie zouden kunnen zien. Upload het opnieuw naar de Bibliotheek."

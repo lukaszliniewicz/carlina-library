@@ -37,6 +37,7 @@ it('projects current readable choices and per-language copies without raw filena
             language_code: 'en',
             language_label: '',
             is_primary: true,
+            machine: null,
         },
         {
             id: 12,
@@ -45,6 +46,7 @@ it('projects current readable choices and per-language copies without raw filena
             language_code: 'fr',
             language_label: '',
             is_primary: true,
+            machine: null,
         },
     ]);
     expect(result.downloads.map((row) => [row.id, row.groupLanguage])).toEqual([

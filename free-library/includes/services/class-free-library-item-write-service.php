@@ -721,11 +721,18 @@ class Free_Library_Item_Write_Service {
 		if ( ! class_exists( 'Free_Library_Bibliography_Service' ) ) {
 			return $prepared_json;
 		}
-		if ( ! is_string( $previous_raw ) || '' === $previous_raw ) {
-			return $prepared_json;
+		if ( null === $prepared_json && ( ! is_string( $previous_raw ) || '' === $previous_raw ) ) {
+			return null;
 		}
 		$merged = Free_Library_Bibliography_Service::preserve_protected_extra( $previous_raw, $prepared_json );
-		return is_wp_error( $merged ) ? $prepared_json : $merged;
+		if ( ! is_wp_error( $merged ) ) {
+			return $merged;
+		}
+		// A payload that cannot be merged must not cost what is stored. A stored
+		// value that is damaged is replaced, without a statement from the payload.
+		return is_array( json_decode( (string) $previous_raw, true ) )
+			? $previous_raw
+			: Free_Library_Bibliography_Service::preserve_protected_extra( null, $prepared_json );
 	}
 
 	/**
@@ -1912,7 +1919,10 @@ class Free_Library_Item_Write_Service {
 		if ( ! $existing || 'google_drive' !== (string) $existing->source_type ) {
 			return new WP_Error( 'provider_claim_not_found', __( 'The claimed Google Drive upload was not found.', 'free-library' ), array( 'status' => 404 ) );
 		}
-		if ( 'ready' !== (string) ( $existing->readiness_status ?? 'ready' ) ) {
+		// An edition that waits to be published is saved with its item, and goes on waiting (ADR-0209).
+		$state = (string) ( $existing->readiness_status ?? 'ready' );
+		$waits = Free_Library_Derived_Editions::WAITING === $state && $target_item_id > 0 && (int) $existing->item_id === (int) $target_item_id;
+		if ( 'ready' !== $state && ! $waits ) {
 			return new WP_Error( 'provider_claim_not_ready', __( 'The claimed Google Drive upload is not ready.', 'free-library' ), array( 'status' => 409 ) );
 		}
 

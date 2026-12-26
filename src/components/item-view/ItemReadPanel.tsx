@@ -15,6 +15,7 @@ import { selectContinueTarget, selectReadCopies, selectReadingLayout } from './i
 import { useItemReaderState } from './useItemReaderState';
 import { getReaderLocatorLocationLabel } from '../my-library/readingLocator';
 import Icon from '../Icon';
+import { machineNote } from '../../editions/edition';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 
 interface ItemReadPanelProps {
@@ -202,11 +203,22 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                                 : __('Read the PDF instead', 'free-library')}
                         </Link>
                     )}
+                    {copies.tiles.map(
+                        ({ id, format, machine }) =>
+                            machine && (
+                                <p key={id} className="m-0 mt-2 text-sm fl-text-muted">
+                                    {sprintf(
+                                        /* translators: 1: file format such as EPUB, 2: note about how the file was made. */
+                                        __('%1$s: %2$s', 'free-library'),
+                                        format,
+                                        machineNote(machine),
+                                    )}
+                                </p>
+                            ),
+                    )}
                 </>
             ) : (
-                <div
-                    className={`grid gap-2.5 sm:gap-3 ${copies.tiles.length > 1 ? 'sm:grid-cols-2' : ''}`}
-                >
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2.5 sm:gap-3">
                     {copies.tiles.map((copy) => (
                         <Link
                             key={copy.id}
@@ -233,6 +245,11 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                                               formatLine(copy),
                                           )}
                                 </span>
+                                {copy.machine && (
+                                    <span className="mt-1 text-sm fl-text-muted">
+                                        {machineNote(copy.machine)}
+                                    </span>
+                                )}
                             </span>
                         </Link>
                     ))}

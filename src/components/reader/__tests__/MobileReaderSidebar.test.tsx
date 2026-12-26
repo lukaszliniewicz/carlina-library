@@ -188,3 +188,31 @@ test('full screen on a wide screen puts the drawer at the side, not over the who
     expect(drawer()?.className).toContain('left-0');
     expect(drawer()?.className).not.toContain('inset-0');
 });
+
+test('the contents say that a program made the book, and that readers do not see it yet', async () => {
+    const edition = { kind: 'text', source_format: 'pdf', source_version_id: 4 };
+    const show = (version: Partial<ReaderSidebarProps['payload']['version']>) =>
+        act(async () =>
+            root.render(
+                <MobileReaderSidebar
+                    {...props({
+                        activeTab: 'contents',
+                        payload: {
+                            ...readerPayload(),
+                            version: { ...readerPayload().version, ...version },
+                        },
+                    })}
+                    isOpen
+                    onClose={jest.fn()}
+                />,
+            ),
+        );
+    await show({ edition, readiness_status: 'waiting' });
+    expect(host.textContent).toContain('Readers do not see this file yet');
+    expect(host.textContent).toContain('Made by machine from the PDF. It may contain mistakes.');
+    await show({ edition });
+    expect(host.textContent).not.toContain('Readers do not see this file yet');
+    expect(host.textContent).toContain('Made by machine from the PDF.');
+    await show({ edition: null });
+    expect(host.textContent).not.toContain('Made by machine');
+});

@@ -396,16 +396,15 @@ OCR, speech or conversion itself and bundles no processor.
 - Every result carries its lineage: the content hash of the source file, the processor and its
   version, the model where one was used, and the hash and size of the output.
 - The basis for making a derived edition (public domain, a licence, the rights holder's
-  permission) is recorded on the item before the edition can be published. Until the Library
-  checks this itself, it is a rule for editors.
+  permission) is recorded on the item before the edition can be published. The Library
+  refuses to publish an edition without it, and shows it to readers.
 - Metadata, cover and contents from an uploaded EPUB stay in PHP, so that a plain install needs
   no service.
 
 **Today and direction.** Processors are driven by agents that hold access to both sides over
-MCP. What the Library must add for that to be safe: the content hash, a checked and repeat-safe
-attach command for any format (today there are checked commands to attach an EPUB and to
-replace a PDF or an EPUB, and nothing for other formats), lineage on results, and the audio
-player. Direct connections (a request queue in the Library that calls a processor's API)
+MCP. An EPUB made from a PDF comes back through a checked and repeat-safe command, waits where
+only editors see it, and keeps a record of how it was made (ADR-0209). Recordings follow
+with the audio player. Direct connections (a request queue in the Library that calls a processor's API)
 come later and only if the pilots justify them. A connection to Pandrator shared with the
 host is acceptable only as a small contract each product can carry alone: the same origin
 setting, a separate token for each.

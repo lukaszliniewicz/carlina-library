@@ -1,4 +1,5 @@
 import type { BibliographyRelation, TranslationProvenance } from './resourceTranslation';
+import { readRights, type RightsDraft, noRights, rightsPayload } from '../editions/rights';
 
 export interface BibliographyRead {
     item_id: number;
@@ -6,6 +7,7 @@ export interface BibliographyRead {
     language_codes: string[];
     relations: BibliographyRelation[];
     provenance: TranslationProvenance;
+    rights: RightsDraft;
 }
 export interface SourceVersionChoice {
     readonly id: number;
@@ -80,6 +82,7 @@ export function readBibliography(value: unknown, itemId: number): BibliographyRe
             },
             review_scope: text(provenance.review_scope),
         },
+        rights: readRights(row.rights) ?? noRights(),
     };
 }
 
@@ -127,8 +130,13 @@ export function readBibliographyLanguages(value: unknown): BibliographyLanguage[
     });
 }
 
-/** Four supported fields only; client row identity and foreign fields cannot reach PATCH. */
-export function bibliographyPayload(input: Omit<BibliographyRead, 'item_id'>) {
+/**
+ * Supported fields only; client row identity and foreign fields cannot reach PATCH.
+ * The rights go along only when they were changed: the server notes who stated them.
+ */
+export function bibliographyPayload(
+    input: Omit<BibliographyRead, 'item_id' | 'rights'> & { rights: RightsDraft | null },
+) {
     return {
         expected_revision: input.expected_revision,
         language_codes: [...input.language_codes],
@@ -151,5 +159,6 @@ export function bibliographyPayload(input: Omit<BibliographyRead, 'item_id'>) {
             },
             review_scope: input.provenance.review_scope,
         },
+        ...(input.rights ? { rights: rightsPayload(input.rights) } : {}),
     };
 }

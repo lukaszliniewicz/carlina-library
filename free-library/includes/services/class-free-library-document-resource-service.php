@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 if ( ! class_exists( 'Free_Library_Version_Withdrawal' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-version-withdrawal.php';
 }
@@ -159,6 +161,15 @@ class Free_Library_Document_Resource_Service {
 		if ( is_wp_error( $versions ) ) {
 			return $versions;
 		}
+		// A pin on a waiting edition answers as a pin on no file, except to those
+		// who may edit the item, who are told that it is not ready (ADR-0209).
+		$versions = array_values(
+			array_filter(
+				$versions,
+				static fn( array $version ): bool => Free_Library_Derived_Editions::WAITING !== ( $version['readiness_status'] ?? '' )
+					|| Free_Library_Policy_Service::allows_version_state( $version, $item, $effective_user )
+			)
+		);
 
 		if ( ! empty( $requested ) ) {
 			$selected = self::select_pinned_versions( $versions, $requested, $can_read, $can_download, $refuse_withdrawn_pins );
@@ -195,6 +206,7 @@ class Free_Library_Document_Resource_Service {
 			'edition_label'  => stripslashes( (string) ( $item->date_display ?? '' ) ),
 			'contributors'   => $contributors,
 			'provenance'     => self::read_provenance( $item ),
+			'rights'         => self::read_rights( $item ),
 			'permalink'      => free_library_get_item_permalink( isset( $item->slug ) ? $item->slug : $item_id ),
 			'metadata_only'  => ! $has_content_access,
 			'versions'       => $version_entries,
@@ -396,7 +408,7 @@ class Free_Library_Document_Resource_Service {
 		}
 
 		$public_fields     = array_fill_keys(
-			array( 'item_id', 'title', 'language_codes', 'edition_label', 'contributors', 'provenance', 'permalink', 'metadata_only', 'versions' ),
+			array( 'item_id', 'title', 'language_codes', 'edition_label', 'contributors', 'provenance', 'rights', 'permalink', 'metadata_only', 'versions' ),
 			true
 		);
 		$public_descriptor = array_intersect_key( $descriptor, $public_fields );
@@ -1169,6 +1181,20 @@ class Free_Library_Document_Resource_Service {
 			}
 		}
 		return array_keys( $clean );
+	}
+
+	/**
+	 * The item's statement of rights, without who recorded it.
+	 *
+	 * @param object $item Catalogue item.
+	 * @return array<string,mixed>|null
+	 */
+	private static function read_rights( $item ): ?array {
+		$rights = class_exists( 'Free_Library_Bibliography_Service' ) ? Free_Library_Bibliography_Service::rights_from_extra( $item->extra_data ?? null ) : null;
+		if ( null !== $rights ) {
+			unset( $rights['recorded'] );
+		}
+		return $rights;
 	}
 
 	/**
