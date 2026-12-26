@@ -148,7 +148,8 @@ class Free_Library_Issues {
 		if ( '' === $asked ) {
 			return $none;
 		}
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT i.* FROM %i i INNER JOIN %i r ON r.item_id = i.id INNER JOIN %i t ON t.term_id = r.term_id WHERE i.parent_id = %d AND i.status <> 'trash' AND t.taxonomy = 'type' AND t.slug = %s", self::table( 'items' ), self::table( 'term_relationships' ), self::table( 'terms' ), (int) ( get_object_vars( $periodical )['id'] ?? 0 ), Free_Library_Issue_Order::ISSUE_TYPE ) );
+		// One that a call left without its type is an issue too.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT i.* FROM %i i WHERE i.parent_id = %d AND i.status <> 'trash' AND ( i.extra_data LIKE %s OR EXISTS ( SELECT 1 FROM %i r INNER JOIN %i t ON t.term_id = r.term_id WHERE r.item_id = i.id AND t.taxonomy = 'type' AND t.slug = %s ) )", self::table( 'items' ), (int) ( get_object_vars( $periodical )['id'] ?? 0 ), '%' . $wpdb->esc_like( '"' . self::MARKER_KEY . '"' ) . '%', self::table( 'term_relationships' ), self::table( 'terms' ), Free_Library_Issue_Order::ISSUE_TYPE ) );
 		self::assert_read();
 
 		list( $asked_volume, $asked_number, $asked_year ) = explode( "\n", $asked );
@@ -293,11 +294,9 @@ class Free_Library_Issues {
 			if ( ! hash_equals( $existing['request'], $request ) ) {
 				return self::error( 'issue_key_reused', __( 'This key has made another issue. Use a new key for a new issue.', 'free-library' ), 409, array( 'id' => (int) $existing['row']->id ) );
 			}
-			if ( ! $input['dry_run'] ) {
-				$finished = $this->finish( $existing['row'], $input, $defaults );
-				if ( is_wp_error( $finished ) ) {
-					return $finished;
-				}
+			$finished = $this->finish( $existing['row'], $input, $defaults );
+			if ( is_wp_error( $finished ) ) {
+				return $finished;
 			}
 			return $this->answer( $periodical, $input, $defaults, $existing['row'], false );
 		}
@@ -368,6 +367,7 @@ class Free_Library_Issues {
 
 	/**
 	 * Add what a call that stopped half way left out: type and categories, then the file.
+	 * A dry run makes the same checks and adds nothing.
 	 *
 	 * @param object        $issue    Stored issue.
 	 * @param IssueInput    $input    Admitted input.
@@ -392,8 +392,19 @@ class Free_Library_Issues {
 			return self::error( 'issue_incomplete_forbidden', __( 'This issue is not complete, and you may no longer edit it.', 'free-library' ), 403, array( 'id' => $id ) );
 		}
 
-		$writer = $this->writer();
+		$writer  = $this->writer();
+		$version = $attach ? $writer->check_new_item_version( $input['version_id'], 'private' === (string) $fields['visibility'] ) : null;
+		if ( is_wp_error( $version ) ) {
+			return $version;
+		}
+		if ( $input['dry_run'] ) {
+			return true;
+		}
 		if ( null === $typed ) {
+			// The writer stores the type last, so all that follows the item row may be missing.
+			if ( is_wp_error( $writer->complete_new_item( $id ) ) ) {
+				return self::incomplete( $id );
+			}
 			// Type and categories are stored together, so a missing type means both are missing.
 			$update = array( 'type_slug' => Free_Library_Issue_Order::ISSUE_TYPE );
 			if ( $defaults['categories'] ) {
@@ -403,11 +414,7 @@ class Free_Library_Issues {
 				return self::incomplete( $id );
 			}
 		}
-		if ( $attach ) {
-			$version = $writer->check_new_item_version( $input['version_id'], 'private' === (string) $fields['visibility'] );
-			if ( is_wp_error( $version ) ) {
-				return $version;
-			}
+		if ( null !== $version ) {
 			$version['language_code'] = (string) $fields['language_code'];
 			if ( is_wp_error( $writer->update_item( $id, array( 'versions' => array( $version ) ) ) ) || ! $this->has_version( $id, $input['version_id'] ) ) {
 				return self::incomplete( $id );
@@ -434,8 +441,13 @@ class Free_Library_Issues {
 				'request' => $request,
 			),
 		);
-		if ( $defaults['language_codes'] ) {
-			$extra[ Free_Library_Bibliography_Service::LANGUAGE_CODES_KEY ] = $defaults['language_codes'];
+		$codes = $defaults['language_codes'];
+		if ( $codes && '' !== $input['language_code'] && ! in_array( $input['language_code'], $codes, true ) ) {
+			// A list without the language that was given would contradict it.
+			$codes = array( $input['language_code'] );
+		}
+		if ( $codes ) {
+			$extra[ Free_Library_Bibliography_Service::LANGUAGE_CODES_KEY ] = $codes;
 		}
 		$payload = array(
 			'title'           => '' !== $input['title'] ? $input['title'] : $this->suggested_title( $periodical, $input['volume'], $input['number'] ),
@@ -484,6 +496,9 @@ class Free_Library_Issues {
 				unset( $defaults[ $taken ] );
 			}
 		}
+		if ( '' !== $input['language_code'] ) {
+			unset( $defaults['language_codes'] );
+		}
 		$answer = array(
 			'created'     => $created,
 			'issue'       => $issue ? $this->summary( $issue ) : array(
@@ -494,7 +509,8 @@ class Free_Library_Issues {
 				'edit_url' => null,
 			),
 			'version_id'  => $input['version_id'] > 0 ? $input['version_id'] : null,
-			'taken_over'  => $defaults,
+			// The periodical may have changed since an earlier call made the issue.
+			'taken_over'  => $created ? $defaults : null,
 			'same_number' => $this->same_number( $periodical, $input['volume'], $input['number'], $input['date'], $issue ? (int) ( get_object_vars( $issue )['id'] ?? 0 ) : 0 ),
 		);
 		if ( $input['dry_run'] ) {

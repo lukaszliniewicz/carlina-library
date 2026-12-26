@@ -5025,8 +5025,15 @@ class Free_Library_Item_Read_Service {
 		if ( is_wp_error( $localization_batch ) ) {
 			return $localization_batch;
 		}
-		$results = array();
+		// In the order of issues before anything is withheld or decoded. The type
+		// is given for the order only; the loop below sets it for the answer.
+		$placed = array();
 		foreach ( $children as $child ) {
+			$placed[] = array( 'type_slug' => $child_types[ (int) $child['id'] ]->slug ?? '' ) + $child;
+		}
+		$results = array();
+		foreach ( Free_Library_Issue_Order::arrange( $placed ) as $child ) {
+			unset( $child['type_slug'] );
 			$child_obj = (object) $child;
 			unset(
 				$child_obj->book_language,
@@ -5273,10 +5280,19 @@ class Free_Library_Item_Read_Service {
 				$child_obj->youtube_id   = null;
 			}
 			$child_obj->capabilities = array( 'read_content' => (bool) $can_access_content );
+			if ( isset( $child_obj->extra_data ) ) {
+				// What the item keeps for the library itself is in no answer, for editors either.
+				$child_extra = $this->item_extra_data_for_response( $child_obj->extra_data );
+				if ( is_array( $child_obj->extra_data ) ) {
+					$child_obj->extra_data = $child_extra;
+				} elseif ( json_decode( (string) $child_obj->extra_data, true ) !== $child_extra ) {
+					$child_obj->extra_data = $child_extra ? wp_json_encode( $child_extra ) : null;
+				}
+			}
 
 			$results[] = $child_obj;
 		}
 
-		return Free_Library_Issue_Order::arrange( $results );
+		return $results;
 	}
 }

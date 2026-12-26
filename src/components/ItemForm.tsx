@@ -1086,7 +1086,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                         <>
                             <button
                                 className="button fl-bg-sunken hover:fl-bg-sunken fl-text-text"
-                                disabled={isLoading || saveRecovery !== null}
+                                disabled={isLoading || saveRecovery !== null || issue?.pending}
                                 onClick={() => {
                                     setStatusToSave('draft');
                                     handleSubmit(undefined, 'draft');
@@ -1096,7 +1096,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                             </button>
                             <button
                                 className="button button-primary px-8"
-                                disabled={isLoading || saveRecovery !== null}
+                                disabled={isLoading || saveRecovery !== null || issue?.pending}
                                 onClick={() => {
                                     const itemStatus = isEditMode
                                         ? statusToSave || 'publish'

@@ -14,7 +14,9 @@ categories, tags and access of its periodical, once, and the answer names them i
    them. Give the volume, the number or both.
 3. Try with `dry_run: true`. It checks everything and writes nothing.
 4. Create the issue without `dry_run`. When an answer is lost, repeat the call
-   with the same `key`: the same issue is returned, with `created: false`.
+   with the same `key`: the same issue is returned, with `created: false` and
+   without what it took over. If its `status` is `trash`, somebody has thrown it
+   away since: ask before you go on.
 5. Set the table of contents with `library_toc`.
 
 A call for an issue with a PDF:

@@ -143,12 +143,13 @@ final class Issues_Test_DB {
 		if ( '' !== $this->last_error ) {
 			return array();
 		}
-		if ( str_contains( $sql, 'extra_data LIKE' ) ) {
+		if ( str_starts_with( $sql, 'SELECT * FROM' ) ) {
 			$needle = trim( $args[2], '%' );
 			return array_values( array_map( static fn( $row ) => (object) $row, array_filter( $this->items, static fn( $row ) => $row['parent_id'] === $args[1] && str_contains( (string) $row['extra_data'], $needle ) ) ) );
 		}
 		if ( str_starts_with( $sql, 'SELECT i.* FROM' ) ) {
-			return array_values( array_map( static fn( $row ) => (object) $row, array_filter( $this->items, fn( $row ) => $row['parent_id'] === $args[3] && 'trash' !== $row['status'] && ( $this->types[ $row['id'] ] ?? '' ) === $args[4] ) ) );
+			$marker = trim( $args[2], '%' );
+			return array_values( array_map( static fn( $row ) => (object) $row, array_filter( $this->items, fn( $row ) => $row['parent_id'] === $args[1] && 'trash' !== $row['status'] && ( ( $this->types[ $row['id'] ] ?? '' ) === $args[5] || str_contains( (string) $row['extra_data'], $marker ) ) ) ) );
 		}
 		throw new RuntimeException( "Unexpected get_results: {$sql}" );
 	}
@@ -169,6 +170,7 @@ class Issues_Test_Writer extends Free_Library_Item_Write_Service {
 	public array $updates    = array();
 	public ?WP_Error $refuse = null;
 	public string $stop      = '';
+	public array $completed  = array();
 
 	public function __construct() {
 		$this->media_service = ( new ReflectionClass( Free_Library_Media_Service::class ) )->newInstanceWithoutConstructor();
@@ -208,6 +210,10 @@ class Issues_Test_Writer extends Free_Library_Item_Write_Service {
 		$this->updates[] = $data;
 		$this->store( $item_id, $data );
 		return $item_id;
+	}
+	public function complete_new_item( int $item_id ): true|WP_Error {
+		$this->completed[] = $item_id;
+		return $this->refuse ?? true;
 	}
 	private function store( int $id, array $data ): void {
 		global $wpdb;
@@ -384,6 +390,7 @@ issues_assert( 3 === $sent['parent_id'] && 'periodical-issue' === $sent['type_sl
 issues_assert( ! str_contains( (string) json_encode( array( $wpdb->items, $wpdb->locks ) ), $key ), 'the key is stored nowhere in plain' );
 $again = $service->create( $periodical, $data, $key );
 issues_assert( false === $again['created'] && 101 === $again['issue']['id'] && 1 === count( $writer->created ) && ! $writer->updates && 0 === $again['same_number']['total'], 'the same key, the same issue' );
+issues_assert( null === $again['taken_over'] && 'Example Press' === $first['taken_over']['publisher'], 'what was taken over is said once: the periodical may have changed since' );
 issues_assert( 'issue_key_reused' === issues_code( $service->create( $periodical, array( 'number' => '4' ) + $data, $key ) ), 'another issue needs another key' );
 issues_assert( 'issue_number_exists' === issues_code( $service->create( $periodical, $data, 'example-key-000002' ) ), 'the same number is refused' );
 
@@ -402,12 +409,29 @@ $writer->stop       = 'row';
 $failed             = $service->create( $periodical, $data + array( 'version_id' => 50 ), $key );
 issues_assert( 'issue_incomplete' === issues_code( $failed ) && 503 === $failed->get_error_data()['status'] && 102 === $failed->get_error_data()['id'], 'half an issue is reported' );
 $writer->stop = '';
-$done         = $service->create( $periodical, $data + array( 'version_id' => 50 ), $key );
+issues_assert( 'issue_number_exists' === issues_code( $service->create( $periodical, $data, 'example-key-000003' ) ), 'its number is taken, although it has no type yet' );
+$with_file = $data + array( 'version_id' => 50 );
+$tried     = $service->create( $periodical, $with_file + array( 'dry_run' => true ), $key );
+issues_assert( true === $tried['dry_run'] && ! $writer->updates && ! $writer->completed && 0 === $wpdb->versions[50]['item_id'], 'a dry run does not finish it' );
+$wpdb->versions[50]['item_id'] = 3;
+foreach ( array( true, false ) as $dry_run ) {
+	issues_assert( 'rest_forbidden_version_reference' === issues_code( $service->create( $periodical, $with_file + array( 'dry_run' => $dry_run ), $key ) ) && ! $writer->updates, 'a file that another item has taken since is refused, in a dry run too' );
+}
+$wpdb->versions[50]['item_id'] = 0;
+$writer->refuse                = new WP_Error( 'item_parent_dates_failed', 'Failed.', array( 'status' => 500 ) );
+issues_assert( 'issue_incomplete' === issues_code( $service->create( $periodical, $with_file, $key ) ) && ! $writer->updates, 'still half while the periodical cannot be brought up to date' );
+$writer->refuse = null;
+$done           = $service->create( $periodical, $data + array( 'version_id' => 50 ), $key );
 issues_assert( false === $done['created'] && 102 === $done['issue']['id'] && 50 === $done['version_id'], 'the second call finds it' );
 issues_assert( 'periodical-issue' === $wpdb->types[102] && array( 4, 8 ) === $wpdb->categories[102] && 102 === $wpdb->versions[50]['item_id'] && 2 === count( $writer->created ), 'and finishes it' );
 $count = count( $writer->updates );
 $service->create( $periodical, $data + array( 'version_id' => 50 ), $key );
 issues_assert( count( $writer->updates ) === $count, 'a finished issue is left alone' );
+
+// A language of its own.
+list( $service, $writer, $periodical ) = issues_reset();
+$polish                                = $service->create( $periodical, $data + array( 'language_code' => 'pl' ), $key );
+issues_assert( 'pl' === $writer->created[0]['language_code'] && array( 'pl' ) === $writer->created[0]['extra_data']['bibliography_language_codes'] && ! isset( $polish['taken_over']['language_code'] ) && ! isset( $polish['taken_over']['language_codes'] ), 'the list of languages does not contradict it' );
 
 // Files that may not be taken, by the writer's own checks.
 list( $service, $writer, $periodical ) = issues_reset();

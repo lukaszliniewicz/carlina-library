@@ -145,6 +145,25 @@ issue_order_assert( array( 3, 2 ) === $tree(), 'the item page lists issues by nu
 $db->child_types = array( $type( 2, 'lesson' ), $type( 3, 'lesson' ) );
 issue_order_assert( array( 2, 3 ) === $tree(), 'a course stays as entered' );
 
+// Set by hand, and readable by nobody here: the order stays although the answer leaves it out.
+$db->child_types = array( $type( 2, 'periodical-issue' ), $type( 3, 'periodical-issue' ) );
+$by_hand         = $db->children;
+foreach ( $by_hand as $place => $issue ) {
+	$db->children[ $place ] = array(
+		'menu_order'   => $place + 1,
+		'access_level' => 'public_view_private_access',
+	) + $issue;
+}
+issue_order_assert( array( 2, 3 ) === $tree(), 'an order set by hand holds for those who may not read the issues' );
+$db->children = $by_hand;
+
+// What the library keeps for itself in an item is in no answer.
+$db->children[0]['extra_data'] = '{"issue_request":{"key":"a","request":"b"},"note":"kept"}';
+$db->children[1]['extra_data'] = '{"issue_request":{"key":"c","request":"d"}}';
+$nested                        = item_read_policy_invoke( new Free_Library_Item_Read_Service(), 'get_related_materials_recursive', array( 1, 0, '', '' ) );
+issue_order_assert( ! str_contains( (string) json_encode( $nested ), 'issue_request' ) && str_contains( (string) json_encode( $nested ), 'kept' ), 'the record of the command is left out of nested issues' );
+$db->children = $by_hand;
+
 // The parts of a periodical without a file, as reading apps list them.
 $choice_db = new class() extends Item_Read_Policy_DB {
 	/**

@@ -237,6 +237,34 @@ test('keeps what was typed before the answer came, and what is changed afterward
     expect(field('ISSN').value).toBe('');
 });
 
+test('cannot be saved before the periodical has answered', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const usual = transport.getMockImplementation()!;
+    transport.mockImplementation(async (options) => {
+        await held;
+        return usual(options);
+    });
+    await open();
+    await type('Title', 'Spring number');
+    await press('Next');
+    await press('Add file');
+    await press('Next');
+    await press('Next');
+    const buttons = () =>
+        Array.from(host.querySelectorAll('button')).filter((each) =>
+            ['Save Draft', 'Publish'].includes(each.textContent?.trim() ?? ''),
+        );
+    expect(buttons().map((each) => each.disabled)).toEqual([true, true]);
+    await press('Publish');
+    expect(saved).toHaveLength(0);
+    await act(async () => release());
+    await wait();
+    expect(buttons().map((each) => each.disabled)).toEqual([false, false]);
+    await press('Publish');
+    expect(saved[0]).toMatchObject({ publisher: 'Harbour Press', access_level: 'public' });
+});
+
 test('points out an issue with the same number and offers a title', async () => {
     await open();
     await type('Issue', '2');

@@ -99,7 +99,8 @@ const ChildItemManager = ({ parentId, childType }: ChildItemManagerProps) => {
     const adding = useRef(false);
     const reload = useRef(editor.reload);
     useEffect(() => {
-        reload.current = editor.reload;
+        // An order that could not be saved is kept until somebody has looked at it.
+        reload.current = editor.requiresReview ? () => undefined : editor.reload;
     });
     useEffect(() => {
         const back = () => {

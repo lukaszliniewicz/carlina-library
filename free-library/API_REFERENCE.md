@@ -869,10 +869,10 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 
 | Methods | Path | Who may call it |
 | --- | --- | --- |
-| `GET` | `/items/{id}/issue-defaults` | Users who may edit the periodical |
-| `POST` | `/items/{id}/issues` | Editors and administrators; others who may edit the periodical get 403 `issue_forbidden` |
+| `GET` | `/items/{id}/issue-defaults` | Editors and administrators who may edit the periodical |
+| `POST` | `/items/{id}/issues` | Editors and administrators who may edit the periodical |
 
-Anybody else is told that there is no such periodical (404). An item that takes no issues answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
+A visitor gets 401 `rest_not_logged_in`, and somebody who is not an editor 403 `issue_forbidden`, also for a periodical of their own. An editor who may not edit the periodical is told that there is none (404). An item that takes no issues answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
 
 `GET /items/{id}/issue-defaults` takes `volume`, `number`, `date` and `except`, all optional. It answers with `periodical` (`id`, `title`), `defaults` (`publisher`, `identifier_1`, `container_title`, `language_code`, `language_codes`, `tags`, `categories`, `visibility`, `access_level`, `is_unlisted`), `suggested_title` and `same_number` (`total` and at most five `issues`, each with `id`, `title`, `status`, `url` and `edit_url`; private issues of other people are counted and not named).
 
@@ -891,7 +891,7 @@ Anybody else is told that there is no such periodical (404). An item that takes 
 | `allow_same_number` | Add the issue although the number is there already |
 | `dry_run` | Check everything and write nothing |
 
-It answers 201 with `created`, `issue`, `version_id`, `taken_over` and `same_number`; 200 with `created: false` where the key made the issue already; and 200 with `dry_run: true` for a dry run. It refuses with 409 `issue_number_exists` (with `same_number`) and 409 `issue_key_reused`. 503 `issue_incomplete` names the item that is not complete: repeat the call with the same key.
+It answers 201 with `created`, `issue`, `version_id`, `taken_over` and `same_number`; 200 with `created: false` and `taken_over: null` where the key made the issue already (`issue.status` is `trash` when somebody has thrown it away since); and 200 with `dry_run: true` for a dry run. It refuses with 409 `issue_number_exists` (with `same_number`) and 409 `issue_key_reused`. 503 `issue_incomplete` names the item that is not complete: repeat the call with the same key.
 
 ### Sources
 

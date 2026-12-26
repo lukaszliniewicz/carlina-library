@@ -458,4 +458,15 @@ test('comes back from adding an issue with the new one in the list', async () =>
     await act(async () => add.click());
     await act(async () => document.dispatchEvent(new Event('visibilitychange')));
     expect(reads()).toBeGreaterThan(before);
+
+    // An order that could not be saved is not thrown away by coming back.
+    transport.mockResolvedValueOnce(
+        response({ code: 'item_reorder_failed', data: { status: 500 } }, undefined, 500),
+    );
+    await move();
+    expect(host.textContent).toContain('The order could not be confirmed.');
+    const kept = reads();
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+    expect(reads()).toBe(kept);
+    expect(host.textContent).toContain('The order could not be confirmed.');
 });
