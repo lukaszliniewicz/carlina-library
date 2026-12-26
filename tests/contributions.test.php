@@ -244,13 +244,15 @@ $db->pdo->exec( 'ALTER TABLE away RENAME TO wp_free_library_version_toc_contribu
 
 // A database that gives up leaves nothing half done.
 $before            = stored_facts();
-$db->fault_message = 'Deadlock found when trying to get lock';
 $new_work          = array( array( 'id' => id_of( 306, 'Appendix 206' ), 'same_as' => array( 'version_id' => 307, 'entry_id' => id_of( 307, 'Appendix 207' ) ) ) );
 // The second fault comes after the target's row is already written.
-foreach ( array( 'FOR UPDATE', 'SELECT id FROM' ) as $fault ) {
-	$db->fault = $fault;
-	same( 'toc_contributions_busy 503', refused( describe( 306, $new_work ) ), "busy: {$fault}" );
-	$db->fault = '';
+foreach ( array( 'Deadlock found when trying to get lock', "Record has changed since last read in table 'x'; try restarting transaction" ) as $message ) {
+	$db->fault_message = $message;
+	foreach ( array( 'FOR UPDATE', 'SELECT id FROM' ) as $fault ) {
+		$db->fault = $fault;
+		same( 'toc_contributions_busy 503', refused( describe( 306, $new_work ) ), "busy: {$fault}" );
+		$db->fault = '';
+	}
 }
 $db->fault_message = 'the server has gone away';
 same( $before, stored_facts(), 'nothing was written' );

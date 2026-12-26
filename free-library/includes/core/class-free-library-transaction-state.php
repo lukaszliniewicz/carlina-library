@@ -78,4 +78,15 @@ final class Free_Library_Transaction_State {
 		$link = $db->dbh ?? null;
 		return is_object( $link ) && isset( $link->thread_id ) ? (int) $link->thread_id : null;
 	}
+
+	/**
+	 * Whether a statement failed because somebody else is changing the same rows:
+	 * a deadlock, a lock that took too long, or, in MariaDB from 11.6.2, a row that
+	 * changed since the transaction first read. Trying again can then help.
+	 *
+	 * @param string $message Error of the statement.
+	 */
+	public static function is_contention( string $message ): bool {
+		return false !== stripos( $message, 'try restarting transaction' ) || false !== stripos( $message, 'deadlock' ) || false !== stripos( $message, 'lock wait timeout' );
+	}
 }

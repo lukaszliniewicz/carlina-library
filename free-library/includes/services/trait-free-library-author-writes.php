@@ -31,7 +31,7 @@ trait Free_Library_Author_Writes {
 	 */
 	private function note_author_contention( $owner ): void {
 		$message = is_object( $owner ) ? ( get_object_vars( $owner )['last_error'] ?? '' ) : '';
-		if ( is_string( $message ) && ( false !== stripos( $message, 'deadlock' ) || false !== stripos( $message, 'lock wait timeout' ) ) ) {
+		if ( is_string( $message ) && Free_Library_Transaction_State::is_contention( $message ) ) {
 			$this->author_contention = true;
 		}
 	}

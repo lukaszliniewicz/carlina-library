@@ -1070,7 +1070,7 @@ final class Free_Library_Contributions {
 	private function failure(): WP_Error {
 		global $wpdb;
 		$message = (string) ( $wpdb->last_error ?? '' );
-		return false !== stripos( $message, 'deadlock' ) || false !== stripos( $message, 'lock wait timeout' ) ? $this->busy() : $this->unavailable();
+		return Free_Library_Transaction_State::is_contention( $message ) ? $this->busy() : $this->unavailable();
 	}
 
 	/** Somebody else is changing the same rows. */

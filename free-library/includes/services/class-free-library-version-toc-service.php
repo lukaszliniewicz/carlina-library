@@ -933,7 +933,7 @@ final class Free_Library_Version_TOC_Service {
 	private function replacement_database_error(): ?WP_Error {
 		global $wpdb;
 		$message = (string) ( $wpdb->last_error ?? '' );
-		if ( false !== stripos( $message, 'deadlock' ) || false !== stripos( $message, 'lock wait timeout' ) ) {
+		if ( Free_Library_Transaction_State::is_contention( $message ) ) {
 			return $this->error( 'author_merge_busy', 'The records are being changed by somebody else. Nothing was merged; try again.', 503 );
 		}
 		return '' === $message ? null : $this->error( 'toc_lookup_failed', 'The TOC could not be loaded.', 503 );

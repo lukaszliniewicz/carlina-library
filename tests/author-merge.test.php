@@ -668,7 +668,7 @@ foreach ( $failures as $what => $break ) {
 	same( $before, snapshot(), "nothing has changed after {$what} failed" );
 	check( ! in_array( 'free_library_authors_merged', $GLOBALS['actions'], true ), 'and nothing is announced' );
 }
-foreach ( array( 'Deadlock found when trying to get lock; try restarting transaction', 'Lock wait timeout exceeded; try restarting transaction' ) as $message ) {
+foreach ( array( 'Deadlock found when trying to get lock; try restarting transaction', 'Lock wait timeout exceeded; try restarting transaction', "Record has changed since last read in table 'x'; try restarting transaction" ) as $message ) {
 	foreach ( array( 'SELECT * FROM `wp_free_library_authors` WHERE id IN', 'UPDATE wp_free_library_version_tocs', 'UPDATE wp_free_library_items' ) as $at ) {
 		family();
 		$before                           = snapshot();
