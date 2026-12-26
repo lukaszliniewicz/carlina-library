@@ -504,7 +504,8 @@ function filecmd_author_public_save_case( string $point, int $principal_id ): ar
 		$actor->author_read_table     = $authors;
 		$actor->author_primary_target = $ids[0];
 		$actor->author_user_table     = $original->users;
-		$actor->author_address_table  = $addresses;
+		// Only a save that reaches its write may keep a former address.
+		$actor->author_address_table  = $control_case ? $addresses : '';
 		$actor->author_identity_user  = $principal_id;
 		$connection                   = $actor->get_var( 'SELECT CONNECTION_ID()' );
 		filecmd_assert( is_string( $connection ) && (int) $connection > 0 && $connection !== $original->get_var( 'SELECT CONNECTION_ID()' ) && false === Free_Library_Transaction_State::is_active( $actor ), 'Native custom slug actor lacks an independent idle connection.' );
@@ -583,6 +584,7 @@ function filecmd_author_public_save_case( string $point, int $principal_id ): ar
 			$writes = in_array( $point, array( 'control_healthy', 'commit_refused' ), true ) ? 1 : 0;
 			filecmd_assert( $writes === $actor->author_primary_attempts && 0 === $actor->author_primary_failures && 0 === $actor->author_read_native_failures && 0 === $actor->author_unexpected_effects, 'Native control case missed its exact primary attempt or reached other DML.' );
 			$former = $original->get_col( $original->prepare( 'SELECT slug FROM %i WHERE author_id = %d', $addresses, $ids[0] ) );
+			filecmd_assert( '' === $original->last_error, 'Native former address image is unavailable.' );
 			filecmd_assert( $writes === $actor->author_address_writes && ( $healthy ? array( $before['authors'][0]['slug'] ) : array() ) === $former, 'A changed slug did not keep exactly its former address, or a refused save kept one.' );
 			filecmd_assert( ( $healthy ? 0 : 1 ) === $refusals, 'Native control refusal did not intercept exactly its selected actual wpdb query.' );
 			filecmd_assert( array() === array_diff( array_keys( $actor->author_control_counts ), array( 'savepoint', 'release', 'start', 'commit', 'rollback' ) ) && 1 === ( $actor->author_control_counts['start'] ?? 0 ) && ( $writes ? 1 : 0 ) === ( $actor->author_control_counts['commit'] ?? 0 ) && ( $healthy ? 0 : 1 ) === ( $actor->author_control_counts['rollback'] ?? 0 ), 'Native control case retried or used an unexpected transaction control.' );

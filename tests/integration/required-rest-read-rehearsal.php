@@ -3112,11 +3112,10 @@ function filecmd_author_delete_alias_cases( array $users ): array {
 	$mutations      = static fn( array $events ): array => array_values( array_filter( $events, static fn( array $event ): bool => 1 === preg_match( '/\A\s*(?:INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|TRUNCATE|SET)\b/i', $event['query'] ) ) );
 	// The person's identifiers and former addresses, which a deletion also removes.
 	$kept = static function ( wpdb $driver, int $author_id ) use ( $identifiers, $addresses ): array {
-		$rows = array(
-			'identifiers' => $driver->get_results( $driver->prepare( 'SELECT scheme, value FROM %i WHERE author_id = %d ORDER BY scheme ASC', $identifiers, $author_id ), ARRAY_A ),
-			'addresses'   => $driver->get_col( $driver->prepare( 'SELECT slug FROM %i WHERE author_id = %d ORDER BY slug ASC', $addresses, $author_id ) ),
-		);
-		filecmd_assert( is_array( $rows['identifiers'] ) && '' === $driver->last_error, 'Native identifier and former address image is unavailable.' );
+		$rows = array( 'identifiers' => $driver->get_results( $driver->prepare( 'SELECT scheme, value FROM %i WHERE author_id = %d ORDER BY scheme ASC', $identifiers, $author_id ), ARRAY_A ) );
+		filecmd_assert( is_array( $rows['identifiers'] ) && '' === $driver->last_error, 'Native identifier image is unavailable.' );
+		$rows['addresses'] = $driver->get_col( $driver->prepare( 'SELECT slug FROM %i WHERE author_id = %d ORDER BY slug ASC', $addresses, $author_id ) );
+		filecmd_assert( '' === $driver->last_error, 'Native former address image is unavailable.' );
 		return $rows;
 	};
 	try {
@@ -3485,11 +3484,10 @@ function filecmd_author_merge_owner_cases( array $users ): array {
 	$cases         = array();
 	// Identifiers and former addresses, which the person who remains takes over.
 	$held = static function ( wpdb $driver ) use ( $identifiers, $addresses ): array {
-		$rows = array(
-			'identifiers' => $driver->get_results( $driver->prepare( 'SELECT author_id, scheme, value, date_created FROM %i ORDER BY author_id ASC, scheme ASC', $identifiers ), ARRAY_A ),
-			'addresses'   => $driver->get_results( $driver->prepare( 'SELECT slug, author_id FROM %i ORDER BY slug ASC', $addresses ), ARRAY_A ),
-		);
-		filecmd_assert( is_array( $rows['identifiers'] ) && is_array( $rows['addresses'] ) && '' === $driver->last_error, 'Native identifier and former address image is unavailable.' );
+		$rows = array( 'identifiers' => $driver->get_results( $driver->prepare( 'SELECT author_id, scheme, value, date_created FROM %i ORDER BY author_id ASC, scheme ASC', $identifiers ), ARRAY_A ) );
+		filecmd_assert( is_array( $rows['identifiers'] ) && '' === $driver->last_error, 'Native identifier image is unavailable.' );
+		$rows['addresses'] = $driver->get_results( $driver->prepare( 'SELECT slug, author_id FROM %i ORDER BY slug ASC', $addresses ), ARRAY_A );
+		filecmd_assert( is_array( $rows['addresses'] ) && '' === $driver->last_error, 'Native former address image is unavailable.' );
 		return $rows;
 	};
 	$entry_held = $held( $original );
