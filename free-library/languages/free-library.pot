@@ -1289,8 +1289,8 @@ msgstr ""
 #: free-library/includes/core/class-free-library-sharing-service.php:538
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:271
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:281
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:384
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:424
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:395
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:435
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1133
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1136
 #: src/components/EmbedItem.tsx:19
@@ -3031,33 +3031,33 @@ msgstr ""
 msgid "File is not readable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:339
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:350
 msgid "The reader authority is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:347
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:358
 msgid "The reader source changed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:361
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:372
 msgid "Invalid file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:372
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:383
 msgid "The reader version could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:381
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:392
 msgid "The reader item could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:411
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:422
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1101
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1111
 msgid "File version not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:428
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:439
 msgid "You do not have permission to read this file."
 msgstr ""
 
