@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hu_HU",
-  "po_sha256": "5cfc7be8135249bc298d65151483a615f554c364d40c91a4abd08432a21c67d6",
+  "po_sha256": "b830911ebf20ee7cae007091334d61843795454a57443491cf6931d570d4160e",
   "nplurals": 2,
   "entries": [
     {
@@ -362,6 +362,19 @@
       ],
       "flags": [],
       "msgstr": "Globális profilnév használata",
+      "msgstr_plural": null
+    },
+    {
+      "id": "013c61d0c9",
+      "msgctxt": null,
+      "msgid": "This is somebody else of the same name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/EditAuthorModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez valaki más, azonos néven",
       "msgstr_plural": null
     },
     {
@@ -1350,6 +1363,24 @@
       "msgstr_plural": null
     },
     {
+      "id": "061a888683",
+      "msgctxt": null,
+      "msgid": "Also known as: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Names."
+      ],
+      "files": [
+        "src/components/modals/AuthorPickerModal.tsx",
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Egyéb nevek: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "061c00a548",
       "msgctxt": null,
       "msgid": "Cover not found.",
@@ -1615,6 +1646,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "07f7090bff",
+      "msgctxt": null,
+      "msgid": "Nothing was saved. One of the numbers below is not right.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/EditAuthorModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Semmi sem lett elmentve. Az alábbi számok egyike nem megfelelő.",
+      "msgstr_plural": null
+    },
+    {
       "id": "082a2bb237",
       "msgctxt": null,
       "msgid": "This record has no attached copy. Separately catalogued parts may have their own files. Attaching a file later clears this choice.",
@@ -1781,6 +1825,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült betölteni a forrásfájlokat.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "08ea252b32",
+      "msgctxt": null,
+      "msgid": "One is a person, the other an organisation.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az egyik személy, a másik szervezet.",
       "msgstr_plural": null
     },
     {
@@ -2937,6 +2994,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0eacc75157",
+      "msgctxt": null,
+      "msgid": "Paste the address or the number. Readers and search engines get these links once the person is confirmed.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Illessze be a címet vagy a számot. Az olvasók és a keresőmotorok akkor kapják meg ezeket a hivatkozásokat, ha a személy azonossága meg van erősítve.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0ed082a3d1",
       "msgctxt": null,
       "msgid": "Choose a valid user before linking this profile.",
@@ -3199,6 +3269,19 @@
       ],
       "flags": [],
       "msgstr": "A fordítási köteg nem található.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "105654585a",
+      "msgctxt": null,
+      "msgid": "Look for another record of the same person",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ugyanerről a személyről szóló másik bejegyzés keresése",
       "msgstr_plural": null
     },
     {
@@ -3713,6 +3796,26 @@
       "flags": [],
       "msgstr": "Mire vonatkozik",
       "msgstr_plural": null
+    },
+    {
+      "id": "12975e2b8f",
+      "msgctxt": null,
+      "msgid": "%1$d work is then credited to %2$s.",
+      "msgid_plural": "%1$d works are then credited to %2$s.",
+      "comments": [
+        "translators: 1: Number of works. 2: Name of a person."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "Ezután %1$d mű tartozik ehhez a névhez: %2$s.",
+        "Ezután %1$d mű tartozik ehhez a névhez: %2$s."
+      ]
     },
     {
       "id": "12b9ed523d",
@@ -4272,6 +4375,19 @@
       ],
       "flags": [],
       "msgstr": "A megadott műveletvégző nem az aktuális felhasználó.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "15fa12be59",
+      "msgctxt": null,
+      "msgid": "The search did not answer. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A keresés nem válaszolt. Kérjük, próbálja újra.",
       "msgstr_plural": null
     },
     {
@@ -5601,6 +5717,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d075498a2",
+      "msgctxt": null,
+      "msgid": "Link to an account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Fiókhoz kapcsolás",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d07be506f",
       "msgctxt": null,
       "msgid": "The localization stale state could not be updated.",
@@ -6068,19 +6197,6 @@
         "%d anyag",
         "%d anyag"
       ]
-    },
-    {
-      "id": "1f500f5822",
-      "msgctxt": null,
-      "msgid": "Save merged names as Pseudonyms",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Az összevont nevek mentése álnévként",
-      "msgstr_plural": null
     },
     {
       "id": "1f5265d4bf",
@@ -8380,6 +8496,32 @@
       ]
     },
     {
+      "id": "2b4c8c6d38",
+      "msgctxt": null,
+      "msgid": "Works",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Művek",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2b681199ac",
+      "msgctxt": null,
+      "msgid": "What would change could not be worked out. Nothing was merged.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült megállapítani, mi változna. Semmi sem lett összevonva.",
+      "msgstr_plural": null
+    },
+    {
       "id": "2b6ac049f6",
       "msgctxt": null,
       "msgid": "The original subtitle could not be archived. Please retry.",
@@ -8509,6 +8651,19 @@
       ],
       "flags": [],
       "msgstr": "Az elempatch mezőit szövegként kell megadni.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2bf0b4791d",
+      "msgctxt": null,
+      "msgid": "How the name is printed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Hogyan szerepel nyomtatásban a név",
       "msgstr_plural": null
     },
     {
@@ -10313,6 +10468,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "33f66ad727",
+      "msgctxt": null,
+      "msgid": "Look for the second record of this person to see what a merge would change.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Keresse meg a személy másik bejegyzését, hogy lássa, mit változtatna az összevonás.",
+      "msgstr_plural": null
+    },
+    {
       "id": "33fa7fbcef",
       "msgctxt": null,
       "msgid": "The canonical subtitle identity is invalid.",
@@ -11246,6 +11414,19 @@
       ],
       "flags": [],
       "msgstr": "A kezelt szolgáltatótípus nem támogatja a biztonságos törlést.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3866545f99",
+      "msgctxt": null,
+      "msgid": "Something about these people changed in the meantime. Nothing was merged. Look again before you merge.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közben valami megváltozott ezeknél a személyeknél. Semmi sem lett összevonva. Összevonás előtt nézze át újra.",
       "msgstr_plural": null
     },
     {
@@ -12446,6 +12627,19 @@
       ],
       "flags": [],
       "msgstr": "A keresőkifejezéseknek kereshető szöveget kell tartalmazniuk.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3f673c23db",
+      "msgctxt": null,
+      "msgid": "They have the same identifier",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "Ugyanaz az azonosítójuk",
       "msgstr_plural": null
     },
     {
@@ -14315,6 +14509,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4876d21180",
+      "msgctxt": null,
+      "msgid": "Probable",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/authorCertainty.ts"
+      ],
+      "flags": [],
+      "msgstr": "Valószínű",
+      "msgstr_plural": null
+    },
+    {
       "id": "48845bff33",
       "msgctxt": null,
       "msgid": "Dismiss",
@@ -14817,19 +15024,6 @@
       ],
       "flags": [],
       "msgstr": "Az EPUB-olvasó nem inicializálható.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "4b3802ce68",
-      "msgctxt": null,
-      "msgid": "Compare them under Authors",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/doctor/FindingRow.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Összehasonlítás a Szerzők oldalon",
       "msgstr_plural": null
     },
     {
@@ -15426,6 +15620,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "4e52fcab14",
+      "msgctxt": null,
+      "msgid": "Add %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Name of a person."
+      ],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Hozzáadás: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "4e545960f1",
       "msgctxt": null,
       "msgid": "Unit",
@@ -15580,6 +15791,19 @@
         "js-format"
       ],
       "msgstr": "Kiválasztva a Google Drive-ban: %s.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4f51551074",
+      "msgctxt": null,
+      "msgid": "Nothing was merged. Look again before you merge.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Semmi sem lett összevonva. Összevonás előtt nézze át újra.",
       "msgstr_plural": null
     },
     {
@@ -16600,6 +16824,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "54d6308be4",
+      "msgctxt": null,
+      "msgid": "No work changes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Egyetlen mű sem változik.",
+      "msgstr_plural": null
+    },
+    {
       "id": "54fd3c2918",
       "msgctxt": null,
       "msgid": "Issue order",
@@ -17345,19 +17582,6 @@
       ],
       "flags": [],
       "msgstr": "A megadott azonosítójú szerző nem található.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "5877e57e95",
-      "msgctxt": null,
-      "msgid": "Items currently linked to merged authors will display their specific name but link to the Primary Author's profile.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Az összevont szerzőkhöz jelenleg kapcsolt elemek a saját nevüket jelenítik meg, de az elsődleges szerző profiljára hivatkoznak.",
       "msgstr_plural": null
     },
     {
@@ -18280,6 +18504,19 @@
       ],
       "flags": [],
       "msgstr": "A gyűjtemény létrejött, de a könyveket nem sikerült hozzáadni. Adja hozzá őket a Könyveim oldalon.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5db8592072",
+      "msgctxt": null,
+      "msgid": "Which they are",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Melyek ezek",
       "msgstr_plural": null
     },
     {
@@ -19409,6 +19646,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "62ee9bb7b6",
+      "msgctxt": null,
+      "msgid": "Courses name them in %d place. That changes too.",
+      "msgid_plural": "Courses name them in %d places. That changes too.",
+      "comments": [
+        "translators: %d: number of places in courses."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "A kurzusok %d helyen nevezik meg őket. Ez is megváltozik.",
+        "A kurzusok %d helyen nevezik meg őket. Ez is megváltozik."
+      ]
+    },
+    {
       "id": "63249cf443",
       "msgctxt": null,
       "msgid": "The item could not be loaded for editing.",
@@ -19566,6 +19823,19 @@
       ],
       "flags": [],
       "msgstr": "hindi",
+      "msgstr_plural": null
+    },
+    {
+      "id": "63c9f5a6b2",
+      "msgctxt": null,
+      "msgid": "This is not a number of this register. Please check it for a typing mistake.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez nem ennek a nyilvántartásnak a száma. Kérjük, ellenőrizze, nincs-e benne elgépelés.",
       "msgstr_plural": null
     },
     {
@@ -20045,6 +20315,23 @@
       ],
       "flags": [],
       "msgstr": "Kifejezések",
+      "msgstr_plural": null
+    },
+    {
+      "id": "667105d4c1",
+      "msgctxt": null,
+      "msgid": "Nothing was saved. Several people here are called “%s”. Choose the one who is meant, then save again.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Name of several people."
+      ],
+      "files": [
+        "src/components/form/useItemSave.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Semmi sem lett elmentve. Több személy is szerepel itt ezen a néven: „%s”. Válassza ki, kire gondol, majd mentsen újra.",
       "msgstr_plural": null
     },
     {
@@ -20547,6 +20834,19 @@
       ],
       "flags": [],
       "msgstr": "Cikkadatok importálása",
+      "msgstr_plural": null
+    },
+    {
+      "id": "693e245e72",
+      "msgctxt": null,
+      "msgid": "Which record stays?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Melyik bejegyzés maradjon meg?",
       "msgstr_plural": null
     },
     {
@@ -21144,6 +21444,19 @@
       ],
       "flags": [],
       "msgstr": "Alkalmak",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6c5e3ece47",
+      "msgctxt": null,
+      "msgid": "Only editors see this and the note.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ezt és a jegyzetet csak a szerkesztők látják.",
       "msgstr_plural": null
     },
     {
@@ -22949,6 +23262,39 @@
       "msgstr_plural": null
     },
     {
+      "id": "74e903f5e3",
+      "msgctxt": null,
+      "msgid": "Only the name in the book is known.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Csak a könyvben szereplő név ismert.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7509b22300",
+      "msgctxt": null,
+      "msgid": "%d of these is in a private item of somebody else and is not listed.",
+      "msgid_plural": "%d of these are in private items of other people and are not listed.",
+      "comments": [
+        "translators: %d: number of works and entries that are not listed."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "Ezek közül %d valaki más privát elemében van, ezért nem szerepel a listán.",
+        "Ezek közül %d mások privát elemeiben van, ezért nem szerepel a listán."
+      ]
+    },
+    {
       "id": "7512561d2f",
       "msgctxt": null,
       "msgid": "Embed",
@@ -23461,19 +23807,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "77ac581b6f",
-      "msgctxt": null,
-      "msgid": "Save merged names as pseudonyms",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Az összevont nevek mentése álnévként",
-      "msgstr_plural": null
-    },
-    {
       "id": "77bbfa8203",
       "msgctxt": null,
       "msgid": "The Library reads this file from a source.",
@@ -23485,6 +23818,19 @@
       ],
       "flags": [],
       "msgstr": "A Könyvtár ezt a fájlt egy forrásból olvassa be.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7811f39d8e",
+      "msgctxt": null,
+      "msgid": "How is it known?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Honnan tudjuk?",
       "msgstr_plural": null
     },
     {
@@ -24400,6 +24746,19 @@
       ],
       "flags": [],
       "msgstr": "Ezt az olvasási pozíciót nem sikerült visszaállítani. Kérjük, válasszon szakaszt a tartalomjegyzékből.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7c5b3f9da8",
+      "msgctxt": null,
+      "msgid": "Everything that names the others then leads to it. The others are deleted, and their addresses lead on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Minden, ami a többit nevezi meg, ezután ehhez vezet. A többi törlődik, a címeik pedig ide irányítanak át.",
       "msgstr_plural": null
     },
     {
@@ -26505,6 +26864,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "874ee1a6dd",
+      "msgctxt": null,
+      "msgid": "Working out what would change…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A változások kiszámítása…",
+      "msgstr_plural": null
+    },
+    {
       "id": "8763e0b536",
       "msgctxt": null,
       "msgid": "Loading the video player…",
@@ -26569,6 +26941,19 @@
       ],
       "flags": [],
       "msgstr": "Név a Google Drive-ra való feltöltéskor",
+      "msgstr_plural": null
+    },
+    {
+      "id": "88416c6eac",
+      "msgctxt": null,
+      "msgid": "Keep the other names",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A többi név megtartása",
       "msgstr_plural": null
     },
     {
@@ -26777,6 +27162,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "89769b263c",
+      "msgctxt": null,
+      "msgid": "Both are named in the same role here, one of the two goes: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Titles of works."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Itt mindkettő ugyanabban a szerepben szerepel, ezért az egyik feltüntetés megszűnik: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "897b6fd250",
       "msgctxt": null,
       "msgid": "Add tags...",
@@ -26920,6 +27322,19 @@
       ],
       "flags": [],
       "msgstr": "Google Books",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a61203e6e",
+      "msgctxt": null,
+      "msgid": "Who this is",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ki ez",
       "msgstr_plural": null
     },
     {
@@ -27825,6 +28240,19 @@
       ],
       "flags": [],
       "msgstr": "Ehhez a tárolóhoz nincsenek beállítva gyermektípusok. Szerkessze ezt a típust a „Kezelés > Elemtípusok” menüben, hogy meghatározott egységeket engedélyezzen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8fd50d2dba",
+      "msgctxt": null,
+      "msgid": "They have different identifiers of one kind, for example two ORCID numbers. That speaks for two people.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Azonos fajtájú, de eltérő azonosítóik vannak, például két ORCID-szám. Ez arra utal, hogy két különböző személyről van szó.",
       "msgstr_plural": null
     },
     {
@@ -29936,6 +30364,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9af6743ac8",
+      "msgctxt": null,
+      "msgid": "Year of birth",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Születési év",
+      "msgstr_plural": null
+    },
+    {
       "id": "9af6f721b4",
       "msgctxt": null,
       "msgid": "Invalid media role.",
@@ -30375,6 +30816,19 @@
       ],
       "flags": [],
       "msgstr": "Hagyja üresen az összes anyag felvételéhez. Az előnézet legfeljebb 100 anyagot jeleníthet meg; a kiválasztott azonosítók megtartják a gyűjtemény sorrendjét. Ezek a beállítások nem változtatják meg az algyűjtemények listáit.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9d7b6f3d63",
+      "msgctxt": null,
+      "msgid": "As printed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/authorCertainty.ts"
+      ],
+      "flags": [],
+      "msgstr": "Nyomtatás szerint",
       "msgstr_plural": null
     },
     {
@@ -31070,6 +31524,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a0b0ab46a6",
+      "msgctxt": null,
+      "msgid": "Nobody else is found by this name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ezen a néven senki más nem található.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a0d631fc38",
       "msgctxt": null,
       "msgid": "This encrypted file is too large to download safely.",
@@ -31517,6 +31984,19 @@
       ],
       "flags": [],
       "msgstr": "A böngészője nem támogatja a video elemet.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a30fe73a03",
+      "msgctxt": null,
+      "msgid": "Gone afterwards",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ezután elvész",
       "msgstr_plural": null
     },
     {
@@ -33098,6 +33578,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "aa782dc3b4",
+      "msgctxt": null,
+      "msgid": "Both are marked as confirmed. Somebody has looked at each of them already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mindkettő megerősítettként van megjelölve. Valaki már mindkettőt megnézte.",
+      "msgstr_plural": null
+    },
+    {
       "id": "aaa11cf449",
       "msgctxt": null,
       "msgid": "Bookmarks are temporarily unavailable.",
@@ -34352,6 +34845,19 @@
       ],
       "flags": [],
       "msgstr": "Nincs jogosultsága a médiaverzió összekapcsolásához.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b13c847f62",
+      "msgctxt": null,
+      "msgid": "Probably this person. The note says why.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Valószínűleg ez a személy. A jegyzet megindokolja.",
       "msgstr_plural": null
     },
     {
@@ -35753,6 +36259,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ba0c33d934",
+      "msgctxt": null,
+      "msgid": "Compare them",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/FindingRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Hasonlítsa össze őket",
+      "msgstr_plural": null
+    },
+    {
       "id": "ba0eeec0f1",
       "msgctxt": null,
       "msgid": "The collection could not be created.",
@@ -36090,6 +36609,19 @@
       ],
       "flags": [],
       "msgstr": "pl. von, de, van der",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bb1de97207",
+      "msgctxt": null,
+      "msgid": "Photograph",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Fotó",
       "msgstr_plural": null
     },
     {
@@ -36586,6 +37118,32 @@
       ],
       "flags": [],
       "msgstr": "A Könyvtár nem érhető el ezen a nyelven.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "be33cbf3c5",
+      "msgctxt": null,
+      "msgid": "has a biography",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "van életrajza",
+      "msgstr_plural": null
+    },
+    {
+      "id": "be4cd976a8",
+      "msgctxt": null,
+      "msgid": "Nothing was saved. The library has a record with this name already:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/EditAuthorModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Semmi sem lett elmentve. A könyvtárban már van bejegyzés ezzel a névvel:",
       "msgstr_plural": null
     },
     {
@@ -37320,6 +37878,19 @@
       ],
       "flags": [],
       "msgstr": "A YouTube nem szolgáltatott bizonyítékot a sikeres feldolgozásról és a pozitív időtartamról.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c293ce864a",
+      "msgctxt": null,
+      "msgid": "Year of death",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Halálozási év",
       "msgstr_plural": null
     },
     {
@@ -38860,6 +39431,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "caaf463b69",
+      "msgctxt": null,
+      "msgid": "%d paper or chapter leads to the remaining person. The printed name stays.",
+      "msgid_plural": "%d papers and chapters lead to the remaining person. The printed names stay.",
+      "comments": [
+        "translators: %d: number of papers and chapters."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d tanulmány vagy fejezet a megmaradó személyhez vezet majd. A nyomtatott név nem változik.",
+        "%d tanulmány és fejezet a megmaradó személyhez vezet majd. A nyomtatott nevek nem változnak."
+      ]
+    },
+    {
       "id": "cab405e23e",
       "msgctxt": null,
       "msgid": "The Library can no longer reach this file.",
@@ -39366,6 +39957,19 @@
         "%1$d / %2$d átvizsgálva",
         "%1$d / %2$d átvizsgálva"
       ]
+    },
+    {
+      "id": "cd8d7f5f69",
+      "msgctxt": null,
+      "msgid": "Works show the name they were printed with, and the search finds the person by it. Without this, works show the name of the record that stays. That is right for a misspelt name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A művek azt a nevet mutatják, amellyel nyomtatásban megjelentek, és a kereső ez alapján is megtalálja a személyt. Enélkül a művek a megmaradó bejegyzés nevét mutatják. Elírt név esetén ez a helyes.",
+      "msgstr_plural": null
     },
     {
       "id": "cd8f4511a6",
@@ -40128,6 +40732,23 @@
       ],
       "flags": [],
       "msgstr": "A Google Drive engedélyezése megváltozott a frissítés közben. Kérjük, próbálja újra.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d1bcd8a7fa",
+      "msgctxt": null,
+      "msgid": "%1$s becomes %2$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: Printed name today. 2: Printed name after the merge."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s helyett %2$s",
       "msgstr_plural": null
     },
     {
@@ -43473,6 +44094,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e3373f2cf1",
+      "msgctxt": null,
+      "msgid": "Elsewhere",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Máshol",
+      "msgstr_plural": null
+    },
+    {
       "id": "e368591c67",
       "msgctxt": null,
       "msgid": "You do not have permission to disconnect Google Drive.",
@@ -46432,6 +47066,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f2b1267a85",
+      "msgctxt": null,
+      "msgid": "Taken over",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Átkerül",
+      "msgstr_plural": null
+    },
+    {
       "id": "f2b8f40d5b",
       "msgctxt": null,
       "msgid": "A person wrote this translation.",
@@ -47653,19 +48300,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "f8eee25db4",
-      "msgctxt": null,
-      "msgid": "Select the primary author profile. All other profiles selected will be deleted, and their items will be moved to the primary author.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Válassza ki az elsődleges szerzői profilt. A többi kiválasztott profil törlődik, és az elemeik az elsődleges szerzőhöz kerülnek.",
-      "msgstr_plural": null
-    },
-    {
       "id": "f8f03fb441",
       "msgctxt": null,
       "msgid": "Last 30 days",
@@ -48244,6 +48878,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "fc2354e294",
+      "msgctxt": null,
+      "msgid": "%d work",
+      "msgid_plural": "%d works",
+      "comments": [
+        "translators: %d: number of works that credit a person."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d mű",
+        "%d mű"
+      ]
+    },
+    {
       "id": "fc24661a0c",
       "msgctxt": null,
       "msgid": "Term added successfully.",
@@ -48312,6 +48966,19 @@
         "js-format"
       ],
       "msgstr": "Értékelés: %d / 5",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fcce613eb7",
+      "msgctxt": null,
+      "msgid": "It is known who this is.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tudjuk, ki ez.",
       "msgstr_plural": null
     },
     {
@@ -48584,6 +49251,19 @@
       ],
       "flags": [],
       "msgstr": "Anyagtípus",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe00b67b6d",
+      "msgctxt": null,
+      "msgid": "Confirmed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/authorCertainty.ts"
+      ],
+      "flags": [],
+      "msgstr": "Megerősítve",
       "msgstr_plural": null
     },
     {

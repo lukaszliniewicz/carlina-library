@@ -8822,25 +8822,9 @@ msgstr "लेखक मर्ज कर दिए गए, लेकिन व�
 msgid "Merge Authors"
 msgstr "लेखक मर्ज करें"
 
-#: src/components/modals/MergeAuthorsModal.tsx:209
-msgid "Select the primary author profile. All other profiles selected will be deleted, and their items will be moved to the primary author."
-msgstr "प्राथमिक लेखक प्रोफ़ाइल चुनें। चयनित अन्य सभी प्रोफ़ाइल हटा दी जाएँगी और उनके आइटम प्राथमिक लेखक को स्थानांतरित कर दिए जाएँगे।"
-
 #: src/components/modals/MergeAuthorsModal.tsx:240 src/components/reader/ReaderFormatChooser.tsx:80
 msgid "Primary"
 msgstr "प्राथमिक"
-
-#: src/components/modals/MergeAuthorsModal.tsx:250
-msgid "Save merged names as pseudonyms"
-msgstr "मर्ज किए गए नाम उपनाम के रूप में सहेजें"
-
-#: src/components/modals/MergeAuthorsModal.tsx:263
-msgid "Save merged names as Pseudonyms"
-msgstr "मर्ज किए गए नाम उपनाम के रूप में सहेजें"
-
-#: src/components/modals/MergeAuthorsModal.tsx:266
-msgid "Items currently linked to merged authors will display their specific name but link to the Primary Author's profile."
-msgstr "मर्ज किए गए लेखकों से अभी जुड़े आइटम अपना विशिष्ट नाम दिखाएँगे लेकिन प्राथमिक लेखक की प्रोफ़ाइल से लिंक होंगे।"
 
 #: src/components/modals/MergeAuthorsModal.tsx:290
 msgid "Merging..."
@@ -21466,10 +21450,6 @@ msgstr "केवल “%s” देखें"
 msgid "See it as readers do"
 msgstr "पाठकों की तरह देखें"
 
-#: src/components/manage/doctor/FindingRow.tsx:122
-msgid "Compare them under Authors"
-msgstr "“लेखक” में इनकी तुलना करें"
-
 #: src/components/manage/doctor/FindingRow.tsx:123
 msgid "Open under Authors"
 msgstr "“लेखक” में खोलें"
@@ -21677,3 +21657,290 @@ msgstr "अगला अंक जोड़ें"
 #, js-format
 msgid "All issues of “%s”"
 msgstr "पत्रिका “%s” के सभी अंक"
+
+#: free-library/includes/core/class-free-library-author-addresses.php:137
+msgid "The former addresses could not be read or saved."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-author-identifiers.php:223
+msgid "This is not a valid identifier. Check the value and its last character."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-author-identifiers.php:340
+msgid "The identifiers could not be read or saved."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:62
+msgid "You do not have permission to merge authors."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:106
+msgid "Something about these people has changed since you looked. Look again before merging."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:204
+msgid "The records are being changed by somebody else. Nothing was merged; try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:86
+msgid "Several people have this name. Choose which of them is meant."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1462
+msgid "Choose as printed, probable or confirmed."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1470
+msgid "The note must be plain text of at most 2,000 characters."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1478
+msgid "Give the identifiers by name, for example viaf or orcid."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1508
+msgid "Somebody has this name already. Choose that person, or say that this is another one."
+msgstr ""
+
+#. translators: %s: Name of several people.
+#: src/components/form/useItemSave.ts:546
+#, js-format
+msgid "Nothing was saved. Several people here are called “%s”. Choose the one who is meant, then save again."
+msgstr "कुछ भी सहेजा नहीं गया। यहाँ “%s” नाम के कई लोग हैं। सही व्यक्ति चुनें, फिर दोबारा सहेजें।"
+
+#: src/components/manage/doctor/doctorWords.ts:196
+msgid "They have the same identifier"
+msgstr "इनका पहचानकर्ता एक ही है"
+
+#: src/components/manage/doctor/FindingRow.tsx:128
+msgid "Compare them"
+msgstr "इनकी तुलना करें"
+
+#: src/components/modals/AuthorIdentityFields.tsx:14
+msgid "Only the name in the book is known."
+msgstr "केवल पुस्तक में छपा नाम पता है।"
+
+#: src/components/modals/AuthorIdentityFields.tsx:15
+msgid "Probably this person. The note says why."
+msgstr "संभवतः यही व्यक्ति हैं। नोट में कारण बताया गया है।"
+
+#: src/components/modals/AuthorIdentityFields.tsx:16
+msgid "It is known who this is."
+msgstr "पता है कि यह कौन हैं।"
+
+#: src/components/modals/AuthorIdentityFields.tsx:44
+msgid "Who this is"
+msgstr "यह कौन हैं"
+
+#: src/components/modals/AuthorIdentityFields.tsx:64
+msgid "How is it known?"
+msgstr "यह कैसे पता है?"
+
+#: src/components/modals/AuthorIdentityFields.tsx:75
+msgid "Only editors see this and the note."
+msgstr "यह जानकारी और नोट सिर्फ़ संपादकों को दिखते हैं।"
+
+#: src/components/modals/AuthorIdentityFields.tsx:80
+msgid "Elsewhere"
+msgstr "अन्यत्र"
+
+#: src/components/modals/AuthorIdentityFields.tsx:115
+msgid "This is not a number of this register. Please check it for a typing mistake."
+msgstr "यह इस रजिस्टर की संख्या नहीं है। कृपया जाँचें कि टाइप करने में कोई गलती तो नहीं हुई।"
+
+#: src/components/modals/AuthorIdentityFields.tsx:125
+msgid "Paste the address or the number. Readers and search engines get these links once the person is confirmed."
+msgstr "पता या संख्या चिपकाएँ। व्यक्ति की पुष्टि हो जाने पर ये लिंक पाठकों और सर्च इंजनों को मिलते हैं।"
+
+#. translators: %s: Names.
+#: src/components/modals/AuthorPickerModal.tsx:25
+#: src/components/modals/MergeAuthorsModal.tsx:303
+#, js-format
+msgid "Also known as: %s"
+msgstr "अन्य नाम: %s"
+
+#: src/components/modals/EditAuthorModal.tsx:109
+msgid "Nothing was saved. One of the numbers below is not right."
+msgstr "कुछ भी सहेजा नहीं गया। नीचे दी गई संख्याओं में से एक सही नहीं है।"
+
+#: src/components/modals/EditAuthorModal.tsx:110
+msgid "Nothing was saved. The library has a record with this name already:"
+msgstr "कुछ भी सहेजा नहीं गया। लाइब्रेरी में इस नाम की प्रविष्टि पहले से है:"
+
+#: src/components/modals/EditAuthorModal.tsx:162
+msgid "This is somebody else of the same name"
+msgstr "यह इसी नाम के कोई और हैं"
+
+#: src/components/modals/merge/AddPerson.tsx:48
+msgid "Look for another record of the same person"
+msgstr "इसी व्यक्ति की कोई और प्रविष्टि खोजें"
+
+#: src/components/modals/merge/AddPerson.tsx:60
+msgid "The search did not answer. Please try again."
+msgstr "खोज से कोई जवाब नहीं आया। कृपया फिर से प्रयास करें।"
+
+#: src/components/modals/merge/AddPerson.tsx:65
+msgid "Nobody else is found by this name."
+msgstr "इस नाम से और कोई नहीं मिला।"
+
+#. translators: %s: Name of a person.
+#: src/components/modals/merge/AddPerson.tsx:83
+#, js-format
+msgid "Add %s"
+msgstr "जोड़ें: %s"
+
+#: src/components/modals/merge/MergeChanges.tsx:15
+msgid "Photograph"
+msgstr "फ़ोटो"
+
+#: src/components/modals/merge/MergeChanges.tsx:16
+msgid "Year of birth"
+msgstr "जन्म वर्ष"
+
+#: src/components/modals/merge/MergeChanges.tsx:17
+msgid "Year of death"
+msgstr "मृत्यु वर्ष"
+
+#: src/components/modals/merge/MergeChanges.tsx:18
+msgid "Link to an account"
+msgstr "खाते से जुड़ाव"
+
+#: src/components/modals/merge/MergeChanges.tsx:24
+msgid "They have different identifiers of one kind, for example two ORCID numbers. That speaks for two people."
+msgstr "इनके एक ही प्रकार के पहचानकर्ता अलग-अलग हैं, जैसे दो ORCID संख्याएँ। इससे लगता है कि ये दो अलग व्यक्ति हैं।"
+
+#: src/components/modals/merge/MergeChanges.tsx:28
+msgid "Both are marked as confirmed. Somebody has looked at each of them already."
+msgstr "दोनों पर “पुष्टि हो गई” का निशान है। यानी दोनों को पहले ही जाँचा जा चुका है।"
+
+#: src/components/modals/merge/MergeChanges.tsx:32
+msgid "One is a person, the other an organisation."
+msgstr "एक व्यक्ति है, दूसरा संगठन।"
+
+#. translators: %d: number of works that credit a person.
+#: src/components/modals/merge/MergeChanges.tsx:97
+#, js-format
+msgid "%d work"
+msgid_plural "%d works"
+msgstr[0] "%d रचना"
+msgstr[1] "%d रचनाएँ"
+
+#: src/components/modals/merge/MergeChanges.tsx:109
+msgid "has a biography"
+msgstr "जीवनी उपलब्ध है"
+
+#: src/components/modals/merge/MergeChanges.tsx:141
+msgid "Works"
+msgstr "रचनाएँ"
+
+#: src/components/modals/merge/MergeChanges.tsx:144
+msgid "No work changes."
+msgstr "किसी रचना में कोई बदलाव नहीं होगा।"
+
+#. translators: 1: Number of works. 2: Name of a person.
+#: src/components/modals/merge/MergeChanges.tsx:147
+#, js-format
+msgid "%1$d work is then credited to %2$s."
+msgid_plural "%1$d works are then credited to %2$s."
+msgstr[0] "तब %1$d रचना का श्रेय इस नाम को मिलेगा: %2$s।"
+msgstr[1] "तब %1$d रचनाओं का श्रेय इस नाम को मिलेगा: %2$s।"
+
+#: src/components/modals/merge/MergeChanges.tsx:157
+msgid "How the name is printed"
+msgstr "नाम किस तरह छपा है"
+
+#. translators: 1: Printed name today. 2: Printed name after the merge.
+#: src/components/modals/merge/MergeChanges.tsx:166
+#, js-format
+msgid "%1$s becomes %2$s"
+msgstr "%1$s की जगह %2$s"
+
+#. translators: %s: Titles of works.
+#: src/components/modals/merge/MergeChanges.tsx:177
+#, js-format
+msgid "Both are named in the same role here, one of the two goes: %s"
+msgstr "यहाँ दोनों एक ही भूमिका में दर्ज हैं, इसलिए दोनों में से एक प्रविष्टि हट जाएगी: %s"
+
+#. translators: %d: number of papers and chapters.
+#: src/components/modals/merge/MergeChanges.tsx:194
+#, js-format
+msgid "%d paper or chapter leads to the remaining person. The printed name stays."
+msgid_plural "%d papers and chapters lead to the remaining person. The printed names stay."
+msgstr[0] "%d लेख या अध्याय बचे हुए व्यक्ति से जुड़ेगा। छपा हुआ नाम वही रहेगा।"
+msgstr[1] "%d लेख और अध्याय बचे हुए व्यक्ति से जुड़ेंगे। छपे हुए नाम वही रहेंगे।"
+
+#: src/components/modals/merge/MergeChanges.tsx:203
+msgid "Which they are"
+msgstr "वे कौन-से हैं"
+
+#. translators: %d: number of places in courses.
+#: src/components/modals/merge/MergeChanges.tsx:221
+#, js-format
+msgid "Courses name them in %d place. That changes too."
+msgid_plural "Courses name them in %d places. That changes too."
+msgstr[0] "कोर्स में %d जगह इनका नाम आता है। वह भी बदलेगा।"
+msgstr[1] "कोर्स में %d जगहों पर इनका नाम आता है। वह भी बदलेगा।"
+
+#. translators: %d: number of works and entries that are not listed.
+#: src/components/modals/merge/MergeChanges.tsx:235
+#, js-format
+msgid "%d of these is in a private item of somebody else and is not listed."
+msgid_plural "%d of these are in private items of other people and are not listed."
+msgstr[0] "इनमें से %d किसी दूसरे व्यक्ति के निजी आइटम में है और सूची में नहीं है।"
+msgstr[1] "इनमें से %d दूसरे लोगों के निजी आइटम में हैं और सूची में नहीं हैं।"
+
+#: src/components/modals/merge/MergeChanges.tsx:248
+msgid "Taken over"
+msgstr "जो साथ लिया जाएगा"
+
+#: src/components/modals/merge/MergeChanges.tsx:256
+msgid "Gone afterwards"
+msgstr "जो इसके बाद नहीं रहेगा"
+
+#: src/components/modals/MergeAuthorsModal.tsx:238
+msgid "Something about these people changed in the meantime. Nothing was merged. Look again before you merge."
+msgstr "इस बीच इन लोगों से जुड़ी कोई जानकारी बदल गई है। कुछ भी मर्ज नहीं किया गया। मर्ज करने से पहले फिर से देख लें।"
+
+#: src/components/modals/MergeAuthorsModal.tsx:242
+msgid "Nothing was merged. Look again before you merge."
+msgstr "कुछ भी मर्ज नहीं किया गया। मर्ज करने से पहले फिर से देख लें।"
+
+#: src/components/modals/MergeAuthorsModal.tsx:264
+msgid "Which record stays?"
+msgstr "कौन-सी प्रविष्टि रहेगी?"
+
+#: src/components/modals/MergeAuthorsModal.tsx:267
+msgid "Everything that names the others then leads to it. The others are deleted, and their addresses lead on."
+msgstr "जहाँ-जहाँ बाकी प्रविष्टियों का नाम है, वे सब फिर इसी से जुड़ेंगे। बाकी हटा दी जाएँगी और उनके पते यहीं पहुँचाएँगे।"
+
+#: src/components/modals/MergeAuthorsModal.tsx:345
+msgid "Keep the other names"
+msgstr "बाकी नाम बनाए रखें"
+
+#: src/components/modals/MergeAuthorsModal.tsx:347
+msgid "Works show the name they were printed with, and the search finds the person by it. Without this, works show the name of the record that stays. That is right for a misspelt name."
+msgstr "रचनाओं में वही नाम दिखता है जिससे वे छपी थीं, और खोज उस नाम से व्यक्ति को ढूँढ लेती है। यह विकल्प न चुनने पर रचनाओं में बची रहने वाली प्रविष्टि का नाम दिखता है। गलत वर्तनी वाले नाम के लिए यही सही है।"
+
+#: src/components/modals/MergeAuthorsModal.tsx:359
+msgid "What would change could not be worked out. Nothing was merged."
+msgstr "यह पता नहीं लगाया जा सका कि क्या बदलेगा। कुछ भी मर्ज नहीं किया गया।"
+
+#: src/components/modals/MergeAuthorsModal.tsx:369
+msgid "Look for the second record of this person to see what a merge would change."
+msgstr "मर्ज करने से क्या बदलेगा, यह देखने के लिए इस व्यक्ति की दूसरी प्रविष्टि खोजें।"
+
+#: src/components/modals/MergeAuthorsModal.tsx:378
+msgid "Working out what would change…"
+msgstr "पता लगाया जा रहा है कि क्या बदलेगा…"
+
+#: src/utils/authorCertainty.ts:12
+msgid "As printed"
+msgstr "जैसा छपा है"
+
+#: src/utils/authorCertainty.ts:13
+msgid "Probable"
+msgstr "संभावित"
+
+#: src/utils/authorCertainty.ts:14
+msgid "Confirmed"
+msgstr "पुष्टि हो गई"

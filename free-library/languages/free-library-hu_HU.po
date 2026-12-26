@@ -8822,25 +8822,9 @@ msgstr "A szerzőket összevontuk, de a nézetet nem sikerült frissíteni. A fo
 msgid "Merge Authors"
 msgstr "Szerzők összevonása"
 
-#: src/components/modals/MergeAuthorsModal.tsx:209
-msgid "Select the primary author profile. All other profiles selected will be deleted, and their items will be moved to the primary author."
-msgstr "Válassza ki az elsődleges szerzői profilt. A többi kiválasztott profil törlődik, és az elemeik az elsődleges szerzőhöz kerülnek."
-
 #: src/components/modals/MergeAuthorsModal.tsx:240 src/components/reader/ReaderFormatChooser.tsx:80
 msgid "Primary"
 msgstr "Elsődleges"
-
-#: src/components/modals/MergeAuthorsModal.tsx:250
-msgid "Save merged names as pseudonyms"
-msgstr "Az összevont nevek mentése álnévként"
-
-#: src/components/modals/MergeAuthorsModal.tsx:263
-msgid "Save merged names as Pseudonyms"
-msgstr "Az összevont nevek mentése álnévként"
-
-#: src/components/modals/MergeAuthorsModal.tsx:266
-msgid "Items currently linked to merged authors will display their specific name but link to the Primary Author's profile."
-msgstr "Az összevont szerzőkhöz jelenleg kapcsolt elemek a saját nevüket jelenítik meg, de az elsődleges szerző profiljára hivatkoznak."
 
 #: src/components/modals/MergeAuthorsModal.tsx:290
 msgid "Merging..."
@@ -21466,10 +21450,6 @@ msgstr "Csak ez: „%s”"
 msgid "See it as readers do"
 msgstr "Megtekintés olvasói nézetben"
 
-#: src/components/manage/doctor/FindingRow.tsx:122
-msgid "Compare them under Authors"
-msgstr "Összehasonlítás a Szerzők oldalon"
-
 #: src/components/manage/doctor/FindingRow.tsx:123
 msgid "Open under Authors"
 msgstr "Megnyitás a Szerzők oldalon"
@@ -21677,3 +21657,290 @@ msgstr "A következő szám hozzáadása"
 #, js-format
 msgid "All issues of “%s”"
 msgstr "A folyóirat összes száma: „%s”"
+
+#: free-library/includes/core/class-free-library-author-addresses.php:137
+msgid "The former addresses could not be read or saved."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-author-identifiers.php:223
+msgid "This is not a valid identifier. Check the value and its last character."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-author-identifiers.php:340
+msgid "The identifiers could not be read or saved."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:62
+msgid "You do not have permission to merge authors."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:106
+msgid "Something about these people has changed since you looked. Look again before merging."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:204
+msgid "The records are being changed by somebody else. Nothing was merged; try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:86
+msgid "Several people have this name. Choose which of them is meant."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1462
+msgid "Choose as printed, probable or confirmed."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1470
+msgid "The note must be plain text of at most 2,000 characters."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1478
+msgid "Give the identifiers by name, for example viaf or orcid."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1508
+msgid "Somebody has this name already. Choose that person, or say that this is another one."
+msgstr ""
+
+#. translators: %s: Name of several people.
+#: src/components/form/useItemSave.ts:546
+#, js-format
+msgid "Nothing was saved. Several people here are called “%s”. Choose the one who is meant, then save again."
+msgstr "Semmi sem lett elmentve. Több személy is szerepel itt ezen a néven: „%s”. Válassza ki, kire gondol, majd mentsen újra."
+
+#: src/components/manage/doctor/doctorWords.ts:196
+msgid "They have the same identifier"
+msgstr "Ugyanaz az azonosítójuk"
+
+#: src/components/manage/doctor/FindingRow.tsx:128
+msgid "Compare them"
+msgstr "Hasonlítsa össze őket"
+
+#: src/components/modals/AuthorIdentityFields.tsx:14
+msgid "Only the name in the book is known."
+msgstr "Csak a könyvben szereplő név ismert."
+
+#: src/components/modals/AuthorIdentityFields.tsx:15
+msgid "Probably this person. The note says why."
+msgstr "Valószínűleg ez a személy. A jegyzet megindokolja."
+
+#: src/components/modals/AuthorIdentityFields.tsx:16
+msgid "It is known who this is."
+msgstr "Tudjuk, ki ez."
+
+#: src/components/modals/AuthorIdentityFields.tsx:44
+msgid "Who this is"
+msgstr "Ki ez"
+
+#: src/components/modals/AuthorIdentityFields.tsx:64
+msgid "How is it known?"
+msgstr "Honnan tudjuk?"
+
+#: src/components/modals/AuthorIdentityFields.tsx:75
+msgid "Only editors see this and the note."
+msgstr "Ezt és a jegyzetet csak a szerkesztők látják."
+
+#: src/components/modals/AuthorIdentityFields.tsx:80
+msgid "Elsewhere"
+msgstr "Máshol"
+
+#: src/components/modals/AuthorIdentityFields.tsx:115
+msgid "This is not a number of this register. Please check it for a typing mistake."
+msgstr "Ez nem ennek a nyilvántartásnak a száma. Kérjük, ellenőrizze, nincs-e benne elgépelés."
+
+#: src/components/modals/AuthorIdentityFields.tsx:125
+msgid "Paste the address or the number. Readers and search engines get these links once the person is confirmed."
+msgstr "Illessze be a címet vagy a számot. Az olvasók és a keresőmotorok akkor kapják meg ezeket a hivatkozásokat, ha a személy azonossága meg van erősítve."
+
+#. translators: %s: Names.
+#: src/components/modals/AuthorPickerModal.tsx:25
+#: src/components/modals/MergeAuthorsModal.tsx:303
+#, js-format
+msgid "Also known as: %s"
+msgstr "Egyéb nevek: %s"
+
+#: src/components/modals/EditAuthorModal.tsx:109
+msgid "Nothing was saved. One of the numbers below is not right."
+msgstr "Semmi sem lett elmentve. Az alábbi számok egyike nem megfelelő."
+
+#: src/components/modals/EditAuthorModal.tsx:110
+msgid "Nothing was saved. The library has a record with this name already:"
+msgstr "Semmi sem lett elmentve. A könyvtárban már van bejegyzés ezzel a névvel:"
+
+#: src/components/modals/EditAuthorModal.tsx:162
+msgid "This is somebody else of the same name"
+msgstr "Ez valaki más, azonos néven"
+
+#: src/components/modals/merge/AddPerson.tsx:48
+msgid "Look for another record of the same person"
+msgstr "Ugyanerről a személyről szóló másik bejegyzés keresése"
+
+#: src/components/modals/merge/AddPerson.tsx:60
+msgid "The search did not answer. Please try again."
+msgstr "A keresés nem válaszolt. Kérjük, próbálja újra."
+
+#: src/components/modals/merge/AddPerson.tsx:65
+msgid "Nobody else is found by this name."
+msgstr "Ezen a néven senki más nem található."
+
+#. translators: %s: Name of a person.
+#: src/components/modals/merge/AddPerson.tsx:83
+#, js-format
+msgid "Add %s"
+msgstr "Hozzáadás: %s"
+
+#: src/components/modals/merge/MergeChanges.tsx:15
+msgid "Photograph"
+msgstr "Fotó"
+
+#: src/components/modals/merge/MergeChanges.tsx:16
+msgid "Year of birth"
+msgstr "Születési év"
+
+#: src/components/modals/merge/MergeChanges.tsx:17
+msgid "Year of death"
+msgstr "Halálozási év"
+
+#: src/components/modals/merge/MergeChanges.tsx:18
+msgid "Link to an account"
+msgstr "Fiókhoz kapcsolás"
+
+#: src/components/modals/merge/MergeChanges.tsx:24
+msgid "They have different identifiers of one kind, for example two ORCID numbers. That speaks for two people."
+msgstr "Azonos fajtájú, de eltérő azonosítóik vannak, például két ORCID-szám. Ez arra utal, hogy két különböző személyről van szó."
+
+#: src/components/modals/merge/MergeChanges.tsx:28
+msgid "Both are marked as confirmed. Somebody has looked at each of them already."
+msgstr "Mindkettő megerősítettként van megjelölve. Valaki már mindkettőt megnézte."
+
+#: src/components/modals/merge/MergeChanges.tsx:32
+msgid "One is a person, the other an organisation."
+msgstr "Az egyik személy, a másik szervezet."
+
+#. translators: %d: number of works that credit a person.
+#: src/components/modals/merge/MergeChanges.tsx:97
+#, js-format
+msgid "%d work"
+msgid_plural "%d works"
+msgstr[0] "%d mű"
+msgstr[1] "%d mű"
+
+#: src/components/modals/merge/MergeChanges.tsx:109
+msgid "has a biography"
+msgstr "van életrajza"
+
+#: src/components/modals/merge/MergeChanges.tsx:141
+msgid "Works"
+msgstr "Művek"
+
+#: src/components/modals/merge/MergeChanges.tsx:144
+msgid "No work changes."
+msgstr "Egyetlen mű sem változik."
+
+#. translators: 1: Number of works. 2: Name of a person.
+#: src/components/modals/merge/MergeChanges.tsx:147
+#, js-format
+msgid "%1$d work is then credited to %2$s."
+msgid_plural "%1$d works are then credited to %2$s."
+msgstr[0] "Ezután %1$d mű tartozik ehhez a névhez: %2$s."
+msgstr[1] "Ezután %1$d mű tartozik ehhez a névhez: %2$s."
+
+#: src/components/modals/merge/MergeChanges.tsx:157
+msgid "How the name is printed"
+msgstr "Hogyan szerepel nyomtatásban a név"
+
+#. translators: 1: Printed name today. 2: Printed name after the merge.
+#: src/components/modals/merge/MergeChanges.tsx:166
+#, js-format
+msgid "%1$s becomes %2$s"
+msgstr "%1$s helyett %2$s"
+
+#. translators: %s: Titles of works.
+#: src/components/modals/merge/MergeChanges.tsx:177
+#, js-format
+msgid "Both are named in the same role here, one of the two goes: %s"
+msgstr "Itt mindkettő ugyanabban a szerepben szerepel, ezért az egyik feltüntetés megszűnik: %s"
+
+#. translators: %d: number of papers and chapters.
+#: src/components/modals/merge/MergeChanges.tsx:194
+#, js-format
+msgid "%d paper or chapter leads to the remaining person. The printed name stays."
+msgid_plural "%d papers and chapters lead to the remaining person. The printed names stay."
+msgstr[0] "%d tanulmány vagy fejezet a megmaradó személyhez vezet majd. A nyomtatott név nem változik."
+msgstr[1] "%d tanulmány és fejezet a megmaradó személyhez vezet majd. A nyomtatott nevek nem változnak."
+
+#: src/components/modals/merge/MergeChanges.tsx:203
+msgid "Which they are"
+msgstr "Melyek ezek"
+
+#. translators: %d: number of places in courses.
+#: src/components/modals/merge/MergeChanges.tsx:221
+#, js-format
+msgid "Courses name them in %d place. That changes too."
+msgid_plural "Courses name them in %d places. That changes too."
+msgstr[0] "A kurzusok %d helyen nevezik meg őket. Ez is megváltozik."
+msgstr[1] "A kurzusok %d helyen nevezik meg őket. Ez is megváltozik."
+
+#. translators: %d: number of works and entries that are not listed.
+#: src/components/modals/merge/MergeChanges.tsx:235
+#, js-format
+msgid "%d of these is in a private item of somebody else and is not listed."
+msgid_plural "%d of these are in private items of other people and are not listed."
+msgstr[0] "Ezek közül %d valaki más privát elemében van, ezért nem szerepel a listán."
+msgstr[1] "Ezek közül %d mások privát elemeiben van, ezért nem szerepel a listán."
+
+#: src/components/modals/merge/MergeChanges.tsx:248
+msgid "Taken over"
+msgstr "Átkerül"
+
+#: src/components/modals/merge/MergeChanges.tsx:256
+msgid "Gone afterwards"
+msgstr "Ezután elvész"
+
+#: src/components/modals/MergeAuthorsModal.tsx:238
+msgid "Something about these people changed in the meantime. Nothing was merged. Look again before you merge."
+msgstr "Közben valami megváltozott ezeknél a személyeknél. Semmi sem lett összevonva. Összevonás előtt nézze át újra."
+
+#: src/components/modals/MergeAuthorsModal.tsx:242
+msgid "Nothing was merged. Look again before you merge."
+msgstr "Semmi sem lett összevonva. Összevonás előtt nézze át újra."
+
+#: src/components/modals/MergeAuthorsModal.tsx:264
+msgid "Which record stays?"
+msgstr "Melyik bejegyzés maradjon meg?"
+
+#: src/components/modals/MergeAuthorsModal.tsx:267
+msgid "Everything that names the others then leads to it. The others are deleted, and their addresses lead on."
+msgstr "Minden, ami a többit nevezi meg, ezután ehhez vezet. A többi törlődik, a címeik pedig ide irányítanak át."
+
+#: src/components/modals/MergeAuthorsModal.tsx:345
+msgid "Keep the other names"
+msgstr "A többi név megtartása"
+
+#: src/components/modals/MergeAuthorsModal.tsx:347
+msgid "Works show the name they were printed with, and the search finds the person by it. Without this, works show the name of the record that stays. That is right for a misspelt name."
+msgstr "A művek azt a nevet mutatják, amellyel nyomtatásban megjelentek, és a kereső ez alapján is megtalálja a személyt. Enélkül a művek a megmaradó bejegyzés nevét mutatják. Elírt név esetén ez a helyes."
+
+#: src/components/modals/MergeAuthorsModal.tsx:359
+msgid "What would change could not be worked out. Nothing was merged."
+msgstr "Nem sikerült megállapítani, mi változna. Semmi sem lett összevonva."
+
+#: src/components/modals/MergeAuthorsModal.tsx:369
+msgid "Look for the second record of this person to see what a merge would change."
+msgstr "Keresse meg a személy másik bejegyzését, hogy lássa, mit változtatna az összevonás."
+
+#: src/components/modals/MergeAuthorsModal.tsx:378
+msgid "Working out what would change…"
+msgstr "A változások kiszámítása…"
+
+#: src/utils/authorCertainty.ts:12
+msgid "As printed"
+msgstr "Nyomtatás szerint"
+
+#: src/utils/authorCertainty.ts:13
+msgid "Probable"
+msgstr "Valószínű"
+
+#: src/utils/authorCertainty.ts:14
+msgid "Confirmed"
+msgstr "Megerősítve"
