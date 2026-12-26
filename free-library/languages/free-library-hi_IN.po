@@ -21223,3 +21223,323 @@ msgstr "आइटम का प्रकार"
 #, js-format
 msgid "Nothing was noted when this file arrived. What follows was found on %s."
 msgstr "यह फ़ाइल आने पर कुछ दर्ज नहीं किया गया था। आगे दी गई जानकारी %s को पता चली।"
+
+#: free-library/includes/services/class-free-library-doctor.php:1109
+msgid "The Library could not be looked through just now. Try again in a moment; if it goes on, check the server’s error log."
+msgstr ""
+
+#: src/components/ItemCardActions.tsx:639
+msgid "Look for what is missing"
+msgstr "देखें कि क्या कमी है"
+
+#: src/components/Manage.tsx:88 src/components/manage/LibraryDoctor.tsx:229
+msgid "Library Doctor"
+msgstr "लाइब्रेरी डॉक्टर"
+
+#: src/components/manage/doctor/doctorWords.ts:7
+msgid "What readers run into"
+msgstr "पाठकों के सामने आने वाली दिक्कतें"
+
+#: src/components/manage/doctor/doctorWords.ts:8
+msgid "What does not seem to fit"
+msgstr "जो ठीक नहीं लगता"
+
+#: src/components/manage/doctor/doctorWords.ts:9
+msgid "What is missing"
+msgstr "जिसकी कमी है"
+
+#: src/components/manage/doctor/doctorWords.ts:21
+msgid "Files that are gone"
+msgstr "गायब फ़ाइलें"
+
+#: src/components/manage/doctor/doctorWords.ts:22
+msgid "The file is not where the Library stored it. Whoever opens it gets an error."
+msgstr "फ़ाइल वहाँ नहीं है जहाँ लाइब्रेरी ने उसे रखा था। इसे खोलने वाले को त्रुटि दिखती है।"
+
+#: src/components/manage/doctor/doctorWords.ts:28
+msgid "Items without a file"
+msgstr "बिना फ़ाइल वाले आइटम"
+
+#: src/components/manage/doctor/doctorWords.ts:29
+msgid "There is nothing to read, watch or listen to, and there are no parts either."
+msgstr "पढ़ने, देखने या सुनने के लिए कुछ नहीं है, और कोई भाग भी नहीं है।"
+
+#: src/components/manage/doctor/doctorWords.ts:35
+msgid "Files that never arrived"
+msgstr "फ़ाइलें जो कभी पहुँची ही नहीं"
+
+#: src/components/manage/doctor/doctorWords.ts:36
+msgid "An upload stopped more than a day ago. Upload the file again, or take it out."
+msgstr "एक अपलोड एक दिन से भी पहले रुक गया था। फ़ाइल दोबारा अपलोड करें, या उसे हटा दें।"
+
+#: src/components/manage/doctor/doctorWords.ts:42
+msgid "Tables of contents that no longer fit their file"
+msgstr "विषय-सूचियाँ जो अब अपनी फ़ाइल से मेल नहीं खातीं"
+
+#: src/components/manage/doctor/doctorWords.ts:43
+msgid "The file has changed since the table was published, so readers do not see it. Check the table and publish it again."
+msgstr "विषय-सूची प्रकाशित होने के बाद फ़ाइल बदल गई है, इसलिए पाठकों को वह नहीं दिखती। विषय-सूची जाँचकर उसे दोबारा प्रकाशित करें।"
+
+#: src/components/manage/doctor/doctorWords.ts:49
+msgid "File names with another year"
+msgstr "अलग वर्ष वाले फ़ाइल नाम"
+
+#: src/components/manage/doctor/doctorWords.ts:50
+msgid "The name of the file has a year that the item does not have. Is it the right file, and the right date?"
+msgstr "फ़ाइल के नाम में ऐसा वर्ष है जो आइटम में दर्ज नहीं है। क्या यह सही फ़ाइल और सही तारीख है?"
+
+#: src/components/manage/doctor/doctorWords.ts:56
+msgid "Issues with the same number"
+msgstr "एक ही संख्या वाले अंक"
+
+#: src/components/manage/doctor/doctorWords.ts:57
+msgid "Issues of one periodical have the same volume, number and year."
+msgstr "एक ही पत्रिका के अंकों का खंड, संख्या और वर्ष एक समान है।"
+
+#: src/components/manage/doctor/doctorWords.ts:60
+msgid "People who may be the same"
+msgstr "लोग जो शायद एक ही हैं"
+
+#: src/components/manage/doctor/doctorWords.ts:61
+msgid "Their names are alike. If they are one person, merge them under Authors. If not, leave them as they are."
+msgstr "इनके नाम मिलते-जुलते हैं। अगर ये एक ही व्यक्ति हैं, तो “लेखक” में इन्हें मर्ज करें। अगर नहीं, तो इन्हें ऐसे ही रहने दें।"
+
+#: src/components/manage/doctor/doctorWords.ts:67
+msgid "Items without a type"
+msgstr "बिना प्रकार वाले आइटम"
+
+#: src/components/manage/doctor/doctorWords.ts:68
+msgid "The Library cannot tell what they are, so filters leave them out."
+msgstr "लाइब्रेरी यह नहीं पहचान पाती कि ये क्या हैं, इसलिए फ़िल्टर इन्हें छोड़ देते हैं।"
+
+#: src/components/manage/doctor/doctorWords.ts:74
+msgid "Items without a cover"
+msgstr "बिना कवर वाले आइटम"
+
+#: src/components/manage/doctor/doctorWords.ts:75
+msgid "Readers see a plain cover with the title."
+msgstr "पाठकों को शीर्षक वाला एक सादा कवर दिखता है।"
+
+#: src/components/manage/doctor/doctorWords.ts:78
+msgid "Items without a description"
+msgstr "बिना विवरण वाले आइटम"
+
+#: src/components/manage/doctor/doctorWords.ts:79
+msgid "Readers and search engines have only the title to go by."
+msgstr "पाठकों और सर्च इंजनों के पास सिर्फ़ शीर्षक का ही सहारा होता है।"
+
+#: src/components/manage/doctor/doctorWords.ts:82
+msgid "Items without a date"
+msgstr "बिना तारीख वाले आइटम"
+
+#: src/components/manage/doctor/doctorWords.ts:83
+msgid "Readers cannot see when it was published or recorded, and sorting by date misplaces it."
+msgstr "पाठक यह नहीं देख पाते कि यह कब प्रकाशित या रिकॉर्ड हुआ, और तारीख के क्रम में यह गलत जगह आता है।"
+
+#: src/components/manage/doctor/doctorWords.ts:89
+msgid "Items without a language"
+msgstr "बिना भाषा वाले आइटम"
+
+#: src/components/manage/doctor/doctorWords.ts:90
+msgid "Whoever chooses a language does not find them."
+msgstr "भाषा चुनकर खोजने वालों को ये नहीं मिलते।"
+
+#: src/components/manage/doctor/doctorWords.ts:93
+msgid "Items that name nobody"
+msgstr "आइटम जिनमें किसी का नाम नहीं"
+
+#: src/components/manage/doctor/doctorWords.ts:94
+msgid "No author, editor, speaker or organisation is given."
+msgstr "कोई लेखक, संपादक, वक्ता या संगठन दर्ज नहीं है।"
+
+#: src/components/manage/doctor/doctorWords.ts:97
+msgid "Books and periodicals without a publisher"
+msgstr "बिना प्रकाशक वाली पुस्तकें और पत्रिकाएँ"
+
+#: src/components/manage/doctor/doctorWords.ts:98
+msgid "An issue is listed only when its periodical has no publisher either."
+msgstr "कोई अंक तभी सूची में आता है जब उसकी पत्रिका में भी प्रकाशक दर्ज न हो।"
+
+#: src/components/manage/doctor/doctorWords.ts:104
+msgid "Issues without a number"
+msgstr "बिना संख्या वाले अंक"
+
+#: src/components/manage/doctor/doctorWords.ts:105
+msgid "Neither the volume nor the number is given."
+msgstr "न खंड दर्ज है, न संख्या।"
+
+#: src/components/manage/doctor/doctorWords.ts:108
+msgid "Books and issues without a table of contents"
+msgstr "बिना विषय-सूची वाली पुस्तकें और अंक"
+
+#: src/components/manage/doctor/doctorWords.ts:109
+msgid "The search cannot find their chapters and papers, and readers cannot jump to them."
+msgstr "खोज इनके अध्याय और लेख नहीं ढूँढ पाती, और पाठक सीधे उन तक नहीं पहुँच सकते।"
+
+#: src/components/manage/doctor/doctorWords.ts:115
+msgid "Tables of contents that were never published"
+msgstr "विषय-सूचियाँ जो कभी प्रकाशित नहीं हुईं"
+
+#: src/components/manage/doctor/doctorWords.ts:116
+msgid "Only editors see the draft. Check it and publish it."
+msgstr "ड्राफ़्ट सिर्फ़ संपादकों को दिखता है। इसे जाँचकर प्रकाशित करें।"
+
+#: src/components/manage/doctor/doctorWords.ts:119
+msgid "Names in tables of contents that lead to nobody"
+msgstr "विषय-सूचियों के वे नाम जो किसी से जुड़े नहीं"
+
+#: src/components/manage/doctor/doctorWords.ts:120
+msgid "The name is printed there but not linked to a person, so it has no page."
+msgstr "नाम वहाँ छपा है पर किसी व्यक्ति से जुड़ा नहीं है, इसलिए उसका कोई पेज नहीं है।"
+
+#: src/components/manage/doctor/doctorWords.ts:126
+msgid "People whom nothing names"
+msgstr "लोग जिनका कहीं उल्लेख नहीं"
+
+#: src/components/manage/doctor/doctorWords.ts:127
+msgid "No item and no table of contents names them."
+msgstr "न किसी आइटम में इनका नाम है, न किसी विषय-सूची में।"
+
+#. translators: 1: names, separated by commas, 2: number of further ones.
+#: src/components/manage/doctor/doctorWords.ts:147
+#, js-format
+msgid "%1$s and %2$s more"
+msgid_plural "%1$s and %2$s more"
+msgstr[0] "%1$s और %2$s अन्य"
+msgstr[1] "%1$s और %2$s अन्य"
+
+#: src/components/manage/doctor/doctorWords.ts:154
+msgid "on the server"
+msgstr "सर्वर पर"
+
+#: src/components/manage/doctor/doctorWords.ts:155
+msgid "in Google Drive"
+msgstr "Google Drive में"
+
+#: src/components/manage/doctor/doctorWords.ts:156
+msgid "in the bucket"
+msgstr "बकेट में"
+
+#: src/components/manage/doctor/doctorWords.ts:157
+msgid "in its source"
+msgstr "अपने स्रोत में"
+
+#: src/components/manage/doctor/doctorWords.ts:165
+msgid "a file without a name"
+msgstr "बिना नाम की फ़ाइल"
+
+#. translators: 1: name of a file, 2: years in that name, 3: years given at the item.
+#: src/components/manage/doctor/doctorWords.ts:174
+#, js-format
+msgid "%1$s says %2$s, the item says %3$s"
+msgstr "%1$s में %2$s है, आइटम में %3$s"
+
+#. translators: 1: number of an issue, as "Vol. 2, No. 3", 2: titles of other issues.
+#: src/components/manage/doctor/doctorWords.ts:185
+#, js-format
+msgid "%1$s, as %2$s"
+msgstr "%1$s, %2$s की तरह"
+
+#: src/components/manage/doctor/doctorWords.ts:195
+msgid "The same name"
+msgstr "एक ही नाम"
+
+#: src/components/manage/doctor/doctorWords.ts:197
+msgid "One is given as another name of the other"
+msgstr "एक नाम दूसरे के अन्य नाम के रूप में दर्ज है"
+
+#: src/components/manage/doctor/doctorWords.ts:198
+msgid "The initials fit the longer name"
+msgstr "आद्याक्षर लंबे नाम से मेल खाते हैं"
+
+#: src/components/manage/doctor/doctorWords.ts:217
+msgid "has an account here"
+msgstr "यहाँ खाता है"
+
+#. translators: %s: title of a periodical or another item with parts.
+#: src/components/manage/doctor/FindingRow.tsx:66
+#, js-format
+msgid "Look only at “%s”"
+msgstr "केवल “%s” देखें"
+
+#: src/components/manage/doctor/FindingRow.tsx:82
+msgid "See it as readers do"
+msgstr "पाठकों की तरह देखें"
+
+#: src/components/manage/doctor/FindingRow.tsx:122
+msgid "Compare them under Authors"
+msgstr "“लेखक” में इनकी तुलना करें"
+
+#: src/components/manage/doctor/FindingRow.tsx:123
+msgid "Open under Authors"
+msgstr "“लेखक” में खोलें"
+
+#: src/components/manage/LibraryDoctor.tsx:103
+msgid "Only one item and what is below it."
+msgstr "केवल एक आइटम और उसके अंतर्गत सब कुछ।"
+
+#: src/components/manage/LibraryDoctor.tsx:105
+msgid "Look at everything"
+msgstr "सब कुछ देखें"
+
+#: src/components/manage/LibraryDoctor.tsx:120
+msgid "Also look at drafts"
+msgstr "ड्राफ़्ट भी देखें"
+
+#: src/components/manage/LibraryDoctor.tsx:134
+msgid "The Library is large, and the time ran out before everything was looked at. There may be more."
+msgstr "लाइब्रेरी बड़ी है, और सब कुछ देखे जाने से पहले ही समय खत्म हो गया। और भी चीज़ें हो सकती हैं।"
+
+#: src/components/manage/LibraryDoctor.tsx:148
+msgid "All findings"
+msgstr "सभी निष्कर्ष"
+
+#. translators: %s: date and time.
+#: src/components/manage/LibraryDoctor.tsx:166
+#, js-format
+msgid "The stored files were last looked through on %s."
+msgstr "संग्रहीत फ़ाइलें आखिरी बार %s को जाँची गई थीं।"
+
+#: src/components/manage/LibraryDoctor.tsx:175
+#: src/components/manage/LibraryDoctor.tsx:241
+msgid "Looking through the catalogue…"
+msgstr "कैटलॉग की जाँच हो रही है…"
+
+#: src/components/manage/LibraryDoctor.tsx:179
+#: src/components/manage/LibraryDoctor.tsx:246
+msgid "Nothing found. All is in order here."
+msgstr "कुछ नहीं मिला। यहाँ सब ठीक है।"
+
+#: src/components/manage/LibraryDoctor.tsx:232
+msgid "What is missing in the catalogue or does not seem to fit. Library Doctor changes nothing: each finding leads to the place where you can put it right."
+msgstr "कैटलॉग में जिसकी कमी है या जो ठीक नहीं लगता। लाइब्रेरी डॉक्टर कुछ नहीं बदलता: हर निष्कर्ष आपको उस जगह ले जाता है जहाँ आप उसे ठीक कर सकते हैं।"
+
+#. translators: %s: number of findings.
+#: src/components/manage/LibraryDoctor.tsx:288
+#, js-format
+msgid "%s finding"
+msgid_plural "%s findings"
+msgstr[0] "%s निष्कर्ष"
+msgstr[1] "%s निष्कर्ष"
+
+#. translators: %s: number of checks.
+#: src/components/manage/LibraryDoctor.tsx:314
+#, js-format
+msgid "%s check found nothing"
+msgid_plural "%s checks found nothing"
+msgstr[0] "%s जाँच में कुछ नहीं मिला"
+msgstr[1] "%s जाँचों में कुछ नहीं मिला"
+
+#. translators: %s: number of items.
+#: src/components/manage/LibraryDoctor.tsx:337
+#, js-format
+msgid "%s item was looked at."
+msgid_plural "%s items were looked at."
+msgstr[0] "%s आइटम देखा गया।"
+msgstr[1] "%s आइटम देखे गए।"
+
+#. translators: 1: number of items, 2: number of people.
+#: src/components/manage/LibraryDoctor.tsx:347
+#, js-format
+msgid "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people."
+msgstr "देखे गए: %1$s आइटम और %2$s लोग। इनमें शामिल नहीं: कोर्स के आइटम और दूसरे लोगों के निजी आइटम।"
