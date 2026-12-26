@@ -1044,6 +1044,34 @@ $wpdb->load(
 	)
 );
 
+// p1 and c1 are printings of one work; "gone" is in no list and is not exported.
+$wpdb->load(
+	'wp_free_library_version_toc_contributions',
+	array(
+		array(
+			'id'           => 1,
+			'version_id'   => 10,
+			'toc_entry_id' => 'p1',
+			'genre'        => 'address',
+			'work_id'      => 1,
+		),
+		array(
+			'id'           => 2,
+			'version_id'   => 10,
+			'toc_entry_id' => 'c1',
+			'genre'        => '',
+			'work_id'      => 1,
+		),
+		array(
+			'id'           => 3,
+			'version_id'   => 10,
+			'toc_entry_id' => 'gone',
+			'genre'        => 'paper',
+			'work_id'      => null,
+		),
+	)
+);
+
 $wpdb->load(
 	'wp_free_library_item_localizations',
 	array(
@@ -1460,6 +1488,12 @@ try {
 		}
 		catalogue_export_assert( null !== $record_kind, 'Every record identifier must use a contracted prefix: ' . $record['id'] );
 		$actual_keys = array_keys( $record );
+		if ( 'toc:' === $record_kind ) {
+			$actual_keys = array_values( array_diff( $actual_keys, array( 'contributions' ) ) );
+			$said        = array_column( $record['contributions'] ?? array(), null, 'entry_id' );
+			catalogue_export_assert( array( 'c1', 'p1' ) === array_keys( $said ) && 'address' === $said['p1']['genre'] && ! isset( $said['c1']['genre'] ), 'A full export carries what is said about draft and published entries.' );
+			catalogue_export_assert( 1 === preg_match( '/^work:[a-f0-9]{16}$/', $said['p1']['work'] ) && $said['p1']['work'] === $said['c1']['work'], 'Two exported entries of one work name it alike.' );
+		}
 		if ( 'author:' === $record_kind ) {
 			// Optional: present only where there is something to say.
 			$actual_keys = array_values( array_diff( $actual_keys, array( 'certainty', 'certainty_note', 'identifiers', 'former_slugs' ) ) );
@@ -1704,6 +1738,7 @@ try {
 	$all_localizations   = $public_by_prefix( $all_records, 'localization:' );
 	$all_authors         = $public_by_prefix( $all_records, 'author:' );
 	catalogue_export_assert( 1 === count( $public_tocs ) && null === $public_tocs[0]['draft'] && is_array( $public_tocs[0]['published'] ), 'Public scope must export only the published TOC snapshot.' );
+	catalogue_export_assert( array( array( 'entry_id' => 'p1', 'genre' => 'address' ) ) === ( $public_tocs[0]['contributions'] ?? null ), 'A public export names published entries only, and a work only where two are exported.' );
 	catalogue_export_assert( 1 === count( $public_localizations ) && null === $public_localizations[0]['title'] && null === $public_localizations[0]['working'] && null === $public_localizations[0]['workflow_status'] && 'Przykład' === $public_localizations[0]['published_title'], 'Public scope must export only the published localisation projection.' );
 	catalogue_export_assert( 3 === count( $all_localizations ), 'All scope must keep every localisation row.' );
 	catalogue_export_assert( in_array( 'Arbeitsstand', array_column( $all_localizations, 'title' ), true ) && in_array( 'Brouillon', array_column( $all_localizations, 'title' ), true ), 'Working-only and unpublished localisations must be present in all scope.' );

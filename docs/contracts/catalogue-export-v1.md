@@ -325,6 +325,12 @@ replaced by the portable author identifier as `author`. A target keeps `type`,
 absent or not decodable. `draft_updated_by` and `published_by` are WordPress
 user identifiers and are never exported.
 
+`contributions` is present only where an editor has said something about an
+exported entry (ADR-0208): a list of `entry_id`, `genre` when given, and `work`
+when at least two exported entries are printings of the same work. A `work`
+identifier has no record of its own. In public scope only entries of published
+snapshots of exported versions count.
+
 ### 7.10 `localizations`
 
 Source: the item-localisation table, joined to its item. Ordered by
