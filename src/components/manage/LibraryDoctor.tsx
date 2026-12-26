@@ -57,7 +57,13 @@ export default function LibraryDoctor() {
     useEffect(() => {
         let live = true;
         const scope = { item, drafts };
-        const fail = (reason: unknown) => live && setError(errorSentence(reason));
+        const fail = (reason: unknown) => {
+            if (!live) return;
+            // An older answer could say that all is in order.
+            setFindings(null);
+            setOverview(null);
+            setError(errorSentence(reason));
+        };
         if (check)
             client.findings(check, page, scope).then((answer) => {
                 if (!live) return;
@@ -138,6 +144,15 @@ export default function LibraryDoctor() {
             </p>
         );
 
+    const filesUnseen = (
+        <p className="m-0 mt-1 text-sm fl-text-muted">
+            {__(
+                'The stored files have not been looked through yet, so a missing file may not be listed here.',
+                'free-library',
+            )}
+        </p>
+    );
+
     if (check) {
         const { title, why } = CHECKS[check]();
         const filesAsOf = check === 'file_gone' && list?.files_as_of;
@@ -168,6 +183,7 @@ export default function LibraryDoctor() {
                         )}
                     </p>
                 )}
+                {check === 'file_gone' && list?.files_as_of === null && filesUnseen}
                 {scope}
                 <div>{draftsBox}</div>
                 {failed}
@@ -241,6 +257,7 @@ export default function LibraryDoctor() {
                 <LoadingStatus label={__('Looking through the catalogue…', 'free-library')} />
             )}
             {numbers && partly(numbers.complete)}
+            {numbers?.files_as_of === null && filesUnseen}
             {numbers?.complete && found.length === 0 && (
                 <p role="status" className="m-0 mt-6 fl-text-text">
                     {__('Nothing found. All is in order here.', 'free-library')}

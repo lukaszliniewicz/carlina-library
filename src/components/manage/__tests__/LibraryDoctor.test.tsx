@@ -223,6 +223,22 @@ test('tells how old the knowledge about missing files is', async () => {
     expect(host.textContent).toContain('Nothing found.');
 });
 
+test('says so while the files have never been looked through', async () => {
+    mockAnswer = () => ({ data: overview({}, { files_as_of: null }) });
+    await show();
+    expect(host.textContent).toContain('have not been looked through yet');
+});
+
+test('does not keep an earlier all-clear when it could not look again', async () => {
+    mockAnswer = () => ({ data: overview({}) });
+    await show();
+    mockAnswer = () => ({ status: 503, data: { code: 'doctor_unavailable', message: 'Busy.' } });
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    await settle();
+    expect(host.querySelector('[role="alert"]')).not.toBeNull();
+    expect(host.textContent).not.toContain('All is in order here.');
+});
+
 test('puts people side by side and opens the authors with the name they share', async () => {
     const row: PeopleRow = {
         people: [

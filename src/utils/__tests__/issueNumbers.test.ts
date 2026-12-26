@@ -19,8 +19,9 @@ const parts = ({ volume, number, date }: Issue): [string, string, string] => {
         return { text: issue.sequence ?? issue.label, year: issue.year };
     };
     const issue = read(number);
-    const year = normalizeSortText(date) ? parsePublicationYear(date) : issue.year;
-    return [read(volume).text, issue.text, String(year ?? '')];
+    const within = read(volume);
+    const year = normalizeSortText(date) ? parsePublicationYear(date) : (issue.year ?? within.year);
+    return [within.text, issue.text, String(year ?? '')];
 };
 
 const sameIssue = (a: Issue, b: Issue) => {

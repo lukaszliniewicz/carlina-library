@@ -51,6 +51,10 @@
             { "volume": "Vol. V", "number": "No. 2", "date": "" }
         ],
         [
+            { "volume": "Vol. 5 (2019)", "number": "2", "date": "" },
+            { "volume": "5", "number": "2", "date": "2019" }
+        ],
+        [
             { "volume": "", "number": "2/3", "date": "" },
             { "volume": "", "number": "Nos. 2\u20133", "date": "" }
         ],
@@ -67,6 +71,10 @@
         [
             { "volume": "1", "number": "3", "date": "" },
             { "volume": "2", "number": "3", "date": "" }
+        ],
+        [
+            { "volume": "5 (2019)", "number": "2", "date": "" },
+            { "volume": "5 (2020)", "number": "2", "date": "" }
         ],
         [
             { "volume": "3", "number": "", "date": "" },

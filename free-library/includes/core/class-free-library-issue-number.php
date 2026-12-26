@@ -34,12 +34,14 @@ final class Free_Library_Issue_Number {
 			return '';
 		}
 
-		// Only a missing date lets the year in "3/2019" stand in for it.
-		$year = '' === self::normalise( $date ) ? $number_read['year'] : self::year( $date );
+		// Only a missing date lets the year in "3/2019" or "Vol. 5 (2019)" stand in for it.
+		$year = '' === self::normalise( $date ) ? $number_read['year'] ?? $volume_read['year'] : self::year( $date );
 		$year = (string) $year;
-		// A date and a number that disagree are not the same issue as either year alone.
-		if ( '' !== $year && null !== $number_read['year'] && (int) $year !== $number_read['year'] ) {
-			$year .= '/' . $number_read['year'];
+		// Years that disagree are not the same issue as either year alone.
+		foreach ( array( $number_read['year'], $volume_read['year'] ) as $stated ) {
+			if ( '' !== $year && null !== $stated && (int) $year !== $stated ) {
+				$year .= '/' . $stated;
+			}
 		}
 
 		// "03" and "3" are one number.
