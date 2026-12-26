@@ -872,8 +872,8 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-router.php:1780
 #: src/components/item-view/DownloadSection.tsx:154
-#: src/components/item-view/ItemReadPanel.tsx:292
-#: src/components/item-view/ItemSidebarActions.tsx:205
+#: src/components/item-view/ItemReadPanel.tsx:294
+#: src/components/item-view/ListenAction.tsx:63
 msgid "Listen"
 msgstr ""
 
@@ -1287,12 +1287,12 @@ msgid "The sharing could not be updated."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-sharing-service.php:538
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:270
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:280
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:383
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:423
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1134
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1137
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:271
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:281
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:384
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:424
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1133
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1136
 #: src/components/EmbedItem.tsx:19
 #: src/components/item-view/useItemDetailRead.ts:286
 msgid "Item not found."
@@ -3010,20 +3010,20 @@ msgid "The working reader is unavailable."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:158
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:294
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:295
 msgid "This file type is not supported by the in-app reader."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:175
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:176
 #: free-library/includes/services/class-free-library-lms-reader-preview-service.php:73
 msgid "The protected reader URL could not be created."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:306
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:307
 msgid "This file source cannot be opened in the in-app reader yet."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:317
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:318
 #: free-library/includes/services/class-free-library-open-handle.php:68
 #: free-library/includes/services/class-free-library-stored-file.php:131
 #: free-library/includes/services/class-free-library-stored-file.php:164
@@ -3031,33 +3031,33 @@ msgstr ""
 msgid "File is not readable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:338
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:339
 msgid "The reader authority is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:346
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:347
 msgid "The reader source changed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:360
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:361
 msgid "Invalid file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:371
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:372
 msgid "The reader version could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:380
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:381
 msgid "The reader item could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:410
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1102
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1112
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:411
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1101
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1111
 msgid "File version not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:427
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:428
 msgid "You do not have permission to read this file."
 msgstr ""
 
@@ -3082,159 +3082,159 @@ msgstr ""
 msgid "Unique identifier for the reading annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:162
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:251
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:281
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:161
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:250
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:280
 #: free-library/includes/services/class-free-library-reading-sync.php:145
 msgid "Could not load reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:307
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1109
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1131
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:306
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1108
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1130
 msgid "Could not load the reading item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:333
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:332
 msgid "The reading session has changed. Reload the reader before saving progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:349
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:348
 msgid "A place in a recording has the format audio."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:383
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:389
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:393
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:407
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:495
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:499
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:509
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:382
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:388
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:392
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:406
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:494
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:498
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:508
 msgid "Could not inspect reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:448
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:533
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:447
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:532
 msgid "Could not update reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:479
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:553
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:478
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:552
 msgid "Could not save reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:564
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1229
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:563
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1228
 msgid "Could not load the saved reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:593
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:790
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:897
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:592
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:789
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:896
 msgid "Invalid annotation type."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:697
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:696
 msgid "Could not count reading annotations."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:732
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:753
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:731
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:752
 msgid "Could not load reading annotations."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:838
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:846
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:851
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:837
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:845
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:850
 msgid "Could not save annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:841
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:840
 msgid "You have reached the limit of 10,000 saved items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:860
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1261
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:859
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1260
 msgid "Could not load the reading annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:881
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:995
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:880
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:994
 msgid "Annotation not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:888
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:965
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:887
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:964
 msgid "Could not update annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:974
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:973
 msgid "Could not load the updated reading annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:999
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1016
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:998
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1015
 msgid "Could not delete annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1060
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1059
 msgid "Reading progress and annotations require a PDF or EPUB file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1080
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1079
 msgid "An item or file version is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1099
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1098
 msgid "Could not load the file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1117
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1116
 msgid "The file version does not belong to this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1143
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1142
 msgid "You do not have permission to read this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1493
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1492
 msgid "Locator must be JSON data."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1497
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1503
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1496
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1502
 msgid "Locator must be valid JSON."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1506
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1505
 msgid "The locator must not exceed 64 KB."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1525
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1524
 msgid "The locator of a recording needs format audio, seconds and a duration or null."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1543
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1542
 msgid "The annotation note must not exceed 20,000 characters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1544
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1543
 msgid "The selected text must not exceed 20,000 characters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1545
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1544
 msgid "The citation text must not exceed 4,000 characters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1733
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1732
 msgid "Could not inspect the collection scope."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1999
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1998
 msgid "The reading session has changed. Reload the reader before changing saved items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:2011
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:2010
 msgid "Reading workspace maintenance is required before this operation can continue."
 msgstr ""
 
@@ -7842,7 +7842,7 @@ msgstr ""
 #: src/components/form/ChildItemManager.tsx:194
 #: src/components/form/issue/IssueFields.tsx:107
 #: src/components/form/ItemLocalizationPanel.tsx:95
-#: src/components/item-view/ItemReadPanel.tsx:341
+#: src/components/item-view/ItemReadPanel.tsx:343
 #: src/components/item-view/VideoPlayer.tsx:251
 #: src/components/ItemForm.tsx:835
 #: src/components/ItemView.tsx:209
@@ -10426,8 +10426,8 @@ msgstr ""
 #. translators: 1: an action such as Edit, 2: title of a work.
 #. translators: 1: what somebody does, such as "Who runs the library", 2: a role of the site.
 #: src/components/highlights/HighlightButton.tsx:69
-#: src/components/item-view/ItemReadPanel.tsx:235
-#: src/components/item-view/ItemReadPanel.tsx:271
+#: src/components/item-view/ItemReadPanel.tsx:237
+#: src/components/item-view/ItemReadPanel.tsx:273
 #: src/components/manage/sources/ImportRow.tsx:29
 #: src/components/manage/sources/ProposalRow.tsx:33
 #: src/components/manage/sources/RemoveSource.tsx:390
@@ -10660,7 +10660,7 @@ msgstr ""
 #: src/components/item-view/ItemActionDownloads.tsx:11
 #: src/components/item-view/ItemActionDownloads.tsx:13
 #: src/components/item-view/ItemFileLinks.tsx:19
-#: src/components/item-view/ItemReadPanel.tsx:373
+#: src/components/item-view/ItemReadPanel.tsx:375
 msgid "Download"
 msgstr ""
 
@@ -10695,9 +10695,9 @@ msgid "Downloads & Resources"
 msgstr ""
 
 #: src/components/item-view/DownloadSection.tsx:143
-#: src/components/item-view/ItemReadPanel.tsx:142
-#: src/components/item-view/ItemReadPanel.tsx:174
-#: src/components/item-view/ItemReadPanel.tsx:264
+#: src/components/item-view/ItemReadPanel.tsx:144
+#: src/components/item-view/ItemReadPanel.tsx:176
+#: src/components/item-view/ItemReadPanel.tsx:266
 #: src/components/item-view/ItemSidebarActions.tsx:182
 #: src/components/item-view/ItemSidebarActions.tsx:190
 #: src/components/ItemCardActions.tsx:406
@@ -10900,73 +10900,74 @@ msgstr ""
 msgid "Read PDF"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:79
+#: src/components/item-view/ItemReadPanel.tsx:81
 #: src/components/ItemCardActions.tsx:102
 #: src/components/reader/ReaderMoreMenu.tsx:112
 msgid "The request could not be confirmed. Saved status has been refreshed."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:83
+#: src/components/item-view/ItemReadPanel.tsx:85
 #: src/components/ItemCardActions.tsx:106
 #: src/components/reader/ReaderMoreMenu.tsx:116
 msgid "Could not verify the saved status. Please check it again."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:148
+#: src/components/item-view/ItemReadPanel.tsx:150
 msgid "Log in to read this book."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:152
-#: src/components/item-view/ItemSidebarActions.tsx:215
+#: src/components/item-view/ItemReadPanel.tsx:154
+#: src/components/item-view/ItemSidebarActions.tsx:212
 #: src/components/ItemCardActions.tsx:440
 #: src/components/ItemCardActions.tsx:752
 msgid "Log in to Read"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:186
+#: src/components/item-view/ItemReadPanel.tsx:188
 #: src/components/my-library/ContinueReadingStrip.tsx:79
 msgid "Continue reading"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:187
+#: src/components/item-view/ItemReadPanel.tsx:189
+#: src/components/item-view/ListenAction.tsx:60
 msgid "Continue listening"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:215
+#: src/components/item-view/ItemReadPanel.tsx:217
 #: src/components/reader/ReaderView.tsx:1017
 msgid "Read the EPUB instead"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:216
+#: src/components/item-view/ItemReadPanel.tsx:218
 #: src/components/reader/ReaderView.tsx:1016
 msgid "Read the PDF instead"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:224
+#: src/components/item-view/ItemReadPanel.tsx:226
 #: src/components/reader/ReaderView.tsx:1029
 msgid "Listen instead"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:295
+#: src/components/item-view/ItemReadPanel.tsx:297
 msgid "Plays here and remembers your place."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:324
+#: src/components/item-view/ItemReadPanel.tsx:326
 #: src/components/ItemCardActions.tsx:548
 #: src/components/ItemCardActions.tsx:821
 #: src/components/reader/ReaderMoreMenu.tsx:149
 msgid "Check saved status"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:326
+#: src/components/item-view/ItemReadPanel.tsx:328
 #: src/components/ItemCardActions.tsx:550
 #: src/components/ItemCardActions.tsx:823
 #: src/components/reader/ReaderMoreMenu.tsx:160
 msgid "Remove from My Books"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:327
-#: src/components/item-view/ItemReadPanel.tsx:349
+#: src/components/item-view/ItemReadPanel.tsx:329
+#: src/components/item-view/ItemReadPanel.tsx:351
 #: src/components/ItemCardActions.tsx:551
 #: src/components/ItemCardActions.tsx:824
 #: src/components/reader/ReaderMoreMenu.tsx:131
@@ -10974,19 +10975,19 @@ msgstr ""
 msgid "Save to My Books"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:334
+#: src/components/item-view/ItemReadPanel.tsx:336
 msgid "Try again to load your reading place"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:405
+#: src/components/item-view/ItemReadPanel.tsx:407
 #: src/components/item-view/ItemSidebarActions.tsx:158
 #: src/components/ItemCardActions.tsx:459
 #: src/components/ItemCardActions.tsx:764
 msgid "Watch Video"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:411
-#: src/components/item-view/ItemSidebarActions.tsx:222
+#: src/components/item-view/ItemReadPanel.tsx:413
+#: src/components/item-view/ItemSidebarActions.tsx:219
 #: src/components/ItemCardActions.tsx:198
 msgid "Some file actions are unavailable."
 msgstr ""
@@ -11042,20 +11043,20 @@ msgstr ""
 msgid "Log in to Watch"
 msgstr ""
 
-#: src/components/item-view/ItemSidebarActions.tsx:232
+#: src/components/item-view/ItemSidebarActions.tsx:229
 #: src/components/ItemCardActions.tsx:488
 #: src/components/ItemCardActions.tsx:803
 msgid "Log in to Download"
 msgstr ""
 
-#: src/components/item-view/ItemSidebarActions.tsx:242
-#: src/components/item-view/ItemSidebarActions.tsx:250
+#: src/components/item-view/ItemSidebarActions.tsx:239
+#: src/components/item-view/ItemSidebarActions.tsx:247
 #: src/components/ItemCardActions.tsx:570
 #: src/components/ItemCardActions.tsx:845
 msgid "Copy Link"
 msgstr ""
 
-#: src/components/item-view/ItemSidebarActions.tsx:249
+#: src/components/item-view/ItemSidebarActions.tsx:246
 #: src/components/ItemCardActions.tsx:569
 #: src/components/modals/AIModeModal.tsx:283
 #: src/components/modals/CitationModal.tsx:145
@@ -11067,7 +11068,7 @@ msgstr ""
 msgid "Copied!"
 msgstr ""
 
-#: src/components/item-view/ItemSidebarActions.tsx:276
+#: src/components/item-view/ItemSidebarActions.tsx:273
 #: src/components/ItemCardActions.tsx:955
 msgid "Some item actions are unavailable. Reload the library to check them."
 msgstr ""
@@ -11129,7 +11130,7 @@ msgid "Captions"
 msgstr ""
 
 #: src/components/item-view/VideoPlayer.tsx:218
-#: src/components/listen/Player.tsx:231
+#: src/components/listen/Player.tsx:239
 msgid "Off"
 msgstr ""
 
@@ -11403,7 +11404,7 @@ msgstr[1] ""
 
 #. translators: %d: number of minutes.
 #: src/components/listen/listeningTime.ts:29
-#: src/components/listen/Player.tsx:236
+#: src/components/listen/Player.tsx:244
 #, js-format
 msgid "%d minute"
 msgid_plural "%d minutes"
@@ -11469,53 +11470,53 @@ msgstr ""
 msgid "Your place could not be saved. It will be tried again."
 msgstr ""
 
-#: src/components/listen/Player.tsx:142
+#: src/components/listen/Player.tsx:150
 msgid "Player"
 msgstr ""
 
 #. translators: 1: number of the chapter, 2: number of all chapters.
 #. translators: %1$d: active match; %2$d: match count.
-#: src/components/listen/Player.tsx:159
+#: src/components/listen/Player.tsx:167
 #: src/components/reader/BookSearch.tsx:300
 #, js-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: src/components/listen/Player.tsx:172
+#: src/components/listen/Player.tsx:180
 msgid "Place in the chapter"
 msgstr ""
 
-#: src/components/listen/Player.tsx:173
+#: src/components/listen/Player.tsx:181
 msgid "Place in the recording"
 msgstr ""
 
-#: src/components/listen/Player.tsx:193
+#: src/components/listen/Player.tsx:201
 msgid "This browser cannot play the file. You can download it from its page."
 msgstr ""
 
-#: src/components/listen/Player.tsx:197
+#: src/components/listen/Player.tsx:205
 msgid "The recording stopped loading. Check your connection and press play again."
 msgstr ""
 
-#: src/components/listen/Player.tsx:206
+#: src/components/listen/Player.tsx:214
 msgid "Speed"
 msgstr ""
 
-#: src/components/listen/Player.tsx:223
+#: src/components/listen/Player.tsx:231
 msgid "Sleep timer"
 msgstr ""
 
-#: src/components/listen/Player.tsx:243
+#: src/components/listen/Player.tsx:251
 msgid "End of this chapter"
 msgstr ""
 
 #. translators: %d: number of minutes until the recording stops by itself.
-#: src/components/listen/Player.tsx:258
+#: src/components/listen/Player.tsx:266
 #, js-format
 msgid "Stops in %d min"
 msgstr ""
 
-#: src/components/listen/Player.tsx:268
+#: src/components/listen/Player.tsx:276
 msgid "Chapters"
 msgstr ""
 
