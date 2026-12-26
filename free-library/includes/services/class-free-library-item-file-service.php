@@ -4195,6 +4195,14 @@ class Free_Library_Item_File_Service {
 		if ( ! Free_Library_Version_Withdrawal::is_withdrawn( $version ) ) {
 			return self::invalid( 'item_file_not_withdrawn', 409 );
 		}
+		// The statement of rights may have been taken back while the file was withdrawn.
+		$records = Free_Library_Derived_Editions::of_files( array( $version ) );
+		if ( null === $records ) {
+			return self::invalid( 'item_file_database_unavailable', 500 );
+		}
+		if ( $records && null === Free_Library_Bibliography_Service::rights_from_extra( $item->extra_data ?? null ) ) {
+			return self::invalid( 'item_file_rights_missing', 409 );
+		}
 		return true;
 	}
 
@@ -4247,14 +4255,14 @@ class Free_Library_Item_File_Service {
 		if ( is_wp_error( $has_primary ) ) {
 			return $has_primary;
 		}
-		// Restoring never publishes: an edition that nobody published waits again,
-		// and is not the main file (ADR-0209).
+		// Restoring never publishes: an edition that nobody published, or whose
+		// item no longer says why it may be, waits again and is not the main file (ADR-0209).
 		$records = Free_Library_Derived_Editions::of_versions( array( (int) $version->id ) );
 		if ( null === $records ) {
 			return self::invalid( 'item_file_database_unavailable', 500 );
 		}
 		$record = $records[ (int) $version->id ] ?? null;
-		if ( null !== $record && null === ( $record['published_at'] ?? null ) ) {
+		if ( null !== $record && ( null === ( $record['published_at'] ?? null ) || null === Free_Library_Bibliography_Service::rights_from_extra( $item->extra_data ?? null ) ) ) {
 			return array(
 				'primary' => false,
 				'state'   => Free_Library_Derived_Editions::WAITING,
@@ -4721,6 +4729,7 @@ class Free_Library_Item_File_Service {
 			'item_file_withdraw_role_unsupported' => __( 'Subtitle files cannot be withdrawn from readers on their own.', 'free-library' ),
 			'item_file_already_withdrawn'         => __( 'This file is already withdrawn from readers.', 'free-library' ),
 			'item_file_not_withdrawn'             => __( 'This file is not withdrawn from readers.', 'free-library' ),
+			'item_file_rights_missing'            => __( 'A program made this file. State by what right the Library may publish the work, then offer it again.', 'free-library' ),
 		);
 		$message  = $messages[ $code ] ?? __( 'The file command could not be completed.', 'free-library' );
 		return new WP_Error( $code, $message, array_merge( array( 'status' => $status ), $data ) );

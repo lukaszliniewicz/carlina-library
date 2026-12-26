@@ -686,22 +686,21 @@ final class Free_Library_Edition_Service {
 		$revision = (int) ( $item->content_revision ?? 1 );
 		$changed  = Free_Library_Derived_Editions::WAITING === $status;
 		$extra    = null;
-		if ( $changed ) {
-			$stated = Free_Library_Bibliography_Service::rights_from_extra( $item->extra_data ?? null );
-			if ( null === $stated ) {
-				if ( null === $given || '' === $given['basis'] ) {
-					return self::error( 'edition_rights_missing', 409 );
+		$stated   = Free_Library_Bibliography_Service::rights_from_extra( $item->extra_data ?? null );
+		if ( null !== $stated && null !== $given ) {
+			foreach ( array( 'basis', 'from', 'date', 'note' ) as $field ) {
+				if ( (string) ( $given[ $field ] ?? '' ) !== $stated[ $field ] ) {
+					return self::error( 'edition_rights_stated', 409 );
 				}
-				$extra = Free_Library_Bibliography_Service::extra_with_rights( $item->extra_data ?? null, $given, $actor_id );
-				if ( is_wp_error( $extra ) ) {
-					return $extra;
-				}
-			} elseif ( null !== $given ) {
-				foreach ( array( 'basis', 'from', 'date', 'note' ) as $field ) {
-					if ( (string) ( $given[ $field ] ?? '' ) !== (string) ( $stated[ $field ] ?? '' ) ) {
-						return self::error( 'edition_rights_stated', 409 );
-					}
-				}
+			}
+		}
+		if ( $changed && null === $stated ) {
+			if ( null === $given || '' === $given['basis'] ) {
+				return self::error( 'edition_rights_missing', 409 );
+			}
+			$extra = Free_Library_Bibliography_Service::extra_with_rights( $item->extra_data ?? null, $given, $actor_id );
+			if ( is_wp_error( $extra ) ) {
+				return $extra;
 			}
 		}
 		if ( $changed && ! $dry_run ) {

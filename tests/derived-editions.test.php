@@ -182,7 +182,7 @@ function free_library_user_can_edit_item( $item, $params = array(), $user = 0 ) 
 }
 function free_library_bump_public_cache_version() { ++$GLOBALS['bumps']; }
 
-require __DIR__ . '/fixtures/rights-stand-in.php';
+require_once __DIR__ . '/../free-library/includes/services/class-free-library-bibliography-service.php';
 $root = FREE_LIBRARY_PLUGIN_DIR . 'includes/';
 foreach ( array(
 	'class-free-library-database.php',
@@ -484,7 +484,8 @@ $published         = publish( array( 'rights' => PD ), 34, 2 );
 check( is_array( $published ) && true === $published['changed'] && 3 === $published['content_revision'], 'somebody who looks after the item publishes it: ' . ( is_wp_error( $published ) ? $published->get_error_code() : '' ) );
 check( 'published' === $published['edition']['state'] && 'person' === $published['edition']['published']['through'] && 2 === $published['edition']['published']['by']['id'], 'who published is kept' );
 check( 'public_domain' === json_decode( column( 'items', 10, 'extra_data' ), true )['rights']['basis'] && 1 === $GLOBALS['bumps'], 'the rights are stored and public caches bumped' );
-$same = publish( array( 'rights' => array( 'basis' => 'own' ) ) );
+refused( publish( array( 'rights' => array( 'basis' => 'own' ) ) ), 'edition_rights_stated', 409, 'other rights for what is published already' );
+$same = publish( array( 'rights' => PD ) );
 check( is_array( $same ) && false === $same['changed'] && 3 === $same['content_revision'] && 1 === $GLOBALS['bumps'], 'publishing what is published changes nothing' );
 $replay = attach( request( $sha ) );
 check( true === $replay['replay'] && 'published' === $replay['edition']['state'], 'a replay after publishing' );

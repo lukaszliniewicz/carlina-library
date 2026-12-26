@@ -451,7 +451,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-tra
 require_once __DIR__ . '/fixtures/origins-stand-in.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-derived-editions.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-edition-service.php';
-require_once __DIR__ . '/fixtures/rights-stand-in.php';
+require_once __DIR__ . '/../free-library/includes/services/class-free-library-bibliography-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-mcp-server.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-searches-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-item-files-controller.php';

@@ -474,6 +474,11 @@ $GLOBALS['lock_mode'] = 'ok';
 $GLOBALS['get_path_calls'] = 0;
 $GLOBALS['test_now'] = '2026-09-22 12:00:00';
 
+// The statement of rights itself is tested beside its service.
+final class Free_Library_Bibliography_Service {
+	public static function rights_from_extra( $raw ) { return json_decode( (string) $raw, true )['rights'] ?? null; }
+}
+
 require __DIR__ . '/../free-library/includes/services/class-free-library-item-file-service.php';
 require __DIR__ . '/../free-library/includes/services/class-free-library-epub-validator.php';
 
@@ -2235,7 +2240,22 @@ check( is_array( $restored ) && 'waiting' === $db->versions[601]['readiness_stat
 $svc->execute_trash( 60, array( 'version_id' => 601, 'expected_revision' => 4, 'idempotency_key' => 'waiting-trash-00002' ), 91 );
 $db->editions = array( $record( 601, '2026-01-01 00:00:00' ) );
 $svc->execute_restore( 60, array( 'version_id' => 601, 'expected_revision' => 5, 'idempotency_key' => 'waiting-restore-002' ), 91 );
+check( 'waiting' === $db->versions[601]['readiness_status'], 'one that had been published waits when the item no longer says why it may be offered' );
+$say = static function ( ?array $rights ) use ( $db ): void {
+	$extra = json_decode( (string) $db->items[60]['extra_data'], true ) ?: array();
+	unset( $extra['rights'] );
+	$db->items[60]['extra_data'] = json_encode( $extra + ( $rights ? array( 'rights' => $rights ) : array() ) );
+};
+$say( array( 'basis' => 'own' ) );
+$svc->execute_trash( 60, array( 'version_id' => 601, 'expected_revision' => 6, 'idempotency_key' => 'waiting-trash-00003' ), 91 );
+$svc->execute_restore( 60, array( 'version_id' => 601, 'expected_revision' => 7, 'idempotency_key' => 'waiting-restore-003' ), 91 );
 check( 'ready' === $db->versions[601]['readiness_status'], 'an edition that had been published returns as it was' );
+$svc->execute_withdraw( 60, array( 'version_id' => 601, 'expected_revision' => 8, 'idempotency_key' => 'edition-withdraw-01' ), 91 );
+$say( null );
+$offer = array( 'version_id' => 601, 'expected_revision' => 9, 'idempotency_key' => 'edition-reinstate-1' );
+check( is_err( $svc->execute_reinstate( 60, $offer, 91 ), 'item_file_rights_missing' ) && is_err( $svc->preview_reinstate( 60, $offer, 91 ), 'item_file_rights_missing' ), 'a withdrawn edition is not offered again without rights' );
+$say( array( 'basis' => 'own' ) );
+check( is_array( $svc->execute_reinstate( 60, $offer, 91 ) ), 'with them it is' );
 
 fwrite( STDOUT, "\npass={$pass} fail={$fail}\n" );
 exit( $fail > 0 ? 1 : 0 );
