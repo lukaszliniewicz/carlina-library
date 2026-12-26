@@ -6566,7 +6566,7 @@
           "route_template": "/items/(?P<id>[\\d]+)/issue-defaults",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_issue_defaults",
-          "permission_callback": "signed_in_permissions_check",
+          "permission_callback": "editor_permissions_check",
           "controller": "Free_Library_REST_Issues_Controller",
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-issues-controller.php",
@@ -6577,7 +6577,7 @@
           "route_template": "/items/(?P<id>[\\d]+)/issues",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "create_issue",
-          "permission_callback": "signed_in_permissions_check",
+          "permission_callback": "editor_permissions_check",
           "controller": "Free_Library_REST_Issues_Controller",
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-issues-controller.php",

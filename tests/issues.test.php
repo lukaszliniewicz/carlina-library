@@ -154,6 +154,7 @@ final class Issues_Test_DB {
 	}
 }
 
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-stored-text.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-issue-number.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-issue-order.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-bibliography-service.php';
@@ -388,6 +389,7 @@ issues_assert( 'issue_number_exists' === issues_code( $service->create( $periodi
 
 $GLOBALS['issues_user'] = 2;
 $other                  = $service->create( $periodical, $data + array( 'allow_same_number' => true, 'publisher' => 'Another Press' ), $key );
+issues_assert( 1 === count( array_unique( $wpdb->locks ) ), 'two people adding to one periodical wait for each other' );
 issues_assert( true === $other['created'] && 102 === $other['issue']['id'] && ! isset( $other['taken_over']['publisher'] ), 'another person\'s key does not meet this one' );
 issues_assert( 1 === $other['same_number']['total'], 'and is told of the first' );
 

@@ -71,7 +71,7 @@ final class Free_Library_Issue_Order {
 	 * @return array{year:int|null,volume:array{year:int|null,sequence:string|null,label:string},number:array{year:int|null,sequence:string|null,label:string},calendar:int,title:string,id:int}
 	 */
 	private static function position( array $row ): array {
-		$text   = static fn( string $key ): string => isset( $row[ $key ] ) && is_scalar( $row[ $key ] ) ? stripslashes( (string) $row[ $key ] ) : '';
+		$text   = static fn( string $key ): string => Free_Library_Stored_Text::read( $row[ $key ] ?? '' );
 		$date   = $text( 'date_display' );
 		$label  = Free_Library_Issue_Number::normalise( $date );
 		$number = Free_Library_Issue_Number::designation( $text( 'part_detail_2' ) );

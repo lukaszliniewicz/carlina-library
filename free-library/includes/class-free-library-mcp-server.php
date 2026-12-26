@@ -636,7 +636,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_preview',
 				'title'        => 'Preview a library mutation',
-				'description'  => 'Resolve a create, update, delete, ensure, upload, TOC, translation-run start/delete, or translation-review write call without dispatching any REST handler. Item updates may use item_patch, item_relations, bibliography, or item_activity for explicit revision-checked commands. Returns the exact method, route, query, body, patch semantics, command preview, and validation limits. This tool never executes the target operation.',
+				'description'  => 'Resolve a create, update, delete, ensure, upload, TOC, translation-run start/delete, or translation-review write call without dispatching any REST handler, except that a new periodical_issue is checked by its route with dry_run. Item updates may use item_patch, item_relations, bibliography, or item_activity for explicit revision-checked commands. Returns the exact method, route, query, body, patch semantics, command preview, and validation limits. This tool never executes the target operation.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_preview_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Preview a library mutation', true, false, true, false ),

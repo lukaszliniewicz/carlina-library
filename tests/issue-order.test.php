@@ -12,6 +12,7 @@ $GLOBALS['item_read_policy_fixture_only'] = true;
 require_once __DIR__ . '/item-read-policy-boundary-regression.php';
 unset( $GLOBALS['item_read_policy_fixture_only'] );
 
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-stored-text.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-version-withdrawal.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-document-files.php';
 

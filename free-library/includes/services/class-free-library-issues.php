@@ -104,7 +104,7 @@ class Free_Library_Issues {
 	public function defaults( object $periodical ): array {
 		global $wpdb;
 		$fields = get_object_vars( $periodical );
-		$text   = static fn( string $key ): string => stripslashes( (string) ( $fields[ $key ] ?? '' ) );
+		$text   = static fn( string $key ): string => Free_Library_Stored_Text::read( $fields[ $key ] ?? '' );
 
 		$categories = $wpdb->get_col( $wpdb->prepare( "SELECT r.term_id FROM %i r INNER JOIN %i t ON t.term_id = r.term_id WHERE r.item_id = %d AND t.taxonomy = 'content_category' ORDER BY r.term_id", self::table( 'term_relationships' ), self::table( 'terms' ), (int) ( $fields['id'] ?? 0 ) ) );
 		self::assert_read();
@@ -158,7 +158,7 @@ class Free_Library_Issues {
 			if ( ! is_object( $row ) ) {
 				continue;
 			}
-			$key = Free_Library_Issue_Number::key( stripslashes( (string) $row->part_detail_1 ), stripslashes( (string) $row->part_detail_2 ), stripslashes( (string) $row->date_display ) );
+			$key = Free_Library_Issue_Number::key( Free_Library_Stored_Text::read( $row->part_detail_1 ), Free_Library_Stored_Text::read( $row->part_detail_2 ), Free_Library_Stored_Text::read( $row->date_display ) );
 			if ( (int) $row->id === $except || '' === $key ) {
 				continue;
 			}
@@ -195,7 +195,7 @@ class Free_Library_Issues {
 		self::assert_read();
 		$config = json_decode( (string) $raw, true );
 
-		$parts = array( stripslashes( (string) ( get_object_vars( $periodical )['title'] ?? '' ) ) );
+		$parts = array( Free_Library_Stored_Text::read( get_object_vars( $periodical )['title'] ?? '' ) );
 		foreach ( array(
 			array( $volume, 'part_detail_1', 'Vol.' ),
 			array( $number, 'part_detail_2', 'No.' ),
@@ -236,9 +236,10 @@ class Free_Library_Issues {
 		$request   = hash( 'sha256', (string) wp_json_encode( array( $input['volume'], $input['number'], $input['date'], $input['title'], $input['version_id'] ) ) );
 
 		global $wpdb;
-		$lock = 'fl_issue_' . substr( hash( 'sha256', $periodical_id . '|' . $reference ), 0, 48 );
-		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 2 ) ) ) {
-			return self::error( 'issue_busy', __( 'This issue is being added already. Try again in a moment.', 'free-library' ), 503 );
+		// One at a time for each periodical, so that two calls cannot both find a number free.
+		$lock = 'fl_issue_' . substr( hash_hmac( 'sha256', "free-library-issues\0" . $periodical_id, wp_salt( 'auth' ) ), 0, 48 );
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 5 ) ) ) {
+			return self::error( 'issue_busy', __( 'An issue is being added to this periodical. Try again in a moment.', 'free-library' ), 503 );
 		}
 		try {
 			return $this->create_locked( $periodical, $input, $reference, $request );
@@ -275,7 +276,7 @@ class Free_Library_Issues {
 	}
 
 	/**
-	 * The command, with the key's lock held.
+	 * The command, with the periodical's lock held.
 	 *
 	 * @param object     $periodical Row.
 	 * @param IssueInput $input      Admitted input.
@@ -515,7 +516,7 @@ class Free_Library_Issues {
 		$base    = $page_id ? get_permalink( $page_id ) : false;
 		return array(
 			'id'       => $id,
-			'title'    => stripslashes( (string) ( $fields['title'] ?? '' ) ),
+			'title'    => Free_Library_Stored_Text::read( $fields['title'] ?? '' ),
 			'status'   => (string) ( $fields['status'] ?? '' ),
 			'url'      => (string) free_library_get_item_public_url( $row ),
 			'edit_url' => $base ? user_trailingslashit( trailingslashit( $base ) . 'edit-item/' . $id ) . '?step=details' : null,

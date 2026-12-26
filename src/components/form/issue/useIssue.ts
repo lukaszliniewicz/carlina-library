@@ -1,11 +1,5 @@
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    type Dispatch,
-    type SetStateAction,
-} from 'react';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import type { Dispatch, SetStateAction } from 'react';
 import { useSettings } from '../../../contexts/SettingsContext';
 import { SourcesError } from '../../manage/sources/sourcesTransport';
 import type { ItemFormState } from '../useItemSave';
@@ -55,7 +49,8 @@ export function useIssue({
         except: itemId ?? 0,
     });
     const [answer, setAnswer] = useState<{ question: string; read: IssueRead } | null>(null);
-    const [failed, setFailed] = useState(false);
+    // The periodical that could not be read, or 0.
+    const [failed, setFailed] = useState(0);
     const [attempt, setAttempt] = useState(0);
     const asked = useRef(0);
 
@@ -69,16 +64,15 @@ export function useIssue({
                 .then((read) => {
                     if (!wanted) return;
                     setAnswer({ question, read });
-                    setFailed(false);
+                    setFailed(0);
                 })
                 .catch((error: unknown) => {
                     if (!wanted) return;
                     // Somebody who may not edit the periodical gets no answer, and needs none.
                     setFailed(
-                        !(
-                            error instanceof SourcesError &&
-                            error.code === 'issue_periodical_not_found'
-                        ),
+                        error instanceof SourcesError && error.code === 'issue_periodical_not_found'
+                            ? 0
+                            : periodical,
                     );
                 });
         }, wait);
@@ -102,7 +96,7 @@ export function useIssue({
     }, [itemId, read, bound, setFormData, setSelectedCategories]);
 
     const retry = useCallback(() => {
-        setFailed(false);
+        setFailed(0);
         setAttempt((previous) => previous + 1);
     }, []);
 
@@ -113,7 +107,7 @@ export function useIssue({
         takenOver: read !== null && takenFrom === read.periodical.id,
         suggestedTitle: current?.suggested_title ?? '',
         sameNumber: current?.same_number ?? NONE,
-        failed: failed && periodical > 0,
+        failed: periodical > 0 && failed === periodical,
         retry,
     };
 }

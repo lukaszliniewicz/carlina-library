@@ -37,7 +37,7 @@ class Free_Library_REST_Issues_Controller extends WP_REST_Controller {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_issue_defaults' ),
-					'permission_callback' => array( $this, 'signed_in_permissions_check' ),
+					'permission_callback' => array( $this, 'editor_permissions_check' ),
 				),
 			)
 		);
@@ -49,19 +49,32 @@ class Free_Library_REST_Issues_Controller extends WP_REST_Controller {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'create_issue' ),
-					'permission_callback' => array( $this, 'signed_in_permissions_check' ),
+					'permission_callback' => array( $this, 'editor_permissions_check' ),
 				),
 			)
 		);
 	}
 
 	/**
-	 * Anybody signed in may ask; the periodical decides what they learn.
+	 * Only editors add issues. Which periodicals they may add one to is decided
+	 * where the periodical is read.
 	 *
 	 * @return true|WP_Error
 	 */
-	public function signed_in_permissions_check() {
-		return is_user_logged_in() ? true : new WP_Error( 'rest_not_logged_in', __( 'Authentication is required.', 'free-library' ), array( 'status' => 401 ) );
+	public function editor_permissions_check() {
+		if ( ! is_user_logged_in() ) {
+			return new WP_Error( 'rest_not_logged_in', __( 'Authentication is required.', 'free-library' ), array( 'status' => 401 ) );
+		}
+		return free_library_is_editor_or_admin() ? true : new WP_Error( 'issue_forbidden', __( 'Only editors add issues to a periodical.', 'free-library' ), array( 'status' => 403 ) );
+	}
+
+	/**
+	 * The periodical of the address, whatever the query or body calls `id`.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	private function periodical_id( $request ): int {
+		return absint( $request->get_url_params()['id'] ?? 0 );
 	}
 
 	/**
@@ -72,7 +85,7 @@ class Free_Library_REST_Issues_Controller extends WP_REST_Controller {
 	 */
 	public function get_issue_defaults( $request ) {
 		$issues     = new Free_Library_Issues();
-		$periodical = $issues->periodical( (int) $request['id'] );
+		$periodical = $issues->periodical( $this->periodical_id( $request ) );
 		if ( is_wp_error( $periodical ) ) {
 			return $periodical;
 		}
@@ -96,7 +109,7 @@ class Free_Library_REST_Issues_Controller extends WP_REST_Controller {
 				array(
 					'periodical'      => array(
 						'id'    => (int) $periodical->id,
-						'title' => stripslashes( (string) $periodical->title ),
+						'title' => Free_Library_Stored_Text::read( $periodical->title ),
 					),
 					'defaults'        => $issues->defaults( $periodical ),
 					'suggested_title' => $issues->suggested_title( $periodical, $texts['volume'], $texts['number'] ),
@@ -116,7 +129,7 @@ class Free_Library_REST_Issues_Controller extends WP_REST_Controller {
 	 */
 	public function create_issue( $request ) {
 		$issues     = new Free_Library_Issues();
-		$periodical = $issues->periodical( (int) $request['id'] );
+		$periodical = $issues->periodical( $this->periodical_id( $request ) );
 		if ( is_wp_error( $periodical ) ) {
 			return $periodical;
 		}
