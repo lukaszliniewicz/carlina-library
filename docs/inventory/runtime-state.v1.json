@@ -2037,19 +2037,6 @@
       },
       {
         "type": "action",
-        "hook": "free_library_daily_gc",
-        "target": null,
-        "callback": "Free_Library_Derived_Editions::sweep",
-        "priority": 10,
-        "accepted_args": 0,
-        "registration_guard": "unconditional",
-        "source": {
-          "path": "free-library/includes/core/class-free-library-derived-editions.php",
-          "anchor": "Free_Library_Derived_Editions::register_hooks"
-        }
-      },
-      {
-        "type": "action",
         "hook": "free_library_origins",
         "target": null,
         "callback": "Free_Library_Origins::run",
