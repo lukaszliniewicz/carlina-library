@@ -3608,7 +3608,7 @@ class Free_Library_Media_Service {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read only the bounded prefix needed to enforce the subtitle conversion ceiling.
 			$content = file_get_contents( $path, false, null, 0, $wire_limit + 1 );
 		} elseif ( 'google_drive' === $source_type && class_exists( 'Free_Library_Google_Drive_API' ) ) {
-			$tmp = wp_tempnam( 'subtitle-source-read' );
+			$tmp = Free_Library_Files::temporary( 'subtitle-source-read' );
 			if ( ! $tmp ) {
 				return $source_unavailable;
 			}
@@ -3703,7 +3703,7 @@ class Free_Library_Media_Service {
 		}
 
 		$name = sanitize_file_name( $language_code . '-' . $timeline_group . '.vtt' );
-		$tmp  = wp_tempnam( 'subtitle.vtt' );
+		$tmp  = Free_Library_Files::temporary( 'subtitle.vtt' );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Create the bounded server-side canonical staging file.
 		$written = $tmp ? file_put_contents( $tmp, $canonical_vtt ) : false;
 		if ( strlen( $canonical_vtt ) !== $written ) {
@@ -4051,8 +4051,8 @@ class Free_Library_Media_Service {
 		$base  = substr( $base, 0, 80 );
 		$stamp = gmdate( 'Ymd-His' ) . '-' . substr( hash( 'sha256', $canonical_vtt ), 0, 8 );
 
-		$original_tmp  = wp_tempnam( 'subtitle-archive-original' );
-		$canonical_tmp = wp_tempnam( 'subtitle-archive-canonical' );
+		$original_tmp  = Free_Library_Files::temporary( 'subtitle-archive-original' );
+		$canonical_tmp = Free_Library_Files::temporary( 'subtitle-archive-canonical' );
 		if ( ! $original_tmp || ! $canonical_tmp ) {
 			if ( $original_tmp ) {
 				@unlink( $original_tmp );
@@ -4234,7 +4234,7 @@ class Free_Library_Media_Service {
 		} catch ( Throwable $error ) {
 			return new WP_Error( 'subtitle_archive_unavailable', __( 'The subtitle archive store is unavailable.', 'free-library' ), array( 'status' => 503 ) );
 		}
-		$tmp = wp_tempnam( 'subtitle-canonical-read' );
+		$tmp = Free_Library_Files::temporary( 'subtitle-canonical-read' );
 		if ( ! $tmp ) {
 			return new WP_Error( 'subtitle_canonical_unavailable', __( 'The canonical subtitle is unavailable.', 'free-library' ), array( 'status' => 503 ) );
 		}
@@ -4323,7 +4323,7 @@ class Free_Library_Media_Service {
 			if ( is_wp_error( $prefix ) ) {
 				return $prefix;
 			}
-			$path    = wp_tempnam( 'mp4-validation' );
+			$path    = Free_Library_Files::temporary( 'mp4-validation' );
 			$cleanup = true;
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- This operation's own temporary validation prefix.
 			if ( ! $path || strlen( $prefix ) !== file_put_contents( $path, $prefix ) ) {
@@ -4345,7 +4345,7 @@ class Free_Library_Media_Service {
 			if ( is_wp_error( $details ) ) {
 				return $details;
 			}
-			$path    = wp_tempnam( 'mp4-validation' );
+			$path    = Free_Library_Files::temporary( 'mp4-validation' );
 			$cleanup = true;
 			if ( ! $path ) {
 				return new WP_Error( 'temp_file_error', __( 'Could not create validation buffer.', 'free-library' ), array( 'status' => 500 ) );

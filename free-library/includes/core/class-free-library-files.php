@@ -14,6 +14,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Free_Library_Files {
 	/**
+	 * A new, empty temporary file.
+	 *
+	 * WordPress loads wp_tempnam() for its own screens only. A REST request or a
+	 * scheduled task has it only when somebody else happened to load it.
+	 *
+	 * @param string $name Name to start from.
+	 * @return string Path, or an empty string when none could be made.
+	 */
+	public static function temporary( string $name ): string {
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		return (string) wp_tempnam( $name );
+	}
+
+	/**
 	 * Write bytes and prove that the whole buffer reached the file.
 	 *
 	 * A short write removes the partial file. Error messages never include

@@ -398,6 +398,7 @@ php_tests=(
   tests/input-helpers.test.php
   tests/db-result.test.php
   tests/files-write-exact.test.php
+  tests/temporary-files.test.php
   tests/input-unslash-guard.test.php
   tests/permissions-explicit-principal.test.php
   tests/activity-card-comment-reads.test.php

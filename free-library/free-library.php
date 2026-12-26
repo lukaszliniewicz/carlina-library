@@ -1125,7 +1125,7 @@ class Free_Library {
 				$canonical_bytes = new WP_Error( 'subtitle_source_unavailable', 'Canonical subtitle source is unavailable.' );
 			}
 			if ( ! is_wp_error( $canonical_bytes ) && is_string( $canonical_bytes ) && '' !== $canonical_bytes ) {
-				$subtitle_path = wp_tempnam( 'subtitle.vtt' );
+				$subtitle_path = Free_Library_Files::temporary( 'subtitle.vtt' );
 				if ( $subtitle_path && true === Free_Library_Files::write_exact( $subtitle_path, $canonical_bytes ) ) {
 					$cleanup = true;
 				} else {
@@ -1148,7 +1148,7 @@ class Free_Library {
 		} elseif ( null === $subtitle_path && $legacy_local_allowed && 'google_drive' === $source_type && $gdrive_api && $gdrive_api->is_authorized() ) {
 			$content = $gdrive_api->download_file_content( $source_value );
 			if ( ! is_wp_error( $content ) && is_string( $content ) ) {
-				$subtitle_path = wp_tempnam( 'subtitle.vtt' );
+				$subtitle_path = Free_Library_Files::temporary( 'subtitle.vtt' );
 				if ( $subtitle_path && true === Free_Library_Files::write_exact( $subtitle_path, $content ) ) {
 					$cleanup = true;
 				} else {
