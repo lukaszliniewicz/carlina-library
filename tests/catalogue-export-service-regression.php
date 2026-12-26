@@ -518,7 +518,7 @@ $wpdb->load(
 			'part_detail_2'         => null,
 			'extent'                => '184 pages',
 			'lms_mode'              => 0,
-			'extra_data'            => '{"lms_course_id":77,"user_id":900000001,"visible_note":"keep"}',
+			'extra_data'            => '{"lms_course_id":77,"user_id":900000001,"visible_note":"keep","rights":{"basis":"permission","from":"Example Press","date":"","note":"","recorded":{"at":"2026-01-02T03:04:05Z","by":900000001,"through":"person"}}}',
 			'visibility'            => 'public',
 			'sharing_token'         => 'ITEM-SHARING-TOKEN-MARKER',
 			'localization_source_hash' => 'source-hash-marker',
@@ -1240,6 +1240,7 @@ $wpdb->load(
 	)
 );
 
+require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-bibliography-service.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-catalogue-export-service.php';
 
 /**
@@ -1471,7 +1472,7 @@ try {
 		'author:'          => array( 'id', 'name', 'slug', 'author_type', 'entity_type', 'is_structured', 'name_parts', 'date_of_birth', 'date_of_death', 'bio', 'overrides', 'photo', 'og_photo', 'aliases', 'origin' ),
 		'collection:'      => array( 'id', 'title', 'slug', 'description', 'display_mode', 'visibility', 'parent', 'term', 'group', 'shared_access_count', 'origin' ),
 		'collection_item:' => array( 'id', 'collection', 'item', 'origin' ),
-		'item:'            => array( 'id', 'title', 'slug', 'description', 'language_code', 'content_revision', 'parent', 'translation_group_id', 'date_display', 'date_start', 'date_end', 'status', 'visibility', 'access_level', 'is_unlisted', 'is_recommendation', 'post_to_activity', 'menu_order', 'youtube_privacy', 'tags', 'author_text', 'publisher', 'container_title', 'identifier_1', 'identifier_2', 'part_detail_1', 'part_detail_2', 'extent', 'thumbnail', 'og_image', 'contributors', 'terms', 'shared_access_count', 'origin' ),
+		'item:'            => array( 'id', 'title', 'slug', 'description', 'language_code', 'content_revision', 'parent', 'translation_group_id', 'date_display', 'date_start', 'date_end', 'status', 'visibility', 'access_level', 'is_unlisted', 'is_recommendation', 'post_to_activity', 'menu_order', 'youtube_privacy', 'tags', 'author_text', 'publisher', 'container_title', 'identifier_1', 'identifier_2', 'part_detail_1', 'part_detail_2', 'extent', 'thumbnail', 'og_image', 'contributors', 'terms', 'shared_access_count', 'origin', 'rights' ),
 		'version:'         => array( 'id', 'item', 'file_type', 'source_type', 'source_media', 'is_encrypted', 'original_filename', 'language_code', 'variant_label', 'version_role', 'is_primary', 'timeline_group', 'source_version', 'readiness_status', 'playback_compatible', 'provider_managed', 'origin' ),
 		'item_relation:'   => array( 'id', 'parent', 'child', 'relation_type', 'menu_order', 'origin' ),
 		'toc:'             => array( 'id', 'version', 'content_revision', 'draft', 'published', 'origin' ),
@@ -1716,6 +1717,8 @@ try {
 	$public_stream = catalogue_export_run_stream( $public, null );
 	catalogue_export_assert( true === $public_stream['result'], 'The public stream must complete.' );
 	$public_text    = implode( '', $public_stream['lines'] );
+	catalogue_export_assert( str_contains( (string) json_encode( $all->read_page( 'items', null, 1 ) ), '"recorded":{"at":"2026-01-02T03:04:05Z","through":"person"}' ), 'The full scope says when and by which way, never who.' );
+	catalogue_export_assert( str_contains( $public_text, '"from":"Example Press"' ) && ! str_contains( $public_text, '"recorded"' ), 'The public scope states the rights of an item and not who recorded them.' );
 	$public_records = array();
 	foreach ( $public_stream['lines'] as $line ) {
 		$decoded = json_decode( $line, true );

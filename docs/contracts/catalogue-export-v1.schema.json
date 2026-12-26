@@ -1057,6 +1057,58 @@
           "type": "integer",
           "minimum": 0
         },
+        "rights": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "basis",
+            "from",
+            "date",
+            "note"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "basis": {
+              "type": "string",
+              "enum": [
+                "public_domain",
+                "own",
+                "permission"
+              ]
+            },
+            "from": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
+            "recorded": {
+              "type": "object",
+              "required": [
+                "at",
+                "through"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "through": {
+                  "type": "string",
+                  "enum": [
+                    "person",
+                    "agent"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "origin": {
           "$ref": "#/$defs/origin"
         }
