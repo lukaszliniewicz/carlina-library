@@ -37,7 +37,7 @@ export const SameNumber = ({ issue }: { issue: Issue }) => {
         <div role="status">
             {total > 0 && (
                 <div className="rounded-lg border fl-border-border fl-bg-warning-surface p-4 text-sm fl-text-warning">
-                    <p className="font-semibold">
+                    <p className="m-0 font-semibold">
                         {sprintf(
                             /* translators: %s: Title of a periodical. */
                             __('This issue seems to be in “%s” already:', 'free-library'),
@@ -73,7 +73,7 @@ export const SameNumber = ({ issue }: { issue: Issue }) => {
                         ))}
                     </ul>
                     {more > 0 && (
-                        <p>
+                        <p className="m-0">
                             {sprintf(
                                 /* translators: %d: Number of further issues. */
                                 _n('And %d more.', 'And %d more.', more, 'free-library'),
@@ -81,7 +81,7 @@ export const SameNumber = ({ issue }: { issue: Issue }) => {
                             )}
                         </p>
                     )}
-                    <p>{__('You can save it all the same.', 'free-library')}</p>
+                    <p className="m-0">{__('You can save it all the same.', 'free-library')}</p>
                 </div>
             )}
         </div>
