@@ -332,6 +332,7 @@ php_tests=(
   tests/version-toc-extractor.test.php
   tests/contents-entries.test.php
   tests/contributions.test.php
+  tests/mcp-contributions.test.php
   tests/origins.test.php
   tests/author-merge.test.php
   tests/migration-lifecycle-failure-regression.php

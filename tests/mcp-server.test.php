@@ -777,8 +777,16 @@ $toc_response_schema = $toc_schema['oneOf'][0]['properties']['response'];
 mcp_assert( false === $toc_response_schema['additionalProperties'] && array( 'mode' ) === array_keys( $toc_response_schema['properties'] ) && array( 'mode' ) === $toc_response_schema['required'], 'TOC response projection should be a closed object with only a required mode.' );
 mcp_assert( array( 'compact', 'full' ) === $toc_response_schema['properties']['mode']['enum'], 'TOC response projection should advertise compact and full modes.' );
 foreach ( $toc_schema['oneOf'] as $toc_variant ) {
-    mcp_assert( isset( $toc_variant['properties']['response'] ) && false === $toc_variant['properties']['response']['additionalProperties'], 'Every TOC action branch should carry the self-contained closed response schema.' );
+    // The actions on entry facts answer briefly on their own and take no projection.
+    if ( in_array( $toc_variant['properties']['action']['const'], array( 'contributions', 'describe' ), true ) ) {
+        mcp_assert( ! isset( $toc_variant['properties']['response'] ) && false === $toc_variant['additionalProperties'], 'Entry facts should be closed branches without a response projection.' );
+        continue;
+    }
+    mcp_assert( isset( $toc_variant['properties']['response'] ) && false === $toc_variant['properties']['response']['additionalProperties'], 'Every other TOC action branch should carry the self-contained closed response schema.' );
 }
+$describe_entry_schema = $toc_schema['oneOf'][4]['properties']['entries']['items'];
+mcp_assert( array_merge( Free_Library_Contributions::GENRES, array( '' ) ) === $describe_entry_schema['properties']['genre']['enum'], 'The genres on offer should be those the service takes.' );
+mcp_assert( false === $describe_entry_schema['additionalProperties'] && array( 'id' ) === $describe_entry_schema['required'], 'A described entry should be a closed object that needs its ID.' );
 $toc_entry_schema = $toc_schema['oneOf'][1]['properties']['data']['properties']['entries']['items'];
 mcp_assert( array( 'part' ) === $toc_entry_schema['properties']['kind']['enum'] && ! in_array( 'kind', $toc_entry_schema['required'], true ), 'Published-part markers must be explicit and optional.' );
 mcp_assert( false === strpos( wp_json_encode( $toc_schema ), '"$ref"' ), 'TOC input should avoid provider-incompatible JSON Schema references.' );
@@ -2395,6 +2403,9 @@ $operation_cases = array(
     array( 'library_toc', array( 'version_id' => 73, 'action' => 'read' ), '/free-library/v1/tocs/versions/73', 'GET' ),
     array( 'library_toc', array( 'version_id' => 73, 'action' => 'replace_draft', 'expected_revision' => 0, 'data' => array( 'source_kind' => 'manual', 'entries' => array( array( 'label' => 'Opening', 'target' => array( 'type' => 'pdf', 'page' => 1 ) ) ) ), 'response' => array( 'mode' => 'full' ) ), '/free-library/v1/tocs/versions/73/draft', 'PUT' ),
     array( 'library_toc', array( 'version_id' => 73, 'action' => 'publish', 'expected_revision' => 1, 'response' => array( 'mode' => 'full' ) ), '/free-library/v1/tocs/versions/73/publish', 'POST' ),
+    array( 'library_toc', array( 'version_id' => 73, 'action' => 'contributions' ), '/free-library/v1/tocs/versions/73/contributions', 'GET' ),
+    array( 'library_toc', array( 'version_id' => 73, 'action' => 'describe', 'entries' => array( array( 'id' => 'toc_000000000000000000000001', 'genre' => 'paper' ) ) ), '/free-library/v1/tocs/versions/73/contributions', 'PUT' ),
+    array( 'library_search', array( 'resource' => 'contents_entries', 'params' => array( 'term' => 'concord', 'page' => 2 ) ), '/free-library/v1/tocs/entries', 'GET' ),
     array( 'library_translation_runs', array( 'action' => 'start', 'item_ids' => array( 1, 2 ), 'target_language' => 'pl', 'idempotency_key' => 'mcp-start-1' ), '/free-library/v1/translation-runs', 'POST' ),
     array( 'library_translation_runs', array( 'action' => 'status', 'run' => 'run-123', 'detail' => true ), '/free-library/v1/translation-runs/run-123', 'GET' ),
     array( 'library_translation_runs', array( 'action' => 'claim', 'run' => 'run-123', 'known_manifest_hash' => str_repeat( 'c', 64 ) ), '/free-library/v1/translation-runs/run-123/claim', 'POST' ),
