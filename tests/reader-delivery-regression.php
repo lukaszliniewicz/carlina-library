@@ -1410,13 +1410,25 @@ register_shutdown_function( static function () use ( $recording_fixture ) {
 		unlink( $recording_fixture );
 	}
 } );
+// Only to browsers that then ask for the rest: WebKit on Linux takes the end of a short answer for the end of the recording.
+$safari = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
 foreach ( array(
-	'bytes=0-'        => array( substr( $recording_bytes, 0, 1048576 ), 206 ),
-	'bytes=5-1099999' => array( substr( $recording_bytes, 5 ), 206 ),
-	''                => array( $recording_bytes, 200 ),
-) as $asked => list( $expected, $status ) ) {
-	reader_delivery_assert_stream_result( reader_delivery_run_stream_child( $recording_fixture, (string) $asked ), $expected, $status, 'reader-recording-stream-' . $asked );
+	'chrome'       => array( 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', true ),
+	'firefox'      => array( 'Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0', true ),
+	'safari'       => array( $safari, false ),
+	'iphone-other' => array( 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/144.0.0.0 Mobile/15E148 Safari/604.1', false ),
+	'unknown'      => array( '', false ),
+) as $browser => list( $agent, $short ) ) {
+	putenv( 'HTTP_USER_AGENT=' . $agent );
+	foreach ( array(
+		'bytes=0-'        => array( $short ? substr( $recording_bytes, 0, 1048576 ) : $recording_bytes, 206 ),
+		'bytes=5-1099999' => array( substr( $recording_bytes, 5 ), 206 ),
+		''                => array( $recording_bytes, 200 ),
+	) as $asked => list( $expected, $status ) ) {
+		reader_delivery_assert_stream_result( reader_delivery_run_stream_child( $recording_fixture, (string) $asked ), $expected, $status, "reader-recording-stream-{$browser}-{$asked}" );
+	}
 }
+putenv( 'HTTP_USER_AGENT' );
 
 $memory_fits = new ReflectionMethod( $controller, 'reader_buffer_memory_fits' );
 $memory_limit_bytes = new ReflectionMethod( $controller, 'reader_memory_limit_bytes' );

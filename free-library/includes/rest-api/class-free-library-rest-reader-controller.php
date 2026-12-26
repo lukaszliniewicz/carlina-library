@@ -320,7 +320,18 @@ class Free_Library_REST_Reader_Controller {
 			return $file;
 		}
 
-		return $this->stream_open_file( $file, $content_type, $filename, '' === $recording ? 0 : self::RECORDING_RANGE_BYTES );
+		return $this->stream_open_file( $file, $content_type, $filename, '' !== $recording && $this->asks_for_the_rest() ? self::RECORDING_RANGE_BYTES : 0 );
+	}
+
+	/**
+	 * Whether this browser goes on by itself after a short answer. Chrome, its
+	 * relatives and Firefox do. WebKit on Linux takes the end of a short answer
+	 * for the end of the recording, so its relatives (Safari, and every browser on
+	 * an iPhone) and all unknown ones get the usual full answer.
+	 */
+	private function asks_for_the_rest(): bool {
+		$agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		return 1 === preg_match( '#(?:Chrome|Firefox)/\d#', $agent );
 	}
 
 	/**
