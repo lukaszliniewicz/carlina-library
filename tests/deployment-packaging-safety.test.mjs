@@ -77,7 +77,7 @@ test('the packaged reader carries its pinned PDF.js JPEG2000 runtime', async () 
         'utf8',
     );
 
-    assert.equal(packageJson.devDependencies['copy-webpack-plugin'], '^10.2.4');
+    assert.equal(packageJson.devDependencies['copy-webpack-plugin'], '^14.0.0');
     assert.match(webpackConfig, /require\('copy-webpack-plugin'\)/);
     assert.match(webpackConfig, /require\.resolve\('pdfjs-dist\/package\.json'\)/);
     assert.match(webpackConfig, /from: pdfjsWasmPath,[\s\S]*to: 'pdfjs-wasm'/);
@@ -861,7 +861,7 @@ test('packaged migration rehearsal pins and verifies WordPress, PHP, and databas
     assert.match(browserFixture, /free_library_bump_public_cache_version\(\)/);
     assert.doesNotMatch(browserFixture, /https?:\/\//);
     assert.doesNotMatch(applicationCss, /@import\s+url\(\s*['"]?https?:\/\//i);
-    assert.equal(packageJson.devDependencies['@playwright/test'], '1.66.0');
+    assert.equal(packageJson.devDependencies['@playwright/test'], '1.66.1');
     assert.equal(
         packageJson.scripts['test:browser-smoke'],
         'playwright install chromium && FL_MIGRATION_REHEARSAL_BROWSER=chromium bash tests/integration/run-migration-rehearsal.sh',
