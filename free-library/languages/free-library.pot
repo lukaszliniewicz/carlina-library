@@ -436,7 +436,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-item-input.php:92
 #: free-library/includes/core/class-free-library-item-input.php:292
-#: free-library/includes/services/class-free-library-item-write-service.php:3857
+#: free-library/includes/services/class-free-library-item-write-service.php:3885
 msgid "The item reference additions are invalid."
 msgstr ""
 
@@ -1928,7 +1928,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-author-service.php:147
 #: free-library/includes/services/class-free-library-author-service.php:844
 #: free-library/includes/services/class-free-library-item-write-service.php:293
-#: free-library/includes/services/class-free-library-item-write-service.php:4057
+#: free-library/includes/services/class-free-library-item-write-service.php:4085
 msgid "A valid author identity is required."
 msgstr ""
 
@@ -2556,12 +2556,12 @@ msgid "You do not have permission to manage highlights."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-issues-controller.php:68
-#: free-library/includes/services/class-free-library-issues.php:224
+#: free-library/includes/services/class-free-library-issues.php:225
 msgid "Only editors add issues to a periodical."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-issues-controller.php:98
-#: free-library/includes/services/class-free-library-issues.php:573
+#: free-library/includes/services/class-free-library-issues.php:589
 msgid "A value of the issue is not admitted."
 msgstr ""
 
@@ -2949,7 +2949,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:231
 #: free-library/includes/services/class-free-library-item-activity-command.php:185
-#: free-library/includes/services/class-free-library-item-write-service.php:4714
+#: free-library/includes/services/class-free-library-item-write-service.php:4742
 msgid "resource"
 msgstr ""
 
@@ -2958,7 +2958,7 @@ msgstr ""
 #. translators: %1$s: Actor link; %2$s: Library item type.
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:235
 #: free-library/includes/services/class-free-library-item-activity-command.php:189
-#: free-library/includes/services/class-free-library-item-write-service.php:4719
+#: free-library/includes/services/class-free-library-item-write-service.php:4747
 #, php-format
 msgid "%1$s published a new %2$s recommendation"
 msgstr ""
@@ -2968,7 +2968,7 @@ msgstr ""
 #. translators: %1$s: Actor link; %2$s: Library item type.
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:238
 #: free-library/includes/services/class-free-library-item-activity-command.php:195
-#: free-library/includes/services/class-free-library-item-write-service.php:4722
+#: free-library/includes/services/class-free-library-item-write-service.php:4750
 #, php-format
 msgid "%1$s published a new %2$s"
 msgstr ""
@@ -4565,19 +4565,19 @@ msgstr ""
 msgid "This item does not take issues."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-issues.php:227
+#: free-library/includes/services/class-free-library-issues.php:228
 msgid "Give a key of 16 to 128 letters, digits, dots, underscores, colons or hyphens."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-issues.php:242
+#: free-library/includes/services/class-free-library-issues.php:243
 msgid "An issue is being added to this periodical. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-issues.php:294
+#: free-library/includes/services/class-free-library-issues.php:295
 msgid "This key has made another issue. Use a new key for a new issue."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-issues.php:307
+#: free-library/includes/services/class-free-library-issues.php:306
 msgid "This periodical has an issue with this number already."
 msgstr ""
 
@@ -4585,23 +4585,23 @@ msgstr ""
 msgid "This issue is not complete, and you may no longer edit it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-issues.php:576
+#: free-library/includes/services/class-free-library-issues.php:592
 msgid "The request has a field that an issue does not take."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-issues.php:603
+#: free-library/includes/services/class-free-library-issues.php:619
 msgid "Give the date as it is printed on the issue."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-issues.php:606
+#: free-library/includes/services/class-free-library-issues.php:622
 msgid "Give a volume or an issue number."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-issues.php:683
+#: free-library/includes/services/class-free-library-issues.php:699
 msgid "The Library could not be read. Try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-issues.php:693
+#: free-library/includes/services/class-free-library-issues.php:709
 msgid "The issue was added but is not complete. Repeat the call with the same key to finish it."
 msgstr ""
 
@@ -4944,7 +4944,7 @@ msgid "Authors must be an array of author objects."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:237
-#: free-library/includes/services/class-free-library-item-write-service.php:4094
+#: free-library/includes/services/class-free-library-item-write-service.php:4122
 msgid "A referenced Library author does not exist."
 msgstr ""
 
@@ -4977,18 +4977,18 @@ msgid "The selected parent would create a circular item hierarchy."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:513
-#: free-library/includes/services/class-free-library-item-write-service.php:4326
-#: free-library/includes/services/class-free-library-item-write-service.php:4353
+#: free-library/includes/services/class-free-library-item-write-service.php:4354
+#: free-library/includes/services/class-free-library-item-write-service.php:4381
 msgid "The selected translation source does not exist."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:516
-#: free-library/includes/services/class-free-library-item-write-service.php:4329
+#: free-library/includes/services/class-free-library-item-write-service.php:4357
 msgid "An item cannot be a translation of itself."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:537
-#: free-library/includes/services/class-free-library-item-write-service.php:4371
+#: free-library/includes/services/class-free-library-item-write-service.php:4399
 msgid "The selected translation source is not available to you."
 msgstr ""
 
@@ -5132,7 +5132,7 @@ msgid "Public activity removal could not be verified."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:3179
-#: free-library/includes/services/class-free-library-item-write-service.php:4943
+#: free-library/includes/services/class-free-library-item-write-service.php:4971
 msgid "Public cache invalidation could not be completed."
 msgstr ""
 
@@ -5145,99 +5145,99 @@ msgstr ""
 msgid "The video attachment changes could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3403
+#: free-library/includes/services/class-free-library-item-write-service.php:3431
 msgid "The parent item dates could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3469
+#: free-library/includes/services/class-free-library-item-write-service.php:3497
 msgid "The controlled Library 1.7 migration must be applied and verified before editing items."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3517
+#: free-library/includes/services/class-free-library-item-write-service.php:3545
 msgid "The item could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3528
+#: free-library/includes/services/class-free-library-item-write-service.php:3556
 msgid "The item relationship tables are not ready for transactional writes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3531
+#: free-library/includes/services/class-free-library-item-write-service.php:3559
 msgid "The item relationship transaction could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3534
+#: free-library/includes/services/class-free-library-item-write-service.php:3562
 msgid "The item relationships could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3537
+#: free-library/includes/services/class-free-library-item-write-service.php:3565
 msgid "The item relationship changes could not be rolled back."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3540
+#: free-library/includes/services/class-free-library-item-write-service.php:3568
 msgid "The item could not be locked for relationship changes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3542
+#: free-library/includes/services/class-free-library-item-write-service.php:3570
 msgid "The item relationships could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3742
+#: free-library/includes/services/class-free-library-item-write-service.php:3770
 msgid "The item references are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4795
-#: free-library/includes/services/class-free-library-item-write-service.php:4839
+#: free-library/includes/services/class-free-library-item-write-service.php:4823
+#: free-library/includes/services/class-free-library-item-write-service.php:4867
 msgid "The item deletion transaction could not be started."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4852
-#: free-library/includes/services/class-free-library-item-write-service.php:5116
+#: free-library/includes/services/class-free-library-item-write-service.php:4880
 #: free-library/includes/services/class-free-library-item-write-service.php:5144
+#: free-library/includes/services/class-free-library-item-write-service.php:5172
 msgid "The item hierarchy changed during deletion. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4863
+#: free-library/includes/services/class-free-library-item-write-service.php:4891
 msgid "The item deletion transaction could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4927
+#: free-library/includes/services/class-free-library-item-write-service.php:4955
 msgid "Items were deleted, but public activity removal could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4994
-#: free-library/includes/services/class-free-library-item-write-service.php:5017
-#: free-library/includes/services/class-free-library-item-write-service.php:5021
-#: free-library/includes/services/class-free-library-item-write-service.php:5138
-#: free-library/includes/services/class-free-library-item-write-service.php:5174
+#: free-library/includes/services/class-free-library-item-write-service.php:5022
+#: free-library/includes/services/class-free-library-item-write-service.php:5045
+#: free-library/includes/services/class-free-library-item-write-service.php:5049
+#: free-library/includes/services/class-free-library-item-write-service.php:5166
+#: free-library/includes/services/class-free-library-item-write-service.php:5202
 msgid "The item hierarchy could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5000
+#: free-library/includes/services/class-free-library-item-write-service.php:5028
 msgid "The item hierarchy changed during deletion preflight."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5054
-#: free-library/includes/services/class-free-library-item-write-service.php:5058
+#: free-library/includes/services/class-free-library-item-write-service.php:5082
+#: free-library/includes/services/class-free-library-item-write-service.php:5086
 #: free-library/includes/services/class-free-library-media-service.php:2491
 msgid "The item media could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5086
-#: free-library/includes/services/class-free-library-item-write-service.php:5092
+#: free-library/includes/services/class-free-library-item-write-service.php:5114
+#: free-library/includes/services/class-free-library-item-write-service.php:5120
 msgid "The item media cleanup result could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5119
+#: free-library/includes/services/class-free-library-item-write-service.php:5147
 msgid "A circular item hierarchy prevented safe deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5211
+#: free-library/includes/services/class-free-library-item-write-service.php:5239
 msgid "The item row could not be deleted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5237
-#: free-library/includes/services/class-free-library-item-write-service.php:5263
-#: free-library/includes/services/class-free-library-item-write-service.php:5302
+#: free-library/includes/services/class-free-library-item-write-service.php:5265
+#: free-library/includes/services/class-free-library-item-write-service.php:5291
+#: free-library/includes/services/class-free-library-item-write-service.php:5330
 msgid "A dependent Library row could not be deleted."
 msgstr ""
 
@@ -7590,7 +7590,7 @@ msgstr ""
 #: src/components/CollectionView.tsx:136
 #: src/components/comments/CommentsSection.tsx:69
 #: src/components/EmbedItem.tsx:29
-#: src/components/form/ChildItemManager.tsx:158
+#: src/components/form/ChildItemManager.tsx:159
 #: src/components/form/CollectionSelector.tsx:136
 #: src/components/form/ItemLocalizationPanel.tsx:82
 #: src/components/form/UserAutocomplete.tsx:162
@@ -7609,7 +7609,7 @@ msgstr ""
 #: src/components/EmbedCollection.tsx:196
 #: src/components/EmbedItem.tsx:30
 #: src/components/filters/CategoryFilter.tsx:208
-#: src/components/form/ChildItemManager.tsx:193
+#: src/components/form/ChildItemManager.tsx:194
 #: src/components/form/issue/IssueFields.tsx:126
 #: src/components/form/ItemLocalizationPanel.tsx:95
 #: src/components/item-view/ItemReadPanel.tsx:275
@@ -8613,63 +8613,63 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:118
+#: src/components/form/ChildItemManager.tsx:119
 msgid "Save the parent record before adding separately catalogued parts or issues."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:139
+#: src/components/form/ChildItemManager.tsx:140
 #: src/components/manage/CollectionManager.tsx:454
 msgid "Create New"
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:148
+#: src/components/form/ChildItemManager.tsx:149
 msgid "Your account or connection changed. Reload the library before editing child records."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:164
+#: src/components/form/ChildItemManager.tsx:165
 msgid "The order could not be confirmed. Reload and review the saved order before changing it again."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:171
+#: src/components/form/ChildItemManager.tsx:172
 msgid "The reload failed. The proposed order is still shown below."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:183
+#: src/components/form/ChildItemManager.tsx:184
 #: src/components/form/ItemLocalizationPanel.tsx:122
 #: src/components/manage/EditTypeModal.tsx:284
 #: src/components/manage/TypeManager.tsx:211
 msgid "Reload and review"
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:190
+#: src/components/form/ChildItemManager.tsx:191
 msgid "The complete child list could not be loaded."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:200
+#: src/components/form/ChildItemManager.tsx:201
 msgid "Loading items..."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:206
+#: src/components/form/ChildItemManager.tsx:207
 msgid "No child records have been added yet."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:212
+#: src/components/form/ChildItemManager.tsx:213
 msgid "Drag to set reading order. Book parts always use this order; archives use it when Manual order is selected."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:216
+#: src/components/form/ChildItemManager.tsx:217
 msgid "Reading order is read-only."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:229
+#: src/components/form/ChildItemManager.tsx:230
 msgid "Child records"
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:245
+#: src/components/form/ChildItemManager.tsx:246
 msgid "Saving new order..."
 msgstr ""
 
-#: src/components/form/ChildItemManager.tsx:250
+#: src/components/form/ChildItemManager.tsx:251
 msgid "Reading order saved."
 msgstr ""
 
