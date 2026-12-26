@@ -41,6 +41,7 @@ final class WP_Error {
 		return $this->data; }
 }
 
+function __( $text, $domain = 'default' ) { return $text; }
 function is_wp_error( $value ): bool { return $value instanceof WP_Error; }
 function sanitize_key( $value ): string { return strtolower( preg_replace( '/[^a-z0-9_\-]/', '', (string) $value ) ); }
 $GLOBALS['deleted_options'] = array();

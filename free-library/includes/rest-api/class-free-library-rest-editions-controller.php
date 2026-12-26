@@ -175,6 +175,7 @@ class Free_Library_REST_Editions_Controller extends WP_REST_Controller {
 	 * @return array{0:array<array-key,mixed>,1:bool}|WP_Error
 	 */
 	private static function body( $request ) {
+		/** @var mixed $data WordPress hands over whatever the JSON says, a bare number too. */
 		$data = $request->get_json_params();
 		// A request without a JSON body has none of these.
 		if ( ! $data ) {

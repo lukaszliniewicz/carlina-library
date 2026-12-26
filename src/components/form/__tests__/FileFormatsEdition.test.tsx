@@ -155,7 +155,7 @@ test('gives the keyboard back to the button when the question is cancelled', asy
     await render([scan, waiting]);
     await press(button('Publish'));
     await press(button('Cancel'));
-    expect(document.activeElement).toBe(button('Publish'));
+    expect(host.ownerDocument.activeElement).toBe(button('Publish'));
     expect(mockCalls).toHaveLength(1);
 });
 

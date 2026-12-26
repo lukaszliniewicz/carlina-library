@@ -2458,7 +2458,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-doctor-controller.php:108
 #: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:130
-#: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:185
+#: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:186
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:528
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:754
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
