@@ -114,8 +114,9 @@ afterEach(() => {
 
 test('proposes the record that speaks most for staying and tells the people apart', async () => {
     await show();
-    expect(asked.map(({ primary_id: id }) => id)).toEqual([9]);
-    expect(chosen()).toBe('9');
+    // The name that is written out, once the server has said more about both.
+    expect(asked.map(({ primary_id: id }) => id)).toEqual([9, 5]);
+    expect(chosen()).toBe('5');
     expect(host.textContent).toContain('7 papers and chapters');
     expect(host.textContent).toContain('Also known as: Carter, J.');
     expect(host.textContent).toContain('2 works · 1880– · As printed · has a biography');
@@ -123,16 +124,17 @@ test('proposes the record that speaks most for staying and tells the people apar
 
 test('asks again for another choice and merges with exactly what was shown', async () => {
     await show();
-    await act(async () => host.querySelector<HTMLInputElement>('input[value="5"]')?.click());
+    write = () => reply({ primary_author: { id: 9 } });
+    await act(async () => host.querySelector<HTMLInputElement>('input[value="9"]')?.click());
     await act(async () => host.querySelector<HTMLInputElement>('[id$="keep-names"]')?.click());
-    expect(asked.slice(1)).toEqual([
-        { dry_run: true, primary_id: 5, merge_ids: [9], make_pseudonyms: true },
-        { dry_run: true, primary_id: 5, merge_ids: [9], make_pseudonyms: false },
+    expect(asked.slice(2)).toEqual([
+        { dry_run: true, primary_id: 9, merge_ids: [5], make_pseudonyms: true },
+        { dry_run: true, primary_id: 9, merge_ids: [5], make_pseudonyms: false },
     ]);
     expect(writes).toEqual([]);
     await act(async () => button('Merge Selected').click());
     expect(writes).toEqual([
-        { primary_id: 5, merge_ids: [9], make_pseudonyms: false, expected_state: STATE },
+        { primary_id: 9, merge_ids: [5], make_pseudonyms: false, expected_state: STATE },
     ]);
     expect(merged).toHaveBeenCalledTimes(1);
 });
@@ -154,8 +156,11 @@ test('shows what changes, what is taken over and what is gone', async () => {
                     rows: [{ item, label: 'On Reading', printed: 'J. E. C.', draft: true }],
                 },
                 together: [{ item, role: 'author' }],
-                taken: [{ what: 'born', from: 5, value: '1880' }],
-                lost: [{ what: 'bio', from: 5, value: 'A short life.' }],
+                taken: [
+                    { what: 'born', from: 9, value: '1880' },
+                    { what: 'identifier', from: 9, value: 'isni: 000000012150090X' },
+                ],
+                lost: [{ what: 'bio', from: 9, value: 'A short life.' }],
                 against: ['both_confirmed'],
                 elsewhere: { lms_course_contributors: { rows: 2, target_author_id: 9 } },
             }),
@@ -163,15 +168,16 @@ test('shows what changes, what is taken over and what is gone', async () => {
     await show();
     const text = host.textContent ?? '';
     for (const part of [
-        '3 works are then credited to J. E. Carter.',
+        '3 works are then credited to Josiah Elm Carter.',
         'J. Carter becomes J. E. Carter',
         'Both are named in the same role here, one of the two goes: A Journal',
         '7 papers and chapters lead to the remaining person.',
         'On Reading (J. E. C.), A Journal (Draft)',
         'Courses name them in 2 places.',
         '1 of these is in a private item of somebody else and is not listed.',
-        'Year of birth (Josiah Elm Carter): 1880',
-        'Biography (Josiah Elm Carter): A short life.',
+        'Year of birth: 1880',
+        'ISNI: 0000 0001 2150 090X',
+        'Biography: A short life.',
         'Both are marked as confirmed.',
     ])
         expect(text).toContain(part);
@@ -198,7 +204,7 @@ test('looks again when something changed in between, and has merged nothing', as
     expect(host.textContent).toContain('Nothing was merged. Look again');
     expect(asked).toHaveLength(before + 1);
     expect(merged).not.toHaveBeenCalled();
-    write = () => reply({ primary_author: { id: 9 } });
+    write = () => reply({ primary_author: { id: 5 } });
     await act(async () => button('Merge Selected').click());
     expect(merged).toHaveBeenCalledTimes(1);
 });
@@ -232,14 +238,18 @@ test('finds a second record under a name that no list shows beside the first', a
     ]);
 });
 
-test('an account, then certainty, then the number of works decide who is proposed', () => {
-    const many = lookedAt(1, 'A', { works: 9 });
-    const probable = lookedAt(2, 'B', { certainty: 'probable' });
-    const account = lookedAt(3, 'C', { network: true });
+test('an account, a full name, certainty, then the number of works decide who is proposed', () => {
+    const many = lookedAt(1, 'Ann', { works: 9 });
+    const probable = lookedAt(2, 'Ben', { certainty: 'probable' });
+    const account = lookedAt(3, 'C.', { network: true });
     expect(bestToKeep([many, probable, account])).toBe(3);
     expect(bestToKeep([many, probable])).toBe(2);
-    expect(bestToKeep([lookedAt(7, 'D'), many])).toBe(1);
-    expect(bestToKeep([lookedAt(7, 'D'), lookedAt(4, 'E')])).toBe(4);
+    expect(bestToKeep([lookedAt(7, 'Dora'), many])).toBe(1);
+    expect(bestToKeep([lookedAt(7, 'Dora'), lookedAt(4, 'Eve')])).toBe(4);
+    expect(
+        bestToKeep([lookedAt(3, 'J. B. Carter', { certainty: 'probable', works: 9 }), many]),
+    ).toBe(1);
+    expect(bestToKeep([lookedAt(3, 'JB Carter'), lookedAt(8, 'Josiah Carter')])).toBe(8);
     expect(bestToKeep([])).toBeNull();
 });
 

@@ -256,7 +256,7 @@ const MergeAuthorsDialog = ({
                         {failures[error]}
                     </p>
                 )}
-                <fieldset className="m-0 border-0 p-0" disabled={blocked}>
+                <fieldset className="mx-0 mb-4 mt-0 border-0 p-0" disabled={blocked}>
                     <legend className="p-0 font-bold fl-text-text">
                         {__('Which record stays?', 'free-library')}
                     </legend>
@@ -393,7 +393,7 @@ const MergeAuthorsDialog = ({
                             blocked
                         }
                     >
-                        {isMerging
+                        {state === 'merging'
                             ? __('Merging...', 'free-library')
                             : __('Merge Selected', 'free-library')}
                     </button>

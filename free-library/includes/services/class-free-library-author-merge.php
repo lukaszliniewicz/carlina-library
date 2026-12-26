@@ -15,6 +15,7 @@ foreach ( array(
 	'Free_Library_TOC_Author_Reference_Guard' => '/../core/class-free-library-toc-author-reference-guard.php',
 	'Free_Library_Author_Identifiers'         => '/../core/class-free-library-author-identifiers.php',
 	'Free_Library_Author_Addresses'           => '/../core/class-free-library-author-addresses.php',
+	'Free_Library_Stored_Text'                => '/../core/class-free-library-stored-text.php',
 ) as $free_library_class => $free_library_file ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
 		require_once __DIR__ . $free_library_file;
@@ -348,7 +349,7 @@ final class Free_Library_Author_Merge {
 		if ( 'bio' === $what && '' !== $text ) {
 			// A picture alone is a biography somebody made; empty paragraphs are not.
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- Keeps the pictures, which wp_strip_all_tags() cannot.
-			$text = html_entity_decode( strip_tags( stripslashes( $text ), '<img>' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			$text = html_entity_decode( strip_tags( Free_Library_Stored_Text::read( $text ), '<img>' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 			$text = (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', $text );
 		}
 		return trim( $text );
@@ -625,7 +626,7 @@ final class Free_Library_Author_Merge {
 		}
 		$aliases = array_fill_keys( $ids, array() );
 		foreach ( $this->read( $wpdb, 'SELECT author_id, alias_name FROM %i WHERE author_id IN (' . $this->places( $ids ) . ') ORDER BY id ASC', array_merge( array( $db->get_table_name( 'author_aliases' ) ), $ids ) ) as $row ) {
-			$aliases[ (int) $row['author_id'] ][] = stripslashes( (string) $row['alias_name'] );
+			$aliases[ (int) $row['author_id'] ][] = Free_Library_Stored_Text::read( $row['alias_name'] );
 		}
 
 		// Credits, with the printed name each would be left with by the merge's own expression.
@@ -749,7 +750,7 @@ final class Free_Library_Author_Merge {
 				}
 			}
 			foreach ( $merge_ids as $source_id ) {
-				$name = stripslashes( (string) $people[ $source_id ]->name );
+				$name = Free_Library_Stored_Text::read( $people[ $source_id ]->name );
 				if ( ! isset( $known[ mb_strtolower( $name, 'UTF-8' ) ] ) ) {
 					$inherited['lost'][] = array(
 						'what'  => 'name',
@@ -765,11 +766,11 @@ final class Free_Library_Author_Merge {
 			$person      = $people[ $id ];
 			$described[] = array(
 				'id'             => $id,
-				'name'           => stripslashes( (string) $person->name ),
+				'name'           => Free_Library_Stored_Text::read( $person->name ),
 				'slug'           => (string) $person->slug,
 				'entity_type'    => (string) $person->entity_type,
 				'certainty'      => (string) ( $person->certainty ?? 'printed' ),
-				'certainty_note' => stripslashes( (string) ( $person->certainty_note ?? '' ) ),
+				'certainty_note' => Free_Library_Stored_Text::read( $person->certainty_note ?? '' ),
 				'network'        => (int) ( $person->network_user_id ?? 0 ) > 0,
 				'aliases'        => $aliases[ $id ],
 				'identifiers'    => (object) ( $identifiers[ $id ] ?? array() ),
@@ -817,7 +818,7 @@ final class Free_Library_Author_Merge {
 	 * @param string $name    Name of the person.
 	 */
 	private function printed( $printed, string $name ): string {
-		return stripslashes( '' !== trim( (string) $printed ) ? trim( (string) $printed ) : $name );
+		return Free_Library_Stored_Text::read( '' !== trim( (string) $printed ) ? trim( (string) $printed ) : $name );
 	}
 
 	/**
@@ -926,7 +927,7 @@ final class Free_Library_Author_Merge {
 			$id           = (int) $item->id;
 			$items[ $id ] = array(
 				'id'       => $id,
-				'title'    => stripslashes( (string) $item->title ),
+				'title'    => Free_Library_Stored_Text::read( $item->title ),
 				'url'      => (string) free_library_get_item_public_url( $item ),
 				'edit_url' => $base ? user_trailingslashit( trailingslashit( $base ) . 'edit-item/' . $id ) : null,
 			);

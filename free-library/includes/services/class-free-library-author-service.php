@@ -21,6 +21,10 @@ if ( ! class_exists( 'Free_Library_Author_Addresses' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-author-addresses.php';
 }
 
+if ( ! class_exists( 'Free_Library_Stored_Text' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-stored-text.php';
+}
+
 if ( ! class_exists( 'Free_Library_Author_Profile_Input', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-author-profile-input.php';
 }
@@ -86,7 +90,7 @@ class Free_Library_Author_Service {
 					'people' => array_map(
 						static fn( $person ): array => array(
 							'id'   => (int) $person->id,
-							'name' => stripslashes( (string) $person->name ),
+							'name' => Free_Library_Stored_Text::read( $person->name ),
 							'slug' => (string) $person->slug,
 						),
 						$people

@@ -17,7 +17,6 @@ const partOf = (what: string): string =>
         died: __('Year of death', 'free-library'),
         account: __('Link to an account', 'free-library'),
         note: __('Note', 'free-library'),
-        identifier: __('Identifier', 'free-library'),
         name: __('Name', 'free-library'),
     })[what] ?? what;
 
@@ -58,6 +57,16 @@ const Rows = ({ summary, children }: { summary: string; children: ReactNode[] })
         </details>
     );
 
+/** What it is called and what it says. An identifier arrives as "scheme: value". */
+const kept = ({ what, value }: Kept): [string, string] => {
+    if (what !== 'identifier') return [partOf(what), what === 'photo' ? '' : value];
+    const [scheme = '', number = ''] = value.split(': ');
+    return [
+        schemeLabel(scheme),
+        scheme === 'isni' ? number.replace(/(.{4})(?=.)/g, '$1 ') : number,
+    ];
+};
+
 const KeptList = ({
     rows,
     people,
@@ -66,14 +75,17 @@ const KeptList = ({
     people: ReadonlyMap<number, string>;
 }) => (
     <ul className="mb-0 mt-1 list-disc space-y-1 pl-5 text-sm [overflow-wrap:anywhere]">
-        {rows.map((each) => (
-            <li key={`${each.what}-${each.from}-${each.value}`}>
-                {partOf(each.what)} ({people.get(each.from) ?? ''})
-                {each.value && each.what !== 'photo' && (
-                    <span className="fl-text-muted">: {each.value}</span>
-                )}
-            </li>
-        ))}
+        {rows.map((each) => {
+            const [name, value] = kept(each);
+            return (
+                <li key={`${each.what}-${each.from}-${each.value}`}>
+                    {name}
+                    {/* With two records, it is clear from whom. */}
+                    {people.size > 2 && ` (${people.get(each.from) ?? ''})`}
+                    {value && <span className="fl-text-muted">: {value}</span>}
+                </li>
+            );
+        })}
     </ul>
 );
 

@@ -116,12 +116,21 @@ export const lookAtMerge = (settings: SessionSettings, question: MergeQuestion) 
         dry_run: true,
     });
 
-/** The record that most speaks for staying: an account, then the surest, then the one that most is credited to. */
+/** Whether a name has a letter standing for a word, as in "J. Carter" or "JB Carter". */
+const hasInitials = (name: string): boolean =>
+    /(^|[\s.])\p{L}(\.|\s|$)/u.test(name) || /(^|\s)\p{Lu}{2,3}(\s|$)/u.test(name);
+
+/**
+ * The record that most speaks for staying: an account, a confirmed person, the name that is
+ * written out, then the surer one, then the one that most is credited to.
+ */
 export function bestToKeep(people: readonly LookedAtPerson[]): number | null {
     const sure = ['printed', 'probable', 'confirmed'];
     const [best] = [...people].sort(
         (a, b) =>
             Number(b.network) - Number(a.network) ||
+            Number(b.certainty === 'confirmed') - Number(a.certainty === 'confirmed') ||
+            Number(hasInitials(a.name)) - Number(hasInitials(b.name)) ||
             sure.indexOf(b.certainty) - sure.indexOf(a.certainty) ||
             b.works + b.entries - (a.works + a.entries) ||
             a.id - b.id,

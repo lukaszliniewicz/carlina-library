@@ -839,7 +839,7 @@ final class Free_Library_Version_TOC_Service {
 				}
 				$contributor['author_id'] = $replacements[ $author_id ];
 				$changed                  = true;
-				$printed                  = (string) ( $contributor['display_name'] ?? $contributor['name'] );
+				$printed                  = (string) $contributor['name'];
 				$key                      = $entry['id'] . "\n" . $position . "\n" . $printed;
 				if ( ! isset( $seen[ $key ] ) ) {
 					$seen[ $key ]  = true;
