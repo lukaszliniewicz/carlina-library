@@ -82,6 +82,7 @@ class Free_Library_Database {
 			'version_toc_entries'       => $wpdb->prefix . 'free_library_version_toc_entries',
 			'version_toc_contributions' => $wpdb->prefix . 'free_library_version_toc_contributions',
 			'origins'                   => $wpdb->prefix . 'free_library_origins',
+			'derived_editions'          => $wpdb->prefix . 'free_library_derived_editions',
 			'item_localizations'        => $wpdb->prefix . 'free_library_item_localizations',
 			'item_localization_versions' => $wpdb->prefix . 'free_library_item_localization_versions',
 			'item_localization_suggestions' => $wpdb->prefix . 'free_library_item_localization_suggestions',
@@ -509,6 +510,39 @@ class Free_Library_Database {
             KEY version_id (version_id)
         ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_origins );
+
+		// What a program made of a file, and how (ADR-0209). One row for each
+		// version that is such an edition.
+		$table_editions = $this->get_table_name( 'derived_editions' );
+		$sql_editions   = "CREATE TABLE $table_editions (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            version_id BIGINT(20) UNSIGNED NOT NULL,
+            item_id BIGINT(20) UNSIGNED NOT NULL,
+            request_hash CHAR(64) NOT NULL,
+            kind VARCHAR(20) NOT NULL,
+            source_version_id BIGINT(20) UNSIGNED NOT NULL,
+            source_format VARCHAR(20) NOT NULL DEFAULT '',
+            source_hash VARCHAR(80) NOT NULL,
+            content_hash VARCHAR(80) NOT NULL,
+            size_bytes BIGINT(20) UNSIGNED NOT NULL,
+            tool VARCHAR(100) NOT NULL,
+            tool_version VARCHAR(50) NOT NULL DEFAULT '',
+            model VARCHAR(200) NOT NULL DEFAULT '',
+            voice VARCHAR(200) NOT NULL DEFAULT '',
+            settings LONGTEXT,
+            made_at DATETIME DEFAULT NULL,
+            brought_at DATETIME NOT NULL,
+            brought_by BIGINT(20) UNSIGNED NOT NULL,
+            brought_through VARCHAR(10) NOT NULL,
+            published_at DATETIME DEFAULT NULL,
+            published_by BIGINT(20) UNSIGNED DEFAULT NULL,
+            published_through VARCHAR(10) DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY version_id (version_id),
+            UNIQUE KEY request_hash (request_hash),
+            KEY item_content (item_id, content_hash)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_editions );
 
 		$table_languages = $this->get_table_name( 'content_languages' );
 		$sql_languages   = "CREATE TABLE $table_languages (
