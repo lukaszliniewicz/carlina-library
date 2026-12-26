@@ -628,6 +628,18 @@ foreach ( array( 'local_file', 'media_library_id' ) as $type ) {
 check( is_array( encrypted( array( array( 'content_hash' => 'sha256:' . str_repeat( '7', 64 ), 'found_later' => 1 ) ) ) ), 'a record found later for an encrypted file is not' );
 check( is_array( encrypted( array( array( 'content_hash' => 'sha256:' . str_repeat( '7', 64 ) ), array( 'content_hash' => null ) ) ) ), 'only the newest record counts' );
 
+// An upload that the server encrypted is stored as `book.epub.enc`. It comes back under its own name.
+library();
+$sha = staged( 34, 'One.', array( 'is_encrypted' => 1, 'original_filename' => 'book.epub.enc' ) );
+$put = $GLOBALS['dir'] . '/book.epub.enc';
+file_put_contents( $put, 'ENC:' . file_get_contents( $GLOBALS['paths']['local://staged34'] ) );
+$GLOBALS['paths']['local://staged34'] = $put;
+check( is_array( attach( request( $sha ) ) ), 'an encrypted upload comes back' );
+check( 'book.epub' === column( 'item_versions', 34, 'original_filename' ), 'under the name it had' );
+library();
+$sha = staged( 34, 'One.', array( 'original_filename' => 'book.epub.enc' ) );
+refused( attach( request( $sha ) ), 'item_file_extension_mismatch', 400, 'the ending of a file that is not encrypted is its own' );
+
 // A bucket: the record of origin; without it the bucket is asked for the file.
 library();
 version( 20, array( 'source_value' => 'bucket://scan' ) );

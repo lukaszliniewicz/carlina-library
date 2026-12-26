@@ -1657,7 +1657,7 @@ class Free_Library_Item_File_Service {
 		}
 		$wanted_name = array_key_exists( 'file_name', $normalized )
 			? $normalized['file_name']
-			: (string) ( $staged->original_filename ?? '' );
+			: self::uploaded_name( $staged );
 		$safe        = self::normalize_filename( $wanted_name, 'epub', (string) ( $staged->original_filename ?? '' ) );
 		if ( is_wp_error( $safe ) ) {
 			return $safe;
@@ -2653,7 +2653,7 @@ class Free_Library_Item_File_Service {
 		}
 		$wanted_name = array_key_exists( 'file_name', $normalized )
 			? $normalized['file_name']
-			: (string) ( $staged->original_filename ?? '' );
+			: self::uploaded_name( $staged );
 		$safe_name   = self::normalize_filename( $wanted_name, $format, (string) ( $staged->original_filename ?? '' ) );
 		if ( is_wp_error( $safe_name ) ) {
 			return $safe_name;
@@ -3398,7 +3398,7 @@ class Free_Library_Item_File_Service {
 		}
 		$wanted_name = array_key_exists( 'file_name', $normalized )
 			? $normalized['file_name']
-			: (string) ( $staged->original_filename ?? '' );
+			: self::uploaded_name( $staged );
 		$safe_name   = self::normalize_filename( $wanted_name, 'epub', (string) ( $staged->original_filename ?? '' ) );
 		if ( is_wp_error( $safe_name ) ) {
 			return $safe_name;
@@ -3587,6 +3587,17 @@ class Free_Library_Item_File_Service {
 	// ------------------------------------------------------------------
 	// Filename + header helpers.
 	// ------------------------------------------------------------------
+
+	/**
+	 * The name an upload had. One that the server encrypted is stored with
+	 * `.enc` behind it, which no reader should see.
+	 *
+	 * @param object $staged Version row of the upload.
+	 */
+	public static function uploaded_name( object $staged ): string {
+		$name = (string) ( $staged->original_filename ?? '' );
+		return (int) ( $staged->is_encrypted ?? 0 ) > 0 ? (string) preg_replace( '/\.enc$/i', '', $name ) : $name;
+	}
 
 	/**
 	 * Validate a canonical stored/download basename.

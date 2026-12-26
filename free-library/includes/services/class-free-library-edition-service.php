@@ -432,7 +432,7 @@ final class Free_Library_Edition_Service {
 				);
 			}
 		}
-		$original  = (string) $staged->original_filename;
+		$original  = Free_Library_Item_File_Service::uploaded_name( $staged );
 		$expected  = $audio ? free_library_audio_format_for_version( $staged ) : 'epub';
 		$file_name = Free_Library_Item_File_Service::normalize_filename( $request['file_name'] ?? $original, $expected, $original );
 		if ( is_wp_error( $file_name ) ) {
