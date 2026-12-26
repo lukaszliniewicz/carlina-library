@@ -77,7 +77,7 @@ test('the packaged reader carries its pinned PDF.js JPEG2000 runtime', async () 
         'utf8',
     );
 
-    assert.equal(packageJson.devDependencies['copy-webpack-plugin'], '^10.2.4');
+    assert.equal(packageJson.devDependencies['copy-webpack-plugin'], '^14.0.0');
     assert.match(webpackConfig, /require\('copy-webpack-plugin'\)/);
     assert.match(webpackConfig, /require\.resolve\('pdfjs-dist\/package\.json'\)/);
     assert.match(webpackConfig, /from: pdfjsWasmPath,[\s\S]*to: 'pdfjs-wasm'/);
