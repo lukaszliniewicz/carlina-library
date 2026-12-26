@@ -428,6 +428,25 @@ The public item TOC and native reader navigation use only a current,
 fingerprint-matching published snapshot; the reader keeps its existing runtime
 PDF-outline/EPUB-navigation fallback when none is published.
 
+### What the entries are, and where else they are printed
+
+A volume of proceedings holds papers, sermons and reports, and another language
+edition often holds many of the same. To record that:
+
+1. `library_toc` `{ "action": "read", "version_id": 7 }` gives the entry ids.
+2. Give the genres in one call, first with `"dry_run": true`:
+   `{ "action": "describe", "version_id": 7, "entries": [{ "id": "toc_…", "genre": "address" }] }`.
+   A heading that is no work is `section`. Leave out what you are not sure of.
+3. Find the other volume by the person, since titles differ between languages:
+   `library_search` `{ "resource": "contents_entries", "params": { "author_id": 12 } }`.
+4. Link the two with `describe`: `"same_as": { "version_id": 9, "entry_id": "toc_…" }`.
+   The target must be published and yours to edit. `null` takes an entry out.
+5. Check with `{ "action": "contributions", "version_id": 7 }`.
+
+These facts are saved at once. They leave the list, its draft and its revision
+alone. If you send a changed list back without the ids of its entries, they
+become new entries and their facts are lost at the next publication.
+
 ## Patch and replacement semantics
 
 Reading-progress responses retain their site-local date strings and include nullable
