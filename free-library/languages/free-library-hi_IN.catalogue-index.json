@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hi_IN",
-  "po_sha256": "d27b9b9f7634858be2924c50bf84d6e8f62ba82253016a638c2505609625fea7",
+  "po_sha256": "04d0d5826c9c907f7d14c81f49523b4b57f1848c2610a9bc4dd2c8aefb240330",
   "nplurals": 2,
   "entries": [
     {
@@ -12782,6 +12782,23 @@
         "js-format"
       ],
       "msgstr": "इकाई %d",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3fea179140",
+      "msgctxt": null,
+      "msgid": "At most %d records can be compared at once.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: A number."
+      ],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "एक बार में अधिकतम %d प्रविष्टियों की तुलना की जा सकती है।",
       "msgstr_plural": null
     },
     {

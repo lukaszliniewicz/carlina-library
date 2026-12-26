@@ -21944,3 +21944,9 @@ msgstr "Waarschijnlijk"
 #: src/utils/authorCertainty.ts:14
 msgid "Confirmed"
 msgstr "Bevestigd"
+
+#. translators: %d: A number.
+#: src/components/modals/MergeAuthorsModal.tsx:382
+#, js-format
+msgid "At most %d records can be compared at once."
+msgstr "Er kunnen hoogstens %d records tegelijk worden vergeleken."

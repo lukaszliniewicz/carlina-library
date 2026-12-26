@@ -21944,3 +21944,9 @@ msgstr "Valószínű"
 #: src/utils/authorCertainty.ts:14
 msgid "Confirmed"
 msgstr "Megerősítve"
+
+#. translators: %d: A number.
+#: src/components/modals/MergeAuthorsModal.tsx:382
+#, js-format
+msgid "At most %d records can be compared at once."
+msgstr "Egyszerre legfeljebb %d bejegyzés hasonlítható össze."

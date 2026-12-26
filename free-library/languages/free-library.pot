@@ -193,7 +193,7 @@ msgid "You do not have permission to manage Free Library settings."
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:176
-#: src/components/Manage.tsx:172
+#: src/components/Manage.tsx:173
 #: src/components/ScrollToTop.tsx:76
 msgid "Library Management"
 msgstr ""
@@ -266,13 +266,13 @@ msgstr ""
 msgid "This is not a valid identifier. Check the value and its last character."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-author-identifiers.php:340
+#: free-library/includes/core/class-free-library-author-identifiers.php:345
 msgid "The identifiers could not be read or saved."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-author-profile-input.php:35
-#: free-library/includes/services/class-free-library-author-service.php:831
-#: free-library/includes/services/class-free-library-author-service.php:931
+#: free-library/includes/services/class-free-library-author-service.php:832
+#: free-library/includes/services/class-free-library-author-service.php:932
 msgid "Select a Media Library attachment to change the author photo."
 msgstr ""
 
@@ -661,7 +661,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:491
 #: src/components/form/RelatedMaterials.tsx:218
-#: src/components/ItemForm.tsx:82
+#: src/components/ItemForm.tsx:83
 #: src/components/manage/AuthorManager.tsx:288
 #: src/components/manage/sources/ProposalEdit.tsx:196
 #: src/components/my-library/myLibraryLabels.ts:34
@@ -675,7 +675,7 @@ msgid "Rating"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:499
-#: src/components/ItemForm.tsx:84
+#: src/components/ItemForm.tsx:85
 msgid "Content"
 msgstr ""
 
@@ -1596,7 +1596,7 @@ msgstr ""
 
 #: free-library/includes/free-library-activity-presentation.php:294
 #: src/components/comments/CommentForm.tsx:72
-#: src/components/ItemForm.tsx:86
+#: src/components/ItemForm.tsx:87
 #: src/components/manage/sources/ImportRow.tsx:85
 #: src/components/manage/sources/ImportRow.tsx:98
 #: src/components/manage/sources/SourceRow.tsx:211
@@ -1913,8 +1913,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:400
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:468
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:593
-#: free-library/includes/services/class-free-library-author-service.php:240
-#: free-library/includes/services/class-free-library-author-service.php:937
+#: free-library/includes/services/class-free-library-author-service.php:241
+#: free-library/includes/services/class-free-library-author-service.php:938
 #: free-library/includes/services/class-free-library-item-write-service.php:366
 #: free-library/includes/services/class-free-library-item-write-service.php:4175
 msgid "A valid author identity is required."
@@ -1936,8 +1936,8 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:504
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:549
-#: free-library/includes/services/class-free-library-author-service.php:219
-#: free-library/includes/services/class-free-library-author-service.php:278
+#: free-library/includes/services/class-free-library-author-service.php:220
+#: free-library/includes/services/class-free-library-author-service.php:279
 msgid "The author save could not be confirmed."
 msgstr ""
 
@@ -2000,8 +2000,8 @@ msgid "The author was deleted, but final processing could not be confirmed."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:770
-#: free-library/includes/services/class-free-library-author-merge.php:219
-#: free-library/includes/services/class-free-library-author-merge.php:231
+#: free-library/includes/services/class-free-library-author-merge.php:236
+#: free-library/includes/services/class-free-library-author-merge.php:248
 msgid "The authors could not be merged safely."
 msgstr ""
 
@@ -3784,44 +3784,44 @@ msgstr ""
 msgid "Staged-upload capacity is temporarily unavailable. Please try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:62
+#: free-library/includes/services/class-free-library-author-merge.php:69
 msgid "You do not have permission to merge authors."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:74
+#: free-library/includes/services/class-free-library-author-merge.php:82
 msgid "The author merge transaction could not be started."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:106
-msgid "Something about these people has changed since you looked. Look again before merging."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-author-merge.php:173
+#: free-library/includes/services/class-free-library-author-merge.php:185
 msgid "Authors merged successfully."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:184
+#: free-library/includes/services/class-free-library-author-merge.php:196
 msgid "The authors were merged, but final processing could not be confirmed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:204
+#: free-library/includes/services/class-free-library-author-merge.php:211
+msgid "Something about these people has changed since you looked. Look again before merging."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:221
 msgid "The records are being changed by somebody else. Nothing was merged; try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:210
+#: free-library/includes/services/class-free-library-author-merge.php:227
 msgid "This merge combines Network-linked authors with conflicting user mappings. Resolve the linked accounts first."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:213
+#: free-library/includes/services/class-free-library-author-merge.php:230
 msgid "This merge includes an author referenced by a draft or published table of contents. Complete the TOC-aware merge first."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-author-service.php:64
-#: free-library/includes/services/class-free-library-author-service.php:107
-#: free-library/includes/services/class-free-library-author-service.php:1176
-#: free-library/includes/services/class-free-library-author-service.php:1501
-#: free-library/includes/services/class-free-library-author-service.php:1642
-#: free-library/includes/services/class-free-library-author-service.php:1664
+#: free-library/includes/services/class-free-library-author-service.php:108
+#: free-library/includes/services/class-free-library-author-service.php:1177
+#: free-library/includes/services/class-free-library-author-service.php:1504
+#: free-library/includes/services/class-free-library-author-service.php:1645
+#: free-library/includes/services/class-free-library-author-service.php:1667
 msgid "The author identity could not be checked."
 msgstr ""
 
@@ -3829,95 +3829,95 @@ msgstr ""
 msgid "Several people have this name. Choose which of them is meant."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:318
+#: free-library/includes/services/class-free-library-author-service.php:319
 msgid "The supplied author aliases are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:319
+#: free-library/includes/services/class-free-library-author-service.php:320
 msgid "A valid alias name is required."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:320
+#: free-library/includes/services/class-free-library-author-service.php:321
 msgid "The author alias state could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:321
+#: free-library/includes/services/class-free-library-author-service.php:322
 msgid "The author alias save could not be confirmed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:712
+#: free-library/includes/services/class-free-library-author-service.php:713
 msgid "The author photo state could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:713
+#: free-library/includes/services/class-free-library-author-service.php:714
 msgid "The author photo changed while it was being saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:714
+#: free-library/includes/services/class-free-library-author-service.php:715
 msgid "The author photo could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:849
+#: free-library/includes/services/class-free-library-author-service.php:850
 #: free-library/includes/services/class-free-library-item-write-service.php:386
 msgid "Provide one value per name component."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:900
+#: free-library/includes/services/class-free-library-author-service.php:901
 msgid "The structured author name could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:923
+#: free-library/includes/services/class-free-library-author-service.php:924
 msgid "Provide an author object."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:953
+#: free-library/includes/services/class-free-library-author-service.php:954
 #: free-library/includes/services/class-free-library-item-write-service.php:375
 msgid "Select a valid photo attachment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:964
+#: free-library/includes/services/class-free-library-author-service.php:965
 #: free-library/includes/services/class-free-library-item-write-service.php:378
 msgid "Select a valid linked user."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:974
+#: free-library/includes/services/class-free-library-author-service.php:975
 #: free-library/includes/services/class-free-library-item-write-service.php:381
 msgid "Provide one email address."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1038
-#: free-library/includes/services/class-free-library-author-service.php:1185
+#: free-library/includes/services/class-free-library-author-service.php:1039
+#: free-library/includes/services/class-free-library-author-service.php:1186
 msgid "Author with provided ID not found."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1058
-#: free-library/includes/services/class-free-library-author-service.php:1206
-#: free-library/includes/services/class-free-library-author-service.php:1261
-#: free-library/includes/services/class-free-library-author-service.php:1263
+#: free-library/includes/services/class-free-library-author-service.php:1059
+#: free-library/includes/services/class-free-library-author-service.php:1207
+#: free-library/includes/services/class-free-library-author-service.php:1262
+#: free-library/includes/services/class-free-library-author-service.php:1264
 msgid "Author name is required."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1090
+#: free-library/includes/services/class-free-library-author-service.php:1091
 #: free-library/includes/services/class-free-library-item-write-service.php:265
 msgid "Author type must be network or custom."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1101
-#: free-library/includes/services/class-free-library-author-service.php:1225
+#: free-library/includes/services/class-free-library-author-service.php:1102
+#: free-library/includes/services/class-free-library-author-service.php:1226
 msgid "The existing Network author cannot be reassigned to another user."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1103
+#: free-library/includes/services/class-free-library-author-service.php:1104
 #: free-library/includes/services/class-free-library-item-write-service.php:270
 msgid "A valid network user is required for a network author."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1119
-#: free-library/includes/services/class-free-library-author-service.php:1124
-#: free-library/includes/services/class-free-library-author-service.php:1132
-#: free-library/includes/services/class-free-library-author-service.php:1779
-#: free-library/includes/services/class-free-library-author-service.php:1792
-#: free-library/includes/services/class-free-library-author-service.php:1865
+#: free-library/includes/services/class-free-library-author-service.php:1120
+#: free-library/includes/services/class-free-library-author-service.php:1125
+#: free-library/includes/services/class-free-library-author-service.php:1133
+#: free-library/includes/services/class-free-library-author-service.php:1782
+#: free-library/includes/services/class-free-library-author-service.php:1795
+#: free-library/includes/services/class-free-library-author-service.php:1868
 #: free-library/includes/services/class-free-library-network-author-service.php:62
 #: free-library/includes/services/class-free-library-network-author-service.php:71
 #: free-library/includes/services/class-free-library-network-author-service.php:79
@@ -3939,62 +3939,62 @@ msgstr ""
 msgid "The author identity transaction could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1156
-#: free-library/includes/services/class-free-library-author-service.php:1881
+#: free-library/includes/services/class-free-library-author-service.php:1157
+#: free-library/includes/services/class-free-library-author-service.php:1884
 #: free-library/includes/services/class-free-library-network-author-service.php:106
 #: free-library/includes/services/class-free-library-network-author-service.php:121
 msgid "The Network user could not be locked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1159
+#: free-library/includes/services/class-free-library-author-service.php:1160
 msgid "A valid Network user is required for a Network author."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1180
+#: free-library/includes/services/class-free-library-author-service.php:1181
 msgid "Multiple authors match this identity and require explicit repair."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1187
-#: free-library/includes/services/class-free-library-author-service.php:1191
+#: free-library/includes/services/class-free-library-author-service.php:1188
+#: free-library/includes/services/class-free-library-author-service.php:1192
 msgid "The author identity changed while it was being saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1230
+#: free-library/includes/services/class-free-library-author-service.php:1231
 msgid "The existing custom author carries a Network identity and cannot be retyped automatically."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1233
+#: free-library/includes/services/class-free-library-author-service.php:1234
 msgid "The existing Network author cannot be retyped or unlinked automatically."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1241
+#: free-library/includes/services/class-free-library-author-service.php:1242
 msgid "That network user already has a canonical Library author profile."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1257
+#: free-library/includes/services/class-free-library-author-service.php:1258
 msgid "Edit the name components or switch to a plain name."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1281
-#: free-library/includes/services/class-free-library-author-service.php:1724
+#: free-library/includes/services/class-free-library-author-service.php:1282
+#: free-library/includes/services/class-free-library-author-service.php:1727
 #: free-library/includes/services/class-free-library-network-author-service.php:320
 #: free-library/includes/services/class-free-library-network-author-service.php:323
 #: free-library/includes/services/class-free-library-network-author-service.php:332
 msgid "The author slug could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1293
-#: free-library/includes/services/class-free-library-author-service.php:1295
+#: free-library/includes/services/class-free-library-author-service.php:1296
+#: free-library/includes/services/class-free-library-author-service.php:1298
 msgid "The author slug could not be generated."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1382
-#: free-library/includes/services/class-free-library-author-service.php:1429
+#: free-library/includes/services/class-free-library-author-service.php:1385
+#: free-library/includes/services/class-free-library-author-service.php:1432
 #: free-library/includes/services/class-free-library-network-author-service.php:200
 msgid "The canonical Library author could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1401
+#: free-library/includes/services/class-free-library-author-service.php:1404
 #: free-library/includes/services/class-free-library-network-author-service.php:210
 #: free-library/includes/services/class-free-library-network-author-service.php:225
 #: free-library/includes/services/class-free-library-network-author-service.php:261
@@ -4003,44 +4003,44 @@ msgstr ""
 msgid "The canonical Library author could not be read back."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1410
+#: free-library/includes/services/class-free-library-author-service.php:1413
 #: free-library/includes/services/class-free-library-network-author-service.php:229
 #: free-library/includes/services/class-free-library-network-author-service.php:277
 msgid "The canonical Library author identity changed while it was being saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1415
-#: free-library/includes/services/class-free-library-author-service.php:1419
-#: free-library/includes/services/class-free-library-author-service.php:1427
+#: free-library/includes/services/class-free-library-author-service.php:1418
+#: free-library/includes/services/class-free-library-author-service.php:1422
+#: free-library/includes/services/class-free-library-author-service.php:1430
 msgid "The canonical Library author transaction could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1462
+#: free-library/includes/services/class-free-library-author-service.php:1465
 msgid "Choose as printed, probable or confirmed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1470
+#: free-library/includes/services/class-free-library-author-service.php:1473
 msgid "The note must be plain text of at most 2,000 characters."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1478
+#: free-library/includes/services/class-free-library-author-service.php:1481
 msgid "Give the identifiers by name, for example viaf or orcid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1508
+#: free-library/includes/services/class-free-library-author-service.php:1511
 msgid "Somebody has this name already. Choose that person, or say that this is another one."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1536
+#: free-library/includes/services/class-free-library-author-service.php:1539
 msgid "The Library author save could not be confirmed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1793
+#: free-library/includes/services/class-free-library-author-service.php:1796
 #: free-library/includes/services/class-free-library-network-author-service.php:92
 msgid "The author identity transaction could not be started."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-service.php:1881
+#: free-library/includes/services/class-free-library-author-service.php:1884
 #: free-library/includes/services/class-free-library-network-author-service.php:132
 #: free-library/includes/services/class-free-library-network-author-service.php:147
 msgid "The Network author identity could not be checked."
@@ -7661,11 +7661,11 @@ msgstr ""
 #: src/components/EmbedItem.tsx:30
 #: src/components/filters/CategoryFilter.tsx:208
 #: src/components/form/ChildItemManager.tsx:194
-#: src/components/form/issue/IssueFields.tsx:126
+#: src/components/form/issue/IssueFields.tsx:107
 #: src/components/form/ItemLocalizationPanel.tsx:95
 #: src/components/item-view/ItemReadPanel.tsx:275
 #: src/components/item-view/VideoPlayer.tsx:251
-#: src/components/ItemForm.tsx:818
+#: src/components/ItemForm.tsx:819
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:262
 #: src/components/manage/files/WhereFilesGo.tsx:137
@@ -7680,7 +7680,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
-#: src/components/modals/MergeAuthorsModal.tsx:364
+#: src/components/modals/MergeAuthorsModal.tsx:375
 #: src/components/my-library/ReadingAppsTab.tsx:173
 #: src/components/my-library/SavedReadingTab.tsx:149
 #: src/components/MyLibrary.tsx:2463
@@ -7743,10 +7743,10 @@ msgstr ""
 #: src/components/contents-entries/AuthorContributions.tsx:125
 #: src/components/contents-entries/ContentsSearchResults.tsx:107
 #: src/components/highlights/HighlightManager.tsx:546
-#: src/components/Manage.tsx:278
-#: src/components/Manage.tsx:284
-#: src/components/Manage.tsx:290
-#: src/components/Manage.tsx:296
+#: src/components/Manage.tsx:279
+#: src/components/Manage.tsx:285
+#: src/components/Manage.tsx:291
+#: src/components/Manage.tsx:297
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/files/WhereFilesGo.tsx:141
 #: src/components/manage/LibrarySettings.tsx:934
@@ -7827,7 +7827,7 @@ msgstr ""
 
 #: src/components/AuthorsList.tsx:210
 #: src/components/Browse.tsx:884
-#: src/components/ItemForm.tsx:1083
+#: src/components/ItemForm.tsx:1087
 #: src/components/manage/ModerationQueue.tsx:235
 #: src/components/manage/sources/Pages.tsx:36
 #: src/components/modals/ArticleSearchModal.tsx:237
@@ -8165,7 +8165,7 @@ msgstr ""
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:389
 #: src/components/ItemCardActions.tsx:132
-#: src/components/ItemForm.tsx:1060
+#: src/components/ItemForm.tsx:1064
 #: src/components/manage/AuthorManager.tsx:220
 #: src/components/manage/CategoryEditor.tsx:110
 #: src/components/manage/CategoryManager.tsx:171
@@ -8187,8 +8187,8 @@ msgstr ""
 #: src/components/modals/EditAuthorModal.tsx:712
 #: src/components/modals/EditCollectionModal.tsx:346
 #: src/components/modals/EditItemAuthorNameModal.tsx:261
-#: src/components/modals/MergeAuthorsModal.tsx:148
-#: src/components/modals/MergeAuthorsModal.tsx:385
+#: src/components/modals/MergeAuthorsModal.tsx:150
+#: src/components/modals/MergeAuthorsModal.tsx:404
 #: src/components/modals/ShareModal.tsx:451
 #: src/components/modals/ShareModal.tsx:464
 #: src/components/my-library/CreateCollectionDialog.tsx:210
@@ -8210,7 +8210,7 @@ msgid "Processing..."
 msgstr ""
 
 #: src/components/comments/CommentForm.tsx:125
-#: src/components/ItemForm.tsx:1111
+#: src/components/ItemForm.tsx:1115
 msgid "Update"
 msgstr ""
 
@@ -9190,12 +9190,12 @@ msgstr ""
 msgid "Title of the periodical"
 msgstr ""
 
-#: src/components/form/issue/IssueFields.tsx:121
+#: src/components/form/issue/IssueFields.tsx:105
 msgid "What this issue shares with its periodical could not be read."
 msgstr ""
 
 #. translators: %s: Title of a periodical.
-#: src/components/form/issue/IssueFields.tsx:134
+#: src/components/form/issue/IssueFields.tsx:135
 #, js-format
 msgid "Publisher, ISSN, language, categories, tags and access are taken over from “%s”. Change what is different in this issue."
 msgstr ""
@@ -9395,7 +9395,7 @@ msgid "Approve"
 msgstr ""
 
 #: src/components/form/ItemLocalizationPanel.tsx:352
-#: src/components/ItemForm.tsx:1112
+#: src/components/ItemForm.tsx:1116
 msgid "Publish"
 msgstr ""
 
@@ -9815,7 +9815,7 @@ msgstr ""
 #: src/components/manage/CategoryManager.tsx:358
 #: src/components/manage/TypeManager.tsx:299
 #: src/components/modals/EditAuthorModal.tsx:483
-#: src/components/modals/merge/AddPerson.tsx:91
+#: src/components/modals/merge/AddPerson.tsx:100
 #: src/components/my-library/SavedReadingCard.tsx:240
 #: src/components/my-library/SavedReadingCard.tsx:306
 #: src/components/my-library/SavedReadingCard.tsx:356
@@ -9888,7 +9888,7 @@ msgstr ""
 
 #: src/components/form/useItemSave.ts:44
 #: src/components/form/useItemSave.ts:365
-#: src/components/ItemForm.tsx:796
+#: src/components/ItemForm.tsx:797
 #: src/components/translation/TranslationBibliographyPanel.tsx:263
 msgid "Your sign-in changed. Reopen the editor before saving."
 msgstr ""
@@ -10058,7 +10058,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:303
 #: src/components/highlights/HighlightManager.tsx:312
 #: src/components/highlights/HighlightsSection.tsx:221
-#: src/components/Manage.tsx:189
+#: src/components/Manage.tsx:190
 msgid "Manage highlights"
 msgstr ""
 
@@ -10076,7 +10076,7 @@ msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:375
 #: src/components/highlights/HighlightsSection.tsx:327
-#: src/components/Manage.tsx:318
+#: src/components/Manage.tsx:319
 msgid "Loading highlights…"
 msgstr ""
 
@@ -10311,7 +10311,7 @@ msgid "Subject"
 msgstr ""
 
 #: src/components/item-view/DynamicMetadataRenderer.tsx:60
-#: src/components/ItemForm.tsx:83
+#: src/components/ItemForm.tsx:84
 #: src/components/my-library/SavedReadingActions.tsx:65
 msgid "Details"
 msgstr ""
@@ -10403,7 +10403,7 @@ msgid "Transcript (%s)"
 msgstr ""
 
 #: src/components/item-view/itemHeader.ts:110
-#: src/components/ItemForm.tsx:394
+#: src/components/ItemForm.tsx:395
 msgid "Translation"
 msgstr ""
 
@@ -10791,8 +10791,8 @@ msgid "Embed"
 msgstr ""
 
 #: src/components/ItemCardActions.tsx:622
-#: src/components/ItemForm.tsx:791
-#: src/components/ItemForm.tsx:830
+#: src/components/ItemForm.tsx:792
+#: src/components/ItemForm.tsx:831
 #: src/components/ScrollToTop.tsx:80
 msgid "Edit Item"
 msgstr ""
@@ -10801,56 +10801,56 @@ msgstr ""
 msgid "Look for what is missing"
 msgstr ""
 
-#: src/components/ItemForm.tsx:85
+#: src/components/ItemForm.tsx:86
 msgid "Classify"
 msgstr ""
 
-#: src/components/ItemForm.tsx:518
+#: src/components/ItemForm.tsx:519
 #: src/components/MyLibrary.tsx:2448
 msgid "Please log in."
 msgstr ""
 
-#: src/components/ItemForm.tsx:728
+#: src/components/ItemForm.tsx:729
 msgid "Book details added. The cover could not be imported, so your current cover is unchanged."
 msgstr ""
 
-#: src/components/ItemForm.tsx:787
+#: src/components/ItemForm.tsx:788
 msgid "Item editor"
 msgstr ""
 
-#: src/components/ItemForm.tsx:792
-#: src/components/ItemForm.tsx:831
+#: src/components/ItemForm.tsx:793
+#: src/components/ItemForm.tsx:832
 #: src/components/ScrollToTop.tsx:78
 msgid "Add New Item"
 msgstr ""
 
-#: src/components/ItemForm.tsx:801
+#: src/components/ItemForm.tsx:802
 msgid "Could not load the item editor. Please try again."
 msgstr ""
 
-#: src/components/ItemForm.tsx:802
+#: src/components/ItemForm.tsx:803
 msgid "Loading item editor…"
 msgstr ""
 
-#: src/components/ItemForm.tsx:817
+#: src/components/ItemForm.tsx:818
 #: src/components/translation/TranslationBibliographyPanel.tsx:270
 msgid "Reopen editor"
 msgstr ""
 
-#: src/components/ItemForm.tsx:840
+#: src/components/ItemForm.tsx:841
 msgid "AI Auto-Fill"
 msgstr ""
 
-#: src/components/ItemForm.tsx:861
+#: src/components/ItemForm.tsx:862
 msgid "Another editor changed this item. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing."
 msgstr ""
 
-#: src/components/ItemForm.tsx:872
+#: src/components/ItemForm.tsx:873
 #: src/components/translation/TranslationBibliographyPanel.tsx:643
 msgid "Open latest version in a new tab"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1061
+#: src/components/ItemForm.tsx:1065
 #: src/components/manage/sources/CopyFiles.tsx:238
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
@@ -10858,8 +10858,8 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1072
-#: src/components/ItemForm.tsx:1109
+#: src/components/ItemForm.tsx:1076
+#: src/components/ItemForm.tsx:1113
 #: src/components/manage/EditTypeModal.tsx:988
 #: src/components/manage/QuickFiltersManager.tsx:138
 #: src/components/modals/EditAuthorModal.tsx:721
@@ -10871,19 +10871,19 @@ msgstr ""
 msgid "Saving..."
 msgstr ""
 
-#: src/components/ItemForm.tsx:1073
+#: src/components/ItemForm.tsx:1077
 #: src/components/manage/EditTypeModal.tsx:989
 #: src/components/modals/EditAuthorModal.tsx:722
 #: src/components/modals/EditCollectionModal.tsx:355
 msgid "Save Changes"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1095
+#: src/components/ItemForm.tsx:1099
 msgid "Save Draft"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1122
-#: src/components/ItemForm.tsx:1125
+#: src/components/ItemForm.tsx:1126
+#: src/components/ItemForm.tsx:1129
 msgid "Advanced options"
 msgstr ""
 
@@ -10975,27 +10975,27 @@ msgstr ""
 msgid "You do not have permission to manage this Library."
 msgstr ""
 
-#: src/components/Manage.tsx:176
+#: src/components/Manage.tsx:177
 msgid "Manage your content, structure, and settings from one place."
 msgstr ""
 
-#: src/components/Manage.tsx:204
+#: src/components/Manage.tsx:205
 msgid "Set up your library"
 msgstr ""
 
-#: src/components/Manage.tsx:207
+#: src/components/Manage.tsx:208
 msgid "Seven short questions, from what kind of library this is to who looks after it. Your site stays as it is until you apply the answers at the end."
 msgstr ""
 
-#: src/components/Manage.tsx:218
+#: src/components/Manage.tsx:219
 msgid "Start the setup"
 msgstr ""
 
-#: src/components/Manage.tsx:228
+#: src/components/Manage.tsx:229
 msgid "Tabs"
 msgstr ""
 
-#: src/components/Manage.tsx:306
+#: src/components/Manage.tsx:307
 #: src/components/manage/LibrarySettings.tsx:130
 msgid "Loading settings…"
 msgstr ""
@@ -17068,7 +17068,7 @@ msgstr ""
 
 #. translators: %s: Names.
 #: src/components/modals/AuthorPickerModal.tsx:25
-#: src/components/modals/MergeAuthorsModal.tsx:303
+#: src/components/modals/MergeAuthorsModal.tsx:314
 #, js-format
 msgid "Also known as: %s"
 msgstr ""
@@ -17780,20 +17780,20 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
-#: src/components/modals/merge/AddPerson.tsx:48
+#: src/components/modals/merge/AddPerson.tsx:57
 msgid "Look for another record of the same person"
 msgstr ""
 
-#: src/components/modals/merge/AddPerson.tsx:60
+#: src/components/modals/merge/AddPerson.tsx:69
 msgid "The search did not answer. Please try again."
 msgstr ""
 
-#: src/components/modals/merge/AddPerson.tsx:65
+#: src/components/modals/merge/AddPerson.tsx:74
 msgid "Nobody else is found by this name."
 msgstr ""
 
 #. translators: %s: Name of a person.
-#: src/components/modals/merge/AddPerson.tsx:83
+#: src/components/modals/merge/AddPerson.tsx:92
 #, js-format
 msgid "Add %s"
 msgstr ""
@@ -17906,77 +17906,83 @@ msgstr ""
 msgid "Gone afterwards"
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:145
+#: src/components/modals/MergeAuthorsModal.tsx:147
 msgid "Are you sure? This cannot be undone."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:147
-#: src/components/modals/MergeAuthorsModal.tsx:401
+#: src/components/modals/MergeAuthorsModal.tsx:149
+#: src/components/modals/MergeAuthorsModal.tsx:420
 msgid "Merge Selected"
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:214
+#: src/components/modals/MergeAuthorsModal.tsx:216
 msgid "Authors were merged, but final processing could not be confirmed. Review the author list before continuing."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:230
+#: src/components/modals/MergeAuthorsModal.tsx:232
 msgid "The session changed. Reload and check the author list before merging again."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:234
+#: src/components/modals/MergeAuthorsModal.tsx:236
 msgid "The merge could not be confirmed. Reload and check the author list before trying again."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:238
+#: src/components/modals/MergeAuthorsModal.tsx:240
 msgid "Something about these people changed in the meantime. Nothing was merged. Look again before you merge."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:242
+#: src/components/modals/MergeAuthorsModal.tsx:244
 msgid "Nothing was merged. Look again before you merge."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:243
+#: src/components/modals/MergeAuthorsModal.tsx:245
 msgid "The authors were merged, but the view could not be refreshed. Reload the author list before continuing."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:251
-#: src/components/modals/MergeAuthorsModal.tsx:416
+#: src/components/modals/MergeAuthorsModal.tsx:253
+#: src/components/modals/MergeAuthorsModal.tsx:435
 msgid "Merge Authors"
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:264
+#: src/components/modals/MergeAuthorsModal.tsx:266
 msgid "Which record stays?"
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:267
+#: src/components/modals/MergeAuthorsModal.tsx:269
 msgid "Everything that names the others then leads to it. The others are deleted, and their addresses lead on."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:345
+#: src/components/modals/MergeAuthorsModal.tsx:356
 msgid "Keep the other names"
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:347
+#: src/components/modals/MergeAuthorsModal.tsx:358
 msgid "Works show the name they were printed with, and the search finds the person by it. Without this, works show the name of the record that stays. That is right for a misspelt name."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:359
+#: src/components/modals/MergeAuthorsModal.tsx:370
 msgid "What would change could not be worked out. Nothing was merged."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:369
+#. translators: %d: A number.
+#: src/components/modals/MergeAuthorsModal.tsx:382
+#, js-format
+msgid "At most %d records can be compared at once."
+msgstr ""
+
+#: src/components/modals/MergeAuthorsModal.tsx:388
 msgid "Look for the second record of this person to see what a merge would change."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:378
+#: src/components/modals/MergeAuthorsModal.tsx:397
 msgid "Working out what would change…"
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:400
+#: src/components/modals/MergeAuthorsModal.tsx:419
 msgid "Merging..."
 msgstr ""
 
-#: src/components/modals/MergeAuthorsModal.tsx:418
+#: src/components/modals/MergeAuthorsModal.tsx:437
 msgid "Your session is unavailable. Reload the library to continue."
 msgstr ""
 

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "pl_PL",
-  "po_sha256": "778c5d7ab092e191c0d6155417e0cc56ac4abe74a68f740df6b12ffbb8706083",
+  "po_sha256": "e15e130024c4d29e86e3ab0bb298d650e406233ba6be9c6bdabb5b1fe1baaf2d",
   "nplurals": 3,
   "entries": [
     {
@@ -12795,6 +12795,23 @@
         "js-format"
       ],
       "msgstr": "Jednostka %d",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3fea179140",
+      "msgctxt": null,
+      "msgid": "At most %d records can be compared at once.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: A number."
+      ],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Naraz można porównać najwyżej %d wpisów.",
       "msgstr_plural": null
     },
     {

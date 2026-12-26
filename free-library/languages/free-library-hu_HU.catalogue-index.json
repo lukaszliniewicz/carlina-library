@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hu_HU",
-  "po_sha256": "b830911ebf20ee7cae007091334d61843795454a57443491cf6931d570d4160e",
+  "po_sha256": "52e856bf29b6670bbafc6cffd36abffa32037fcde0e51a5a3de449c7f5af1a74",
   "nplurals": 2,
   "entries": [
     {
@@ -12782,6 +12782,23 @@
         "js-format"
       ],
       "msgstr": "%d. egység",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3fea179140",
+      "msgctxt": null,
+      "msgid": "At most %d records can be compared at once.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: A number."
+      ],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Egyszerre legfeljebb %d bejegyzés hasonlítható össze.",
       "msgstr_plural": null
     },
     {

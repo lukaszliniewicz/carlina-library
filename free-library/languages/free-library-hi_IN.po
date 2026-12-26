@@ -21944,3 +21944,9 @@ msgstr "संभावित"
 #: src/utils/authorCertainty.ts:14
 msgid "Confirmed"
 msgstr "पुष्टि हो गई"
+
+#. translators: %d: A number.
+#: src/components/modals/MergeAuthorsModal.tsx:382
+#, js-format
+msgid "At most %d records can be compared at once."
+msgstr "एक बार में अधिकतम %d प्रविष्टियों की तुलना की जा सकती है।"

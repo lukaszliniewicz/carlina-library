@@ -21808,3 +21808,9 @@ msgstr "推定"
 #: src/utils/authorCertainty.ts:14
 msgid "Confirmed"
 msgstr "確認済み"
+
+#. translators: %d: A number.
+#: src/components/modals/MergeAuthorsModal.tsx:382
+#, js-format
+msgid "At most %d records can be compared at once."
+msgstr "一度に比較できるレコードは最大%d件です。"
