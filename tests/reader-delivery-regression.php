@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 define( 'ABSPATH', __DIR__ . '/' );
+if ( ! defined( 'ARRAY_A' ) ) {
+	define( 'ARRAY_A', 'ARRAY_A' );
+}
 define( 'AUTH_SALT', 'free-library-reader-regression-salt' );
 define( 'MB_IN_BYTES', 1048576 );
 
@@ -91,6 +94,11 @@ final class Reader_Delivery_WPDB {
     public $last_error = '';
     public $version_row_failure = '';
     public $item_row_failure = '';
+
+    /** No file here was made by machine. */
+    public function get_results($query, $output = null) {
+        return array();
+    }
 
 	/**
 	 * Native results for the existing exact media-version reader.

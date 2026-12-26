@@ -183,6 +183,8 @@ final class Navigation_DB {
     public array $items = array();
     public array $commands = array();
     public bool $lock = true;
+    /** No file here was made by machine. */
+    public function get_results($query, $output = null): array { return array(); }
     public function prepare($query, ...$arguments): string { foreach ($arguments as $arg) $query = preg_replace('/%[dis]/', (string) $arg, $query, 1); return $query; }
 	/**
 	 * Materialize one fixed native required-row query.

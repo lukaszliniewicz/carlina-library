@@ -191,6 +191,10 @@ final class Item_Read_Editable_Canonical_Media_DB {
 			}
 			return $versions;
 		}
+		// No file here was made by machine.
+		if ( str_contains( $normalized, 'wp_free_library_derived_editions' ) ) {
+			return array();
+		}
 		if ( preg_match( '/^SELECT r\.item_id, r\.author_role, r\.display_name, a\.\* FROM wp_free_library_item_author_relationships r JOIN wp_free_library_authors a ON r\.author_id = a\.id WHERE r\.item_id IN \(([1-9][0-9]*(?:,[1-9][0-9]*)*)\) ORDER BY r\.item_id ASC, r\.id ASC$/', $normalized, $matches ) ) {
 			$authors = array();
 			foreach ( array_map( 'intval', explode( ',', $matches[1] ) ) as $item_id ) {
@@ -382,7 +386,8 @@ function item_read_editable_canonical_media_expected_history( array $versions ):
 		if ( 'trashed' === ( $version['readiness_status'] ?? '' ) ) {
 			continue;
 		}
-		$history[] = $version;
+		// An editor is told what each file was made of (ADR-0209).
+		$history[] = $version + array( 'edition' => null );
 	}
 	return $history;
 }
@@ -1093,7 +1098,7 @@ $root_version_owned        = item_read_editable_canonical_media_version(
 $root_versions_raw         = array( $root_version_owned + $version_row_canaries + array( 'source_media_filename' => 'untrusted-physical-filename' ) );
 $GLOBALS['wpdb']->versions = $root_versions_raw;
 $bounded_root              = item_read_policy_read_for_edit( $root_service, 91 );
-item_read_editable_canonical_media_assert( is_array( $bounded_root ) && array( $root_version_owned + array( 'source_media_filename' => 'Encrypted source.pdf' ) ) === $bounded_root['versions'], 'Root edit versions retain every declared raw cell and opaque metadata while rejecting unknown physical columns and deriving the encrypted source filename' );
+item_read_editable_canonical_media_assert( is_array( $bounded_root ) && array( $root_version_owned + array( 'edition' => null, 'source_media_filename' => 'Encrypted source.pdf' ) ) === $bounded_root['versions'], 'Root edit versions retain every declared raw cell and opaque metadata while rejecting unknown physical columns and deriving the encrypted source filename' );
 item_read_editable_canonical_media_assert( $root_versions_raw === $GLOBALS['wpdb']->versions, 'Finite root version projection leaves producer rows untouched' );
 $GLOBALS['wpdb']->versions = $root_versions_before;
 

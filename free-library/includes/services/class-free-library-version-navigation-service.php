@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 /**
  * Content policy is always evaluated here, including when dependencies are injected.
  *
@@ -102,7 +104,14 @@ final class Free_Library_Version_Navigation_Service {
 		if ( is_wp_error( $version ) ) {
 			return $version;
 		}
-		if ( 'ready' !== ( $version->readiness_status ?? '' ) ) {
+		if ( Free_Library_Derived_Editions::WAITING === ( $version->readiness_status ?? '' ) ) {
+			// There only for those who may edit the item (ADR-0209), whoever else asks
+			// is told that there is no such version.
+			$item = $this->toc->get_item_record( (int) $version->item_id );
+			if ( ! $item || is_wp_error( $item ) || ! class_exists( 'Free_Library_Policy_Service' ) || ! Free_Library_Policy_Service::allows_version_state( $version, $item, $actor ) ) {
+				return $this->not_found();
+			}
+		} elseif ( 'ready' !== ( $version->readiness_status ?? '' ) ) {
 			return $this->error( 'navigation_version_unready', 409 );
 		}
 		if ( (int) $version->item_id > 0 ) {
@@ -167,6 +176,10 @@ final class Free_Library_Version_Navigation_Service {
 		$version = $this->toc->get_version_record( $version_id );
 		if ( is_wp_error( $version ) ) {
 			return $version;
+		}
+		// Course authority never reaches an edition that waits to be published.
+		if ( Free_Library_Derived_Editions::WAITING === ( $version->readiness_status ?? '' ) ) {
+			return $this->not_found();
 		}
 		if ( 'ready' !== ( $version->readiness_status ?? '' ) ) {
 			return $this->error( 'navigation_version_unready', 409 );
@@ -1153,6 +1166,15 @@ final class Free_Library_Version_Navigation_Service {
 	 */
 	private function encode( $value ) {
 		return (string) wp_json_encode( $value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+	}
+
+	/**
+	 * What the version lookup says of an id that does not exist.
+	 *
+	 * @return WP_Error
+	 */
+	private function not_found() {
+		return new WP_Error( 'toc_version_not_found', 'The media version was not found.', array( 'status' => 404 ) );
 	}
 
 	/**

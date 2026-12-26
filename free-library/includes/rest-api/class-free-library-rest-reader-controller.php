@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/services/class-free-library-stored-file.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
 
 /** Authorized reader metadata and file-delivery endpoints. */
 class Free_Library_REST_Reader_Controller {
@@ -128,6 +129,9 @@ class Free_Library_REST_Reader_Controller {
 		if ( is_wp_error( $record ) ) {
 			return $record;
 		}
+		if ( ! $this->may_open_state( $record, (int) get_current_user_id() ) ) {
+			return $this->version_not_found();
+		}
 
 		$share_token = $this->get_share_token( $request );
 		$permission  = $this->check_reader_access( $record['item'], $share_token );
@@ -183,7 +187,9 @@ class Free_Library_REST_Reader_Controller {
 		// The reader receives only a current published snapshot. The service
 		// distinguishes failed reads from absent/stale navigation. The reader
 		// retains its runtime navigation fallback; authorization above owns access.
-		$toc = class_exists( 'Free_Library_Version_TOC_Service' )
+		$version_data            = $this->format_version( $record['version'] );
+		$version_data['edition'] = $this->edition_of( $record['version'], $item_data['versions'] ?? array() );
+		$toc                     = class_exists( 'Free_Library_Version_TOC_Service' )
 			? ( new Free_Library_Version_TOC_Service() )->read_published_entries( (int) $record['version']->id, $record['version'] )
 			: null;
 		if ( is_wp_error( $toc ) ) {
@@ -208,7 +214,7 @@ class Free_Library_REST_Reader_Controller {
 					'identifier_1' => isset( $item_data['identifier_1'] ) ? $item_data['identifier_1'] : '',
 					'identifier_2' => isset( $item_data['identifier_2'] ) ? $item_data['identifier_2'] : '',
 				),
-				'version'            => $this->format_version( $record['version'] ),
+				'version'            => $version_data,
 				'available_versions' => $available_versions,
 				'toc'                => $toc,
 			),
@@ -236,6 +242,11 @@ class Free_Library_REST_Reader_Controller {
 		$capability_authority = class_exists( 'Free_Library_Media_Capability' )
 			? Free_Library_Media_Capability::verify_authority( $media_capability, $record['item'], 'reader', 'version', (int) $record['version']->id ) : null;
 		$has_capability       = null !== $capability_authority;
+		// Before anything else can answer differently for a file that is not there
+		// for this person. A signed address speaks for whoever was signed in it.
+		if ( ! $this->may_open_state( $record, $has_capability ? (int) $capability_authority['actor_id'] : (int) get_current_user_id() ) ) {
+			return $this->version_not_found();
+		}
 		if ( ! $has_capability && class_exists( 'Free_Library_Media_Capability' ) && Free_Library_Media_Capability::requires_delegation( $media_capability ) ) {
 			return new WP_Error( 'reader_item_not_found', __( 'Item not found.', 'free-library' ), array( 'status' => 404 ) );
 		}
@@ -318,7 +329,8 @@ class Free_Library_REST_Reader_Controller {
 	}
 
 	/**
-	 * Load a ready version and its owning item.
+	 * Load a version that is ready, or waits to be published, and its owning
+	 * item. The caller asks Free_Library_Policy_Service::allows_version_state().
 	 *
 	 * @param int $version_id Database version ID.
 	 * @return array{version:stdClass,item:stdClass}|WP_Error Version and item rows or an error.
@@ -338,8 +350,8 @@ class Free_Library_REST_Reader_Controller {
 		if ( ! empty( $wpdb->last_error ) ) {
 			return new WP_Error( 'db_error', __( 'The reader version could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
 		}
-		if ( ! $version || (int) $version->item_id <= 0 || 'ready' !== (string) $version->readiness_status ) {
-			return new WP_Error( 'reader_version_not_found', __( 'File version not found.', 'free-library' ), array( 'status' => 404 ) );
+		if ( ! $version || (int) $version->item_id <= 0 || ! in_array( (string) $version->readiness_status, array( 'ready', Free_Library_Derived_Editions::WAITING ), true ) ) {
+			return $this->version_not_found();
 		}
 
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table identifier is fixed by Free_Library_Database and the item ID is prepared.
@@ -355,6 +367,27 @@ class Free_Library_REST_Reader_Controller {
 			'version' => $version,
 			'item'    => $item,
 		);
+	}
+
+	/**
+	 * Whether the state of a loaded version admits this person. A ready file
+	 * leaves the answer to the policy of the item.
+	 *
+	 * @param array{version:object,item:object} $record       Loaded rows.
+	 * @param int                               $principal_id Who asks.
+	 */
+	private function may_open_state( array $record, int $principal_id ): bool {
+		return Free_Library_Derived_Editions::WAITING !== (string) $record['version']->readiness_status
+			|| Free_Library_Policy_Service::allows_version_state( $record['version'], $record['item'], $principal_id );
+	}
+
+	/**
+	 * The one answer for a version that does not exist, or not for this person.
+	 *
+	 * @return WP_Error
+	 */
+	private function version_not_found() {
+		return new WP_Error( 'reader_version_not_found', __( 'File version not found.', 'free-library' ), array( 'status' => 404 ) );
 	}
 
 	/**
@@ -570,6 +603,31 @@ class Free_Library_REST_Reader_Controller {
 	}
 
 	/**
+	 * What readers are told about a file made by machine. The item read says it
+	 * of the files it offers; a waiting one is asked for here. A failed read
+	 * leaves it out.
+	 *
+	 * @param object                 $version Version row.
+	 * @param array<array-key,mixed> $offered Versions of the item read.
+	 * @return array<mixed>|object|null
+	 */
+	private function edition_of( $version, array $offered ) {
+		foreach ( $offered as $row ) {
+			$row = (array) $row;
+			if ( (int) ( $row['id'] ?? 0 ) === (int) $version->id && array_key_exists( 'edition', $row ) ) {
+				return $row['edition'];
+			}
+		}
+		$records = Free_Library_Derived_Editions::of_files( array( $version ) );
+		if ( null === $records ) {
+			global $wpdb;
+			$wpdb->last_error = '';
+			return null;
+		}
+		return isset( $records[ (int) $version->id ] ) ? Free_Library_Derived_Editions::for_readers( $records[ (int) $version->id ] ) : null;
+	}
+
+	/**
 	 * Return compatible reader versions for the selected version.
 	 *
 	 * @param object              $selected_version Selected version row.
@@ -589,8 +647,9 @@ class Free_Library_REST_Reader_Controller {
 			}
 		}
 
-		$selected          = $this->format_version( $selected_version, false );
-		$raw_versions[]    = $selected;
+		$selected            = $this->format_version( $selected_version, false );
+		$selected['edition'] = $this->edition_of( $selected_version, $raw_versions );
+		$raw_versions[]      = $selected;
 		$selected_role     = $this->normalize_reader_role( $selected['version_role'] );
 		$item_language     = $this->normalize_reader_language(
 			isset( $item_data['language_code'] ) ? $item_data['language_code'] : ( isset( $item->language_code ) ? $item->language_code : '' ),
@@ -616,7 +675,8 @@ class Free_Library_REST_Reader_Controller {
 			$candidate->language_code     = isset( $candidate->language_code ) ? $candidate->language_code : '';
 			$candidate->is_primary        = ! empty( $candidate->is_primary );
 
-			if ( ! isset( $candidate->readiness_status ) || 'ready' !== (string) $candidate->readiness_status ) {
+			// The file that was opened was admitted above, also one that waits.
+			if ( ! isset( $candidate->readiness_status ) || ( 'ready' !== (string) $candidate->readiness_status && (int) ( $candidate->id ?? 0 ) !== (int) $selected_version->id ) ) {
 				continue;
 			}
 			if ( empty( $candidate->id ) || ! in_array( (string) ( $candidate->source_type ?? '' ), $supported_sources, true ) ) {
@@ -650,6 +710,7 @@ class Free_Library_REST_Reader_Controller {
 					'version_role'      => $this->normalize_reader_role( $candidate->version_role ),
 					'is_primary'        => (bool) $candidate->is_primary,
 					'format'            => $format,
+					'edition'           => $candidate->edition ?? null,
 				),
 				'superseded_by' => (int) ( $candidate->superseded_by ?? 0 ),
 				'selected'      => (int) $candidate->id === (int) $selected_version->id,

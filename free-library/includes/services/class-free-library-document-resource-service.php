@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 if ( ! class_exists( 'Free_Library_Version_Withdrawal' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-version-withdrawal.php';
 }
@@ -159,6 +161,15 @@ class Free_Library_Document_Resource_Service {
 		if ( is_wp_error( $versions ) ) {
 			return $versions;
 		}
+		// A pin on a waiting edition answers as a pin on no file, except to those
+		// who may edit the item, who are told that it is not ready (ADR-0209).
+		$versions = array_values(
+			array_filter(
+				$versions,
+				static fn( array $version ): bool => Free_Library_Derived_Editions::WAITING !== ( $version['readiness_status'] ?? '' )
+					|| Free_Library_Policy_Service::allows_version_state( $version, $item, $effective_user )
+			)
+		);
 
 		if ( ! empty( $requested ) ) {
 			$selected = self::select_pinned_versions( $versions, $requested, $can_read, $can_download, $refuse_withdrawn_pins );

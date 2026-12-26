@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 /**
  * Retain a download read origin without retaining authority decisions.
  */
@@ -128,21 +130,26 @@ final class Free_Library_Download_Read_Context {
 	 * Detached LMS working copies retain zero item identity; separate request
 	 * permissions own their current authority before this passive selection.
 	 *
-	 * @param int $version_id Requested positive version identifier.
+	 * A caller that passes `$with_waiting` must ask
+	 * Free_Library_Policy_Service::allows_version_state() before serving the row.
+	 *
+	 * @param int  $version_id Requested positive version identifier.
+	 * @param bool $with_waiting Whether an edition that waits to be published is read too.
 	 * @return stdClass|WP_Error Untouched native row or finite refusal.
 	 */
-	public function read_version( int $version_id ): stdClass|WP_Error {
-		return $this->read_selected_version( $version_id, false );
+	public function read_version( int $version_id, bool $with_waiting = false ): stdClass|WP_Error {
+		return $this->read_selected_version( $version_id, false, false, $with_waiting );
 	}
 
 	/**
 	 * Select only the exact version identity needed for ordinary permission reads.
 	 *
-	 * @param int $version_id Requested positive version identifier.
+	 * @param int  $version_id Requested positive version identifier.
+	 * @param bool $with_waiting As for read_version().
 	 * @return stdClass|WP_Error Untouched native identity row or finite refusal.
 	 */
-	public function read_version_identity( int $version_id ): stdClass|WP_Error {
-		return $this->read_selected_version( $version_id, false, true );
+	public function read_version_identity( int $version_id, bool $with_waiting = false ): stdClass|WP_Error {
+		return $this->read_selected_version( $version_id, false, true, $with_waiting );
 	}
 
 	/**
@@ -220,9 +227,10 @@ final class Free_Library_Download_Read_Context {
 	 * @param int  $id Requested positive item or version identifier.
 	 * @param bool $by_item Whether to select the preferred version for an item.
 	 * @param bool $identity_only Whether to select only version identity fields.
+	 * @param bool $with_waiting Whether the state `waiting` is admitted beside `ready`.
 	 * @return stdClass|WP_Error Untouched native row or finite refusal.
 	 */
-	private function read_selected_version( int $id, bool $by_item, bool $identity_only = false ): stdClass|WP_Error {
+	private function read_selected_version( int $id, bool $by_item, bool $identity_only = false, bool $with_waiting = false ): stdClass|WP_Error {
 		if ( $id < 1 ) {
 			return self::missing();
 		}
@@ -235,10 +243,11 @@ final class Free_Library_Download_Read_Context {
 			if ( null !== $error ) {
 				return $error;
 			}
+			$states = $with_waiting ? "readiness_status IN ('ready','waiting')" : "readiness_status='ready'";
 			if ( $identity_only ) {
 				if ( $has_readiness ) {
 					$prepared_query = $this->database->prepare(
-						"SELECT id, item_id, readiness_status FROM %i WHERE id = %d AND readiness_status='ready' AND source_value IS NOT NULL AND LOWER(TRIM(source_value)) NOT IN ('','0','null','undefined')",
+						"SELECT id, item_id, readiness_status FROM %i WHERE id = %d AND {$states} AND source_value IS NOT NULL AND LOWER(TRIM(source_value)) NOT IN ('','0','null','undefined')",
 						$this->versions_table,
 						$id
 					);
@@ -265,7 +274,7 @@ final class Free_Library_Download_Read_Context {
 				}
 			} elseif ( $has_readiness ) {
 				$prepared_query = $this->database->prepare(
-					"SELECT * FROM %i WHERE id = %d AND readiness_status='ready' AND source_value IS NOT NULL AND LOWER(TRIM(source_value)) NOT IN ('','0','null','undefined')",
+					"SELECT * FROM %i WHERE id = %d AND {$states} AND source_value IS NOT NULL AND LOWER(TRIM(source_value)) NOT IN ('','0','null','undefined')",
 					$this->versions_table,
 					$id
 				);
@@ -297,7 +306,7 @@ final class Free_Library_Download_Read_Context {
 			$detached = ! $by_item && ! $identity_only && in_array( $record->item_id ?? null, array( 0, '0' ), true );
 			$item_id  = $detached ? 0 : self::positive_id( $record->item_id ?? null );
 			if ( null === $version_id || null === $item_id || ( $by_item ? $item_id : $version_id ) !== $id
-				|| ( $has_readiness && 'ready' !== ( $record->readiness_status ?? null ) ) ) {
+				|| ( $has_readiness && ! in_array( $record->readiness_status ?? null, $with_waiting ? array( 'ready', 'waiting' ) : array( 'ready' ), true ) ) ) {
 				return self::unavailable();
 			}
 			return $record;

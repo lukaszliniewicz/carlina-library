@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 /** REST boundary for version-owned draft and published TOCs. */
 class Free_Library_REST_TOCs_Controller {
 
@@ -228,6 +230,10 @@ class Free_Library_REST_TOCs_Controller {
 			return $this->error( 'toc_context_invalid', __( 'context must be view or edit.', 'free-library' ), 400 );
 		}
 
+		if ( $this->is_hidden( $version ) ) {
+			return $this->error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), 404 );
+		}
+
 		if ( 'edit' === $context ) {
 			$allowed = $this->can_edit_version( $version );
 			if ( is_wp_error( $allowed ) ) {
@@ -265,6 +271,10 @@ class Free_Library_REST_TOCs_Controller {
 		$version    = $this->service->get_version_record( $version_id );
 		if ( is_wp_error( $version ) ) {
 			return $version;
+		}
+		// Refused as not permitted it would still be known to exist.
+		if ( $this->is_hidden( $version ) ) {
+			return $this->error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), 404 );
 		}
 		$allowed = $this->can_edit_version( $version );
 		if ( is_wp_error( $allowed ) ) {
@@ -342,6 +352,20 @@ class Free_Library_REST_TOCs_Controller {
 	}
 
 	/**
+	 * Whether the version is an edition that waits to be published and that the
+	 * current user may not know of (ADR-0209).
+	 *
+	 * @param mixed $version Raw version record from the TOC service.
+	 */
+	private function is_hidden( $version ): bool {
+		if ( Free_Library_Derived_Editions::WAITING !== ( $version->readiness_status ?? '' ) ) {
+			return false;
+		}
+		$item = $this->service->get_item_record( (int) ( $version->item_id ?? 0 ) );
+		return ! $item || is_wp_error( $item ) || ! Free_Library_Policy_Service::allows_version_state( $version, $item, (int) get_current_user_id() );
+	}
+
+	/**
 	 * Checks request access to public item metadata for a TOC version.
 	 *
 	 * @param mixed           $version Raw version record from the TOC service.
@@ -349,7 +373,8 @@ class Free_Library_REST_TOCs_Controller {
 	 * @return true|WP_Error True when metadata access is permitted, or an error.
 	 */
 	private function assert_public_metadata_access( $version, $request ) {
-		if ( (int) ( $version->item_id ?? 0 ) < 1 || 'ready' !== strtolower( (string) ( $version->readiness_status ?? 'ready' ) ) ) {
+		// A waiting edition that got this far is one that this person may edit.
+		if ( (int) ( $version->item_id ?? 0 ) < 1 || ! in_array( strtolower( (string) ( $version->readiness_status ?? 'ready' ) ), array( 'ready', Free_Library_Derived_Editions::WAITING ), true ) ) {
 			return $this->error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), 404 );
 		}
 		$item = $this->service->get_item_record( (int) $version->item_id );

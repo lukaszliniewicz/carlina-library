@@ -74,6 +74,33 @@ final class Free_Library_Derived_Editions {
 	}
 
 	/**
+	 * The record shown with each of these files: its own, or that of the file it
+	 * is a copy of. One query, however many files.
+	 *
+	 * @param array<array-key,mixed> $versions Version rows with `id` and `source_version_id`.
+	 * @return array<int,EditionRow>|null By version; a file without a record is left out. Null when they could not be read.
+	 */
+	public static function of_files( array $versions ): ?array {
+		$asked = array();
+		foreach ( $versions as $version ) {
+			$version                    = (array) $version;
+			$asked[ (int) ( $version['id'] ?? 0 ) ] = (int) ( $version['source_version_id'] ?? 0 );
+		}
+		$records = self::of_versions( array_merge( array_keys( $asked ), array_values( $asked ) ) );
+		if ( null === $records ) {
+			return null;
+		}
+		$shown = array();
+		foreach ( $asked as $id => $original ) {
+			$record = $records[ $id ] ?? $records[ $original ] ?? null;
+			if ( null !== $record ) {
+				$shown[ $id ] = $record;
+			}
+		}
+		return $shown;
+	}
+
+	/**
 	 * The record that a request made, if it was carried out before.
 	 *
 	 * @param string $request_hash See request_hash().

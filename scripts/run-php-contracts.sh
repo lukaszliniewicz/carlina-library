@@ -28,6 +28,7 @@ php_tests=(
   tests/uploads-staging-authority-regression.php
   tests/lms-material-metadata-policy.test.php
   tests/lms-reader-preview.test.php
+  tests/edition-waiting.test.php
   tests/public-document-resource.test.php
   tests/version-navigation-service.test.php
   tests/sharing-token-regression.php
