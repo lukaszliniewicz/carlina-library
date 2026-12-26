@@ -167,11 +167,11 @@ msgstr ""
 msgid "Editorial permissions are required to use the Free Library MCP server."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:3000
+#: free-library/includes/class-free-library-mcp-server.php:3017
 msgid "Translation runs are unavailable."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:4022
+#: free-library/includes/class-free-library-mcp-server.php:4039
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:783
 msgid "The bulk text item workflow has been retired. Use revisioned item relation commands for categories and the complete item edit form for tags."
 msgstr ""
@@ -4340,15 +4340,15 @@ msgstr ""
 msgid "The list has no entry with that ID. Read it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:1099
+#: free-library/includes/services/class-free-library-contributions.php:1108
 msgid "The entries are being changed by somebody else. Nothing was saved; try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:1104
+#: free-library/includes/services/class-free-library-contributions.php:1113
 msgid "What is known about the entries cannot be read or saved at the moment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:1129
+#: free-library/includes/services/class-free-library-contributions.php:1138
 msgid "The other entry was not found."
 msgstr ""
 
@@ -8034,7 +8034,7 @@ msgstr[1] ""
 #: src/components/manage/LibrarySettings.tsx:136
 #: src/components/reader/ReaderView.tsx:1533
 #: src/components/toc/contributions/EntryKinds.tsx:97
-#: src/components/toc/contributions/SameWorkPicker.tsx:73
+#: src/components/toc/contributions/SameWorkPicker.tsx:75
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
 #: src/setup/AdoptionPanel.tsx:783
 msgid "Retry"
@@ -8422,7 +8422,7 @@ msgstr ""
 
 #: src/components/contents-entries/AuthorContributions.tsx:130
 #: src/components/contents-entries/ContentsSearchResults.tsx:114
-#: src/components/toc/contributions/SameWorkPicker.tsx:144
+#: src/components/toc/contributions/SameWorkPicker.tsx:146
 msgid "Show more papers and chapters"
 msgstr ""
 
@@ -17842,7 +17842,7 @@ msgid "Look for another record of the same person"
 msgstr ""
 
 #: src/components/modals/merge/AddPerson.tsx:69
-#: src/components/toc/contributions/SameWorkPicker.tsx:71
+#: src/components/toc/contributions/SameWorkPicker.tsx:73
 msgid "The search did not answer. Please try again."
 msgstr ""
 
@@ -20644,13 +20644,13 @@ msgid "Untitled heading"
 msgstr ""
 
 #. translators: %s: Volume, year, language and title of the same paper elsewhere.
-#: src/components/toc/contributions/EntryKinds.tsx:188
+#: src/components/toc/contributions/EntryKinds.tsx:192
 #, js-format
 msgid "Also in: %s"
 msgstr ""
 
 #. translators: %d: number of other volumes.
-#: src/components/toc/contributions/EntryKinds.tsx:197
+#: src/components/toc/contributions/EntryKinds.tsx:201
 #, js-format
 msgid "And in %d volume that you cannot edit."
 msgid_plural "And in %d volumes that you cannot edit."
@@ -20658,36 +20658,36 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: Title of a paper.
-#: src/components/toc/contributions/EntryKinds.tsx:217
+#: src/components/toc/contributions/EntryKinds.tsx:221
 #, js-format
 msgid "Say where else “%s” is printed"
 msgstr ""
 
-#: src/components/toc/contributions/EntryKinds.tsx:226
+#: src/components/toc/contributions/EntryKinds.tsx:230
 msgid "Add another place"
 msgstr ""
 
-#: src/components/toc/contributions/EntryKinds.tsx:230
+#: src/components/toc/contributions/EntryKinds.tsx:234
 msgid "Also printed elsewhere?"
 msgstr ""
 
 #. translators: %s: Title of a paper.
-#: src/components/toc/contributions/EntryKinds.tsx:241
+#: src/components/toc/contributions/EntryKinds.tsx:246
 #, js-format
 msgid "“%s” is a work of its own: remove its links"
 msgstr ""
 
-#: src/components/toc/contributions/EntryKinds.tsx:253
+#: src/components/toc/contributions/EntryKinds.tsx:258
 msgid "Not the same work"
 msgstr ""
 
 #. translators: %s: Title of a paper or a heading.
-#: src/components/toc/contributions/EntryKinds.tsx:266
+#: src/components/toc/contributions/EntryKinds.tsx:268
 #, js-format
 msgid "What “%s” is"
 msgstr ""
 
-#: src/components/toc/contributions/EntryKinds.tsx:276
+#: src/components/toc/contributions/EntryKinds.tsx:278
 msgid "Not said"
 msgstr ""
 
@@ -20705,17 +20705,17 @@ msgstr ""
 msgid "Look for a person or a title"
 msgstr ""
 
-#: src/components/toc/contributions/SameWorkPicker.tsx:82
+#: src/components/toc/contributions/SameWorkPicker.tsx:84
 msgid "No other published table of contents has anything like this."
 msgstr ""
 
 #. translators: 1: Title of a paper, 2: title of the volume that has it.
-#: src/components/toc/contributions/SameWorkPicker.tsx:125
+#: src/components/toc/contributions/SameWorkPicker.tsx:127
 #, js-format
 msgid "Choose “%1$s” in “%2$s”"
 msgstr ""
 
-#: src/components/toc/contributions/SameWorkPicker.tsx:131
+#: src/components/toc/contributions/SameWorkPicker.tsx:133
 msgid "Choose"
 msgstr ""
 
