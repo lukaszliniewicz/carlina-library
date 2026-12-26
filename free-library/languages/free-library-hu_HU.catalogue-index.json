@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.193",
   "locale": "hu_HU",
-  "po_sha256": "c91d2b8c8d456d6b9e0d761f6bf150743979f42c3451a6f10c065fe18e18ea3a",
+  "po_sha256": "f3905b6b48e018c38f605f7d351b76e58f88a1bbab15b6dfed794dbee3d915ec",
   "nplurals": 2,
   "entries": [
     {
@@ -37818,7 +37818,7 @@
         "free-library/includes/services/class-free-library-media-service.php"
       ],
       "flags": [],
-      "msgstr": "Ezt a fájlt egy program készítette. Adja meg ennél a tételnél, milyen jogon teheti közzé a Könyvtár a művet, majd hozzon létre hivatkozást a fájlhoz.",
+      "msgstr": "Ezt a fájlt egy program készítette. Adja meg ennél az elemnél, milyen jogon teheti közzé a Könyvtár a művet, majd hozzon létre hivatkozást a fájlhoz.",
       "msgstr_plural": null
     },
     {

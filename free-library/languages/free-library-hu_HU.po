@@ -22219,7 +22219,7 @@ msgstr "Ez a kiadás közzétételre vár. Tegye közzé, mielőtt hivatkozást 
 
 #: free-library/includes/services/class-free-library-media-service.php:645
 msgid "A program made this file. State at this item by what right the Library may publish the work, then link the file."
-msgstr "Ezt a fájlt egy program készítette. Adja meg ennél a tételnél, milyen jogon teheti közzé a Könyvtár a művet, majd hozzon létre hivatkozást a fájlhoz."
+msgstr "Ezt a fájlt egy program készítette. Adja meg ennél az elemnél, milyen jogon teheti közzé a Könyvtár a művet, majd hozzon létre hivatkozást a fájlhoz."
 
 #: free-library/includes/services/class-free-library-media-service.php:1046
 msgid "An edition that is waiting to be published cannot be the primary file. Publish it first."

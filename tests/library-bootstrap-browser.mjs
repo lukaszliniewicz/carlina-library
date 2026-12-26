@@ -1203,7 +1203,10 @@ try {
         const title = page.getByPlaceholder('Enter the full title of the item');
         await expect(title).toHaveValue('Owned editor navigation');
         await title.fill('My unsaved editorial text');
-        const panel = page.getByRole('region', { name: 'Translations, editions and rights', exact: true });
+        const panel = page.getByRole('region', {
+            name: 'Translations, editions and rights',
+            exact: true,
+        });
         await panel.getByRole('button', { name: /^Translations, editions and rights/ }).click();
         await panel.getByText('Edition, scope & citation details', { exact: true }).click();
         const source = panel.getByRole('combobox', { name: /Pinned source version/ });
@@ -1219,9 +1222,7 @@ try {
         );
         await source.selectOption('51');
         const before = bibliographyWrites.length;
-        await panel
-            .getByRole('button', { name: 'Save these details', exact: true })
-            .click();
+        await panel.getByRole('button', { name: 'Save these details', exact: true }).click();
         await expect.poll(() => bibliographyWrites.length).toBe(before + 1);
         await expect(
             page.getByText('These details are saved.', { exact: true }).first(),

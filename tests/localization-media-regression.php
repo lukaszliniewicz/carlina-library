@@ -236,6 +236,12 @@ function fl_assert( $condition, $message ) {
 
 require_once dirname(__DIR__) . '/free-library/includes/rest-api/class-free-library-rest-uploads-controller.php';
 require_once dirname(__DIR__) . '/free-library/includes/services/class-free-library-localization-service.php';
+/** No file here was made by machine, so none needs the item's statement of rights. */
+final class Free_Library_Bibliography_Service {
+	public static function rights_cover( $version, $raw ) {
+		return array() === Free_Library_Derived_Editions::of_files( array( $version ) );
+	}
+}
 require_once dirname(__DIR__) . '/free-library/includes/services/class-free-library-media-service.php';
 
 $uploads_ref = new ReflectionClass( 'Free_Library_REST_Uploads_Controller' );
