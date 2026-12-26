@@ -721,11 +721,18 @@ class Free_Library_Item_Write_Service {
 		if ( ! class_exists( 'Free_Library_Bibliography_Service' ) ) {
 			return $prepared_json;
 		}
-		if ( ! is_string( $previous_raw ) || '' === $previous_raw ) {
-			return $prepared_json;
+		if ( null === $prepared_json && ( ! is_string( $previous_raw ) || '' === $previous_raw ) ) {
+			return null;
 		}
 		$merged = Free_Library_Bibliography_Service::preserve_protected_extra( $previous_raw, $prepared_json );
-		return is_wp_error( $merged ) ? $prepared_json : $merged;
+		if ( ! is_wp_error( $merged ) ) {
+			return $merged;
+		}
+		// A payload that cannot be merged must not cost what is stored. A stored
+		// value that is damaged is replaced, without a statement from the payload.
+		return is_array( json_decode( (string) $previous_raw, true ) )
+			? $previous_raw
+			: Free_Library_Bibliography_Service::preserve_protected_extra( null, $prepared_json );
 	}
 
 	/**

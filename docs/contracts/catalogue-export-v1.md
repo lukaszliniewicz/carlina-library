@@ -279,7 +279,12 @@ parent reference. Ordered by `id`.
 `og_image` (media identifier or null), `contributors` (`author` author
 identifier or null, `author_origin_id` only when the author row is missing,
 `role`, `display_name`, `sort_order`), `terms` (term identifiers in
-taxonomy/slug order), `shared_access_count`, `origin`.
+taxonomy/slug order), `shared_access_count`, `origin`, `rights`.
+
+`rights` is the item's stated reason why it may be offered (ADR-0209), or null:
+`basis` (`public_domain`, `own` or `permission`), `from`, `date`, `note`. The
+full scope adds `recorded` (`at` and `through`, without the user who stated it);
+the public scope never does.
 
 `author_id`, `sharing_token`, `localization_source_hash` and `extra_data`
 are never exported.

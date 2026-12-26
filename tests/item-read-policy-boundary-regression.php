@@ -1019,6 +1019,11 @@ require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-li
  * records each read and answers with the configured relative identifiers.
  */
 final class Free_Library_Bibliography_Service {
+	public static function rights_from_extra( $extra ) {
+		unset( $extra );
+		return null;
+	}
+
 	public static function translation_relative_ids( int $item_id, string $group_id, bool $include_relations = true ) {
 		global $wpdb;
 		$GLOBALS['item_read_policy_relative_reads'][] = array( $item_id, $group_id, $include_relations );

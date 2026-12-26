@@ -96,4 +96,14 @@ $manifest = $server->get_capability_manifest();
 mcp_assert( $manifest['features']['bibliographic_relations'] && $manifest['features']['document_resource_selection'] && ! $manifest['features']['derived_document_operations'], 'MCP advertises management, not generation or derived-byte operations.' );
 $get_resources = $tools_by_name['library_get']['inputSchema']['properties']['resource']['enum'];
 mcp_assert( in_array( 'bibliography', $get_resources, true ) && in_array( 'document_resource', $get_resources, true ), 'Both document resources are published on the read-only library_get tool.' );
+// The statement of rights is a section like the others, and its record is the server's.
+$rights = array( 'expected_revision' => 5, 'rights' => array( 'basis' => 'permission', 'from' => 'Example Press' ) );
+$operation = $resolve->invoke( $server, 'library_update', array( 'resource' => 'bibliography', 'id' => 42, 'data' => $rights ) );
+mcp_assert( ! is_wp_error( $operation ) && $rights === $operation['data'], 'A statement of rights reaches the bibliography PATCH unchanged.' );
+$schema = json_encode( $tools_by_name['library_update']['inputSchema'] );
+mcp_assert( str_contains( $schema, '"enum":["","public_domain","own","permission"]' ) && ! str_contains( $schema, '"recorded"' ), 'The tool schema offers the statement and not its record.' );
+$GLOBALS['mcp_test_rest_fixture'] = array( 'item_id' => 42, 'expected_revision' => 5, 'rights' => null );
+$response = $server->handle_post( mcp_request( array( 'jsonrpc' => '2.0', 'id' => 'rights-compact', 'method' => 'tools/call', 'params' => array( 'name' => 'library_get', 'arguments' => array( 'resource' => 'bibliography', 'id' => 42, 'response' => array( 'mode' => 'compact' ) ) ) ) ) );
+mcp_assert( array_key_exists( 'rights', $response->get_data()['result']['structuredContent']['data'] ), 'Compact bibliography says whether rights are stated.' );
+
 echo "Document bibliography MCP tests passed.\n";

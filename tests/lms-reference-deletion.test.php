@@ -162,6 +162,11 @@ class FL_Lifecycle_DB {
 class Free_Library_Type_Registry { public static function is_container() { return false; } }
 // Translation relatives come from the bibliography service; the items here have none.
 class Free_Library_Bibliography_Service {
+	public static function rights_from_extra( $extra ) {
+		unset( $extra );
+		return null;
+	}
+
     public static function translation_relative_ids( int $item_id, string $group_id, bool $include_relations = true ) {
         unset( $item_id, $group_id, $include_relations );
         return array();

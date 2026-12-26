@@ -966,7 +966,7 @@ final class Free_Library_MCP_Tool_Schemas {
 		return array(
 			'type'                 => 'object',
 			'additionalProperties' => false,
-			'description'          => 'Revision-checked bibliography patch. An omitted relations, provenance, or language_codes section is preserved; a supplied relations array replaces the typed edges (never reference edges), an explicit provenance object replaces its section, and an explicit language array (including []) replaces the stored codes. Does not translate bytes, publish an item, or modify the source record.',
+			'description'          => 'Revision-checked bibliography patch. An omitted relations, provenance, language_codes, or rights section is preserved; a supplied rights object replaces the statement of rights; a supplied relations array replaces the typed edges (never reference edges), an explicit provenance object replaces its section, and an explicit language array (including []) replaces the stored codes. Does not translate bytes, publish an item, or modify the source record.',
 			'properties'           => array(
 				'expected_revision' => array(
 					'type'    => 'integer',
@@ -987,6 +987,28 @@ final class Free_Library_MCP_Tool_Schemas {
 						'maxLength' => 35,
 					),
 					'description' => 'Actual document languages. Empty means not established, not the interface or course language.',
+				),
+				'rights'            => array(
+					'type'                 => 'object',
+					'additionalProperties' => false,
+					'description'          => 'Why this item may be offered; an edition made by machine cannot be published without it. State only what the person has told you. An empty basis takes the statement back.',
+					'properties'           => array(
+						'basis' => array(
+							'type' => 'string',
+							'enum' => array( '', 'public_domain', 'own', 'permission' ),
+						),
+						'from'  => array(
+							'type'        => 'string',
+							'maxLength'   => 300,
+							'description' => 'Who gave permission. Required for permission, otherwise empty.',
+						),
+						'date'  => array(
+							'type'      => 'string',
+							'maxLength' => 50,
+						),
+						'note'  => $short_text,
+					),
+					'required'             => array( 'basis' ),
 				),
 				'provenance'        => array(
 					'type'                 => 'object',

@@ -3617,11 +3617,11 @@ class Free_Library_MCP_Server {
 			$resources = array(
 				'capabilities'         => array( 'contract_version', 'tool_schema_hash', 'features' ),
 				'doctor'               => array( 'looked_at', 'complete', 'files_as_of', 'checks', 'check', 'group', 'total', 'page', 'pages', 'rows' ),
-				'bibliography'         => array( 'item_id', 'expected_revision', 'relations', 'provenance', 'language_codes', 'translation_group_id' ),
-				'document_resource'    => array( 'item_id', 'title', 'language_codes', 'edition_label', 'contributors', 'provenance', 'permalink', 'metadata_only', 'versions', 'related_items' ),
-				'item_edit'            => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility', 'content_revision', 'access_level', 'is_unlisted' ),
-				'item'                 => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility', 'content_revision' ),
-				'item_by_slug'         => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility', 'content_revision' ),
+				'bibliography'         => array( 'item_id', 'expected_revision', 'relations', 'provenance', 'language_codes', 'rights', 'translation_group_id' ),
+				'document_resource'    => array( 'item_id', 'title', 'language_codes', 'edition_label', 'contributors', 'provenance', 'rights', 'permalink', 'metadata_only', 'versions', 'related_items' ),
+				'item_edit'            => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility', 'content_revision', 'access_level', 'is_unlisted', 'rights' ),
+				'item'                 => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility', 'content_revision', 'rights' ),
+				'item_by_slug'         => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility', 'content_revision', 'rights' ),
 				'item_sharing'         => array( 'visibility', 'sharing_token', 'shared_users', 'content_revision', 'can_issue_secret_link' ),
 				'item_localizations'   => array( 'item_id', 'source_language', 'source_hash', 'content_revision', 'localizations' ),
 				'media_variants'       => array( 'item_id', 'content_revision', 'media_tracks' ),
@@ -3989,7 +3989,7 @@ class Free_Library_MCP_Server {
 				if ( ! is_array( $data ) || ! isset( $data['expected_revision'] ) || ! is_int( $data['expected_revision'] ) || $data['expected_revision'] < 1 ) {
 					return $this->invalid_arguments( 'bibliography requires a current positive integer expected_revision.' );
 				}
-				if ( array_diff( array_keys( $data ), array( 'expected_revision', 'relations', 'provenance', 'language_codes' ) ) ) {
+				if ( array_diff( array_keys( $data ), array( 'expected_revision', 'relations', 'provenance', 'language_codes', 'rights' ) ) ) {
 					return $this->invalid_arguments( 'bibliography contains an unsupported field.' );
 				}
 				$writable = $this->assert_mcp_item_writable( $arguments );
@@ -6002,7 +6002,7 @@ class Free_Library_MCP_Server {
 				'status'          => 'supported',
 				'partialDataSafe' => true,
 				'mode'            => 'revision_checked_bibliographic_sections',
-				'guidance'        => 'Read bibliography first. Supply expected_revision and only changed sections. A supplied relations array replaces the typed bibliography relations, not existing reference links; provenance replaces its own section and an explicit language array (including []) replaces the stored codes. No publication or source-record mutation is implied.',
+				'guidance'        => 'Read bibliography first. Supply expected_revision and only changed sections. A supplied relations array replaces the typed bibliography relations, not existing reference links; provenance and rights each replace their own section and an explicit language array (including []) replaces the stored codes. No publication or source-record mutation is implied.',
 			),
 			'item_highlight'          => $this->not_applicable_patch_support( 'Homepage registry membership action; it changes only one curated selection and never item metadata or access.' ),
 			'highlight_settings'      => array(

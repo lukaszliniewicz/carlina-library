@@ -2203,7 +2203,8 @@ Member edits preserve the recommendation library scope selected at creation; an 
 ### `GET|PATCH /items/{id}/bibliography`
 
 GET returns `item_id`, `expected_revision`, actual `language_codes`, directed
-`relations`, public `provenance` and the discovery-only `translation_group_id`.
+`relations`, public `provenance`, `rights` and the discovery-only
+`translation_group_id`.
 Private source metadata and unviewable source-file references are withheld.
 Both methods accept `context` (`view` by default, or `edit`). On GET, `edit`
 requires bibliography write authority and keeps relations to unpublished
@@ -2228,6 +2229,21 @@ Provenance contains `prepared_by`, `supplied_by`, `review_scope`, and
 not contributor identities or confidential notes. Translator credits use the
 existing canonical author/contributor relation APIs. Multiple independent
 translations into one language are separate ordinary items.
+
+`rights` states why the item may be offered, or is null:
+`{basis, from, date, note, recorded}`. `basis` is `public_domain`, `own` or
+`permission`. `from` names who gave permission (300 characters); it is required
+for `permission` and must otherwise be empty. `date` is free text (50) and
+`note` 500. A supplied object replaces the statement as a whole, and an empty
+`basis` with no other text takes it back. The server writes `recorded`
+(`at` in UTC, `by`, `through`: `person` or `agent`), shows it only with
+`context=edit`, and refuses it from a client. An invalid statement answers 400
+`bibliography_rights_invalid`. While the item offers an edition made by machine,
+taking the statement back answers 409 `bibliography_rights_needed`. Saving the
+item form keeps the statement and ignores any `rights` in `extra_data`, which
+reads never include there. Every full item read carries `rights` without
+`recorded` (the edit read with it), as do the document resource and the
+catalogue export (`recorded` in the full scope only, without `by`).
 
 The older complete item form also accepts `translation_of`. Its required source
 read, owned discovery-group update and directed-edge persistence run as one finite
@@ -2298,7 +2314,7 @@ latest. The optional actor is the current policy principal, not an impersonation
 mechanism. Metadata and content access are checked separately.
 
 The response includes `item_id`, bibliographic `title`, `language_codes`,
-`edition_label`, `contributors`, `provenance`, `permalink`, `metadata_only`,
+`edition_label`, `contributors`, `provenance`, `rights`, `permalink`, `metadata_only`,
 `versions` and non-recursive metadata-permitted `related_items`. Each version
 has `id`, `language_codes`, `file_type`, `label`, and permitted `reader_url`,
 `download_url` or `external_url`. Reader links target the actual reader UI, not

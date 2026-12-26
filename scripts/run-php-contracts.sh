@@ -367,6 +367,7 @@ php_tests=(
   tests/reconciliation-legacy-schema.test.php
   tests/rest-controller-regressions.php
   tests/resource-translation-backend.test.php
+  tests/item-rights-writers.test.php
   tests/router-sql-boundary-regression.php
   tests/search-digest-boundary-regression.php
   tests/searches-rest-boundary-regression.php

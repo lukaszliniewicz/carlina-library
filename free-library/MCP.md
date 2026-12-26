@@ -100,6 +100,12 @@ unlike `view`, keeps relations to unpublished sources (subject to the source's
 own read policy). Read with `edit` before replacing relations, so the
 replacement is built from the complete set you were shown.
 
+`library_update resource=bibliography` with `data.rights`
+(`{basis, from, date, note}`) states why the item may be offered; an edition
+made by machine needs it before it is published. Leave the section out to keep
+the statement, and state only what the person has told you. `recorded` is
+written by the server.
+
 Each tool publishes closed `oneOf` branches carrying only the top-level
 arguments its resolver consumes, with per-resource required fields such as
 `id`, `slug` or `taxonomy`. Read tools do not advertise `data`, `taxonomy` or

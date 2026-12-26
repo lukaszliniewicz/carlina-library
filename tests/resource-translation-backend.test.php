@@ -187,6 +187,7 @@ final class Resource_Translation_Test_DB {
 	public $prefix           = 'wp_';
 	public $tables           = array();
 	public $next_relation_id = 1;
+	public $editions         = array();
 	/**
 	 * Escape LIKE wildcards exactly as WordPress does.
 	 *
@@ -766,6 +767,19 @@ final class Resource_Translation_Test_DB {
 	public function get_results( $query, $output = 'OBJECT' ) {
 		$sql              = $this->flat( $query );
 		$this->last_error = '';
+		if ( preg_match( "/SELECT id, source_version_id, source_metadata FROM \S+ WHERE item_id = (\d+) AND readiness_status = 'ready'/", $sql, $m ) ) {
+			return array_values(
+				array_filter(
+					$this->tables['versions'],
+					static function ( $row ) use ( $m ) {
+						return (int) $m[1] === (int) $row['item_id'] && 'ready' === ( $row['readiness_status'] ?? '' );
+					}
+				)
+			);
+		}
+		if ( preg_match( '/FROM `wp_free_library_derived_editions` WHERE version_id IN \(([^)]+)\)/', $sql, $m ) ) {
+			return array_values( array_intersect_key( $this->editions, array_flip( array_map( 'intval', explode( ',', $m[1] ) ) ) ) );
+		}
 		if ( preg_match( '/FROM \S*free_library_items\S* WHERE id IN \(([^)]+)\)/', $sql, $m ) ) {
 			$ids = array_map( 'intval', explode( ',', $m[1] ) );
 			if ( null !== $this->descriptor_related_fault_id && in_array( $this->descriptor_related_fault_id, $ids, true ) ) {
@@ -1006,6 +1020,8 @@ final class Resource_Translation_Test_DB {
 	}
 }
 
+require_once __DIR__ . '/../free-library/includes/core/class-free-library-version-withdrawal.php';
+require_once __DIR__ . '/../free-library/includes/core/class-free-library-derived-editions.php';
 require_once __DIR__ . '/../free-library/includes/services/class-free-library-bibliography-service.php';
 require_once __DIR__ . '/../free-library/includes/services/class-free-library-document-resource-service.php';
 
@@ -2716,6 +2732,109 @@ rt_assert( is_wp_error( $unpublished_bibliography ) && 'bibliography_item_not_fo
 $GLOBALS['rt_editable'] = array( 190 );
 $editor_bibliography = Free_Library_Bibliography_Service::get_bibliography( 190 );
 rt_assert( ! is_wp_error( $editor_bibliography ) && 190 === $editor_bibliography['item_id'], 'unpublished public bibliography is readable for an editor' );
+
+// The statement of why an item may be offered (ADR-0209).
+$permission = array(
+	'basis' => 'permission',
+	'from'  => 'Example Press',
+);
+rt_assert( array( 'basis' => 'permission', 'from' => 'Example Press', 'date' => '', 'note' => '' ) === Free_Library_Bibliography_Service::normalize_rights( $permission ), 'rights: a field left out is empty' );
+rt_assert( ! is_wp_error( Free_Library_Bibliography_Service::normalize_rights( array( 'basis' => '' ) ) ), 'rights: an empty basis takes the statement back' );
+$refused = array(
+	'not an object'            => 'own',
+	'unknown basis'            => array( 'basis' => 'fair_use' ),
+	'permission of nobody'     => array( 'basis' => 'permission' ),
+	'somebody for own work'    => array( 'basis' => 'own', 'from' => 'Example Press' ),
+	'text without basis'       => array( 'note' => 'x' ),
+	'client record'            => array( 'basis' => 'own', 'recorded' => array() ),
+	'not text'                 => array( 'basis' => 'own', 'note' => 5 ),
+	'from too long'            => array( 'basis' => 'permission', 'from' => str_repeat( 'a', 301 ) ),
+	'date too long'            => array( 'basis' => 'own', 'date' => str_repeat( 'a', 51 ) ),
+	'note too long'            => array( 'basis' => 'own', 'note' => str_repeat( 'a', 501 ) ),
+);
+foreach ( $refused as $case => $input ) {
+	$result = Free_Library_Bibliography_Service::normalize_rights( $input );
+	rt_assert( is_wp_error( $result ) && 'bibliography_rights_invalid' === $result->get_error_code() && 400 === rt_status( $result ), 'rights refused: ' . $case );
+}
+
+$record  = array( 'at' => '2026-01-01T00:00:00Z', 'by' => 7, 'through' => 'agent' );
+$damaged = array(
+	null,
+	'',
+	'{broken',
+	'{"rights":"own"}',
+	wp_json_encode( array( 'rights' => array( 'basis' => 'own' ) ) ),
+	wp_json_encode( array( 'rights' => array( 'basis' => 'fair_use', 'recorded' => $record ) ) ),
+	wp_json_encode( array( 'rights' => array( 'basis' => 'permission', 'recorded' => $record ) ) ),
+	wp_json_encode( array( 'rights' => array( 'basis' => '', 'recorded' => $record ) ) ),
+	wp_json_encode( array( 'rights' => array( 'basis' => 'own', 'recorded' => array( 'at' => 'x', 'by' => '7', 'through' => 'agent' ) ) ) ),
+);
+foreach ( $damaged as $index => $raw ) {
+	rt_assert( null === Free_Library_Bibliography_Service::rights_from_extra( $raw ), 'rights: a damaged statement reads as none (' . $index . ')' );
+}
+
+$stated = Free_Library_Bibliography_Service::extra_with_rights( '{"opaque":{"keep":true}}', $permission + array( 'date' => '', 'note' => '' ), 7 );
+$read   = Free_Library_Bibliography_Service::rights_from_extra( $stated );
+rt_assert( is_array( $read ) && 'Example Press' === $read['from'] && 7 === $read['recorded']['by'] && 'agent' === $read['recorded']['through'] && 1 === preg_match( '/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $read['recorded']['at'] ), 'rights: stored with who, when in UTC and by which way' );
+rt_assert( array( 'keep' => true ) === json_decode( $stated, true )['opaque'], 'rights: other metadata stays' );
+rt_assert( '{"opaque":{"keep":true}}' === Free_Library_Bibliography_Service::extra_with_rights( $stated, array( 'basis' => '', 'from' => '', 'date' => '', 'note' => '' ), 7 ), 'rights: taking back leaves the rest' );
+rt_assert( is_wp_error( Free_Library_Bibliography_Service::extra_with_rights( '{broken', $read['recorded'], 7 ) ), 'rights: a record is not a statement' );
+
+// Saves of the whole form keep it, and never take it from the request.
+$forged = wp_json_encode( array( 'rights' => array( 'basis' => 'own', 'recorded' => $record ), 'opaque' => 1 ) );
+foreach ( array( '{"opaque":2}', $forged, '', null, '[]' ) as $incoming ) {
+	$merged = Free_Library_Bibliography_Service::preserve_protected_extra( $stated, $incoming );
+	rt_assert( $read === Free_Library_Bibliography_Service::rights_from_extra( $merged ), 'rights: a form save keeps the statement: ' . var_export( $incoming, true ) );
+}
+foreach ( array( null, '', '{"opaque":2}' ) as $stored ) {
+	$merged = Free_Library_Bibliography_Service::preserve_protected_extra( $stored, $forged );
+	rt_assert( array( 'opaque' => 1 ) === json_decode( $merged, true ), 'rights: a form save cannot state them: ' . var_export( $stored, true ) );
+}
+
+// PATCH with rights only changes the statement and the revision, nothing else.
+rt_reset();
+rt_item( 300, array( 'extra_data' => '{"opaque":{"keep":true},"bibliography_provenance":{"prepared_by":"Editor","authorisation":{"basis":"gift"}}}' ) );
+rt_item( 301 );
+rt_edge( 300, 301, 'translation_of' );
+$GLOBALS['rt_editable'] = array( 300 );
+$before_item            = $GLOBALS['rt_db']->tables['items'][300];
+$before_edges           = $GLOBALS['rt_db']->tables['relations'];
+$saved                  = Free_Library_Bibliography_Service::save_bibliography( 300, array( 'expected_revision' => 1, 'rights' => $permission ), 7, 'edit' );
+$after_item             = $GLOBALS['rt_db']->tables['items'][300];
+$after_extra            = json_decode( $after_item['extra_data'], true );
+unset( $after_extra['rights'] );
+rt_assert( ! is_wp_error( $saved ) && 'Example Press' === $saved['rights']['from'] && 7 === $saved['rights']['recorded']['by'], 'rights PATCH: saved and returned with its record' );
+rt_assert( $before_edges === $GLOBALS['rt_db']->tables['relations'] && json_decode( $before_item['extra_data'], true ) === $after_extra, 'rights PATCH: relations and other metadata unchanged' );
+rt_assert( array_diff_key( $before_item, array_flip( array( 'extra_data', 'content_revision' ) ) ) === array_diff_key( $after_item, array_flip( array( 'extra_data', 'content_revision' ) ) ) && 2 === $after_item['content_revision'], 'rights PATCH: no other column changes' );
+$view = Free_Library_Bibliography_Service::get_bibliography( 300 );
+rt_assert( 'Example Press' === $view['rights']['from'] && ! isset( $view['rights']['recorded'] ), 'rights GET: readers are not told who recorded it' );
+$later = Free_Library_Bibliography_Service::save_bibliography( 300, array( 'expected_revision' => 2, 'language_codes' => array( 'en' ) ), 7, 'edit' );
+rt_assert( ! is_wp_error( $later ) && $saved['rights'] === $later['rights'], 'rights: a section left out stays' );
+$stale = Free_Library_Bibliography_Service::save_bibliography( 300, array( 'expected_revision' => 2, 'rights' => array( 'basis' => 'own' ) ), 7 );
+rt_assert( is_wp_error( $stale ) && 409 === rt_status( $stale ), 'rights PATCH: guarded by the revision' );
+rt_assert( 'Example Press' === Free_Library_Bibliography_Service::get_bibliography( 300 )['rights']['from'], 'rights: a refused save leaves the statement' );
+$client_record = Free_Library_Bibliography_Service::save_bibliography( 300, array( 'expected_revision' => 3, 'rights' => $saved['rights'] ), 7 );
+rt_assert( is_wp_error( $client_record ) && 'bibliography_rights_invalid' === $client_record->get_error_code(), 'rights PATCH: a record sent by a client is refused' );
+
+// The statement cannot be taken back while an edition made by machine is offered.
+$take_back = array( 'expected_revision' => 3, 'rights' => array( 'basis' => '' ) );
+$offered   = array(
+	'the edition itself' => array( array( 'id' => 3001 ), 3001 ),
+	'a copy of one'      => array( array( 'id' => 3002, 'source_version_id' => 2001 ), 2001 ),
+);
+foreach ( $offered as $case => $setup ) {
+	rt_version( $setup[0]['id'], 300, $setup[0] + array( 'readiness_status' => 'ready', 'source_metadata' => null ) );
+	$GLOBALS['rt_db']->editions = array( $setup[1] => array( 'version_id' => $setup[1] ) );
+	$refused                    = Free_Library_Bibliography_Service::save_bibliography( 300, $take_back, 7 );
+	rt_assert( is_wp_error( $refused ) && 'bibliography_rights_needed' === $refused->get_error_code() && 409 === rt_status( $refused ), 'rights needed: ' . $case );
+	$GLOBALS['rt_db']->tables['versions'] = array();
+}
+rt_assert( 3 === $GLOBALS['rt_db']->tables['items'][300]['content_revision'], 'rights needed: nothing changes' );
+rt_version( 3001, 300, array( 'readiness_status' => 'waiting', 'source_metadata' => null ) );
+rt_version( 3003, 300, array( 'readiness_status' => 'ready', 'source_metadata' => wp_json_encode( array( Free_Library_Version_Withdrawal::MARKER_KEY => array() ) ) ) );
+$GLOBALS['rt_db']->editions = array( 3001 => array( 'version_id' => 3001 ), 3003 => array( 'version_id' => 3003 ) );
+$taken                      = Free_Library_Bibliography_Service::save_bibliography( 300, $take_back, 7 );
+rt_assert( ! is_wp_error( $taken ) && null === $taken['rights'], 'rights: taken back when the editions wait or are withdrawn' );
 
 fwrite( STDOUT, "resource-translation-backend: {$GLOBALS['rt_pass']} passed, {$GLOBALS['rt_fail']} failed\n" );
 exit( $GLOBALS['rt_fail'] > 0 ? 1 : 0 );

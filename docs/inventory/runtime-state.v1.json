@@ -1974,6 +1974,19 @@
         "type": "action",
         "hook": "free_library_daily_gc",
         "target": null,
+        "callback": "Free_Library_Derived_Editions::sweep",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-derived-editions.php",
+          "anchor": "Free_Library_Derived_Editions::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
         "callback": "Free_Library_Copy_Into_Library::daily",
         "priority": 10,
         "accepted_args": 0,
@@ -4004,7 +4017,7 @@
         "path": "free-library/includes/class-free-library-database.php",
         "anchor": "Free_Library_Database"
       },
-      "ownership": "How each edition made by machine was made (ADR-0209), one row for each such version; swept daily after its version. Shown to those who may edit the item."
+      "ownership": "How an edition made by machine was made (ADR-0209), one row per version; swept daily once its version is gone. Shown to editors of the item; readers are told its kind and source."
     },
     {
       "key": "document_fingerprints",

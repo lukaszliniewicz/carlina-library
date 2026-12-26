@@ -2854,6 +2854,7 @@ class Free_Library_Item_Read_Service {
 			'date_end'              => $item->date_end ?? null,
 
 			'extra_data'            => $this->item_extra_data_for_response( $item->extra_data ?? '' ),
+			'rights'                => $this->item_rights_for_response( $item->extra_data ?? '', true ),
 
 			'taxonomies'            => array(),
 			'authors'               => array(),
@@ -3818,6 +3819,7 @@ class Free_Library_Item_Read_Service {
 		$data['extent']             = stripslashes( $item->extent ?? '' );
 		$data['date_display']       = stripslashes( $item->date_display ?? '' );
 		$data['extra_data']         = $this->item_extra_data_for_response( $item->extra_data ?? '' );
+		$data['rights']             = $this->item_rights_for_response( $item->extra_data ?? '', false );
 		$projection                 = Free_Library_LMS_Projection_Classifier::classify( $data );
 		$data['lms_authority_kind'] = $projection['kind'];
 		$data['lms_managed']        = in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true );
@@ -4699,7 +4701,24 @@ class Free_Library_Item_Read_Service {
 		unset( $extra_data['file_operation_receipts_v1'] );
 		unset( $extra_data['issue_request'] );
 		unset( $extra_data[ Free_Library_Recommendations::META_KEY ] );
+		// Shown as `rights`, so that who recorded it stays with the editors.
+		unset( $extra_data['rights'] );
 		return $extra_data;
+	}
+
+	/**
+	 * The item's statement of rights, or null.
+	 *
+	 * @param mixed $raw      Raw item `extra_data` value.
+	 * @param bool  $recorded Whether to say who recorded it, for those who edit.
+	 * @return array<string,mixed>|null
+	 */
+	private function item_rights_for_response( $raw, bool $recorded ): ?array {
+		$rights = class_exists( 'Free_Library_Bibliography_Service' ) ? Free_Library_Bibliography_Service::rights_from_extra( $raw ) : null;
+		if ( null !== $rights && ! $recorded ) {
+			unset( $rights['recorded'] );
+		}
+		return $rights;
 	}
 
 	/**
@@ -4864,7 +4883,7 @@ class Free_Library_Item_Read_Service {
 			$normalized = sanitize_key( (string) $key );
 			if (
 				0 === strpos( $normalized, 'lms_' )
-				|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'periodical_cover_collage_v1', 'issue_request' ), true )
+				|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'periodical_cover_collage_v1', 'issue_request', 'rights' ), true )
 				|| Free_Library_Recommendations::META_KEY === $key
 			) {
 				continue;

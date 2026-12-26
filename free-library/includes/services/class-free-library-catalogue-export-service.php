@@ -2097,6 +2097,13 @@ final class Free_Library_Catalogue_Export_Service {
 				$parent = 'item:' . $parent_slug;
 			}
 		}
+		$rights = Free_Library_Bibliography_Service::rights_from_extra( $row['extra_data'] ?? null );
+		if ( 'public' === $this->scope ) {
+			unset( $rights['recorded'] );
+		} else {
+			// No export names a user.
+			unset( $rights['recorded']['by'] );
+		}
 		return array(
 			'id'                   => $item,
 			'title'                => (string) ( $row['title'] ?? '' ),
@@ -2132,6 +2139,7 @@ final class Free_Library_Catalogue_Export_Service {
 			'terms'                => $terms[ $id ] ?? array(),
 			'shared_access_count'  => $shared[ $id ] ?? 0,
 			'origin'               => $this->origin( $row, $id ),
+			'rights'               => $rights,
 		);
 	}
 

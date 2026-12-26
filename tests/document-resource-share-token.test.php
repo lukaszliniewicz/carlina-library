@@ -158,6 +158,11 @@ final class Free_Library_Bibliography_Service {
 	public static function language_codes_from_extra( $extra ) {
 		unset( $extra );
 		return null; }
+	public static function rights_from_extra( $extra ) {
+		unset( $extra );
+		return null;
+	}
+
 	public static function provenance_from_extra( $extra ) {
 		unset( $extra );
 		return array(
