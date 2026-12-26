@@ -53,6 +53,11 @@ final class Editorial_Publication_Withdrawal_DB extends wpdb {
 	 * @var bool Whether the exact host course-language update succeeded natively. */
 	public bool $withdrawal_language_update_executed = false;
 
+	/** Fixture fault witness.
+	 *
+	 * @var bool Whether the host's update of the course's calendar sessions succeeded natively. */
+	public bool $withdrawal_calendar_hide_executed = false;
+
 	/**
 	 * Execute every ordinary statement natively, injecting only the named fault.
 	 *
@@ -89,6 +94,9 @@ final class Editorial_Publication_Withdrawal_DB extends wpdb {
 		}
 		if ( $success && $this->is_language_update( $sql ) ) {
 			$this->withdrawal_language_update_executed = true;
+		}
+		if ( $success && $this->matches_update( $sql, $this->prefix . 'iarf_cal_events', 'source_id', $this->withdrawal_course_id ) ) {
+			$this->withdrawal_calendar_hide_executed = true;
 		}
 
 		if ( ! $is_commit || ! $success || $this->withdrawal_fault_fired || ! in_array( $this->withdrawal_fault, array( 'commit_false', 'commit_throw' ), true ) ) {
