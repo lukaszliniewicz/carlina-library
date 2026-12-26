@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:629
+#: free-library/free-library.php:630
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:727
+#: free-library/free-library.php:728
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:728
+#: free-library/free-library.php:729
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:740
+#: free-library/free-library.php:741
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:760
+#: free-library/free-library.php:761
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:776
+#: free-library/free-library.php:777
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -158,20 +158,20 @@ msgstr ""
 msgid "Google authorization changed. Reload and try again."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:250
-#: free-library/includes/class-free-library-mcp-server.php:258
+#: free-library/includes/class-free-library-mcp-server.php:251
+#: free-library/includes/class-free-library-mcp-server.php:259
 msgid "A WordPress Application Password is required."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:266
+#: free-library/includes/class-free-library-mcp-server.php:267
 msgid "Editorial permissions are required to use the Free Library MCP server."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:2894
+#: free-library/includes/class-free-library-mcp-server.php:3000
 msgid "Translation runs are unavailable."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:3898
+#: free-library/includes/class-free-library-mcp-server.php:4022
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:783
 msgid "The bulk text item workflow has been retired. Use revisioned item relation commands for categories and the complete item edit form for tags."
 msgstr ""
@@ -605,7 +605,7 @@ msgstr ""
 #: src/components/manage/TypeManager.tsx:311
 #: src/components/modals/merge/MergeChanges.tsx:20
 #: src/components/my-library/CreateCollectionDialog.tsx:76
-#: src/components/toc/VersionTocEditor.tsx:473
+#: src/components/toc/VersionTocEditor.tsx:474
 #: src/setup/SetupAssistant.tsx:451
 #: src/setup/wizard/Questions.tsx:174
 #: src/setup/wizard/stepNames.ts:9
@@ -1633,14 +1633,14 @@ msgstr ""
 #: free-library/includes/free-library-first-paint.php:167
 #: src/components/manage/sources/importWords.ts:11
 #: src/components/reader/ReaderView.tsx:103
-#: src/components/toc/VersionTocEditor.tsx:35
+#: src/components/toc/VersionTocEditor.tsx:36
 #: src/utils/contributorRoles.ts:6
 msgid "Translator"
 msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:168
 #: src/components/reader/ReaderView.tsx:105
-#: src/components/toc/VersionTocEditor.tsx:36
+#: src/components/toc/VersionTocEditor.tsx:37
 #: src/utils/contributorRoles.ts:8
 msgid "Compiler"
 msgstr ""
@@ -1648,7 +1648,7 @@ msgstr ""
 #. translators: APA citation role label for a contributor to a recording.
 #: free-library/includes/free-library-first-paint.php:169
 #: src/components/reader/ReaderView.tsx:109
-#: src/components/toc/VersionTocEditor.tsx:37
+#: src/components/toc/VersionTocEditor.tsx:38
 #: src/utils/citation.ts:311
 #: src/utils/contributorRoles.ts:9
 msgid "Contributor"
@@ -1656,7 +1656,7 @@ msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:170
 #: src/components/reader/ReaderView.tsx:107
-#: src/components/toc/VersionTocEditor.tsx:38
+#: src/components/toc/VersionTocEditor.tsx:39
 #: src/utils/contributorRoles.ts:10
 msgid "Corporate author"
 msgstr ""
@@ -1840,7 +1840,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:227
 #: src/components/toc/ItemTableOfContents.tsx:146
 #: src/components/toc/ItemTableOfContents.tsx:269
-#: src/components/toc/VersionTocEditor.tsx:857
+#: src/components/toc/VersionTocEditor.tsx:858
 msgid "Table of contents"
 msgstr ""
 
@@ -2049,7 +2049,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:700
 #: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:97
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:147
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:204
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:262
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:32
 #: free-library/includes/services/class-free-library-highlight-service.php:572
 #: free-library/includes/services/class-free-library-settings-service.php:422
@@ -2061,28 +2061,28 @@ msgid "You are not allowed to export the Library catalogue."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php:175
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3302
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3437
 msgid "The export section is not known."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php:180
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3304
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3439
 msgid "The page size must be between 1 and 500."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php:184
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3303
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3438
 msgid "The export cursor is not valid for this section."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php:222
 #: free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php:240
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3301
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3436
 msgid "The export scope must be all or public."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php:235
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3298
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3433
 msgid "The catalogue export is unavailable on this installation."
 msgstr ""
 
@@ -2557,7 +2557,7 @@ msgid "Trash pagination must use an integer limit from 1 to 100 and a non-negati
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:461
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:402
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:448
 msgid "The request body must be a JSON object."
 msgstr ""
 
@@ -3592,58 +3592,62 @@ msgstr ""
 msgid "The taxonomy terms could not be saved."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:155
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:166
+msgid "The body takes entries, an array, and dry_run, true or false."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:213
 msgid "A positive version ID is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:163
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:170
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:221
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:228
 msgid "context must be view or edit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:179
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:216
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:237
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:274
 msgid "You do not have permission to edit this version TOC."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:240
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:298
 msgid "The draft body contains an unsupported field."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:243
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:301
 msgid "expected_revision must be a non-negative integer."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:246
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:304
 msgid "source_kind must be manual or pdf_agent."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:249
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:307
 msgid "entries must be an array."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:252
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:310
 msgid "warnings must be an array."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:270
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:328
 msgid "The publish body requires only a positive integer expected_revision."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:307
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:353
 #: free-library/includes/services/class-free-library-item-file-service.php:4674
 msgid "The media version was not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:314
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:319
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:327
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:360
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:365
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:373
 #: free-library/includes/services/class-free-library-doctor.php:231
 #: free-library/includes/services/class-free-library-item-file-service.php:4673
 msgid "The item was not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:323
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:369
 msgid "The TOC access policy is unavailable."
 msgstr ""
 
@@ -4249,31 +4253,31 @@ msgstr ""
 msgid "This file is too large."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3299
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3434
 msgid "The catalogue could not be read safely for export."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3300
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3435
 msgid "A catalogue record could not be encoded for export."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3305
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3440
 msgid "The catalogue changed during the export. Start a new export."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3306
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3441
 msgid "A catalogue record exceeds the export size limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3307
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3442
 msgid "The requested page exceeds the export size limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3308
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3443
 msgid "The export output could not be written completely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-catalogue-export-service.php:3312
+#: free-library/includes/services/class-free-library-catalogue-export-service.php:3447
 msgid "The catalogue export could not be completed."
 msgstr ""
 
@@ -4288,11 +4292,11 @@ msgid "Could not load the comments."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-contents-index.php:309
-#: free-library/includes/services/class-free-library-contents-search.php:501
+#: free-library/includes/services/class-free-library-contents-search.php:665
 msgid "The contents entries are temporarily unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contents-search.php:125
+#: free-library/includes/services/class-free-library-contents-search.php:226
 #: free-library/includes/services/class-free-library-item-read-service.php:1043
 #: free-library/includes/services/class-free-library-item-read-service.php:1051
 #: free-library/includes/services/class-free-library-item-read-service.php:1067
@@ -4300,8 +4304,52 @@ msgstr ""
 msgid "The selected search fields are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contents-search.php:130
+#: free-library/includes/services/class-free-library-contents-search.php:231
 msgid "Give words to search for, or a person."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:266
+msgid "Give between 1 and 500 entries."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:272
+msgid "Every entry needs its ID."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:276
+msgid "An entry is named twice."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:280
+msgid "An entry has an unsupported field."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:286
+msgid "That genre is not known."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:294
+msgid "same_as takes version_id and entry_id, or null."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:343
+msgid "You may not edit this table of contents."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:438
+msgid "The list has no entry with that ID. Read it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:1099
+msgid "The entries are being changed by somebody else. Nothing was saved; try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:1104
+msgid "What is known about the entries cannot be read or saved at the moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:1129
+msgid "The other entry was not found."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-copy-into-library.php:91
@@ -6331,7 +6379,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:23
 #: src/components/manage/doctor/FindingRow.tsx:54
 #: src/components/modals/merge/MergeChanges.tsx:210
-#: src/components/toc/VersionTocEditor.tsx:61
+#: src/components/toc/VersionTocEditor.tsx:62
 msgid "Draft"
 msgstr ""
 
@@ -7740,8 +7788,8 @@ msgid "Showing %1$s of %2$s available resources."
 msgstr ""
 
 #: src/components/AuthorProfile.tsx:357
-#: src/components/contents-entries/AuthorContributions.tsx:125
-#: src/components/contents-entries/ContentsSearchResults.tsx:107
+#: src/components/contents-entries/AuthorContributions.tsx:129
+#: src/components/contents-entries/ContentsSearchResults.tsx:113
 #: src/components/highlights/HighlightManager.tsx:546
 #: src/components/Manage.tsx:279
 #: src/components/Manage.tsx:285
@@ -7750,6 +7798,7 @@ msgstr ""
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/files/WhereFilesGo.tsx:141
 #: src/components/manage/LibrarySettings.tsx:934
+#: src/components/toc/contributions/EntryKinds.tsx:90
 #: src/index.tsx:699
 #: src/setup/SetupAssistant.tsx:352
 #: src/setup/wizard/GuidedSetup.tsx:264
@@ -7837,7 +7886,7 @@ msgid "Next"
 msgstr ""
 
 #: src/components/Browse.tsx:375
-#: src/components/contents-entries/EntryParts.tsx:50
+#: src/components/contents-entries/EntryParts.tsx:80
 msgid "Your sign-in changed. Reload this page to load results."
 msgstr ""
 
@@ -7926,7 +7975,7 @@ msgstr ""
 #: src/components/modals/BookSearchModal.tsx:103
 #: src/components/reader/ReaderView.tsx:99
 #: src/components/ScrollToTop.tsx:68
-#: src/components/toc/VersionTocEditor.tsx:33
+#: src/components/toc/VersionTocEditor.tsx:34
 #: src/utils/contributorRoles.ts:4
 msgid "Author"
 msgstr ""
@@ -7972,8 +8021,8 @@ msgstr[1] ""
 
 #: src/components/Browse.tsx:748
 #: src/components/comments/CommentsSection.tsx:70
-#: src/components/contents-entries/AuthorContributions.tsx:64
-#: src/components/contents-entries/ContentsSearchResults.tsx:46
+#: src/components/contents-entries/AuthorContributions.tsx:68
+#: src/components/contents-entries/ContentsSearchResults.tsx:47
 #: src/components/filters/FilterPanel.tsx:83
 #: src/components/filters/FilterPanel.tsx:107
 #: src/components/form/CollectionSelector.tsx:137
@@ -7984,6 +8033,8 @@ msgstr[1] ""
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:136
 #: src/components/reader/ReaderView.tsx:1533
+#: src/components/toc/contributions/EntryKinds.tsx:97
+#: src/components/toc/contributions/SameWorkPicker.tsx:73
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
 #: src/setup/AdoptionPanel.tsx:783
 msgid "Retry"
@@ -8345,56 +8396,61 @@ msgid "Your comment is too long. Shorten it and try again."
 msgstr ""
 
 #. translators: %s: the person's name as the volume prints it.
-#: src/components/contents-entries/AuthorContributions.tsx:31
+#: src/components/contents-entries/AuthorContributions.tsx:34
 #, js-format
 msgid "Printed as %s"
 msgstr ""
 
-#: src/components/contents-entries/AuthorContributions.tsx:46
+#: src/components/contents-entries/AuthorContributions.tsx:49
 msgid "With:"
 msgstr ""
 
-#: src/components/contents-entries/AuthorContributions.tsx:62
+#: src/components/contents-entries/AuthorContributions.tsx:66
 msgid "Papers and chapters could not be loaded."
 msgstr ""
 
-#: src/components/contents-entries/AuthorContributions.tsx:80
-#: src/components/contents-entries/ContentsSearchResults.tsx:64
+#: src/components/contents-entries/AuthorContributions.tsx:84
+#: src/components/contents-entries/ContentsSearchResults.tsx:65
 #: src/components/modals/merge/MergeChanges.tsx:189
 msgid "Papers and chapters"
 msgstr ""
 
-#: src/components/contents-entries/AuthorContributions.tsx:113
-#: src/components/contents-entries/ContentsSearchResults.tsx:95
+#: src/components/contents-entries/AuthorContributions.tsx:117
+#: src/components/contents-entries/ContentsSearchResults.tsx:101
 msgid "Could not load more. Please try again."
 msgstr ""
 
-#: src/components/contents-entries/AuthorContributions.tsx:126
-#: src/components/contents-entries/ContentsSearchResults.tsx:108
+#: src/components/contents-entries/AuthorContributions.tsx:130
+#: src/components/contents-entries/ContentsSearchResults.tsx:114
+#: src/components/toc/contributions/SameWorkPicker.tsx:144
 msgid "Show more papers and chapters"
 msgstr ""
 
-#: src/components/contents-entries/ContentsSearchResults.tsx:44
+#: src/components/contents-entries/ContentsSearchResults.tsx:45
 msgid "Tables of contents could not be searched."
 msgstr ""
 
-#: src/components/contents-entries/ContentsSearchResults.tsx:67
+#: src/components/contents-entries/ContentsSearchResults.tsx:68
 msgid "Found in the tables of contents of books and journals."
 msgstr ""
 
-#: src/components/contents-entries/ContentsSearchResults.tsx:113
+#: src/components/contents-entries/ContentsSearchResults.tsx:119
 msgid "There may be more. Add a word to narrow the search."
 msgstr ""
 
 #. translators: %s: page number or printed page label, abbreviated as in a book's contents.
 #. translators: %s: PDF page number.
 #. translators: %s: page number in an in-text citation, such as "p. 12".
-#: src/components/contents-entries/EntryParts.tsx:41
+#: src/components/contents-entries/EntryParts.tsx:42
 #: src/components/reader/ReaderView.tsx:160
 #: src/components/toc/ItemTableOfContents.tsx:52
 #: src/utils/citation.ts:747
 #, js-format
 msgid "p. %s"
+msgstr ""
+
+#: src/components/contents-entries/EntryParts.tsx:52
+msgid "Also in:"
 msgstr ""
 
 #: src/components/EmbedCollection.tsx:135
@@ -9265,7 +9321,7 @@ msgid "Approved"
 msgstr ""
 
 #: src/components/form/ItemLocalizationPanel.tsx:26
-#: src/components/toc/VersionTocEditor.tsx:63
+#: src/components/toc/VersionTocEditor.tsx:64
 msgid "Published"
 msgstr ""
 
@@ -9372,7 +9428,8 @@ msgstr ""
 #: src/components/manage/sources/ProposalEdit.tsx:226
 #: src/components/reader/ReaderNote.tsx:521
 #: src/components/reader/ReaderNotesPanel.tsx:679
-#: src/components/toc/VersionTocEditor.tsx:1043
+#: src/components/toc/contributions/EntryKinds.tsx:152
+#: src/components/toc/VersionTocEditor.tsx:1051
 #: src/components/translation/TranslationBibliographyPanel.tsx:1201
 #: src/setup/SetupAssistant.tsx:315
 #: src/setup/SetupAssistant.tsx:321
@@ -9381,7 +9438,7 @@ msgid "Saving…"
 msgstr ""
 
 #: src/components/form/ItemLocalizationPanel.tsx:313
-#: src/components/toc/VersionTocEditor.tsx:1044
+#: src/components/toc/VersionTocEditor.tsx:1052
 msgid "Save draft"
 msgstr ""
 
@@ -9846,7 +9903,7 @@ msgstr ""
 #: src/components/form/useEditorLeaveGuard.ts:40
 #: src/components/Manage.tsx:116
 #: src/components/manage/translations/reviewWords.tsx:93
-#: src/components/toc/VersionTocEditor.tsx:1054
+#: src/components/toc/VersionTocEditor.tsx:1062
 msgid "Discard changes"
 msgstr ""
 
@@ -10369,7 +10426,7 @@ msgstr ""
 #: src/components/item-view/ItemFileLinks.tsx:11
 #: src/components/manage/ModerationQueue.tsx:183
 #: src/components/modals/EditCollectionModal.tsx:219
-#: src/components/toc/VersionTocEditor.tsx:581
+#: src/components/toc/VersionTocEditor.tsx:582
 msgid "View"
 msgstr ""
 
@@ -13233,7 +13290,7 @@ msgid "Give every quick filter a label before saving."
 msgstr ""
 
 #: src/components/manage/QuickFiltersManager.tsx:157
-#: src/components/toc/VersionTocEditor.tsx:1120
+#: src/components/toc/VersionTocEditor.tsx:1128
 msgid "Reload page"
 msgstr ""
 
@@ -15243,7 +15300,7 @@ msgstr ""
 
 #: src/components/manage/sources/importWords.ts:10
 #: src/components/reader/ReaderView.tsx:101
-#: src/components/toc/VersionTocEditor.tsx:34
+#: src/components/toc/VersionTocEditor.tsx:35
 #: src/utils/contributorRoles.ts:5
 msgid "Editor"
 msgstr ""
@@ -17785,6 +17842,7 @@ msgid "Look for another record of the same person"
 msgstr ""
 
 #: src/components/modals/merge/AddPerson.tsx:69
+#: src/components/toc/contributions/SameWorkPicker.tsx:71
 msgid "The search did not answer. Please try again."
 msgstr ""
 
@@ -18074,7 +18132,7 @@ msgid "Start at"
 msgstr ""
 
 #: src/components/modals/ShareModal.tsx:577
-#: src/components/toc/VersionTocEditor.tsx:324
+#: src/components/toc/VersionTocEditor.tsx:325
 msgid "PDF page"
 msgstr ""
 
@@ -20548,6 +20606,119 @@ msgstr ""
 msgid "Page not found"
 msgstr ""
 
+#: src/components/toc/contributions/EntryKinds.tsx:80
+msgid "What each entry is, and where else it is printed"
+msgstr ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:83
+msgid "Readers see this in the search and on the pages of people. Every change is saved at once; you need not publish the contents again."
+msgstr ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:95
+msgid "This could not be loaded."
+msgstr ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:104
+msgid "The connection failed. Below is what is stored now."
+msgstr ""
+
+#. translators: %d: number of entries.
+#: src/components/toc/contributions/EntryKinds.tsx:114
+#, js-format
+msgid "%d entry names a person and has no kind yet:"
+msgid_plural "%d entries name a person and have no kind yet:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:146
+msgid "Set for all of them"
+msgstr ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:153
+msgid "Saved."
+msgstr ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:163
+#: src/components/toc/VersionTocEditor.tsx:222
+msgid "Untitled heading"
+msgstr ""
+
+#. translators: %s: Volume, year, language and title of the same paper elsewhere.
+#: src/components/toc/contributions/EntryKinds.tsx:188
+#, js-format
+msgid "Also in: %s"
+msgstr ""
+
+#. translators: %d: number of other volumes.
+#: src/components/toc/contributions/EntryKinds.tsx:197
+#, js-format
+msgid "And in %d volume that you cannot edit."
+msgid_plural "And in %d volumes that you cannot edit."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: Title of a paper.
+#: src/components/toc/contributions/EntryKinds.tsx:217
+#, js-format
+msgid "Say where else “%s” is printed"
+msgstr ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:226
+msgid "Add another place"
+msgstr ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:230
+msgid "Also printed elsewhere?"
+msgstr ""
+
+#. translators: %s: Title of a paper.
+#: src/components/toc/contributions/EntryKinds.tsx:241
+#, js-format
+msgid "“%s” is a work of its own: remove its links"
+msgstr ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:253
+msgid "Not the same work"
+msgstr ""
+
+#. translators: %s: Title of a paper or a heading.
+#: src/components/toc/contributions/EntryKinds.tsx:266
+#, js-format
+msgid "What “%s” is"
+msgstr ""
+
+#: src/components/toc/contributions/EntryKinds.tsx:276
+msgid "Not said"
+msgstr ""
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:41
+msgid "The same work elsewhere"
+msgstr ""
+
+#. translators: %s: Title of a paper.
+#: src/components/toc/contributions/SameWorkPicker.tsx:51
+#, js-format
+msgid "Where else is “%s” printed? It may have another title there, for example in another language."
+msgstr ""
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:59
+msgid "Look for a person or a title"
+msgstr ""
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:82
+msgid "No other published table of contents has anything like this."
+msgstr ""
+
+#. translators: 1: Title of a paper, 2: title of the volume that has it.
+#: src/components/toc/contributions/SameWorkPicker.tsx:125
+#, js-format
+msgid "Choose “%1$s” in “%2$s”"
+msgstr ""
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:131
+msgid "Choose"
+msgstr ""
+
 #: src/components/toc/ItemTableOfContents.tsx:156
 msgid "Your connection or account changed. Reload the library to load contents."
 msgstr ""
@@ -20588,245 +20759,241 @@ msgid_plural "%s entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/toc/VersionTocEditor.tsx:44
+#: src/components/toc/VersionTocEditor.tsx:45
 msgid "Extracted from EPUB 3 navigation"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:46
+#: src/components/toc/VersionTocEditor.tsx:47
 msgid "Extracted from EPUB 2 navigation"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:48
+#: src/components/toc/VersionTocEditor.tsx:49
 msgid "Prepared by an assistant"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:50
+#: src/components/toc/VersionTocEditor.tsx:51
 msgid "Extracted from the PDF outline"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:52
+#: src/components/toc/VersionTocEditor.tsx:53
 msgid "Manually edited"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:54
+#: src/components/toc/VersionTocEditor.tsx:55
 msgid "No source yet"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:65
+#: src/components/toc/VersionTocEditor.tsx:66
 msgid "Published with newer draft"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:67
+#: src/components/toc/VersionTocEditor.tsx:68
 msgid "Empty"
 msgstr ""
 
 #. translators: %s: entry number within its current table-of-contents level.
-#: src/components/toc/VersionTocEditor.tsx:195
+#: src/components/toc/VersionTocEditor.tsx:196
 #, js-format
 msgid "Contents entry %s"
 msgstr ""
 
 #. translators: %s: title of this subsection's parent heading.
-#: src/components/toc/VersionTocEditor.tsx:220
+#: src/components/toc/VersionTocEditor.tsx:221
 #, js-format
 msgid "Subsection of %s"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:221
-msgid "Untitled heading"
-msgstr ""
-
-#: src/components/toc/VersionTocEditor.tsx:231
+#: src/components/toc/VersionTocEditor.tsx:232
 msgid "Heading"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:244
+#: src/components/toc/VersionTocEditor.tsx:245
 msgid "Chapter, article, or section title"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:268
+#: src/components/toc/VersionTocEditor.tsx:269
 msgid "Published part (volume or booklet)"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:277
+#: src/components/toc/VersionTocEditor.tsx:278
 msgid "Move up"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:278
+#: src/components/toc/VersionTocEditor.tsx:279
 msgid "Move entry up"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:287
+#: src/components/toc/VersionTocEditor.tsx:288
 msgid "Move down"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:288
+#: src/components/toc/VersionTocEditor.tsx:289
 msgid "Move entry down"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:297
+#: src/components/toc/VersionTocEditor.tsx:298
 msgid "Remove entry"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:298
+#: src/components/toc/VersionTocEditor.tsx:299
 msgid "Remove contents entry"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:316
+#: src/components/toc/VersionTocEditor.tsx:317
 msgid "Open this heading at a reader location"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:351
+#: src/components/toc/VersionTocEditor.tsx:352
 msgid "Printed page label (optional)"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:368
+#: src/components/toc/VersionTocEditor.tsx:369
 msgid "e.g. iii or 27"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:378
+#: src/components/toc/VersionTocEditor.tsx:379
 msgid "EPUB document link"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:400
+#: src/components/toc/VersionTocEditor.tsx:401
 msgid "Entry credits"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:416
+#: src/components/toc/VersionTocEditor.tsx:417
 msgid "Add person or organization"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:443
+#: src/components/toc/VersionTocEditor.tsx:444
 msgid "Contributor role"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:474
+#: src/components/toc/VersionTocEditor.tsx:475
 msgid "Contributor name"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:487
+#: src/components/toc/VersionTocEditor.tsx:488
 msgid "Remove contributor credit"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:488
+#: src/components/toc/VersionTocEditor.tsx:489
 msgid "Remove credit"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:515
+#: src/components/toc/VersionTocEditor.tsx:516
 msgid "Display name (optional)"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:516
+#: src/components/toc/VersionTocEditor.tsx:517
 msgid "Contributor display name"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:541
+#: src/components/toc/VersionTocEditor.tsx:542
 msgid "Author ID (optional)"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:542
+#: src/components/toc/VersionTocEditor.tsx:543
 msgid "Linked Library author ID"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:563
+#: src/components/toc/VersionTocEditor.tsx:564
 msgid "Unlink"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:571
+#: src/components/toc/VersionTocEditor.tsx:572
 msgid "Link author"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:597
+#: src/components/toc/VersionTocEditor.tsx:598
 msgid "Add subsection"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:723
+#: src/components/toc/VersionTocEditor.tsx:724
 msgid "Unsaved changes discarded."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:725
+#: src/components/toc/VersionTocEditor.tsx:726
 msgid "Draft saved. The published contents have not changed."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:727
+#: src/components/toc/VersionTocEditor.tsx:728
 msgid "Draft cleared. Any published contents remain unchanged."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:729
+#: src/components/toc/VersionTocEditor.tsx:730
 msgid "Table of contents published."
 msgstr ""
 
 #. translators: %s: table-of-contents revision number.
-#: src/components/toc/VersionTocEditor.tsx:838
+#: src/components/toc/VersionTocEditor.tsx:839
 #, js-format
 msgid "Revision %s"
 msgstr ""
 
 #. translators: %s: number of EPUB table-of-contents extraction warnings.
-#: src/components/toc/VersionTocEditor.tsx:844
+#: src/components/toc/VersionTocEditor.tsx:845
 #, js-format
 msgid "%s extraction warning"
 msgid_plural "%s extraction warnings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/toc/VersionTocEditor.tsx:860
+#: src/components/toc/VersionTocEditor.tsx:861
 msgid "Review extracted headings or build a navigation tree. Saving changes updates the draft; publishing is a separate step."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:874
+#: src/components/toc/VersionTocEditor.tsx:875
 msgid "Keep chapter and part numbers printed in the source. Do not add list numbering; leave unnumbered headings unnumbered."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:884
+#: src/components/toc/VersionTocEditor.tsx:885
 msgid "Document version"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:911
+#: src/components/toc/VersionTocEditor.tsx:912
 msgid "Loading the table of contents…"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:929
+#: src/components/toc/VersionTocEditor.tsx:930
 msgid "The document changed."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:930
+#: src/components/toc/VersionTocEditor.tsx:931
 msgid "Review its locations again before publishing. A stale published table is hidden from readers."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:977
+#: src/components/toc/VersionTocEditor.tsx:985
 msgid "No headings have been extracted or added yet."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:1030
+#: src/components/toc/VersionTocEditor.tsx:1038
 msgid "Add top-level entry"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:1075
+#: src/components/toc/VersionTocEditor.tsx:1083
 msgid "Publishing…"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:1076
+#: src/components/toc/VersionTocEditor.tsx:1084
 msgid "Publish draft"
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:1082
+#: src/components/toc/VersionTocEditor.tsx:1090
 msgid "Save or discard these changes before switching document versions or publishing."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:1098
+#: src/components/toc/VersionTocEditor.tsx:1106
 msgid "Your editing session changed. Reload the page before editing these contents."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:1103
+#: src/components/toc/VersionTocEditor.tsx:1111
 msgid "The update could not be confirmed. Your edits are retained here. Reload the stored contents and review them before another update; reloading replaces these unsaved edits."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:1107
+#: src/components/toc/VersionTocEditor.tsx:1115
 msgid "The contents could not be loaded safely. Editing is unavailable until they can be reloaded."
 msgstr ""
 
-#: src/components/toc/VersionTocEditor.tsx:1121
+#: src/components/toc/VersionTocEditor.tsx:1129
 msgid "Reload stored contents"
 msgstr ""
 
@@ -23290,6 +23457,56 @@ msgstr ""
 
 #: src/utils/contributorRoles.ts:11
 msgid "Illustrator"
+msgstr ""
+
+#: src/utils/entryGenres.ts:24
+msgctxt "kind of contents entry"
+msgid "Paper"
+msgstr ""
+
+#: src/utils/entryGenres.ts:26
+msgctxt "kind of contents entry: a speech"
+msgid "Address"
+msgstr ""
+
+#: src/utils/entryGenres.ts:28
+msgctxt "kind of contents entry"
+msgid "Sermon"
+msgstr ""
+
+#: src/utils/entryGenres.ts:30
+msgctxt "kind of contents entry"
+msgid "Report"
+msgstr ""
+
+#: src/utils/entryGenres.ts:32
+msgctxt "kind of contents entry"
+msgid "Article"
+msgstr ""
+
+#: src/utils/entryGenres.ts:34
+msgctxt "kind of contents entry"
+msgid "Editorial"
+msgstr ""
+
+#: src/utils/entryGenres.ts:36
+msgctxt "kind of contents entry: of a book"
+msgid "Review"
+msgstr ""
+
+#: src/utils/entryGenres.ts:38
+msgctxt "kind of contents entry"
+msgid "Poem or hymn"
+msgstr ""
+
+#: src/utils/entryGenres.ts:40
+msgctxt "kind of contents entry: a heading"
+msgid "Section"
+msgstr ""
+
+#: src/utils/entryGenres.ts:42
+msgctxt "kind of contents entry"
+msgid "Something else"
 msgstr ""
 
 #. translators: Item detail label: publication date.

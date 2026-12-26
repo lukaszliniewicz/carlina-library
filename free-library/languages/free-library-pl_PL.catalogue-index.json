@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "pl_PL",
-  "po_sha256": "e15e130024c4d29e86e3ab0bb298d650e406233ba6be9c6bdabb5b1fe1baaf2d",
+  "po_sha256": "f11bed8571b3824a3814e4b8080dd92868f893412f85cfbfbc4dc3370478e408",
   "nplurals": 3,
   "entries": [
     {
@@ -469,6 +469,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "01a976d9c0",
+      "msgctxt": null,
+      "msgid": "Also in:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/EntryParts.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Również w:",
+      "msgstr_plural": null
+    },
+    {
       "id": "01b219b1c5",
       "msgctxt": null,
       "msgid": "The public catalogue presentation is malformed and requires administrator attention.",
@@ -909,6 +922,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0444858604",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Poem or hymn",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Wiersz lub hymn",
+      "msgstr_plural": null
+    },
+    {
       "id": "045412c3ee",
       "msgctxt": null,
       "msgid": "The file was uploaded, but it could not be applied. Check this draft before trying again.",
@@ -1178,6 +1204,19 @@
       ],
       "flags": [],
       "msgstr": "Zapytanie może zawierać najwyżej 5 fragmentów wykluczonych.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "057482b1bd",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Something else",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Coś innego",
       "msgstr_plural": null
     },
     {
@@ -3101,6 +3140,19 @@
       ],
       "flags": [],
       "msgstr": "Dostęp zależy od ustawień tego materiału; ten link ich nie zmienia.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0f2daf287a",
+      "msgctxt": null,
+      "msgid": "Readers see this in the search and on the pages of people. Every change is saved at once; you need not publish the contents again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Czytelnicy widzą to w wyszukiwarce i na stronach osób. Każda zmiana zapisuje się od razu; nie trzeba ponownie publikować spisu treści.",
       "msgstr_plural": null
     },
     {
@@ -5748,6 +5800,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d309b47f1",
+      "msgctxt": null,
+      "msgid": "Also in: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Volume, year, language and title of the same paper elsewhere."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Również w: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d39204a71",
       "msgctxt": null,
       "msgid": "Plain text, one line, maximum 190 bytes.",
@@ -7186,6 +7255,27 @@
       "flags": [],
       "msgstr": "O autorze",
       "msgstr_plural": null
+    },
+    {
+      "id": "2526686ce8",
+      "msgctxt": null,
+      "msgid": "%d entry names a person and has no kind yet:",
+      "msgid_plural": "%d entries name a person and have no kind yet:",
+      "comments": [
+        "translators: %d: number of entries."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d pozycja wymienia osobę i nie ma jeszcze określonego rodzaju:",
+        "%d pozycje wymieniają osobę i nie mają jeszcze określonego rodzaju:",
+        "%d pozycji wymienia osobę i nie ma jeszcze określonego rodzaju:"
+      ]
     },
     {
       "id": "255beb6510",
@@ -8815,6 +8905,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "2cedf35139",
+      "msgctxt": null,
+      "msgid": "Choose “%1$s” in “%2$s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: Title of a paper, 2: title of the volume that has it."
+      ],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Wybierz „%1$s” w „%2$s”",
+      "msgstr_plural": null
+    },
+    {
       "id": "2d0e689398",
       "msgctxt": null,
       "msgid": "List the languages actually present in this file under Document details. Keep separate translations as separate Library items.",
@@ -8894,6 +9001,19 @@
       ],
       "flags": [],
       "msgstr": "Zajmuje się tym: %1$s, do %2$s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2d5ca54ac6",
+      "msgctxt": null,
+      "msgid": "Add another place",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dodaj kolejne miejsce",
       "msgstr_plural": null
     },
     {
@@ -12506,6 +12626,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3e830f3da9",
+      "msgctxt": null,
+      "msgid": "Also printed elsewhere?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wydrukowano też gdzie indziej?",
+      "msgstr_plural": null
+    },
+    {
       "id": "3e92efb766",
       "msgctxt": null,
       "msgid": "Unsubscribe",
@@ -13757,6 +13890,19 @@
       ],
       "flags": [],
       "msgstr": "Czynności zaznaczonego tekstu",
+      "msgstr_plural": null
+    },
+    {
+      "id": "44f22f9db0",
+      "msgctxt": null,
+      "msgid": "No other published table of contents has anything like this.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [],
+      "msgstr": "W żadnym innym opublikowanym spisie treści nie ma niczego podobnego.",
       "msgstr_plural": null
     },
     {
@@ -17278,6 +17424,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "57103ce30f",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Article",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Artykuł",
+      "msgstr_plural": null
+    },
+    {
       "id": "57275aa7b8",
       "msgctxt": null,
       "msgid": "Ordered List",
@@ -17499,6 +17658,23 @@
       ],
       "flags": [],
       "msgstr": "Tekst źródłowy tego fragmentu uległ zmianie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "57e618be05",
+      "msgctxt": null,
+      "msgid": "Where else is “%s” printed? It may have another title there, for example in another language.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a paper."
+      ],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Gdzie jeszcze wydrukowano „%s”? Może tam mieć inny tytuł, na przykład w innym języku.",
       "msgstr_plural": null
     },
     {
@@ -21243,6 +21419,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6b46b7e84d",
+      "msgctxt": "kind of contents entry: of a book",
+      "msgid": "Review",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Recenzja",
+      "msgstr_plural": null
+    },
+    {
       "id": "6b46f86602",
       "msgctxt": null,
       "msgid": "Search library items...",
@@ -22312,6 +22501,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "70ca942cfa",
+      "msgctxt": null,
+      "msgid": "“%s” is a work of its own: remove its links",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a paper."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "„%s” to osobny utwór: usuń powiązania",
+      "msgstr_plural": null
+    },
+    {
       "id": "70edfd7aaf",
       "msgctxt": null,
       "msgid": "Start a new run.",
@@ -22545,6 +22751,23 @@
       ],
       "flags": [],
       "msgstr": "Przed edycją elementów trzeba zastosować i zweryfikować kontrolowaną migrację Biblioteki 1.7.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "71add04f64",
+      "msgctxt": null,
+      "msgid": "What “%s” is",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a paper or a heading."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Czym jest „%s”",
       "msgstr_plural": null
     },
     {
@@ -25047,6 +25270,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można wczytać czytnika EPUB.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7d98f46b12",
+      "msgctxt": null,
+      "msgid": "Look for a person or a title",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szukaj osoby lub tytułu",
       "msgstr_plural": null
     },
     {
@@ -29660,6 +29896,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "965825c56b",
+      "msgctxt": null,
+      "msgid": "What each entry is, and where else it is printed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Czym jest każda pozycja i gdzie jeszcze ją wydrukowano",
+      "msgstr_plural": null
+    },
+    {
       "id": "965f69d2f5",
       "msgctxt": null,
       "msgid": "The primary file cannot be withdrawn from readers. Make another file primary first.",
@@ -32718,6 +32967,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a6a08dbd0c",
+      "msgctxt": null,
+      "msgid": "The connection failed. Below is what is stored now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Połączenie nie powiodło się. Poniżej widać, co jest teraz zapisane.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a6a32dbc56",
       "msgctxt": null,
       "msgid": "Link",
@@ -33703,6 +33965,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "aac30aa66d",
+      "msgctxt": "kind of contents entry: a speech",
+      "msgid": "Address",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Przemówienie",
+      "msgstr_plural": null
+    },
+    {
       "id": "aadf6c5898",
       "msgctxt": null,
       "msgid": "Search by ISBN, Title, or Author to automatically import book details.",
@@ -34471,6 +34746,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "af151221fc",
+      "msgctxt": null,
+      "msgid": "Not the same work",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "To nie ten sam utwór",
+      "msgstr_plural": null
+    },
+    {
       "id": "af2f83cf1e",
       "msgctxt": null,
       "msgid": "High contrast and fewer screen updates. Library only.",
@@ -34802,6 +35090,19 @@
       ],
       "flags": [],
       "msgstr": "Zapisano zmiany dostępu, ale nie można odświeżyć szczegółów udostępniania. Odśwież je przed kolejną zmianą.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b0e53e9115",
+      "msgctxt": null,
+      "msgid": "This could not be loaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie można tego wczytać.",
       "msgstr_plural": null
     },
     {
@@ -35870,6 +36171,19 @@
       ],
       "flags": [],
       "msgstr": "Biblioteka nie wie, czym są, więc filtry je pomijają.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b6ded5f28e",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Report",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Sprawozdanie",
       "msgstr_plural": null
     },
     {
@@ -38329,6 +38643,27 @@
       "msgstr_plural": null
     },
     {
+      "id": "c46a32e0dc",
+      "msgctxt": null,
+      "msgid": "And in %d volume that you cannot edit.",
+      "msgid_plural": "And in %d volumes that you cannot edit.",
+      "comments": [
+        "translators: %d: number of other volumes."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "I jeszcze w %d tomie, którego nie możesz edytować.",
+        "I jeszcze w %d tomach, których nie możesz edytować.",
+        "I jeszcze w %d tomach, których nie możesz edytować."
+      ]
+    },
+    {
       "id": "c48cf724a3",
       "msgctxt": null,
       "msgid": "Stop searching",
@@ -39012,6 +39347,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c7f937836f",
+      "msgctxt": null,
+      "msgid": "Choose",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wybierz",
+      "msgstr_plural": null
+    },
+    {
       "id": "c80d079f2b",
       "msgctxt": null,
       "msgid": "The downloaded document checksum could not be verified.",
@@ -39195,6 +39543,19 @@
       ],
       "flags": [],
       "msgstr": "Odbierz",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c8d409fa91",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Editorial",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Od redakcji",
       "msgstr_plural": null
     },
     {
@@ -39402,6 +39763,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c9e1503464",
+      "msgctxt": "kind of contents entry: a heading",
+      "msgid": "Section",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Dział",
+      "msgstr_plural": null
+    },
+    {
       "id": "ca0aba83e5",
       "msgctxt": "book status: being read",
       "msgid": "Reading",
@@ -39497,6 +39871,19 @@
       ],
       "flags": [],
       "msgstr": "Wyłączone",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ca9af230f3",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Sermon",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Kazanie",
       "msgstr_plural": null
     },
     {
@@ -40496,6 +40883,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "cfd7cea8b8",
+      "msgctxt": null,
+      "msgid": "Say where else “%s” is printed",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a paper."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Wskaż, gdzie jeszcze wydrukowano „%s”",
+      "msgstr_plural": null
+    },
+    {
       "id": "cfd8c786c3",
       "msgctxt": null,
       "msgid": "Provide valid item search parameters.",
@@ -40611,6 +41015,19 @@
       ],
       "flags": [],
       "msgstr": "Aby zmienić okładkę, użyj obrazu z biblioteki multimediów lub wstępnie przesłanego podglądu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d09f5c2e48",
+      "msgctxt": null,
+      "msgid": "Not said",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie określono",
       "msgstr_plural": null
     },
     {
@@ -41419,6 +41836,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można ukończyć polecenia pliku.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d496822ce6",
+      "msgctxt": null,
+      "msgid": "Set for all of them",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ustaw dla wszystkich",
       "msgstr_plural": null
     },
     {
@@ -46431,6 +46861,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ee7b620826",
+      "msgctxt": null,
+      "msgid": "The same work elsewhere",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ten sam utwór w innym miejscu",
+      "msgstr_plural": null
+    },
+    {
       "id": "ee9f67e84c",
       "msgctxt": null,
       "msgid": "No comments yet. Be the first to share your thoughts!",
@@ -46689,6 +47132,19 @@
       ],
       "flags": [],
       "msgstr": "Skopiowano link.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f021ab741a",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Paper",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "Referat",
       "msgstr_plural": null
     },
     {
@@ -49032,6 +49488,19 @@
       ],
       "flags": [],
       "msgstr": "Wpisz alias…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fca046ccd5",
+      "msgctxt": null,
+      "msgid": "Saved.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zapisano.",
       "msgstr_plural": null
     },
     {

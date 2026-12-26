@@ -21950,3 +21950,213 @@ msgstr "Megerősítve"
 #, js-format
 msgid "At most %d records can be compared at once."
 msgstr "Egyszerre legfeljebb %d bejegyzés hasonlítható össze."
+
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:166
+msgid "The body takes entries, an array, and dry_run, true or false."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:266
+msgid "Give between 1 and 500 entries."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:272
+msgid "Every entry needs its ID."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:276
+msgid "An entry is named twice."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:280
+msgid "An entry has an unsupported field."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:286
+msgid "That genre is not known."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:294
+msgid "same_as takes version_id and entry_id, or null."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:343
+msgid "You may not edit this table of contents."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:438
+msgid "The list has no entry with that ID. Read it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:1099
+msgid "The entries are being changed by somebody else. Nothing was saved; try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:1104
+msgid "What is known about the entries cannot be read or saved at the moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:1129
+msgid "The other entry was not found."
+msgstr ""
+
+#: src/components/contents-entries/EntryParts.tsx:52
+msgid "Also in:"
+msgstr "Megjelent még:"
+
+#: src/components/toc/contributions/EntryKinds.tsx:80
+msgid "What each entry is, and where else it is printed"
+msgstr "Mi az egyes bejegyzések műfaja, és hol jelentek még meg"
+
+#: src/components/toc/contributions/EntryKinds.tsx:83
+msgid "Readers see this in the search and on the pages of people. Every change is saved at once; you need not publish the contents again."
+msgstr "Az olvasók ezt a keresőben és a személyek oldalain látják. Minden módosítás azonnal mentődik; a tartalomjegyzéket nem kell újra közzétenni."
+
+#: src/components/toc/contributions/EntryKinds.tsx:95
+msgid "This could not be loaded."
+msgstr "Ezt nem sikerült betölteni."
+
+#: src/components/toc/contributions/EntryKinds.tsx:104
+msgid "The connection failed. Below is what is stored now."
+msgstr "A kapcsolat megszakadt. Alább az látható, ami most el van mentve."
+
+#. translators: %d: number of entries.
+#: src/components/toc/contributions/EntryKinds.tsx:114
+#, js-format
+msgid "%d entry names a person and has no kind yet:"
+msgid_plural "%d entries name a person and have no kind yet:"
+msgstr[0] "%d bejegyzés megnevez egy személyt, de még nincs megadva a műfaja:"
+msgstr[1] "%d bejegyzés megnevez egy személyt, de még nincs megadva a műfaja:"
+
+#: src/components/toc/contributions/EntryKinds.tsx:146
+msgid "Set for all of them"
+msgstr "Beállítás mindegyiknél"
+
+#: src/components/toc/contributions/EntryKinds.tsx:153
+msgid "Saved."
+msgstr "Mentve."
+
+#. translators: %s: Volume, year, language and title of the same paper elsewhere.
+#: src/components/toc/contributions/EntryKinds.tsx:188
+#, js-format
+msgid "Also in: %s"
+msgstr "Megjelent még: %s"
+
+#. translators: %d: number of other volumes.
+#: src/components/toc/contributions/EntryKinds.tsx:197
+#, js-format
+msgid "And in %d volume that you cannot edit."
+msgid_plural "And in %d volumes that you cannot edit."
+msgstr[0] "És még %d kötetben, amelyet Ön nem szerkeszthet."
+msgstr[1] "És még %d kötetben, amelyeket Ön nem szerkeszthet."
+
+#. translators: %s: Title of a paper.
+#: src/components/toc/contributions/EntryKinds.tsx:217
+#, js-format
+msgid "Say where else “%s” is printed"
+msgstr "Adja meg, hol jelent meg még: „%s”"
+
+#: src/components/toc/contributions/EntryKinds.tsx:226
+msgid "Add another place"
+msgstr "Újabb megjelenési hely hozzáadása"
+
+#: src/components/toc/contributions/EntryKinds.tsx:230
+msgid "Also printed elsewhere?"
+msgstr "Máshol is megjelent?"
+
+#. translators: %s: Title of a paper.
+#: src/components/toc/contributions/EntryKinds.tsx:241
+#, js-format
+msgid "“%s” is a work of its own: remove its links"
+msgstr "Önálló mű, kapcsolatainak eltávolítása: „%s”"
+
+#: src/components/toc/contributions/EntryKinds.tsx:253
+msgid "Not the same work"
+msgstr "Nem ugyanaz a mű"
+
+#. translators: %s: Title of a paper or a heading.
+#: src/components/toc/contributions/EntryKinds.tsx:266
+#, js-format
+msgid "What “%s” is"
+msgstr "Mi ez: „%s”"
+
+#: src/components/toc/contributions/EntryKinds.tsx:276
+msgid "Not said"
+msgstr "Nincs megadva"
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:41
+msgid "The same work elsewhere"
+msgstr "Ugyanez a mű máshol"
+
+#. translators: %s: Title of a paper.
+#: src/components/toc/contributions/SameWorkPicker.tsx:51
+#, js-format
+msgid "Where else is “%s” printed? It may have another title there, for example in another language."
+msgstr "Hol jelent meg még ez: „%s”? Ott más címe is lehet, például egy másik nyelven."
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:59
+msgid "Look for a person or a title"
+msgstr "Keressen személyt vagy címet"
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:82
+msgid "No other published table of contents has anything like this."
+msgstr "Egyetlen más közzétett tartalomjegyzékben sincs ehhez hasonló."
+
+#. translators: 1: Title of a paper, 2: title of the volume that has it.
+#: src/components/toc/contributions/SameWorkPicker.tsx:125
+#, js-format
+msgid "Choose “%1$s” in “%2$s”"
+msgstr "Kiválasztás: „%1$s”, itt: „%2$s”"
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:131
+msgid "Choose"
+msgstr "Kiválasztás"
+
+#: src/utils/entryGenres.ts:24
+msgctxt "kind of contents entry"
+msgid "Paper"
+msgstr "Előadás"
+
+#: src/utils/entryGenres.ts:26
+msgctxt "kind of contents entry: a speech"
+msgid "Address"
+msgstr "Beszéd"
+
+#: src/utils/entryGenres.ts:28
+msgctxt "kind of contents entry"
+msgid "Sermon"
+msgstr "Prédikáció"
+
+#: src/utils/entryGenres.ts:30
+msgctxt "kind of contents entry"
+msgid "Report"
+msgstr "Beszámoló"
+
+#: src/utils/entryGenres.ts:32
+msgctxt "kind of contents entry"
+msgid "Article"
+msgstr "Cikk"
+
+#: src/utils/entryGenres.ts:34
+msgctxt "kind of contents entry"
+msgid "Editorial"
+msgstr "Szerkesztői cikk"
+
+#: src/utils/entryGenres.ts:36
+msgctxt "kind of contents entry: of a book"
+msgid "Review"
+msgstr "Recenzió"
+
+#: src/utils/entryGenres.ts:38
+msgctxt "kind of contents entry"
+msgid "Poem or hymn"
+msgstr "Vers vagy himnusz"
+
+#: src/utils/entryGenres.ts:40
+msgctxt "kind of contents entry: a heading"
+msgid "Section"
+msgstr "Szakasz"
+
+#: src/utils/entryGenres.ts:42
+msgctxt "kind of contents entry"
+msgid "Something else"
+msgstr "Egyéb"

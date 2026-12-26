@@ -21950,3 +21950,213 @@ msgstr "पुष्टि हो गई"
 #, js-format
 msgid "At most %d records can be compared at once."
 msgstr "एक बार में अधिकतम %d प्रविष्टियों की तुलना की जा सकती है।"
+
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:166
+msgid "The body takes entries, an array, and dry_run, true or false."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:266
+msgid "Give between 1 and 500 entries."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:272
+msgid "Every entry needs its ID."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:276
+msgid "An entry is named twice."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:280
+msgid "An entry has an unsupported field."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:286
+msgid "That genre is not known."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:294
+msgid "same_as takes version_id and entry_id, or null."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:343
+msgid "You may not edit this table of contents."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:438
+msgid "The list has no entry with that ID. Read it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:1099
+msgid "The entries are being changed by somebody else. Nothing was saved; try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:1104
+msgid "What is known about the entries cannot be read or saved at the moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-contributions.php:1129
+msgid "The other entry was not found."
+msgstr ""
+
+#: src/components/contents-entries/EntryParts.tsx:52
+msgid "Also in:"
+msgstr "यहाँ भी:"
+
+#: src/components/toc/contributions/EntryKinds.tsx:80
+msgid "What each entry is, and where else it is printed"
+msgstr "हर प्रविष्टि क्या है और वह और कहाँ छपी है"
+
+#: src/components/toc/contributions/EntryKinds.tsx:83
+msgid "Readers see this in the search and on the pages of people. Every change is saved at once; you need not publish the contents again."
+msgstr "पाठक इसे खोज में और लोगों के पृष्ठों पर देखते हैं। हर बदलाव तुरंत सहेज लिया जाता है; आपको विषय-सूची दोबारा प्रकाशित करने की ज़रूरत नहीं है।"
+
+#: src/components/toc/contributions/EntryKinds.tsx:95
+msgid "This could not be loaded."
+msgstr "इसे लोड नहीं किया जा सका।"
+
+#: src/components/toc/contributions/EntryKinds.tsx:104
+msgid "The connection failed. Below is what is stored now."
+msgstr "कनेक्शन विफल रहा। नीचे वही दिख रहा है जो अभी सहेजा हुआ है।"
+
+#. translators: %d: number of entries.
+#: src/components/toc/contributions/EntryKinds.tsx:114
+#, js-format
+msgid "%d entry names a person and has no kind yet:"
+msgid_plural "%d entries name a person and have no kind yet:"
+msgstr[0] "%d प्रविष्टि में किसी व्यक्ति का नाम है और उसका प्रकार अभी तय नहीं है:"
+msgstr[1] "%d प्रविष्टियों में किसी व्यक्ति का नाम है और उनका प्रकार अभी तय नहीं है:"
+
+#: src/components/toc/contributions/EntryKinds.tsx:146
+msgid "Set for all of them"
+msgstr "सभी के लिए तय करें"
+
+#: src/components/toc/contributions/EntryKinds.tsx:153
+msgid "Saved."
+msgstr "सहेज लिया गया।"
+
+#. translators: %s: Volume, year, language and title of the same paper elsewhere.
+#: src/components/toc/contributions/EntryKinds.tsx:188
+#, js-format
+msgid "Also in: %s"
+msgstr "यहाँ भी: %s"
+
+#. translators: %d: number of other volumes.
+#: src/components/toc/contributions/EntryKinds.tsx:197
+#, js-format
+msgid "And in %d volume that you cannot edit."
+msgid_plural "And in %d volumes that you cannot edit."
+msgstr[0] "और %d ऐसे खंड में, जिसे आप संपादित नहीं कर सकते।"
+msgstr[1] "और %d ऐसे खंडों में, जिन्हें आप संपादित नहीं कर सकते।"
+
+#. translators: %s: Title of a paper.
+#: src/components/toc/contributions/EntryKinds.tsx:217
+#, js-format
+msgid "Say where else “%s” is printed"
+msgstr "बताएँ कि “%s” और कहाँ छपा है"
+
+#: src/components/toc/contributions/EntryKinds.tsx:226
+msgid "Add another place"
+msgstr "एक और स्थान जोड़ें"
+
+#: src/components/toc/contributions/EntryKinds.tsx:230
+msgid "Also printed elsewhere?"
+msgstr "क्या यह कहीं और भी छपा है?"
+
+#. translators: %s: Title of a paper.
+#: src/components/toc/contributions/EntryKinds.tsx:241
+#, js-format
+msgid "“%s” is a work of its own: remove its links"
+msgstr "“%s” एक अलग रचना है: इसके लिंक हटाएँ"
+
+#: src/components/toc/contributions/EntryKinds.tsx:253
+msgid "Not the same work"
+msgstr "यह वही रचना नहीं है"
+
+#. translators: %s: Title of a paper or a heading.
+#: src/components/toc/contributions/EntryKinds.tsx:266
+#, js-format
+msgid "What “%s” is"
+msgstr "“%s” क्या है"
+
+#: src/components/toc/contributions/EntryKinds.tsx:276
+msgid "Not said"
+msgstr "बताया नहीं गया"
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:41
+msgid "The same work elsewhere"
+msgstr "यही रचना अन्य जगह"
+
+#. translators: %s: Title of a paper.
+#: src/components/toc/contributions/SameWorkPicker.tsx:51
+#, js-format
+msgid "Where else is “%s” printed? It may have another title there, for example in another language."
+msgstr "“%s” और कहाँ छपा है? वहाँ इसका शीर्षक अलग हो सकता है, उदाहरण के लिए किसी दूसरी भाषा में।"
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:59
+msgid "Look for a person or a title"
+msgstr "कोई व्यक्ति या शीर्षक खोजें"
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:82
+msgid "No other published table of contents has anything like this."
+msgstr "किसी अन्य प्रकाशित विषय-सूची में इससे मिलता-जुलता कुछ नहीं है।"
+
+#. translators: 1: Title of a paper, 2: title of the volume that has it.
+#: src/components/toc/contributions/SameWorkPicker.tsx:125
+#, js-format
+msgid "Choose “%1$s” in “%2$s”"
+msgstr "“%2$s” में “%1$s” चुनें"
+
+#: src/components/toc/contributions/SameWorkPicker.tsx:131
+msgid "Choose"
+msgstr "चुनें"
+
+#: src/utils/entryGenres.ts:24
+msgctxt "kind of contents entry"
+msgid "Paper"
+msgstr "शोधपत्र"
+
+#: src/utils/entryGenres.ts:26
+msgctxt "kind of contents entry: a speech"
+msgid "Address"
+msgstr "भाषण"
+
+#: src/utils/entryGenres.ts:28
+msgctxt "kind of contents entry"
+msgid "Sermon"
+msgstr "धर्मोपदेश"
+
+#: src/utils/entryGenres.ts:30
+msgctxt "kind of contents entry"
+msgid "Report"
+msgstr "रिपोर्ट"
+
+#: src/utils/entryGenres.ts:32
+msgctxt "kind of contents entry"
+msgid "Article"
+msgstr "लेख"
+
+#: src/utils/entryGenres.ts:34
+msgctxt "kind of contents entry"
+msgid "Editorial"
+msgstr "संपादकीय"
+
+#: src/utils/entryGenres.ts:36
+msgctxt "kind of contents entry: of a book"
+msgid "Review"
+msgstr "पुस्तक समीक्षा"
+
+#: src/utils/entryGenres.ts:38
+msgctxt "kind of contents entry"
+msgid "Poem or hymn"
+msgstr "कविता या भजन"
+
+#: src/utils/entryGenres.ts:40
+msgctxt "kind of contents entry: a heading"
+msgid "Section"
+msgstr "अनुभाग"
+
+#: src/utils/entryGenres.ts:42
+msgctxt "kind of contents entry"
+msgid "Something else"
+msgstr "कुछ और"
