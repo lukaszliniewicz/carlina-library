@@ -1029,6 +1029,80 @@ The files the library has stored, on its server, in Google Drive, in a bucket an
 - `POST /stored-files/move { ids, to }` (1 to 200) or `{ place, to }` (every file of one of the places above that can be moved), never both, asks for files to be moved to `server`, `google_drive` or `bucket` and answers `202` with `{ accepted, refused: [{ reason, files }], summary }`. Each file is copied, the copy is checked, and every version that named the old file names the new one; the old file stays and is listed as not used. Only a file that is used as the file of versions and as nothing else may be moved. Nothing is carried in the request itself: WP-Cron does it, so some refusals appear only in `moving.kept`. A file that a visitor may not read, because an item that names it is private, not published or for members only, lies in the private folder on the server and is not shared by its link in Drive. `DELETE /stored-files/move` lets go of what waits and answers the summary. A row's `moving` says that it waits (it may not be deleted then), `can_move` whether it may be asked for, and `moved` that it was moved from there. `wp free-library files move <id>... --to=<destination>` (or `--place=<place>`) does the same, and `wp free-library files moves [--stop]` runs passes until nothing waits, or stops.
 - `POST /stored-files/aside { ids, aside }` (1 to 200, `aside` true or false) sets unused Drive files aside, or brings them back, and answers `{ changed, summary }`. Nothing in Drive changes. `wp free-library files aside <id>... [--back]` does the same.
 
+### Editions made by machine
+
+A program can make an EPUB from a PDF of an item and bring it back (ADR-0209). The edition waits, unseen by readers, until somebody publishes it. Whoever may edit the item may do all of this, by screen, REST or MCP, themselves or through an agent. Every answer is `private, no-store`.
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/editions` | Approved editors and administrators |
+| `POST` | `/items/{id}/editions` | Item editors |
+| `POST` | `/items/{id}/editions/{version_id}/publish` | Item editors |
+
+Both commands take `dry_run: true`, which runs every check and writes nothing. An unknown field answers `400` `edition_unknown_field`, a wrong value `400` `edition_invalid_request` with `field`.
+
+#### `POST /items/{id}/editions`
+
+Upload the finished EPUB first (`POST /uploads/file` or Google Drive). An upload that nobody attaches is removed after a day.
+
+```json
+{ "kind": "text", "source_version_id": 12, "source_sha256": "<64 hex: the bytes the program worked on>",
+  "staged_version_id": 34, "sha256": "<64 hex: the result>",
+  "made_with": { "tool": "Some Program", "version": "1.2", "model": "", "voice": "", "settings": {}, "made_at": "2026-12-26T10:00:00Z" },
+  "language_code": "de", "label": "", "file_name": "book.epub", "key": "a key of your own", "dry_run": false }
+```
+
+`kind`, `source_version_id`, `source_sha256`, `staged_version_id`, `sha256`, `made_with.tool` and `key` are required. `language_code` defaults to that of the source, `file_name` to that of the upload. `settings` is a flat object of scalars, at most 40 keys and 4 KB as JSON. `key` is 16 to 128 printable ASCII characters.
+
+Success answers `201` `{ edition, replay: false, content_revision }`. The same key with the same source, hashes and kind answers `200` with `replay: true` and the edition as it is now, also after it was published or put in the trash. A dry run answers `200` `{ dry_run: true, replay: false, content_revision }`.
+
+| Answer | When |
+| --- | --- |
+| `409 edition_key_used` | The key stands for another source, hash or kind |
+| `404 edition_source_not_found` | The source is no file of this item |
+| `409 edition_source_unusable` | The source is not ready, replaced, in the trash, not a PDF, itself an edition, or its file is gone |
+| `409 edition_source_changed` | Its bytes are not those of `source_sha256` |
+| `503 edition_source_unreadable` | The storage did not answer |
+| `404`, `403`, `409` as for `attach-epub` | The upload is missing, somebody else's, attached, claimed or not an EPUB |
+| `409 edition_exists` with `version_id`, `state` | The same bytes are an edition of this item already, also in the trash |
+| `409 edition_hash_mismatch` | The upload is not `sha256` |
+| `4xx item_file_*` | The upload is not a sound EPUB or is too large |
+
+The original is compared without a copy where the storage can say what it holds: by Google Drive's checksum, or by hashing a file on the server or in the media library. An encrypted file, and a file in a bucket, is compared by the hash recorded when it arrived; where there is none it is read, decrypted and hashed, within the limits for PDF files.
+
+Success changes nothing else of the item. The upload becomes a file of it with the state `waiting`, and `content_revision` goes up by one. There is no activity and no notification.
+
+#### `POST /items/{id}/editions/{version_id}/publish`
+
+`{ "rights": { "basis": "public_domain" | "own" | "permission", "from": "", "date": "", "note": "" }, "dry_run": false }`
+
+`rights` may be left out when the item already states them. Success answers `{ edition, changed: true, content_revision }`; publishing what is published answers `changed: false`. Errors: `404 edition_not_found`, `409 edition_discarded` (in the trash), `409 edition_rights_missing`, and `409 edition_rights_stated` (the item states other rights; change them with the item's details).
+
+Discard an edition with `POST /items/{id}/files/trash`.
+
+#### `GET /editions`
+
+Query: `page` and `per_page` (at most 100, default 50). Editions that wait, newest first, of items the caller may edit and that are not in the trash. A private item counts only for the person it belongs to.
+
+```json
+{ "total": 1, "page": 1, "pages": 1, "rows": [ {
+  "item": { "id": 5, "title": "…", "type": "book", "type_label": "Book", "status": "publish", "parent": null,
+    "url": "…", "edit_url": "…", "content_revision": 8, "rights": null },
+  "edition": { } } ] }
+```
+
+A failed read answers `503` `editions_unavailable`, never an empty list.
+
+#### The edition
+
+`{ version_id, item_id, state, file: { name, format, language_code, label }, kind, source_format, source_version_id, source_hash, content_hash, size, made_with, made_at, brought, published, source: { version_id, name, there } }`
+
+`state` is `waiting`, `published`, `withdrawn` or `discarded`. `brought` and `published` are `{ at, by: { id, name }, through }`, where `through` is `person` or `agent`; `published` is `null` until somebody publishes.
+
+#### Through MCP
+
+`library_upload` with `action=attach_edition` or `publish_edition` (`data.item_id`, for publishing also `data.version_id`, and the body above), and `library_list` with `resource=editions`. Both commands ask for `data.live_change_authorized: true`, as the other file commands do.
+
 ### Library Doctor
 
 What is broken, odd or missing in the Library (ADR-0205). The route looks when it is asked and writes nothing. It is for editors and is `private, no-store`.

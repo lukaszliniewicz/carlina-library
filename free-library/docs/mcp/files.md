@@ -304,3 +304,15 @@ preserve it. A stale expected revision returns
 `item_revision_conflict` (409): reread and reconcile. A database write failure
 returns redacted `item_save_failed` (500): do not retry with an invented revision;
 inspect the authorized server diagnostics and the submitted constraints.
+
+### Editions made by machine
+
+To give an item an EPUB made from one of its PDFs:
+
+1. Download the original and hash those bytes (SHA-256).
+2. Make the edition and hash the result.
+3. Upload it when it is finished; an upload that nobody attaches is kept for a day. Where files are stored on the server or in a bucket, send it to `POST /uploads/file`.
+4. Attach it with `library_upload action=attach_edition` and tell the person where it waits.
+5. Use `action=publish_edition` only when the person asks for it. The item has to state by what right it may be published; ask them, never guess.
+
+`library_list resource=editions` shows what waits. The routes, fields and errors are in the API reference under "Editions made by machine". After a lost answer, repeat the call with the same `key`.
