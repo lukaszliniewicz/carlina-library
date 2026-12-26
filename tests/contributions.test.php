@@ -300,6 +300,14 @@ $alone = id_of( 303, 'Appendix 203' );
 same( true, $tocs->delete( 306 ), 'a version is deleted' );
 same( array( '0', null ), array( (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_contributions WHERE version_id = 306' ), value( "SELECT work_id FROM wp_free_library_version_toc_contributions WHERE version_id = 303 AND toc_entry_id = '{$alone}'" ) ), 'with its facts and its pairs' );
 
+// A version about which nothing was said is deleted without a transaction for it.
+item( 215, array() );
+volume( 315, 215, array( entry( 'Said by nobody' ) ) );
+$db->fault = 'START TRANSACTION';
+same( true, facts()->forget_version( 315 ), 'nothing to forget' );
+check( is_wp_error( facts()->forget_version( 303 ) ), 'otherwise in one transaction' );
+$db->fault = '';
+
 // Two new works that start from one entry in one change stay two.
 item( 213, array() );
 volume( 313, 213, array( entry( 'First' ), entry( 'Second' ), entry( 'Third' ), entry( 'Fourth' ) ) );
