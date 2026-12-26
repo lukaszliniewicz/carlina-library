@@ -8,6 +8,9 @@ const first = (changes: Record<string, unknown>) =>
 it('keeps what the lists show and prefers the printed page label', () => {
     expect(first({})).toEqual({
         key: '12:toc_000000000000000000000001',
+        versionId: 12,
+        entryId: 'toc_000000000000000000000001',
+        genre: '',
         label: 'Paper 1',
         page: '41',
         readerPath: '/reader/12?toc=toc_000000000000000000000001',
@@ -20,7 +23,8 @@ it('keeps what the lists show and prefers the printed page label', () => {
                 personName: 'Ann Example',
             },
         ],
-        item: { id: 9, title: 'Proceedings', slug: 'proceedings', date: '1910' },
+        item: { id: 9, title: 'Proceedings', slug: 'proceedings', date: '1910', language: '' },
+        alsoIn: [],
     });
     expect(first({ page_label: '' })?.page).toBe('61');
     expect(first({ page: 0, page_label: '' })?.page).toBe('');
@@ -40,6 +44,19 @@ it('names the periodical of an issue, and the person where nothing is printed', 
             ?.credits[0]?.name,
     ).toBe('Ann Example');
     expect(first({ contributors: [{ name: ' ', role: 'author' }] })?.credits).toEqual([]);
+});
+
+it('keeps what an entry is and where else it stands, and passes over a kind it does not know', () => {
+    const { contributors, ...place } = entryFixture(7, { version_id: 14 });
+    expect(contributors).toHaveLength(1);
+    const read = first({ genre: 'address', also_in: [place] });
+    expect(read?.genre).toBe('address');
+    expect(read?.alsoIn.map(({ key, page, item }) => [key, page, item.slug])).toEqual([
+        ['14:toc_000000000000000000000007', '47', 'proceedings'],
+    ]);
+    expect(first({ genre: 'opera' })?.genre).toBe('');
+    expect(() => first({ also_in: 'elsewhere' })).toThrow();
+    expect(() => first({ also_in: [{ ...place, reader_path: '//elsewhere.example' }] })).toThrow();
 });
 
 it('goes without a reader link, and refuses one that leads elsewhere', () => {

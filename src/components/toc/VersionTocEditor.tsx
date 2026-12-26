@@ -21,6 +21,7 @@ import {
 } from './types';
 
 import { readEditorTocReferences, type EditorTocReference } from './editorToc';
+import EntryKinds from './contributions/EntryKinds';
 import { useTocEditorState } from './useTocEditorState';
 
 interface VersionTocEditorProps {
@@ -948,6 +949,13 @@ const VersionTocEditor = ({ versions }: VersionTocEditorProps) => {
                             </ul>
                         </details>
                     )}
+
+                    <EntryKinds
+                        key={selectedVersionId}
+                        versionId={selectedVersionId}
+                        revision={tocState.content_revision}
+                        entries={activeSnapshot?.entries ?? []}
+                    />
 
                     {entries.length > 0 ? (
                         // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Preserve list semantics in Safari when CSS hides markers.

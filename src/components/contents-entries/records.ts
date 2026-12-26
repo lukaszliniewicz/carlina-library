@@ -1,3 +1,4 @@
+import { isEntryGenre, type EntryGenre } from '../../utils/entryGenres';
 import { isRecord } from '../../utils/records';
 
 export interface EntryCredit {
@@ -13,14 +14,23 @@ export interface EntryItem {
     readonly title: string;
     readonly slug: string;
     readonly date: string;
+    readonly language: string;
 }
-export interface ContentsEntry {
+/** A place in a volume. */
+interface EntryPlace {
     readonly key: string;
+    readonly versionId: number;
+    readonly entryId: string;
     readonly label: string;
     readonly page: string;
     readonly readerPath: string;
-    readonly credits: readonly EntryCredit[];
     readonly item: EntryItem;
+}
+export interface ContentsEntry extends EntryPlace {
+    readonly genre: EntryGenre | '';
+    readonly credits: readonly EntryCredit[];
+    /** Where else the same work is printed. */
+    readonly alsoIn: readonly EntryPlace[];
 }
 export interface ContentsEntriesPage {
     readonly entries: readonly ContentsEntry[];
@@ -64,22 +74,38 @@ const readItem = (value: unknown): EntryItem => {
         title: whole ? `${whole}: ${title}` : title,
         slug: text(value.slug),
         date: text(value.date_display),
+        language: text(value.language_code),
+    };
+};
+
+const readPlace = (value: unknown): EntryPlace => {
+    if (!isRecord(value)) return invalid();
+    const readerPath = text(value.reader_path);
+    // Only a place in this library's own reader is followed.
+    if (readerPath && !/^\/reader\/[1-9]\d*(?:\?|$)/.test(readerPath)) return invalid();
+    const page = count(value.page);
+    const versionId = id(value.version_id);
+    const entryId = text(value.id) || invalid();
+    return {
+        key: `${versionId}:${entryId}`,
+        versionId,
+        entryId,
+        label: text(value.label),
+        page: text(value.page_label) || (page ? String(page) : ''),
+        readerPath,
+        item: readItem(value.item),
     };
 };
 
 const readEntry = (value: unknown): ContentsEntry => {
     if (!isRecord(value) || !Array.isArray(value.contributors)) return invalid();
-    const readerPath = text(value.reader_path);
-    // Only a place in this library's own reader is followed.
-    if (readerPath && !/^\/reader\/[1-9]\d*(?:\?|$)/.test(readerPath)) return invalid();
-    const page = count(value.page);
+    const alsoIn = value.also_in ?? [];
+    if (!Array.isArray(alsoIn)) return invalid();
     return {
-        key: `${id(value.version_id)}:${text(value.id) || invalid()}`,
-        label: text(value.label),
-        page: text(value.page_label) || (page ? String(page) : ''),
-        readerPath,
+        ...readPlace(value),
+        genre: isEntryGenre(value.genre) ? value.genre : '',
         credits: value.contributors.map(readCredit).filter((credit) => credit.name !== ''),
-        item: readItem(value.item),
+        alsoIn: alsoIn.map(readPlace),
     };
 };
 
