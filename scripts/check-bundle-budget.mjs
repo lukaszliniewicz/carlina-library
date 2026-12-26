@@ -63,7 +63,9 @@ const budgets = {
     // Files: the list of stored files, lazy chunks of Manage, after removing sources and importing
     // a catalogue; measured 5,236,759 raw / 1,434,422 gzip.
     // Papers and chapters in the search and on a person's page; measured 5,299,525 raw / 1,450,143 gzip.
-    total: { raw: 5_350_000, gzip: 1_465_000 },
+    // Where files came from, Library Doctor and new issues of periodicals, in lazy chunks of Manage and
+    // of the item form; measured 5,356,809 raw / 1,467,334 gzip.
+    total: { raw: 5_420_000, gzip: 1_485_000 },
 };
 
 const measured = (path) => {

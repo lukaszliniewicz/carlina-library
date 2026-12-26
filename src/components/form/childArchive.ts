@@ -1,3 +1,5 @@
+import { resolveChronologyFields, sortChildItems } from '../../utils/sorting';
+
 export const CHILD_ARCHIVE_PAGE_SIZE = 100;
 const invalid = (): never => {
     throw new Error('Invalid child archive response.');
@@ -30,6 +32,8 @@ export interface ChildArchiveItem {
     readonly id: number;
     readonly title: string;
     readonly date: string;
+    readonly volume: string;
+    readonly number: string;
     readonly menuOrder: number;
     readonly canEdit: boolean;
     readonly status: ChildArchiveStatus;
@@ -94,6 +98,8 @@ export function readChildArchivePage(
             id: row.id,
             title: row.title,
             date: row.date_display,
+            volume: typeof row.part_detail_1 === 'string' ? row.part_detail_1 : '',
+            number: typeof row.part_detail_2 === 'string' ? row.part_detail_2 : '',
             menuOrder: menuOrder(row.menu_order),
             canEdit: row.capabilities.edit,
             status,
@@ -109,6 +115,21 @@ export function childArchivePrecedes(left: ChildArchiveItem, right: ChildArchive
     return (
         left.menuOrder < right.menuOrder ||
         (left.menuOrder === right.menuOrder && left.id < right.id)
+    );
+}
+
+/** Issues that nobody has put in order stand as readers see them: by year, volume and number. */
+export function arrangeChildArchive(
+    items: readonly ChildArchiveItem[],
+    type: string,
+): readonly ChildArchiveItem[] {
+    if (
+        !['periodical-issue', 'issue'].includes(type) ||
+        items.some(({ menuOrder: order }) => order !== items[0]?.menuOrder)
+    )
+        return items;
+    return sortChildItems(items, 'chronology', 'asc', resolveChronologyFields(), (item, key) =>
+        key === 'date' ? item.date : key === 'issue' ? item.number : item.volume,
     );
 }
 

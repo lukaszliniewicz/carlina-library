@@ -27,6 +27,8 @@ if ( ! class_exists( 'Free_Library_Highlight_Service' ) ) {
 	require_once __DIR__ . '/class-free-library-highlight-service.php';
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-issue-number.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-issue-order.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-recommendations.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-item-row-projection.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-item-outline-cursor.php';
@@ -875,14 +877,22 @@ class Free_Library_Item_Read_Service {
 			$choice[ $id ] = array( $id );
 		}
 		$others = array_values( array_diff( $chosen, $listed ) );
+		$db     = Free_Library_Database::instance();
+		$type   = '(SELECT t.slug FROM ' . $db->get_table_name( 'term_relationships' ) . ' r INNER JOIN ' . $db->get_table_name( 'terms' ) . " t ON t.term_id = r.term_id WHERE r.item_id = i.id AND t.taxonomy = 'type' LIMIT 1) AS type_slug";
 		$rows   = $others
-			? $this->document_file_rows( array( 'parts_of' => $others ), 'SELECT DISTINCT i.id, i.parent_id, i.menu_order', '', ' ORDER BY i.menu_order ASC, i.id ASC' )
+			? $this->document_file_rows( array( 'parts_of' => $others ), 'SELECT DISTINCT i.id, i.parent_id, i.menu_order, i.title, i.part_detail_1, i.part_detail_2, i.date_display, ' . $type, '', ' ORDER BY i.menu_order ASC, i.id ASC' )
 			: array();
 		if ( is_wp_error( $rows ) ) {
 			return $rows;
 		}
+		$parts = array();
 		foreach ( $rows as $row ) {
-			$choice[ (int) $row->parent_id ][] = (int) $row->id;
+			$parts[ (int) $row->parent_id ][] = $row;
+		}
+		foreach ( $parts as $parent_id => $of_one ) {
+			foreach ( Free_Library_Issue_Order::arrange( $of_one ) as $row ) {
+				$choice[ $parent_id ][] = (int) $row->id;
+			}
 		}
 		return array_intersect_key( array_replace( array_fill_keys( $chosen, array() ), $choice ), $choice );
 	}
@@ -4641,7 +4651,7 @@ class Free_Library_Item_Read_Service {
 				$normalized = sanitize_key( (string) $key );
 				if (
 					0 === strpos( $normalized, 'lms_' )
-					|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1' ), true )
+					|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'issue_request' ), true )
 				) {
 					unset( $data['extra_data'][ $key ] );
 				}
@@ -4687,6 +4697,7 @@ class Free_Library_Item_Read_Service {
 		// likewise internal and never part of any item DTO.
 		unset( $extra_data['periodical_cover_collage_v1'] );
 		unset( $extra_data['file_operation_receipts_v1'] );
+		unset( $extra_data['issue_request'] );
 		unset( $extra_data[ Free_Library_Recommendations::META_KEY ] );
 		return $extra_data;
 	}
@@ -4853,7 +4864,7 @@ class Free_Library_Item_Read_Service {
 			$normalized = sanitize_key( (string) $key );
 			if (
 				0 === strpos( $normalized, 'lms_' )
-				|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'periodical_cover_collage_v1' ), true )
+				|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'periodical_cover_collage_v1', 'issue_request' ), true )
 				|| Free_Library_Recommendations::META_KEY === $key
 			) {
 				continue;
@@ -5014,8 +5025,15 @@ class Free_Library_Item_Read_Service {
 		if ( is_wp_error( $localization_batch ) ) {
 			return $localization_batch;
 		}
-		$results = array();
+		// In the order of issues before anything is withheld or decoded. The type
+		// is given for the order only; the loop below sets it for the answer.
+		$placed = array();
 		foreach ( $children as $child ) {
+			$placed[] = array( 'type_slug' => $child_types[ (int) $child['id'] ]->slug ?? '' ) + $child;
+		}
+		$results = array();
+		foreach ( Free_Library_Issue_Order::arrange( $placed ) as $child ) {
+			unset( $child['type_slug'] );
 			$child_obj = (object) $child;
 			unset(
 				$child_obj->book_language,
@@ -5262,6 +5280,15 @@ class Free_Library_Item_Read_Service {
 				$child_obj->youtube_id   = null;
 			}
 			$child_obj->capabilities = array( 'read_content' => (bool) $can_access_content );
+			if ( isset( $child_obj->extra_data ) ) {
+				// What the item keeps for the library itself is in no answer, for editors either.
+				$child_extra = $this->item_extra_data_for_response( $child_obj->extra_data );
+				if ( is_array( $child_obj->extra_data ) ) {
+					$child_obj->extra_data = $child_extra;
+				} elseif ( json_decode( (string) $child_obj->extra_data, true ) !== $child_extra ) {
+					$child_obj->extra_data = $child_extra ? wp_json_encode( $child_extra ) : null;
+				}
+			}
 
 			$results[] = $child_obj;
 		}

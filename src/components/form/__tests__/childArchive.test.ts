@@ -18,7 +18,16 @@ test('copies current native fields, signed string orders and exact item operatio
     const model = read(response([source], { 'X-WP-Total': '1', 'X-WP-TotalPages': '1' }));
     source.title = 'Later raw mutation';
     expect(model.items).toEqual([
-        { id: 11, title: 'Child 11', date: '2026', menuOrder: -2, canEdit: false, status: 'draft' },
+        {
+            id: 11,
+            title: 'Child 11',
+            date: '2026',
+            volume: '',
+            number: '',
+            menuOrder: -2,
+            canEdit: false,
+            status: 'draft',
+        },
     ]);
     expect(Object.isFrozen(model.items[0])).toBe(true);
     expect(read(response([], { 'X-WP-Total': '0', 'X-WP-TotalPages': '0' })).items).toEqual([]);

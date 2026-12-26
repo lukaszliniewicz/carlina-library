@@ -15,7 +15,8 @@ foreach ( $raw_tools as $raw_tool ) {
 // The reader_link branch adds about 1 KB of documented locator contract; keep
 // a bounded discovery budget rather than an exact historical count.
 // Raised for the closed Library Doctor branch and its list of checks.
-mcp_assert( $raw_input_total < 63000, 'The published input schemas should stay below 63 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
+// Raised for the closed data of a new periodical issue.
+mcp_assert( $raw_input_total < 65500, 'The published input schemas should stay below 65.5 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
 
 $raw_upload = array_column( $raw_tools, null, 'name' )['library_upload']['inputSchema'];
 $raw_update = array_column( $raw_tools, null, 'name' )['library_update']['inputSchema'];
@@ -62,6 +63,11 @@ $translation_selector = $tools_by_name['library_translation_runs']['inputSchema'
 mcp_assert( false === $translation_selector['additionalProperties'] && false !== strpos( $translation_selector['description'], 'MCP.md' ), 'The translation-run selector should be a closed typed object that names MCP.md.' );
 mcp_assert( array( 'missing', 'source_changed', 'unchecked' ) === $translation_selector['properties']['states']['items']['enum'] && 'integer' === $translation_selector['properties']['limit']['type'] && 200 === $translation_selector['properties']['limit']['maximum'], 'The translation-run selector should publish finite states and bounded limit.' );
 mcp_assert( isset( $translation_selector['properties']['within']['pattern'], $translation_selector['properties']['since']['pattern'], $translation_selector['properties']['made_by_run']['pattern'] ), 'The translation-run selector should type within, since and made_by_run.' );
+
+$issue_branch = mcp_schema_variant_for_resource( $create_schema, 'periodical_issue' );
+mcp_assert( array( 'resource', 'data', 'dry_run', 'response' ) === array_keys( $issue_branch['properties'] ) && array( 'resource', 'data' ) === $issue_branch['required'], 'A new periodical issue takes only its data, dry_run and response.' );
+mcp_assert( false === $issue_branch['properties']['data']['additionalProperties'] && array( 'periodical_id', 'key', 'date' ) === $issue_branch['properties']['data']['required'], 'The data of a new periodical issue should be closed.' );
+mcp_assert( array( 'periodical_id', 'key', 'date', 'volume', 'number', 'title', 'description', 'publisher', 'issn', 'language_code', 'status', 'version_id', 'allow_same_number' ) === array_keys( $issue_branch['properties']['data']['properties'] ), 'A new periodical issue publishes exactly its keys.' );
 
 $preview_schema = $tools_by_name['library_preview']['inputSchema'];
 mcp_assert( in_array( 'library_translation_runs', $preview_schema['properties']['tool']['enum'], true ) && in_array( 'library_create', $preview_schema['properties']['tool']['enum'], true ), 'library_preview should derive its tool enum from the single preview-target list.' );

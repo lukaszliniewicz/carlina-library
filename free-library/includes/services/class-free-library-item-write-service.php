@@ -1006,6 +1006,43 @@ class Free_Library_Item_Write_Service {
 	}
 
 	/**
+	 * Ask, before anything is written, whether a new item may take an uploaded file.
+	 *
+	 * The writer asks the same while saving, which for some files is after the
+	 * item row is there. This reads only.
+	 *
+	 * @param int  $version_id Uploaded file.
+	 * @param bool $private    Whether the new item is private.
+	 * @return array<string,mixed>|WP_Error The version row to give the writer, or its refusal.
+	 */
+	public function check_new_item_version( int $version_id, bool $private ): array|WP_Error {
+		global $wpdb;
+		$table = Free_Library_Database::instance()->get_table_name( 'item_versions' );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $version_id ) );
+		if ( '' !== (string) $wpdb->last_error ) {
+			return new WP_Error( 'staged_version_unavailable', __( 'The uploaded file could not be read.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		if ( ! $row ) {
+			return new WP_Error( 'media_version_not_found', __( 'The requested media version no longer exists.', 'free-library' ), array( 'status' => 404 ) );
+		}
+		$version = array(
+			'id'             => (int) $row->id,
+			'source_type'    => (string) $row->source_type,
+			'version_role'   => 'main',
+			'timeline_group' => 'original',
+			'is_primary'     => 1,
+		);
+		if ( 'google_drive' === $version['source_type'] ) {
+			$claimed = $this->resolve_claimed_gdrive_version( $version, 0 );
+			if ( is_wp_error( $claimed ) ) {
+				return $claimed;
+			}
+		}
+		$allowed = $this->media_service->assert_staged_version_claimable( $row, $private );
+		return is_wp_error( $allowed ) ? $allowed : $version;
+	}
+
+	/**
 	 * Save metadata while preserving links unless server policy revokes them.
 	 *
 	 * @param int   $item_id Existing identity.
@@ -2207,6 +2244,9 @@ class Free_Library_Item_Write_Service {
 			$previous_item ? ( $previous_item->extra_data ?? null ) : null,
 			$prepared_extra_data
 		);
+		if ( $previous_item && class_exists( 'Free_Library_Issues' ) ) {
+			$prepared_extra_data = Free_Library_Issues::preserve_request_marker( $previous_item->extra_data ?? null, $prepared_extra_data );
+		}
 
 		$localization_service = new Free_Library_Localization_Service();
 		$old_source_hash      = $existing_item ? $localization_service->get_source_hash( (array) $existing_item ) : '';
@@ -3350,6 +3390,34 @@ class Free_Library_Item_Write_Service {
 		}
 		$extension = strtolower( (string) pathinfo( $canonical_temp_path, PATHINFO_EXTENSION ) );
 		return 'protected-local://staged-covers/' . hash( 'sha256', $canonical_temp_path ) . '.' . $extension;
+	}
+
+	/**
+	 * Do what the creation of an item still owed when it stopped after the item
+	 * row: the hash of its text and the dates of its parent.
+	 *
+	 * @param int $item_id Item.
+	 * @return true|WP_Error
+	 */
+	public function complete_new_item( int $item_id ): true|WP_Error {
+		global $wpdb;
+		$item             = null;
+		$items_table      = Free_Library_Database::instance()->get_table_name( 'items' );
+		$read             = $this->checked_database_call(
+			static function () use ( $wpdb, $items_table, $item_id ) {
+				return $wpdb->get_row( $wpdb->prepare( 'SELECT id, parent_id, language_code, title, description FROM %i WHERE id = %d', $items_table, $item_id ), ARRAY_A );
+			},
+			$item
+		);
+		if ( ! $read || ! is_array( $item ) ) {
+			return $this->item_persistence_failure();
+		}
+		$item['id'] = $item_id;
+		$hashed     = ( new Free_Library_Localization_Service() )->write_item_source_hash( $item );
+		if ( is_wp_error( $hashed ) ) {
+			return $hashed;
+		}
+		return (int) $item['parent_id'] > 0 ? $this->refresh_parent_sort_dates( (int) $item['parent_id'] ) : true;
 	}
 
 	/**

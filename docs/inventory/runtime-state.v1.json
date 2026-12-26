@@ -4999,6 +4999,11 @@
             "anchor": "Free_Library_REST_Highlights_Controller::register_routes"
           },
           {
+            "class": "Free_Library_REST_Issues_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-issues-controller.php",
+            "anchor": "Free_Library_REST_Issues_Controller::register_routes"
+          },
+          {
             "class": "Free_Library_REST_Document_Resource_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php",
             "anchor": "Free_Library_REST_Document_Resource_Controller::register_routes"
@@ -6558,6 +6563,28 @@
           }
         },
         {
+          "route_template": "/items/(?P<id>[\\d]+)/issue-defaults",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_issue_defaults",
+          "permission_callback": "editor_permissions_check",
+          "controller": "Free_Library_REST_Issues_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-issues-controller.php",
+            "anchor": "Free_Library_REST_Issues_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/items/(?P<id>[\\d]+)/issues",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "create_issue",
+          "permission_callback": "editor_permissions_check",
+          "controller": "Free_Library_REST_Issues_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-issues-controller.php",
+            "anchor": "Free_Library_REST_Issues_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/items/(?P<id>[\\d]+)/document-resource",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_document_resource",
@@ -7557,6 +7584,10 @@
       {
         "class": "Free_Library_REST_Highlights_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-highlights-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Issues_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-issues-controller.php"
       },
       {
         "class": "Free_Library_REST_Sources_Controller",

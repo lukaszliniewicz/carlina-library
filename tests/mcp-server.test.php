@@ -2744,6 +2744,77 @@ $external_data = $external_search->get_data()['result']['structuredContent']['da
 mcp_assert( false === $external_search->get_data()['result']['isError'], 'External search query should dispatch.' );
 mcp_assert( $external_params === $external_data['query'], 'External provider parameters should pass through unchanged.' );
 
+$issue_call = static function ( array $arguments, string $tool = 'library_create' ) use ( $server ) {
+	return $server->handle_post( mcp_request( array(
+		'jsonrpc' => '2.0',
+		'id'      => 'periodical-issue',
+		'method'  => 'tools/call',
+		'params'  => array( 'name' => $tool, 'arguments' => $arguments ),
+	) ) )->get_data()['result'];
+};
+$issue_data = array(
+	'periodical_id' => 3,
+	'key'           => 'open-door-vol2-no3-a1',
+	'date'          => 'April 1931',
+	'volume'        => '2',
+	'number'        => '3',
+	'version_id'    => 41,
+);
+$issue_body = $issue_data;
+unset( $issue_body['periodical_id'] );
+$issue_arguments = array( 'resource' => 'periodical_issue', 'data' => $issue_data );
+
+$issue_created = $issue_call( $issue_arguments );
+mcp_assert( false === $issue_created['isError'] && '/free-library/v1/items/3/issues' === $GLOBALS['mcp_test_last_internal_request']->get_route() && 'POST' === $GLOBALS['mcp_test_last_internal_request']->get_method(), 'A new issue should be posted below its periodical.' );
+mcp_assert( $issue_body === $GLOBALS['mcp_test_last_internal_request']->get_json_params(), 'A new issue should send exactly what was given, without periodical_id or dry_run.' );
+
+$issue_receipt = array(
+	'created'     => false,
+	'dry_run'     => true,
+	'issue'       => array( 'id' => null, 'title' => 'The Open Door, Vol. 2, No. 3' ),
+	'version_id'  => 41,
+	'taken_over'  => array( 'publisher' => 'Lantern Press' ),
+	'same_number' => array( 'total' => 0, 'issues' => array() ),
+);
+foreach ( array(
+	'dry_run'         => array( $issue_arguments + array( 'dry_run' => true ), 'library_create' ),
+	'library_preview' => array( array( 'tool' => 'library_create', 'arguments' => $issue_arguments ), 'library_preview' ),
+) as $issue_preview_label => $issue_preview_call ) {
+	$GLOBALS['mcp_test_rest_fixture'] = $issue_receipt;
+	$issue_request_count              = count( $GLOBALS['mcp_test_internal_requests'] );
+	$issue_preview                    = $issue_call( $issue_preview_call[0], $issue_preview_call[1] );
+	$issue_preview_data               = json_decode( (string) wp_json_encode( $issue_preview['structuredContent']['data'] ), true );
+	mcp_assert( false === $issue_preview['isError'] && $issue_request_count + 1 === count( $GLOBALS['mcp_test_internal_requests'] ), $issue_preview_label . ' of a new issue should ask the route once.' );
+	mcp_assert( true === $GLOBALS['mcp_test_last_internal_request']->get_json_params()['dry_run'], $issue_preview_label . ' of a new issue should reach the route as its dry run.' );
+	mcp_assert( true === $issue_preview_data['dry_run'] && false === $issue_preview_data['executed'] && $issue_receipt === $issue_preview_data['command_preview'], $issue_preview_label . ' of a new issue should be marked as a preview and carry the answer of the route.' );
+}
+$issue_compact = $issue_call( $issue_arguments + array( 'dry_run' => true, 'response' => array( 'mode' => 'compact' ) ) );
+$issue_compact = json_decode( (string) wp_json_encode( $issue_compact['structuredContent']['data']['command_preview'] ), true );
+mcp_assert( ! isset( $issue_compact['taken_over'] ) && 41 === $issue_compact['version_id'], 'A compact receipt leaves out what was taken over.' );
+$GLOBALS['mcp_test_rest_fixture'] = array( 'code' => 'issue_number_exists', 'message' => 'There is one.', 'data' => array( 'status' => 409 ) );
+$GLOBALS['mcp_test_rest_status']  = 409;
+$issue_refused                    = $issue_call( $issue_arguments + array( 'dry_run' => true ) );
+$issue_refused_data               = json_decode( (string) wp_json_encode( $issue_refused['structuredContent'] ), true );
+mcp_assert( true === $issue_refused['isError'] && 409 === $issue_refused_data['status'] && 'issue_number_exists' === $issue_refused_data['data']['code'], 'A dry run should pass on what the route refuses.' );
+$GLOBALS['mcp_test_rest_fixture'] = null;
+$GLOBALS['mcp_test_rest_status']  = 200;
+
+$issue_request_count = count( $GLOBALS['mcp_test_internal_requests'] );
+foreach ( array(
+	'data.periodical_id'     => array( 'periodical_id' => '3' ) + $issue_data,
+	'data.visibility'        => $issue_data + array( 'visibility' => 'public' ),
+	'data.parent_id'         => $issue_data + array( 'parent_id' => 1 ),
+	'data.number'            => array( 'number' => 3 ) + $issue_data,
+	'data.status'            => $issue_data + array( 'status' => 'private' ),
+	'data.version_id'        => array( 'version_id' => 0 ) + $issue_data,
+	'data.allow_same_number' => $issue_data + array( 'allow_same_number' => 'yes' ),
+) as $issue_wrong_key => $issue_wrong_data ) {
+	$issue_wrong = $issue_call( array( 'resource' => 'periodical_issue', 'data' => $issue_wrong_data ) );
+	mcp_assert( true === $issue_wrong['isError'] && false !== strpos( (string) wp_json_encode( $issue_wrong['structuredContent'] ), $issue_wrong_key ), 'A refusal should name ' . $issue_wrong_key . '.' );
+}
+mcp_assert( true === $issue_call( $issue_arguments + array( 'params' => array() ) )['isError'], 'A new issue takes no params.' );
+mcp_assert( $issue_request_count === count( $GLOBALS['mcp_test_internal_requests'] ), 'Refused arguments must not reach the route.' );
+
 $create_term_branch = mcp_schema_variant_for_resource( $tools_by_name['library_create']['inputSchema'], 'term' );
 $term_data_schema = $create_term_branch['properties']['data'];
 mcp_assert( isset( $term_data_schema['properties']['name'], $term_data_schema['properties']['term_name'], $term_data_schema['properties']['parent'], $term_data_schema['properties']['term_parent'] ), 'Term branches should publish canonical and legacy term fields.' );

@@ -560,7 +560,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_create',
 				'title'        => 'Create library content',
-				'description'  => 'Create an item, localization draft, author, collection, taxonomy term, comment, annotation, share, or an item imported from a book result. Translation writes require explicit source/target languages, source_hash, and expected_revision.',
+				'description'  => 'Create an item, localization draft, author, collection, taxonomy term, comment, annotation, share, or an item imported from a book result. Translation writes require explicit source/target languages, source_hash, and expected_revision. resource=periodical_issue adds an issue to a periodical and takes over what they share; the answer names what was taken over. Upload the PDF first with library_upload, try with dry_run=true, repeat with the same key when an answer is lost, then set the table of contents with library_toc. Take volume, number and date from the issue itself and never guess them.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_create_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Create library content', false, false, false, false ),
@@ -636,7 +636,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_preview',
 				'title'        => 'Preview a library mutation',
-				'description'  => 'Resolve a create, update, delete, ensure, upload, TOC, translation-run start/delete, or translation-review write call without dispatching any REST handler. Item updates may use item_patch, item_relations, bibliography, or item_activity for explicit revision-checked commands. Returns the exact method, route, query, body, patch semantics, command preview, and validation limits. This tool never executes the target operation.',
+				'description'  => 'Resolve a create, update, delete, ensure, upload, TOC, translation-run start/delete, or translation-review write call without dispatching any REST handler, except that a new periodical_issue is checked by its route with dry_run. Item updates may use item_patch, item_relations, bibliography, or item_activity for explicit revision-checked commands. Returns the exact method, route, query, body, patch semantics, command preview, and validation limits. This tool never executes the target operation.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_preview_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Preview a library mutation', true, false, true, false ),
@@ -1012,7 +1012,7 @@ class Free_Library_MCP_Server {
 			}
 
 			if ( $invocation['preview'] ) {
-				return $this->jsonrpc_result( $id, $this->preview_mutation( $tool, $arguments ) );
+				return $this->jsonrpc_result( $id, $this->preview_mutation( $tool, $arguments, $projection ) );
 			}
 			$operation = null;
 			if ( $invocation['provider_upload'] && null !== Free_Library_OAuth_Context::current() ) {
@@ -1364,9 +1364,10 @@ class Free_Library_MCP_Server {
 	 *
 	 * @param string                 $tool      Mutation tool name.
 	 * @param array<array-key,mixed> $arguments Target tool arguments.
+	 * @param array<array-key,mixed>|null $projection Response projection.
 	 * @return array<array-key,mixed> MCP CallToolResult.
 	 */
-	private function preview_mutation( $tool, $arguments ) {
+	private function preview_mutation( $tool, $arguments, $projection = null ) {
 		if ( ! $this->is_mutation_tool( $tool ) ) {
 			return $this->tool_error_result( $this->invalid_arguments( 'Only previewable create, update, delete, ensure, upload, library_toc, library_translation_runs, and library_translation_review tools can be previewed.' ) );
 		}
@@ -1388,6 +1389,9 @@ class Free_Library_MCP_Server {
 		$operation = $this->resolve_tool_operation( $tool, $arguments );
 		if ( is_wp_error( $operation ) ) {
 			return $this->tool_error_result( $operation );
+		}
+		if ( 'library_create' === $tool && 'periodical_issue' === $this->mcp_selector( $arguments['resource'] ?? '' ) ) {
+			return $this->preview_periodical_issue( $operation, $projection );
 		}
 		if ( null !== Free_Library_OAuth_Context::current() ) {
 			$selector          = 'library_upload' === $tool ? ( $arguments['action'] ?? '' ) : ( $arguments['resource'] ?? '' );
@@ -1543,6 +1547,54 @@ class Free_Library_MCP_Server {
 		return $this->tool_result(
 			200,
 			$preview_data
+		);
+	}
+
+	/**
+	 * Preview a new issue with the route's own dry run, which checks everything
+	 * that creating it would check and writes nothing.
+	 *
+	 * @param array<array-key,mixed>      $operation  Resolved operation.
+	 * @param array<array-key,mixed>|null $projection Response projection.
+	 * @return array<array-key,mixed> MCP CallToolResult.
+	 */
+	private function preview_periodical_issue( array $operation, $projection ) {
+		$operation['data']['dry_run'] = true;
+		$answer                       = $this->dispatch_rest_operation( $operation, false, true );
+		if ( (int) $answer['status'] >= 400 ) {
+			return $this->tool_result( $answer['status'], $answer['data'], array(), true );
+		}
+		$receipt = null === $projection
+			? $answer['data']
+			: $this->project_read_data( $answer['data'], $projection['fields'], 'library_create', 'periodical_issue' );
+
+		return $this->tool_result(
+			200,
+			array(
+				'dry_run'         => true,
+				'executed'        => false,
+				'tool'            => 'library_create',
+				'resource'        => 'periodical_issue',
+				'action'          => null,
+				'request'         => array(
+					'method' => $operation['method'],
+					'path'   => $operation['path'],
+					'params' => (object) $operation['params'],
+					'data'   => (object) $operation['data'],
+				),
+				'patch'           => $this->not_applicable_patch_support( 'Patch semantics do not apply to this create operation.' ),
+				'validation'      => array(
+					'request_mapping'    => 'passed',
+					'target_dispatched'  => true,
+					'rest_schema'        => 'route_dry_run',
+					'target_permissions' => 'route_dry_run',
+					'business_rules'     => 'route_dry_run',
+					'database_and_files' => 'route_dry_run_no_writes',
+					'external_services'  => 'not_contacted',
+				),
+				'warnings'        => array( 'The route checked this request and wrote nothing. Creating the issue repeats the checks.' ),
+				'command_preview' => $receipt,
+			)
 		);
 	}
 
@@ -1715,6 +1767,9 @@ class Free_Library_MCP_Server {
 			}
 			if ( in_array( $resource, array( 'item', 'author', 'collection', 'comment', 'annotation', 'book_import' ), true ) ) {
 				return array_merge( array( 'resource', 'params', 'data' ), $dry );
+			}
+			if ( 'periodical_issue' === $resource ) {
+				return array_merge( array( 'resource', 'data', 'response' ), $dry );
 			}
 			return null;
 		}
@@ -3167,7 +3222,9 @@ class Free_Library_MCP_Server {
 		}
 
 		$is_read_tool = in_array( $tool, array( 'library_get', 'library_list', 'library_search' ), true );
-		if ( ! $is_read_tool ) {
+		// A new issue answers with a receipt that may be shortened, as a read may.
+		$is_issue = 'library_create' === $tool && 'periodical_issue' === $this->mcp_selector( $arguments['resource'] ?? '' );
+		if ( ! $is_read_tool && ! $is_issue ) {
 			if ( array_key_exists( 'response', $arguments ) ) {
 				return $this->invalid_arguments( 'The response option is supported only by library_get, library_list, and library_search.' );
 			}
@@ -3183,6 +3240,10 @@ class Free_Library_MCP_Server {
 
 		$resource_key = $this->mcp_selector( $arguments['resource'] ?? '' );
 		if ( ! array_key_exists( 'response', $arguments ) ) {
+			// The whole receipt of a new issue names what was taken over.
+			if ( $is_issue ) {
+				return null;
+			}
 			// Read tools return compact projections by default. Editable item
 			// reads keep the complete form-save payload because callers submit
 			// it back as a complete update.
@@ -3354,6 +3415,9 @@ class Free_Library_MCP_Server {
 	 * @return list<string>|null
 	 */
 	private function compact_fields_for_resource( $tool, $resource_key ) {
+		if ( 'library_create' === $tool && 'periodical_issue' === $resource_key ) {
+			return array( 'created', 'dry_run', 'issue', 'version_id', 'same_number' );
+		}
 		if ( 'library_get' === $tool ) {
 			$resources = array(
 				'capabilities'         => array( 'contract_version', 'tool_schema_hash', 'features' ),
@@ -3599,9 +3663,63 @@ class Free_Library_MCP_Server {
 				return $this->operation_with_id( 'POST', '/items/%d/share', $arguments, $params, $data );
 			case 'collection_share':
 				return $this->operation_with_id( 'POST', '/collections/%d/share', $arguments, $params, $data );
+			case 'periodical_issue':
+				return $this->resolve_periodical_issue_operation( $data );
 			default:
 				return $this->invalid_arguments( 'Unknown library_create resource.' );
 		}
+	}
+
+	/**
+	 * A new issue of a periodical. Only the keys and their types are checked
+	 * here, so that a refusal can name the key; the route holds the rules.
+	 *
+	 * @param array<array-key,mixed> $data Request data.
+	 * @return array<array-key,mixed>|WP_Error
+	 */
+	private function resolve_periodical_issue_operation( $data ) {
+		$types = array(
+			'periodical_id'     => 'a positive integer',
+			'key'               => 'a string',
+			'date'              => 'a string',
+			'volume'            => 'a string',
+			'number'            => 'a string',
+			'title'             => 'a string',
+			'description'       => 'a string',
+			'publisher'         => 'a string',
+			'issn'              => 'a string',
+			'language_code'     => 'a string',
+			'status'            => 'draft or publish',
+			'version_id'        => 'a positive integer',
+			'allow_same_number' => 'a boolean',
+		);
+		foreach ( $data as $name => $value ) {
+			if ( ! isset( $types[ $name ] ) ) {
+				return $this->invalid_arguments( 'library_create periodical_issue does not take data.' . $name . '.' );
+			}
+			switch ( $types[ $name ] ) {
+				case 'a positive integer':
+					$valid = is_int( $value ) && $value > 0;
+					break;
+				case 'a boolean':
+					$valid = is_bool( $value );
+					break;
+				case 'draft or publish':
+					$valid = 'draft' === $value || 'publish' === $value;
+					break;
+				default:
+					$valid = is_string( $value );
+			}
+			if ( ! $valid ) {
+				return $this->invalid_arguments( 'data.' . $name . ' must be ' . $types[ $name ] . '.' );
+			}
+		}
+		if ( ! isset( $data['periodical_id'] ) ) {
+			return $this->invalid_arguments( 'data.periodical_id is required.' );
+		}
+		$periodical_id = (int) $data['periodical_id'];
+		unset( $data['periodical_id'] );
+		return $this->operation( 'POST', sprintf( '/items/%d/issues', $periodical_id ), array(), $data );
 	}
 
 	/**

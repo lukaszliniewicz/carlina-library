@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hu_HU",
-  "po_sha256": "47e32812f67900a766a9e2b2600447afced4487b318737cf792816dd8e0d2932",
+  "po_sha256": "5cfc7be8135249bc298d65151483a615f554c364d40c91a4abd08432a21c67d6",
   "nplurals": 2,
   "entries": [
     {
@@ -737,6 +737,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "031feee4d5",
+      "msgctxt": null,
+      "msgid": "Add the next issue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A következő szám hozzáadása",
+      "msgstr_plural": null
+    },
+    {
       "id": "033347311a",
       "msgctxt": null,
       "msgid": "File content is not a PDF.",
@@ -945,6 +958,23 @@
       ],
       "flags": [],
       "msgstr": "A jegyzetei és az olvasási pozíciói megmaradnak.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "04a367aef4",
+      "msgctxt": null,
+      "msgid": "Publisher, ISSN, language, categories, tags and access are taken over from “%s”. Change what is different in this issue.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "A kiadó, az ISSN, a nyelv, a kategóriák, a címkék és a hozzáférés a következő folyóiratból származik: „%s”. Módosítsa, ami ennél a számnál eltér.",
       "msgstr_plural": null
     },
     {
@@ -3102,6 +3132,23 @@
       ],
       "flags": [],
       "msgstr": "Munkaterületek kezelése",
+      "msgstr_plural": null
+    },
+    {
+      "id": "102f324844",
+      "msgctxt": null,
+      "msgid": "“%s” is in the library",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of an issue."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "„%s” bekerült a könyvtárba",
       "msgstr_plural": null
     },
     {
@@ -10939,6 +10986,19 @@
       ],
       "flags": [],
       "msgstr": "Karuzella",
+      "msgstr_plural": null
+    },
+    {
+      "id": "372e3f3a14",
+      "msgctxt": null,
+      "msgid": "Title of the periodical",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A folyóirat címe",
       "msgstr_plural": null
     },
     {
@@ -23848,6 +23908,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7a47e1f60b",
+      "msgctxt": null,
+      "msgid": "Add its table of contents",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tartalomjegyzék hozzáadása",
+      "msgstr_plural": null
+    },
+    {
       "id": "7a48592147",
       "msgctxt": null,
       "msgid": "Provide a valid catalogue metadata value.",
@@ -35990,6 +36063,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "bb1c117a9b",
+      "msgctxt": null,
+      "msgid": "“%s” is saved as a draft",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of an issue."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "„%s” piszkozatként elmentve",
+      "msgstr_plural": null
+    },
+    {
       "id": "bb1cbfe472",
       "msgctxt": null,
       "msgid": "e.g. von, de, van der",
@@ -39489,6 +39579,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ce82ae1259",
+      "msgctxt": null,
+      "msgid": "This issue seems to be in “%s” already:",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Úgy tűnik, ez a szám már szerepel ebben a folyóiratban: „%s”.",
+      "msgstr_plural": null
+    },
+    {
       "id": "cea4d2e010",
       "msgctxt": null,
       "msgid": "Clear selection",
@@ -40812,6 +40919,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "d583e32058",
+      "msgctxt": null,
+      "msgid": "Use “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Suggested title of an issue, such as \"The Open Door, Vol. 2, No. 3\"."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "„%s” használata",
+      "msgstr_plural": null
+    },
+    {
       "id": "d589d43b6a",
       "msgctxt": null,
       "msgid": "This media deletion was requested from an attached item and cannot be cancelled through staged upload cleanup.",
@@ -41741,6 +41865,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "d9d23aaed3",
+      "msgctxt": null,
+      "msgid": "All issues of “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "A folyóirat összes száma: „%s”",
+      "msgstr_plural": null
+    },
+    {
       "id": "d9da8a40ef",
       "msgctxt": null,
       "msgid": "Expand %s",
@@ -42025,6 +42166,19 @@
       ],
       "flags": [],
       "msgstr": "Küldje el nekik ezt a hivatkozást. Bejelentkezés után ez az oldal nyílik meg.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "db9776809a",
+      "msgctxt": null,
+      "msgid": "What this issue shares with its periodical could not be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült beolvasni, mit vesz át ez a szám a folyóiratától.",
       "msgstr_plural": null
     },
     {
@@ -43548,6 +43702,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e46bf80790",
+      "msgctxt": null,
+      "msgid": "You can save it all the same.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ettől még elmentheti.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e48c5f5ea8",
       "msgctxt": null,
       "msgid": "Shared collections could not be loaded.",
@@ -44444,6 +44611,19 @@
       ],
       "flags": [],
       "msgstr": "Kérek e-mailt, ha valaki könyvtári elemet vagy gyűjteményt oszt meg velem.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e91b4f9da3",
+      "msgctxt": null,
+      "msgid": "With a table of contents, readers find the articles in it and the people who wrote them.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A tartalomjegyzék segítségével az olvasók megtalálják a szám cikkeit és azok szerzőit.",
       "msgstr_plural": null
     },
     {
@@ -46217,6 +46397,26 @@
       "flags": [],
       "msgstr": "vietnámi",
       "msgstr_plural": null
+    },
+    {
+      "id": "f26cbd09a8",
+      "msgctxt": null,
+      "msgid": "And %d more.",
+      "msgid_plural": "And %d more.",
+      "comments": [
+        "translators: %d: Number of further issues."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "És még %d.",
+        "És még %d."
+      ]
     },
     {
       "id": "f297587645",

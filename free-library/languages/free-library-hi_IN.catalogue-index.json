@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hi_IN",
-  "po_sha256": "5e41ee4ecd8b90e0b124cd24542eac1aafa89d3d977ce7f1ce39b0bac234105e",
+  "po_sha256": "c776d6835c59d577487ef7a5f3ef2e38f63e9597fc1a4bcf7535e6509c160755",
   "nplurals": 2,
   "entries": [
     {
@@ -737,6 +737,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "031feee4d5",
+      "msgctxt": null,
+      "msgid": "Add the next issue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अगला अंक जोड़ें",
+      "msgstr_plural": null
+    },
+    {
       "id": "033347311a",
       "msgctxt": null,
       "msgid": "File content is not a PDF.",
@@ -945,6 +958,23 @@
       ],
       "flags": [],
       "msgstr": "आपके नोट्स और पढ़ने की जगहें बनी रहेंगी।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "04a367aef4",
+      "msgctxt": null,
+      "msgid": "Publisher, ISSN, language, categories, tags and access are taken over from “%s”. Change what is different in this issue.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "प्रकाशक, ISSN, भाषा, श्रेणियाँ, टैग और पहुँच पत्रिका “%s” से लिए गए हैं। इस अंक में जो अलग है, उसे बदलें।",
       "msgstr_plural": null
     },
     {
@@ -3102,6 +3132,23 @@
       ],
       "flags": [],
       "msgstr": "वर्कस्पेस प्रबंधित करें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "102f324844",
+      "msgctxt": null,
+      "msgid": "“%s” is in the library",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of an issue."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” अब लाइब्रेरी में है",
       "msgstr_plural": null
     },
     {
@@ -10939,6 +10986,19 @@
       ],
       "flags": [],
       "msgstr": "कैरोसेल",
+      "msgstr_plural": null
+    },
+    {
+      "id": "372e3f3a14",
+      "msgctxt": null,
+      "msgid": "Title of the periodical",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पत्रिका का शीर्षक",
       "msgstr_plural": null
     },
     {
@@ -23848,6 +23908,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7a47e1f60b",
+      "msgctxt": null,
+      "msgid": "Add its table of contents",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इसकी विषय-सूची जोड़ें",
+      "msgstr_plural": null
+    },
+    {
       "id": "7a48592147",
       "msgctxt": null,
       "msgid": "Provide a valid catalogue metadata value.",
@@ -35990,6 +36063,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "bb1c117a9b",
+      "msgctxt": null,
+      "msgid": "“%s” is saved as a draft",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of an issue."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” ड्राफ़्ट के रूप में सहेजा गया है",
+      "msgstr_plural": null
+    },
+    {
       "id": "bb1cbfe472",
       "msgctxt": null,
       "msgid": "e.g. von, de, van der",
@@ -39489,6 +39579,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ce82ae1259",
+      "msgctxt": null,
+      "msgid": "This issue seems to be in “%s” already:",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "लगता है कि यह अंक पत्रिका “%s” में पहले से मौजूद है:",
+      "msgstr_plural": null
+    },
+    {
       "id": "cea4d2e010",
       "msgctxt": null,
       "msgid": "Clear selection",
@@ -40812,6 +40919,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "d583e32058",
+      "msgctxt": null,
+      "msgid": "Use “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Suggested title of an issue, such as \"The Open Door, Vol. 2, No. 3\"."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” का उपयोग करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "d589d43b6a",
       "msgctxt": null,
       "msgid": "This media deletion was requested from an attached item and cannot be cancelled through staged upload cleanup.",
@@ -41741,6 +41865,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "d9d23aaed3",
+      "msgctxt": null,
+      "msgid": "All issues of “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "पत्रिका “%s” के सभी अंक",
+      "msgstr_plural": null
+    },
+    {
       "id": "d9da8a40ef",
       "msgctxt": null,
       "msgid": "Expand %s",
@@ -42025,6 +42166,19 @@
       ],
       "flags": [],
       "msgstr": "उन्हें यह लिंक भेजें। साइन इन करने पर यह पृष्ठ खुलेगा।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "db9776809a",
+      "msgctxt": null,
+      "msgid": "What this issue shares with its periodical could not be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस अंक की अपनी पत्रिका से साझा जानकारी पढ़ी नहीं जा सकी।",
       "msgstr_plural": null
     },
     {
@@ -43548,6 +43702,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e46bf80790",
+      "msgctxt": null,
+      "msgid": "You can save it all the same.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आप फिर भी इसे सहेज सकते हैं।",
+      "msgstr_plural": null
+    },
+    {
       "id": "e48c5f5ea8",
       "msgctxt": null,
       "msgid": "Shared collections could not be loaded.",
@@ -44444,6 +44611,19 @@
       ],
       "flags": [],
       "msgstr": "जब कोई मेरे साथ लाइब्रेरी आइटम या संग्रह साझा करे तो मुझे ईमेल करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e91b4f9da3",
+      "msgctxt": null,
+      "msgid": "With a table of contents, readers find the articles in it and the people who wrote them.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "विषय-सूची होने पर पाठक इस अंक के लेख और उन्हें लिखने वाले लोग खोज सकते हैं।",
       "msgstr_plural": null
     },
     {
@@ -46217,6 +46397,26 @@
       "flags": [],
       "msgstr": "वियतनामी",
       "msgstr_plural": null
+    },
+    {
+      "id": "f26cbd09a8",
+      "msgctxt": null,
+      "msgid": "And %d more.",
+      "msgid_plural": "And %d more.",
+      "comments": [
+        "translators: %d: Number of further issues."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "और %d अंक।",
+        "और %d अंक।"
+      ]
     },
     {
       "id": "f297587645",

@@ -394,3 +394,79 @@ test('native nonce refusal retires the owner; an editor flag is only an exact pr
     expect(host.textContent).toContain('Your account or connection changed.');
     expect(host.textContent).not.toContain('Reading order saved.');
 });
+
+const issues = (fields: Record<string, unknown> = {}) =>
+    response(
+        [
+            row(11, {
+                title: 'Second',
+                part_detail_1: '1',
+                part_detail_2: '2',
+                date_display: '1931',
+            }),
+            row(12, {
+                title: 'Third',
+                part_detail_1: '2',
+                part_detail_2: '1',
+                date_display: '1931',
+            }),
+            row(13, {
+                title: 'First',
+                part_detail_1: '1',
+                part_detail_2: '1',
+                date_display: '1931',
+                ...fields,
+            }),
+        ],
+        { 'X-WP-Total': '3', 'X-WP-TotalPages': '1' },
+    );
+
+test('issues stand by year, volume and number until somebody puts them in order', async () => {
+    transport.mockImplementationOnce(async () => issues());
+    await render();
+    expect(order()).toEqual(['First', 'Second', 'Third']);
+    transport.mockImplementationOnce(async () => response(acknowledgement([11, 13, 12])));
+    await move(11, 13);
+    expect(writes()[0]?.[0].data).toEqual({
+        parent_id: 9,
+        items: [11, 13, 12].map((id, index) => ({
+            id,
+            menu_order: index + 1,
+            expected_menu_order: 0,
+        })),
+    });
+    expect(order()).toEqual(['Second', 'First', 'Third']);
+    expect(host.textContent).toContain('Reading order saved.');
+});
+
+test('a list set by hand keeps its order', async () => {
+    transport.mockImplementationOnce(async () => issues({ menu_order: '1' }));
+    await render();
+    expect(order()).toEqual(['Second', 'Third', 'First']);
+});
+
+test('comes back from adding an issue with the new one in the list', async () => {
+    await render();
+    const reads = () => transport.mock.calls.length;
+    const before = reads();
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+    expect(reads()).toBe(before);
+    const add = Array.from(host.querySelectorAll('a')).find((link) =>
+        link.textContent?.includes('Create New'),
+    )!;
+    add.addEventListener('click', (event) => event.preventDefault());
+    await act(async () => add.click());
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+    expect(reads()).toBeGreaterThan(before);
+
+    // An order that could not be saved is not thrown away by coming back.
+    transport.mockResolvedValueOnce(
+        response({ code: 'item_reorder_failed', data: { status: 500 } }, undefined, 500),
+    );
+    await move();
+    expect(host.textContent).toContain('The order could not be confirmed.');
+    const kept = reads();
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+    expect(reads()).toBe(kept);
+    expect(host.textContent).toContain('The order could not be confirmed.');
+});

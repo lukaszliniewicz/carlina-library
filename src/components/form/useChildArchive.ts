@@ -13,6 +13,7 @@ import { isLibraryReadSessionError } from '../../utils/libraryReadRequest';
 import { libraryRestTransport } from '../../utils/libraryRestTransport';
 import {
     CHILD_ARCHIVE_PAGE_SIZE,
+    arrangeChildArchive,
     childArchivePrecedes,
     readChildArchivePage,
     readChildArchiveOrder,
@@ -175,7 +176,11 @@ export function useChildArchive(parentId: number, type: string) {
             committed.current = null;
             review.current = null;
             reading.current = null;
-            setRead({ scope, status: 'ready', items: Object.freeze(items) });
+            setRead({
+                scope,
+                status: 'ready',
+                items: Object.freeze(arrangeChildArchive(items, scope.type)),
+            });
             setWrite({
                 scope,
                 pending: false,

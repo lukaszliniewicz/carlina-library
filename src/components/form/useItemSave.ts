@@ -137,6 +137,7 @@ export function useItemSave({
     confirm,
     navigate,
     onSaveCommitted,
+    onIssueSaved,
 }: {
     currentInitial: () => boolean;
     initialStatus: ReturnType<typeof useEditorInitialRead>['status'];
@@ -170,6 +171,8 @@ export function useItemSave({
     confirm: ReturnType<typeof useNotifications>['confirm'];
     navigate: ReturnType<typeof useNavigate>;
     onSaveCommitted?: () => void;
+    /** Set for a new issue of a periodical, which leads on to what comes next. */
+    onIssueSaved?: ((saved: { id: number; status: string }) => void) | undefined;
 }) {
     const saveOperation = useRef<AbortController | null>(null);
     useEffect(
@@ -476,6 +479,8 @@ export function useItemSave({
                 // A new translation continues in its own editor so source
                 // scope and provenance can be recorded on the saved draft.
                 navigate(`/edit-item/${savedItem.id}`);
+            } else if (onIssueSaved) {
+                onIssueSaved(savedItem);
             } else if (itemStatus === 'draft' || savedItem?.status === 'pending') {
                 navigate('/my-library?view=drafts');
             } else {
