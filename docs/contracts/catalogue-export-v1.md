@@ -387,7 +387,9 @@ aggregate still produces the cursor's watermark; otherwise the service returns
 streamed form re-checks each section watermark and record count after the
 section and fails without an `end` line when they changed. The watermark
 detects insertions, deletions and changes to the newest key or timestamp, not
-every in-place edit; record digests (section 9) prove content.
+every in-place edit; record digests (section 9) prove content. A link between
+contents entries that is taken away while an export runs can leave a `work` on
+one entry only; whoever imports treats such an entry as having none.
 
 ## 9. Integrity
 

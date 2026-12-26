@@ -132,7 +132,7 @@ list( $failed ) = call( 'library_search', array( 'resource' => 'contents_entries
 check( $failed, 'a person is named by number' );
 
 list( $failed, $data ) = call( 'library_toc', array( 'version_id' => 301, 'action' => 'describe', 'entries' => array( array( 'id' => $a, 'genre' => '', 'same_as' => null ) ) ) );
-same( array( false, array( 'id' => $a, 'genre' => '', 'same_as' => array(), 'same_as_hidden' => 0 ) ), array( $failed, $data['entries'][0] ), 'an entry left with nothing is still answered' );
+same( array( false, array( 'id' => $a, 'genre' => '', 'same_as' => array(), 'same_as_more' => 0, 'same_as_hidden' => 0 ) ), array( $failed, $data['entries'][0] ), 'an entry left with nothing is still answered' );
 
 list( $failed, $data ) = call( 'library_toc', array( 'version_id' => 301, 'action' => 'describe', 'entries' => array( array( 'id' => $a, 'genre' => 'paper' ), array( 'id' => 'toc_ffffffffffffffffffffffff', 'genre' => 'paper' ) ) ) );
 same( array( true, 'toc_contribution_entry_not_found', 'toc_ffffffffffffffffffffffff' ), array( $failed, $data['code'], $data['data']['entry'] ), 'a refusal names the entry' );
@@ -140,6 +140,33 @@ list( $failed, $data ) = call( 'library_toc', array( 'version_id' => 301, 'actio
 same( array( true, $a ), array( $failed, $data['data']['entry'] ), 'also in a trial' );
 list( $failed ) = call( 'library_toc', array( 'version_id' => 301, 'action' => 'contributions', 'dry_run' => true ) );
 check( $failed, 'a read has no trial' );
+
+// Many printings of one entry: five are named, the rest are counted.
+for ( $id = 401; $id <= 407; $id++ ) {
+	item( $id, array() );
+	volume( $id + 100, $id, array( entry( "Hymn {$id}" ) ) );
+}
+for ( $id = 502; $id <= 507; $id++ ) {
+	link_to( 501, 'Hymn 401', $id, 'Hymn ' . ( $id - 100 ) );
+}
+$hymn = array( 'id' => id_of( 501, 'Hymn 401' ), 'genre' => 'poem' );
+foreach (
+	array(
+		'described' => array( 'action' => 'describe', 'entries' => array( $hymn ) ),
+		'tried'     => array( 'action' => 'describe', 'entries' => array( $hymn ), 'dry_run' => true ),
+		'read'      => array( 'action' => 'contributions' ),
+	) as $what => $arguments
+) {
+	list( $failed, $data ) = call( 'library_toc', array( 'version_id' => 501 ) + $arguments );
+	$entry                 = $data['entries'][0];
+	same( array( false, 5, 1 ), array( $failed, count( $entry['same_as'] ), $entry['same_as_more'] ), "bounded when {$what}" );
+	same( array( 'version_id', 'entry_id', 'label', 'title' ), array_keys( $entry['same_as'][0] ), 'each with what names it' );
+}
+
+// A credit that only links to a person has that person's name.
+$compact = new ReflectionMethod( Free_Library_MCP_Server::class, 'compact_contents_entries' );
+$row     = array( 'version_id' => 1, 'id' => 'toc_1', 'label' => 'A', 'page' => 1, 'contributors' => array( array( 'name' => '', 'author_name' => 'Ada Quill', 'role' => 'author', 'author_id' => 3 ) ) );
+same( 'Ada Quill', $compact->invoke( new Free_Library_MCP_Server(), array( $row ) )[0]['contributors'][0]['name'], 'an empty printed name does not hide it' );
 
 as_member();
 list( $failed, $data ) = call( 'library_toc', array( 'version_id' => 301, 'action' => 'contributions' ) );

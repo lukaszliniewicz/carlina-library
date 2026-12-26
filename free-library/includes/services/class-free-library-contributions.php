@@ -568,8 +568,15 @@ final class Free_Library_Contributions {
 			if ( is_wp_error( $number ) ) {
 				return $number;
 			}
-			$numbers[]      = $number;
-			$stored[ $key ] = array_merge( $after[ $key ], array( 'work' => null ) );
+			$numbers[] = $number;
+			// A row that was there before has kept its genre.
+			$stored[ $key ] = array_merge(
+				$after[ $key ],
+				array(
+					'genre' => $stored[ $key ]['genre'] ?? $after[ $key ]['genre'],
+					'work'  => null,
+				)
+			);
 			foreach ( $after as &$fact ) {
 				if ( $fact['work'] === $placeholder ) {
 					$fact['work'] = $number;
@@ -1050,7 +1057,8 @@ final class Free_Library_Contributions {
 		if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
 			return $this->unavailable();
 		}
-		$ended = false;
+		$connection = Free_Library_Transaction_State::connection( $wpdb );
+		$ended      = false;
 		try {
 			$result = $change();
 			if ( is_wp_error( $result ) || $discard || isset( $result['again'] ) ) {
@@ -1066,7 +1074,8 @@ final class Free_Library_Contributions {
 				return $this->failure();
 			}
 			$ended = true;
-			return $result;
+			// Lost with the commit: it was repeated on another connection and saved nothing.
+			return Free_Library_Transaction_State::connection( $wpdb ) === $connection ? $result : $this->unavailable();
 		} finally {
 			if ( ! $ended ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction control.

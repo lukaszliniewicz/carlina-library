@@ -316,6 +316,28 @@ described(
 $pairs = array_map( static fn( string $label ) => work( 313, $label ), array( 'First', 'Third', 'Second', 'Fourth' ) );
 check( null !== $pairs[0] && $pairs[0] === $pairs[1] && null !== $pairs[2] && $pairs[2] === $pairs[3] && $pairs[0] !== $pairs[2], 'two pairs, two works' );
 
+// An entry whose kind changes while others start a work from it keeps the new kind.
+item( 214, array() );
+volume( 314, 214, array( entry( 'First' ), entry( 'Second' ), entry( 'Third' ) ) );
+$middle = array( 'version_id' => 314, 'entry_id' => id_of( 314, 'Second' ) );
+described( 314, array( array( 'id' => $middle['entry_id'], 'genre' => 'paper' ) ) );
+described(
+	314,
+	array(
+		array( 'id' => id_of( 314, 'First' ), 'same_as' => $middle ),
+		array( 'id' => id_of( 314, 'Third' ), 'same_as' => $middle ),
+		array( 'id' => $middle['entry_id'], 'genre' => 'report', 'same_as' => null ),
+	)
+);
+same( 'report', value( "SELECT genre FROM wp_free_library_version_toc_contributions WHERE version_id = 314 AND toc_entry_id = '{$middle['entry_id']}'" ), 'the new kind is stored' );
+
+// A connection lost with the commit has saved nothing, and the answer says so.
+$before              = stored_facts();
+$db->lost_at_commit = true;
+same( 'toc_contributions_unavailable 503', refused( describe( 314, array( array( 'id' => $middle['entry_id'], 'genre' => 'poem' ) ) ) ), 'not reported as saved' );
+$db->lost_at_commit = false;
+same( $before, stored_facts(), 'and nothing is' );
+
 // The routes.
 $controller = new Free_Library_REST_TOCs_Controller();
 $controller->register_routes();

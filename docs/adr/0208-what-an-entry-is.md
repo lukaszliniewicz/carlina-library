@@ -24,4 +24,5 @@ papers, and nothing says so: whoever finds one does not learn of the other. The 
 
 - Facts belong to the list of one file. When an item shows the list of another file, they have to be given again.
 - An agent that sends a changed list back without the ids of its entries makes new entries, and their facts are lost at the next publication. The guidance says so.
+- Linking joins whole works. A volume that already shares the work then gains a printing too, also one that the editor who links may not edit. Its list is not touched, and it is named only to those who may find it.
 - A search by genre and structured data for search engines can follow, once enough entries have one.

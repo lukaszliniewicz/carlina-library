@@ -163,6 +163,10 @@ export default function EntryKinds({
                             const title = entry.label || __('Untitled heading', 'free-library');
                             const hidden = facts?.same_as_hidden ?? 0;
                             const isLinked = Boolean(facts?.same_as.length || hidden);
+                            // A heading is no work, so it gets no link; one it has can be taken away.
+                            const mayBeLinked =
+                                genre !== 'section' &&
+                                (isLinked || Boolean(genre) || namesOf(entry).length > 0);
                             return (
                                 <li
                                     key={entry.id}
@@ -206,9 +210,9 @@ export default function EntryKinds({
                                                 )}
                                             </ul>
                                         )}
-                                        {genre !== 'section' &&
-                                            (isLinked || genre || namesOf(entry).length > 0) && (
-                                                <span className="mt-1 flex flex-wrap gap-x-4">
+                                        {(isLinked || mayBeLinked) && (
+                                            <span className="mt-1 flex flex-wrap gap-x-4">
+                                                {mayBeLinked && (
                                                     <button
                                                         type="button"
                                                         className="fl-text-link underline"
@@ -232,32 +236,30 @@ export default function EntryKinds({
                                                                   'free-library',
                                                               )}
                                                     </button>
-                                                    {isLinked && (
-                                                        <button
-                                                            type="button"
-                                                            className="fl-text-link underline"
-                                                            aria-label={sprintf(
-                                                                /* translators: %s: Title of a paper. */
-                                                                __(
-                                                                    '“%s” is a work of its own: remove its links',
-                                                                    'free-library',
-                                                                ),
-                                                                title,
-                                                            )}
-                                                            onClick={() =>
-                                                                known.change([
-                                                                    { id: entry.id, same_as: null },
-                                                                ])
-                                                            }
-                                                        >
-                                                            {__(
-                                                                'Not the same work',
+                                                )}
+                                                {isLinked && (
+                                                    <button
+                                                        type="button"
+                                                        className="fl-text-link underline"
+                                                        aria-label={sprintf(
+                                                            /* translators: %s: Title of a paper. */
+                                                            __(
+                                                                '“%s” is a work of its own: remove its links',
                                                                 'free-library',
-                                                            )}
-                                                        </button>
-                                                    )}
-                                                </span>
-                                            )}
+                                                            ),
+                                                            title,
+                                                        )}
+                                                        onClick={() =>
+                                                            known.change([
+                                                                { id: entry.id, same_as: null },
+                                                            ])
+                                                        }
+                                                    >
+                                                        {__('Not the same work', 'free-library')}
+                                                    </button>
+                                                )}
+                                            </span>
+                                        )}
                                     </div>
                                     <select
                                         value={genre}

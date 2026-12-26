@@ -109,7 +109,8 @@ export function useContributions(
         genreOf: (id: string): string => chosen.get(id)?.genre ?? facts.get(id)?.genre ?? '',
         change,
         saving: waiting > 0,
-        saved,
+        // A later change that is stored does not make up for one that was refused.
+        saved: saved && refusal === null,
         /** The server's own sentence, or an empty string when it gave none. */
         refusal,
         again: () => setAttempt((previous) => previous + 1),

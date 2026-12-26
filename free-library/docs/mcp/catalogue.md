@@ -434,14 +434,16 @@ A volume of proceedings holds papers, sermons and reports, and another language
 edition often holds many of the same. To record that:
 
 1. `library_toc` `{ "action": "read", "version_id": 7 }` gives the entry ids.
-2. Give the genres in one call, first with `"dry_run": true`:
-   `{ "action": "describe", "version_id": 7, "entries": [{ "id": "toc_…", "genre": "address" }] }`.
+2. Give the genres in one call, of up to 500 entries, first as a trial:
+   `{ "action": "describe", "version_id": 7, "dry_run": true, "entries": [{ "id": "toc_…", "genre": "address" }] }`.
+   Then the same without `dry_run`.
    A heading that is no work is `section`. Leave out what you are not sure of.
 3. Find the other volume by the person, since titles differ between languages:
    `library_search` `{ "resource": "contents_entries", "params": { "author_id": 12 } }`.
 4. Link the two with `describe`: `"same_as": { "version_id": 9, "entry_id": "toc_…" }`.
    The target must be published and yours to edit. `null` takes an entry out.
-5. Check with `{ "action": "contributions", "version_id": 7 }`.
+5. Check with `{ "action": "contributions", "version_id": 7 }`. Of each entry up to
+   five other printings are named; `same_as_more` counts the rest.
 
 These facts are saved at once. They leave the list, its draft and its revision
 alone. If you send a changed list back without the ids of its entries, they

@@ -220,6 +220,56 @@ test('links the same work in another volume and takes the link away again', asyn
     expect(host.textContent).not.toContain('Verhandlungen');
 });
 
+test('an entry that has become a heading can still lose its link, but gets no other', async () => {
+    stored.set(paper.id, { id: paper.id, genre: 'section', same_as: [german], same_as_hidden: 0 });
+    await open();
+    expect(host.querySelector('[aria-label="Say where else “On liberty” is printed"]')).toBeNull();
+    await act(async () => control('“On liberty” is a work of its own: remove its links').click());
+    await settle();
+    expect(sent.at(-1)).toEqual([{ id: paper.id, same_as: null }]);
+});
+
+test('does not say that all is saved when one of two changes was refused', async () => {
+    await open();
+    const usual = transport.getMockImplementation()!;
+    // The first is refused after a while, when the second already waits. That one is stored.
+    transport.mockImplementationOnce(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return http({ code: 'x', message: 'This list has changed.' }, 409);
+    });
+    await choose('What “On liberty” is', 'address');
+    transport.mockImplementation(usual);
+    await choose('What “A reply” is', 'poem');
+    await settle();
+    expect(host.querySelector('[role=alert]')?.textContent).toBe('This list has changed.');
+    expect(host.textContent).not.toContain('Saved.');
+    expect(control<HTMLSelectElement>('What “On liberty” is').value).toBe('');
+    expect(control<HTMLSelectElement>('What “A reply” is').value).toBe('poem');
+});
+
+test('says that the search failed when a later page finds the session ended', async () => {
+    const own = [entryFixture(1, { version_id: 11 })];
+    search.mockResolvedValueOnce({
+        data: pageFixture(own, { total: 25, pages: 2 }),
+        headers: { get: () => null },
+    });
+    await open();
+    await act(async () => control('Say where else “On liberty” is printed').click());
+    await settle();
+    search.mockRejectedValueOnce(
+        Object.assign(new Error('expired'), {
+            code: 'rest_cookie_invalid_nonce',
+            data: { status: 403 },
+        }),
+    );
+    await act(async () => control('Show more papers and chapters').click());
+    await settle();
+    expect(host.textContent).not.toContain('No other published table of contents');
+    expect(host.querySelector('section [role=alert]')?.textContent).toContain(
+        'The search did not answer.',
+    );
+});
+
 test('shows what is stored when a later slice of many changes is refused', async () => {
     await open();
     const usual = transport.getMockImplementation()!;

@@ -66,7 +66,9 @@ export default function SameWorkPicker({
                     onChange={(event) => setText(event.target.value)}
                 />
                 <div aria-live="polite" aria-busy={read.status === 'loading'}>
-                    {read.status === 'error' || read.status === 'session' ? (
+                    {read.status === 'error' ||
+                    read.status === 'session' ||
+                    read.moreStatus === 'session' ? (
                         <p role="alert" className="m-0 text-sm fl-text-danger">
                             {__('The search did not answer. Please try again.', 'free-library')}{' '}
                             <button type="button" className="underline" onClick={read.retry}>

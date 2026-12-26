@@ -128,9 +128,12 @@ final class Test_WPDB {
 	/** The connection as WordPress holds it, and before which insert into the index it is lost. */
 	public object $dbh;
 	public int $lost_before = 0;
+	/** Or whether it is lost with the next COMMIT, which then commits nothing. */
+	public bool $lost_at_commit = false;
 	public function query( $sql ) {
 		$this->last_error = '';
-		if ( str_starts_with( $sql, 'INSERT INTO `wp_free_library_version_toc_entries`' ) && $this->lost_before > 0 && 0 === --$this->lost_before ) {
+		$lost = str_starts_with( $sql, 'INSERT INTO `wp_free_library_version_toc_entries`' ) && $this->lost_before > 0 && 0 === --$this->lost_before;
+		if ( $lost || ( $this->lost_at_commit && 'COMMIT' === $sql ) ) {
 			// WordPress connects again and repeats the statement there, outside any transaction.
 			$this->pdo->exec( 'ROLLBACK' );
 			$this->in_transaction = false;

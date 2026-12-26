@@ -297,6 +297,7 @@ Every mutation can be previewed in either of two ways:
 - Set `dry_run: true` directly on `library_create`, `library_update`, `library_delete`, `library_ensure`, `library_upload`, or a mutating `library_toc` action (`replace_draft`, `publish`, `describe`) when a single-tool workflow is more convenient. The mutation tool remains correctly annotated as a write even though that individual call is a dry run.
 - A preview of `library_create resource=periodical_issue` calls the route with `dry_run: true`. The route runs the checks of a real creation and writes nothing; its answer is `command_preview`, and its refusals come back as they are. A token that may not write is refused before the route.
 - A preview of `library_update resource=author_merge` calls the route with `dry_run: true` in the same way. `command_preview` lists what would move, how names would be printed, what would be taken over and lost, and why the merge would be refused. A merge cannot be undone: show this to the person, and merge only what they decide, with `data.expected_state` set to the `state` of that answer. `data.make_pseudonyms` keeps the merged names as other names of the person.
+- A preview of `library_toc action=describe` calls the route with `dry_run: true` too. It answers as the change would, with `executed: false`: `version_id`, `changed` and the `entries` sent, each with its `genre` and `same_as` as they would be.
 
 Example standalone preview:
 

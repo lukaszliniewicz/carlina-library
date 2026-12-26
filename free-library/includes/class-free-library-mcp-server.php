@@ -1668,23 +1668,37 @@ class Free_Library_MCP_Server {
 	/**
 	 * Keep of the route's answer what was asked about. An entry that is left
 	 * with nothing known is named too, so the caller sees that it was taken.
+	 * Of each entry five other printings are named and the rest counted, so that
+	 * the answer about a whole list stays within what a result may hold.
 	 *
-	 * @param mixed        $data REST answer.
-	 * @param list<string> $ids  Entries that were sent.
+	 * @param mixed             $data REST answer.
+	 * @param list<string>|null $ids  Entries that were sent, null for all.
 	 * @return mixed
 	 */
-	private function project_contributions( $data, array $ids ) {
+	private function project_contributions( $data, ?array $ids ) {
 		if ( ! is_array( $data ) || ! is_array( $data['entries'] ?? null ) ) {
 			return $data;
 		}
 		$known           = array_column( $data['entries'], null, 'id' );
 		$data['entries'] = array();
-		foreach ( $ids as $id ) {
-			$data['entries'][] = $known[ $id ] ?? array(
+		foreach ( $ids ?? array_keys( $known ) as $id ) {
+			$entry  = (array) ( $known[ $id ] ?? array() );
+			$others = array_values( (array) ( $entry['same_as'] ?? array() ) );
+			$named  = array();
+			foreach ( array_slice( $others, 0, 5 ) as $other ) {
+				$named[] = array(
+					'version_id' => $other['version_id'],
+					'entry_id'   => $other['entry_id'],
+					'label'      => $other['label'],
+					'title'      => $other['item']['title'] ?? '',
+				);
+			}
+			$data['entries'][] = array(
 				'id'             => $id,
-				'genre'          => '',
-				'same_as'        => array(),
-				'same_as_hidden' => 0,
+				'genre'          => $entry['genre'] ?? '',
+				'same_as'        => $named,
+				'same_as_more'   => count( $others ) - count( $named ),
+				'same_as_hidden' => $entry['same_as_hidden'] ?? 0,
 			);
 		}
 		return $data;
@@ -1701,8 +1715,9 @@ class Free_Library_MCP_Server {
 		foreach ( (array) $rows as $row ) {
 			$credits = array();
 			foreach ( (array) ( $row['contributors'] ?? array() ) as $contributor ) {
+				$names  = array_filter( array( $contributor['display_name'] ?? '', $contributor['name'] ?? '', $contributor['author_name'] ?? '' ), static fn( $name ) => '' !== $name );
 				$credit = array(
-					'name' => $contributor['display_name'] ?? $contributor['name'] ?? $contributor['author_name'] ?? '',
+					'name' => reset( $names ) ?: '',
 					'role' => $contributor['role'] ?? '',
 				);
 				if ( ! empty( $contributor['author_id'] ) ) {
@@ -2663,14 +2678,16 @@ class Free_Library_MCP_Server {
 			if ( ! empty( array_diff( array_keys( $arguments ), array( 'version_id', 'action' ) ) ) ) {
 				return $this->invalid_arguments( 'library_toc contributions accepts version_id and action.' );
 			}
-			return $this->operation( 'GET', '/tocs/versions/' . $version_id . '/contributions' );
+			$operation                         = $this->operation( 'GET', '/tocs/versions/' . $version_id . '/contributions' );
+			$operation['contribution_entries'] = null;
+			return $operation;
 		}
 		if ( 'describe' === $action ) {
 			if ( ! empty( array_diff( array_keys( $arguments ), array( 'version_id', 'action', 'entries', 'dry_run' ) ) ) || ! isset( $arguments['entries'] ) || ! is_array( $arguments['entries'] ) ) {
 				return $this->invalid_arguments( 'library_toc describe accepts version_id, action, entries, and optional dry_run.' );
 			}
 			// The route checks each entry and names the one it refuses.
-			$operation                          = $this->operation( 'PUT', '/tocs/versions/' . $version_id . '/contributions', array(), array( 'entries' => $arguments['entries'] ) );
+			$operation                         = $this->operation( 'PUT', '/tocs/versions/' . $version_id . '/contributions', array(), array( 'entries' => $arguments['entries'] ) );
 			$operation['contribution_entries'] = array_values( array_filter( array_column( $arguments['entries'], 'id' ), 'is_string' ) );
 			return $operation;
 		}
@@ -4707,7 +4724,7 @@ class Free_Library_MCP_Server {
 				return $this->tool_error_result( $data );
 			}
 		}
-		if ( $status < 400 && ! $preview && isset( $operation['contribution_entries'] ) ) {
+		if ( $status < 400 && ! $preview && array_key_exists( 'contribution_entries', $operation ) ) {
 			$data = $this->project_contributions( $data, $operation['contribution_entries'] );
 		}
 		if ( $status < 400 && isset( $operation['projection'] ) ) {
