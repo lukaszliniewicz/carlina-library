@@ -238,6 +238,56 @@ test('finds a second record under a name that no list shows beside the first', a
     ]);
 });
 
+test('gives records of one name their number, and is not stopped by those already there', async () => {
+    jest.useFakeTimers();
+    const twins = [21, 22].map((id) => lookedAt(id, 'Anna Smith'));
+    answer = ({ primary_id: first }) =>
+        reply(mergeLook(first === 21 ? twins : [...twins].reverse()));
+    const usual = transport.getMockImplementation()!;
+    transport.mockImplementation(async (options: Options) => {
+        if (!options.path.startsWith('authors?')) return usual(options);
+        const most = Number(new URLSearchParams(options.path.split('?')[1]).get('per_page'));
+        return reply(
+            [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32].slice(0, most).map((id) => ({
+                id,
+                name: 'Anna Smith',
+                slug: `anna-smith-${id}`,
+                author_type: 'custom',
+                entity_type: 'person',
+                is_structured: false,
+                photo_url: '',
+            })),
+        );
+    });
+    await show(twins);
+    expect([...host.querySelectorAll('li label strong')].map((each) => each.textContent)).toEqual([
+        'Anna Smith (#21)',
+        'Anna Smith (#22)',
+    ]);
+    const search = host.querySelector<HTMLInputElement>('input[type="search"]')!;
+    await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+            search,
+            'Anna Smith',
+        );
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+        await jest.advanceTimersByTimeAsync(400);
+    });
+    // Eight others, although the two of the comparison come first.
+    expect(host.querySelectorAll('button[aria-label^="Add "]')).toHaveLength(8);
+    expect(button('Add Anna Smith (#30)')).toBeTruthy();
+});
+
+test('says so when more people are to be compared than can be', async () => {
+    await show(Array.from({ length: 102 }, (_, index) => lookedAt(index + 1, `Name ${index}`)));
+    expect(asked).toHaveLength(0);
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+        'At most 101 records can be compared at once.',
+    );
+});
+
 test('an account, a full name, certainty, then the number of works decide who is proposed', () => {
     const many = lookedAt(1, 'Ann', { works: 9 });
     const probable = lookedAt(2, 'Ben', { certainty: 'probable' });

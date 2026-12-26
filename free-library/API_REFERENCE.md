@@ -195,7 +195,8 @@ Authors are canonical Library records (`wp_free_library_authors`), separate from
 
 *   exactly one person has this name: that person;
 *   several have it: `409 author_name_ambiguous` with `data.name` and
-    `data.people` (`id`, `name`, `slug`), before anything is written. Send the
+    `data.people` (`id`, `name`, `slug`; empty for anybody who is not an editor),
+    before anything is written. Send the
     `author_id` of the one who is meant. Drafts made from sources or lists and
     the private PDF import take the oldest record instead;
 *   nobody has it and exactly one person is also known by it: that person, with

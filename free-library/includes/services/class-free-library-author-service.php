@@ -87,7 +87,8 @@ class Free_Library_Author_Service {
 				array(
 					'status' => 409,
 					'name'   => $name,
-					'people' => array_map(
+					// Some of them may have no page that everybody finds. Who is not an editor picks from the search.
+					'people' => ! free_library_is_editor_or_admin() ? array() : array_map(
 						static fn( $person ): array => array(
 							'id'   => (int) $person->id,
 							'name' => Free_Library_Stored_Text::read( $person->name ),
@@ -1019,7 +1020,7 @@ class Free_Library_Author_Service {
 		} elseif ( '' !== $author_slug_from_param ) {
 			$existing_author = $this->read_primary_author( $primary_database, $authors_table, 'slug', $author_slug_from_param );
 		} elseif ( $new_person ) {
-			if ( '' !== $author_name && empty( $author_data_array['allow_same_name'] ) ) {
+			if ( '' !== $author_name && ! rest_sanitize_boolean( $author_data_array['allow_same_name'] ?? false ) ) {
 				$taken = $this->refuse_taken_name( $primary_database, $authors_table, $author_name );
 				if ( is_wp_error( $taken ) ) {
 					return $taken;
@@ -1282,7 +1283,9 @@ class Free_Library_Author_Service {
 						}
 						return $slug_id;
 					}
-					if ( null === $slug_id ) {
+					// An address that somebody else had still leads to them.
+					$former = null === $slug_id ? Free_Library_Author_Addresses::find( $slug ) : null;
+					if ( null === $slug_id && ( null === $former || ( $existing_author && (int) $existing_author->id === $former ) ) ) {
 						break;
 					}
 					$slug = $slug_base . '-' . ( $i++ );

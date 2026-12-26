@@ -118,6 +118,8 @@ const MergeAuthorsDialog = ({
             : null,
     );
     const people = new Map((looked.last?.people ?? []).map((person) => [person.id, person]));
+    const nameOf = ({ author, id }: (typeof choices)[number]) =>
+        (id !== null && people.get(id)?.name) || author.name;
     useEffect(() => {
         if (picked === null && looked.look) setPicked(bestToKeep(looked.look.people));
     }, [picked, looked.look]);
@@ -293,7 +295,16 @@ const MergeAuthorsDialog = ({
                                             className="h-4 w-4"
                                         />
                                         <strong>
-                                            {person?.name || author.name || `#${author.id}`}
+                                            {nameOf({ author, id }) || `#${author.id}`}
+                                            {choices.filter(
+                                                (choice) =>
+                                                    nameOf(choice) &&
+                                                    nameOf(choice) === nameOf({ author, id }),
+                                            ).length > 1 && (
+                                                <span className="font-normal fl-text-muted">
+                                                    {` (#${author.id})`}
+                                                </span>
+                                            )}
                                         </strong>
                                         {[
                                             person && aboutPerson(person),
@@ -363,6 +374,14 @@ const MergeAuthorsDialog = ({
                             <button type="button" className="underline" onClick={looked.again}>
                                 {__('Try again', 'free-library')}
                             </button>
+                        </p>
+                    ) : choiceIds.length > MOST ? (
+                        <p role="alert" className="m-0 fl-text-danger">
+                            {sprintf(
+                                /* translators: %d: A number. */
+                                __('At most %d records can be compared at once.', 'free-library'),
+                                MOST,
+                            )}
                         </p>
                     ) : !selectionValid ? (
                         <p className="m-0 fl-text-muted">

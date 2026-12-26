@@ -155,6 +155,7 @@ const Manage = () => {
                 ...SOURCES_KEYS,
                 ...FILES_KEYS,
                 ...DOCTOR_KEYS,
+                'merge',
                 'section',
             ])
                 next.delete(key);
@@ -266,7 +267,7 @@ const Manage = () => {
                 {selectedTab === 'authors' && (
                     <AuthorManager
                         lookFor={(params.get('q') ?? '').slice(0, 100)}
-                        compare={(params.get('merge') ?? '').split(',').slice(0, 20)}
+                        compare={(params.get('merge') ?? '').split(',')}
                     />
                 )}
 

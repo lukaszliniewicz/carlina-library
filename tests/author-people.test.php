@@ -194,6 +194,7 @@ function wp_kses_post( $value ) { return $value; }
 function get_userdata( $id ) { return false; }
 function free_library_decode_input( $value ) { return $value; }
 function do_action( $hook ) {}
+function rest_sanitize_boolean( $value ) { return is_string( $value ) ? ! in_array( strtolower( $value ), array( '', 'false', '0' ), true ) : (bool) $value; }
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-author-service.php';
 
 $GLOBALS['wpdb']->pdo->exec( 'DROP TABLE wp_free_library_authors' );
@@ -216,6 +217,9 @@ foreach ( array( array( 'certainty' => 'sure' ), array( 'certainty_note' => str_
 
 $taken = $service->save_author_details( array( 'name' => 'Ada Quill' ), true );
 people_assert( is_wp_error( $taken ) && 'author_name_exists' === $taken->get_error_code() && $first['id'] === $taken->get_error_data()['people'][0]['id'], 'a taken name is refused' );
+foreach ( array( 'false', '0', 0, false ) as $no ) {
+	people_assert( is_wp_error( $service->save_author_details( array( 'name' => 'Ada Quill', 'allow_same_name' => $no ), true ) ), 'a no stays a no: ' . json_encode( $no ) );
+}
 $second = $service->save_author_details( array( 'name' => 'Ada Quill', 'allow_same_name' => true ), true );
 people_assert( ! is_wp_error( $second ) && $second['id'] !== $first['id'] && 'ada-quill-2' === $second['slug'], 'unless another person is meant' );
 $again = $service->save_author_details( array( 'name' => 'Ada Quill', 'allow_same_name' => true, 'identifiers' => array( 'viaf' => '78' ) ), true );
@@ -225,5 +229,9 @@ people_assert( ! is_wp_error( $again ) && ! in_array( $again['id'], array( $firs
 $service->save_author_details( array( 'author_id' => $second['id'], 'name' => 'Adelaide Quill' ) );
 people_assert( 'adelaide-quill' === $stored( $second['id'] )['slug'] && $second['id'] === Free_Library_Author_Addresses::find( 'ada-quill-2' ), 'the address before a rename' );
 people_assert( null === Free_Library_Author_Addresses::find( 'ada-quill' ), 'an unchanged name leaves nothing behind' );
+$other = $service->save_author_details( array( 'name' => 'Ada Quill 2' ), true );
+people_assert( ! is_wp_error( $other ) && 'ada-quill-2-2' === $other['slug'] && $second['id'] === Free_Library_Author_Addresses::find( 'ada-quill-2' ), 'nobody else gets an address that leads to somebody' );
+$service->save_author_details( array( 'author_id' => $second['id'], 'name' => 'Ada Quill 2' ) );
+people_assert( 'ada-quill-2' === $stored( $second['id'] )['slug'], 'they themselves get it back' );
 
 echo "People tests passed ({$checks} checks).\n";

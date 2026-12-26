@@ -726,7 +726,9 @@ describe('who somebody is', () => {
         expect(writes()[0]?.data).toMatchObject({
             certainty: 'confirmed',
             certainty_note: 'The preface says so.',
-            identifiers: { orcid: '0000-0002-1825-0097' },
+        });
+        expect(writes()[0]?.data).toHaveProperty('identifiers', {
+            orcid: '0000-0002-1825-0097',
         });
     });
 

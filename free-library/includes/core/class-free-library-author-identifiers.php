@@ -296,8 +296,13 @@ final class Free_Library_Author_Identifiers {
 			return false;
 		}
 		$authors = (string) Free_Library_Database::instance()->get_table_name( 'authors' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Asked once in an upgrade.
-		return 'certainty' === $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $authors, 'certainty' ) );
+		foreach ( array( 'certainty', 'certainty_note' ) as $column ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Asked once in an upgrade.
+			if ( $column !== $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $authors, $wpdb->esc_like( $column ) ) ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

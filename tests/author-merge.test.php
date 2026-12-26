@@ -40,6 +40,8 @@ final class Test_WPDB {
 	public $last_result = array();
 	/** Part of a statement that fails once, and what the database then says. */
 	public $fault          = '';
+	/** Part of the statement before which somebody else does something. */
+	public string $before = 'published_json, published_content_hash';
 	public $fault_message  = 'the server has gone away';
 	public $num_rows       = 0;
 	/** How many statements were sent. */
@@ -98,7 +100,7 @@ final class Test_WPDB {
 	public ?Closure $meanwhile = null;
 	private function run( string $sql ): ?array {
 		$this->last_error = '';
-		if ( $this->meanwhile && str_contains( $sql, 'published_json, published_content_hash' ) ) {
+		if ( $this->meanwhile && str_contains( $sql, $this->before ) ) {
 			$other           = $this->meanwhile;
 			$this->meanwhile = null;
 			$other();
@@ -579,6 +581,26 @@ $GLOBALS['filters']['free_library_author_merge_preview'] = static fn( $held ): a
 same( 'author_merge_changed 409', code( merge( array( 2, 3 ), false, false, $look['state'] ) ), 'and so is one that another plugin knows more of' );
 unset( $GLOBALS['filters']['free_library_author_merge_preview'] );
 
+// A list that names one of them for the first time, saved between the fingerprint and the rewriting.
+family();
+$look = trial( array( 2, 3 ) );
+$GLOBALS['wpdb']->before    = 'SELECT COUNT(*) FROM `wp_free_library_version_toc_authors`';
+$GLOBALS['wpdb']->meanwhile = static function () {
+	volume( 13, 3, array( entry( 'Saved meanwhile', array( by( 'J. Carter', 2 ) ) ) ) );
+};
+same( 'author_merge_changed 409', code( merge( array( 2, 3 ), false, false, $look['state'] ) ), 'nobody has looked at that list' );
+same( null, $GLOBALS['wpdb']->meanwhile, 'it was saved in between' );
+same( array( '0', '2' ), array( value( 'SELECT COUNT(*) FROM wp_free_library_version_tocs WHERE version_id = 13' ), value( 'SELECT COUNT(*) FROM wp_free_library_authors WHERE id IN (2, 3)' ) ), 'and nothing is merged' );
+
+// A credit that only links, without a printed name, showed the name of the record. It keeps that name.
+family();
+volume( 13, 3, array( entry( 'Only linked', array( by( '', 2 ) ) ) ) );
+$look = trial( array( 2, 3 ) );
+same( array( 'J. Carter' ), array_values( array_column( array_filter( $look['contents']['rows'], static fn( $row ) => 'Only linked' === $row['label'] ), 'printed' ) ), 'the trial shows the name that readers see' );
+done( merge( array( 2, 3 ), false, false, $look['state'] ), 'merged' );
+$linked = json_decode( (string) value( 'SELECT published_json FROM wp_free_library_version_tocs WHERE version_id = 13' ), true )[0]['contributors'][0];
+same( array( 1, 'J. Carter' ), array( $linked['author_id'], $linked['name'] ), 'another number, the same name' );
+
 // Whoever calls, only an editor merges or looks.
 $GLOBALS['editor'] = 0;
 $before            = snapshot();
@@ -608,6 +630,12 @@ foreach ( $refusals as $refusal => $damage ) {
 		same( array( 2, 12 ), array( $result->get_error_data()['item']['id'], $result->get_error_data()['version_id'] ), 'the list is named with its item' );
 	}
 }
+
+// An empty draft whose hash stayed is damage as well.
+family();
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_version_tocs SET draft_json = '' WHERE version_id = 12" );
+same( 'author_merge_toc_unreadable', trial( array( 2, 3 ) )['refused']['code'] ?? null, 'the trial says so' );
+same( 'author_merge_toc_unreadable 409', code( merge( array( 2, 3 ) ) ), 'and so does the merge' );
 
 // Half way, one write fails: nothing has changed.
 $failures = array(
@@ -692,6 +720,10 @@ same( $none, $authors->resolve_name( 'Shared' ), 'but not one two people are kno
 $several = $authors->resolve_name( 'Anna Smith' );
 same( 'author_name_ambiguous 409', code( $several ), 'somebody has to choose' );
 same( array( 'Anna Smith', array( 2, 3 ) ), array( $several->get_error_data()['name'], array_column( $several->get_error_data()['people'], 'id' ) ), 'among these' );
+$GLOBALS['editor'] = 0;
+$several           = $authors->resolve_name( 'Anna Smith' );
+same( array( 'author_name_ambiguous 409', array() ), array( code( $several ), $several->get_error_data()['people'] ), 'who is not an editor is not told who they are' );
+$GLOBALS['editor'] = 1;
 same( array( 'id' => 2, 'alias' => false ), $authors->resolve_name( 'Anna Smith', 0, true ), 'a draft takes the oldest' );
 same( array( 'id' => 3, 'alias' => false ), $authors->resolve_name( 'Anna Smith', 40 ), 'an account says who' );
 

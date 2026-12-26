@@ -709,6 +709,15 @@ final class Free_Library_Version_TOC_Service {
 			return $replacement_error ?? $this->error( 'toc_lookup_failed', 'The TOC could not be loaded.', 503 );
 		}
 
+		$names = array();
+		if ( $rows ) {
+			$replaced = $this->load_authors_by_ids( $ids );
+			if ( is_wp_error( $replaced ) ) {
+				return $this->replacement_database_error() ?? $replaced;
+			}
+			$names = array_map( static fn( $person ): string => (string) $person['name'], $replaced );
+		}
+
 		$plan   = array();
 		$people = array();
 		foreach ( $rows as $listed ) {
@@ -732,15 +741,16 @@ final class Free_Library_Version_TOC_Service {
 			$seen = array();
 			foreach ( array( 'published', 'draft' ) as $state ) {
 				$json = (string) ( $row->{$state . '_json'} ?? '' );
-				if ( '' === $json ) {
+				$hash = (string) ( $row->{$state . '_content_hash'} ?? '' );
+				if ( '' === $json && '' === $hash ) {
 					continue;
 				}
-				$entries = $this->verified_entries( $json, (string) ( $row->{$state . '_content_hash'} ?? '' ) );
+				$entries = '' === $json ? null : $this->verified_entries( $json, $hash );
 				if ( null === $entries ) {
 					return $this->unreadable_list( $version_id );
 				}
 				$changed        = false;
-				$entries        = $this->replace_entry_authors( $entries, $replacements, $state, $list['occurrences'], $seen, $changed );
+				$entries        = $this->replace_entry_authors( $entries, $replacements, $names, $state, $list['occurrences'], $seen, $changed );
 				$list[ $state ] = $entries;
 				if ( $changed ) {
 					$encoded = $this->encode( $entries );
@@ -824,13 +834,14 @@ final class Free_Library_Version_TOC_Service {
 	 *
 	 * @param list<array<string,mixed>>                                          $entries      Verified tree.
 	 * @param array<int,int>                                                     $replacements Old => new.
+	 * @param array<int,string>                                                  $names        Names of the people replaced.
 	 * @param string                                                             $state        draft or published.
 	 * @param list<array{entry_id:string,label:string,printed:string,draft:bool}> $occurrences Found so far; the published list is read first.
 	 * @param array<string,bool>                                                 $seen         Keys of what was found.
 	 * @param bool                                                               $changed      Set when a number was replaced.
 	 * @return list<array<string,mixed>>
 	 */
-	private function replace_entry_authors( array $entries, array $replacements, string $state, array &$occurrences, array &$seen, bool &$changed ): array {
+	private function replace_entry_authors( array $entries, array $replacements, array $names, string $state, array &$occurrences, array &$seen, bool &$changed ): array {
 		foreach ( $entries as &$entry ) {
 			foreach ( $entry['contributors'] as $position => &$contributor ) {
 				$author_id = (int) ( $contributor['author_id'] ?? 0 );
@@ -840,7 +851,12 @@ final class Free_Library_Version_TOC_Service {
 				$contributor['author_id'] = $replacements[ $author_id ];
 				$changed                  = true;
 				// As readers see it in the list; the index keeps the display name.
-				$printed                  = (string) $contributor['name'];
+				$printed = (string) $contributor['name'];
+				if ( '' === $printed ) {
+					// Nothing was printed, so the name of the record stood there. It stays.
+					$printed             = $names[ $author_id ] ?? '';
+					$contributor['name'] = $printed;
+				}
 				$key                      = $entry['id'] . "\n" . $position . "\n" . $printed;
 				if ( ! isset( $seen[ $key ] ) ) {
 					$seen[ $key ]  = true;
@@ -853,7 +869,7 @@ final class Free_Library_Version_TOC_Service {
 				}
 			}
 			unset( $contributor );
-			$entry['children'] = $this->replace_entry_authors( $entry['children'], $replacements, $state, $occurrences, $seen, $changed );
+			$entry['children'] = $this->replace_entry_authors( $entry['children'], $replacements, $names, $state, $occurrences, $seen, $changed );
 		}
 		unset( $entry );
 		return $entries;

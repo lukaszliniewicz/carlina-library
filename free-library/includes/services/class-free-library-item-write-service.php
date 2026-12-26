@@ -4254,7 +4254,7 @@ class Free_Library_Item_Write_Service {
 
 			$role               = isset( $author_data['role'] ) ? strtolower( trim( (string) $author_data['role'] ) ) : 'author';
 			$display_name       = isset( $author_data['display_name'] ) ? sanitize_text_field( $author_data['display_name'] ) : null;
-			if ( '' !== $printed && '' === (string) $display_name ) {
+			if ( '' !== $printed && null === $display_name ) {
 				$display_name = $printed;
 			}
 			$resolved_authors[] = array(

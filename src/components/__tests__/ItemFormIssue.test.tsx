@@ -279,6 +279,16 @@ test('does not wait for an answer for ever, and still takes it when it comes', a
         await jest.advanceTimersByTimeAsync(15_000);
     });
     expect(host.querySelector('[role="alert"]')?.textContent).toContain('could not be read');
+    await type('Title', 'Spring number');
+    await press('Next');
+    await press('Add file');
+    await press('Next');
+    await press('Next');
+    // Also where it is saved.
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('could not be read');
+    await press('Back');
+    await press('Back');
+    await press('Back');
     await act(async () => release());
     await wait();
     expect(host.querySelector('[role="alert"]')).toBeNull();

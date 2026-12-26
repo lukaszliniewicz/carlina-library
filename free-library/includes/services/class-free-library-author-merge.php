@@ -47,6 +47,13 @@ final class Free_Library_Author_Merge {
 	private $refusal = null;
 
 	/**
+	 * Versions whose lists went into the last fingerprint.
+	 *
+	 * @var list<int>
+	 */
+	private array $fingerprinted = array();
+
+	/**
 	 * Run the merge or its trial. The caller has checked the form of the arguments.
 	 *
 	 * @param int         $primary_id      Person who remains.
@@ -63,6 +70,7 @@ final class Free_Library_Author_Merge {
 		}
 		$this->author_contention = false;
 		$this->refusal           = null;
+		$this->fingerprinted     = array();
 
 		$wpdb          = $GLOBALS['wpdb'] ?? null;
 		$db_manager    = Free_Library_Database::instance();
@@ -103,7 +111,7 @@ final class Free_Library_Author_Merge {
 				throw new RuntimeException( 'author_merge_network_identity_conflict' );
 			}
 			if ( null !== $expected_state && ! hash_equals( $state, $expected_state ) ) {
-				$this->refusal = new WP_Error( 'author_merge_changed', __( 'Something about these people has changed since you looked. Look again before merging.', 'free-library' ), array( 'status' => 409 ) );
+				$this->refusal = $this->changed();
 				throw new RuntimeException( 'author_merge_changed' );
 			}
 
@@ -114,6 +122,10 @@ final class Free_Library_Author_Merge {
 			$rewritten = array();
 			if ( $this->lists_name_people( $wpdb, $merge_ids ) ) {
 				$rewritten = $this->rewrite_lists( $wpdb, array_fill_keys( $merge_ids, $primary_id ) );
+				if ( null !== $expected_state && array_diff( $rewritten, $this->fingerprinted ) ) {
+					$this->refusal = $this->changed();
+					throw new RuntimeException( 'author_merge_changed' );
+				}
 				if ( $this->lists_name_people( $wpdb, $merge_ids ) ) {
 					throw new RuntimeException( 'author_merge_toc_references' );
 				}
@@ -192,6 +204,11 @@ final class Free_Library_Author_Merge {
 			}
 			return $this->abort( $wpdb, $this->failure( $e->getMessage() ) );
 		}
+	}
+
+	/** The answer when something is no longer as it was in the trial. */
+	private function changed(): WP_Error {
+		return new WP_Error( 'author_merge_changed', __( 'Something about these people has changed since you looked. Look again before merging.', 'free-library' ), array( 'status' => 409 ) );
 	}
 
 	/**
@@ -580,7 +597,8 @@ final class Free_Library_Author_Merge {
 	}
 
 	/**
-	 * A fingerprint of everything a trial is worked out from.
+	 * A fingerprint of everything a trial is worked out from. The lists are read
+	 * under a lock, so that none can change between this and the rewriting.
 	 *
 	 * @param mixed               $wpdb            Captured connection.
 	 * @param array<int,stdClass> $people          Locked rows.
@@ -607,8 +625,9 @@ final class Free_Library_Author_Merge {
 		$credits  = $this->read( $wpdb, 'SELECT id, item_id, author_id, author_role, display_name, sort_order FROM %i WHERE author_id IN (' . $this->places( $ids ) . ') ORDER BY id ASC', array_merge( array( $db->get_table_name( 'item_author_relationships' ) ), $ids ) );
 		$versions = $this->listing_versions( $wpdb, $ids );
 		$lists    = $versions
-			? $this->read( $wpdb, 'SELECT version_id, content_revision, draft_content_hash, published_content_hash FROM %i WHERE version_id IN (' . $this->places( $versions ) . ') ORDER BY version_id ASC', array_merge( array( $db->get_table_name( 'version_tocs' ) ), $versions ) )
+			? $this->read( $wpdb, 'SELECT version_id, content_revision, draft_content_hash, published_content_hash FROM %i WHERE version_id IN (' . $this->places( $versions ) . ') ORDER BY version_id ASC FOR UPDATE', array_merge( array( $db->get_table_name( 'version_tocs' ) ), $versions ) )
 			: array();
+		$this->fingerprinted = array_map( 'intval', array_column( $lists, 'version_id' ) );
 		return hash( 'sha256', (string) wp_json_encode( array( $primary_id, $merge_ids, $make_pseudonyms, $rows, $identifiers, $aliases, $credits, $lists, $elsewhere ) ) );
 	}
 

@@ -1172,6 +1172,10 @@ final class Author_SQL_Boundary_WPDB {
 
 		$args                  = array_values( $args );
 		$query                 = (string) $query;
+		if ( str_starts_with( $query, 'SELECT former.author_id FROM' ) ) {
+			// Whether a free slug was somebody's address before: tests/author-people.test.php.
+			return self::FORMER_ADDRESS;
+		}
 		$this->prepare_calls[] = array(
 			'query' => $query,
 			'args'  => $args,
@@ -1363,7 +1367,11 @@ final class Author_SQL_Boundary_WPDB {
 		return 'present' === $this->name_mode ? $this->name_rows : array();
 	}
 
+	private const FORMER_ADDRESS = 'the former address';
 	public function get_var( $query ) {
+		if ( self::FORMER_ADDRESS === $query ) {
+			return null;
+		}
 		$query = author_sql_normalize( $query );
 		$this->queries[] = $query;
 		$this->last_error = '';

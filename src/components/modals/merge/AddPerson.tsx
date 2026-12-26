@@ -4,6 +4,8 @@ import { useDebounce } from '../../../hooks/useDebounce';
 import { libraryReadRequest } from '../../../utils/libraryReadRequest';
 import { readManagedAuthors, type ManagedAuthor } from '../../manage/authorManagerRecords';
 
+const SHOWN = 8;
+
 /** Somebody may be recorded under a name that no search finds together with the first. */
 export default function AddPerson({
     restUrl,
@@ -22,12 +24,14 @@ export default function AddPerson({
     const [found, setFound] = useState<{ wanted: string; people: ManagedAuthor[] | null } | null>(
         null,
     );
+    // As many more as may be in the comparison already, so that they hide nobody.
+    const most = Math.min(100, SHOWN + already.length);
     useEffect(() => {
         if (!wanted) return;
         const request = new AbortController();
         libraryReadRequest({
             restUrl,
-            path: `authors?${new URLSearchParams({ per_page: '8', search: wanted }).toString()}`,
+            path: `authors?${new URLSearchParams({ per_page: String(most), search: wanted }).toString()}`,
             headers: { 'X-WP-Nonce': nonce },
             signal: request.signal,
         })
@@ -39,9 +43,14 @@ export default function AddPerson({
                 if (!request.signal.aborted) setFound({ wanted, people: null });
             });
         return () => request.abort();
-    }, [wanted, restUrl, nonce]);
+    }, [wanted, restUrl, nonce, most]);
     const people = text.trim() && found?.wanted === text.trim() ? found.people : undefined;
-    const others = people?.filter((person) => !already.includes(person.id));
+    const others = people?.filter((person) => !already.includes(person.id)).slice(0, SHOWN);
+    /** Two records may have one name: then the number tells them apart. */
+    const calledSo = (person: ManagedAuthor) =>
+        person.name && people?.some((other) => other.id !== person.id && other.name === person.name)
+            ? `${person.name} (#${person.id})`
+            : person.name || person.slug;
     return (
         <div>
             <label htmlFor={id} className="block text-sm fl-text-text">
@@ -73,7 +82,7 @@ export default function AddPerson({
                                 className="m-0 flex items-center justify-between gap-3 border-b px-3 py-1 text-sm fl-border-border last:border-0"
                             >
                                 <span className="min-w-0 [overflow-wrap:anywhere]">
-                                    {person.name || person.slug}
+                                    {calledSo(person)}
                                 </span>
                                 <button
                                     type="button"
@@ -81,7 +90,7 @@ export default function AddPerson({
                                     aria-label={sprintf(
                                         /* translators: %s: Name of a person. */
                                         __('Add %s', 'free-library'),
-                                        person.name || person.slug,
+                                        calledSo(person),
                                     )}
                                     onClick={() => {
                                         onAdd(person);

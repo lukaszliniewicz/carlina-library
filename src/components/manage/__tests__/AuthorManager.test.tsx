@@ -453,4 +453,8 @@ test('lists the people of whom somebody still has to be sure', async () => {
     const { path } = requestMock.mock.calls.at(-1)?.[0] as { path: string };
     expect(new URLSearchParams(path.split('?')[1]).get('certainty')).toBe('probable');
     expect(path).not.toContain('is_structured');
+    await search('carter');
+    expect(requestMock.mock.lastCall?.[0].path).toBe(
+        'authors?per_page=100&search=carter&certainty=probable',
+    );
 });
