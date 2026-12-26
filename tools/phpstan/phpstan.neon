@@ -147,6 +147,10 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-contents-index.php
 		- ../../free-library/includes/services/class-free-library-contents-search.php
 		- ../../free-library/includes/services/class-free-library-origins.php
+		- ../../free-library/includes/services/trait-free-library-author-writes.php
+		- ../../free-library/includes/services/class-free-library-author-merge.php
+		- ../../free-library/includes/core/class-free-library-author-identifiers.php
+		- ../../free-library/includes/core/class-free-library-author-addresses.php
 		- ../../free-library/includes/services/class-free-library-external-media-cleanup.php
 		- ../../free-library/includes/services/class-free-library-reading-workspace-migration.php
 		- ../../free-library/includes/core/class-free-library-migration-storage.php

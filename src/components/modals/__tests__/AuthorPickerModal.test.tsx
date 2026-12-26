@@ -174,6 +174,25 @@ describe('author picker read and selection ownership', () => {
         expect(selected).toHaveBeenCalledWith({ id: 0, name: 'X', author_type: 'custom' });
     });
 
+    it('says what tells people of one name apart', async () => {
+        fetchMock.mockResolvedValue([
+            {
+                ...authorRow('Ada Quill', 31),
+                date_of_birth: '1861',
+                aliases: [{ name: 'A. Quill', type: 'custom' }, { name: 7 }],
+                certainty_note: 'Signed so in one volume.',
+            },
+            { ...authorRow('Ada Quill', 32), date_of_birth: null, aliases: [] },
+        ]);
+        await render();
+        await fill('Ada Quill');
+        await advance();
+        expect(mount.textContent).toContain(
+            '1861– · Also known as: A. Quill · Signed so in one volume.',
+        );
+        expect(mount.textContent?.match(/Also known as/g)).toHaveLength(1);
+    });
+
     it('can open a detailed custom profile with a one-character name', async () => {
         await render();
         await fill('X');

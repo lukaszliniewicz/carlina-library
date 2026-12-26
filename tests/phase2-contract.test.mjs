@@ -1326,6 +1326,10 @@ test('Free Library catalog callers retain the shared public-cache boundary', () 
         ),
         'utf8',
     );
+    const authorWrites = fs.readFileSync(
+        path.join(repoRoot, 'free-library/includes/services/trait-free-library-author-writes.php'),
+        'utf8',
+    );
 
     // Helper behavior has focused runtime coverage; native option/LMS fixtures
     // cover invalidation. Keep this contract on the remaining caller wiring.
@@ -1338,9 +1342,12 @@ test('Free Library catalog callers retain the shared public-cache boundary', () 
     // Item-order, collection and taxonomy completion have behavioral/fault and native cache
     // coverage; their controllers need not retain an inline raw helper call.
     assert.match(itemWriteService, /free_library_bump_public_cache_version/);
-    // Author save/merge/delete completion now shares the checked fixed proof.
-    assert.match(authorsController, /Free_Library_Public_Cache_Completion::complete\(\)/);
-    assert.doesNotMatch(authorsController, /free_library_bump_public_cache_version\s*\(/);
+    // Author save/merge/delete completion now shares the checked fixed proof. It stands in
+    // the trait that the controller and the merge service use.
+    assert.match(authorsController, /use Free_Library_Author_Writes;/);
+    assert.match(authorWrites, /Free_Library_Public_Cache_Completion::complete\(\)/);
+    for (const source of [authorsController, authorWrites])
+        assert.doesNotMatch(source, /free_library_bump_public_cache_version\s*\(/);
 });
 
 test('Free Library media deletion is post-commit, durable, and retryable', () => {

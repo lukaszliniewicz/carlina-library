@@ -1,5 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
 import Modal from '../Modal';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import { useSettings } from '../../contexts/SettingsContext';
@@ -16,11 +16,15 @@ import {
     isConfirmedAuthorMerge,
     readMergeAuthorId,
 } from '../../utils/authorMergeCompletion';
+import AddPerson from './merge/AddPerson';
+import MergeChanges, { aboutPerson } from './merge/MergeChanges';
+import { bestToKeep, mergeRequest } from './merge/mergeLook';
+import { useMergeLook } from './merge/useMergeLook';
 
 interface MergeAuthorChoice {
     id: number | string;
+    /** Empty when only the number is known, as from an address. */
     name: string;
-    author_type?: string;
 }
 
 interface Props {
@@ -32,7 +36,16 @@ interface Props {
 }
 
 type Phase = 'idle' | 'confirming' | 'merging' | 'unconfirmed' | 'done';
-type Failure = 'session' | 'unconfirmed' | 'completion';
+type Failure = 'session' | 'unconfirmed' | 'completion' | 'changed' | 'refused';
+
+/** One who remains and a hundred who are merged, as the server allows. */
+const MOST = 101;
+
+const hasCode = (value: unknown, code: string) =>
+    value !== null && typeof value === 'object' && 'code' in value && value.code === code;
+const isChanged = (value: unknown) =>
+    hasCode(value, 'author_merge_changed') || hasCode(value, 'author_merge_failed');
+const isBusy = (value: unknown) => hasCode(value, 'author_merge_busy');
 
 const MergeAuthorsDialog = ({
     onClose,
@@ -43,7 +56,7 @@ const MergeAuthorsDialog = ({
     restUrl,
 }: Props & { session: EditorSession; restUrl: string | undefined }) => {
     const idPrefix = useId();
-    const [primaryId, setPrimaryId] = useState<number | null>(null);
+    const [picked, setPicked] = useState<number | null>(null);
     const [makePseudonyms, setMakePseudonyms] = useState(true);
     const [state, setState] = useState<Phase>('idle');
     const [error, setError] = useState<Failure | null>(null);
@@ -83,27 +96,49 @@ const MergeAuthorsDialog = ({
         setError(kind);
     };
     const { notify, confirm } = useNotifications();
-    const choices = authorsToMerge.map((author) => ({ author, id: readMergeAuthorId(author.id) }));
+    /** Records that were looked up here, under a name that the list did not show. */
+    const [added, setAdded] = useState<MergeAuthorChoice[]>([]);
+    const choices = [...authorsToMerge, ...added].map((author) => ({
+        author,
+        id: readMergeAuthorId(author.id),
+    }));
     const choiceIds = choices.map(({ id }) => id);
     const selectionValid =
         choiceIds.length > 1 &&
-        choiceIds.length <= 101 &&
+        choiceIds.length <= MOST &&
         choiceIds.every((id) => id !== null) &&
         new Set(choiceIds).size === choiceIds.length;
+    // Until somebody chooses, or the look says which one speaks for staying, it is the first.
+    const primaryId = picked ?? choiceIds[0] ?? null;
+    const idsToMerge = choiceIds.filter((id): id is number => id !== null && id !== primaryId);
+    const looked = useMergeLook(
+        { restUrl: expected.restUrl ?? '', nonce: expected.nonce },
+        selectionValid && primaryId !== null
+            ? { primary: primaryId, others: idsToMerge, keepNames: makePseudonyms }
+            : null,
+    );
+    const people = new Map((looked.last?.people ?? []).map((person) => [person.id, person]));
+    const nameOf = ({ author, id }: (typeof choices)[number]) =>
+        (id !== null && people.get(id)?.name) || author.name;
+    useEffect(() => {
+        if (picked === null && looked.look) setPicked(bestToKeep(looked.look.people));
+    }, [picked, looked.look]);
 
     const handleMerge = async () => {
         if (
             phase.current !== 'idle' ||
             !primaryId ||
             !selectionValid ||
-            !choiceIds.includes(primaryId)
+            !choiceIds.includes(primaryId) ||
+            !looked.look ||
+            looked.look.refused
         )
             return;
+        const seen = looked.look.state;
         if (!current()) {
             refuse('session');
             return;
         }
-        const idsToMerge = choiceIds.filter((id): id is number => id !== null && id !== primaryId);
         changePhase('confirming');
         setError(null);
         let accepted = false;
@@ -135,9 +170,12 @@ const MergeAuthorsDialog = ({
                 method: 'POST',
                 headers: { 'X-WP-Nonce': expected.nonce },
                 data: {
-                    primary_id: primaryId,
-                    merge_ids: idsToMerge,
-                    make_pseudonyms: makePseudonyms,
+                    ...mergeRequest({
+                        primary: primaryId,
+                        others: idsToMerge,
+                        keepNames: makePseudonyms,
+                    }),
+                    expected_state: seen,
                 },
             });
         } catch {
@@ -147,6 +185,13 @@ const MergeAuthorsDialog = ({
         if (!mounted.current) return;
         if (!current()) {
             refuse('session');
+            return;
+        }
+        // These are said before anything is written.
+        if (reply.status === 409 || (reply.status === 503 && isBusy(reply.data))) {
+            changePhase('idle');
+            setError(isChanged(reply.data) ? 'changed' : 'refused');
+            looked.again();
             return;
         }
         const completionIncomplete =
@@ -192,6 +237,11 @@ const MergeAuthorsDialog = ({
             'The merge could not be confirmed. Reload and check the author list before trying again.',
             'free-library',
         ),
+        changed: __(
+            'Something about these people changed in the meantime. Nothing was merged. Look again before you merge.',
+            'free-library',
+        ),
+        refused: __('Nothing was merged. Look again before you merge.', 'free-library'),
         completion: __(
             'The authors were merged, but the view could not be refreshed. Reload the author list before continuing.',
             'free-library',
@@ -203,6 +253,7 @@ const MergeAuthorsDialog = ({
             title={__('Merge Authors', 'free-library')}
             isOpen
             onClose={isMerging ? () => undefined : onClose}
+            className="free-library-modal-large"
         >
             <div className="space-y-4">
                 {error && (
@@ -210,71 +261,142 @@ const MergeAuthorsDialog = ({
                         {failures[error]}
                     </p>
                 )}
-                <p className="fl-text-muted">
-                    {__(
-                        'Select the primary author profile. All other profiles selected will be deleted, and their items will be moved to the primary author.',
-                        'free-library',
-                    )}
-                </p>
+                <fieldset className="mx-0 mb-4 mt-0 border-0 p-0" disabled={blocked}>
+                    <legend className="p-0 font-bold fl-text-text">
+                        {__('Which record stays?', 'free-library')}
+                    </legend>
+                    <p className="mb-2 mt-1 text-sm fl-text-muted">
+                        {__(
+                            'Everything that names the others then leads to it. The others are deleted, and their addresses lead on.',
+                            'free-library',
+                        )}
+                    </p>
+                    <ul className="m-0 max-h-72 list-none overflow-y-auto rounded border p-0 fl-border-border">
+                        {choices.map(({ author, id }) => {
+                            const person = id === null ? undefined : people.get(id);
+                            const other = person?.aliases.join(', ');
+                            return (
+                                <li
+                                    key={author.id}
+                                    className="m-0 border-b fl-border-border last:border-0"
+                                >
+                                    <label
+                                        htmlFor={`${idPrefix}-primary-author-${author.id}`}
+                                        className={`grid cursor-pointer grid-cols-[auto_1fr] items-baseline gap-x-3 p-3 [overflow-wrap:anywhere] hover:fl-bg-selection ${id !== null && primaryId === id ? 'fl-bg-selection' : ''}`}
+                                    >
+                                        <input
+                                            id={`${idPrefix}-primary-author-${author.id}`}
+                                            type="radio"
+                                            name="primary_author"
+                                            value={author.id}
+                                            checked={id !== null && primaryId === id}
+                                            onChange={() => setPicked(id)}
+                                            disabled={id === null}
+                                            className="h-4 w-4"
+                                        />
+                                        <strong>
+                                            {nameOf({ author, id }) || `#${author.id}`}
+                                            {choices.filter(
+                                                (choice) =>
+                                                    nameOf(choice) &&
+                                                    nameOf(choice) === nameOf({ author, id }),
+                                            ).length > 1 && (
+                                                <span className="font-normal fl-text-muted">
+                                                    {` (#${author.id})`}
+                                                </span>
+                                            )}
+                                        </strong>
+                                        {[
+                                            person && aboutPerson(person),
+                                            other &&
+                                                sprintf(
+                                                    /* translators: %s: Names. */
+                                                    __('Also known as: %s', 'free-library'),
+                                                    other,
+                                                ),
+                                            person?.certainty_note,
+                                        ]
+                                            .filter(Boolean)
+                                            .map((line) => (
+                                                <span
+                                                    key={line}
+                                                    className="col-start-2 text-sm fl-text-muted"
+                                                >
+                                                    {line}
+                                                </span>
+                                            ))}
+                                    </label>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </fieldset>
+                {!blocked && choiceIds.length < MOST && (
+                    <AddPerson
+                        restUrl={expected.restUrl ?? ''}
+                        nonce={expected.nonce}
+                        already={choiceIds}
+                        onAdd={(person) => setAdded((previous) => [...previous, person])}
+                    />
+                )}
 
-                <div className="fl-bg-sunken border fl-border-border rounded max-h-60 overflow-y-auto">
-                    {choices.map(({ author, id }) => (
-                        <label
-                            htmlFor={`${idPrefix}-primary-author-${author.id}`}
-                            key={author.id}
-                            className={`flex items-center p-3 border-b fl-border-border last:border-0 cursor-pointer hover:fl-bg-selection ${id !== null && primaryId === id ? 'fl-bg-selection' : ''}`}
-                        >
-                            <input
-                                id={`${idPrefix}-primary-author-${author.id}`}
-                                type="radio"
-                                name="primary_author"
-                                value={author.id}
-                                checked={id !== null && primaryId === id}
-                                onChange={() => setPrimaryId(id)}
-                                disabled={id === null || blocked}
-                                className="mr-3 h-4 w-4 fl-text-link"
-                            />
-                            <div className="flex-grow">
-                                <span className="font-bold block">{author.name}</span>
-                                <span className="text-xs fl-text-muted">
-                                    ID: {author.id} • {author.author_type}
-                                </span>
-                            </div>
-                            {id !== null && primaryId === id && (
-                                <span className="text-xs font-bold fl-text-link uppercase fl-bg-selection px-2 py-1 rounded">
-                                    {__('Primary', 'free-library')}
-                                </span>
-                            )}
-                        </label>
-                    ))}
-                </div>
-
-                <div className="fl-bg-warning-surface p-4 rounded border fl-border-border">
+                {selectionValid && (
                     <label
-                        htmlFor="merge-save-pseudonyms"
-                        aria-label={__('Save merged names as pseudonyms', 'free-library')}
-                        className="flex items-start cursor-pointer"
+                        htmlFor={`${idPrefix}-keep-names`}
+                        className="grid cursor-pointer grid-cols-[auto_1fr] items-baseline gap-x-3"
                     >
                         <input
-                            id="merge-save-pseudonyms"
+                            id={`${idPrefix}-keep-names`}
                             type="checkbox"
                             checked={makePseudonyms}
                             disabled={blocked}
                             onChange={(e) => setMakePseudonyms(e.target.checked)}
-                            className="mr-3 h-5 w-5 fl-text-warning mt-0.5"
+                            className="h-4 w-4"
                         />
-                        <div>
-                            <span className="block font-bold fl-text-warning">
-                                {__('Save merged names as Pseudonyms', 'free-library')}
-                            </span>
-                            <span className="text-sm fl-text-warning">
-                                {__(
-                                    "Items currently linked to merged authors will display their specific name but link to the Primary Author's profile.",
-                                    'free-library',
-                                )}
-                            </span>
-                        </div>
+                        <strong>{__('Keep the other names', 'free-library')}</strong>
+                        <span className="col-start-2 text-sm fl-text-muted">
+                            {__(
+                                'Works show the name they were printed with, and the search finds the person by it. Without this, works show the name of the record that stays. That is right for a misspelt name.',
+                                'free-library',
+                            )}
+                        </span>
                     </label>
+                )}
+
+                <div role="status" aria-live="polite" className="border-t pt-4 fl-border-border">
+                    {looked.failed ? (
+                        <p className="m-0 fl-text-danger">
+                            {looked.refusal ||
+                                __(
+                                    'What would change could not be worked out. Nothing was merged.',
+                                    'free-library',
+                                )}{' '}
+                            <button type="button" className="underline" onClick={looked.again}>
+                                {__('Try again', 'free-library')}
+                            </button>
+                        </p>
+                    ) : choiceIds.length > MOST ? (
+                        <p role="alert" className="m-0 fl-text-danger">
+                            {sprintf(
+                                /* translators: %d: A number. */
+                                __('At most %d records can be compared at once.', 'free-library'),
+                                MOST,
+                            )}
+                        </p>
+                    ) : !selectionValid ? (
+                        <p className="m-0 fl-text-muted">
+                            {__(
+                                'Look for the second record of this person to see what a merge would change.',
+                                'free-library',
+                            )}
+                        </p>
+                    ) : looked.look ? (
+                        <MergeChanges look={looked.look} />
+                    ) : (
+                        <p className="m-0 fl-text-muted">
+                            {__('Working out what would change…', 'free-library')}
+                        </p>
+                    )}
                 </div>
 
                 <div className="flex justify-end gap-2 pt-4 border-t">
@@ -288,10 +410,12 @@ const MergeAuthorsDialog = ({
                             !primaryId ||
                             !choiceIds.includes(primaryId) ||
                             !selectionValid ||
+                            !looked.look ||
+                            looked.look.refused !== null ||
                             blocked
                         }
                     >
-                        {isMerging
+                        {state === 'merging'
                             ? __('Merging...', 'free-library')
                             : __('Merge Selected', 'free-library')}
                     </button>
@@ -322,11 +446,7 @@ const MergeAuthorsModal = (props: Props) => {
         session.userId,
         session.nonce,
         restUrl,
-        props.authorsToMerge.map(({ id, name, author_type: authorType }) => [
-            readMergeAuthorId(id),
-            name,
-            authorType,
-        ]),
+        props.authorsToMerge.map(({ id, name }) => [readMergeAuthorId(id), name]),
     ]);
     return <MergeAuthorsDialog key={scope} {...props} session={session} restUrl={restUrl} />;
 };

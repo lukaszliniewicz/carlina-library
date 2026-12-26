@@ -18,9 +18,10 @@ export interface AuthorManagerContext {
     readonly restUrl: string;
     readonly session: Readonly<EditorSession>;
 }
+export type AuthorFilter = 'all' | 'unstructured' | 'probable';
 export interface AuthorManagerScope {
     readonly context: AuthorManagerContext;
-    readonly filter: 'all' | 'unstructured';
+    readonly filter: AuthorFilter;
     readonly search: string;
 }
 interface Request {
@@ -94,6 +95,7 @@ export function useAuthorManagerRead(scope: AuthorManagerScope, settledSearch: s
                 const query = new URLSearchParams({ per_page: String(AUTHOR_MANAGER_LIMIT) });
                 if (scope.search) query.set('search', scope.search);
                 else if (scope.filter === 'unstructured') query.set('is_structured', '0');
+                if (scope.filter === 'probable') query.set('certainty', 'probable');
                 const raw = await libraryReadRequest({
                     restUrl: context.restUrl,
                     path: `authors?${query}`,

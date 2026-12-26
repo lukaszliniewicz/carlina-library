@@ -259,4 +259,11 @@ upgrade_lock_assert( true === Free_Library_Origins::exists(), 'The table of file
 $guard = strpos( $source, 'if ( ! Free_Library_Origins::exists() ) {' );
 upgrade_lock_assert( false !== $guard && $guard < $write, 'The table of file origins must be looked for before the version is stored.' );
 
+// Nor before people have their certainty, identifiers and former addresses.
+upgrade_lock_assert( false === Free_Library_Author_Addresses::exists(), 'A missing table of former addresses must be reported.' );
+$GLOBALS['upgrade_lock_test_wpdb']->tables = array( 'wp_free_library_author_addresses' );
+upgrade_lock_assert( true === Free_Library_Author_Addresses::exists(), 'The table of former addresses must count.' );
+$guard = strpos( $source, 'if ( ! Free_Library_Author_Identifiers::exists() || ! Free_Library_Author_Addresses::exists() ) {' );
+upgrade_lock_assert( false !== $guard && $guard < $write, 'People must be complete before the version is stored.' );
+
 echo "Upgrade lock exclusivity passed.\n";

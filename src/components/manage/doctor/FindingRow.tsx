@@ -91,7 +91,7 @@ export function PeopleFinding({
     authorsAddress,
 }: {
     row: PeopleRow;
-    authorsAddress: (search: string) => string;
+    authorsAddress: (place: { q: string; merge?: string }) => string;
 }) {
     const reason = sameReason(row);
     const several = row.people.length > 1;
@@ -117,9 +117,15 @@ export function PeopleFinding({
                 </ul>
                 {reason && <p className="m-0 mt-1 text-sm fl-text-muted">{reason}</p>}
             </div>
-            <Beside to={authorsAddress(sharedName(row.people))} className="text-sm fl-text-link">
+            <Beside
+                to={authorsAddress({
+                    q: sharedName(row.people),
+                    ...(several ? { merge: row.people.map(({ id }) => id).join(',') } : {}),
+                })}
+                className="text-sm fl-text-link"
+            >
                 {several
-                    ? __('Compare them under Authors', 'free-library')
+                    ? __('Compare them', 'free-library')
                     : __('Open under Authors', 'free-library')}
             </Beside>
         </li>

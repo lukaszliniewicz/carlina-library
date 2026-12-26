@@ -71,6 +71,7 @@ final class Free_Library_Author_Response_Projection {
 		'photo_url'           => true,
 		'permalink'           => true,
 		'lms_courses'         => true,
+		'identifiers'         => true,
 	);
 
 	/**

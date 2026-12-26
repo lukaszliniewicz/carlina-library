@@ -190,6 +190,20 @@ Authors are canonical Library records (`wp_free_library_authors`), separate from
 *   **Relationships & Pseudonyms:** The `wp_free_library_item_author_relationships` pivot table links Authors to Items. It supports specific `author_role`s (Author, Editor, Speaker) and an item-specific `display_name` (allowing "J.K. Rowling" to be credited as "Robert Galbraith" on a specific book without creating a second profile).
 
 
+**A name becomes a person.** An item can be saved with an author given by
+`name` and no `author_id`:
+
+*   exactly one person has this name: that person;
+*   several have it: `409 author_name_ambiguous` with `data.name` and
+    `data.people` (`id`, `name`, `slug`; empty for anybody who is not an editor),
+    before anything is written. Send the
+    `author_id` of the one who is meant. Drafts made from sources or lists and
+    the private PDF import take the oldest record instead;
+*   nobody has it and exactly one person is also known by it: that person, with
+    the name as given as the printed name of this credit unless a
+    `display_name` was sent;
+*   otherwise a new person.
+
 Editable item reads (`GET /items/{id}?context=edit`) expose each contributor's
 canonical Library `id`, relationship `role`, and exact nullable `display_name`.
 A null, empty string, `"0"`, or literal backslash is preserved in that edit field;
@@ -514,6 +528,30 @@ presentation fields. `public_item_count` counts credited items only. The list's
 `search` looks at names and aliases. A person without a credited item needs a
 biography or two contents entries to be in the sitemap; otherwise their page
 asks not to be indexed.
+
+**How sure we are, and identifiers.** Each person has a `certainty`
+(`printed`: nobody has looked; `probable`; `confirmed`), an optional
+`certainty_note` of at most 2,000 characters and at most one identifier each of
+`viaf`, `wikidata`, `isni` and `orcid`.
+
+- Editors get `certainty`, `certainty_note` and `identifiers` (an object,
+  scheme to value, `{}` when none) from `GET /authors/{slug}?context=edit` and
+  from the list, which also takes `certainty=printed|probable|confirmed`.
+- `POST` and `PUT` take the three. Omitted ones stay as they are.
+  `identifiers` is the whole set: a scheme left out is removed. Bare values or
+  their web addresses are accepted; ISNI and ORCID check digits are verified.
+  A wrong value is refused with `author_identifier_invalid` (400, with
+  `data.scheme`).
+- Everybody else gets `identifiers: [{scheme, value, url}]`, filled only for a
+  confirmed person, and never the certainty or note. The same addresses appear
+  as `sameAs` in the structured data of the person's page.
+- `POST /authors` without `id` or `slug` always makes a new record. When a
+  person has that name already it answers 409 `author_name_exists` with
+  `data.people` (`id`, `name`, `slug`), unless `allow_same_name` is true.
+
+**Former addresses.** After a merge or a corrected name, `GET /authors/{old slug}` answers with the
+remaining person, and `/author/{old slug}` redirects permanently. Both follow
+the same rules of who may see the person.
 
 Use `POST /authors/ensure-network-user/{user_id}` when starting from a
 WordPress/host user. It idempotently resolves or creates that user's
@@ -872,7 +910,7 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `GET` | `/items/{id}/issue-defaults` | Editors and administrators who may edit the periodical |
 | `POST` | `/items/{id}/issues` | Editors and administrators who may edit the periodical |
 
-A visitor gets 401 `rest_not_logged_in`, and somebody who is not an editor 403 `issue_forbidden`, also for a periodical of their own. An editor who may not edit the periodical is told that there is none (404). An item that takes no issues answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
+A visitor gets 401 `rest_not_logged_in`, and somebody who is not an editor 403 `issue_forbidden`, also for a periodical of their own. An editor who may not edit the periodical is told that there is none (404). An item that takes no issues, or that a course owns, answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
 
 `GET /items/{id}/issue-defaults` takes `volume`, `number`, `date` and `except`, all optional. It answers with `periodical` (`id`, `title`), `defaults` (`publisher`, `identifier_1`, `container_title`, `language_code`, `language_codes`, `tags`, `categories`, `visibility`, `access_level`, `is_unlisted`), `suggested_title` and `same_number` (`total` and at most five `issues`, each with `id`, `title`, `status`, `url` and `edit_url`; private issues of other people are counted and not named).
 
@@ -1490,18 +1528,64 @@ published content. Public item and reader navigation ignore stale snapshots.
 ## 6.3 Authors & Taxonomy
 
 ### `POST /authors/merge`
-Merge at most 100 author profiles into a single primary profile, migrating all linked items and registered external references in one locked database transaction. The complete source set must still exist when its rows are locked; stale requests return `409 author_merge_failed`. Any relationship, including one to draft or private content, blocks ordinary author deletion—merge is the explicit reconciliation path.
-Source authors referenced by draft or published TOC entries currently return
-`409 author_merge_toc_references`. Their stored canonical IDs require a separate
-TOC-aware merge operation; this endpoint does not rewrite published history.
+Merge the records of one person into one, or ask first what that would do. A
+merge cannot be undone. It takes at most 100 records besides the remaining one,
+and either all of it happens or nothing does.
+
 *   **Payload:**
     ```json
     {
       "primary_id": 10,
       "merge_ids": [11, 12],
-      "make_pseudonyms": true // Saves the old names to the aliases table
+      "make_pseudonyms": true,
+      "dry_run": false,
+      "expected_state": "the state of a dry run (64 hexadecimal characters)"
     }
     ```
+    `make_pseudonyms` (default `false`) keeps the merged names as other names of
+    the person and leaves every credit printed as it was. When false, a credit
+    that only repeated a merged name shows the remaining person's name.
+
+What the merge does:
+
+*   Credits, other names and linked external references move to the remaining
+    person. Where both have the same role in an item, one credit remains.
+*   Draft and published tables of contents that name a merged person are
+    rewritten in the same transaction. Only the person's number, the hashes and
+    the revision change: the printed names, dates and the link to the file stay,
+    a draft stays unpublished and a stale draft stays stale. Somebody who has
+    the list open gets the usual revision conflict.
+*   The remaining record takes over the biography, photograph, dates and note it
+    lacks, in the order of `merge_ids`, and their identifiers and former
+    addresses. It adopts a linked account when it has none.
+
+**Dry run.** With `dry_run: true` nothing is written and the answer is `200`:
+
+*   `state`: fingerprint of everything the answer was worked out from.
+*   `people`: the remaining person first, each with `certainty`, `aliases`,
+    `identifiers`, `has_bio`, `has_photo` and the number of `works` and contents
+    `entries`.
+*   `works` and `contents`: `total`, `hidden` and at most 50 `rows`. A work row
+    has `item`, `role` and the printed name `before` and `after`; a contents row
+    has `item`, `version_id`, `label`, `printed` and `draft`. `contents.lists`
+    counts the lists. Items the caller may not edit, and other members' private
+    items, are only counted in `hidden`.
+*   `together`: items where two of the credits become one.
+*   `taken` and `lost`: `what`, `from` (the person's number) and `value` (at most
+    200 characters; empty for a photograph).
+*   `against`: any of `different_identifier`, `both_confirmed`, `different_kind`.
+*   `elsewhere`: what linked parts of the site report.
+*   `refused`: `null`, or the `code` and `message` the merge would be refused
+    with now.
+
+**Refusals.** `409 author_merge_changed` when `expected_state` no longer fits;
+`409 author_merge_network_identity_conflict` for two different accounts;
+`409 author_merge_toc_unreadable` when a contents list that names one of them
+cannot be read (`data.version_id`, and `data.item` if the caller may see it);
+`409 author_merge_toc_references` when a list still names a merged person that
+the index does not know of; `409 author_merge_failed` when the records are no
+longer all there; `503 author_merge_busy` when somebody else is changing the same
+records, in which case try again.
 
 `500 author_merge_completion_incomplete` confirms that the database merge
 committed, while cache or later processing could not be confirmed. Its data

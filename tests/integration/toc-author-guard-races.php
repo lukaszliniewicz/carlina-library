@@ -259,14 +259,14 @@ function editorial_rehearsal_toc_author_races( array $users ): array {
 		$link_count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$index} WHERE version_id = %d", $version ) );
 		editorial_rehearsal_assert( '' === (string) $wpdb->last_error, 'TOC author race projection readback failed.' );
 		if ( 'toc_first' === $order ) {
-			editorial_rehearsal_assert( 'draft_committed' === ( $by_operation['toc']['outcome'] ?? '' ) && 1 === ( $by_operation['toc']['content_revision'] ?? 0 ) && 'author_merge_toc_references' === ( $by_operation['merge']['error_code'] ?? '' ) && 409 === ( $by_operation['merge']['status'] ?? 0 ), 'TOC-first race returned unexpected outcomes.' );
-			$expected = wp_json_encode( editorial_rehearsal_toc_author_race_entries( $source ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-			editorial_rehearsal_assert( 1 === $source_exists && is_array( $row ) && 1 === (int) $row['content_revision'] && $expected === $row['draft_json'] && hash( 'sha256', $expected ) === $row['draft_content_hash'] && null === $row['published_json'] && 1 === $link_count, 'TOC-first race did not retain the exact committed draft and source.' );
+			editorial_rehearsal_assert( 'draft_committed' === ( $by_operation['toc']['outcome'] ?? '' ) && 1 === ( $by_operation['toc']['content_revision'] ?? 0 ) && 'merge_committed' === ( $by_operation['merge']['outcome'] ?? '' ) && 200 === ( $by_operation['merge']['status'] ?? 0 ), 'TOC-first race returned unexpected outcomes.' );
+			$expected = wp_json_encode( editorial_rehearsal_toc_author_race_entries( $primary ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+			editorial_rehearsal_assert( 0 === $source_exists && is_array( $row ) && 2 === (int) $row['content_revision'] && $expected === $row['draft_json'] && hash( 'sha256', $expected ) === $row['draft_content_hash'] && null === $row['published_json'] && 1 === $link_count, 'TOC-first race did not lead the committed draft to the remaining author.' );
 			$service = new Free_Library_Version_TOC_Service();
 			$version_row = $service->get_version_record( $version );
 			editorial_rehearsal_assert( ! is_wp_error( $version_row ) && 'manual' === $row['draft_source_kind'] && $service->source_fingerprint( $version_row ) === $row['draft_source_fingerprint'], 'TOC-first race changed the source identity.' );
 			$link = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$index} WHERE version_id = %d", $version ), ARRAY_A );
-			editorial_rehearsal_assert( '' === (string) $wpdb->last_error && is_array( $link ) && $source === (int) $link['author_id'] && 'draft' === $link['entry_state'] && 'author' === $link['author_role'] && 'toc_0123456789abcdef01234567' === $link['toc_entry_id'], 'TOC-first race changed the exact author projection.' );
+			editorial_rehearsal_assert( '' === (string) $wpdb->last_error && is_array( $link ) && $primary === (int) $link['author_id'] && 'draft' === $link['entry_state'] && 'author' === $link['author_role'] && 'toc_0123456789abcdef01234567' === $link['toc_entry_id'], 'TOC-first race changed the exact author projection.' );
 		} else {
 			editorial_rehearsal_assert( 'merge_committed' === ( $by_operation['merge']['outcome'] ?? '' ) && 200 === ( $by_operation['merge']['status'] ?? 0 ) && 'toc_author_not_found' === ( $by_operation['toc']['error_code'] ?? '' ), 'Merge-first race returned unexpected outcomes.' );
 			editorial_rehearsal_assert( 0 === $source_exists && null === $row && 0 === $link_count, 'Merge-first race left a dangling TOC reference.' );

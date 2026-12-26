@@ -1,3 +1,4 @@
+import { readCertainty, type Certainty } from '../../utils/authorCertainty';
 import { readAuthorPhotoUrl } from '../../utils/authorRecords';
 
 export const AUTHOR_MANAGER_LIMIT = 100;
@@ -10,6 +11,7 @@ export interface ManagedAuthor {
     readonly entity_type: string;
     readonly is_structured: boolean;
     readonly photo_url: string;
+    readonly certainty: Certainty;
 }
 
 const invalid = (): never => {
@@ -50,6 +52,7 @@ export function readManagedAuthors(value: unknown): ManagedAuthor[] {
             entity_type: entityType,
             is_structured: row.is_structured,
             photo_url: readAuthorPhotoUrl(row.photo_url),
+            certainty: readCertainty(row.certainty),
         };
     });
 }

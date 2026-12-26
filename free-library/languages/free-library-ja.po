@@ -8812,25 +8812,9 @@ msgstr "著者は統合されましたが、表示を更新できませんでし
 msgid "Merge Authors"
 msgstr "著者を統合"
 
-#: src/components/modals/MergeAuthorsModal.tsx:209
-msgid "Select the primary author profile. All other profiles selected will be deleted, and their items will be moved to the primary author."
-msgstr "メインの著者プロフィールを選択してください。選択した他のプロフィールは削除され、そのアイテムはメイン著者に移されます。"
-
 #: src/components/modals/MergeAuthorsModal.tsx:240 src/components/reader/ReaderFormatChooser.tsx:80
 msgid "Primary"
 msgstr "メイン"
-
-#: src/components/modals/MergeAuthorsModal.tsx:250
-msgid "Save merged names as pseudonyms"
-msgstr "統合した名前をペンネームとして保存"
-
-#: src/components/modals/MergeAuthorsModal.tsx:263
-msgid "Save merged names as Pseudonyms"
-msgstr "統合した名前をペンネームとして保存"
-
-#: src/components/modals/MergeAuthorsModal.tsx:266
-msgid "Items currently linked to merged authors will display their specific name but link to the Primary Author's profile."
-msgstr "統合された著者に現在リンクしているアイテムは、個別の名前を表示したまま、メイン著者のプロフィールにリンクします。"
 
 #: src/components/modals/MergeAuthorsModal.tsx:290
 msgid "Merging..."
@@ -21339,10 +21323,6 @@ msgstr "「%s」だけを調べる"
 msgid "See it as readers do"
 msgstr "読者の画面で見る"
 
-#: src/components/manage/doctor/FindingRow.tsx:122
-msgid "Compare them under Authors"
-msgstr "「著者」で比較する"
-
 #: src/components/manage/doctor/FindingRow.tsx:123
 msgid "Open under Authors"
 msgstr "「著者」で開く"
@@ -21546,3 +21526,291 @@ msgstr "次の号を追加"
 #, js-format
 msgid "All issues of “%s”"
 msgstr "「%s」のすべての号"
+
+#: free-library/includes/core/class-free-library-author-addresses.php:137
+msgid "The former addresses could not be read or saved."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-author-identifiers.php:223
+msgid "This is not a valid identifier. Check the value and its last character."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-author-identifiers.php:340
+msgid "The identifiers could not be read or saved."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:62
+msgid "You do not have permission to merge authors."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:106
+msgid "Something about these people has changed since you looked. Look again before merging."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-merge.php:204
+msgid "The records are being changed by somebody else. Nothing was merged; try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:86
+msgid "Several people have this name. Choose which of them is meant."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1462
+msgid "Choose as printed, probable or confirmed."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1470
+msgid "The note must be plain text of at most 2,000 characters."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1478
+msgid "Give the identifiers by name, for example viaf or orcid."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-author-service.php:1508
+msgid "Somebody has this name already. Choose that person, or say that this is another one."
+msgstr ""
+
+#. translators: %s: Name of several people.
+#: src/components/form/useItemSave.ts:546
+#, js-format
+msgid "Nothing was saved. Several people here are called “%s”. Choose the one who is meant, then save again."
+msgstr "何も保存されませんでした。「%s」という名前の人物が複数います。該当する人物を選んでから、もう一度保存してください。"
+
+#: src/components/manage/doctor/doctorWords.ts:196
+msgid "They have the same identifier"
+msgstr "識別子が同じです"
+
+#: src/components/manage/doctor/FindingRow.tsx:128
+msgid "Compare them"
+msgstr "比較する"
+
+#: src/components/modals/AuthorIdentityFields.tsx:14
+msgid "Only the name in the book is known."
+msgstr "分かっているのは本に記された名前だけです。"
+
+#: src/components/modals/AuthorIdentityFields.tsx:15
+msgid "Probably this person. The note says why."
+msgstr "おそらくこの人物です。理由はノートに書かれています。"
+
+#: src/components/modals/AuthorIdentityFields.tsx:16
+msgid "It is known who this is."
+msgstr "誰なのか分かっています。"
+
+#: src/components/modals/AuthorIdentityFields.tsx:44
+msgid "Who this is"
+msgstr "この人は誰か"
+
+#: src/components/modals/AuthorIdentityFields.tsx:64
+msgid "How is it known?"
+msgstr "その根拠は？"
+
+#: src/components/modals/AuthorIdentityFields.tsx:75
+msgid "Only editors see this and the note."
+msgstr "この項目とノートは編集者にしか表示されません。"
+
+#: src/components/modals/AuthorIdentityFields.tsx:80
+msgid "Elsewhere"
+msgstr "外部の登録情報"
+
+#: src/components/modals/AuthorIdentityFields.tsx:115
+msgid "This is not a number of this register. Please check it for a typing mistake."
+msgstr "この典拠データベースの番号ではありません。入力ミスがないか確認してください。"
+
+#: src/components/modals/AuthorIdentityFields.tsx:125
+msgid "Paste the address or the number. Readers and search engines get these links once the person is confirmed."
+msgstr "アドレスか番号を貼り付けてください。これらのリンクは、人物が確認済みになると読者と検索エンジンに提供されます。"
+
+#. translators: %s: Names.
+#: src/components/modals/AuthorPickerModal.tsx:25
+#: src/components/modals/MergeAuthorsModal.tsx:303
+#, js-format
+msgid "Also known as: %s"
+msgstr "別名：%s"
+
+#: src/components/modals/EditAuthorModal.tsx:109
+msgid "Nothing was saved. One of the numbers below is not right."
+msgstr "何も保存されませんでした。下の番号のうち1つが正しくありません。"
+
+#: src/components/modals/EditAuthorModal.tsx:110
+msgid "Nothing was saved. The library has a record with this name already:"
+msgstr "何も保存されませんでした。ライブラリには、この名前のレコードがすでにあります："
+
+#: src/components/modals/EditAuthorModal.tsx:162
+msgid "This is somebody else of the same name"
+msgstr "これは同じ名前の別人です"
+
+#: src/components/modals/merge/AddPerson.tsx:48
+msgid "Look for another record of the same person"
+msgstr "同じ人物の別のレコードを探す"
+
+#: src/components/modals/merge/AddPerson.tsx:60
+msgid "The search did not answer. Please try again."
+msgstr "検索の応答がありませんでした。もう一度お試しください。"
+
+#: src/components/modals/merge/AddPerson.tsx:65
+msgid "Nobody else is found by this name."
+msgstr "この名前では、ほかに誰も見つかりません。"
+
+#. translators: %s: Name of a person.
+#: src/components/modals/merge/AddPerson.tsx:83
+#, js-format
+msgid "Add %s"
+msgstr "%sを追加"
+
+#: src/components/modals/merge/MergeChanges.tsx:15
+msgid "Photograph"
+msgstr "写真"
+
+#: src/components/modals/merge/MergeChanges.tsx:16
+msgid "Year of birth"
+msgstr "生年"
+
+#: src/components/modals/merge/MergeChanges.tsx:17
+msgid "Year of death"
+msgstr "没年"
+
+#: src/components/modals/merge/MergeChanges.tsx:18
+msgid "Link to an account"
+msgstr "アカウントとの紐づけ"
+
+#: src/components/modals/merge/MergeChanges.tsx:24
+msgid "They have different identifiers of one kind, for example two ORCID numbers. That speaks for two people."
+msgstr "同じ種類の識別子が異なっています（ORCID番号が2つあるなど）。別々の2人である可能性を示しています。"
+
+#: src/components/modals/merge/MergeChanges.tsx:28
+msgid "Both are marked as confirmed. Somebody has looked at each of them already."
+msgstr "どちらも確認済みになっています。それぞれ、すでに誰かが確かめています。"
+
+#: src/components/modals/merge/MergeChanges.tsx:32
+msgid "One is a person, the other an organisation."
+msgstr "一方は個人、もう一方は団体です。"
+
+#. translators: %d: number of works that credit a person.
+#: src/components/modals/merge/MergeChanges.tsx:97
+#, js-format
+msgid "%d work"
+msgid_plural "%d works"
+msgstr[0] "%d件の作品"
+
+#: src/components/modals/merge/MergeChanges.tsx:109
+msgid "has a biography"
+msgstr "略歴あり"
+
+#: src/components/modals/merge/MergeChanges.tsx:141
+msgid "Works"
+msgstr "作品"
+
+#: src/components/modals/merge/MergeChanges.tsx:144
+msgid "No work changes."
+msgstr "変更される作品はありません。"
+
+#. translators: 1: Number of works. 2: Name of a person.
+#: src/components/modals/merge/MergeChanges.tsx:147
+#, js-format
+msgid "%1$d work is then credited to %2$s."
+msgid_plural "%1$d works are then credited to %2$s."
+msgstr[0] "統合後、%1$d件の作品が次の名前に紐づきます：%2$s"
+
+#: src/components/modals/merge/MergeChanges.tsx:157
+msgid "How the name is printed"
+msgstr "名前の表記"
+
+#. translators: 1: Printed name today. 2: Printed name after the merge.
+#: src/components/modals/merge/MergeChanges.tsx:166
+#, js-format
+msgid "%1$s becomes %2$s"
+msgstr "%1$s → %2$s"
+
+#. translators: %s: Titles of works.
+#: src/components/modals/merge/MergeChanges.tsx:177
+#, js-format
+msgid "Both are named in the same role here, one of the two goes: %s"
+msgstr "次の作品では両者が同じ役割で記載されているため、一方が削除されます：%s"
+
+#. translators: %d: number of papers and chapters.
+#: src/components/modals/merge/MergeChanges.tsx:194
+#, js-format
+msgid "%d paper or chapter leads to the remaining person. The printed name stays."
+msgid_plural "%d papers and chapters lead to the remaining person. The printed names stay."
+msgstr[0] "%d件の論文・章が、残る人物にリンクされます。記載されている名前は変わりません。"
+
+#: src/components/modals/merge/MergeChanges.tsx:203
+msgid "Which they are"
+msgstr "該当する論文・章"
+
+#. translators: %d: number of places in courses.
+#: src/components/modals/merge/MergeChanges.tsx:221
+#, js-format
+msgid "Courses name them in %d place. That changes too."
+msgid_plural "Courses name them in %d places. That changes too."
+msgstr[0] "コースの%dか所にこの人物の名前があります。そこも変更されます。"
+
+#. translators: %d: number of works and entries that are not listed.
+#: src/components/modals/merge/MergeChanges.tsx:235
+#, js-format
+msgid "%d of these is in a private item of somebody else and is not listed."
+msgid_plural "%d of these are in private items of other people and are not listed."
+msgstr[0] "このうち%d件は他の人の非公開アイテム内にあるため、一覧に表示されません。"
+
+#: src/components/modals/merge/MergeChanges.tsx:248
+msgid "Taken over"
+msgstr "引き継がれる情報"
+
+#: src/components/modals/merge/MergeChanges.tsx:256
+msgid "Gone afterwards"
+msgstr "失われる情報"
+
+#: src/components/modals/MergeAuthorsModal.tsx:238
+msgid "Something about these people changed in the meantime. Nothing was merged. Look again before you merge."
+msgstr "その間に、これらの人物の情報が変更されました。何も統合されていません。統合する前にもう一度確認してください。"
+
+#: src/components/modals/MergeAuthorsModal.tsx:242
+msgid "Nothing was merged. Look again before you merge."
+msgstr "何も統合されていません。統合する前にもう一度確認してください。"
+
+#: src/components/modals/MergeAuthorsModal.tsx:264
+msgid "Which record stays?"
+msgstr "どのレコードを残しますか？"
+
+#: src/components/modals/MergeAuthorsModal.tsx:267
+msgid "Everything that names the others then leads to it. The others are deleted, and their addresses lead on."
+msgstr "他のレコードの名前が出ている箇所は、すべて残すレコードにリンクされます。他のレコードは削除され、そのアドレスは残すレコードに転送されます。"
+
+#: src/components/modals/MergeAuthorsModal.tsx:345
+msgid "Keep the other names"
+msgstr "他の名前を残す"
+
+#: src/components/modals/MergeAuthorsModal.tsx:347
+msgid "Works show the name they were printed with, and the search finds the person by it. Without this, works show the name of the record that stays. That is right for a misspelt name."
+msgstr "作品には刊行時の名前が表示され、その名前で検索しても人物が見つかります。この設定をオフにすると、作品には残るレコードの名前が表示されます。名前の綴りが誤っている場合は、そのほうが適切です。"
+
+#: src/components/modals/MergeAuthorsModal.tsx:359
+msgid "What would change could not be worked out. Nothing was merged."
+msgstr "何が変わるのかを算出できませんでした。何も統合されていません。"
+
+#: src/components/modals/MergeAuthorsModal.tsx:369
+msgid "Look for the second record of this person to see what a merge would change."
+msgstr "統合で何が変わるかを確認するには、この人物の2つ目のレコードを探してください。"
+
+#: src/components/modals/MergeAuthorsModal.tsx:378
+msgid "Working out what would change…"
+msgstr "変更内容を算出中…"
+
+#: src/utils/authorCertainty.ts:12
+msgid "As printed"
+msgstr "表記のみ"
+
+#: src/utils/authorCertainty.ts:13
+msgid "Probable"
+msgstr "推定"
+
+#: src/utils/authorCertainty.ts:14
+msgid "Confirmed"
+msgstr "確認済み"
+
+#. translators: %d: A number.
+#: src/components/modals/MergeAuthorsModal.tsx:382
+#, js-format
+msgid "At most %d records can be compared at once."
+msgstr "一度に比較できるレコードは最大%d件です。"

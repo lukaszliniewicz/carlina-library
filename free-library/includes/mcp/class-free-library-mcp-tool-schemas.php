@@ -704,7 +704,7 @@ final class Free_Library_MCP_Tool_Schemas {
 				'resource' => 'author',
 				'slug'     => true,
 				'params'   => $params,
-				'data'     => $plain_data,
+				'data'     => self::get_author_data_schema(),
 				'required' => array( 'resource', 'slug', 'data' ),
 			),
 			array(
@@ -734,9 +734,15 @@ final class Free_Library_MCP_Tool_Schemas {
 				'required' => array( 'resource', 'id', 'data' ),
 			),
 			array(
-				'resource' => array( 'enum' => array( 'reading_progress', 'user_settings', 'item_order', 'author_merge' ) ),
+				'resource' => array( 'enum' => array( 'reading_progress', 'user_settings', 'item_order' ) ),
 				'params'   => $params,
 				'data'     => $plain_data,
+				'required' => array( 'resource', 'data' ),
+			),
+			array(
+				'resource' => 'author_merge',
+				'params'   => $params,
+				'data'     => self::get_author_merge_data_schema(),
 				'required' => array( 'resource', 'data' ),
 			),
 		);
@@ -820,6 +826,46 @@ final class Free_Library_MCP_Tool_Schemas {
 			'minLength'   => 2,
 			'maxLength'   => 35,
 			'description' => $description,
+		);
+	}
+
+	/**
+	 * Person payload schema, for creating and updating one.
+	 *
+	 * @return array<array-key,mixed>
+	 */
+	private static function get_author_data_schema() {
+		$text = array( 'type' => 'string' );
+		return array(
+			'type'                 => 'object',
+			'additionalProperties' => true,
+			'description'          => 'Person or organisation. Omitted certainty fields and identifiers stay as they are.',
+			'properties'           => array(
+				'certainty'       => array(
+					'type'        => 'string',
+					'enum'        => array( 'printed', 'probable', 'confirmed' ),
+					'description' => 'Confirmed only when somebody has checked.',
+				),
+				'certainty_note'  => array(
+					'type'      => 'string',
+					'maxLength' => 2000,
+				),
+				'identifiers'     => array(
+					'type'                 => 'object',
+					'additionalProperties' => false,
+					'description'          => 'Whole set; {} removes all.',
+					'properties'           => array(
+						'viaf'     => $text,
+						'wikidata' => $text,
+						'isni'     => $text,
+						'orcid'    => $text,
+					),
+				),
+				'allow_same_name' => array(
+					'type'        => 'boolean',
+					'description' => 'Create a second person with an existing name.',
+				),
+			),
 		);
 	}
 
@@ -1224,7 +1270,7 @@ final class Free_Library_MCP_Tool_Schemas {
 		$branches = array(
 			self::closed_input_branch(
 				array(
-					'resource' => array( 'type' => 'string', 'enum' => array( 'item', 'author', 'collection', 'comment', 'annotation', 'book_import' ) ),
+					'resource' => array( 'type' => 'string', 'enum' => array( 'item', 'collection', 'comment', 'annotation', 'book_import' ) ),
 					'params'   => $params,
 					'data'     => $data,
 					'dry_run'  => $dry_run,
@@ -1252,6 +1298,15 @@ final class Free_Library_MCP_Tool_Schemas {
 					'dry_run'  => $dry_run,
 				),
 				array( 'resource', 'taxonomy', 'data' )
+			),
+			self::closed_input_branch(
+				array(
+					'resource' => array( 'const' => 'author' ),
+					'params'   => $params,
+					'data'     => self::get_author_data_schema(),
+					'dry_run'  => $dry_run,
+				),
+				array( 'resource', 'data' )
 			),
 			self::closed_input_branch(
 				array(
@@ -1286,6 +1341,42 @@ final class Free_Library_MCP_Tool_Schemas {
 			),
 			'required'   => array( 'resource' ),
 			'oneOf'      => $branches,
+		);
+	}
+
+	/**
+	 * What a merge of people takes. The route checks it, so nothing is closed here.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function get_author_merge_data_schema() {
+		return array(
+			'type'        => 'object',
+			'description' => 'Merge records of one person. This cannot be undone: look first with dry_run=true, show the person what would change, and merge only what somebody has decided.',
+			'properties'  => array(
+				'primary_id'      => array(
+					'type'        => 'integer',
+					'minimum'     => 1,
+					'description' => 'The record that remains.',
+				),
+				'merge_ids'       => array(
+					'type'        => 'array',
+					'items'       => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+					),
+					'description' => 'Records merged into it, in the order in which the remaining one takes over what it lacks. At most 100.',
+				),
+				'make_pseudonyms' => array(
+					'type'        => 'boolean',
+					'description' => 'Keep the merged names as other names of the person, and print each credit as it was. When false (the default) a credit that only repeated the old name shows the remaining name.',
+				),
+				'expected_state'  => array(
+					'type'        => 'string',
+					'pattern'     => '^[a-f0-9]{64}$',
+					'description' => 'The state answered by the look. The merge is refused with author_merge_changed when anything it was worked out from has changed since.',
+				),
+			),
 		);
 	}
 

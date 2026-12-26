@@ -701,3 +701,83 @@ describe('canonical biography and optional author media', () => {
         expect(button('Save Changes').disabled).toBe(false);
     });
 });
+
+describe('who somebody is', () => {
+    const certainty = (value: string) =>
+        mount.querySelector<HTMLInputElement>(`#edit-author-certainty-${value}`)!;
+
+    it('reads and saves how sure it is, the note and the numbers of the registers', async () => {
+        requestMock.mockResolvedValue(
+            authorProfileRow({
+                certainty: 'probable',
+                certainty_note: 'The preface says so.',
+                identifiers: { viaf: '12345' },
+            }),
+        );
+        await render();
+        expect(certainty('probable').checked).toBe(true);
+        expect(mount.querySelector<HTMLInputElement>('#edit-author-identifier-viaf')?.value).toBe(
+            '12345',
+        );
+        await act(async () => certainty('confirmed').click());
+        await fill('edit-author-identifier-orcid', '0000-0002-1825-0097');
+        await fill('edit-author-identifier-viaf', ' ');
+        await click('Save Changes');
+        expect(writes()[0]?.data).toMatchObject({
+            certainty: 'confirmed',
+            certainty_note: 'The preface says so.',
+        });
+        expect(writes()[0]?.data).toHaveProperty('identifiers', {
+            orcid: '0000-0002-1825-0097',
+        });
+    });
+
+    it('does not offer a register of researchers for an organisation', async () => {
+        requestMock.mockResolvedValue(authorProfileRow({ entity_type: 'corporate' }));
+        await render();
+        expect(mount.querySelector('#edit-author-identifier-orcid')).toBeNull();
+        expect(mount.querySelector('#edit-author-identifier-viaf')).not.toBeNull();
+    });
+
+    it('marks the number that was refused, and saves after it was corrected', async () => {
+        await render();
+        requestMock.mockRejectedValueOnce({
+            code: 'author_identifier_invalid',
+            message: 'x',
+            data: { status: 400, scheme: 'isni' },
+        });
+        await fill('edit-author-identifier-isni', '1234');
+        await click('Save Changes');
+        const input = mount.querySelector<HTMLInputElement>('#edit-author-identifier-isni')!;
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+        expect(mount.textContent).toContain('Nothing was saved. One of the numbers below');
+        await fill('edit-author-identifier-isni', '0000000121032683');
+        expect(input.getAttribute('aria-invalid')).toBeNull();
+        await click('Save Changes');
+        expect(selected).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks before a second person of the same name is made', async () => {
+        Object.assign(mockSettings, { library_page_url: '/library/' });
+        props = { isOpen: true, initialName: 'J. Carter', onSuccess: selected };
+        await render();
+        requestMock.mockRejectedValueOnce({
+            code: 'author_name_exists',
+            message: 'x',
+            data: { status: 409, people: [{ id: 5, name: 'J. Carter', slug: 'j-carter' }] },
+        });
+        await click('Save Changes');
+        const link = [...mount.querySelectorAll('a')].find(
+            (each) => each.textContent === 'J. Carter',
+        );
+        expect(link?.getAttribute('href')).toBe(
+            `${window.location.origin}/library/author/j-carter`,
+        );
+        expect(selected).not.toHaveBeenCalled();
+        requestMock.mockResolvedValueOnce(authorProfileRow({ name: 'J. Carter' }));
+        await click('This is somebody else of the same name');
+        const sent = writes().map((each) => each.data as Record<string, unknown>);
+        expect(sent.map((each) => each.allow_same_name)).toEqual([undefined, true]);
+        expect(selected).toHaveBeenCalledTimes(1);
+    });
+});

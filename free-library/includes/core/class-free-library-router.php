@@ -12,6 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_Author_Page_Rule' ) ) {
 	require_once __DIR__ . '/class-free-library-author-page-rule.php';
 }
+if ( ! class_exists( 'Free_Library_Author_Identifiers' ) ) {
+	require_once __DIR__ . '/class-free-library-author-identifiers.php';
+}
+if ( ! class_exists( 'Free_Library_Author_Addresses' ) ) {
+	require_once __DIR__ . '/class-free-library-author-addresses.php';
+}
 if ( ! class_exists( 'Free_Library_Public_Equivalents' ) ) {
 	require_once dirname( __DIR__ ) . '/class-free-library-public-equivalents.php';
 }
@@ -54,6 +60,13 @@ class Free_Library_Router {
 	 * @var string
 	 */
 	private string $prefixed_item_redirect = '';
+
+	/**
+	 * Where the address of a merged record leads, or an empty string.
+	 *
+	 * @var string
+	 */
+	private string $former_author_redirect = '';
 
 	/**
 	 * The current request's router.
@@ -118,6 +131,7 @@ class Free_Library_Router {
 		add_filter( 'query_vars', array( $this, 'add_query_vars' ) );
 		add_action( 'pre_get_posts', array( $this, 'override_main_query_for_item' ) );
 		add_action( 'template_redirect', array( $this, 'maybe_redirect_unserved_prefixed_item' ), 0 );
+		add_action( 'template_redirect', array( $this, 'maybe_redirect_former_author_address' ), 0 );
 		add_action( 'template_redirect', array( $this, 'maybe_redirect_legacy_language' ), 1 );
 		add_action( 'wp_head', array( $this, 'add_item_meta_tags' ), 1 );
 		add_filter( 'iarf_theme_seo_document', array( $this, 'filter_seo_document' ), 30 );
@@ -666,6 +680,18 @@ class Free_Library_Router {
 					status_header( 404 );
 					return;
 				}
+				// A merged record's address leads to the person who remains. A
+				// living record with the same slug went first, above.
+				$former_address = false;
+				if ( ! $author ) {
+					$former_id = Free_Library_Author_Addresses::find( sanitize_title( $author_slug ) );
+					if ( null !== $former_id ) {
+						$former_query = $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $authors_table, $former_id );
+						// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared immediately above.
+						$author         = $wpdb->get_row( $former_query, ARRAY_A );
+						$former_address = (bool) $author;
+					}
+				}
 				$author_has_public_work = false;
 				if ( $author ) {
 					$public_author_items_result = free_library_get_public_catalogue_items_for_seo_result(
@@ -701,6 +727,12 @@ class Free_Library_Router {
 					}
 				}
 				if ( $author && ( free_library_is_editor_or_admin() || $author_has_public_work ) ) {
+					if ( $former_address ) {
+						// Only a visitor who may see the person learns where
+						// they are now; others get the plain 404.
+						$this->former_author_redirect = free_library_get_author_permalink( $author['slug'] );
+						return;
+					}
 					$free_library_current_entity = array(
 						'type' => 'author',
 						'data' => $author,
@@ -1554,6 +1586,23 @@ class Free_Library_Router {
 	}
 
 	/**
+	 * Send the address of a merged record to the person who remains.
+	 *
+	 * @return void
+	 */
+	public function maybe_redirect_former_author_address(): void {
+		if ( '' === $this->former_author_redirect ) {
+			return;
+		}
+		if ( is_user_logged_in() ) {
+			// What this reader may see is not everybody's answer.
+			nocache_headers();
+		}
+		wp_safe_redirect( $this->former_author_redirect, 301, 'Free Library' );
+		exit;
+	}
+
+	/**
 	 * Send a prefixed item address that has no page under its prefix to the bare address.
 	 *
 	 * Temporary, like the fallback: the item may be translated or made public
@@ -2179,6 +2228,7 @@ class Free_Library_Router {
 					'description' => $this->plain_text( $description ),
 					'url'         => $canonical,
 					'image'       => $image['url'] ?? null,
+					'sameAs'      => $this->author_same_as( $data ),
 				)
 			);
 		} elseif ( 'collection' === $type ) {
@@ -2934,6 +2984,26 @@ class Free_Library_Router {
 		}
 
 		return null;
+	}
+
+	/**
+	 * The addresses at which a confirmed person is also described. Nothing for
+	 * anybody else, and nothing when they cannot be read.
+	 *
+	 * @param array<array-key,mixed> $data Stored person.
+	 * @return list<string>|null
+	 */
+	private function author_same_as( array $data ): ?array {
+		if ( 'confirmed' !== ( $data['certainty'] ?? null ) ) {
+			return null;
+		}
+		$author_id   = (int) ( $data['id'] ?? 0 );
+		$identifiers = Free_Library_Author_Identifiers::of( array( $author_id ) );
+		if ( is_wp_error( $identifiers ) ) {
+			return null;
+		}
+		$same_as = array_column( Free_Library_Author_Identifiers::published( 'confirmed', $identifiers[ $author_id ] ?? array() ), 'url' );
+		return array() === $same_as ? null : $same_as;
 	}
 
 	/**

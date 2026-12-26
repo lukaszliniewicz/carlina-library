@@ -1184,3 +1184,21 @@ describe('owned save navigation', () => {
         expect(mockNotify).not.toHaveBeenCalled();
     });
 });
+
+it('names the several people whom a typed name could mean', async () => {
+    const native = fetchMock.getMockImplementation();
+    fetchMock.mockImplementation(async (options) => {
+        if (options.method !== 'POST') return native?.(options);
+        throw {
+            code: 'author_name_ambiguous',
+            message: 'x',
+            data: { status: 409, name: 'J. Carter', people: [] },
+        };
+    });
+    await act(async () => root.render(<ItemForm />));
+    await clickSave();
+    expect(mockNotify).toHaveBeenCalledWith(
+        'Nothing was saved. Several people here are called “J. Carter”. Choose the one who is meant, then save again.',
+        'error',
+    );
+});

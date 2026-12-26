@@ -687,6 +687,8 @@ $wpdb->load(
 			'date_of_death'    => null,
 			'network_user_id'  => 900000003,
 			'bio'              => 'Writes essays.',
+			'certainty'        => 'probable',
+			'certainty_note'   => 'Two of this name.',
 			'override_bio'     => 0,
 			'photo_path'       => 'free-library/authors/jane.jpg',
 			'og_photo_path'    => '',
@@ -711,6 +713,8 @@ $wpdb->load(
 			'date_of_death'    => null,
 			'network_user_id'  => 900000018,
 			'bio'              => null,
+			'certainty'        => 'printed',
+			'certainty_note'   => null,
 			'override_bio'     => 0,
 			'photo_path'       => 'free-library/authors/private-author.jpg',
 			'og_photo_path'    => null,
@@ -735,12 +739,40 @@ $wpdb->load(
 			'date_of_death'    => null,
 			'network_user_id'  => 900000004,
 			'bio'              => null,
+			'certainty'        => 'confirmed',
+			'certainty_note'   => null,
 			'override_bio'     => 1,
 			'photo_path'       => null,
 			'og_photo_path'    => null,
 			'override_photo'   => 0,
 			'date_created'     => '2025-02-01 00:00:00',
 			'date_modified'    => '2025-02-02 00:00:00',
+		),
+	)
+);
+
+$wpdb->load(
+	'wp_free_library_author_identifiers',
+	array(
+		array(
+			'author_id' => 1,
+			'scheme'    => 'viaf',
+			'value'     => '123456789',
+		),
+		array(
+			'author_id' => 2,
+			'scheme'    => 'wikidata',
+			'value'     => 'Q1234567',
+		),
+	)
+);
+
+$wpdb->load(
+	'wp_free_library_author_addresses',
+	array(
+		array(
+			'author_id' => 1,
+			'slug'      => 'j-doe',
 		),
 	)
 );
@@ -1428,6 +1460,14 @@ try {
 		}
 		catalogue_export_assert( null !== $record_kind, 'Every record identifier must use a contracted prefix: ' . $record['id'] );
 		$actual_keys = array_keys( $record );
+		if ( 'author:' === $record_kind ) {
+			// Optional: present only where there is something to say.
+			$actual_keys = array_values( array_diff( $actual_keys, array( 'certainty', 'certainty_note', 'identifiers', 'former_slugs' ) ) );
+			catalogue_export_assert( ( array( 'author:jane-doe' => 'probable', 'author:john-roe' => 'confirmed' )[ $record['id'] ] ?? 'printed' ) === ( $record['certainty'] ?? null ), 'A full export says how sure the catalogue is of every person.' );
+			if ( 'author:jane-doe' === $record['id'] ) {
+				catalogue_export_assert( array( 'viaf' => '123456789' ) === $record['identifiers'] && array( 'j-doe' ) === $record['former_slugs'], 'A full export carries identifiers and former slugs.' );
+			}
+		}
 		sort( $actual_keys, SORT_STRING );
 		$expected_keys = $contracted_keys[ $record_kind ];
 		sort( $expected_keys, SORT_STRING );
@@ -1649,6 +1689,12 @@ try {
 			$public_records[] = $decoded['record'];
 		}
 	}
+	foreach ( $public_records as $record ) {
+		if ( str_starts_with( $record['id'], 'author:' ) ) {
+			catalogue_export_assert( array() === array_intersect( array_keys( $record ), array( 'certainty', 'certainty_note', 'former_slugs' ) ), 'A public export does not say how sure the catalogue is.' );
+			catalogue_export_assert( ( 'author:john-roe' === $record['id'] ? array( 'wikidata' => 'Q1234567' ) : null ) === ( $record['identifiers'] ?? null ), 'A public export carries the identifiers of a confirmed person and of nobody else.' );
+		}
+	}
 	$public_by_prefix = static function ( array $records, string $prefix ): array {
 		return array_values( array_filter( $records, static function ( array $record ) use ( $prefix ): bool { return str_starts_with( $record['id'], $prefix ); } ) );
 	};
@@ -1661,6 +1707,7 @@ try {
 	catalogue_export_assert( 1 === count( $public_localizations ) && null === $public_localizations[0]['title'] && null === $public_localizations[0]['working'] && null === $public_localizations[0]['workflow_status'] && 'Przykład' === $public_localizations[0]['published_title'], 'Public scope must export only the published localisation projection.' );
 	catalogue_export_assert( 3 === count( $all_localizations ), 'All scope must keep every localisation row.' );
 	catalogue_export_assert( in_array( 'Arbeitsstand', array_column( $all_localizations, 'title' ), true ) && in_array( 'Brouillon', array_column( $all_localizations, 'title' ), true ), 'Working-only and unpublished localisations must be present in all scope.' );
+	catalogue_export_assert( array( 'author:jane-doe', 'author:john-roe' ) === array_values( array_intersect( array( 'author:jane-doe', 'author:john-roe' ), array_column( $public_authors, 'id' ) ) ), 'Both the probable and the confirmed person must be in the public export.' );
 	catalogue_export_assert( in_array( 'author:private-only-author', array_column( $all_authors, 'id' ), true ), 'An author reachable only through a private item must be present in all scope.' );
 	catalogue_export_assert( ! in_array( 'author:private-only-author', array_column( $public_authors, 'id' ), true ), 'An author reachable only through a private item must be absent from public scope.' );
 	catalogue_export_assert( ! in_array( 'author:private-only-author', array_column( $public_by_prefix( $public_records, 'media:' ), 'source' ), true ), 'Media of an unreachable author must be absent from public scope.' );

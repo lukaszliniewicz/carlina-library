@@ -13,6 +13,18 @@ if ( ! class_exists( 'Free_Library_Transaction_State' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-transaction-state.php';
 }
 
+if ( ! class_exists( 'Free_Library_Author_Identifiers' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-author-identifiers.php';
+}
+
+if ( ! class_exists( 'Free_Library_Author_Addresses' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-author-addresses.php';
+}
+
+if ( ! class_exists( 'Free_Library_Stored_Text' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-stored-text.php';
+}
+
 if ( ! class_exists( 'Free_Library_Author_Profile_Input', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-author-profile-input.php';
 }
@@ -23,19 +35,101 @@ if ( ! class_exists( 'Free_Library_Author_Profile_Input', false ) ) {
 class Free_Library_Author_Service {
 
 	/**
+	 * Who a name written on an item, without a picked person, stands for.
+	 *
+	 * @param string $name            Name as it would be saved.
+	 * @param int    $network_user_id Account given with the name, or 0.
+	 * @param bool   $oldest          Take the oldest of several people with the name,
+	 *                                for a draft that nobody is there to choose for.
+	 * @return array{id:int,alias:bool}|WP_Error A person to credit as they are, or
+	 *                                id 0 to save the name as before; alias when
+	 *                                the name is one they are also known by.
+	 */
+	public function resolve_name( string $name, int $network_user_id = 0, bool $oldest = false ): array|WP_Error {
+		global $wpdb;
+		$as_before = array(
+			'id'    => 0,
+			'alias' => false,
+		);
+		// The same ending is dropped when the name is saved.
+		$name = (string) preg_replace( '/ \((Ed\.|Editor|Speaker|Organiser)\)$/i', '', $name );
+		if ( '' === $name ) {
+			return $as_before;
+		}
+		$db               = Free_Library_Database::instance();
+		$authors          = $db->get_table_name( 'authors' );
+		$wpdb->last_error = '';
+		$people           = $wpdb->get_results( $wpdb->prepare( 'SELECT id, name, slug, network_user_id FROM %i WHERE name = %s ORDER BY CASE WHEN network_user_id = %d THEN 0 ELSE 1 END, id ASC LIMIT 20', $authors, $name, $network_user_id > 0 ? $network_user_id : -1 ) );
+		if ( ! is_array( $people ) || ! $this->alias_diagnostic( $wpdb ) ) {
+			return new WP_Error( 'rest_network_author_lookup_failed', __( 'The author identity could not be checked.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		if ( 1 === count( $people ) ) {
+			return $as_before;
+		}
+		if ( $people ) {
+			foreach ( $people as $person ) {
+				if ( $network_user_id > 0 && (int) ( $person->network_user_id ?? 0 ) === $network_user_id ) {
+					return array(
+						'id'    => (int) $person->id,
+						'alias' => false,
+					);
+				}
+			}
+			if ( $oldest ) {
+				return array(
+					'id'    => (int) $people[0]->id,
+					'alias' => false,
+				);
+			}
+			return new WP_Error(
+				'author_name_ambiguous',
+				__( 'Several people have this name. Choose which of them is meant.', 'free-library' ),
+				array(
+					'status' => 409,
+					'name'   => $name,
+					// Some of them may have no page that everybody finds. Who is not an editor picks from the search.
+					'people' => ! free_library_is_editor_or_admin() ? array() : array_map(
+						static fn( $person ): array => array(
+							'id'   => (int) $person->id,
+							'name' => Free_Library_Stored_Text::read( $person->name ),
+							'slug' => (string) $person->slug,
+						),
+						$people
+					),
+				)
+			);
+		}
+		// An account says who is meant better than a former name could.
+		if ( $network_user_id > 0 ) {
+			return $as_before;
+		}
+		$known = $wpdb->get_results( $wpdb->prepare( 'SELECT DISTINCT a.id FROM %i n INNER JOIN %i a ON a.id = n.author_id WHERE n.alias_name = %s LIMIT 2', $db->get_table_name( 'author_aliases' ), $authors, $name ) );
+		if ( ! is_array( $known ) || ! $this->alias_diagnostic( $wpdb ) ) {
+			return new WP_Error( 'rest_network_author_lookup_failed', __( 'The author identity could not be checked.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		return 1 === count( $known ) ? array(
+			'id'    => (int) $known[0]->id,
+			'alias' => true,
+		) : $as_before;
+	}
+
+	/**
 	 * Persist primary details, storage/photo effects, then checked aliases.
 	 *
 	 * @param mixed $author_data_array Submitted author input.
+	 * @param bool  $new_person Without an ID or slug, make a new record instead of
+	 *                          changing the one with this name; refused when the name
+	 *                          is taken, unless the input has `allow_same_name`.
 	 * @return array{id:int,slug:string}|WP_Error
 	 */
-	public function save_author_details( $author_data_array ) {
+	public function save_author_details( $author_data_array, bool $new_person = false ) {
 		global $wpdb;
 		$alias_owner = $wpdb;
 		$admitted    = $this->validate_alias_input( $author_data_array );
 		if ( is_wp_error( $admitted ) ) {
 			return $admitted;
 		}
-		$primary = $this->prepare_and_persist_primary_author( $author_data_array );
+		$primary = $this->prepare_and_persist_primary_author( $author_data_array, $new_person );
 		if ( is_wp_error( $primary ) ) {
 			return $primary;
 		}
@@ -822,7 +916,7 @@ class Free_Library_Author_Service {
 	 * @return array<string,mixed>|WP_Error
 	 * @throws Throwable When normalization throws outside a primary transaction.
 	 */
-	private function prepare_and_persist_primary_author( $author_data_array ) {
+	private function prepare_and_persist_primary_author( $author_data_array, bool $new_person = false ) {
 		$author_data_array = free_library_decode_input( $author_data_array );
 		if ( ! is_array( $author_data_array ) ) {
 			return new WP_Error(
@@ -848,6 +942,11 @@ class Free_Library_Author_Service {
 				)
 			);
 		}
+		$known = $this->admit_certainty_input( $author_data_array );
+		if ( is_wp_error( $known ) ) {
+			return $known;
+		}
+		$identifiers       = $known['identifiers'];
 		$selected_photo_id = $this->optional_input_id( $author_data_array['photo_id'] ?? null );
 		if ( null === $selected_photo_id ) {
 			return new WP_Error(
@@ -920,6 +1019,14 @@ class Free_Library_Author_Service {
 			$existing_author = $this->read_primary_author( $primary_database, $authors_table, 'id', $author_id );
 		} elseif ( '' !== $author_slug_from_param ) {
 			$existing_author = $this->read_primary_author( $primary_database, $authors_table, 'slug', $author_slug_from_param );
+		} elseif ( $new_person ) {
+			if ( '' !== $author_name && ! rest_sanitize_boolean( $author_data_array['allow_same_name'] ?? false ) ) {
+				$taken = $this->refuse_taken_name( $primary_database, $authors_table, $author_name );
+				if ( is_wp_error( $taken ) ) {
+					return $taken;
+				}
+			}
+			$existing_author = null;
 		} else {
 			$existing_author = $this->read_primary_author( $primary_database, $authors_table, 'name', $author_name );
 		}
@@ -1003,7 +1110,8 @@ class Free_Library_Author_Service {
 		}
 
 		$needs_identity_transaction = $network_user_id > 0 || $old_network_user_id > 0;
-		$needs_primary_transaction  = $needs_identity_transaction || null !== $existing_author;
+		// Identifiers of a new person are saved with the record or not at all.
+		$needs_primary_transaction  = $needs_identity_transaction || null !== $existing_author || ! empty( $identifiers );
 		$owns_transaction           = false;
 		$primary_commit_attempted   = false;
 		try {
@@ -1060,6 +1168,8 @@ class Free_Library_Author_Service {
 					$locked_matches = $this->read_primary_author_rows( $primary_database, $authors_table, 'locked_id', $author_id );
 				} elseif ( '' !== $author_slug_from_param ) {
 					$locked_matches = $this->read_primary_author_rows( $primary_database, $authors_table, 'locked_slug', $author_slug_from_param );
+				} elseif ( $new_person ) {
+					$locked_matches = array();
 				} else {
 					$locked_matches = $this->read_primary_author_rows( $primary_database, $authors_table, 'locked_name', $author_name );
 				}
@@ -1173,7 +1283,9 @@ class Free_Library_Author_Service {
 						}
 						return $slug_id;
 					}
-					if ( null === $slug_id ) {
+					// An address that somebody else had still leads to them.
+					$former = null === $slug_id ? Free_Library_Author_Addresses::find( $slug ) : null;
+					if ( null === $slug_id && ( null === $former || ( $existing_author && (int) $existing_author->id === $former ) ) ) {
 						break;
 					}
 					$slug = $slug_base . '-' . ( $i++ );
@@ -1257,6 +1369,12 @@ class Free_Library_Author_Service {
 				}
 			}
 
+			foreach ( array( 'certainty', 'certainty_note' ) as $field ) {
+				if ( array_key_exists( $field, $known ) ) {
+					$author_data[ $field ] = $known[ $field ];
+				}
+			}
+
 			if ( ! $existing_author ) {
 				$author_data['date_created'] = current_time( 'mysql' );
 			}
@@ -1267,6 +1385,18 @@ class Free_Library_Author_Service {
 					return $this->identity_abort( $write_database, $owns_transaction, 'rest_network_author_save_failed', static fn() => __( 'The canonical Library author could not be saved.', 'free-library' ), 500 );
 				}
 				return $author_id;
+			}
+			if ( $existing_author && $slug !== $existing_author->slug ) {
+				$led = Free_Library_Author_Addresses::remember( $author_id, (string) $existing_author->slug );
+				if ( is_wp_error( $led ) ) {
+					return $this->identity_abort( $write_database, $owns_transaction, $led->get_error_code(), $led->get_error_message(), 500 );
+				}
+			}
+			if ( null !== $identifiers && ( $existing_author || array() !== $identifiers ) ) {
+				$stored = Free_Library_Author_Identifiers::write( $author_id, $identifiers );
+				if ( is_wp_error( $stored ) ) {
+					return $this->identity_abort( $write_database, $owns_transaction, $stored->get_error_code(), $stored->get_error_message(), 500 );
+				}
 			}
 			if ( $needs_primary_transaction ) {
 				$persisted = $this->read_primary_author( $write_database, $authors_table, 'locked_id', $author_id );
@@ -1318,6 +1448,78 @@ class Free_Library_Author_Service {
 			'photo_expected'    => $photo_expected,
 			'existing_author'   => $existing_author,
 			'input'             => $author_data_array,
+		);
+	}
+
+	/**
+	 * Check the certainty, note and identifiers that were submitted. Fields that
+	 * are absent stay as they are stored.
+	 *
+	 * @param array<array-key,mixed> $input Submitted author input.
+	 * @return array{identifiers:array<string,string>|null,certainty?:string,certainty_note?:string|null}|WP_Error
+	 */
+	private function admit_certainty_input( array $input ): array|WP_Error {
+		$known = array( 'identifiers' => null );
+		if ( array_key_exists( 'certainty', $input ) ) {
+			if ( ! in_array( $input['certainty'], Free_Library_Author_Identifiers::CERTAINTIES, true ) ) {
+				return new WP_Error( 'author_certainty_invalid', __( 'Choose as printed, probable or confirmed.', 'free-library' ), array( 'status' => 400 ) );
+			}
+			$known['certainty'] = (string) $input['certainty'];
+		}
+		if ( array_key_exists( 'certainty_note', $input ) ) {
+			$note = $input['certainty_note'];
+			$note = is_string( $note ) ? sanitize_textarea_field( $note ) : $note;
+			if ( ( null !== $note && ! is_string( $note ) ) || mb_strlen( (string) $note, 'UTF-8' ) > Free_Library_Author_Identifiers::NOTE_LENGTH ) {
+				return new WP_Error( 'author_certainty_note_invalid', __( 'The note must be plain text of at most 2,000 characters.', 'free-library' ), array( 'status' => 400 ) );
+			}
+			$known['certainty_note'] = '' === (string) $note ? null : $note;
+		}
+		if ( array_key_exists( 'identifiers', $input ) ) {
+			// An empty object, which arrives as an empty array, clears them all.
+			$values = is_object( $input['identifiers'] ) ? get_object_vars( $input['identifiers'] ) : $input['identifiers'];
+			if ( ! is_array( $values ) ) {
+				return new WP_Error( 'author_identifier_invalid', __( 'Give the identifiers by name, for example viaf or orcid.', 'free-library' ), array( 'status' => 400 ) );
+			}
+			$admitted = Free_Library_Author_Identifiers::admit( $values );
+			if ( is_wp_error( $admitted ) ) {
+				return $admitted;
+			}
+			$known['identifiers'] = $admitted;
+		}
+		return $known;
+	}
+
+	/**
+	 * Refuse a new person whose name somebody has already, and say who.
+	 *
+	 * @param wpdb   $owner         Captured original database.
+	 * @param string $authors_table Canonical author table.
+	 * @param string $name          Name of the new person.
+	 * @return true|WP_Error
+	 */
+	private function refuse_taken_name( $owner, string $authors_table, string $name ): true|WP_Error {
+		$owner->last_error = '';
+		$rows              = $owner->get_results( $owner->prepare( 'SELECT id, name, slug FROM %i WHERE name = %s ORDER BY id LIMIT 20', $authors_table, $name ) );
+		if ( ! is_array( $rows ) || ! empty( $owner->last_error ) ) {
+			return new WP_Error( 'rest_network_author_lookup_failed', __( 'The author identity could not be checked.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		if ( array() === $rows ) {
+			return true;
+		}
+		return new WP_Error(
+			'author_name_exists',
+			__( 'Somebody has this name already. Choose that person, or say that this is another one.', 'free-library' ),
+			array(
+				'status' => 409,
+				'people' => array_map(
+					static fn( $row ): array => array(
+						'id'   => (int) $row->id,
+						'name' => (string) $row->name,
+						'slug' => (string) $row->slug,
+					),
+					$rows
+				),
+			)
 		);
 	}
 

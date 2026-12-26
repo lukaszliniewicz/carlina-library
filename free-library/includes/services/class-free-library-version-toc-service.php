@@ -674,6 +674,275 @@ final class Free_Library_Version_TOC_Service {
 	}
 
 	/**
+	 * What giving the contents lists other people's numbers would change. Reads
+	 * only, so that a trial and the merge itself work from the same answer.
+	 *
+	 * A list is read when the index names one of the replaced people for it, and
+	 * both its states are verified byte for byte before anything is said about it.
+	 *
+	 * @param array<int,int> $replacements Person to replace => person to put there.
+	 * @param bool           $for_update   Lock each list row, inside the caller's transaction.
+	 * @return list<array{version_id:int,revision:int,columns:array<string,string>,draft:list<array<string,mixed>>,published:list<array<string,mixed>>,occurrences:list<array{entry_id:string,label:string,printed:string,draft:bool}>}>|WP_Error
+	 */
+	public function plan_author_replacement( array $replacements, bool $for_update = false ): array|WP_Error {
+		global $wpdb;
+		if ( array() === $replacements ) {
+			return array();
+		}
+		foreach ( array( $this->schema_status(), $this->toc_authors_schema_status() ) as $status ) {
+			if ( ! empty( $status['probe_failed'] ) || empty( $status['ready'] ) ) {
+				return $this->error( 'toc_author_storage_unavailable', 'The TOC author storage is unavailable.', 503 );
+			}
+		}
+		$ids               = array_keys( $replacements );
+		$wpdb->last_error  = '';
+		$rows              = $wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One placeholder for each person.
+			$wpdb->prepare(
+				'SELECT DISTINCT version_id FROM %i WHERE author_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY version_id ASC',
+				$this->toc_authors_table_name(),
+				...$ids
+			)
+		);
+		$replacement_error = $this->replacement_database_error();
+		if ( null !== $replacement_error || ! is_array( $rows ) ) {
+			return $replacement_error ?? $this->error( 'toc_lookup_failed', 'The TOC could not be loaded.', 503 );
+		}
+
+		$names = array();
+		if ( $rows ) {
+			$replaced = $this->load_authors_by_ids( $ids );
+			if ( is_wp_error( $replaced ) ) {
+				return $this->replacement_database_error() ?? $replaced;
+			}
+			$names = array_map( fn( $person ): string => trim( $this->normalize_text( $person['name'], 300 ) ), $replaced );
+		}
+
+		$plan   = array();
+		$people = array();
+		foreach ( $rows as $listed ) {
+			$version_id = (int) $listed->version_id;
+			$row        = $this->get_row( $version_id, $for_update );
+			if ( is_wp_error( $row ) ) {
+				return $this->replacement_database_error() ?? $row;
+			}
+			// An index row without its list is left for the reference guard to refuse.
+			if ( null === $row ) {
+				continue;
+			}
+			$list = array(
+				'version_id'  => $version_id,
+				'revision'    => (int) $row->content_revision,
+				'columns'     => array(),
+				'draft'       => array(),
+				'published'   => array(),
+				'occurrences' => array(),
+			);
+			$seen = array();
+			foreach ( array( 'published', 'draft' ) as $state ) {
+				$json = (string) ( $row->{$state . '_json'} ?? '' );
+				$hash = (string) ( $row->{$state . '_content_hash'} ?? '' );
+				if ( '' === $json && '' === $hash ) {
+					continue;
+				}
+				$entries = '' === $json ? null : $this->verified_entries( $json, $hash );
+				if ( null === $entries ) {
+					return $this->unreadable_list( $version_id );
+				}
+				$changed        = false;
+				$entries        = $this->replace_entry_authors( $entries, $replacements, $names, $state, $list['occurrences'], $seen, $changed );
+				$list[ $state ] = $entries;
+				if ( $changed ) {
+					$encoded = $this->encode( $entries );
+					$hash    = hash( 'sha256', $encoded );
+					// What is written has to be readable again, by the same rule.
+					if ( strlen( $encoded ) > self::MAX_JSON_BYTES || null === $this->verified_entries( $encoded, $hash ) ) {
+						return $this->unreadable_list( $version_id );
+					}
+					$list['columns'][ $state . '_json' ]         = $encoded;
+					$list['columns'][ $state . '_content_hash' ] = $hash;
+				}
+				foreach ( $this->collect_canonical_author_links( $entries ) as $link ) {
+					$people[ $link['author_id'] ][ $version_id ] = true;
+				}
+			}
+			$plan[] = $list;
+		}
+		if ( array() === $people ) {
+			return $plan;
+		}
+		// A list that names somebody who is gone could not be indexed again.
+		$existing = $this->load_authors_by_ids( array_keys( $people ) );
+		if ( is_wp_error( $existing ) ) {
+			return $this->replacement_database_error() ?? $existing;
+		}
+		foreach ( $people as $author_id => $versions ) {
+			if ( ! isset( $existing[ $author_id ] ) ) {
+				return $this->unreadable_list( (int) array_key_first( $versions ) );
+			}
+		}
+		return $plan;
+	}
+
+	/**
+	 * Put one person's number where another's stands, in every list that the
+	 * index names, inside the caller's transaction and after it locked both
+	 * person rows. Printed names, fingerprints, stamps and dates stay; only the
+	 * number, the hashes and the revision change, so an open editor is told.
+	 *
+	 * This cannot go through replace_draft() and publish(): they open their own
+	 * transaction, publish a draft's other edits and make a stale draft current.
+	 *
+	 * @param array<int,int> $replacements Person to replace => person to put there.
+	 * @return list<int>|WP_Error Versions whose lists were looked after.
+	 */
+	public function replace_authors( array $replacements ): array|WP_Error {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || true !== Free_Library_Transaction_State::is_active( $wpdb ) ) {
+			return $this->error( 'toc_transaction_failed', 'The TOC transaction could not start.', 503 );
+		}
+		$plan = $this->plan_author_replacement( $replacements, true );
+		if ( is_wp_error( $plan ) ) {
+			return $plan;
+		}
+		$versions = array();
+		foreach ( $plan as $list ) {
+			$version_id = $list['version_id'];
+			if ( $list['columns'] ) {
+				$updated = $this->wpdb_update(
+					$this->table_name(),
+					array( 'content_revision' => $list['revision'] + 1 ) + $list['columns'],
+					array(
+						'version_id'       => $version_id,
+						'content_revision' => $list['revision'],
+					)
+				);
+				$failed  = $this->replacement_database_error();
+				if ( null !== $failed || 1 !== $updated ) {
+					return $failed ?? $this->error( 'toc_save_failed', 'The TOC draft could not be saved.', 503 );
+				}
+			}
+			$written = $this->rewrite_author_relations( $version_id, $list );
+			if ( is_wp_error( $written ) ) {
+				return $written;
+			}
+			$versions[] = $version_id;
+		}
+		return $versions;
+	}
+
+	/**
+	 * Replace the numbers in one canonical tree and note where they stood.
+	 *
+	 * @param list<array<string,mixed>>                                          $entries      Verified tree.
+	 * @param array<int,int>                                                     $replacements Old => new.
+	 * @param array<int,string>                                                  $names        Names of the people replaced.
+	 * @param string                                                             $state        draft or published.
+	 * @param list<array{entry_id:string,label:string,printed:string,draft:bool}> $occurrences Found so far; the published list is read first.
+	 * @param array<string,bool>                                                 $seen         Keys of what was found.
+	 * @param bool                                                               $changed      Set when a number was replaced.
+	 * @return list<array<string,mixed>>
+	 */
+	private function replace_entry_authors( array $entries, array $replacements, array $names, string $state, array &$occurrences, array &$seen, bool &$changed ): array {
+		foreach ( $entries as &$entry ) {
+			foreach ( $entry['contributors'] as $position => &$contributor ) {
+				$author_id = (int) ( $contributor['author_id'] ?? 0 );
+				if ( ! isset( $replacements[ $author_id ] ) ) {
+					continue;
+				}
+				$contributor['author_id'] = $replacements[ $author_id ];
+				$changed                  = true;
+				// As readers see it in the list; the index keeps the display name.
+				$printed = (string) $contributor['name'];
+				if ( '' === $printed ) {
+					// Nothing was printed, so the name of the record stood there. It stays.
+					$printed             = $names[ $author_id ] ?? '';
+					$contributor['name'] = $printed;
+				}
+				$key                      = $entry['id'] . "\n" . $position . "\n" . $printed;
+				if ( ! isset( $seen[ $key ] ) ) {
+					$seen[ $key ]  = true;
+					$occurrences[] = array(
+						'entry_id' => (string) $entry['id'],
+						'label'    => (string) $entry['label'],
+						'printed'  => $printed,
+						'draft'    => 'draft' === $state,
+					);
+				}
+			}
+			unset( $contributor );
+			$entry['children'] = $this->replace_entry_authors( $entry['children'], $replacements, $names, $state, $occurrences, $seen, $changed );
+		}
+		unset( $entry );
+		return $entries;
+	}
+
+	/**
+	 * Write both states of one list's index again, in two statements however
+	 * long the list is. A merge may pass over many lists in one transaction.
+	 *
+	 * @param int                                                                          $version_id Version.
+	 * @param array{draft:list<array<string,mixed>>,published:list<array<string,mixed>>} $list       Both trees.
+	 * @return true|WP_Error
+	 */
+	private function rewrite_author_relations( int $version_id, array $list ): true|WP_Error {
+		global $wpdb;
+		$table            = $this->toc_authors_table_name();
+		$wpdb->last_error = '';
+		$deleted          = $wpdb->delete( $table, array( 'version_id' => $version_id ), array( '%d' ) );
+		$failed           = $this->replacement_database_error();
+		if ( null !== $failed || false === $deleted ) {
+			return $failed ?? $this->error( 'toc_author_sync_failed', 'The TOC author relations could not be synchronised.', 503 );
+		}
+		$now    = $this->now();
+		$values = array();
+		foreach ( array( 'draft', 'published' ) as $state ) {
+			$seen = array();
+			foreach ( $this->collect_canonical_author_links( $list[ $state ] ) as $link ) {
+				// One person twice in one entry has one row, under the name printed first.
+				$key = $link['author_id'] . '|' . $link['toc_entry_id'] . '|' . $link['role'];
+				if ( isset( $seen[ $key ] ) ) {
+					continue;
+				}
+				$seen[ $key ] = true;
+				$values[]     = array( $version_id, substr( $link['toc_entry_id'], 0, 64 ), $link['author_id'], substr( $link['role'], 0, 32 ), $state, mb_substr( $link['display_name'], 0, 300, 'UTF-8' ), $now, $now );
+			}
+		}
+		foreach ( array_chunk( $values, 500 ) as $chunk ) {
+			$rows             = implode( ',', array_fill( 0, count( $chunk ), '(%d, %s, %d, %s, %s, %s, %s, %s)' ) );
+			$wpdb->last_error = '';
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Only placeholders, one group for each row of values.
+			$inserted = $wpdb->query( $wpdb->prepare( "INSERT INTO %i (version_id, toc_entry_id, author_id, author_role, entry_state, display_name, date_created, date_modified) VALUES {$rows}", $table, ...array_merge( ...$chunk ) ) );
+			$failed   = $this->replacement_database_error();
+			if ( null !== $failed || count( $chunk ) !== $inserted ) {
+				return $failed ?? $this->error( 'toc_author_sync_failed', 'The TOC author relations could not be synchronised.', 503 );
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The answer for a database that gave up because of another transaction.
+	 */
+	private function replacement_database_error(): ?WP_Error {
+		global $wpdb;
+		$message = (string) ( $wpdb->last_error ?? '' );
+		if ( false !== stripos( $message, 'deadlock' ) || false !== stripos( $message, 'lock wait timeout' ) ) {
+			return $this->error( 'author_merge_busy', 'The records are being changed by somebody else. Nothing was merged; try again.', 503 );
+		}
+		return '' === $message ? null : $this->error( 'toc_lookup_failed', 'The TOC could not be loaded.', 503 );
+	}
+
+	/**
+	 * A list that stops the merge.
+	 *
+	 * @param int $version_id Version of the list.
+	 */
+	private function unreadable_list( int $version_id ): WP_Error {
+		return $this->error( 'author_merge_toc_unreadable', 'A table of contents that names one of these people cannot be read. Nothing was merged.', 409, array( 'version_id' => $version_id ) );
+	}
+
+	/**
 	 * Read the verified published TOC for a version.
 	 *
 	 * @param mixed $version_id Target version identifier.

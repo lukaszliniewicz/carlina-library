@@ -265,6 +265,36 @@ test('cannot be saved before the periodical has answered', async () => {
     expect(saved[0]).toMatchObject({ publisher: 'Harbour Press', access_level: 'public' });
 });
 
+test('does not wait for an answer for ever, and still takes it when it comes', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const usual = transport.getMockImplementation()!;
+    transport.mockImplementation(async (options) => {
+        await held;
+        return usual(options);
+    });
+    await open();
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    await act(async () => {
+        await jest.advanceTimersByTimeAsync(15_000);
+    });
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('could not be read');
+    await type('Title', 'Spring number');
+    await press('Next');
+    await press('Add file');
+    await press('Next');
+    await press('Next');
+    // Also where it is saved.
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('could not be read');
+    await press('Back');
+    await press('Back');
+    await press('Back');
+    await act(async () => release());
+    await wait();
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    expect(field('Publisher').value).toBe('Harbour Press');
+});
+
 test('points out an issue with the same number and offers a title', async () => {
     await open();
     await type('Issue', '2');

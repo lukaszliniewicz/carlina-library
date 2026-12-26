@@ -223,8 +223,8 @@ null), `media_type`, `allowed_formats` (decoded JSON or null),
 
 ### 7.3 `authors`
 
-Source: the authors table, with the author-alias table read per page. Ordered
-by `id`.
+Source: the authors table, with the alias, identifier and former-address tables
+read per page. Ordered by `id`.
 
 `id`, `name`, `slug`, `author_type`, `entity_type`, `is_structured`,
 `name_parts` (`honorific_prefix`, `first_name`, `middle_name`,
@@ -232,6 +232,12 @@ by `id`.
 `date_of_death`, `bio`, `overrides` (`bio`, `photo` booleans), `photo` (media
 identifier or null), `og_photo` (media identifier or null), `aliases`
 (`name`, `type`, in native order), `origin`.
+
+Optional: `certainty` (`printed`, `probable` or `confirmed`: how sure the
+catalogue is who this is), `certainty_note`, `identifiers` (object of `viaf`,
+`wikidata`, `isni`, `orcid` to value) and `former_slugs` (addresses of records
+merged into this one). Public scope leaves out `certainty`, `certainty_note`
+and `former_slugs`, and gives `identifiers` only for confirmed people.
 
 `network_user_id` is a WordPress user identifier and is never exported. In
 public scope only authors reachable from an anonymously discoverable item are

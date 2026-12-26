@@ -8,6 +8,8 @@ import { NOTHING, sharedBy, takeOver, takeOverCategories } from './takeOver';
 
 /** Long enough to type a number to its end. */
 const PAUSE = 400;
+/** After this the form can be saved without an answer, and says that there was none. */
+const PATIENCE = 15_000;
 
 export interface Issue {
     /** The periodical, once it was read. Null for somebody who may not edit it. */
@@ -66,7 +68,9 @@ export function useIssue({
         let wanted = true;
         const wait = asked.current === periodical ? PAUSE : 0;
         asked.current = periodical;
+        let late: ReturnType<typeof setTimeout> | undefined;
         const timer = setTimeout(() => {
+            late = setTimeout(() => setFailed(periodical), PATIENCE);
             readIssue({ rest_url: restUrl, rest_nonce: nonce }, JSON.parse(question))
                 .then((read) => {
                     if (!wanted) return;
@@ -79,11 +83,13 @@ export function useIssue({
                     const theirs = error instanceof SourcesError && REFUSALS.includes(error.code);
                     setRefused(theirs ? periodical : 0);
                     setFailed(theirs ? 0 : periodical);
-                });
+                })
+                .finally(() => clearTimeout(late));
         }, wait);
         return () => {
             wanted = false;
             clearTimeout(timer);
+            clearTimeout(late);
         };
     }, [periodical, question, restUrl, nonce, attempt]);
 

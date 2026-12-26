@@ -1,12 +1,12 @@
 import { useId } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import Modal from '../Modal';
 import EditAuthorModal from './EditAuthorModal';
 import Icon from '../Icon';
 import SearchField from '../ui/SearchField';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { useAuthorPicker } from './useAuthorPicker';
-import type { AuthorSelection } from '../../utils/authorRecords';
+import type { AuthorSearchResult, AuthorSelection } from '../../utils/authorRecords';
 
 interface Props {
     isOpen: boolean;
@@ -15,6 +15,20 @@ interface Props {
     onSelect: (author: AuthorSelection) => void;
     initialSearchTerm?: string;
 }
+
+const tellsApart = ({ years, other_names: others, note }: AuthorSearchResult) =>
+    [
+        years,
+        others &&
+            sprintf(
+                /* translators: %s: Names. */
+                __('Also known as: %s', 'free-library'),
+                others.join(', '),
+            ),
+        note,
+    ]
+        .filter(Boolean)
+        .join(' · ');
 
 const AuthorPickerModal = ({
     isOpen,
@@ -145,6 +159,11 @@ const AuthorPickerModal = ({
                                                         author.network_user_name &&
                                                         ` (${author.network_user_name})`}
                                                 </div>
+                                                {tellsApart(author) && (
+                                                    <div className="text-xs fl-text-muted">
+                                                        {tellsApart(author)}
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                         <span className="inline-flex min-h-[28px] flex-none items-center rounded-md border fl-border-control-border fl-bg-surface px-3 text-sm font-bold fl-text-text">

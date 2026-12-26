@@ -297,6 +297,7 @@ final class Free_Library_Database {
 		$tables = array(
 			'authors'       => 'wp_free_library_authors',
 			'author_aliases' => 'wp_free_library_author_aliases',
+			'author_addresses' => 'wp_free_library_author_addresses',
 		);
 
 		if ( ! isset( $tables[ $name ] ) ) {
@@ -1171,6 +1172,10 @@ final class Author_SQL_Boundary_WPDB {
 
 		$args                  = array_values( $args );
 		$query                 = (string) $query;
+		if ( str_starts_with( $query, 'SELECT former.author_id FROM' ) ) {
+			// Whether a free slug was somebody's address before: tests/author-people.test.php.
+			return self::FORMER_ADDRESS;
+		}
 		$this->prepare_calls[] = array(
 			'query' => $query,
 			'args'  => $args,
@@ -1362,7 +1367,11 @@ final class Author_SQL_Boundary_WPDB {
 		return 'present' === $this->name_mode ? $this->name_rows : array();
 	}
 
+	private const FORMER_ADDRESS = 'the former address';
 	public function get_var( $query ) {
+		if ( self::FORMER_ADDRESS === $query ) {
+			return null;
+		}
 		$query = author_sql_normalize( $query );
 		$this->queries[] = $query;
 		$this->last_error = '';
@@ -1573,6 +1582,17 @@ final class Author_SQL_Boundary_WPDB {
 			}
 		}
 		return 'wp_free_library_authors' === $table ? $this->primary_write_ack( 1 ) : 1;
+	}
+
+	/**
+	 * Keep an address that a person had before a rename.
+	 *
+	 * @param string $table Target table.
+	 * @param array  $data  Row.
+	 */
+	public function replace( $table, $data ): int {
+		author_sql_assert( 'wp_free_library_author_addresses' === $table && '' !== $data['slug'], 'Only former addresses are replaced.' );
+		return 1;
 	}
 
 	public function delete( $table, $where, $where_formats = null ): int {

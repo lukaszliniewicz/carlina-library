@@ -130,6 +130,7 @@ foreach ( array(
 	'core/class-free-library-membership-adapter.php',
 	'core/class-free-library-document-files.php',
 	'core/class-free-library-person-name.php',
+	'core/class-free-library-author-identifiers.php',
 	'core/class-free-library-same-person.php',
 	'core/class-free-library-stored-text.php',
 	'core/class-free-library-issue-number.php',
@@ -167,7 +168,8 @@ const TABLES = array(
 	'item_versions'             => 'id INTEGER PRIMARY KEY, item_id INTEGER, source_type TEXT, source_value TEXT, source_hash TEXT, is_encrypted INTEGER DEFAULT 0, file_type TEXT, original_filename TEXT, language_code TEXT, version_role TEXT, is_primary INTEGER DEFAULT 0, readiness_status TEXT, date_created TEXT, source_metadata TEXT',
 	'version_tocs'              => 'version_id INTEGER PRIMARY KEY, draft_json TEXT, published_json TEXT, published_source_fingerprint TEXT, published_content_hash TEXT',
 	'item_author_relationships' => 'item_id INTEGER, author_id INTEGER',
-	'authors'                   => 'id INTEGER PRIMARY KEY, name TEXT, slug TEXT, author_type TEXT, entity_type TEXT, network_user_id INTEGER DEFAULT 0',
+	'authors'                   => 'id INTEGER PRIMARY KEY, name TEXT, slug TEXT, author_type TEXT, entity_type TEXT, network_user_id INTEGER DEFAULT 0, certainty TEXT DEFAULT \'printed\'',
+	'author_identifiers'        => 'author_id INTEGER, scheme TEXT, value TEXT',
 	'author_aliases'            => 'id INTEGER PRIMARY KEY, author_id INTEGER, alias_name TEXT',
 	'version_toc_authors'       => 'author_id INTEGER, version_id INTEGER, toc_entry_id TEXT, entry_state TEXT',
 	'stored_files'              => 'id INTEGER PRIMARY KEY, name TEXT, file_key TEXT, storage TEXT, state TEXT',
@@ -598,6 +600,22 @@ foreach ( rows_of( 'same_person' ) as $group ) {
 	$groups[] = array( array_column( $group['people'], 'id' ), $group['detail']['reason'] );
 }
 same( array( array( array( 1, 2 ), 'other_name' ) ), $groups, 'A name that somebody else is also known by. Two accounts and two organisations are not one by an initial.' );
+
+// Whoever was looked at: an identifier in common says more than a name, two confirmed people are two.
+library();
+foreach ( array( 1 => 'Ann Author', 2 => 'A. Penname', 3 => 'Carl Same', 4 => 'Carl Same', 5 => 'Dora Same', 6 => 'Dora Same' ) as $id => $name ) {
+	row( 'authors', array( 'id' => $id, 'name' => $name, 'slug' => "p{$id}", 'author_type' => 'custom', 'entity_type' => 'person', 'certainty' => $id < 3 || $id > 4 ? 'probable' : 'confirmed' ) );
+}
+foreach ( array( array( 1, 'viaf', '12' ), array( 2, 'viaf', '12' ), array( 5, 'wikidata', 'Q1' ), array( 6, 'wikidata', 'Q2' ) ) as list( $id, $scheme, $value ) ) {
+	row( 'author_identifiers', array( 'author_id' => $id, 'scheme' => $scheme, 'value' => $value ) );
+}
+$groups = array();
+foreach ( rows_of( 'same_person' ) as $group ) {
+	$ids = array_column( $group['people'], 'id' );
+	sort( $ids );
+	$groups[] = array( $ids, $group['detail']['reason'] );
+}
+same( array( array( array( 1, 2 ), 'same_identifier' ) ), $groups, 'What was recorded about people is heeded.' );
 
 // Agents can ask for each check there is, and for no other.
 same( array_keys( Free_Library_Doctor::CHECKS ), Free_Library_MCP_Tool_Schemas::DOCTOR_CHECKS, 'The checks that agents are told about.' );

@@ -10,6 +10,7 @@ import {
     type StructuredAuthorData,
 } from '../../utils/authorUtils';
 import { useSettings } from '../../contexts/SettingsContext';
+import { getLibraryUrl } from '../../utils/libraryAccess';
 import {
     isCurrentEditorSession,
     readEditorSession,
@@ -17,6 +18,7 @@ import {
 } from '../../utils/editorSession';
 import { useAuthorProfileEditor } from './useAuthorProfileEditor';
 import type { AuthorProfileDraft, AuthorProfileResult } from './authorProfileDraft';
+import AuthorIdentityFields from './AuthorIdentityFields';
 import Icon from '../Icon';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 
@@ -73,8 +75,14 @@ const AuthorProfileEditor = ({
     const setOverrideBio = (value: boolean) => update({ overrideBio: value });
     const setOverridePhoto = (value: boolean) => update({ overridePhoto: value });
     const isEdit = Boolean(authorSlug);
+    const settings = useSettings();
+    const save = (another = false) =>
+        void editor.save((value) => {
+            callbacks.current.onSuccess(value);
+            callbacks.current.onClose();
+        }, another);
     // xProfile exists only with the optional BuddyPress integration.
-    const buddypress = useSettings()?.installation?.detected_integrations?.buddypress === true;
+    const buddypress = settings?.installation?.detected_integrations?.buddypress === true;
     // Escape, the close button, the backdrop and Cancel are one door: while a save is in
     // flight it stays shut, and the footer says so.
     const saving = editor.saveState === 'saving';
@@ -96,6 +104,11 @@ const AuthorProfileEditor = ({
         ),
         session: __(
             'The session changed. Reload and check the profile before saving again.',
+            'free-library',
+        ),
+        identifier: __('Nothing was saved. One of the numbers below is not right.', 'free-library'),
+        namesake: __(
+            'Nothing was saved. The library has a record with this name already:',
             'free-library',
         ),
         unconfirmed: __(
@@ -124,6 +137,31 @@ const AuthorProfileEditor = ({
                     <p role="alert" className="fl-text-danger">
                         {messages[editor.error]}
                     </p>
+                )}
+                {editor.error === 'namesake' && (
+                    <div className="space-y-3">
+                        <ul className="m-0 list-disc pl-5">
+                            {editor.sameName.map((person) => (
+                                <li key={person.slug}>
+                                    <a
+                                        href={getLibraryUrl(settings, `/author/${person.slug}`)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="fl-text-link underline"
+                                    >
+                                        {person.name}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                        <button
+                            type="button"
+                            className={secondaryButtonClass}
+                            onClick={() => save(true)}
+                        >
+                            {__('This is somebody else of the same name', 'free-library')}
+                        </button>
+                    </div>
                 )}
                 {editor.loadState === 'loading' && (
                     <p role="status">{__('Loading author profile...', 'free-library')}</p>
@@ -474,6 +512,12 @@ const AuthorProfileEditor = ({
                                 </div>
                             </div>
 
+                            <AuthorIdentityFields
+                                draft={draft}
+                                wrong={editor.wrongIdentifier}
+                                onChange={update}
+                            />
+
                             <div className="fl-bg-sunken p-4 rounded border fl-border-border">
                                 <div className="flex gap-4 mb-4">
                                     <label
@@ -670,12 +714,7 @@ const AuthorProfileEditor = ({
                             <button
                                 type="button"
                                 className={primaryButtonClass}
-                                onClick={() =>
-                                    void editor.save((value) => {
-                                        callbacks.current.onSuccess(value);
-                                        callbacks.current.onClose();
-                                    })
-                                }
+                                onClick={() => save()}
                                 disabled={editor.blocked}
                             >
                                 {editor.saveState === 'saving'

@@ -98,6 +98,17 @@ const sharedFields = (): Record<string, EditorMetadataField> => ({
     },
 });
 
+/** Says that nothing was taken over: where it would show, and where the issue is saved. */
+export const NotTakenOver = ({ issue }: { issue: Issue }) =>
+    issue.failed ? (
+        <p role="alert" className="text-sm fl-text-danger">
+            {__('What this issue shares with its periodical could not be read.', 'free-library')}{' '}
+            <button type="button" className="underline" onClick={issue.retry}>
+                {__('Try again', 'free-library')}
+            </button>
+        </p>
+    ) : null;
+
 /** What an issue shares with its periodical, even where the settings of its type do not ask for it. */
 export function SharedFields<T extends EditorMetadataDraft>({
     issue,
@@ -116,17 +127,7 @@ export function SharedFields<T extends EditorMetadataDraft>({
     );
     return (
         <div className="space-y-4">
-            {issue.failed && (
-                <p role="alert" className="text-sm fl-text-danger">
-                    {__(
-                        'What this issue shares with its periodical could not be read.',
-                        'free-library',
-                    )}{' '}
-                    <button type="button" className="underline" onClick={issue.retry}>
-                        {__('Try again', 'free-library')}
-                    </button>
-                </p>
-            )}
+            <NotTakenOver issue={issue} />
             {issue.takenOver && (
                 <p role="status" className="text-sm fl-text-muted">
                     {sprintf(

@@ -52,6 +52,7 @@ import {
 import { useEpubImport } from './form/useEpubImport';
 import { itemSaveRecoveryMessage, useItemSave, type ItemFormState } from './form/useItemSave';
 import IssueSaved, { type SavedIssue } from './form/issue/IssueSaved';
+import { NotTakenOver } from './form/issue/IssueFields';
 import { useIssue } from './form/issue/useIssue';
 import { isTocVersion } from './toc/types';
 import { useEditorLeaveGuard } from './form/useEditorLeaveGuard';
@@ -1034,11 +1035,14 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                 )}
 
                 {step === 4 && (
-                    <ReviewStep
-                        formData={formData}
-                        setFormData={handleFormDataChange}
-                        isForcedPrivate={isForcedPrivate}
-                    />
+                    <>
+                        {issue && <NotTakenOver issue={issue} />}
+                        <ReviewStep
+                            formData={formData}
+                            setFormData={handleFormDataChange}
+                            isForcedPrivate={isForcedPrivate}
+                        />
+                    </>
                 )}
             </div>
 

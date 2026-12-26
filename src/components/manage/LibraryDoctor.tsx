@@ -203,10 +203,10 @@ export default function LibraryDoctor() {
                                 <PeopleFinding
                                     key={row.people.map(({ id }) => id).join('-')}
                                     row={row}
-                                    authorsAddress={(search) =>
+                                    authorsAddress={(place) =>
                                         getLibraryUrl(
                                             settings,
-                                            `/manage?${new URLSearchParams({ tab: 'authors', q: search }).toString()}`,
+                                            `/manage?${new URLSearchParams({ tab: 'authors', ...place }).toString()}`,
                                         )
                                     }
                                 />

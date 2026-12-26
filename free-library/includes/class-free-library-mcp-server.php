@@ -1393,6 +1393,9 @@ class Free_Library_MCP_Server {
 		if ( 'library_create' === $tool && 'periodical_issue' === $this->mcp_selector( $arguments['resource'] ?? '' ) ) {
 			return $this->preview_periodical_issue( $operation, $projection );
 		}
+		if ( 'library_update' === $tool && 'author_merge' === $this->mcp_selector( $arguments['resource'] ?? '' ) ) {
+			return $this->preview_author_merge( $operation );
+		}
 		if ( null !== Free_Library_OAuth_Context::current() ) {
 			$selector          = 'library_upload' === $tool ? ( $arguments['action'] ?? '' ) : ( $arguments['resource'] ?? '' );
 			$handler_authority = array(
@@ -1594,6 +1597,49 @@ class Free_Library_MCP_Server {
 				),
 				'warnings'        => array( 'The route checked this request and wrote nothing. Creating the issue repeats the checks.' ),
 				'command_preview' => $receipt,
+			)
+		);
+	}
+
+	/**
+	 * Say what a merge of people would do with the route's own dry run, which
+	 * works it out as the merge does and writes nothing.
+	 *
+	 * @param array<array-key,mixed> $operation Resolved operation.
+	 * @return array<array-key,mixed> MCP CallToolResult.
+	 */
+	private function preview_author_merge( array $operation ) {
+		$operation['data']['dry_run'] = true;
+		$answer                       = $this->dispatch_rest_operation( $operation, false, true );
+		if ( (int) $answer['status'] >= 400 ) {
+			return $this->tool_result( $answer['status'], $answer['data'], array(), true );
+		}
+		return $this->tool_result(
+			200,
+			array(
+				'dry_run'         => true,
+				'executed'        => false,
+				'tool'            => 'library_update',
+				'resource'        => 'author_merge',
+				'action'          => null,
+				'request'         => array(
+					'method' => $operation['method'],
+					'path'   => $operation['path'],
+					'params' => (object) $operation['params'],
+					'data'   => (object) $operation['data'],
+				),
+				'patch'           => $this->not_applicable_patch_support( 'Irreversible merge workflow, not a patch operation.' ),
+				'validation'      => array(
+					'request_mapping'    => 'passed',
+					'target_dispatched'  => true,
+					'rest_schema'        => 'route_dry_run',
+					'target_permissions' => 'route_dry_run',
+					'business_rules'     => 'route_dry_run',
+					'database_and_files' => 'route_dry_run_no_writes',
+					'external_services'  => 'not_contacted',
+				),
+				'warnings'        => array( 'The route wrote nothing. A merge cannot be undone: show the person command_preview, and merge only what they decide, with its state as expected_state.' ),
+				'command_preview' => $answer['data'],
 			)
 		);
 	}
@@ -1860,7 +1906,8 @@ class Free_Library_MCP_Server {
 			case 'document_resource':
 				return $this->operation_with_id( 'GET', '/items/%d/document-resource', $arguments, $params );
 			case 'author':
-				return $this->operation_with_slug( 'GET', '/authors/%s', $arguments, $params );
+				// The controller heeds this for editors only.
+				return $this->operation_with_slug( 'GET', '/authors/%s', $arguments, array( 'editor_fields' => true ) + (array) $params );
 			case 'collection':
 				return $this->operation_with_id( 'GET', '/collections/%d', $arguments, $params );
 			case 'collection_by_slug':
@@ -3430,7 +3477,7 @@ class Free_Library_MCP_Server {
 				'item_sharing'         => array( 'visibility', 'sharing_token', 'shared_users', 'content_revision', 'can_issue_secret_link' ),
 				'item_localizations'   => array( 'item_id', 'source_language', 'source_hash', 'content_revision', 'localizations' ),
 				'media_variants'       => array( 'item_id', 'content_revision', 'media_tracks' ),
-				'author'               => array( 'id', 'slug', 'name', 'bio', 'author_type', 'entity_type', 'photo_url', 'permalink' ),
+				'author'               => array( 'id', 'slug', 'name', 'bio', 'author_type', 'entity_type', 'photo_url', 'permalink', 'certainty', 'certainty_note', 'identifiers' ),
 				'collection'           => array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink', 'items' ),
 				'collection_by_slug'   => array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink', 'items' ),
 				'collection_sharing'   => array( 'id', 'visibility', 'sharing_token', 'shared_users' ),
@@ -3447,7 +3494,7 @@ class Free_Library_MCP_Server {
 				'items'            => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility' ),
 				'shared_items'     => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility' ),
 				'content_languages'=> array( 'code', 'name', 'label', 'english_name', 'native_name', 'locale', 'enabled' ),
-				'authors'          => array( 'id', 'slug', 'name', 'bio', 'author_type', 'entity_type', 'photo_url', 'permalink' ),
+				'authors'          => array( 'id', 'slug', 'name', 'bio', 'author_type', 'entity_type', 'photo_url', 'permalink', 'certainty', 'certainty_note', 'identifiers' ),
 				'collections'      => array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink', 'items' ),
 				'shared_collections'=> array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink' ),
 				'taxonomies'       => array( 'slug', 'name' ),
@@ -5309,7 +5356,7 @@ class Free_Library_MCP_Server {
 	 * @return string
 	 */
 	private function get_initialize_instructions() {
-		return 'This server manages the Library. Begin with library_get, library_list, or library_search. Before organizing books issued in parts, read free-library://catalogue/structure-guidance; published parts, editions, TOC occurrences, and scans are distinct. Use read-only library_shortcode resource=collection with a positive id to generate an embed for an existing accessible collection; display, view, width (content or 90vw), and boolean show_header are optional. It never accepts or returns share tokens, changes permissions, or publishes content; visitors still pass normal access checks. Internal library_search resources use params.term (params.query is a compatibility alias); external books/articles use params.query. Internal author matches use positive canonical IDs. To find what is missing or wrong, read library_get resource=doctor: it changes nothing; look at the item of a finding, correct it with the usual tools only if the source says so, and never merge people or invent data. For homepage curation, read library_get resource=highlights (management context=edit is the MCP default), then use library_update resource=item_highlight or highlight_settings and read highlights again after each write; this registry is off by default, keeps at most 100 selections newest-first, and changes no item metadata, access, or reader annotations. For item writes, use library_update resource=item_patch for allowed metadata only, item_relations for explicit author/taxonomy/collection sets, bibliography for typed translation-source sections, or item_activity for one explicit activity publication where the host can publish activity; each requires a current positive expected_revision and has no query params. The legacy resource=item remains a complete form-save PUT contract. Use library_update resource=collection_membership with collection id and explicit add_item_ids/remove_item_ids to change direct members; metadata resource=collection rejects item_ids. A filtered collection read is never a replacement set. For version navigation use library_toc: read first, replace_draft, then publish with the exact revision; PDF targets use pdf_agent and 1-based pages, and dry_run previews writes. Use library_translation_runs for passive metadata batches: start, translate the returned packet, submit; each start and submit hands out the next packet under `next`; a run ends as drafts, a hand-in or (for editors) a publication, and a check pass has a second model read what a model wrote. Resolve a WordPress user to a canonical public-attribution author with library_ensure resource=network_author; this does not grant LMS access. Translation work must follow free-library://translation/guidance: explicit BCP 47 source/target, source_hash and expected_revision, draft by default, review before publish, and no LMS course cloning. Compare free-library/contract contract_version and tool_schema_hash after deployment; refresh tools/list or reconnect long-lived clients when they change. Preview writes with library_preview or dry_run=true. Detailed operational guidance is at free-library://mcp/help.';
+		return 'This server manages the Library. Begin with library_get, library_list, or library_search. Before organizing books issued in parts, read free-library://catalogue/structure-guidance; published parts, editions, TOC occurrences, and scans are distinct. Use read-only library_shortcode resource=collection with a positive id to generate an embed for an existing accessible collection; display, view, width (content or 90vw), and boolean show_header are optional. It never accepts or returns share tokens, changes permissions, or publishes content; visitors still pass normal access checks. Internal library_search resources use params.term (params.query is a compatibility alias); external books/articles use params.query. Internal author matches use positive canonical IDs. To find what is missing or wrong, read library_get resource=doctor: it changes nothing; look at the item of a finding, correct it with the usual tools only if the source says so, and never merge people or invent data. library_update resource=author_merge merges records of one person and cannot be undone: look first (dry_run=true or library_preview), show the person what would change, and merge only what somebody has decided, sending the state of that look as expected_state. For homepage curation, read library_get resource=highlights (management context=edit is the MCP default), then use library_update resource=item_highlight or highlight_settings and read highlights again after each write; this registry is off by default, keeps at most 100 selections newest-first, and changes no item metadata, access, or reader annotations. For item writes, use library_update resource=item_patch for allowed metadata only, item_relations for explicit author/taxonomy/collection sets, bibliography for typed translation-source sections, or item_activity for one explicit activity publication where the host can publish activity; each requires a current positive expected_revision and has no query params. The legacy resource=item remains a complete form-save PUT contract. Use library_update resource=collection_membership with collection id and explicit add_item_ids/remove_item_ids to change direct members; metadata resource=collection rejects item_ids. A filtered collection read is never a replacement set. For version navigation use library_toc: read first, replace_draft, then publish with the exact revision; PDF targets use pdf_agent and 1-based pages, and dry_run previews writes. Use library_translation_runs for passive metadata batches: start, translate the returned packet, submit; each start and submit hands out the next packet under `next`; a run ends as drafts, a hand-in or (for editors) a publication, and a check pass has a second model read what a model wrote. Resolve a WordPress user to a canonical public-attribution author with library_ensure resource=network_author; this does not grant LMS access. Translation work must follow free-library://translation/guidance: explicit BCP 47 source/target, source_hash and expected_revision, draft by default, review before publish, and no LMS course cloning. Compare free-library/contract contract_version and tool_schema_hash after deployment; refresh tools/list or reconnect long-lived clients when they change. Preview writes with library_preview or dry_run=true. Detailed operational guidance is at free-library://mcp/help.';
 	}
 
 	/**
@@ -5825,7 +5872,7 @@ class Free_Library_MCP_Server {
 				'guidance'        => 'Read schema_version, revision, enabled and filters from quick_filters first. Supply that expected_revision, the complete filters array and boolean enabled; optional expected_user_id must be a positive native integer. The complete filter set is replaced; this is not a partial update.',
 			),
 			'item_order'              => $this->not_applicable_patch_support( 'Batch ordering action; each supplied order is applied as an action.' ),
-			'author_merge'            => $this->not_applicable_patch_support( 'Irreversible merge workflow, not a patch operation.' ),
+			'author_merge'            => $this->not_applicable_patch_support( 'Irreversible merge of several records of one person, not a patch operation. Look first (dry_run or library_preview), show the person what would move and what would be lost, and merge only what somebody has decided, with expected_state from that look.' ),
 			'terms_bulk'              => $this->not_applicable_patch_support( 'Bulk term creation workflow, not a patch operation.' ),
 			'bookmark'                => $this->not_applicable_patch_support( 'Explicit desired bookmark state; not an item patch or revision-bound item command.' ),
 			'moderation_approve'      => $this->not_applicable_patch_support( 'Moderation state transition, not a patch operation.' ),

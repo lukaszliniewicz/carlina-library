@@ -496,6 +496,7 @@ export function useItemSave({
                     save_committed?: unknown;
                     save_state?: unknown;
                     failed_step?: unknown;
+                    name?: unknown;
                 };
             } | null;
             const responseUnavailable =
@@ -530,6 +531,24 @@ export function useItemSave({
                 setSaveConflict(true);
                 notify(
                     __('This item changed elsewhere. Your draft is still here.', 'free-library'),
+                    'error',
+                );
+            } else if (
+                typeof error === 'object' &&
+                error !== null &&
+                'code' in error &&
+                error.code === 'author_name_ambiguous'
+            ) {
+                const name = failedResponse?.data?.name;
+                notify(
+                    sprintf(
+                        /* translators: %s: Name of several people. */
+                        __(
+                            'Nothing was saved. Several people here are called “%s”. Choose the one who is meant, then save again.',
+                            'free-library',
+                        ),
+                        typeof name === 'string' ? name : '',
+                    ),
                     'error',
                 );
             } else if (

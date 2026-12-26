@@ -15,6 +15,7 @@ test.each([undefined, null, false])(
             bio: '',
             network_user_link: '',
             network_profile_url: '',
+            identifiers: [],
         });
     },
 );
@@ -28,15 +29,18 @@ test('projects only consumed fields and preserves formatted bio and admitted lin
         network_user_link: 'https://example.invalid/member/printed-author/',
         network_profile_url: 'https://example.invalid/author/printed-author/',
         network_user_id: 19,
+        identifiers: [{ scheme: 'viaf', value: '1', url: 'https://viaf.org/viaf/1' }],
         internal_metadata: 'unused',
     });
     expect(result.bio).toBe('<p>A formatted <em>biography</em>.</p>');
     expect(result.network_user_link).toBe('https://example.invalid/member/printed-author/');
     expect(result.network_profile_url).toBe('https://example.invalid/author/printed-author/');
+    expect(result.identifiers).toEqual([{ scheme: 'viaf', url: 'https://viaf.org/viaf/1' }]);
     expect(Object.keys(result).sort()).toEqual([
         'author_type',
         'bio',
         'id',
+        'identifiers',
         'name',
         'network_profile_url',
         'network_user_link',
@@ -62,6 +66,10 @@ test.each([
     {
         label: 'non-text link',
         fields: { network_user_link: { href: 'https://example.invalid/profile' } },
+    },
+    {
+        label: 'invalid link of an identifier',
+        fields: { identifiers: [{ scheme: 'viaf', value: '1', url: 'javascript:invalid' }] },
     },
 ])('rejects $label without echoing metadata', ({ fields }) => {
     expect(() => readAuthorProfileRecord({ ...profile, ...fields })).toThrow(

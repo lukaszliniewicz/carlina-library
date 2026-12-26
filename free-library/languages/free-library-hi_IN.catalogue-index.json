@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hi_IN",
-  "po_sha256": "c776d6835c59d577487ef7a5f3ef2e38f63e9597fc1a4bcf7535e6509c160755",
+  "po_sha256": "04d0d5826c9c907f7d14c81f49523b4b57f1848c2610a9bc4dd2c8aefb240330",
   "nplurals": 2,
   "entries": [
     {
@@ -362,6 +362,19 @@
       ],
       "flags": [],
       "msgstr": "वैश्विक प्रोफ़ाइल नाम उपयोग करें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "013c61d0c9",
+      "msgctxt": null,
+      "msgid": "This is somebody else of the same name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/EditAuthorModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह इसी नाम के कोई और हैं",
       "msgstr_plural": null
     },
     {
@@ -1350,6 +1363,24 @@
       "msgstr_plural": null
     },
     {
+      "id": "061a888683",
+      "msgctxt": null,
+      "msgid": "Also known as: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Names."
+      ],
+      "files": [
+        "src/components/modals/AuthorPickerModal.tsx",
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "अन्य नाम: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "061c00a548",
       "msgctxt": null,
       "msgid": "Cover not found.",
@@ -1615,6 +1646,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "07f7090bff",
+      "msgctxt": null,
+      "msgid": "Nothing was saved. One of the numbers below is not right.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/EditAuthorModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कुछ भी सहेजा नहीं गया। नीचे दी गई संख्याओं में से एक सही नहीं है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "082a2bb237",
       "msgctxt": null,
       "msgid": "This record has no attached copy. Separately catalogued parts may have their own files. Attaching a file later clears this choice.",
@@ -1781,6 +1825,19 @@
       ],
       "flags": [],
       "msgstr": "स्रोत फ़ाइलें लोड नहीं हो सकीं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "08ea252b32",
+      "msgctxt": null,
+      "msgid": "One is a person, the other an organisation.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "एक व्यक्ति है, दूसरा संगठन।",
       "msgstr_plural": null
     },
     {
@@ -2937,6 +2994,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0eacc75157",
+      "msgctxt": null,
+      "msgid": "Paste the address or the number. Readers and search engines get these links once the person is confirmed.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पता या संख्या चिपकाएँ। व्यक्ति की पुष्टि हो जाने पर ये लिंक पाठकों और सर्च इंजनों को मिलते हैं।",
+      "msgstr_plural": null
+    },
+    {
       "id": "0ed082a3d1",
       "msgctxt": null,
       "msgid": "Choose a valid user before linking this profile.",
@@ -3199,6 +3269,19 @@
       ],
       "flags": [],
       "msgstr": "अनुवाद बैच नहीं मिला।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "105654585a",
+      "msgctxt": null,
+      "msgid": "Look for another record of the same person",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इसी व्यक्ति की कोई और प्रविष्टि खोजें",
       "msgstr_plural": null
     },
     {
@@ -3713,6 +3796,26 @@
       "flags": [],
       "msgstr": "भूमिका का दायरा",
       "msgstr_plural": null
+    },
+    {
+      "id": "12975e2b8f",
+      "msgctxt": null,
+      "msgid": "%1$d work is then credited to %2$s.",
+      "msgid_plural": "%1$d works are then credited to %2$s.",
+      "comments": [
+        "translators: 1: Number of works. 2: Name of a person."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "तब %1$d रचना का श्रेय इस नाम को मिलेगा: %2$s।",
+        "तब %1$d रचनाओं का श्रेय इस नाम को मिलेगा: %2$s।"
+      ]
     },
     {
       "id": "12b9ed523d",
@@ -4272,6 +4375,19 @@
       ],
       "flags": [],
       "msgstr": "दिया गया कर्ता वर्तमान उपयोगकर्ता से मेल नहीं खाता।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "15fa12be59",
+      "msgctxt": null,
+      "msgid": "The search did not answer. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [],
+      "msgstr": "खोज से कोई जवाब नहीं आया। कृपया फिर से प्रयास करें।",
       "msgstr_plural": null
     },
     {
@@ -5601,6 +5717,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d075498a2",
+      "msgctxt": null,
+      "msgid": "Link to an account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "खाते से जुड़ाव",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d07be506f",
       "msgctxt": null,
       "msgid": "The localization stale state could not be updated.",
@@ -6068,19 +6197,6 @@
         "%d संसाधन",
         "%d संसाधन"
       ]
-    },
-    {
-      "id": "1f500f5822",
-      "msgctxt": null,
-      "msgid": "Save merged names as Pseudonyms",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "मर्ज किए गए नाम उपनाम के रूप में सहेजें",
-      "msgstr_plural": null
     },
     {
       "id": "1f5265d4bf",
@@ -8380,6 +8496,32 @@
       ]
     },
     {
+      "id": "2b4c8c6d38",
+      "msgctxt": null,
+      "msgid": "Works",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "रचनाएँ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2b681199ac",
+      "msgctxt": null,
+      "msgid": "What would change could not be worked out. Nothing was merged.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह पता नहीं लगाया जा सका कि क्या बदलेगा। कुछ भी मर्ज नहीं किया गया।",
+      "msgstr_plural": null
+    },
+    {
       "id": "2b6ac049f6",
       "msgctxt": null,
       "msgid": "The original subtitle could not be archived. Please retry.",
@@ -8509,6 +8651,19 @@
       ],
       "flags": [],
       "msgstr": "आइटम पैच फ़ील्ड स्ट्रिंग होने चाहिए।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2bf0b4791d",
+      "msgctxt": null,
+      "msgid": "How the name is printed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "नाम किस तरह छपा है",
       "msgstr_plural": null
     },
     {
@@ -10313,6 +10468,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "33f66ad727",
+      "msgctxt": null,
+      "msgid": "Look for the second record of this person to see what a merge would change.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मर्ज करने से क्या बदलेगा, यह देखने के लिए इस व्यक्ति की दूसरी प्रविष्टि खोजें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "33fa7fbcef",
       "msgctxt": null,
       "msgid": "The canonical subtitle identity is invalid.",
@@ -11246,6 +11414,19 @@
       ],
       "flags": [],
       "msgstr": "प्रबंधित प्रदाता प्रकार सुरक्षित विलोपन का समर्थन नहीं करता।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3866545f99",
+      "msgctxt": null,
+      "msgid": "Something about these people changed in the meantime. Nothing was merged. Look again before you merge.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस बीच इन लोगों से जुड़ी कोई जानकारी बदल गई है। कुछ भी मर्ज नहीं किया गया। मर्ज करने से पहले फिर से देख लें।",
       "msgstr_plural": null
     },
     {
@@ -12449,6 +12630,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3f673c23db",
+      "msgctxt": null,
+      "msgid": "They have the same identifier",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "इनका पहचानकर्ता एक ही है",
+      "msgstr_plural": null
+    },
+    {
       "id": "3f6e93a239",
       "msgctxt": null,
       "msgid": "You are not allowed to moderate Library submissions.",
@@ -12588,6 +12782,23 @@
         "js-format"
       ],
       "msgstr": "इकाई %d",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3fea179140",
+      "msgctxt": null,
+      "msgid": "At most %d records can be compared at once.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: A number."
+      ],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "एक बार में अधिकतम %d प्रविष्टियों की तुलना की जा सकती है।",
       "msgstr_plural": null
     },
     {
@@ -14315,6 +14526,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4876d21180",
+      "msgctxt": null,
+      "msgid": "Probable",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/authorCertainty.ts"
+      ],
+      "flags": [],
+      "msgstr": "संभावित",
+      "msgstr_plural": null
+    },
+    {
       "id": "48845bff33",
       "msgctxt": null,
       "msgid": "Dismiss",
@@ -14817,19 +15041,6 @@
       ],
       "flags": [],
       "msgstr": "EPUB रीडर शुरू नहीं किया जा सका।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "4b3802ce68",
-      "msgctxt": null,
-      "msgid": "Compare them under Authors",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/doctor/FindingRow.tsx"
-      ],
-      "flags": [],
-      "msgstr": "“लेखक” में इनकी तुलना करें",
       "msgstr_plural": null
     },
     {
@@ -15426,6 +15637,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "4e52fcab14",
+      "msgctxt": null,
+      "msgid": "Add %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Name of a person."
+      ],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "जोड़ें: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "4e545960f1",
       "msgctxt": null,
       "msgid": "Unit",
@@ -15580,6 +15808,19 @@
         "js-format"
       ],
       "msgstr": "%s को Google Drive में चुनी गई।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4f51551074",
+      "msgctxt": null,
+      "msgid": "Nothing was merged. Look again before you merge.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कुछ भी मर्ज नहीं किया गया। मर्ज करने से पहले फिर से देख लें।",
       "msgstr_plural": null
     },
     {
@@ -16600,6 +16841,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "54d6308be4",
+      "msgctxt": null,
+      "msgid": "No work changes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "किसी रचना में कोई बदलाव नहीं होगा।",
+      "msgstr_plural": null
+    },
+    {
       "id": "54fd3c2918",
       "msgctxt": null,
       "msgid": "Issue order",
@@ -17345,19 +17599,6 @@
       ],
       "flags": [],
       "msgstr": "दी गई ID वाला लेखक नहीं मिला।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "5877e57e95",
-      "msgctxt": null,
-      "msgid": "Items currently linked to merged authors will display their specific name but link to the Primary Author's profile.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "मर्ज किए गए लेखकों से अभी जुड़े आइटम अपना विशिष्ट नाम दिखाएँगे लेकिन प्राथमिक लेखक की प्रोफ़ाइल से लिंक होंगे।",
       "msgstr_plural": null
     },
     {
@@ -18280,6 +18521,19 @@
       ],
       "flags": [],
       "msgstr": "संग्रह बन गया, लेकिन पुस्तकें नहीं जोड़ी जा सकीं। उन्हें मेरी पुस्तकों से जोड़ें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5db8592072",
+      "msgctxt": null,
+      "msgid": "Which they are",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "वे कौन-से हैं",
       "msgstr_plural": null
     },
     {
@@ -19409,6 +19663,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "62ee9bb7b6",
+      "msgctxt": null,
+      "msgid": "Courses name them in %d place. That changes too.",
+      "msgid_plural": "Courses name them in %d places. That changes too.",
+      "comments": [
+        "translators: %d: number of places in courses."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "कोर्स में %d जगह इनका नाम आता है। वह भी बदलेगा।",
+        "कोर्स में %d जगहों पर इनका नाम आता है। वह भी बदलेगा।"
+      ]
+    },
+    {
       "id": "63249cf443",
       "msgctxt": null,
       "msgid": "The item could not be loaded for editing.",
@@ -19566,6 +19840,19 @@
       ],
       "flags": [],
       "msgstr": "हिंदी",
+      "msgstr_plural": null
+    },
+    {
+      "id": "63c9f5a6b2",
+      "msgctxt": null,
+      "msgid": "This is not a number of this register. Please check it for a typing mistake.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह इस रजिस्टर की संख्या नहीं है। कृपया जाँचें कि टाइप करने में कोई गलती तो नहीं हुई।",
       "msgstr_plural": null
     },
     {
@@ -20045,6 +20332,23 @@
       ],
       "flags": [],
       "msgstr": "शब्दावली",
+      "msgstr_plural": null
+    },
+    {
+      "id": "667105d4c1",
+      "msgctxt": null,
+      "msgid": "Nothing was saved. Several people here are called “%s”. Choose the one who is meant, then save again.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Name of several people."
+      ],
+      "files": [
+        "src/components/form/useItemSave.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "कुछ भी सहेजा नहीं गया। यहाँ “%s” नाम के कई लोग हैं। सही व्यक्ति चुनें, फिर दोबारा सहेजें।",
       "msgstr_plural": null
     },
     {
@@ -20547,6 +20851,19 @@
       ],
       "flags": [],
       "msgstr": "लेख का डेटा आयात करें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "693e245e72",
+      "msgctxt": null,
+      "msgid": "Which record stays?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कौन-सी प्रविष्टि रहेगी?",
       "msgstr_plural": null
     },
     {
@@ -21144,6 +21461,19 @@
       ],
       "flags": [],
       "msgstr": "अवसर",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6c5e3ece47",
+      "msgctxt": null,
+      "msgid": "Only editors see this and the note.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह जानकारी और नोट सिर्फ़ संपादकों को दिखते हैं।",
       "msgstr_plural": null
     },
     {
@@ -22949,6 +23279,39 @@
       "msgstr_plural": null
     },
     {
+      "id": "74e903f5e3",
+      "msgctxt": null,
+      "msgid": "Only the name in the book is known.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "केवल पुस्तक में छपा नाम पता है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7509b22300",
+      "msgctxt": null,
+      "msgid": "%d of these is in a private item of somebody else and is not listed.",
+      "msgid_plural": "%d of these are in private items of other people and are not listed.",
+      "comments": [
+        "translators: %d: number of works and entries that are not listed."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "इनमें से %d किसी दूसरे व्यक्ति के निजी आइटम में है और सूची में नहीं है।",
+        "इनमें से %d दूसरे लोगों के निजी आइटम में हैं और सूची में नहीं हैं।"
+      ]
+    },
+    {
       "id": "7512561d2f",
       "msgctxt": null,
       "msgid": "Embed",
@@ -23461,19 +23824,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "77ac581b6f",
-      "msgctxt": null,
-      "msgid": "Save merged names as pseudonyms",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "मर्ज किए गए नाम उपनाम के रूप में सहेजें",
-      "msgstr_plural": null
-    },
-    {
       "id": "77bbfa8203",
       "msgctxt": null,
       "msgid": "The Library reads this file from a source.",
@@ -23485,6 +23835,19 @@
       ],
       "flags": [],
       "msgstr": "लाइब्रेरी यह फ़ाइल किसी स्रोत से पढ़ती है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7811f39d8e",
+      "msgctxt": null,
+      "msgid": "How is it known?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह कैसे पता है?",
       "msgstr_plural": null
     },
     {
@@ -24400,6 +24763,19 @@
       ],
       "flags": [],
       "msgstr": "यह पठन स्थिति बहाल नहीं की जा सकी। कृपया विषय-सूची से कोई सेक्शन चुनें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7c5b3f9da8",
+      "msgctxt": null,
+      "msgid": "Everything that names the others then leads to it. The others are deleted, and their addresses lead on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जहाँ-जहाँ बाकी प्रविष्टियों का नाम है, वे सब फिर इसी से जुड़ेंगे। बाकी हटा दी जाएँगी और उनके पते यहीं पहुँचाएँगे।",
       "msgstr_plural": null
     },
     {
@@ -26505,6 +26881,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "874ee1a6dd",
+      "msgctxt": null,
+      "msgid": "Working out what would change…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पता लगाया जा रहा है कि क्या बदलेगा…",
+      "msgstr_plural": null
+    },
+    {
       "id": "8763e0b536",
       "msgctxt": null,
       "msgid": "Loading the video player…",
@@ -26569,6 +26958,19 @@
       ],
       "flags": [],
       "msgstr": "Google Drive पर अपलोड के समय का नाम",
+      "msgstr_plural": null
+    },
+    {
+      "id": "88416c6eac",
+      "msgctxt": null,
+      "msgid": "Keep the other names",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "बाकी नाम बनाए रखें",
       "msgstr_plural": null
     },
     {
@@ -26777,6 +27179,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "89769b263c",
+      "msgctxt": null,
+      "msgid": "Both are named in the same role here, one of the two goes: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Titles of works."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "यहाँ दोनों एक ही भूमिका में दर्ज हैं, इसलिए दोनों में से एक प्रविष्टि हट जाएगी: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "897b6fd250",
       "msgctxt": null,
       "msgid": "Add tags...",
@@ -26920,6 +27339,19 @@
       ],
       "flags": [],
       "msgstr": "Google Books",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a61203e6e",
+      "msgctxt": null,
+      "msgid": "Who this is",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह कौन हैं",
       "msgstr_plural": null
     },
     {
@@ -27825,6 +28257,19 @@
       ],
       "flags": [],
       "msgstr": "इस कंटेनर के लिए कोई चाइल्ड प्रकार कॉन्फ़िगर नहीं है। विशिष्ट यूनिट अनुमत करने के लिए “प्रबंधित करें > आइटम प्रकार” में यह प्रकार संपादित करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8fd50d2dba",
+      "msgctxt": null,
+      "msgid": "They have different identifiers of one kind, for example two ORCID numbers. That speaks for two people.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इनके एक ही प्रकार के पहचानकर्ता अलग-अलग हैं, जैसे दो ORCID संख्याएँ। इससे लगता है कि ये दो अलग व्यक्ति हैं।",
       "msgstr_plural": null
     },
     {
@@ -29936,6 +30381,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9af6743ac8",
+      "msgctxt": null,
+      "msgid": "Year of birth",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जन्म वर्ष",
+      "msgstr_plural": null
+    },
+    {
       "id": "9af6f721b4",
       "msgctxt": null,
       "msgid": "Invalid media role.",
@@ -30375,6 +30833,19 @@
       ],
       "flags": [],
       "msgstr": "सभी संसाधन शामिल करने के लिए खाली छोड़ें। प्रीव्यू में अधिकतम 100 संसाधन दिख सकते हैं; चयनित ID संग्रह का क्रम बनाए रखते हैं। ये विकल्प उप-संग्रह सूचियाँ नहीं बदलते।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9d7b6f3d63",
+      "msgctxt": null,
+      "msgid": "As printed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/authorCertainty.ts"
+      ],
+      "flags": [],
+      "msgstr": "जैसा छपा है",
       "msgstr_plural": null
     },
     {
@@ -31070,6 +31541,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a0b0ab46a6",
+      "msgctxt": null,
+      "msgid": "Nobody else is found by this name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस नाम से और कोई नहीं मिला।",
+      "msgstr_plural": null
+    },
+    {
       "id": "a0d631fc38",
       "msgctxt": null,
       "msgid": "This encrypted file is too large to download safely.",
@@ -31517,6 +32001,19 @@
       ],
       "flags": [],
       "msgstr": "आपका ब्राउज़र video टैग का समर्थन नहीं करता।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a30fe73a03",
+      "msgctxt": null,
+      "msgid": "Gone afterwards",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जो इसके बाद नहीं रहेगा",
       "msgstr_plural": null
     },
     {
@@ -33098,6 +33595,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "aa782dc3b4",
+      "msgctxt": null,
+      "msgid": "Both are marked as confirmed. Somebody has looked at each of them already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "दोनों पर “पुष्टि हो गई” का निशान है। यानी दोनों को पहले ही जाँचा जा चुका है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "aaa11cf449",
       "msgctxt": null,
       "msgid": "Bookmarks are temporarily unavailable.",
@@ -34352,6 +34862,19 @@
       ],
       "flags": [],
       "msgstr": "इस मीडिया संस्करण को लिंक करने की अनुमति आपके पास नहीं है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b13c847f62",
+      "msgctxt": null,
+      "msgid": "Probably this person. The note says why.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "संभवतः यही व्यक्ति हैं। नोट में कारण बताया गया है।",
       "msgstr_plural": null
     },
     {
@@ -35753,6 +36276,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ba0c33d934",
+      "msgctxt": null,
+      "msgid": "Compare them",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/FindingRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इनकी तुलना करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "ba0eeec0f1",
       "msgctxt": null,
       "msgid": "The collection could not be created.",
@@ -36090,6 +36626,19 @@
       ],
       "flags": [],
       "msgstr": "जैसे von, de, van der",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bb1de97207",
+      "msgctxt": null,
+      "msgid": "Photograph",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "फ़ोटो",
       "msgstr_plural": null
     },
     {
@@ -36586,6 +37135,32 @@
       ],
       "flags": [],
       "msgstr": "लाइब्रेरी वह भाषा प्रदान नहीं करती।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "be33cbf3c5",
+      "msgctxt": null,
+      "msgid": "has a biography",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जीवनी उपलब्ध है",
+      "msgstr_plural": null
+    },
+    {
+      "id": "be4cd976a8",
+      "msgctxt": null,
+      "msgid": "Nothing was saved. The library has a record with this name already:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/EditAuthorModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कुछ भी सहेजा नहीं गया। लाइब्रेरी में इस नाम की प्रविष्टि पहले से है:",
       "msgstr_plural": null
     },
     {
@@ -37320,6 +37895,19 @@
       ],
       "flags": [],
       "msgstr": "YouTube ने सफल प्रोसेसिंग और धनात्मक अवधि का प्रमाण नहीं दिया है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c293ce864a",
+      "msgctxt": null,
+      "msgid": "Year of death",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मृत्यु वर्ष",
       "msgstr_plural": null
     },
     {
@@ -38860,6 +39448,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "caaf463b69",
+      "msgctxt": null,
+      "msgid": "%d paper or chapter leads to the remaining person. The printed name stays.",
+      "msgid_plural": "%d papers and chapters lead to the remaining person. The printed names stay.",
+      "comments": [
+        "translators: %d: number of papers and chapters."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d लेख या अध्याय बचे हुए व्यक्ति से जुड़ेगा। छपा हुआ नाम वही रहेगा।",
+        "%d लेख और अध्याय बचे हुए व्यक्ति से जुड़ेंगे। छपे हुए नाम वही रहेंगे।"
+      ]
+    },
+    {
       "id": "cab405e23e",
       "msgctxt": null,
       "msgid": "The Library can no longer reach this file.",
@@ -39366,6 +39974,19 @@
         "%2$d में से %1$d खोजे गए",
         "%2$d में से %1$d खोजे गए"
       ]
+    },
+    {
+      "id": "cd8d7f5f69",
+      "msgctxt": null,
+      "msgid": "Works show the name they were printed with, and the search finds the person by it. Without this, works show the name of the record that stays. That is right for a misspelt name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "रचनाओं में वही नाम दिखता है जिससे वे छपी थीं, और खोज उस नाम से व्यक्ति को ढूँढ लेती है। यह विकल्प न चुनने पर रचनाओं में बची रहने वाली प्रविष्टि का नाम दिखता है। गलत वर्तनी वाले नाम के लिए यही सही है।",
+      "msgstr_plural": null
     },
     {
       "id": "cd8f4511a6",
@@ -40128,6 +40749,23 @@
       ],
       "flags": [],
       "msgstr": "रीफ़्रेश के दौरान Google Drive का प्राधिकरण बदल गया। कृपया फिर से प्रयास करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d1bcd8a7fa",
+      "msgctxt": null,
+      "msgid": "%1$s becomes %2$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: Printed name today. 2: Printed name after the merge."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s की जगह %2$s",
       "msgstr_plural": null
     },
     {
@@ -43473,6 +44111,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e3373f2cf1",
+      "msgctxt": null,
+      "msgid": "Elsewhere",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अन्यत्र",
+      "msgstr_plural": null
+    },
+    {
       "id": "e368591c67",
       "msgctxt": null,
       "msgid": "You do not have permission to disconnect Google Drive.",
@@ -46432,6 +47083,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f2b1267a85",
+      "msgctxt": null,
+      "msgid": "Taken over",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जो साथ लिया जाएगा",
+      "msgstr_plural": null
+    },
+    {
       "id": "f2b8f40d5b",
       "msgctxt": null,
       "msgid": "A person wrote this translation.",
@@ -47653,19 +48317,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "f8eee25db4",
-      "msgctxt": null,
-      "msgid": "Select the primary author profile. All other profiles selected will be deleted, and their items will be moved to the primary author.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "प्राथमिक लेखक प्रोफ़ाइल चुनें। चयनित अन्य सभी प्रोफ़ाइल हटा दी जाएँगी और उनके आइटम प्राथमिक लेखक को स्थानांतरित कर दिए जाएँगे।",
-      "msgstr_plural": null
-    },
-    {
       "id": "f8f03fb441",
       "msgctxt": null,
       "msgid": "Last 30 days",
@@ -48244,6 +48895,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "fc2354e294",
+      "msgctxt": null,
+      "msgid": "%d work",
+      "msgid_plural": "%d works",
+      "comments": [
+        "translators: %d: number of works that credit a person."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d रचना",
+        "%d रचनाएँ"
+      ]
+    },
+    {
       "id": "fc24661a0c",
       "msgctxt": null,
       "msgid": "Term added successfully.",
@@ -48312,6 +48983,19 @@
         "js-format"
       ],
       "msgstr": "5 में से %d रेटिंग",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fcce613eb7",
+      "msgctxt": null,
+      "msgid": "It is known who this is.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पता है कि यह कौन हैं।",
       "msgstr_plural": null
     },
     {
@@ -48584,6 +49268,19 @@
       ],
       "flags": [],
       "msgstr": "संसाधन प्रकार",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe00b67b6d",
+      "msgctxt": null,
+      "msgid": "Confirmed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/authorCertainty.ts"
+      ],
+      "flags": [],
+      "msgstr": "पुष्टि हो गई",
       "msgstr_plural": null
     },
     {

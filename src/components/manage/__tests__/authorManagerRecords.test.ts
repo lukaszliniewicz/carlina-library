@@ -22,6 +22,7 @@ test('management rows preserve consumed native text and omit unconsumed profile 
             entity_type: 'corporate',
             is_structured: false,
             photo_url: '',
+            certainty: 'printed',
         },
     ]);
 });
@@ -48,6 +49,7 @@ test.each([undefined, null])(
             entity_type: 'person',
             photo_url: '',
             is_structured: true,
+            certainty: 'printed',
         });
     },
 );

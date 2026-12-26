@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "de_DE_formal",
-  "po_sha256": "68cdd6a34fddab85956b8ec934f61a0adde585833d8058b1924cde1007d56085",
+  "po_sha256": "359d37d0914afd94b8f324b916d9575534ffff90f2eb97dfd8d3e6f3a66386dc",
   "nplurals": 2,
   "entries": [
     {
@@ -362,6 +362,19 @@
       ],
       "flags": [],
       "msgstr": "Namen des globalen Profils verwenden",
+      "msgstr_plural": null
+    },
+    {
+      "id": "013c61d0c9",
+      "msgctxt": null,
+      "msgid": "This is somebody else of the same name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/EditAuthorModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Das ist jemand anderes mit demselben Namen",
       "msgstr_plural": null
     },
     {
@@ -1350,6 +1363,24 @@
       "msgstr_plural": null
     },
     {
+      "id": "061a888683",
+      "msgctxt": null,
+      "msgid": "Also known as: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Names."
+      ],
+      "files": [
+        "src/components/modals/AuthorPickerModal.tsx",
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Auch bekannt als: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "061c00a548",
       "msgctxt": null,
       "msgid": "Cover not found.",
@@ -1615,6 +1646,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "07f7090bff",
+      "msgctxt": null,
+      "msgid": "Nothing was saved. One of the numbers below is not right.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/EditAuthorModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es wurde nichts gespeichert. Eine der Nummern unten stimmt nicht.",
+      "msgstr_plural": null
+    },
+    {
       "id": "082a2bb237",
       "msgctxt": null,
       "msgid": "This record has no attached copy. Separately catalogued parts may have their own files. Attaching a file later clears this choice.",
@@ -1781,6 +1825,19 @@
       ],
       "flags": [],
       "msgstr": "Die Quelldateien konnten nicht geladen werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "08ea252b32",
+      "msgctxt": null,
+      "msgid": "One is a person, the other an organisation.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Das eine ist eine Person, das andere eine Organisation.",
       "msgstr_plural": null
     },
     {
@@ -2937,6 +2994,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0eacc75157",
+      "msgctxt": null,
+      "msgid": "Paste the address or the number. Readers and search engines get these links once the person is confirmed.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Fügen Sie die Adresse oder die Nummer ein. Leser und Suchmaschinen erhalten diese Links, sobald die Person bestätigt ist.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0ed082a3d1",
       "msgctxt": null,
       "msgid": "Choose a valid user before linking this profile.",
@@ -3199,6 +3269,19 @@
       ],
       "flags": [],
       "msgstr": "Übersetzungsstapel nicht gefunden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "105654585a",
+      "msgctxt": null,
+      "msgid": "Look for another record of the same person",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nach einem weiteren Eintrag zu derselben Person suchen",
       "msgstr_plural": null
     },
     {
@@ -3713,6 +3796,26 @@
       "flags": [],
       "msgstr": "Was die Rolle umfasst",
       "msgstr_plural": null
+    },
+    {
+      "id": "12975e2b8f",
+      "msgctxt": null,
+      "msgid": "%1$d work is then credited to %2$s.",
+      "msgid_plural": "%1$d works are then credited to %2$s.",
+      "comments": [
+        "translators: 1: Number of works. 2: Name of a person."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%1$d Werk wird dann unter diesem Namen geführt: %2$s.",
+        "%1$d Werke werden dann unter diesem Namen geführt: %2$s."
+      ]
     },
     {
       "id": "12b9ed523d",
@@ -4272,6 +4375,19 @@
       ],
       "flags": [],
       "msgstr": "Der übergebene Akteur entspricht nicht dem aktuellen Benutzer.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "15fa12be59",
+      "msgctxt": null,
+      "msgid": "The search did not answer. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Die Suche hat nicht geantwortet. Bitte versuchen Sie es erneut.",
       "msgstr_plural": null
     },
     {
@@ -5601,6 +5717,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d075498a2",
+      "msgctxt": null,
+      "msgid": "Link to an account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Verknüpfung mit einem Konto",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d07be506f",
       "msgctxt": null,
       "msgid": "The localization stale state could not be updated.",
@@ -6068,19 +6197,6 @@
         "%d Ressource",
         "%d Ressourcen"
       ]
-    },
-    {
-      "id": "1f500f5822",
-      "msgctxt": null,
-      "msgid": "Save merged names as Pseudonyms",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Zusammengeführte Namen als Pseudonyme speichern",
-      "msgstr_plural": null
     },
     {
       "id": "1f5265d4bf",
@@ -8380,6 +8496,32 @@
       ]
     },
     {
+      "id": "2b4c8c6d38",
+      "msgctxt": null,
+      "msgid": "Works",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Werke",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2b681199ac",
+      "msgctxt": null,
+      "msgid": "What would change could not be worked out. Nothing was merged.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es konnte nicht ermittelt werden, was sich ändern würde. Es wurde nichts zusammengeführt.",
+      "msgstr_plural": null
+    },
+    {
       "id": "2b6ac049f6",
       "msgctxt": null,
       "msgid": "The original subtitle could not be archived. Please retry.",
@@ -8509,6 +8651,19 @@
       ],
       "flags": [],
       "msgstr": "Die Felder im Eintrags-Patch müssen Zeichenfolgen sein.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2bf0b4791d",
+      "msgctxt": null,
+      "msgid": "How the name is printed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wie der Name gedruckt ist",
       "msgstr_plural": null
     },
     {
@@ -10313,6 +10468,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "33f66ad727",
+      "msgctxt": null,
+      "msgid": "Look for the second record of this person to see what a merge would change.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Suchen Sie den zweiten Eintrag zu dieser Person, um zu sehen, was ein Zusammenführen ändern würde.",
+      "msgstr_plural": null
+    },
+    {
       "id": "33fa7fbcef",
       "msgctxt": null,
       "msgid": "The canonical subtitle identity is invalid.",
@@ -11246,6 +11414,19 @@
       ],
       "flags": [],
       "msgstr": "Der verwaltete Anbietertyp unterstützt kein sicheres Löschen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3866545f99",
+      "msgctxt": null,
+      "msgid": "Something about these people changed in the meantime. Nothing was merged. Look again before you merge.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "An den Angaben zu diesen Personen hat sich inzwischen etwas geändert. Es wurde nichts zusammengeführt. Sehen Sie vor dem Zusammenführen noch einmal nach.",
       "msgstr_plural": null
     },
     {
@@ -12449,6 +12630,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3f673c23db",
+      "msgctxt": null,
+      "msgid": "They have the same identifier",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "Sie haben dieselbe Kennung",
+      "msgstr_plural": null
+    },
+    {
       "id": "3f6e93a239",
       "msgctxt": null,
       "msgid": "You are not allowed to moderate Library submissions.",
@@ -12588,6 +12782,23 @@
         "js-format"
       ],
       "msgstr": "Einheit %d",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3fea179140",
+      "msgctxt": null,
+      "msgid": "At most %d records can be compared at once.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: A number."
+      ],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Es können höchstens %d Einträge auf einmal verglichen werden.",
       "msgstr_plural": null
     },
     {
@@ -14315,6 +14526,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4876d21180",
+      "msgctxt": null,
+      "msgid": "Probable",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/authorCertainty.ts"
+      ],
+      "flags": [],
+      "msgstr": "Wahrscheinlich",
+      "msgstr_plural": null
+    },
+    {
       "id": "48845bff33",
       "msgctxt": null,
       "msgid": "Dismiss",
@@ -14817,19 +15041,6 @@
       ],
       "flags": [],
       "msgstr": "Die EPUB-Leseansicht konnte nicht initialisiert werden.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "4b3802ce68",
-      "msgctxt": null,
-      "msgid": "Compare them under Authors",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/doctor/FindingRow.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Unter „Autoren“ vergleichen",
       "msgstr_plural": null
     },
     {
@@ -15426,6 +15637,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "4e52fcab14",
+      "msgctxt": null,
+      "msgid": "Add %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Name of a person."
+      ],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s hinzufügen",
+      "msgstr_plural": null
+    },
+    {
       "id": "4e545960f1",
       "msgctxt": null,
       "msgid": "Unit",
@@ -15580,6 +15808,19 @@
         "js-format"
       ],
       "msgstr": "Am %s in Google Drive ausgewählt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4f51551074",
+      "msgctxt": null,
+      "msgid": "Nothing was merged. Look again before you merge.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es wurde nichts zusammengeführt. Sehen Sie vor dem Zusammenführen noch einmal nach.",
       "msgstr_plural": null
     },
     {
@@ -16600,6 +16841,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "54d6308be4",
+      "msgctxt": null,
+      "msgid": "No work changes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kein Werk ändert sich.",
+      "msgstr_plural": null
+    },
+    {
       "id": "54fd3c2918",
       "msgctxt": null,
       "msgid": "Issue order",
@@ -17345,19 +17599,6 @@
       ],
       "flags": [],
       "msgstr": "Autor mit der angegebenen ID nicht gefunden.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "5877e57e95",
-      "msgctxt": null,
-      "msgid": "Items currently linked to merged authors will display their specific name but link to the Primary Author's profile.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Einträge, die derzeit mit zusammengeführten Autoren verknüpft sind, zeigen ihren spezifischen Namen, verweisen aber auf das Profil des primären Autors.",
       "msgstr_plural": null
     },
     {
@@ -18280,6 +18521,19 @@
       ],
       "flags": [],
       "msgstr": "Die Sammlung wurde erstellt, aber die Bücher konnten nicht hinzugefügt werden. Fügen Sie sie über „Meine Bücher“ hinzu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5db8592072",
+      "msgctxt": null,
+      "msgid": "Which they are",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Welche das sind",
       "msgstr_plural": null
     },
     {
@@ -19409,6 +19663,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "62ee9bb7b6",
+      "msgctxt": null,
+      "msgid": "Courses name them in %d place. That changes too.",
+      "msgid_plural": "Courses name them in %d places. That changes too.",
+      "comments": [
+        "translators: %d: number of places in courses."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "In Kursen werden sie an %d Stelle genannt. Auch das ändert sich.",
+        "In Kursen werden sie an %d Stellen genannt. Auch das ändert sich."
+      ]
+    },
+    {
       "id": "63249cf443",
       "msgctxt": null,
       "msgid": "The item could not be loaded for editing.",
@@ -19566,6 +19840,19 @@
       ],
       "flags": [],
       "msgstr": "Hindi",
+      "msgstr_plural": null
+    },
+    {
+      "id": "63c9f5a6b2",
+      "msgctxt": null,
+      "msgid": "This is not a number of this register. Please check it for a typing mistake.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Das ist keine Nummer aus diesem Register. Bitte prüfen Sie, ob Sie sich vertippt haben.",
       "msgstr_plural": null
     },
     {
@@ -20045,6 +20332,23 @@
       ],
       "flags": [],
       "msgstr": "Begriffe",
+      "msgstr_plural": null
+    },
+    {
+      "id": "667105d4c1",
+      "msgctxt": null,
+      "msgid": "Nothing was saved. Several people here are called “%s”. Choose the one who is meant, then save again.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Name of several people."
+      ],
+      "files": [
+        "src/components/form/useItemSave.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Es wurde nichts gespeichert. Mehrere Personen heißen hier „%s“. Wählen Sie die gemeinte Person aus und speichern Sie dann noch einmal.",
       "msgstr_plural": null
     },
     {
@@ -20547,6 +20851,19 @@
       ],
       "flags": [],
       "msgstr": "Artikeldaten importieren",
+      "msgstr_plural": null
+    },
+    {
+      "id": "693e245e72",
+      "msgctxt": null,
+      "msgid": "Which record stays?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Welcher Eintrag bleibt?",
       "msgstr_plural": null
     },
     {
@@ -21144,6 +21461,19 @@
       ],
       "flags": [],
       "msgstr": "Termine",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6c5e3ece47",
+      "msgctxt": null,
+      "msgid": "Only editors see this and the note.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Diese Angabe und die Notiz sieht nur die Redaktion.",
       "msgstr_plural": null
     },
     {
@@ -22949,6 +23279,39 @@
       "msgstr_plural": null
     },
     {
+      "id": "74e903f5e3",
+      "msgctxt": null,
+      "msgid": "Only the name in the book is known.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bekannt ist nur der Name im Buch.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7509b22300",
+      "msgctxt": null,
+      "msgid": "%d of these is in a private item of somebody else and is not listed.",
+      "msgid_plural": "%d of these are in private items of other people and are not listed.",
+      "comments": [
+        "translators: %d: number of works and entries that are not listed."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d davon steht in einem privaten Eintrag einer anderen Person und wird nicht aufgeführt.",
+        "%d davon stehen in privaten Einträgen anderer und werden nicht aufgeführt."
+      ]
+    },
+    {
       "id": "7512561d2f",
       "msgctxt": null,
       "msgid": "Embed",
@@ -23461,19 +23824,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "77ac581b6f",
-      "msgctxt": null,
-      "msgid": "Save merged names as pseudonyms",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Zusammengeführte Namen als Pseudonyme speichern",
-      "msgstr_plural": null
-    },
-    {
       "id": "77bbfa8203",
       "msgctxt": null,
       "msgid": "The Library reads this file from a source.",
@@ -23485,6 +23835,19 @@
       ],
       "flags": [],
       "msgstr": "Die Bibliothek liest diese Datei aus einer Quelle.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7811f39d8e",
+      "msgctxt": null,
+      "msgid": "How is it known?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Woher weiß man das?",
       "msgstr_plural": null
     },
     {
@@ -24400,6 +24763,19 @@
       ],
       "flags": [],
       "msgstr": "Diese Leseposition konnte nicht wiederhergestellt werden. Bitte wählen Sie einen Abschnitt aus dem Inhalt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7c5b3f9da8",
+      "msgctxt": null,
+      "msgid": "Everything that names the others then leads to it. The others are deleted, and their addresses lead on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alles, worin die anderen genannt sind, führt dann zu diesem Eintrag. Die anderen werden gelöscht, und ihre Adressen leiten dorthin weiter.",
       "msgstr_plural": null
     },
     {
@@ -26505,6 +26881,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "874ee1a6dd",
+      "msgctxt": null,
+      "msgid": "Working out what would change…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es wird ermittelt, was sich ändern würde…",
+      "msgstr_plural": null
+    },
+    {
       "id": "8763e0b536",
       "msgctxt": null,
       "msgid": "Loading the video player…",
@@ -26569,6 +26958,19 @@
       ],
       "flags": [],
       "msgstr": "Name beim Hochladen in Google Drive",
+      "msgstr_plural": null
+    },
+    {
+      "id": "88416c6eac",
+      "msgctxt": null,
+      "msgid": "Keep the other names",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Die anderen Namen behalten",
       "msgstr_plural": null
     },
     {
@@ -26777,6 +27179,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "89769b263c",
+      "msgctxt": null,
+      "msgid": "Both are named in the same role here, one of the two goes: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Titles of works."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Hier sind beide in derselben Rolle genannt, eine der beiden Nennungen entfällt: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "897b6fd250",
       "msgctxt": null,
       "msgid": "Add tags...",
@@ -26920,6 +27339,19 @@
       ],
       "flags": [],
       "msgstr": "Google Books",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a61203e6e",
+      "msgctxt": null,
+      "msgid": "Who this is",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wer das ist",
       "msgstr_plural": null
     },
     {
@@ -27825,6 +28257,19 @@
       ],
       "flags": [],
       "msgstr": "Für diesen Container sind keine untergeordneten Typen konfiguriert. Bearbeiten Sie diesen Typ unter „Verwalten > Eintragstypen“, um bestimmte Einheiten zuzulassen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8fd50d2dba",
+      "msgctxt": null,
+      "msgid": "They have different identifiers of one kind, for example two ORCID numbers. That speaks for two people.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sie haben unterschiedliche Kennungen derselben Art, zum Beispiel zwei ORCID-Nummern. Das spricht für zwei Personen.",
       "msgstr_plural": null
     },
     {
@@ -29936,6 +30381,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9af6743ac8",
+      "msgctxt": null,
+      "msgid": "Year of birth",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Geburtsjahr",
+      "msgstr_plural": null
+    },
+    {
       "id": "9af6f721b4",
       "msgctxt": null,
       "msgid": "Invalid media role.",
@@ -30375,6 +30833,19 @@
       ],
       "flags": [],
       "msgstr": "Leer lassen, um alle Ressourcen einzubeziehen. Eine Vorschau kann bis zu 100 Ressourcen anzeigen; ausgewählte IDs behalten die Reihenfolge der Sammlung. Diese Optionen ändern keine Listen von Untersammlungen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9d7b6f3d63",
+      "msgctxt": null,
+      "msgid": "As printed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/authorCertainty.ts"
+      ],
+      "flags": [],
+      "msgstr": "Wie gedruckt",
       "msgstr_plural": null
     },
     {
@@ -31070,6 +31541,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a0b0ab46a6",
+      "msgctxt": null,
+      "msgid": "Nobody else is found by this name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/AddPerson.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Unter diesem Namen wird sonst niemand gefunden.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a0d631fc38",
       "msgctxt": null,
       "msgid": "This encrypted file is too large to download safely.",
@@ -31517,6 +32001,19 @@
       ],
       "flags": [],
       "msgstr": "Ihr Browser unterstützt das video-Element nicht.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a30fe73a03",
+      "msgctxt": null,
+      "msgid": "Gone afterwards",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Danach nicht mehr vorhanden",
       "msgstr_plural": null
     },
     {
@@ -33098,6 +33595,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "aa782dc3b4",
+      "msgctxt": null,
+      "msgid": "Both are marked as confirmed. Somebody has looked at each of them already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Beide sind als bestätigt markiert. Jeder der beiden Einträge wurde also schon geprüft.",
+      "msgstr_plural": null
+    },
+    {
       "id": "aaa11cf449",
       "msgctxt": null,
       "msgid": "Bookmarks are temporarily unavailable.",
@@ -34352,6 +34862,19 @@
       ],
       "flags": [],
       "msgstr": "Sie haben keine Berechtigung, diese Medienversion zu verknüpfen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b13c847f62",
+      "msgctxt": null,
+      "msgid": "Probably this person. The note says why.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wahrscheinlich diese Person. Die Notiz erklärt, warum.",
       "msgstr_plural": null
     },
     {
@@ -35753,6 +36276,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ba0c33d934",
+      "msgctxt": null,
+      "msgid": "Compare them",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/FindingRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Vergleichen",
+      "msgstr_plural": null
+    },
+    {
       "id": "ba0eeec0f1",
       "msgctxt": null,
       "msgid": "The collection could not be created.",
@@ -36090,6 +36626,19 @@
       ],
       "flags": [],
       "msgstr": "z. B. von, de, van der",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bb1de97207",
+      "msgctxt": null,
+      "msgid": "Photograph",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Foto",
       "msgstr_plural": null
     },
     {
@@ -36586,6 +37135,32 @@
       ],
       "flags": [],
       "msgstr": "Die Bibliothek bietet diese Sprache nicht an.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "be33cbf3c5",
+      "msgctxt": null,
+      "msgid": "has a biography",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "hat eine Biografie",
+      "msgstr_plural": null
+    },
+    {
+      "id": "be4cd976a8",
+      "msgctxt": null,
+      "msgid": "Nothing was saved. The library has a record with this name already:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/EditAuthorModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es wurde nichts gespeichert. In der Bibliothek gibt es bereits einen Eintrag mit diesem Namen:",
       "msgstr_plural": null
     },
     {
@@ -37320,6 +37895,19 @@
       ],
       "flags": [],
       "msgstr": "YouTube hat weder einen erfolgreichen Verarbeitungsnachweis noch eine positive Laufzeit geliefert.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c293ce864a",
+      "msgctxt": null,
+      "msgid": "Year of death",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Todesjahr",
       "msgstr_plural": null
     },
     {
@@ -38860,6 +39448,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "caaf463b69",
+      "msgctxt": null,
+      "msgid": "%d paper or chapter leads to the remaining person. The printed name stays.",
+      "msgid_plural": "%d papers and chapters lead to the remaining person. The printed names stay.",
+      "comments": [
+        "translators: %d: number of papers and chapters."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d Beitrag oder Kapitel führt dann zur verbleibenden Person. Der gedruckte Name bleibt.",
+        "%d Beiträge und Kapitel führen dann zur verbleibenden Person. Die gedruckten Namen bleiben."
+      ]
+    },
+    {
       "id": "cab405e23e",
       "msgctxt": null,
       "msgid": "The Library can no longer reach this file.",
@@ -39366,6 +39974,19 @@
         "%1$d von %2$d durchsucht",
         "%1$d von %2$d durchsucht"
       ]
+    },
+    {
+      "id": "cd8d7f5f69",
+      "msgctxt": null,
+      "msgid": "Works show the name they were printed with, and the search finds the person by it. Without this, works show the name of the record that stays. That is right for a misspelt name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/MergeAuthorsModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Werke zeigen den Namen, unter dem sie gedruckt wurden, und die Suche findet die Person darunter. Ohne diese Option zeigen die Werke den Namen des Eintrags, der bleibt. Das ist richtig bei einem falsch geschriebenen Namen.",
+      "msgstr_plural": null
     },
     {
       "id": "cd8f4511a6",
@@ -40128,6 +40749,23 @@
       ],
       "flags": [],
       "msgstr": "Die Google-Drive-Autorisierung hat sich während der Aktualisierung geändert. Bitte versuchen Sie es erneut.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d1bcd8a7fa",
+      "msgctxt": null,
+      "msgid": "%1$s becomes %2$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: Printed name today. 2: Printed name after the merge."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s wird zu %2$s",
       "msgstr_plural": null
     },
     {
@@ -43473,6 +44111,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e3373f2cf1",
+      "msgctxt": null,
+      "msgid": "Elsewhere",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Anderswo",
+      "msgstr_plural": null
+    },
+    {
       "id": "e368591c67",
       "msgctxt": null,
       "msgid": "You do not have permission to disconnect Google Drive.",
@@ -46432,6 +47083,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f2b1267a85",
+      "msgctxt": null,
+      "msgid": "Taken over",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wird übernommen",
+      "msgstr_plural": null
+    },
+    {
       "id": "f2b8f40d5b",
       "msgctxt": null,
       "msgid": "A person wrote this translation.",
@@ -47653,19 +48317,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "f8eee25db4",
-      "msgctxt": null,
-      "msgid": "Select the primary author profile. All other profiles selected will be deleted, and their items will be moved to the primary author.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/MergeAuthorsModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Wählen Sie das primäre Autorenprofil. Alle anderen ausgewählten Profile werden gelöscht, und ihre Einträge werden dem primären Autor zugeordnet.",
-      "msgstr_plural": null
-    },
-    {
       "id": "f8f03fb441",
       "msgctxt": null,
       "msgid": "Last 30 days",
@@ -48244,6 +48895,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "fc2354e294",
+      "msgctxt": null,
+      "msgid": "%d work",
+      "msgid_plural": "%d works",
+      "comments": [
+        "translators: %d: number of works that credit a person."
+      ],
+      "files": [
+        "src/components/modals/merge/MergeChanges.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d Werk",
+        "%d Werke"
+      ]
+    },
+    {
       "id": "fc24661a0c",
       "msgctxt": null,
       "msgid": "Term added successfully.",
@@ -48312,6 +48983,19 @@
         "js-format"
       ],
       "msgstr": "Bewertet mit %d von 5",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fcce613eb7",
+      "msgctxt": null,
+      "msgid": "It is known who this is.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/AuthorIdentityFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es ist bekannt, wer das ist.",
       "msgstr_plural": null
     },
     {
@@ -48584,6 +49268,19 @@
       ],
       "flags": [],
       "msgstr": "Ressourcentyp",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe00b67b6d",
+      "msgctxt": null,
+      "msgid": "Confirmed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/authorCertainty.ts"
+      ],
+      "flags": [],
+      "msgstr": "Bestätigt",
       "msgstr_plural": null
     },
     {

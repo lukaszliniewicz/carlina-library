@@ -16,6 +16,7 @@ php_tests=(
   tests/issue-order.test.php
   tests/issues.test.php
   tests/same-person.test.php
+  tests/author-people.test.php
   tests/reader-format-helper.test.php
   tests/library-display-assets-test.php
   tests/lms-document-upload-lifecycle.test.php
@@ -331,6 +332,7 @@ php_tests=(
   tests/version-toc-extractor.test.php
   tests/contents-entries.test.php
   tests/origins.test.php
+  tests/author-merge.test.php
   tests/migration-lifecycle-failure-regression.php
   tests/media-storage-regression.php
   tests/media-storage-reconciliation.test.php
