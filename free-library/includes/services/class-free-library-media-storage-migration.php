@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Files' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-files.php';
+}
+
 /** Manage item storage locks, safety checks, and explicit reconciliation. */
 class Free_Library_Media_Storage_Migration {
 	/**
@@ -397,7 +401,7 @@ class Free_Library_Media_Storage_Migration {
 				continue;
 			}
 			$filename  = self::drive_import_filename( $version );
-			$temporary = wp_tempnam( $filename );
+			$temporary = Free_Library_Files::temporary( $filename );
 			if ( ! $temporary ) {
 				self::record_error( $stats, 'gdrive:' . (int) $version->id, new WP_Error( 'free_library_storage_temp_failed', __( 'A temporary file could not be created.', 'free-library' ) ) );
 				continue;

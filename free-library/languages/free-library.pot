@@ -129,7 +129,7 @@ msgstr ""
 #: free-library/includes/class-free-library-google-drive-api.php:227
 #: free-library/includes/class-free-library-google-drive-api.php:231
 #: free-library/includes/class-free-library-google-drive-api.php:236
-#: free-library/includes/services/class-free-library-media-storage-migration.php:410
+#: free-library/includes/services/class-free-library-media-storage-migration.php:414
 msgid "The file could not be downloaded."
 msgstr ""
 
@@ -400,11 +400,11 @@ msgstr ""
 msgid "To stop receiving these emails, open %s"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-files.php:35
+#: free-library/includes/core/class-free-library-files.php:51
 msgid "The file was not written completely."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-files.php:37
+#: free-library/includes/core/class-free-library-files.php:53
 msgid "The file could not be written."
 msgstr ""
 
@@ -1777,8 +1777,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-item-command-service.php:628
 #: free-library/includes/services/class-free-library-item-command-service.php:638
 #: free-library/includes/services/class-free-library-item-order-service.php:100
-#: free-library/includes/services/class-free-library-media-storage-migration.php:40
-#: free-library/includes/services/class-free-library-media-storage-migration.php:126
+#: free-library/includes/services/class-free-library-media-storage-migration.php:44
+#: free-library/includes/services/class-free-library-media-storage-migration.php:130
 msgid "The Library item does not exist."
 msgstr ""
 
@@ -6133,50 +6133,50 @@ msgstr ""
 msgid "MP4 must be fast-start and contain H.264 video plus AAC audio."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:51
+#: free-library/includes/services/class-free-library-media-storage-migration.php:55
 msgid "The item storage state is being changed by another request. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:102
+#: free-library/includes/services/class-free-library-media-storage-migration.php:106
 msgid "Publicly addressable media cannot be attached to a private item until a controlled storage transition is available."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:139
+#: free-library/includes/services/class-free-library-media-storage-migration.php:143
 msgid "The item storage references could not be verified, so its visibility was not changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:220
+#: free-library/includes/services/class-free-library-media-storage-migration.php:224
 msgid "This item has publicly addressable media. Its visibility was not changed because a controlled private-storage transition is required."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:350
+#: free-library/includes/services/class-free-library-media-storage-migration.php:354
 msgid "The WordPress attachment source is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:402
+#: free-library/includes/services/class-free-library-media-storage-migration.php:406
 msgid "A temporary file could not be created."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:499
+#: free-library/includes/services/class-free-library-media-storage-migration.php:503
 msgid "The WordPress cover attachment is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:628
+#: free-library/includes/services/class-free-library-media-storage-migration.php:632
 msgid "The item storage references could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:629
+#: free-library/includes/services/class-free-library-media-storage-migration.php:633
 msgid "The storage binding could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:982
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1006
+#: free-library/includes/services/class-free-library-media-storage-migration.php:986
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1010
 msgid "The source file is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1025
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1034
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1041
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1029
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1038
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1045
 msgid "The copied file failed checksum verification."
 msgstr ""
 
