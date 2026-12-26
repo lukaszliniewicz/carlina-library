@@ -285,3 +285,31 @@ it('sends a signed-out reader of an open book to log in to save', () => {
     expect(save?.getAttribute('href')).toContain('/wp-login.php');
     expect(mockReaderArgs.at(-1)?.[2]).toBe(false);
 });
+
+it('says beside the copy that a program made it, and beside no other', () => {
+    const edition = { kind: 'text', source_format: 'pdf', source_version_id: 41 };
+    const note = 'Made by machine from the PDF. It may contain mistakes.';
+    render(book({ assets: [asset(41, 'pdf'), asset(44, 'epub', { edition })] }));
+    const copies = [...host.querySelectorAll('a[href^="/reader/"]')];
+    expect(copies.map((each) => each.textContent?.includes(note))).toEqual([true, false]);
+
+    // Also for somebody who goes on reading, whichever copy that was.
+    mockReader = readerState({
+        status: 'ready',
+        saved: false,
+        progress: {
+            id: 1,
+            item_id: 9,
+            version_id: 44,
+            format: 'epub',
+            locator: { type: 'epub', progression: 0.4 } as never,
+            progress_percent: 40,
+            last_read_at: '2026-12-01 10:00:00',
+            created_at: '2026-12-01 10:00:00',
+            updated_at: '2026-12-01 10:00:00',
+        },
+    });
+    render(book({ assets: [asset(41, 'pdf'), asset(44, 'epub', { edition })] }));
+    expect(host.textContent).toContain('Continue reading');
+    expect(host.textContent).toContain(`EPUB: ${note}`);
+});

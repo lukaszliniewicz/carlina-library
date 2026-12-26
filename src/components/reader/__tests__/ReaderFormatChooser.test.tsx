@@ -22,6 +22,7 @@ const copy = (overrides: Partial<ActionReadingCopy> = {}): ActionReadingCopy => 
     language_code: '',
     language_label: '',
     is_primary: false,
+    machine: null,
     ...overrides,
 });
 

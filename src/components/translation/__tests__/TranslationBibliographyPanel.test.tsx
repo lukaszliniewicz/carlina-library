@@ -5,6 +5,7 @@ import TranslationBibliographyPanel from '../TranslationBibliographyPanel';
 import { libraryReadRequest } from '../../../utils/libraryReadRequest';
 import { libraryRestTransport } from '../../../utils/libraryRestTransport';
 import { emptyProvenance, emptyRelation } from '../../../translation/resourceTranslation';
+import { noRights } from '../../../editions/rights';
 import type { BibliographyRead } from '../../../translation/bibliographyRecords';
 import { commentSettingsFixture } from '../../comments/commentTestFixture';
 
@@ -76,6 +77,7 @@ const snapshot = (overrides: Partial<BibliographyRead> = {}): BibliographyRead =
     language_codes: [],
     relations: [],
     provenance: emptyProvenance(),
+    rights: noRights(),
     ...overrides,
 });
 const versions = (itemId = 77) => ({
@@ -294,6 +296,40 @@ describe('bibliography editor current reads', () => {
         ).toBe('Keep this search');
         expect(host.querySelectorAll('select[id*="-version-"]')).toHaveLength(0);
         expect(host.querySelectorAll('textarea[id*="-citation-"]')).toHaveLength(1);
+    });
+});
+
+describe('the rights of the work', () => {
+    const reason = (text: string) =>
+        required(
+            [...host.querySelectorAll('label')]
+                .find((label) => label.textContent === text)
+                ?.querySelector<HTMLInputElement>('input[type="radio"]'),
+        );
+    test('are sent when they were changed, and a permission names who gave it', async () => {
+        await render();
+        expect(reason('Not stated').checked).toBe(true);
+        await act(async () => reason('We have permission').click());
+        await click('Save languages & relationships');
+        expect(patchMock).not.toHaveBeenCalled();
+        await editText(
+            required(host.querySelector<HTMLInputElement>('input[id$="-from"]')),
+            'The estate',
+        );
+        const rights = {
+            basis: 'permission' as const,
+            from: 'The estate',
+            date: '',
+            note: '',
+        };
+        patchMock.mockResolvedValueOnce(response(snapshot({ expected_revision: 6, rights })));
+        await click('Save languages & relationships');
+        expect(patchMock.mock.calls[0]?.[0].data).toMatchObject({ rights });
+
+        // Saved once, they do not go along with the next change of something else.
+        patchMock.mockResolvedValueOnce(response(snapshot({ expected_revision: 7, rights })));
+        await click('Save languages & relationships');
+        expect(patchMock.mock.calls[1]?.[0].data).not.toHaveProperty('rights');
     });
 });
 

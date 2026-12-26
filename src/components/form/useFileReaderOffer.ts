@@ -5,6 +5,7 @@ import { useSettings } from '../../contexts/SettingsContext';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import { isCurrentEditorSession, readEditorSession } from '../../utils/editorSession';
 import { createFileCommandKey, isWithdrawnFromReaders } from '../../utils/readerWithdrawal';
+import type { EditionRecord } from '../../editions/edition';
 import type { FileFormat } from './FileFormats';
 import type { CopiedFile } from './useCopyIntoLibrary';
 
@@ -17,6 +18,14 @@ export interface ReaderOfferCommit {
     expectedRevision: number;
 }
 
+/** An edition that was published from the editor, for it to adopt. */
+export interface PublishedEdition {
+    versionId: number;
+    edition: EditionRecord;
+    previousRevision: number;
+    revision: number;
+}
+
 /** What the file list needs to withdraw saved files from readers. */
 export interface FileReaderOfferContext {
     itemId: number;
@@ -25,6 +34,8 @@ export interface FileReaderOfferContext {
     /** Versions stored on this item when the editor loaded; only these can be changed. */
     savedVersionIds: readonly number[];
     onCommitted: (commit: ReaderOfferCommit) => void;
+    /** Takes over that a file which a program made is published. */
+    onPublished?: (published: PublishedEdition) => void;
     /** Takes over a file that was copied from its source into the Library. */
     onCopied?: (copied: CopiedFile) => void;
 }

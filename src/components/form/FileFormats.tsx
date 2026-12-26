@@ -14,6 +14,8 @@ import {
     type EditorSession,
 } from '../../utils/editorSession';
 import { isLegacyTranslatedDocumentVersion } from '../../translation/resourceTranslation';
+import type { EditionRecord } from '../../editions/edition';
+import { EditionNote } from './EditionNote';
 import { FileOriginNote } from './OriginNotes';
 import type { Origin } from './origins';
 import { useDraftRows } from '../../hooks/useDraftRows';
@@ -46,6 +48,8 @@ export interface FileFormat {
     source_metadata?: unknown;
     /** Where the saved file came from; the form only shows it. */
     origin?: Origin | null;
+    /** Set for a saved file that a program made; the form only shows it. */
+    edition?: EditionRecord;
 }
 
 interface FileFormatsProps {
@@ -308,6 +312,21 @@ const FileFormats = ({
                                 </button>
                             )}
                         </div>
+                    )}
+
+                    {format.edition && (
+                        <EditionNote
+                            edition={format.edition}
+                            waiting={format.readiness_status === 'waiting'}
+                            versionId={Number(format.id)}
+                            sourceName={
+                                formats.find(
+                                    ({ id }) => Number(id) === format.edition?.source_version_id,
+                                )?.original_filename ?? ''
+                            }
+                            context={readerOffer}
+                            disabled={changing}
+                        />
                     )}
 
                     {!allowTranslatedDocumentRole && isLegacyTranslatedDocumentVersion(format) && (

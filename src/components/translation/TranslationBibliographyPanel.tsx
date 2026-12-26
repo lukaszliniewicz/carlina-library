@@ -23,6 +23,8 @@ import Icon from '../Icon';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import ItemAutocomplete from '../form/ItemAutocomplete';
 import { useNotifications } from '../../contexts/NotificationsContext';
+import { RightsChoice } from '../editions/RightsChoice';
+import { isStated, noRights, type RightsDraft, sameRights } from '../../editions/rights';
 import {
     BibliographicRelationKind,
     BibliographyRelation,
@@ -133,6 +135,8 @@ const BibliographyEditor = ({
         return [];
     });
     const [provenance, setProvenance] = useState<TranslationProvenance>(emptyProvenance());
+    const [rights, setRights] = useState<RightsDraft>(noRights());
+    const [savedRights, setSavedRights] = useState<RightsDraft>(noRights());
     const [sourceTitles, setSourceTitles] = useState<Record<number, string>>({});
     const currentRelations = useRef<readonly RelationDraft[]>([]);
     useLayoutEffect(() => {
@@ -203,6 +207,8 @@ const BibliographyEditor = ({
                 })),
             );
             setProvenance(state.provenance);
+            setRights(state.rights);
+            setSavedRights(state.rights);
             setSiteLanguages(languages);
             setSourceTitles({});
         } catch (error: unknown) {
@@ -432,6 +438,10 @@ const BibliographyEditor = ({
             notify(__('A provenance field exceeds its maximum length.', 'free-library'), 'error');
             return;
         }
+        if (rights.basis !== '' && !isStated(rights)) {
+            notify(__('Say who gave the permission.', 'free-library'), 'error');
+            return;
+        }
         if (expectedRevision <= 0 || !Number.isSafeInteger(expectedRevision + 1)) {
             notify(
                 __(
@@ -461,6 +471,7 @@ const BibliographyEditor = ({
                 data: bibliographyPayload({
                     relations,
                     provenance,
+                    rights: sameRights(rights, savedRights) ? null : rights,
                     language_codes: languageCodes,
                     expected_revision: expectedRevision,
                 }),
@@ -533,6 +544,8 @@ const BibliographyEditor = ({
                 })),
             );
             setProvenance(result.provenance);
+            setRights(result.rights);
+            setSavedRights(result.rights);
             notify(__('Languages and relationships saved.', 'free-library'), 'success');
             onSaved?.({
                 previousRevision: expectedRevision,
@@ -1040,6 +1053,28 @@ const BibliographyEditor = ({
                                     ? __('Add another related work', 'free-library')
                                     : __('Add related work', 'free-library')}
                             </button>
+                        )}
+                        {canEditBibliography && (
+                            <div className="mb-4 max-w-xl">
+                                <RightsChoice
+                                    legend={__('Rights', 'free-library')}
+                                    value={rights}
+                                    onChange={setRights}
+                                >
+                                    <label
+                                        htmlFor={`${idPrefix}-rights-unstated`}
+                                        className="flex min-h-[44px] items-center gap-2.5 text-sm fl-text-text"
+                                    >
+                                        <input
+                                            id={`${idPrefix}-rights-unstated`}
+                                            type="radio"
+                                            checked={rights.basis === ''}
+                                            onChange={() => setRights(noRights())}
+                                        />
+                                        {__('Not stated', 'free-library')}
+                                    </label>
+                                </RightsChoice>
+                            </div>
                         )}
                         <details className="mb-4 rounded-lg border fl-border-border p-3">
                             <summary className="cursor-pointer text-sm font-semibold fl-text-link">
