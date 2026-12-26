@@ -48,6 +48,7 @@ final class Test_WPDB {
 	public $last_result = array();
 	/** Part of a query that fails. */
 	public $fault          = '';
+	public $fault_message  = 'the server has gone away';
 	private $in_transaction = false;
 	public PDO $pdo;
 
@@ -100,7 +101,10 @@ final class Test_WPDB {
 	}
 	/** What another request does just before the statement which reads the published lists. */
 	public ?Closure $meanwhile = null;
+	/** Reads made, to see that a page costs a fixed number. */
+	public int $reads = 0;
 	private function run( string $sql ): ?array {
+		++$this->reads;
 		$this->last_error = '';
 		if ( $this->meanwhile && str_contains( $sql, 'published_json, published_content_hash' ) ) {
 			$other           = $this->meanwhile;
@@ -108,7 +112,7 @@ final class Test_WPDB {
 			$other();
 		}
 		if ( '' !== $this->fault && str_contains( $sql, $this->fault ) ) {
-			$this->last_error = 'the server has gone away';
+			$this->last_error = $this->fault_message;
 			return null;
 		}
 		if ( preg_match( '/^SHOW TABLES LIKE (.+)$/', $sql, $m ) ) {
@@ -133,7 +137,7 @@ final class Test_WPDB {
 			$this->dbh            = (object) array( 'thread_id' => $this->dbh->thread_id + 1 );
 		}
 		if ( '' !== $this->fault && str_contains( $sql, $this->fault ) ) {
-			$this->last_error = 'the server has gone away';
+			$this->last_error = $this->fault_message;
 			return false;
 		}
 		if ( 'START TRANSACTION' === $sql ) {
@@ -229,7 +233,7 @@ function current_user_can() { return $GLOBALS['principal']['editor']; }
 function free_library_current_user_has_member_access() { return $GLOBALS['principal']['member']; }
 function free_library_is_editor_or_admin() { return $GLOBALS['principal']['editor']; }
 function free_library_can_user_access_item( $item, $type = 'view', $token = '' ) { return Free_Library_Policy_Service::allows_legacy_item_access( $item, $type, $token ); }
-function free_library_user_can_edit_item() { return $GLOBALS['principal']['editor']; }
+function free_library_user_can_edit_item( $item = null ) { return $GLOBALS['principal']['editor'] || in_array( (int) ( $item->id ?? 0 ), $GLOBALS['principal']['edits'] ?? array(), true ); }
 function groups_is_user_member( $user, $group ) { return in_array( (int) $group, $GLOBALS['principal']['groups'], true ); }
 function groups_get_user_groups() { return array( 'groups' => $GLOBALS['principal']['groups'] ); }
 function free_library_normalize_language_code( $value, $fallback = 'und' ) { $value = strtolower( trim( (string) $value ) ); return '' === $value ? $fallback : $value; }
@@ -269,6 +273,7 @@ require_once $root . 'services/class-free-library-item-read-service.php';
 require_once $root . 'services/class-free-library-version-toc-service.php';
 require_once $root . 'services/class-free-library-contents-index.php';
 require_once $root . 'services/class-free-library-contents-search.php';
+require_once $root . 'services/class-free-library-contributions.php';
 require_once $root . 'free-library-public-discovery.php';
 require_once $root . 'free-library-public-fallback.php';
 require_once $root . 'rest-api/class-free-library-rest-tocs-controller.php';
@@ -283,6 +288,8 @@ foreach (
 		'version_tocs (version_id INTEGER PRIMARY KEY, content_revision INT DEFAULT 1, draft_json TEXT, draft_source_kind TEXT, draft_source_fingerprint TEXT, draft_content_hash TEXT, draft_warnings_json TEXT, draft_updated_by INT, draft_updated_at TEXT, published_json TEXT, published_source_kind TEXT, published_source_fingerprint TEXT, published_content_hash TEXT, published_by INT, published_at TEXT, date_created TEXT, date_modified TEXT)',
 		'version_toc_authors (id INTEGER PRIMARY KEY, version_id INT, toc_entry_id TEXT, author_id INT, author_role TEXT, entry_state TEXT, display_name TEXT, date_created TEXT, date_modified TEXT)',
 		'version_toc_entries (id INTEGER PRIMARY KEY, version_id INT, toc_entry_id TEXT, position INT, label TEXT, names TEXT, page INT, page_label TEXT, content_hash TEXT, UNIQUE (version_id, toc_entry_id))',
+		// As MySQL, a deleted row's ID is not given again.
+		'version_toc_contributions (id INTEGER PRIMARY KEY AUTOINCREMENT, version_id INT, toc_entry_id TEXT, genre TEXT DEFAULT \'\', work_id INT, date_created TEXT, date_modified TEXT, UNIQUE (version_id, toc_entry_id))',
 		'authors (id INTEGER PRIMARY KEY, name TEXT, slug TEXT)',
 		'author_aliases (author_id INT, alias_name TEXT)',
 		'item_author_relationships (item_id INT, author_id INT, author_role TEXT, display_name TEXT)',
@@ -451,14 +458,14 @@ $answer = answer( array( 'search' => 'religion liberty' ) );
 same( array( 1, 1, 1, true ), array( $answer['total'], $answer['page'], $answer['pages'], $answer['complete'] ), 'PDF and EPUB of one item give one hit' );
 $hit = $answer['entries'][0];
 same(
-	array( 'id', 'version_id', 'label', 'page', 'page_label', 'contributors', 'reader_path', 'item' ),
+	array( 'id', 'version_id', 'label', 'page', 'page_label', 'contributors', 'reader_path', 'item', 'genre', 'also_in' ),
 	array_keys( $hit ),
 	'the shape of an entry'
 );
 same( array( 11, 63, '47' ), array( $hit['version_id'], $hit['page'], $hit['page_label'] ), 'the version the item page shows, and the pages' );
 same( "/reader/11?toc={$hit['id']}", $hit['reader_path'], 'the reader opens at the entry' );
 same( array( 'J. E. Carter', 5, 'j-elm-carter', 'J. Elm Carter' ), array( $hit['contributors'][0]['name'], $hit['contributors'][0]['author_id'], $hit['contributors'][0]['author_slug'], $hit['contributors'][0]['author_name'] ), 'contributors as published, with the person' );
-same( array( 'id' => 1, 'title' => 'Berlin Congress', 'slug' => 'volume-1', 'url' => 'https://library.example.test/library/item/volume-1/', 'date_display' => '1910', 'parent' => null ), $hit['item'], 'the item it stands in' );
+same( array( 'id' => 1, 'title' => 'Berlin Congress', 'slug' => 'volume-1', 'url' => 'https://library.example.test/library/item/volume-1/', 'date_display' => '1910', 'language_code' => 'en', 'parent' => null ), $hit['item'], 'the item it stands in' );
 $issue = answer( array( 'search' => '"volume 8"' ) )['entries'][0];
 same( array( 'id' => 7, 'title' => 'The Inquirer', 'slug' => 'volume-7', 'url' => 'https://library.example.test/library/item/volume-7/' ), $issue['item']['parent'], 'an issue stands under its periodical' );
 same( 'Berliner Kongress', answer( array( 'search' => 'religion', 'lang' => 'de' ) )['entries'][0]['item']['title'], 'the title of the item in the language asked for' );

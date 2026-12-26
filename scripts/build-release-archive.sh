@@ -299,6 +299,7 @@ REQUIRED_ENTRIES=(
 	'free-library/includes/core/class-free-library-issue-number.php'
 	'free-library/includes/core/class-free-library-issue-order.php'
 	'free-library/includes/services/class-free-library-issues.php'
+	'free-library/includes/services/class-free-library-contributions.php'
 	'free-library/includes/rest-api/class-free-library-rest-issues-controller.php'
 	'free-library/includes/core/class-free-library-source-page-text.php'
 	'free-library/includes/core/class-free-library-title-text.php'

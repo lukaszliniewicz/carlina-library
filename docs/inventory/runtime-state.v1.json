@@ -3951,6 +3951,16 @@
       "ownership": "One row for each published contents entry, to search by (ADR-0203). A copy of the published lists that is rebuilt from them; no export."
     },
     {
+      "key": "version_toc_contributions",
+      "suffix": "free_library_version_toc_contributions",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "What editors say an entry of a contents list is, and which entries are printings of one work (ADR-0208). Authoritative; removed with its entry or version; exported."
+    },
+    {
       "key": "origins",
       "suffix": "free_library_origins",
       "status": "database_service_created",
@@ -6466,6 +6476,28 @@
           "method": "WP_REST_Server::READABLE",
           "callback": "get_toc",
           "permission_callback": "__return_true",
+          "controller": "Free_Library_REST_TOCs_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-tocs-controller.php",
+            "anchor": "Free_Library_REST_TOCs_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/tocs/versions/(?P<id>[\\d]+)/contributions",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_contributions",
+          "permission_callback": "mutation_permissions_check",
+          "controller": "Free_Library_REST_TOCs_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-tocs-controller.php",
+            "anchor": "Free_Library_REST_TOCs_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/tocs/versions/(?P<id>[\\d]+)/contributions",
+          "method": "WP_REST_Server::EDITABLE",
+          "callback": "describe_contributions",
+          "permission_callback": "mutation_permissions_check",
           "controller": "Free_Library_REST_TOCs_Controller",
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-tocs-controller.php",
@@ -14251,8 +14283,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 36,
-        "table_mapping_count": 37,
+        "literal_create_table_count": 37,
+        "table_mapping_count": 38,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14266,6 +14298,7 @@
           "version_tocs",
           "version_toc_authors",
           "version_toc_entries",
+          "version_toc_contributions",
           "origins",
           "item_localizations",
           "item_localization_versions",
@@ -14310,6 +14343,7 @@
           "version_tocs",
           "version_toc_authors",
           "version_toc_entries",
+          "version_toc_contributions",
           "origins",
           "content_languages",
           "item_localizations",

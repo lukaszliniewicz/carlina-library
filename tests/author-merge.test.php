@@ -291,6 +291,7 @@ require_once $root . 'services/class-free-library-item-read-service.php';
 require_once $root . 'services/class-free-library-version-toc-service.php';
 require_once $root . 'services/class-free-library-contents-index.php';
 require_once $root . 'services/class-free-library-contents-search.php';
+require_once $root . 'services/class-free-library-contributions.php';
 require_once $root . 'free-library-public-discovery.php';
 require_once $root . 'free-library-public-fallback.php';
 require_once $root . 'services/class-free-library-author-service.php';

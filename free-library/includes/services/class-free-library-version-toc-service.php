@@ -650,6 +650,12 @@ final class Free_Library_Version_TOC_Service {
 			return $this->error( 'toc_schema_unavailable', 'The TOC storage is unavailable.', 503 );
 		}
 		global $wpdb;
+		if ( class_exists( 'Free_Library_Contributions' ) ) {
+			$forgotten = ( new Free_Library_Contributions() )->forget_version( (int) $version_id );
+			if ( is_wp_error( $forgotten ) ) {
+				return $forgotten;
+			}
+		}
 		$author_status = $this->toc_authors_schema_status();
 		if ( ! empty( $author_status['probe_failed'] ) ) {
 			return $this->error( 'toc_schema_unavailable', 'The TOC storage could not be checked.', 503 );
@@ -2325,6 +2331,20 @@ final class Free_Library_Version_TOC_Service {
 
 
 	/**
+	 * The IDs of every entry of a tree.
+	 *
+	 * @param array<int,array<string,mixed>> $entries Verified tree.
+	 * @return list<string>
+	 */
+	private function entry_ids( array $entries ): array {
+		$ids = array();
+		foreach ( $entries as $entry ) {
+			$ids = array_merge( $ids, array( (string) $entry['id'] ), $this->entry_ids( $entry['children'] ) );
+		}
+		return $ids;
+	}
+
+	/**
 	 * Apply the existing mutation while its ordinary transaction is owned here.
 	 *
 	 * @param mixed $version_id Exact target version identifier.
@@ -2424,6 +2444,13 @@ final class Free_Library_Version_TOC_Service {
 		$synced = $this->sync_author_relations( (int) $version_id, 'published', $published_entries );
 		if ( is_wp_error( $synced ) ) {
 			return $synced;
+		}
+		// Facts go with their entry (ADR-0208).
+		if ( class_exists( 'Free_Library_Contributions' ) ) {
+			$forgotten = ( new Free_Library_Contributions() )->forget_missing( (int) $version_id, $this->entry_ids( $published_entries ) );
+			if ( is_wp_error( $forgotten ) ) {
+				return $forgotten;
+			}
 		}
 		return $this->state_from_row( $version, $fresh );
 	}
