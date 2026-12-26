@@ -2553,4 +2553,27 @@ foreach ( array(
 	}
 }
 
+// An edition that waits to be published (ADR-0209): no save of the form publishes it.
+foreach ( array(
+	'media_version_waiting_primary' => array( 'is_primary' => true ),
+	'media_version_waiting_role'    => array( 'version_role' => 'subtitle' ),
+) as $code => $asked ) {
+	$db              = flp_reset();
+	$db->versions[7] = flp_row( array( 'readiness_status' => 'waiting' ) );
+	$before          = $db->versions;
+	flp_error( $service->save_versions( 2, array( array( 'id' => 7 ) + $asked ) ), $code );
+	flp_assert( $before === $db->versions, "A refused waiting edition is left as it was: $code." );
+}
+$db              = flp_reset();
+$db->versions[7] = flp_row( array( 'readiness_status' => 'waiting' ) );
+flp_assert( true === $service->save_versions( 2, array( array( 'id' => 7, 'variant_label' => 'Checked' ) ) ), 'The form saves with a waiting edition on the item.' );
+flp_assert( 'waiting' === $db->versions[7]['readiness_status'] && 'Checked' === $db->versions[7]['variant_label'], 'Saving leaves it waiting.' );
+
+// Nor is it linked to another item, where nothing would hide it with its original.
+$db                                  = flp_branch( 'reference_insert' );
+$db->versions[7]['readiness_status'] = 'waiting';
+$before                              = $db->versions;
+flp_error( $service->save_versions( 2, $branches['reference_insert'] ), 'media_version_waiting' );
+flp_assert( $before === $db->versions, 'No reference to a waiting edition is written.' );
+
 echo "Media version persistence regression passed ({$GLOBALS['flp_checks']} assertions: claim/reference/URL/YouTube, reads/writes/readback, ownership, private preflight, canonical retirement, partial batches).\n";
