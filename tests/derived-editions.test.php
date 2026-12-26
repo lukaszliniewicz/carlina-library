@@ -33,7 +33,7 @@ class WP_REST_Response {
 	public function header( $name, $value ) { $this->headers[ $name ] = $value; }
 }
 class Test_Request {
-	public function __construct( private array $params = array(), private ?array $body = null, private string $route = '' ) {}
+	public function __construct( private array $params = array(), private mixed $body = null, private string $route = '' ) {}
 	public function get_param( $name ) { return $this->params[ $name ] ?? null; }
 	public function get_json_params() { return $this->body; }
 	public function get_body_params() { return array(); }
@@ -123,6 +123,7 @@ final class IARF_Translation_Review_V1 {
 final class Free_Library_Local_Storage {
 	public function __construct( $initialize = true ) { unset( $initialize ); }
 	public function get_path( $reference ) { return $GLOBALS['paths'][ $reference ] ?? null; }
+	public static function is_protected_reference( $reference ) { return str_starts_with( (string) $reference, 'local://' ); }
 }
 final class Test_Drive_File {
 	public function __construct( private string $sha, private bool $trashed = false ) {}
@@ -389,6 +390,18 @@ refused( attach( request( $sha, array( 'source_sha256' => str_repeat( '0', 64 ) 
 refused( attach( request( $sha, array( 'staged_version_id' => 999 ) ) ), 'library_staged_version_not_found', 404, 'no staged file' );
 staged( 35, 'Two.', array( 'item_id' => 10 ) );
 refused( attach( request( $sha, array( 'staged_version_id' => 35 ) ) ), 'item_file_staged_attached', 409, 'an attached staged file' );
+// An upload with an address of its own could be read before it is published.
+foreach ( array(
+	41 => array( 'source_value' => 'uploads/open.epub' ),
+	42 => array( 'source_type' => 'media_library_id', 'source_value' => '9' ),
+	43 => array( 'source_type' => 'google_drive', 'source_value' => 'open' ),
+) as $id => $fields ) {
+	staged( $id, 'Open.', $fields );
+	refused( attach( request( $sha, array( 'staged_version_id' => $id ) ) ), 'edition_upload_public', 409, "an upload anybody can open {$id}" );
+}
+staged( 44, 'Kept.', array( 'source_type' => 'google_drive', 'source_value' => 'kept', 'source_metadata' => '{"library_private":true}' ) );
+$kept = attach( request( $sha, array( 'staged_version_id' => 44 ) ) );
+check( is_wp_error( $kept ) && 'edition_upload_public' !== $kept->get_error_code(), 'a file kept private in Drive is not one of them' );
 staged( 36, 'Two.', array( 'source_metadata' => '{"lms_claim":1}' ) );
 refused( attach( request( $sha, array( 'staged_version_id' => 36 ) ) ), 'item_file_staged_claimed', 409, 'a claimed staged file' );
 staged( 37, 'Two.', array( 'file_type' => 'pdf' ) );
@@ -519,6 +532,13 @@ $now = Free_Library_Derived_Editions::of_versions( array( $kept, 77 ) );
 check( array( 77 ) === array_keys( $now ) && '6' === (string) $now[77]['item_id'] && $was['content_hash'] === $now[77]['content_hash'] && $was['tool'] === $now[77]['tool'], 'to the link, with all it says' );
 check( $was['request_hash'] !== $now[77]['request_hash'], 'and the old request no longer answers with a file of another item' );
 
+// A corrected file takes the place of a link to an edition: the record comes from the file behind the link.
+$link = (object) array( 'id' => 78, 'item_id' => 5, 'source_version_id' => 77 );
+check( true === Free_Library_Derived_Editions::inherit( $link, 79, str_repeat( 'c', 64 ), 12 ), 'a link is replaced' );
+$now = Free_Library_Derived_Editions::of_versions( array( 77, 78, 79 ) );
+check( array( 77, 79 ) === array_keys( $now ) && '5' === (string) $now[79]['item_id'] && $was['tool'] === $now[79]['tool'] && 'sha256:' . str_repeat( 'c', 64 ) === $now[79]['content_hash'], 'what takes its place says what it is, on its own item' );
+check( true === Free_Library_Derived_Editions::inherit( (object) array( 'id' => 90, 'item_id' => 5, 'source_version_id' => 0 ), 91, str_repeat( 'd', 64 ), 12 ) && array() === Free_Library_Derived_Editions::of_versions( array( 91 ) ), 'an ordinary e-book gets no record' );
+
 // ------------------------------------------------------------ Where the original is.
 
 function from( array $fields, array $data = array(), ?object $drive = null ) {
@@ -631,6 +651,8 @@ check( 'private, no-store' === $private->headers['Cache-Control'], 'never cached
 refused( $controller->get_waiting( new Test_Request( array( 'per_page' => '0' ) ) ), 'edition_invalid_request', 400, 'a wrong page size' );
 check( 200 === $controller->get_waiting( new Test_Request() )->status, 'the list by route' );
 refused( $controller->attach_edition( new Test_Request( array( 'id' => 10 ), array( 'dry_run' => 'yes' ) ) ), 'edition_invalid_request', 400, 'dry_run is a boolean' );
+refused( $controller->attach_edition( new Test_Request( array( 'id' => 10 ), array( 'dry_run' => null ) ) ), 'edition_invalid_request', 400, 'and not nothing' );
+refused( $controller->attach_edition( new Test_Request( array( 'id' => 10 ), 5 ) ), 'edition_invalid_request', 400, 'a body that is a number' );
 
 // ------------------------------------------------------------ The same through MCP.
 

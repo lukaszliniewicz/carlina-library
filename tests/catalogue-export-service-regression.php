@@ -899,7 +899,7 @@ $wpdb->load(
 			'tool_version'      => '1.0',
 			'model'             => 'example-model',
 			'voice'             => '',
-			'settings'          => '{"pages":"all","api_key":"SECRET-MARKER"}',
+			'settings'          => '{"pages":"all","api_key":"SECRET-MARKER","input":"/srv/SECRET-MARKER/scan.pdf","from":"https://SECRET-MARKER.example/a","windows":"C:\\\\SECRET-MARKER","near":"../SECRET-MARKER","engine":"a/b","dpi":300}',
 			'made_at'           => '2026-01-07 10:00:00',
 			'brought_at'        => '2026-01-07 11:00:00',
 			'brought_by'        => 900000007,
@@ -1549,8 +1549,8 @@ try {
 			catalogue_export_assert(
 				array( 'brought_at', 'brought_through', 'content_hash', 'kind', 'made_at', 'model', 'published_at', 'published_through', 'settings', 'size', 'source_format', 'source_hash', 'source_version', 'tool', 'tool_version', 'voice' ) === $said_keys
 					&& 'waiting' === $record['readiness_status'] && null === $record['edition']['published_at'] && '2026-01-07T10:00:00Z' === $record['edition']['made_at']
-					&& array( 'pages' => 'all' ) === (array) $record['edition']['settings'],
-				'A full export says what a waiting edition was made of, and no account or secret.'
+					&& array( 'dpi' => 300, 'engine' => 'a/b', 'pages' => 'all' ) === (array) $record['edition']['settings'],
+				'A full export says what a waiting edition was made of, in a fixed order, and no account, secret, path or address.'
 			);
 		}
 		if ( 'toc:' === $record_kind ) {

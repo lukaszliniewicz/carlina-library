@@ -1064,6 +1064,7 @@ Success answers `201` `{ edition, replay: false, content_revision }`. The same k
 | `409 edition_source_changed` | Its bytes are not those of `source_sha256` |
 | `503 edition_source_unreadable` | The storage did not answer |
 | `404`, `403`, `409` as for `attach-epub` | The upload is missing, somebody else's, attached, claimed or not an EPUB |
+| `409 edition_upload_public` | The upload can be opened by an address of its own, so it would not wait unseen; new uploads never can |
 | `409 edition_exists` with `version_id`, `state` | The same bytes are an edition of this item already, also in the trash |
 | `409 edition_hash_mismatch` | The upload is not `sha256` |
 | `4xx item_file_*` | The upload is not a sound EPUB or is too large |

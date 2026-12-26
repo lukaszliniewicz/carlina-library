@@ -305,6 +305,7 @@ function routes( int $id, string $capability = '' ): array {
 			return $downloads->check_download_link_permissions( $plain ) ? $downloads->get_download_link( $plain ) : false;
 		},
 		'contents list'             => static fn() => $tocs->get_toc( new Test_Request( array( 'id' => $id ) ) ),
+		'contents list, wrongly'    => static fn() => $tocs->get_toc( new Test_Request( array( 'id' => $id, 'context' => 'bogus' ) ) ),
 		'contents list, editing'    => static fn() => $tocs->get_toc( new Test_Request( array( 'id' => $id, 'context' => 'edit' ) ) ),
 		'contents list, writing'    => static fn() => $tocs->mutation_permissions_check( new Test_Request( array( 'id' => $id ) ) ),
 		'contents list, published'  => static fn() => ( new Free_Library_Version_TOC_Service() )->public_state( $id ),

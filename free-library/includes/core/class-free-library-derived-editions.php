@@ -152,17 +152,19 @@ final class Free_Library_Derived_Editions {
 	}
 
 	/**
-	 * A corrected file that replaces an edition was still made by machine: it
-	 * keeps the record, with its own hash and size. Joins the caller's transaction.
+	 * A corrected file that replaces an edition, or a link to one, was still made
+	 * by machine: it keeps the record, with its own hash and size. Joins the
+	 * caller's transaction.
 	 *
-	 * @param int    $old_id Version that is replaced.
+	 * @param object $old    Version row that is replaced.
 	 * @param int    $new_id Version that takes its place.
 	 * @param string $sha256 Hash of the new file.
 	 * @param int    $bytes  Its size.
 	 * @return bool False when it could not be written. True also when the old version was no such edition.
 	 */
-	public static function inherit( int $old_id, int $new_id, string $sha256, int $bytes ): bool {
-		$rows = self::of_versions( array( $old_id ) );
+	public static function inherit( object $old, int $new_id, string $sha256, int $bytes ): bool {
+		$old_id = (int) $old->id;
+		$rows   = self::of_files( array( $old ) );
 		if ( null === $rows ) {
 			return false;
 		}
@@ -171,6 +173,7 @@ final class Free_Library_Derived_Editions {
 		}
 		$row = array(
 			'version_id'   => $new_id,
+			'item_id'      => (int) $old->item_id,
 			'request_hash' => hash( 'sha256', 'replaces|' . $old_id . '|' . $new_id ),
 			'content_hash' => 'sha256:' . $sha256,
 			'size_bytes'   => $bytes,

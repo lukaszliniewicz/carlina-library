@@ -1,9 +1,23 @@
 /** The one question before an edition is published, for a work whose rights nobody has stated yet. */
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { isStated, noRights, type RightsDraft, rightsPayload } from '../../editions/rights';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { RightsChoice } from './RightsChoice';
+
+/** Cancelling gives the keyboard back to the button that opened the question. */
+export const useFocusBack = () => {
+    const due = useRef(false);
+    const button = useCallback((element: HTMLButtonElement | null) => {
+        if (!element || !due.current) return;
+        due.current = false;
+        element.focus();
+    }, []);
+    const cancelled = () => {
+        due.current = true;
+    };
+    return { button, cancelled };
+};
 
 export function PublishEdition({
     busy,

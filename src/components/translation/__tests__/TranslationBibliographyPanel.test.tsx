@@ -309,6 +309,9 @@ describe('the rights of the work', () => {
     test('are sent when they were changed, and a permission names who gave it', async () => {
         await render();
         expect(reason('Not stated').checked).toBe(true);
+        // One group, so that the arrow keys reach all four.
+        expect(reason('Not stated').name).toBe(reason('We have permission').name);
+        expect(reason('Not stated').name).not.toBe('');
         await act(async () => reason('We have permission').click());
         await click('Save these details');
         expect(patchMock).not.toHaveBeenCalled();

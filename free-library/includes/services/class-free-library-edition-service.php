@@ -360,6 +360,9 @@ final class Free_Library_Edition_Service {
 		if ( is_wp_error( $usable ) ) {
 			return $usable;
 		}
+		if ( self::has_public_address( $staged ) ) {
+			return self::error( 'edition_upload_public', 409 );
+		}
 		$same = Free_Library_Derived_Editions::of_content( $item_id, 'sha256:' . $request['sha256'] );
 		if ( null === $same ) {
 			return self::unavailable();
@@ -391,6 +394,20 @@ final class Free_Library_Edition_Service {
 			'staged'    => $staged,
 			'file_name' => $file_name,
 		);
+	}
+
+	/**
+	 * Whether an uploaded file can be opened by its own address, past the
+	 * Library: such an edition would not wait unseen. New uploads never are.
+	 *
+	 * @param object $staged Version row.
+	 */
+	private static function has_public_address( object $staged ): bool {
+		$metadata = json_decode( (string) ( $staged->source_metadata ?? '' ), true );
+		if ( 'google_drive' === (string) $staged->source_type && is_array( $metadata ) && true === ( $metadata['library_private'] ?? null ) ) {
+			return false;
+		}
+		return is_wp_error( Free_Library_Media_Storage_Migration::assert_version_private_storage_safe( $staged ) );
 	}
 
 	/**
@@ -1087,6 +1104,7 @@ final class Free_Library_Edition_Service {
 			'edition_key_used'                 => __( 'This key was already used for another edition. Choose a new one.', 'free-library' ),
 			'edition_source_not_found'         => __( 'The original file is not a file of this item.', 'free-library' ),
 			'edition_source_unusable'          => __( 'An edition cannot be made from this file. It has to be a PDF that the item still has.', 'free-library' ),
+			'edition_upload_public'            => __( 'The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again.', 'free-library' ),
 			'edition_source_changed'           => __( 'The original file has changed since the edition was made from it.', 'free-library' ),
 			'edition_source_unreadable'        => __( 'The original file could not be read just now. Try again in a moment.', 'free-library' ),
 			'library_staged_version_not_found' => __( 'The staged file was not found.', 'free-library' ),

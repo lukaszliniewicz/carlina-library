@@ -1174,7 +1174,7 @@ final class Free_Library_Version_Navigation_Service {
 	 * @return WP_Error
 	 */
 	private function not_found() {
-		return new WP_Error( 'toc_version_not_found', 'The media version was not found.', array( 'status' => 404 ) );
+		return new WP_Error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), array( 'status' => 404 ) );
 	}
 
 	/**

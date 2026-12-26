@@ -9,7 +9,7 @@ import { isCurrentEditorSession, readEditorSession } from '../../utils/editorSes
 import { getLibraryUrl } from '../../utils/libraryAccess';
 import { createEditionsClient } from '../editions/editionsClient';
 import { madeWith, whatItIs, whoBroughtIt, whoPublishedIt } from '../editions/editionWords';
-import { PublishEdition } from '../editions/PublishEdition';
+import { PublishEdition, useFocusBack } from '../editions/PublishEdition';
 import { SourcesError } from '../manage/sources/sourcesTransport';
 import { errorSentence } from '../manage/sources/sourceWords';
 import { secondaryButtonClass } from '../ui/buttonStyles';
@@ -35,6 +35,7 @@ export function EditionNote({
     const [busy, setBusy] = useState(false);
     /** Whether the server asked why the work may be published. */
     const [asked, setAsked] = useState(false);
+    const { button, cancelled } = useFocusBack();
     const mounted = useRef(true);
     useEffect(() => {
         mounted.current = true;
@@ -46,7 +47,7 @@ export function EditionNote({
     const publish = async (rights: RightsDraft | null) => {
         const revision = context?.revision ?? null;
         const onPublished = context?.onPublished;
-        if (busy || !context || !onPublished || revision === null) return;
+        if (busy || disabled || !context || !onPublished || revision === null) return;
         const session = readEditorSession(settings);
         const here = () => mounted.current && isCurrentEditorSession(session);
         setBusy(true);
@@ -103,6 +104,7 @@ export function EditionNote({
                     </a>
                     {!asked && (
                         <button
+                            ref={button}
                             type="button"
                             className={secondaryButtonClass}
                             disabled={busy || disabled || context.revision === null}
@@ -115,9 +117,12 @@ export function EditionNote({
             )}
             {waiting && asked && (
                 <PublishEdition
-                    busy={busy}
+                    busy={busy || disabled}
                     onPublish={(rights) => void publish(rights)}
-                    onCancel={() => setAsked(false)}
+                    onCancel={() => {
+                        cancelled();
+                        setAsked(false);
+                    }}
                 />
             )}
         </div>

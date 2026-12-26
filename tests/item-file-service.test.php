@@ -2266,6 +2266,16 @@ $offer = array( 'version_id' => 601, 'expected_revision' => 9, 'idempotency_key'
 check( is_err( $svc->execute_reinstate( 60, $offer, 91 ), 'item_file_rights_missing' ) && is_err( $svc->preview_reinstate( 60, $offer, 91 ), 'item_file_rights_missing' ), 'a withdrawn edition is not offered again without rights' );
 $say( array( 'basis' => 'own' ) );
 check( is_array( $svc->execute_reinstate( 60, $offer, 91 ) ), 'with them it is' );
+// A link to an edition of another item: the record is that item's, so it cannot wait here to be published.
+$db->editions = array( $record( 700, '2026-01-01 00:00:00' ) );
+seed_version( $db, 602, array( 'item_id' => 60, 'file_type' => 'epub', 'source_value' => 'local://made', 'original_filename' => 'made.epub', 'source_version_id' => 700 ) );
+$revision = (int) $db->items[60]['content_revision'];
+$svc->execute_trash( 60, array( 'version_id' => 602, 'expected_revision' => $revision, 'idempotency_key' => 'linked-trash-000001' ), 91 );
+$say( null );
+$back = array( 'version_id' => 602, 'expected_revision' => $revision + 1, 'idempotency_key' => 'linked-restore-0001' );
+check( is_err( $svc->preview_restore( 60, $back, 91 ), 'item_file_rights_missing' ) && is_err( $svc->execute_restore( 60, $back, 91 ), 'item_file_rights_missing' ) && 'trashed' === $db->versions[602]['readiness_status'], 'a link to an edition stays in the trash until the item states its rights' );
+$say( array( 'basis' => 'own' ) );
+check( is_array( $svc->execute_restore( 60, $back, 91 ) ) && 'ready' === $db->versions[602]['readiness_status'], 'and returns as it was once it does' );
 
 fwrite( STDOUT, "\npass={$pass} fail={$fail}\n" );
 exit( $fail > 0 ? 1 : 0 );

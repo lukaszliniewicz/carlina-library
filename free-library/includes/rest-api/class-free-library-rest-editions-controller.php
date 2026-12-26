@@ -180,7 +180,7 @@ class Free_Library_REST_Editions_Controller extends WP_REST_Controller {
 		if ( ! $data ) {
 			$data = $request->get_body_params();
 		}
-		$dry_run = array_key_exists( 'dry_run', $data ) ? $data['dry_run'] : false;
+		$dry_run = is_array( $data ) ? ( array_key_exists( 'dry_run', $data ) ? $data['dry_run'] : false ) : null;
 		if ( ! is_bool( $dry_run ) ) {
 			return new WP_Error( 'edition_invalid_request', __( 'The request is incomplete or a value in it is not valid. Check what you typed.', 'free-library' ), array( 'status' => 400 ) );
 		}

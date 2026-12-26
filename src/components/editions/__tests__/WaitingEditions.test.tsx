@@ -189,6 +189,27 @@ test('shows why something was refused and reads the list again', async () => {
     expect(button('Discard').disabled).toBe(false);
 });
 
+test('says why something was refused also when nothing waits any more', async () => {
+    let waiting = [row()];
+    mockAnswer = ({ method }) => {
+        if (method === 'GET') return { data: list(waiting) };
+        waiting = [];
+        return { status: 409, data: { code: 'x', message: 'Somebody discarded it.' } };
+    };
+    await show();
+    await press(button('Discard'));
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('Somebody discarded it.');
+});
+
+test('gives the keyboard back to the button when the question is cancelled', async () => {
+    mockAnswer = () => ({ data: list([row(), row({}, 35)]) });
+    await show();
+    await press(button('Publish'));
+    await press(button('Cancel'));
+    expect(document.activeElement).toBe(button('Publish'));
+    expect(writes()).toEqual([]);
+});
+
 test('says when the list cannot be read, and tries again', async () => {
     mockAnswer = () => ({ status: 503, data: { code: 'editions_unavailable', message: '' } });
     await show();

@@ -150,6 +150,15 @@ test('publishes, asking for the rights only when the item has none', async () =>
     );
 });
 
+test('gives the keyboard back to the button when the question is cancelled', async () => {
+    mockAnswers.push({ status: 409, data: { code: 'edition_rights_missing', message: '' } });
+    await render([scan, waiting]);
+    await press(button('Publish'));
+    await press(button('Cancel'));
+    expect(document.activeElement).toBe(button('Publish'));
+    expect(mockCalls).toHaveLength(1);
+});
+
 test('shows any other refusal, and offers nothing while the item is in conflict', async () => {
     mockAnswers.push({ status: 409, data: { code: 'other', message: 'The file is gone.' } });
     await render([scan, waiting]);

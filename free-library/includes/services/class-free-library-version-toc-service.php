@@ -2045,7 +2045,7 @@ final class Free_Library_Version_TOC_Service {
 				return $this->error( 'toc_version_lookup_failed', 'The media version could not be loaded.', 503 );
 			}
 			if ( null === $row ) {
-				return $this->error( 'toc_version_not_found', 'The media version was not found.', 404 );
+				return $this->error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), 404 );
 			}
 			return $row;
 		} catch ( Throwable $error ) {

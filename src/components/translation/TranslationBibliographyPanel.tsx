@@ -1060,20 +1060,8 @@ const BibliographyEditor = ({
                                     legend={__('Rights', 'free-library')}
                                     value={rights}
                                     onChange={setRights}
-                                >
-                                    <label
-                                        htmlFor={`${idPrefix}-rights-unstated`}
-                                        className="flex min-h-[44px] items-center gap-2.5 text-sm fl-text-text"
-                                    >
-                                        <input
-                                            id={`${idPrefix}-rights-unstated`}
-                                            type="radio"
-                                            checked={rights.basis === ''}
-                                            onChange={() => setRights(noRights())}
-                                        />
-                                        {__('Not stated', 'free-library')}
-                                    </label>
-                                </RightsChoice>
+                                    mayBeOpen
+                                />
                             </div>
                         )}
                         <details className="mb-4 rounded-lg border fl-border-border p-3">

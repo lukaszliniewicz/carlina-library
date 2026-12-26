@@ -1919,7 +1919,10 @@ class Free_Library_Item_Write_Service {
 		if ( ! $existing || 'google_drive' !== (string) $existing->source_type ) {
 			return new WP_Error( 'provider_claim_not_found', __( 'The claimed Google Drive upload was not found.', 'free-library' ), array( 'status' => 404 ) );
 		}
-		if ( 'ready' !== (string) ( $existing->readiness_status ?? 'ready' ) ) {
+		// An edition that waits to be published is saved with its item, and goes on waiting (ADR-0209).
+		$state = (string) ( $existing->readiness_status ?? 'ready' );
+		$waits = Free_Library_Derived_Editions::WAITING === $state && $target_item_id > 0 && (int) $existing->item_id === (int) $target_item_id;
+		if ( 'ready' !== $state && ! $waits ) {
 			return new WP_Error( 'provider_claim_not_ready', __( 'The claimed Google Drive upload is not ready.', 'free-library' ), array( 'status' => 409 ) );
 		}
 

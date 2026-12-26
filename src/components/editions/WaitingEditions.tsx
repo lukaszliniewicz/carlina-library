@@ -12,7 +12,7 @@ import { count, errorSentence } from '../manage/sources/sourceWords';
 import { quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { createEditionsClient, type Waiting, type WaitingRow } from './editionsClient';
 import { madeWith, whatItIs, whoBroughtIt } from './editionWords';
-import { PublishEdition } from './PublishEdition';
+import { PublishEdition, useFocusBack } from './PublishEdition';
 
 type Done =
     | { act: 'published'; title: string; url: string | null }
@@ -107,7 +107,7 @@ export default function WaitingEditions() {
         });
 
     if (!waiting) return unread ? <Problem sentence={unread} again={() => void read()} /> : null;
-    if (!waiting.total && !done) return null;
+    if (!waiting.total && !done && !refusal && !unread) return null;
     return (
         <section aria-labelledby="fl-waiting-editions" className="mb-10" aria-busy={busy}>
             <h2 id="fl-waiting-editions" className="m-0 text-xl font-bold fl-text-text">
@@ -255,6 +255,7 @@ function Row({
     onDiscard: () => void;
 }) {
     const { item, edition } = row;
+    const { button, cancelled } = useFocusBack();
     const title = item.title || __('Untitled', 'free-library');
     return (
         <li className="m-0 border-b py-4 fl-border-border">
@@ -318,6 +319,7 @@ function Row({
                     {!asked && (
                         <>
                             <button
+                                ref={button}
                                 type="button"
                                 className={secondaryButtonClass}
                                 disabled={busy}
@@ -347,7 +349,16 @@ function Row({
                     )}
                 </div>
             </div>
-            {asked && <PublishEdition busy={busy} onPublish={onPublish} onCancel={onCancel} />}
+            {asked && (
+                <PublishEdition
+                    busy={busy}
+                    onPublish={onPublish}
+                    onCancel={() => {
+                        cancelled();
+                        onCancel();
+                    }}
+                />
+            )}
         </li>
     );
 }

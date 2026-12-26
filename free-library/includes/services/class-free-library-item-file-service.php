@@ -2897,7 +2897,7 @@ class Free_Library_Item_File_Service {
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'item_file_replace_failed', 500 ) );
 			}
 			// A corrected e-book made by machine is still one, so the record goes with it.
-			if ( 'epub' === $format && ! Free_Library_Derived_Editions::inherit( $normalized['old_version_id'], $normalized['staged_version_id'], $materialized['sha256'], (int) $materialized['bytes'] ) ) {
+			if ( 'epub' === $format && ! Free_Library_Derived_Editions::inherit( $locked_old, $normalized['staged_version_id'], $materialized['sha256'], (int) $materialized['bytes'] ) ) {
 				$this->cleanup_temp( $materialized );
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'item_file_replace_failed', 500 ) );
 			}
@@ -4282,12 +4282,18 @@ class Free_Library_Item_File_Service {
 		}
 		// Restoring never publishes: an edition that nobody published, or whose
 		// item no longer says why it may be, waits again and is not the main file (ADR-0209).
-		$records = Free_Library_Derived_Editions::of_versions( array( (int) $version->id ) );
+		$records = Free_Library_Derived_Editions::of_files( array( $version ) );
 		if ( null === $records ) {
 			return self::invalid( 'item_file_database_unavailable', 500 );
 		}
-		$record = $records[ (int) $version->id ] ?? null;
-		if ( null !== $record && ( null === ( $record['published_at'] ?? null ) || null === Free_Library_Bibliography_Service::rights_from_extra( $item->extra_data ?? null ) ) ) {
+		$record  = $records[ (int) $version->id ] ?? null;
+		$covered = null === $record || null !== Free_Library_Bibliography_Service::rights_from_extra( $item->extra_data ?? null );
+		if ( null !== $record && (int) $record['version_id'] !== (int) $version->id ) {
+			// A link to an edition of another item has no record of its own, so nobody could publish it here.
+			if ( ! $covered ) {
+				return self::invalid( 'item_file_rights_missing', 409 );
+			}
+		} elseif ( null !== $record && ( null === ( $record['published_at'] ?? null ) || ! $covered ) ) {
 			return array(
 				'primary' => false,
 				'state'   => Free_Library_Derived_Editions::WAITING,

@@ -1,8 +1,7 @@
 /** Why this library may publish the work: one of three reasons, stated once for an item. */
-import type { ReactNode } from 'react';
 import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { type Basis, RIGHTS_LIMITS, type RightsDraft } from '../../editions/rights';
+import { type Basis, noRights, RIGHTS_LIMITS, type RightsDraft } from '../../editions/rights';
 
 const REASONS: { basis: Basis; label: () => string }[] = [
     {
@@ -20,14 +19,14 @@ export function RightsChoice({
     onChange,
     disabled = false,
     legend = __('Why may this library publish it?', 'free-library'),
-    children,
+    mayBeOpen = false,
 }: {
     value: RightsDraft;
     onChange: (next: RightsDraft) => void;
     disabled?: boolean;
     legend?: string;
-    /** More to choose from, below the three reasons. */
-    children?: ReactNode;
+    /** Offer "Not stated" as well. */
+    mayBeOpen?: boolean;
 }) {
     const id = useId();
     const field = (
@@ -78,7 +77,21 @@ export function RightsChoice({
                         {label()}
                     </label>
                 ))}
-                {children}
+                {mayBeOpen && (
+                    <label
+                        htmlFor={`${id}-open`}
+                        className="flex min-h-[44px] items-center gap-2.5 text-sm fl-text-text"
+                    >
+                        <input
+                            id={`${id}-open`}
+                            type="radio"
+                            name={id}
+                            checked={value.basis === ''}
+                            onChange={() => onChange(noRights())}
+                        />
+                        {__('Not stated', 'free-library')}
+                    </label>
+                )}
             </div>
             {value.basis === 'permission' && (
                 <>

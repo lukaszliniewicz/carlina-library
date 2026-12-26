@@ -413,6 +413,15 @@ $db->versions[ 299 ] = [ 'id' => 299, 'item_id' => 77, 'author_id' => 9, 'source
 $resolve_claim = $writer_reflection->getMethod( 'resolve_claimed_gdrive_version' );
 $attached_claim = $resolve_claim->invoke( $writer, [ 'id' => 299 ], 42 );
 subtitle_revision_assert( is_wp_error( $attached_claim ) && 'rest_forbidden_version_reference' === $attached_claim->get_error_code(), 'The item writer must reject an attached cross-item reference before manager authority.' );
+// An edition that waits is saved with its own item; nobody else may name it, and other states stay refused.
+$db->versions[ 298 ] = [ 'readiness_status' => 'waiting', 'item_id' => 42, 'id' => 298 ] + $db->versions[ 299 ];
+$waiting_claim = $resolve_claim->invoke( $writer, [ 'id' => 298 ], 42 );
+subtitle_revision_assert( is_array( $waiting_claim ) && 'waiting' === $waiting_claim['readiness_status'], 'An item with a waiting edition is saved, and the edition goes on waiting.' );
+foreach ( [ [ 'waiting', 77 ], [ 'waiting', 0 ], [ 'trashed', 42 ] ] as [ $refused_state, $refused_item ] ) {
+	$db->versions[ 298 ] = [ 'readiness_status' => $refused_state, 'item_id' => $refused_item ] + $db->versions[ 298 ];
+	$refused_claim       = $resolve_claim->invoke( $writer, [ 'id' => 298 ], 42 );
+	subtitle_revision_assert( is_wp_error( $refused_claim ) && 'provider_claim_not_ready' === $refused_claim->get_error_code(), 'A file in another state, or one that waits elsewhere, is not claimed.' );
+}
 $db->versions[ 300 ] = [ 'id' => 300, 'item_id' => 0, 'author_id' => 9, 'source_type' => 'google_drive', 'source_value' => 'drive-300', 'readiness_status' => 'ready', 'is_encrypted' => 0, 'original_filename' => 'staged.pdf', 'file_type' => 'application/pdf' ];
 $staged_manager_claim = $resolve_claim->invoke( $writer, [ 'id' => 300 ], 42 );
 subtitle_revision_assert( is_array( $staged_manager_claim ) && 300 === $staged_manager_claim['id'], 'The item writer manager may claim an unattached staged row.' );

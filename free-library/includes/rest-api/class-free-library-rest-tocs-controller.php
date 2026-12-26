@@ -218,6 +218,10 @@ class Free_Library_REST_TOCs_Controller {
 		if ( is_wp_error( $version ) ) {
 			return $version;
 		}
+		// Before anything else is said of the request: there is no such file for this person.
+		if ( $this->is_hidden( $version ) ) {
+			return $this->error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), 404 );
+		}
 		$raw_context = $request->get_param( 'context' );
 		if ( null !== $raw_context && ! is_scalar( $raw_context ) ) {
 			return $this->error( 'toc_context_invalid', __( 'context must be view or edit.', 'free-library' ), 400 );
@@ -228,10 +232,6 @@ class Free_Library_REST_TOCs_Controller {
 		}
 		if ( ! in_array( $context, array( 'view', 'edit' ), true ) ) {
 			return $this->error( 'toc_context_invalid', __( 'context must be view or edit.', 'free-library' ), 400 );
-		}
-
-		if ( $this->is_hidden( $version ) ) {
-			return $this->error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), 404 );
 		}
 
 		if ( 'edit' === $context ) {

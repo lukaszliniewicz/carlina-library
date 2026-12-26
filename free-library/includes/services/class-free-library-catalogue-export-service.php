@@ -2240,8 +2240,14 @@ final class Free_Library_Catalogue_Export_Service {
 			'tool_version'      => (string) $edition['tool_version'],
 			'model'             => (string) $edition['model'],
 			'voice'             => (string) $edition['voice'],
-			// The settings are the program's own words, cleaned like every free-form value.
-			'settings'          => (object) $this->filter_json( is_array( $settings ) ? $settings : array(), 0 ),
+			// The settings are the program's own words, cleaned like every free-form value. One that
+			// names a file or an address says where the program ran, not how the edition was made.
+			'settings'          => (object) $this->sort_json_keys(
+				array_filter(
+					(array) $this->filter_json( is_array( $settings ) ? $settings : array(), 0 ),
+					static fn( $value ): bool => ! is_string( $value ) || 1 !== preg_match( '#^\s*(?:[/~\\\\]|\.{1,2}[/\\\\]|[A-Za-z]:[/\\\\])|://#', $value )
+				)
+			),
 			'made_at'           => $utc( $edition['made_at'] ),
 			'brought_at'        => $utc( $edition['brought_at'] ),
 			'brought_through'   => (string) $edition['brought_through'],
