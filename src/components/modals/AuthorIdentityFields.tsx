@@ -40,7 +40,7 @@ export default function AuthorIdentityFields({
     return (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <fieldset className="m-0 border-0 p-0">
-                <legend className="mb-2 w-full border-b p-0 pb-1 font-bold fl-text-text">
+                <legend className="mb-2 w-full border-b p-0 pb-1 text-lg font-bold fl-text-text">
                     {__('Who this is', 'free-library')}
                 </legend>
                 {CERTAINTIES.map((value) => (
@@ -76,7 +76,7 @@ export default function AuthorIdentityFields({
                 </p>
             </fieldset>
             <fieldset className="m-0 border-0 p-0">
-                <legend className="mb-2 w-full border-b p-0 pb-1 font-bold fl-text-text">
+                <legend className="mb-2 w-full border-b p-0 pb-1 text-lg font-bold fl-text-text">
                     {__('Elsewhere', 'free-library')}
                 </legend>
                 {schemes.map((scheme) => {

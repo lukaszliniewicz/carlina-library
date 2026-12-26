@@ -5,6 +5,10 @@ export interface AuthorSearchResult {
     author_type?: 'custom' | 'network';
     photo_url: string;
     network_user_name: string;
+    /** What tells people of one name apart, where it is known. */
+    years?: string;
+    other_names?: string[];
+    note?: string;
 }
 
 export type AuthorSelection = AuthorSearchResult | { id: 0; name: string; author_type: 'custom' };
@@ -30,6 +34,24 @@ export const readAuthorPhotoUrl = (value: unknown): string => {
             return invalid();
     }
     return photo;
+};
+
+const words = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+
+const readWhatTellsApart = (row: Record<string, unknown>) => {
+    const [born, died, note] = [row.date_of_birth, row.date_of_death, row.certainty_note].map(
+        words,
+    );
+    const names = (Array.isArray(row.aliases) ? row.aliases : [])
+        .map((alias: unknown) =>
+            words(alias && typeof alias === 'object' ? (alias as { name?: unknown }).name : ''),
+        )
+        .filter(Boolean);
+    return {
+        ...(born || died ? { years: `${born || '?'}–${died}` } : {}),
+        ...(names.length ? { other_names: names } : {}),
+        ...(note ? { note } : {}),
+    };
 };
 
 export const readAuthorSearchResult = (value: unknown): AuthorSearchResult => {
@@ -60,6 +82,7 @@ export const readAuthorSearchResult = (value: unknown): AuthorSearchResult => {
         ...(type === 'custom' || type === 'network' ? { author_type: type } : {}),
         photo_url: photo,
         network_user_name: networkName,
+        ...readWhatTellsApart(row),
     };
 };
 

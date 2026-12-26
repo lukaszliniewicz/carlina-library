@@ -306,17 +306,21 @@ const AuthorProfile = () => {
                                         {__('View profile', 'free-library')}
                                     </a>
                                 )}
-                                {author.identifiers.map(({ scheme, url }) => (
-                                    <a
-                                        key={scheme}
-                                        href={url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center py-0.5 text-sm fl-text-link underline"
-                                    >
-                                        {schemeLabel(scheme)}
-                                    </a>
-                                ))}
+                                {author.identifiers.length > 0 && (
+                                    <span className="inline-flex flex-wrap gap-x-3">
+                                        {author.identifiers.map(({ scheme, url }) => (
+                                            <a
+                                                key={scheme}
+                                                href={url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center py-0.5 text-sm fl-text-link underline"
+                                            >
+                                                {schemeLabel(scheme)}
+                                            </a>
+                                        ))}
+                                    </span>
+                                )}
                             </div>
 
                             {author.bio && (
