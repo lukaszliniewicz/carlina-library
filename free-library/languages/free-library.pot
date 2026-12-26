@@ -4308,47 +4308,47 @@ msgstr ""
 msgid "Give words to search for, or a person."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:266
+#: free-library/includes/services/class-free-library-contributions.php:272
 msgid "Give between 1 and 500 entries."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:272
+#: free-library/includes/services/class-free-library-contributions.php:278
 msgid "Every entry needs its ID."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:276
+#: free-library/includes/services/class-free-library-contributions.php:282
 msgid "An entry is named twice."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:280
+#: free-library/includes/services/class-free-library-contributions.php:286
 msgid "An entry has an unsupported field."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:286
+#: free-library/includes/services/class-free-library-contributions.php:292
 msgid "That genre is not known."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:294
+#: free-library/includes/services/class-free-library-contributions.php:300
 msgid "same_as takes version_id and entry_id, or null."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:343
+#: free-library/includes/services/class-free-library-contributions.php:349
 msgid "You may not edit this table of contents."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:438
+#: free-library/includes/services/class-free-library-contributions.php:444
 msgid "The list has no entry with that ID. Read it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:1108
+#: free-library/includes/services/class-free-library-contributions.php:1114
 msgid "The entries are being changed by somebody else. Nothing was saved; try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:1113
+#: free-library/includes/services/class-free-library-contributions.php:1119
 msgid "What is known about the entries cannot be read or saved at the moment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contributions.php:1138
+#: free-library/includes/services/class-free-library-contributions.php:1144
 msgid "The other entry was not found."
 msgstr ""
 
