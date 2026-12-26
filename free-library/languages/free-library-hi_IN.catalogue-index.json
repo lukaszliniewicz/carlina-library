@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.193",
   "locale": "hi_IN",
-  "po_sha256": "0f42fe2f70cdd62f502d89571a7194d6b8eacea31388766a78b56082267a24ac",
+  "po_sha256": "6741aa7098a6827b5bcc3b7345a7087015778960158b3bd16246aa1a4cd7cbc0",
   "nplurals": 2,
   "entries": [
     {
@@ -44,19 +44,6 @@
       ],
       "flags": [],
       "msgstr": "आपकी डिस्प्ले सेटिंग्स बिना सहेजी हैं। आइटम चयन पहले ही सहेजे जा चुके हैं।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "0046425afe",
-      "msgctxt": null,
-      "msgid": "Translations & editions",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/translation/TranslationBibliographyPanel.tsx"
-      ],
-      "flags": [],
-      "msgstr": "अनुवाद एवं संस्करण",
       "msgstr_plural": null
     },
     {
@@ -1193,6 +1180,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "055b61a29f",
+      "msgctxt": null,
+      "msgid": "Readers do not see this file yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/EditionNote.tsx",
+        "src/components/reader/ReaderWorkspaceSidebar.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पाठकों को यह फ़ाइल अभी नहीं दिखती",
+      "msgstr_plural": null
+    },
+    {
       "id": "0573799646",
       "msgctxt": null,
       "msgid": "Search queries may contain no more than 5 excluded fragments.",
@@ -1488,6 +1489,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "068109fd3f",
+      "msgctxt": null,
+      "msgid": "Not stated",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/translation/TranslationBibliographyPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "नहीं बताया गया",
+      "msgstr_plural": null
+    },
+    {
       "id": "069af817da",
       "msgctxt": null,
       "msgid": "Add Occurrence",
@@ -1617,6 +1631,19 @@
       ],
       "flags": [],
       "msgstr": "अपने आइटम हटाएँ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "077d8918be",
+      "msgctxt": null,
+      "msgid": "We have permission",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/RightsChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "हमारे पास अनुमति है",
       "msgstr_plural": null
     },
     {
@@ -2577,6 +2604,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0c86cc9b74",
+      "msgctxt": null,
+      "msgid": "An edition that is waiting to be published cannot be turned into a subtitle.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "प्रकाशन की प्रतीक्षा कर रहे संस्करण को सबटाइटल में नहीं बदला जा सकता।",
+      "msgstr_plural": null
+    },
+    {
       "id": "0c953ab32c",
       "msgctxt": null,
       "msgid": "Something went wrong.",
@@ -3428,6 +3468,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "10e1c01593",
+      "msgctxt": null,
+      "msgid": "Why may this library publish it?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/RightsChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह लाइब्रेरी इसे किस आधार पर प्रकाशित कर सकती है?",
+      "msgstr_plural": null
+    },
+    {
       "id": "113af97940",
       "msgctxt": null,
       "msgid": "Film",
@@ -3640,6 +3693,23 @@
         "js-format"
       ],
       "msgstr": "सेक्शन %d",
+      "msgstr_plural": null
+    },
+    {
+      "id": "11dedf85c8",
+      "msgctxt": null,
+      "msgid": "Made by machine from the %s. It may contain mistakes.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: file format such as PDF."
+      ],
+      "files": [
+        "src/editions/edition.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s से मशीन द्वारा बनाया गया। इसमें गलतियाँ हो सकती हैं।",
       "msgstr_plural": null
     },
     {
@@ -6076,6 +6146,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "1e8b598bb5",
+      "msgctxt": null,
+      "msgid": "Publish the edition of “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of a book."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” का संस्करण प्रकाशित करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "1e91e3cd52",
       "msgctxt": "translation review",
       "msgid": "Suggested by %s",
@@ -7792,6 +7879,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "27efb7274c",
+      "msgctxt": null,
+      "msgid": "Read it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx",
+        "src/components/form/EditionNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इसे पढ़ें",
+      "msgstr_plural": null
+    },
+    {
       "id": "27fdfe9d8c",
       "msgctxt": "translation review",
       "msgid": "Open work",
@@ -8510,6 +8611,20 @@
       ],
       "flags": [],
       "msgstr": "अपनाने का प्रीव्यू छोड़ें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2aeb052830",
+      "msgctxt": null,
+      "msgid": "Rights",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/DynamicMetadataRenderer.tsx",
+        "src/components/translation/TranslationBibliographyPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अधिकार",
       "msgstr_plural": null
     },
     {
@@ -9401,6 +9516,32 @@
       "msgstr_plural": null
     },
     {
+      "id": "2f01c7769c",
+      "msgctxt": null,
+      "msgid": "It is in the public domain",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/RightsChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह सार्वजनिक डोमेन में है",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2f2dff3b15",
+      "msgctxt": null,
+      "msgid": "The original file could not be read just now. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "मूल फ़ाइल अभी पढ़ी नहीं जा सकी। थोड़ी देर में फिर से प्रयास करें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "2f343666aa",
       "msgctxt": null,
       "msgid": "Format",
@@ -10240,6 +10381,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3212eb6e54",
+      "msgctxt": null,
+      "msgid": "An edition cannot be made from this file. It has to be a PDF that the item still has.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "इस फ़ाइल से संस्करण नहीं बनाया जा सकता। यह ऐसी PDF होनी चाहिए जो अब भी आइटम में मौजूद हो।",
+      "msgstr_plural": null
+    },
+    {
       "id": "321877cc4b",
       "msgctxt": "detail of a book, inside a sentence",
       "msgid": "number in the series",
@@ -10557,6 +10711,19 @@
       ],
       "flags": [],
       "msgstr": "विषय-सूची उद्धरण (वैकल्पिक)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "33b454059d",
+      "msgctxt": null,
+      "msgid": "The request has a field that this command does not know.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "अनुरोध में एक ऐसा फ़ील्ड है जिसे यह कमांड नहीं पहचानता।",
       "msgstr_plural": null
     },
     {
@@ -12513,6 +12680,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "3ddb2c09f2",
+      "msgctxt": null,
+      "msgid": "The edition of “%s” waits again.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of a book."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” का संस्करण फिर से प्रतीक्षा में है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "3ddc6a698f",
       "msgctxt": null,
       "msgid": "The author could not be checked before deletion.",
@@ -13051,6 +13235,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "407b96e877",
+      "msgctxt": null,
+      "msgid": "Published by an agent for %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: person, 2: date."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "AI एजेंट ने %2$s को प्रकाशित किया। किसकी ओर से: %1$s।",
+      "msgstr_plural": null
+    },
+    {
       "id": "407f36f90f",
       "msgctxt": null,
       "msgid": "The author display name is too long.",
@@ -13297,6 +13498,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "41cd41c1d1",
+      "msgctxt": null,
+      "msgid": "Readers see it. For example: the author died in 1901, the translator in 1923.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/RightsChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह पाठकों को दिखती है। उदाहरण: लेखक का निधन 1901 में हुआ, अनुवादक का 1923 में।",
+      "msgstr_plural": null
+    },
+    {
       "id": "41d16cc36d",
       "msgctxt": null,
       "msgid": "The suggestions could not be read.",
@@ -13387,6 +13601,19 @@
       ],
       "flags": [],
       "msgstr": "कोई लिंक या फ़ॉर्मैट किया गया हिस्सा खाली है। इसे भरें, वरना यह खो जाएगा।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4275ad6d31",
+      "msgctxt": null,
+      "msgid": "The original file has changed since the edition was made from it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "इस फ़ाइल से संस्करण बनने के बाद मूल फ़ाइल बदल गई है।",
       "msgstr_plural": null
     },
     {
@@ -13878,6 +14105,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "44c857a7e4",
+      "msgctxt": null,
+      "msgid": "This item has no such edition.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "इस आइटम का ऐसा कोई संस्करण नहीं है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "44f22f9db0",
       "msgctxt": null,
       "msgid": "No other published table of contents has anything like this.",
@@ -14082,6 +14322,23 @@
       ],
       "flags": [],
       "msgstr": "LMS संदर्भ जाँच विफल होने के कारण सबटाइटल प्रतिस्थापन रोक दिया गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "461a605bb4",
+      "msgctxt": null,
+      "msgid": "Published by %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: person, 2: date."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "प्रकाशन की तारीख: %2$s। उपयोगकर्ता: %1$s।",
       "msgstr_plural": null
     },
     {
@@ -14590,6 +14847,19 @@
         "js-format"
       ],
       "msgstr": "ट्रांसक्रिप्ट (%s)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "48469ba24d",
+      "msgctxt": null,
+      "msgid": "Readers see it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/RightsChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह पाठकों को दिखती है।",
       "msgstr_plural": null
     },
     {
@@ -15475,6 +15745,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4d2cad7f97",
+      "msgctxt": null,
+      "msgid": "This edition is in the trash. Restore it before you publish it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "यह संस्करण ट्रैश में है। प्रकाशित करने से पहले इसे पुनर्स्थापित करें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "4d42807f42",
       "msgctxt": "translation review",
       "msgid": "Not translated yet.",
@@ -15981,6 +16264,19 @@
       ],
       "flags": [],
       "msgstr": "%1$s से %2$s तक",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4f6b2f6b38",
+      "msgctxt": null,
+      "msgid": "From whom",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/RightsChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "किससे",
       "msgstr_plural": null
     },
     {
@@ -16550,6 +16846,19 @@
       ],
       "flags": [],
       "msgstr": "BCP 47 स्रोत भाषा टैग दें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5226a191d2",
+      "msgctxt": null,
+      "msgid": "These details are saved.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/translation/TranslationBibliographyPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ये विवरण सहेज लिए गए हैं।",
       "msgstr_plural": null
     },
     {
@@ -17787,6 +18096,23 @@
       ],
       "flags": [],
       "msgstr": "हंगेरियन",
+      "msgstr_plural": null
+    },
+    {
+      "id": "588ff3a592",
+      "msgctxt": null,
+      "msgid": "E-book made from the %1$s “%2$s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: file format such as PDF, 2: file name."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s फ़ाइल “%2$s” से बनी ई-पुस्तक",
       "msgstr_plural": null
     },
     {
@@ -19482,6 +19808,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "614feea5d8",
+      "msgctxt": null,
+      "msgid": "Added by an agent for %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: person, 2: date."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "AI एजेंट ने %2$s को जोड़ा। किसकी ओर से: %1$s।",
+      "msgstr_plural": null
+    },
+    {
       "id": "61625296d5",
       "msgctxt": null,
       "msgid": "Reading format",
@@ -19789,6 +20132,19 @@
       ],
       "flags": [],
       "msgstr": "रन को हटाने से पहले उसे रद्द करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "62ad35f0b1",
+      "msgctxt": null,
+      "msgid": "This item offers an edition made by machine, so its statement of rights cannot be taken back. Withdraw the edition or move it to the trash first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-bibliography-service.php"
+      ],
+      "flags": [],
+      "msgstr": "यह आइटम मशीन से बना एक संस्करण उपलब्ध कराता है, इसलिए इसके अधिकारों का विवरण वापस नहीं लिया जा सकता। पहले उस संस्करण को वापस लें या ट्रैश में डालें।",
       "msgstr_plural": null
     },
     {
@@ -20289,6 +20645,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6536400ecf",
+      "msgctxt": null,
+      "msgid": "State by what right the Library may publish this before you publish it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "प्रकाशित करने से पहले बताएँ कि लाइब्रेरी इसे किस अधिकार से प्रकाशित कर सकती है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "655d2ff817",
       "msgctxt": null,
       "msgid": "Send via…",
@@ -20623,6 +20992,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "674f88b0d6",
+      "msgctxt": null,
+      "msgid": "Say who gave the permission.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/translation/TranslationBibliographyPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "बताएँ कि अनुमति किसने दी।",
+      "msgstr_plural": null
+    },
+    {
       "id": "674fe2acd0",
       "msgctxt": null,
       "msgid": "Full screen",
@@ -20648,6 +21030,19 @@
       ],
       "flags": [],
       "msgstr": "संग्रह सफलतापूर्वक हटाया गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "676dfb1631",
+      "msgctxt": null,
+      "msgid": "This edition is waiting to be published. Publish it before linking it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "यह संस्करण प्रकाशन की प्रतीक्षा में है। लिंक करने से पहले इसे प्रकाशित करें।",
       "msgstr_plural": null
     },
     {
@@ -21039,6 +21434,19 @@
       ],
       "flags": [],
       "msgstr": "कौन-सी प्रविष्टि रहेगी?",
+      "msgstr_plural": null
+    },
+    {
+      "id": "69596ce45f",
+      "msgctxt": null,
+      "msgid": "somebody whose account is gone",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "अज्ञात (खाता अब मौजूद नहीं है)",
       "msgstr_plural": null
     },
     {
@@ -22287,6 +22695,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6fadb0e4a5",
+      "msgctxt": null,
+      "msgid": "The statement of rights is not valid.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-bibliography-service.php"
+      ],
+      "flags": [],
+      "msgstr": "अधिकारों का विवरण मान्य नहीं है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "6faf9a2507",
       "msgctxt": null,
       "msgid": "Highlight settings saved.",
@@ -22643,6 +23064,23 @@
       ],
       "flags": [],
       "msgstr": "फ़िल्टर हटाएँ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "717b45a6e2",
+      "msgctxt": null,
+      "msgid": "The edition of “%s” is discarded. Its file is kept for 30 days.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of a book."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” का संस्करण छोड़ दिया गया है। उसकी फ़ाइल 30 दिन तक रखी जाएगी।",
       "msgstr_plural": null
     },
     {
@@ -23183,6 +23621,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "735f75f5d0",
+      "msgctxt": null,
+      "msgid": "This key was already used for another edition. Choose a new one.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "यह कुंजी पहले ही किसी अन्य संस्करण के लिए उपयोग हो चुकी है। नई कुंजी चुनें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "736aa1d686",
       "msgctxt": null,
       "msgid": "The canonical Library author transaction could not be committed.",
@@ -23274,6 +23725,19 @@
       ],
       "flags": [],
       "msgstr": "सबमिशन अस्वीकार करके ट्रैश में भेजा गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7419360ee2",
+      "msgctxt": null,
+      "msgid": "Open the original",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मूल फ़ाइल खोलें",
       "msgstr_plural": null
     },
     {
@@ -23662,6 +24126,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "7579dffcb0",
+      "msgctxt": null,
+      "msgid": "Made with %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s से बनाया गया।",
+      "msgstr_plural": null
+    },
+    {
       "id": "757d9363ee",
       "msgctxt": null,
       "msgid": "Select a Media Library attachment to change the author photo.",
@@ -23699,6 +24178,23 @@
       ],
       "flags": [],
       "msgstr": "बदलाव की पुष्टि नहीं हो सकी। मौजूदा फ़ाइलें देखने के लिए संपादक फिर से लोड करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "758ea3b9c4",
+      "msgctxt": null,
+      "msgid": "Published with permission from %1$s (%2$s)",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: person or organisation, 2: date as an editor wrote it."
+      ],
+      "files": [
+        "src/editions/rights.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s की अनुमति से प्रकाशित (%2$s)",
       "msgstr_plural": null
     },
     {
@@ -23751,6 +24247,19 @@
       ],
       "flags": [],
       "msgstr": "मानक मीडिया संस्करण और स्पष्ट विलोपन ID उपयोग करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7677953dea",
+      "msgctxt": null,
+      "msgid": "An edition that is waiting to be published cannot be the primary file. Publish it first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "प्रकाशन की प्रतीक्षा कर रहा संस्करण प्राथमिक फ़ाइल नहीं हो सकता। पहले उसे प्रकाशित करें।",
       "msgstr_plural": null
     },
     {
@@ -27632,6 +28141,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "8a86e08ee7",
+      "msgctxt": null,
+      "msgid": "Added by %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "जोड़ने की तारीख: %2$s। उपयोगकर्ता: %1$s।",
+      "msgstr_plural": null
+    },
+    {
       "id": "8a87349e05",
       "msgctxt": null,
       "msgid": "Original Archive (Local)",
@@ -27982,6 +28506,19 @@
       ],
       "flags": [],
       "msgstr": "सभी निष्कर्ष",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c741e56be",
+      "msgctxt": null,
+      "msgid": "Link a translation to its original, record another edition of the same work, or say why the Library may publish it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/translation/TranslationBibliographyPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "किसी अनुवाद को उसकी मूल कृति से जोड़ें, उसी कृति का कोई अन्य संस्करण दर्ज करें, या बताएँ कि लाइब्रेरी इसे क्यों प्रकाशित कर सकती है।",
       "msgstr_plural": null
     },
     {
@@ -29027,6 +29564,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "92547c713b",
+      "msgctxt": null,
+      "msgid": "Editions to look at",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जाँचे जाने वाले संस्करण",
+      "msgstr_plural": null
+    },
+    {
       "id": "926a75d4c4",
       "msgctxt": null,
       "msgid": "The item visibility settings are invalid.",
@@ -29215,6 +29765,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "935dd37268",
+      "msgctxt": null,
+      "msgid": "Rights: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: why the work may be published, such as \"In the public domain\"."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "अधिकार: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "93692f3cea",
       "msgctxt": null,
       "msgid": "collections and item_collections must select the same collections.",
@@ -29333,19 +29900,6 @@
       ],
       "flags": [],
       "msgstr": "लोकेटर JSON डेटा होना चाहिए।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "93e2389475",
-      "msgctxt": null,
-      "msgid": "Save languages & relationships",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/translation/TranslationBibliographyPanel.tsx"
-      ],
-      "flags": [],
-      "msgstr": "भाषाएँ और संबंध सहेजें",
       "msgstr_plural": null
     },
     {
@@ -30037,6 +30591,19 @@
         "js-format"
       ],
       "msgstr": "पहले %d दिखाए जा रहे हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "976b7e22d6",
+      "msgctxt": null,
+      "msgid": "The editions to look at could not be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जाँचे जाने वाले संस्करण पढ़े नहीं जा सके।",
       "msgstr_plural": null
     },
     {
@@ -30793,6 +31360,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9bec3e70d0",
+      "msgctxt": null,
+      "msgid": "This item already has this file as an edition. Look among its files and in its trash.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "इस आइटम में यह फ़ाइल पहले से संस्करण के रूप में है। इसकी फ़ाइलों और ट्रैश में देखें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "9bf37cb58a",
       "msgctxt": null,
       "msgid": "Italic",
@@ -31152,6 +31732,19 @@
       ],
       "flags": [],
       "msgstr": "भूमिका दें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9ddaf91ec3",
+      "msgctxt": null,
+      "msgid": "The uploaded file is not the one the request describes. Upload it again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "अपलोड की गई फ़ाइल वह नहीं है जिसका अनुरोध में वर्णन है। उसे फिर से अपलोड करें।",
       "msgstr_plural": null
     },
     {
@@ -32593,6 +33186,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "a5088719ee",
+      "msgctxt": null,
+      "msgid": "Published with permission from %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: person or organisation."
+      ],
+      "files": [
+        "src/editions/rights.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s की अनुमति से प्रकाशित",
+      "msgstr_plural": null
+    },
+    {
       "id": "a511909161",
       "msgctxt": null,
       "msgid": "Layout",
@@ -32604,6 +33214,23 @@
       ],
       "flags": [],
       "msgstr": "लेआउट",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a5147ae909",
+      "msgctxt": null,
+      "msgid": "“%s” is published.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of a book."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” प्रकाशित हो गया है।",
       "msgstr_plural": null
     },
     {
@@ -32690,6 +33317,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "a5795a7b1d",
+      "msgctxt": null,
+      "msgid": "E-book made from the %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: file format such as PDF."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s से बनी ई-पुस्तक",
+      "msgstr_plural": null
+    },
+    {
       "id": "a579be11f1",
       "msgctxt": null,
       "msgid": "Collection members were saved, but the catalogue refresh is incomplete. Close and reopen the collection.",
@@ -32754,6 +33398,19 @@
       ],
       "flags": [],
       "msgstr": "किसी और ने इसे अभी-अभी ले लिया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a5d6807573",
+      "msgctxt": null,
+      "msgid": "This is asked once for each work. You can change it later when you edit the item, under “Translations, editions and rights”.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/PublishEdition.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह हर कृति के लिए केवल एक बार पूछा जाता है। बाद में आइटम संपादित करते समय “अनुवाद, संस्करण एवं अधिकार” में इसे बदल सकते हैं।",
       "msgstr_plural": null
     },
     {
@@ -34093,6 +34750,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "abf02af8d8",
+      "msgctxt": null,
+      "msgid": "The original file is not a file of this item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "मूल फ़ाइल इस आइटम की फ़ाइल नहीं है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "abf6646f7e",
       "msgctxt": null,
       "msgid": "A draft is waiting; publish it, or discard it, instead.",
@@ -34337,6 +35007,19 @@
       ],
       "flags": [],
       "msgstr": "उपलब्ध करा दिया गया। %s का कोई भी समीक्षक इसे ले सकता है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ad10db5933",
+      "msgctxt": null,
+      "msgid": "An edition that is waiting to be published can be neither the primary file nor a subtitle. Publish it first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-localizations-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "प्रकाशन की प्रतीक्षा कर रहा संस्करण न प्राथमिक फ़ाइल हो सकता है, न सबटाइटल। पहले उसे प्रकाशित करें।",
       "msgstr_plural": null
     },
     {
@@ -34788,6 +35471,19 @@
       ],
       "flags": [],
       "msgstr": "अनुरोध की पुष्टि नहीं हो सकी। आपका टेक्स्ट नीचे सुरक्षित है। दोबारा प्रयास से पहले फिर से लोड करके सहेजा गया अनुवाद देखें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "afaa65758f",
+      "msgctxt": null,
+      "msgid": "Made by machine. It may contain mistakes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/editions/edition.ts"
+      ],
+      "flags": [],
+      "msgstr": "मशीन द्वारा बनाया गया। इसमें गलतियाँ हो सकती हैं।",
       "msgstr_plural": null
     },
     {
@@ -35297,6 +35993,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "b1e9a2cecc",
+      "msgctxt": null,
+      "msgid": "Made with %1$s, model %2$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a program, 2: name of a language or vision model."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s से, मॉडल %2$s के साथ बनाया गया।",
+      "msgstr_plural": null
+    },
+    {
       "id": "b1f0b49d43",
       "msgctxt": null,
       "msgid": "Sharing changes require bounded positive user IDs and boolean link actions.",
@@ -35701,6 +36414,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b46eca899b",
+      "msgctxt": null,
+      "msgid": "Save these details",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/translation/TranslationBibliographyPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ये विवरण सहेजें",
+      "msgstr_plural": null
+    },
+    {
       "id": "b471aaa255",
       "msgctxt": null,
       "msgid": "There is no draft to discard.",
@@ -35995,6 +36721,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "b6202cb07a",
+      "msgctxt": null,
+      "msgid": "%s e-book made by machine from a file of this library. Readers do not see it before you publish it.",
+      "msgid_plural": "%s e-books made by machine from files of this library. Readers do not see them before you publish them.",
+      "comments": [
+        "translators: %s: number of e-books that a program made."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "इस लाइब्रेरी की एक फ़ाइल से मशीन द्वारा बनी %s ई-पुस्तक। आपके प्रकाशित करने से पहले यह पाठकों को नहीं दिखती।",
+        "इस लाइब्रेरी की फ़ाइलों से मशीन द्वारा बनी %s ई-पुस्तकें। आपके प्रकाशित करने से पहले ये पाठकों को नहीं दिखतीं।"
+      ]
+    },
+    {
       "id": "b626c3ca89",
       "msgctxt": null,
       "msgid": "Progress percent",
@@ -36031,6 +36777,19 @@
       ],
       "flags": [],
       "msgstr": "व्यक्तिगत नाम",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b669cea4e6",
+      "msgctxt": null,
+      "msgid": "When (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/RightsChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कब (वैकल्पिक)",
       "msgstr_plural": null
     },
     {
@@ -36968,6 +37727,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "bb4fb6a0b1",
+      "msgctxt": null,
+      "msgid": "Held by this library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/editions/rights.ts"
+      ],
+      "flags": [],
+      "msgstr": "इस लाइब्रेरी के पास",
+      "msgstr_plural": null
+    },
+    {
       "id": "bb5b6e9f77",
       "msgctxt": null,
       "msgid": "The localization was changed by another editor.",
@@ -37034,6 +37806,19 @@
       ],
       "flags": [],
       "msgstr": "धर्म या आस्था की स्वतंत्रता पर सार्वजनिक पुस्तकें, लेख, रिपोर्ट, रिकॉर्डिंग और शिक्षण संसाधन देखें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bbec1c4119",
+      "msgctxt": null,
+      "msgid": "A program made this file. State at this item by what right the Library may publish the work, then link the file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "यह फ़ाइल एक प्रोग्राम ने बनाई है। इस आइटम में बताएँ कि लाइब्रेरी इस कृति को किस अधिकार से प्रकाशित कर सकती है, फिर फ़ाइल को लिंक करें।",
       "msgstr_plural": null
     },
     {
@@ -37646,6 +38431,19 @@
       ],
       "flags": [],
       "msgstr": "हाइलाइट रजिस्ट्री में पहले से अधिकतम आइटम हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bf4d8f3823",
+      "msgctxt": null,
+      "msgid": "Readers can open the e-book now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/EditionNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पाठक अब ई-पुस्तक खोल सकते हैं।",
       "msgstr_plural": null
     },
     {
@@ -39268,6 +40066,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c7b47259ea",
+      "msgctxt": null,
+      "msgid": "Pages of editions to look at",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जाँचे जाने वाले संस्करणों के पृष्ठ",
+      "msgstr_plural": null
+    },
+    {
       "id": "c7e98c0a6b",
       "msgctxt": null,
       "msgid": "Create new author profile",
@@ -39504,6 +40315,19 @@
       ],
       "flags": [],
       "msgstr": "संपादकीय",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c8f57694b4",
+      "msgctxt": null,
+      "msgid": "The editions could not be read just now. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "संस्करण अभी पढ़े नहीं जा सके। थोड़ी देर में फिर से प्रयास करें।",
       "msgstr_plural": null
     },
     {
@@ -39956,19 +40780,6 @@
       ],
       "flags": [],
       "msgstr": "यह फ़ाइल पहले से ही पाठकों से वापस ली गई है।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "cb5d0a1aa7",
-      "msgctxt": null,
-      "msgid": "Languages and relationships saved.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/translation/TranslationBibliographyPanel.tsx"
-      ],
-      "flags": [],
-      "msgstr": "भाषाएँ और संबंध सहेज लिए गए।",
       "msgstr_plural": null
     },
     {
@@ -40703,6 +41514,19 @@
       ],
       "flags": [],
       "msgstr": "अन्य स्थान",
+      "msgstr_plural": null
+    },
+    {
+      "id": "cf2750384d",
+      "msgctxt": null,
+      "msgid": "The item already states its rights. Change them with the item’s details.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "आइटम के अधिकार पहले से दर्ज हैं। उन्हें आइटम के विवरण में बदलें।",
       "msgstr_plural": null
     },
     {
@@ -42192,6 +43016,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d6949c9910",
+      "msgctxt": null,
+      "msgid": "A program made this file. State by what right the Library may publish the work, then offer it again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "यह फ़ाइल एक प्रोग्राम ने बनाई है। बताएँ कि लाइब्रेरी इस कृति को किस अधिकार से प्रकाशित कर सकती है, फिर इसे दोबारा प्रस्तुत करें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "d69d1ec85d",
       "msgctxt": null,
       "msgid": "Use a whole-number limit from 1 to 100 and up to 100 positive resource IDs separated by commas.",
@@ -42580,6 +43417,19 @@
       ],
       "flags": [],
       "msgstr": "उस Network उपयोगकर्ता के पास पहले से मानक लाइब्रेरी लेखक प्रोफ़ाइल है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d83ebd5946",
+      "msgctxt": null,
+      "msgid": "Translations, editions and rights",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/translation/TranslationBibliographyPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अनुवाद, संस्करण एवं अधिकार",
       "msgstr_plural": null
     },
     {
@@ -44498,6 +45348,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e31ab27a52",
+      "msgctxt": null,
+      "msgid": "Bring it back",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "वापस लाएँ",
+      "msgstr_plural": null
+    },
+    {
       "id": "e31c06da5e",
       "msgctxt": null,
       "msgid": "Book data fetched successfully!",
@@ -44698,19 +45561,6 @@
       ],
       "flags": [],
       "msgstr": "अन्य संग्रह",
-      "msgstr_plural": null
-    },
-    {
-      "id": "e3fbafc03a",
-      "msgctxt": null,
-      "msgid": "Link a translation to its original, or record another edition of the same work.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/translation/TranslationBibliographyPanel.tsx"
-      ],
-      "flags": [],
-      "msgstr": "किसी अनुवाद को उसके मूल से जोड़ें, या उसी कृति का कोई अन्य संस्करण दर्ज करें।",
       "msgstr_plural": null
     },
     {
@@ -45417,6 +46267,19 @@
       ],
       "flags": [],
       "msgstr": "रीडर डेटा उपलब्ध नहीं था।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e7bf30bce1",
+      "msgctxt": null,
+      "msgid": "In the public domain",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/editions/rights.ts"
+      ],
+      "flags": [],
+      "msgstr": "सार्वजनिक डोमेन में",
       "msgstr_plural": null
     },
     {
@@ -46769,6 +47632,19 @@
       ],
       "flags": [],
       "msgstr": "स्थगित प्रदाता सफ़ाई कतार में दोहरी एसेट पहचानें हैं और इसे बदला नहीं गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ee6757c7f3",
+      "msgctxt": null,
+      "msgid": "We hold the rights ourselves",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/RightsChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अधिकार स्वयं हमारे पास हैं",
       "msgstr_plural": null
     },
     {
@@ -48897,6 +49773,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f9b73e1abc",
+      "msgctxt": null,
+      "msgid": "Note (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/RightsChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "टिप्पणी (वैकल्पिक)",
+      "msgstr_plural": null
+    },
+    {
       "id": "f9bfa3dc7c",
       "msgctxt": null,
       "msgid": "Discard changes",
@@ -49490,6 +50379,23 @@
       ],
       "flags": [],
       "msgstr": "संग्रह के सदस्य सहेजे गए, लेकिन कैटलॉग का रीफ़्रेश अधूरा है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fd23c53fe0",
+      "msgctxt": null,
+      "msgid": "Discard the edition of “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of a book."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” का संस्करण छोड़ दें",
       "msgstr_plural": null
     },
     {

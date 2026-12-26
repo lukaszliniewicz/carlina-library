@@ -10577,21 +10577,9 @@ msgstr "Ein Feld der Herkunftsangabe überschreitet die maximale Länge."
 msgid "The bibliography revision could not be loaded. Reload the editor before saving."
 msgstr "Die Revision der Bibliografie konnte nicht geladen werden. Laden Sie den Editor neu, bevor Sie speichern."
 
-#: src/components/translation/TranslationBibliographyPanel.tsx:506
-msgid "Languages and relationships saved."
-msgstr "Sprachen und Beziehungen gespeichert."
-
 #: src/components/translation/TranslationBibliographyPanel.tsx:517 src/components/translation/TranslationBibliographyPanel.tsx:596
 msgid "The bibliography save could not be confirmed. Reopen the item before saving again."
 msgstr "Das Speichern der Bibliografie konnte nicht bestätigt werden. Öffnen Sie den Eintrag erneut, bevor Sie nochmals speichern."
-
-#: src/components/translation/TranslationBibliographyPanel.tsx:532 src/components/translation/TranslationBibliographyPanel.tsx:545
-msgid "Translations & editions"
-msgstr "Übersetzungen und Ausgaben"
-
-#: src/components/translation/TranslationBibliographyPanel.tsx:548
-msgid "Link a translation to its original, or record another edition of the same work."
-msgstr "Verknüpfen Sie eine Übersetzung mit ihrem Original oder erfassen Sie eine weitere Ausgabe desselben Werks."
 
 #: src/components/translation/TranslationBibliographyPanel.tsx:559
 msgid "Adding a translation of this work? Create an item with its own files and translator credits."
@@ -10756,10 +10744,6 @@ msgstr "z. B. Volltext mit der Quelle abgeglichen – keine vertraulichen Notize
 #: src/components/translation/TranslationBibliographyPanel.tsx:1158
 msgid "These changes are saved separately from the item details. Add translators in Authors & Contributors; keep PDF and EPUB files of the same edition together in Content."
 msgstr "Diese Änderungen werden getrennt von den Details des Eintrags gespeichert. Fügen Sie Übersetzende unter „Autoren und Mitwirkende“ hinzu; halten Sie PDF- und EPUB-Dateien derselben Ausgabe unter „Inhalt“ zusammen."
-
-#: src/components/translation/TranslationBibliographyPanel.tsx:1172
-msgid "Save languages & relationships"
-msgstr "Sprachen und Beziehungen speichern"
 
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:15
 msgid "Loading translations"
@@ -22160,3 +22144,315 @@ msgstr "Abschnitt"
 msgctxt "kind of contents entry"
 msgid "Something else"
 msgstr "Etwas anderes"
+
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:620
+msgid "An edition that is waiting to be published can be neither the primary file nor a subtitle. Publish it first."
+msgstr "Eine Ausgabe, die auf die Veröffentlichung wartet, kann weder die primäre Datei noch ein Untertitel sein. Veröffentlichen Sie sie zuerst."
+
+#: free-library/includes/services/class-free-library-bibliography-service.php:1480
+msgid "The statement of rights is not valid."
+msgstr "Die Angabe zu den Rechten ist ungültig."
+
+#: free-library/includes/services/class-free-library-bibliography-service.php:1617
+msgid "This item offers an edition made by machine, so its statement of rights cannot be taken back. Withdraw the edition or move it to the trash first."
+msgstr "Dieser Eintrag bietet eine maschinell erstellte Ausgabe an, deshalb kann seine Angabe zu den Rechten nicht zurückgenommen werden. Ziehen Sie die Ausgabe zuerst zurück oder verschieben Sie sie in den Papierkorb."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1086
+msgid "The request has a field that this command does not know."
+msgstr "Die Anfrage enthält ein Feld, das dieser Befehl nicht kennt."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1087
+msgid "This key was already used for another edition. Choose a new one."
+msgstr "Dieser Schlüssel wurde bereits für eine andere Ausgabe verwendet. Wählen Sie einen neuen."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1088
+msgid "The original file is not a file of this item."
+msgstr "Die Originaldatei ist keine Datei dieses Eintrags."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1089
+msgid "An edition cannot be made from this file. It has to be a PDF that the item still has."
+msgstr "Aus dieser Datei kann keine Ausgabe erstellt werden. Es muss eine PDF-Datei sein, die der Eintrag noch hat."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1090
+msgid "The original file has changed since the edition was made from it."
+msgstr "Die Originaldatei wurde geändert, seit die Ausgabe aus ihr erstellt wurde."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1091
+msgid "The original file could not be read just now. Try again in a moment."
+msgstr "Die Originaldatei konnte gerade nicht gelesen werden. Versuchen Sie es gleich noch einmal."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1093
+msgid "This item already has this file as an edition. Look among its files and in its trash."
+msgstr "Dieser Eintrag hat diese Datei bereits als Ausgabe. Sehen Sie unter seinen Dateien und in seinem Papierkorb nach."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1094
+msgid "The uploaded file is not the one the request describes. Upload it again."
+msgstr "Die hochgeladene Datei ist nicht die, die in der Anfrage beschrieben wird. Laden Sie sie erneut hoch."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1095
+msgid "This item has no such edition."
+msgstr "Dieser Eintrag hat keine solche Ausgabe."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1096
+msgid "This edition is in the trash. Restore it before you publish it."
+msgstr "Diese Ausgabe liegt im Papierkorb. Stellen Sie sie wieder her, bevor Sie sie veröffentlichen."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1097
+msgid "State by what right the Library may publish this before you publish it."
+msgstr "Geben Sie vor dem Veröffentlichen an, mit welchem Recht die Bibliothek dies veröffentlichen darf."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1098
+msgid "The item already states its rights. Change them with the item’s details."
+msgstr "Für den Eintrag sind die Rechte bereits angegeben. Ändern Sie sie bei den Angaben zum Eintrag."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1099
+msgid "The editions could not be read just now. Try again in a moment."
+msgstr "Die Ausgaben konnten gerade nicht gelesen werden. Versuchen Sie es gleich noch einmal."
+
+#: free-library/includes/services/class-free-library-item-file-service.php:4757
+msgid "A program made this file. State by what right the Library may publish the work, then offer it again."
+msgstr "Diese Datei hat ein Programm erstellt. Geben Sie an, mit welchem Recht die Bibliothek das Werk veröffentlichen darf, und bieten Sie die Datei dann erneut an."
+
+#: free-library/includes/services/class-free-library-media-service.php:633
+msgid "This edition is waiting to be published. Publish it before linking it."
+msgstr "Diese Ausgabe wartet auf die Veröffentlichung. Veröffentlichen Sie sie, bevor Sie sie verknüpfen."
+
+#: free-library/includes/services/class-free-library-media-service.php:645
+msgid "A program made this file. State at this item by what right the Library may publish the work, then link the file."
+msgstr "Diese Datei hat ein Programm erstellt. Geben Sie bei diesem Eintrag an, mit welchem Recht die Bibliothek das Werk veröffentlichen darf, und verknüpfen Sie die Datei dann."
+
+#: free-library/includes/services/class-free-library-media-service.php:1046
+msgid "An edition that is waiting to be published cannot be the primary file. Publish it first."
+msgstr "Eine Ausgabe, die auf die Veröffentlichung wartet, kann nicht die primäre Datei sein. Veröffentlichen Sie sie zuerst."
+
+#: free-library/includes/services/class-free-library-media-service.php:1050
+msgid "An edition that is waiting to be published cannot be turned into a subtitle."
+msgstr "Eine Ausgabe, die auf die Veröffentlichung wartet, kann nicht in einen Untertitel umgewandelt werden."
+
+#. translators: 1: file format such as PDF, 2: file name.
+#: src/components/editions/editionWords.ts:11
+#, js-format
+msgid "E-book made from the %1$s “%2$s”"
+msgstr "E-Book, erstellt aus der %1$s-Datei „%2$s“"
+
+#. translators: %s: file format such as PDF.
+#: src/components/editions/editionWords.ts:17
+#, js-format
+msgid "E-book made from the %s"
+msgstr "E-Book, erstellt aus der %s-Datei"
+
+#. translators: 1: name of a program, 2: name of a language or vision model.
+#: src/components/editions/editionWords.ts:27
+#, js-format
+msgid "Made with %1$s, model %2$s."
+msgstr "Erstellt mit %1$s, Modell %2$s."
+
+#: src/components/editions/editionWords.ts:32
+#, js-format
+msgid "Made with %s."
+msgstr "Erstellt mit %s."
+
+#: src/components/editions/editionWords.ts:36
+msgid "somebody whose account is gone"
+msgstr "einer Person (Konto nicht mehr vorhanden)"
+
+#. translators: 1: person, 2: date.
+#: src/components/editions/editionWords.ts:42
+#, js-format
+msgid "Added by an agent for %1$s on %2$s."
+msgstr "Von einem KI-Agenten im Auftrag von %1$s am %2$s hinzugefügt."
+
+#: src/components/editions/editionWords.ts:47
+#, js-format
+msgid "Added by %1$s on %2$s."
+msgstr "Von %1$s am %2$s hinzugefügt."
+
+#. translators: 1: person, 2: date.
+#: src/components/editions/editionWords.ts:53
+#, js-format
+msgid "Published by an agent for %1$s on %2$s."
+msgstr "Von einem KI-Agenten im Auftrag von %1$s am %2$s veröffentlicht."
+
+#. translators: 1: person, 2: date.
+#: src/components/editions/editionWords.ts:59
+#, js-format
+msgid "Published by %1$s on %2$s."
+msgstr "Von %1$s am %2$s veröffentlicht."
+
+#: src/components/editions/PublishEdition.tsx:27
+msgid "This is asked once for each work. You can change it later when you edit the item, under “Translations, editions and rights”."
+msgstr "Diese Frage wird für jedes Werk nur einmal gestellt. Sie können die Angabe später beim Bearbeiten des Eintrags unter „Übersetzungen, Ausgaben und Rechte“ ändern."
+
+#: src/components/editions/RightsChoice.tsx:10
+msgid "It is in the public domain"
+msgstr "Es ist gemeinfrei"
+
+#: src/components/editions/RightsChoice.tsx:12
+msgid "We hold the rights ourselves"
+msgstr "Die Rechte liegen bei uns"
+
+#: src/components/editions/RightsChoice.tsx:13
+msgid "We have permission"
+msgstr "Wir haben die Erlaubnis"
+
+#: src/components/editions/RightsChoice.tsx:22
+msgid "Why may this library publish it?"
+msgstr "Mit welchem Recht darf diese Bibliothek es veröffentlichen?"
+
+#: src/components/editions/RightsChoice.tsx:85
+msgid "From whom"
+msgstr "Von wem"
+
+#: src/components/editions/RightsChoice.tsx:86
+msgid "When (optional)"
+msgstr "Wann (optional)"
+
+#: src/components/editions/RightsChoice.tsx:92
+msgid "Note (optional)"
+msgstr "Anmerkung (optional)"
+
+#: src/components/editions/RightsChoice.tsx:94
+msgid "Readers see it. For example: the author died in 1901, the translator in 1923."
+msgstr "Die Leser sehen sie. Zum Beispiel: Der Autor ist 1901 gestorben, der Übersetzer 1923."
+
+#: src/components/editions/RightsChoice.tsx:98
+msgid "Readers see it."
+msgstr "Die Leser sehen sie."
+
+#: src/components/editions/WaitingEditions.tsx:114
+msgid "Editions to look at"
+msgstr "Zu prüfende Ausgaben"
+
+#. translators: %s: number of e-books that a program made.
+#: src/components/editions/WaitingEditions.tsx:120
+#, js-format
+msgid "%s e-book made by machine from a file of this library. Readers do not see it before you publish it."
+msgid_plural "%s e-books made by machine from files of this library. Readers do not see them before you publish them."
+msgstr[0] "%s maschinell aus einer Datei dieser Bibliothek erstelltes E-Book. Die Leser sehen es erst, wenn Sie es veröffentlichen."
+msgstr[1] "%s maschinell aus Dateien dieser Bibliothek erstellte E-Books. Die Leser sehen sie erst, wenn Sie sie veröffentlichen."
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:135
+#, js-format
+msgid "“%s” is published."
+msgstr "„%s“ ist veröffentlicht."
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:141
+#, js-format
+msgid "The edition of “%s” is discarded. Its file is kept for 30 days."
+msgstr "Die Ausgabe von „%s“ ist verworfen. Ihre Datei wird 30 Tage lang aufbewahrt."
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:149
+#, js-format
+msgid "The edition of “%s” waits again."
+msgstr "Die Ausgabe von „%s“ wartet wieder."
+
+#: src/components/editions/WaitingEditions.tsx:170
+msgid "Bring it back"
+msgstr "Zurückholen"
+
+#: src/components/editions/WaitingEditions.tsx:200
+msgid "Pages of editions to look at"
+msgstr "Seiten der zu prüfenden Ausgaben"
+
+#: src/components/editions/WaitingEditions.tsx:233
+msgid "The editions to look at could not be read."
+msgstr "Die zu prüfenden Ausgaben konnten nicht gelesen werden."
+
+#: src/components/editions/WaitingEditions.tsx:289
+msgid "Open the original"
+msgstr "Original öffnen"
+
+#. translators: %s: why the work may be published, such as "In the public domain".
+#: src/components/editions/WaitingEditions.tsx:302
+#, js-format
+msgid "Rights: %s"
+msgstr "Rechte: %s"
+
+#: src/components/editions/WaitingEditions.tsx:315
+#: src/components/form/EditionNote.tsx:98
+msgid "Read it"
+msgstr "Lesen"
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:326
+#, js-format
+msgid "Publish the edition of “%s”"
+msgstr "Ausgabe von „%s“ veröffentlichen"
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:339
+#, js-format
+msgid "Discard the edition of “%s”"
+msgstr "Ausgabe von „%s“ verwerfen"
+
+#: src/components/form/EditionNote.tsx:65
+msgid "Readers can open the e-book now."
+msgstr "Die Leser können das E-Book jetzt öffnen."
+
+#: src/components/form/EditionNote.tsx:80
+#: src/components/reader/ReaderWorkspaceSidebar.tsx:130
+msgid "Readers do not see this file yet"
+msgstr "Die Leser sehen diese Datei noch nicht"
+
+#: src/components/item-view/DynamicMetadataRenderer.tsx:60
+#: src/components/translation/TranslationBibliographyPanel.tsx:1060
+msgid "Rights"
+msgstr "Rechte"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:442
+msgid "Say who gave the permission."
+msgstr "Geben Sie an, wer die Erlaubnis erteilt hat."
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:549
+msgid "These details are saved."
+msgstr "Diese Angaben sind gespeichert."
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:575
+#: src/components/translation/TranslationBibliographyPanel.tsx:588
+msgid "Translations, editions and rights"
+msgstr "Übersetzungen, Ausgaben und Rechte"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:591
+msgid "Link a translation to its original, record another edition of the same work, or say why the Library may publish it."
+msgstr "Verknüpfen Sie eine Übersetzung mit ihrem Original, erfassen Sie eine weitere Ausgabe desselben Werks oder geben Sie an, warum die Bibliothek es veröffentlichen darf."
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:1074
+msgid "Not stated"
+msgstr "Nicht angegeben"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:1237
+msgid "Save these details"
+msgstr "Diese Angaben speichern"
+
+#. translators: %s: file format such as PDF.
+#: src/editions/edition.ts:52
+#, js-format
+msgid "Made by machine from the %s. It may contain mistakes."
+msgstr "Maschinell aus der %s-Datei erstellt. Fehler sind möglich."
+
+#: src/editions/edition.ts:55
+msgid "Made by machine. It may contain mistakes."
+msgstr "Maschinell erstellt. Fehler sind möglich."
+
+#: src/editions/rights.ts:52
+msgid "In the public domain"
+msgstr "Gemeinfrei"
+
+#: src/editions/rights.ts:53
+msgid "Held by this library"
+msgstr "Liegen bei dieser Bibliothek"
+
+#. translators: 1: person or organisation, 2: date as an editor wrote it.
+#: src/editions/rights.ts:57
+#, js-format
+msgid "Published with permission from %1$s (%2$s)"
+msgstr "Veröffentlicht mit Erlaubnis von %1$s (%2$s)"
+
+#. translators: %s: person or organisation.
+#: src/editions/rights.ts:63
+#, js-format
+msgid "Published with permission from %s"
+msgstr "Veröffentlicht mit Erlaubnis von %s"

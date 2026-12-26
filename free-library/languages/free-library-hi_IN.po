@@ -10577,21 +10577,9 @@ msgstr "उद्गम विवरण का कोई एक फ़ील्�
 msgid "The bibliography revision could not be loaded. Reload the editor before saving."
 msgstr "ग्रंथ-सूची का रिवीज़न लोड नहीं हो सका। सहेजने से पहले संपादक फिर से लोड करें।"
 
-#: src/components/translation/TranslationBibliographyPanel.tsx:506
-msgid "Languages and relationships saved."
-msgstr "भाषाएँ और संबंध सहेज लिए गए।"
-
 #: src/components/translation/TranslationBibliographyPanel.tsx:517 src/components/translation/TranslationBibliographyPanel.tsx:596
 msgid "The bibliography save could not be confirmed. Reopen the item before saving again."
 msgstr "ग्रंथ-सूची का सहेजा जाना सत्यापित नहीं हो सका। दोबारा सहेजने से पहले आइटम फिर से खोलें।"
-
-#: src/components/translation/TranslationBibliographyPanel.tsx:532 src/components/translation/TranslationBibliographyPanel.tsx:545
-msgid "Translations & editions"
-msgstr "अनुवाद एवं संस्करण"
-
-#: src/components/translation/TranslationBibliographyPanel.tsx:548
-msgid "Link a translation to its original, or record another edition of the same work."
-msgstr "किसी अनुवाद को उसके मूल से जोड़ें, या उसी कृति का कोई अन्य संस्करण दर्ज करें।"
 
 #: src/components/translation/TranslationBibliographyPanel.tsx:559
 msgid "Adding a translation of this work? Create an item with its own files and translator credits."
@@ -10756,10 +10744,6 @@ msgstr "जैसे स्रोत से मिलान की गई पू
 #: src/components/translation/TranslationBibliographyPanel.tsx:1158
 msgid "These changes are saved separately from the item details. Add translators in Authors & Contributors; keep PDF and EPUB files of the same edition together in Content."
 msgstr "ये बदलाव आइटम के विवरण से अलग सहेजे जाते हैं। अनुवादकों को “लेखक और योगदानकर्ता” में जोड़ें; एक ही संस्करण की PDF और EPUB फ़ाइलें “सामग्री” में एक साथ रखें।"
-
-#: src/components/translation/TranslationBibliographyPanel.tsx:1172
-msgid "Save languages & relationships"
-msgstr "भाषाएँ और संबंध सहेजें"
 
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:15
 msgid "Loading translations"
@@ -22160,3 +22144,315 @@ msgstr "अनुभाग"
 msgctxt "kind of contents entry"
 msgid "Something else"
 msgstr "कुछ और"
+
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:620
+msgid "An edition that is waiting to be published can be neither the primary file nor a subtitle. Publish it first."
+msgstr "प्रकाशन की प्रतीक्षा कर रहा संस्करण न प्राथमिक फ़ाइल हो सकता है, न सबटाइटल। पहले उसे प्रकाशित करें।"
+
+#: free-library/includes/services/class-free-library-bibliography-service.php:1480
+msgid "The statement of rights is not valid."
+msgstr "अधिकारों का विवरण मान्य नहीं है।"
+
+#: free-library/includes/services/class-free-library-bibliography-service.php:1617
+msgid "This item offers an edition made by machine, so its statement of rights cannot be taken back. Withdraw the edition or move it to the trash first."
+msgstr "यह आइटम मशीन से बना एक संस्करण उपलब्ध कराता है, इसलिए इसके अधिकारों का विवरण वापस नहीं लिया जा सकता। पहले उस संस्करण को वापस लें या ट्रैश में डालें।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1086
+msgid "The request has a field that this command does not know."
+msgstr "अनुरोध में एक ऐसा फ़ील्ड है जिसे यह कमांड नहीं पहचानता।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1087
+msgid "This key was already used for another edition. Choose a new one."
+msgstr "यह कुंजी पहले ही किसी अन्य संस्करण के लिए उपयोग हो चुकी है। नई कुंजी चुनें।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1088
+msgid "The original file is not a file of this item."
+msgstr "मूल फ़ाइल इस आइटम की फ़ाइल नहीं है।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1089
+msgid "An edition cannot be made from this file. It has to be a PDF that the item still has."
+msgstr "इस फ़ाइल से संस्करण नहीं बनाया जा सकता। यह ऐसी PDF होनी चाहिए जो अब भी आइटम में मौजूद हो।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1090
+msgid "The original file has changed since the edition was made from it."
+msgstr "इस फ़ाइल से संस्करण बनने के बाद मूल फ़ाइल बदल गई है।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1091
+msgid "The original file could not be read just now. Try again in a moment."
+msgstr "मूल फ़ाइल अभी पढ़ी नहीं जा सकी। थोड़ी देर में फिर से प्रयास करें।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1093
+msgid "This item already has this file as an edition. Look among its files and in its trash."
+msgstr "इस आइटम में यह फ़ाइल पहले से संस्करण के रूप में है। इसकी फ़ाइलों और ट्रैश में देखें।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1094
+msgid "The uploaded file is not the one the request describes. Upload it again."
+msgstr "अपलोड की गई फ़ाइल वह नहीं है जिसका अनुरोध में वर्णन है। उसे फिर से अपलोड करें।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1095
+msgid "This item has no such edition."
+msgstr "इस आइटम का ऐसा कोई संस्करण नहीं है।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1096
+msgid "This edition is in the trash. Restore it before you publish it."
+msgstr "यह संस्करण ट्रैश में है। प्रकाशित करने से पहले इसे पुनर्स्थापित करें।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1097
+msgid "State by what right the Library may publish this before you publish it."
+msgstr "प्रकाशित करने से पहले बताएँ कि लाइब्रेरी इसे किस अधिकार से प्रकाशित कर सकती है।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1098
+msgid "The item already states its rights. Change them with the item’s details."
+msgstr "आइटम के अधिकार पहले से दर्ज हैं। उन्हें आइटम के विवरण में बदलें।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1099
+msgid "The editions could not be read just now. Try again in a moment."
+msgstr "संस्करण अभी पढ़े नहीं जा सके। थोड़ी देर में फिर से प्रयास करें।"
+
+#: free-library/includes/services/class-free-library-item-file-service.php:4757
+msgid "A program made this file. State by what right the Library may publish the work, then offer it again."
+msgstr "यह फ़ाइल एक प्रोग्राम ने बनाई है। बताएँ कि लाइब्रेरी इस कृति को किस अधिकार से प्रकाशित कर सकती है, फिर इसे दोबारा प्रस्तुत करें।"
+
+#: free-library/includes/services/class-free-library-media-service.php:633
+msgid "This edition is waiting to be published. Publish it before linking it."
+msgstr "यह संस्करण प्रकाशन की प्रतीक्षा में है। लिंक करने से पहले इसे प्रकाशित करें।"
+
+#: free-library/includes/services/class-free-library-media-service.php:645
+msgid "A program made this file. State at this item by what right the Library may publish the work, then link the file."
+msgstr "यह फ़ाइल एक प्रोग्राम ने बनाई है। इस आइटम में बताएँ कि लाइब्रेरी इस कृति को किस अधिकार से प्रकाशित कर सकती है, फिर फ़ाइल को लिंक करें।"
+
+#: free-library/includes/services/class-free-library-media-service.php:1046
+msgid "An edition that is waiting to be published cannot be the primary file. Publish it first."
+msgstr "प्रकाशन की प्रतीक्षा कर रहा संस्करण प्राथमिक फ़ाइल नहीं हो सकता। पहले उसे प्रकाशित करें।"
+
+#: free-library/includes/services/class-free-library-media-service.php:1050
+msgid "An edition that is waiting to be published cannot be turned into a subtitle."
+msgstr "प्रकाशन की प्रतीक्षा कर रहे संस्करण को सबटाइटल में नहीं बदला जा सकता।"
+
+#. translators: 1: file format such as PDF, 2: file name.
+#: src/components/editions/editionWords.ts:11
+#, js-format
+msgid "E-book made from the %1$s “%2$s”"
+msgstr "%1$s फ़ाइल “%2$s” से बनी ई-पुस्तक"
+
+#. translators: %s: file format such as PDF.
+#: src/components/editions/editionWords.ts:17
+#, js-format
+msgid "E-book made from the %s"
+msgstr "%s से बनी ई-पुस्तक"
+
+#. translators: 1: name of a program, 2: name of a language or vision model.
+#: src/components/editions/editionWords.ts:27
+#, js-format
+msgid "Made with %1$s, model %2$s."
+msgstr "%1$s से, मॉडल %2$s के साथ बनाया गया।"
+
+#: src/components/editions/editionWords.ts:32
+#, js-format
+msgid "Made with %s."
+msgstr "%s से बनाया गया।"
+
+#: src/components/editions/editionWords.ts:36
+msgid "somebody whose account is gone"
+msgstr "अज्ञात (खाता अब मौजूद नहीं है)"
+
+#. translators: 1: person, 2: date.
+#: src/components/editions/editionWords.ts:42
+#, js-format
+msgid "Added by an agent for %1$s on %2$s."
+msgstr "AI एजेंट ने %2$s को जोड़ा। किसकी ओर से: %1$s।"
+
+#: src/components/editions/editionWords.ts:47
+#, js-format
+msgid "Added by %1$s on %2$s."
+msgstr "जोड़ने की तारीख: %2$s। उपयोगकर्ता: %1$s।"
+
+#. translators: 1: person, 2: date.
+#: src/components/editions/editionWords.ts:53
+#, js-format
+msgid "Published by an agent for %1$s on %2$s."
+msgstr "AI एजेंट ने %2$s को प्रकाशित किया। किसकी ओर से: %1$s।"
+
+#. translators: 1: person, 2: date.
+#: src/components/editions/editionWords.ts:59
+#, js-format
+msgid "Published by %1$s on %2$s."
+msgstr "प्रकाशन की तारीख: %2$s। उपयोगकर्ता: %1$s।"
+
+#: src/components/editions/PublishEdition.tsx:27
+msgid "This is asked once for each work. You can change it later when you edit the item, under “Translations, editions and rights”."
+msgstr "यह हर कृति के लिए केवल एक बार पूछा जाता है। बाद में आइटम संपादित करते समय “अनुवाद, संस्करण एवं अधिकार” में इसे बदल सकते हैं।"
+
+#: src/components/editions/RightsChoice.tsx:10
+msgid "It is in the public domain"
+msgstr "यह सार्वजनिक डोमेन में है"
+
+#: src/components/editions/RightsChoice.tsx:12
+msgid "We hold the rights ourselves"
+msgstr "अधिकार स्वयं हमारे पास हैं"
+
+#: src/components/editions/RightsChoice.tsx:13
+msgid "We have permission"
+msgstr "हमारे पास अनुमति है"
+
+#: src/components/editions/RightsChoice.tsx:22
+msgid "Why may this library publish it?"
+msgstr "यह लाइब्रेरी इसे किस आधार पर प्रकाशित कर सकती है?"
+
+#: src/components/editions/RightsChoice.tsx:85
+msgid "From whom"
+msgstr "किससे"
+
+#: src/components/editions/RightsChoice.tsx:86
+msgid "When (optional)"
+msgstr "कब (वैकल्पिक)"
+
+#: src/components/editions/RightsChoice.tsx:92
+msgid "Note (optional)"
+msgstr "टिप्पणी (वैकल्पिक)"
+
+#: src/components/editions/RightsChoice.tsx:94
+msgid "Readers see it. For example: the author died in 1901, the translator in 1923."
+msgstr "यह पाठकों को दिखती है। उदाहरण: लेखक का निधन 1901 में हुआ, अनुवादक का 1923 में।"
+
+#: src/components/editions/RightsChoice.tsx:98
+msgid "Readers see it."
+msgstr "यह पाठकों को दिखती है।"
+
+#: src/components/editions/WaitingEditions.tsx:114
+msgid "Editions to look at"
+msgstr "जाँचे जाने वाले संस्करण"
+
+#. translators: %s: number of e-books that a program made.
+#: src/components/editions/WaitingEditions.tsx:120
+#, js-format
+msgid "%s e-book made by machine from a file of this library. Readers do not see it before you publish it."
+msgid_plural "%s e-books made by machine from files of this library. Readers do not see them before you publish them."
+msgstr[0] "इस लाइब्रेरी की एक फ़ाइल से मशीन द्वारा बनी %s ई-पुस्तक। आपके प्रकाशित करने से पहले यह पाठकों को नहीं दिखती।"
+msgstr[1] "इस लाइब्रेरी की फ़ाइलों से मशीन द्वारा बनी %s ई-पुस्तकें। आपके प्रकाशित करने से पहले ये पाठकों को नहीं दिखतीं।"
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:135
+#, js-format
+msgid "“%s” is published."
+msgstr "“%s” प्रकाशित हो गया है।"
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:141
+#, js-format
+msgid "The edition of “%s” is discarded. Its file is kept for 30 days."
+msgstr "“%s” का संस्करण छोड़ दिया गया है। उसकी फ़ाइल 30 दिन तक रखी जाएगी।"
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:149
+#, js-format
+msgid "The edition of “%s” waits again."
+msgstr "“%s” का संस्करण फिर से प्रतीक्षा में है।"
+
+#: src/components/editions/WaitingEditions.tsx:170
+msgid "Bring it back"
+msgstr "वापस लाएँ"
+
+#: src/components/editions/WaitingEditions.tsx:200
+msgid "Pages of editions to look at"
+msgstr "जाँचे जाने वाले संस्करणों के पृष्ठ"
+
+#: src/components/editions/WaitingEditions.tsx:233
+msgid "The editions to look at could not be read."
+msgstr "जाँचे जाने वाले संस्करण पढ़े नहीं जा सके।"
+
+#: src/components/editions/WaitingEditions.tsx:289
+msgid "Open the original"
+msgstr "मूल फ़ाइल खोलें"
+
+#. translators: %s: why the work may be published, such as "In the public domain".
+#: src/components/editions/WaitingEditions.tsx:302
+#, js-format
+msgid "Rights: %s"
+msgstr "अधिकार: %s"
+
+#: src/components/editions/WaitingEditions.tsx:315
+#: src/components/form/EditionNote.tsx:98
+msgid "Read it"
+msgstr "इसे पढ़ें"
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:326
+#, js-format
+msgid "Publish the edition of “%s”"
+msgstr "“%s” का संस्करण प्रकाशित करें"
+
+#. translators: %s: title of a book.
+#: src/components/editions/WaitingEditions.tsx:339
+#, js-format
+msgid "Discard the edition of “%s”"
+msgstr "“%s” का संस्करण छोड़ दें"
+
+#: src/components/form/EditionNote.tsx:65
+msgid "Readers can open the e-book now."
+msgstr "पाठक अब ई-पुस्तक खोल सकते हैं।"
+
+#: src/components/form/EditionNote.tsx:80
+#: src/components/reader/ReaderWorkspaceSidebar.tsx:130
+msgid "Readers do not see this file yet"
+msgstr "पाठकों को यह फ़ाइल अभी नहीं दिखती"
+
+#: src/components/item-view/DynamicMetadataRenderer.tsx:60
+#: src/components/translation/TranslationBibliographyPanel.tsx:1060
+msgid "Rights"
+msgstr "अधिकार"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:442
+msgid "Say who gave the permission."
+msgstr "बताएँ कि अनुमति किसने दी।"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:549
+msgid "These details are saved."
+msgstr "ये विवरण सहेज लिए गए हैं।"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:575
+#: src/components/translation/TranslationBibliographyPanel.tsx:588
+msgid "Translations, editions and rights"
+msgstr "अनुवाद, संस्करण एवं अधिकार"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:591
+msgid "Link a translation to its original, record another edition of the same work, or say why the Library may publish it."
+msgstr "किसी अनुवाद को उसकी मूल कृति से जोड़ें, उसी कृति का कोई अन्य संस्करण दर्ज करें, या बताएँ कि लाइब्रेरी इसे क्यों प्रकाशित कर सकती है।"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:1074
+msgid "Not stated"
+msgstr "नहीं बताया गया"
+
+#: src/components/translation/TranslationBibliographyPanel.tsx:1237
+msgid "Save these details"
+msgstr "ये विवरण सहेजें"
+
+#. translators: %s: file format such as PDF.
+#: src/editions/edition.ts:52
+#, js-format
+msgid "Made by machine from the %s. It may contain mistakes."
+msgstr "%s से मशीन द्वारा बनाया गया। इसमें गलतियाँ हो सकती हैं।"
+
+#: src/editions/edition.ts:55
+msgid "Made by machine. It may contain mistakes."
+msgstr "मशीन द्वारा बनाया गया। इसमें गलतियाँ हो सकती हैं।"
+
+#: src/editions/rights.ts:52
+msgid "In the public domain"
+msgstr "सार्वजनिक डोमेन में"
+
+#: src/editions/rights.ts:53
+msgid "Held by this library"
+msgstr "इस लाइब्रेरी के पास"
+
+#. translators: 1: person or organisation, 2: date as an editor wrote it.
+#: src/editions/rights.ts:57
+#, js-format
+msgid "Published with permission from %1$s (%2$s)"
+msgstr "%1$s की अनुमति से प्रकाशित (%2$s)"
+
+#. translators: %s: person or organisation.
+#: src/editions/rights.ts:63
+#, js-format
+msgid "Published with permission from %s"
+msgstr "%s की अनुमति से प्रकाशित"
