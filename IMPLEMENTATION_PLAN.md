@@ -111,8 +111,8 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 
 | | |
 | --- | --- |
-| Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)). Its second part, importing a list of books from a CSV, RIS or BibTeX file into the same review, is in 1.7.190 ([ADR-0194](docs/adr/0194-catalogue-files.md)). New in 1.7.192: removing a source ([ADR-0195](docs/adr/0195-removing-a-source.md)), a daily clearing of temporary previews that nothing uses, and all of step 3, storage and files. Merged since: every new upload is private ([ADR-0202](docs/adr/0202-uploads-are-private.md)), and the first two parts of step 4: papers and chapters in the search with a page for the people they name ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md)), and a record of where each file came from ([ADR-0204](docs/adr/0204-a-record-of-where-a-file-came-from.md)) |
-| Next | Trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library; the rest of step 4, in this order: a Library Doctor that looks and changes nothing, issues of periodicals, tools for looking after people, and kinds of entries and works |
+| Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)). Its second part, importing a list of books from a CSV, RIS or BibTeX file into the same review, is in 1.7.190 ([ADR-0194](docs/adr/0194-catalogue-files.md)). New in 1.7.192: removing a source ([ADR-0195](docs/adr/0195-removing-a-source.md)), a daily clearing of temporary previews that nothing uses, and all of step 3, storage and files. Merged since: every new upload is private ([ADR-0202](docs/adr/0202-uploads-are-private.md)), and all of step 4, catalogue depth: papers and chapters in the search with a page for the people they name ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md)), a record of where each file came from ([ADR-0204](docs/adr/0204-a-record-of-where-a-file-came-from.md)), Library Doctor ([ADR-0205](docs/adr/0205-library-doctor.md)), new issues of periodicals ([ADR-0206](docs/adr/0206-new-issues.md)), looking after people ([ADR-0207](docs/adr/0207-look-before-a-merge.md)), and what a contents entry is and where else the same work is printed ([ADR-0208](docs/adr/0208-what-an-entry-is.md)) |
+| Next | Trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library; then the design of step 5, derived editions through agents |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | In use for sources since step 1: the source tables, the scan stores and the job runner. They are set up only when an administrator confirms it. The code that the journeys did not use is removed; its tables stay ([ADR-0196](docs/adr/0196-retire-the-unused-import-machinery.md)). |
@@ -127,7 +127,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | 1. Getting material in | Folder import with draft items, then Nextcloud and S3-compatible storage read-only; the maintainer's own private research library works end to end | Released in 1.7.187 as experimental; not yet accepted |
 | 2. Reading apps | OPDS 1.2 and KOReader progress sync, with a password for each app ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)); importing a catalogue from a file ([ADR-0194](docs/adr/0194-catalogue-files.md)) | Reading apps released in 1.7.188, switched off until an administrator turns them on; the import in 1.7.190 |
 | 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 and moving files between places ([ADR-0197](docs/adr/0197-stored-files.md) to [ADR-0201](docs/adr/0201-moving-stored-files.md)) | Released in 1.7.192 |
-| 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor | In progress: papers and chapters in the search, pages for the people they name, and where a file came from are merged |
+| 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor | Built and merged ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md) to [ADR-0208](docs/adr/0208-what-an-entry-is.md)), waiting for a release |
 | 5. Derived editions through agents | Audio, scan-to-EPUB and translated editions attached safely, with lineage and a player | Later |
 | 6. Installer and distribution | Setup assistant polish, a Compose bundle, WordPress.org | Later |
 | 7. Sharing | Hashed and expiring links, invitations, moderation settings | Later |
@@ -275,10 +275,11 @@ a place for each item, merging equal files, and any clean-up without a person. T
 deletion of external media is switched on only when every writer coordinates with retirement
 and both race orders pass.
 
-**4. Catalogue depth.** Author authority (#632); contribution kinds and work identity (#633)
-with search across contents (#637); ingest provenance kept apart from display metadata (#636,
-needed by step 5); a one-step workflow for periodical issues (#634); Library Doctor as read-only
-diagnostics (#630); partner display (#554).
+**4. Catalogue depth.** Built: search across contents (#637); ingest provenance kept apart from
+display metadata (#636, needed by step 5); Library Doctor as read-only diagnostics (#630); a
+one-step workflow for periodical issues (#634); author authority (#632); contribution kinds and
+work identity (#633). Left out until somebody needs them: partner display (#554), roles beyond
+those that a contents list has, and filters and structured data by kind of entry.
 
 **5. Derived editions through agents.** The groundwork that makes agent-driven work safe: a
 content hash on every stored file; a checked, repeat-safe attach command for any format; lineage
@@ -404,8 +405,8 @@ says where each part went.
 | 7. Optional detached client | Not started | Later |
 | 8. Commands, MCP, and assistant groundwork | Partly done | Step R (agents) and step 8 |
 | D1 to D3: commands, filters, collection previews | Done | |
-| D4: authors and contributions | Guard, search and pages done | Step 4 |
-| D5: provenance, periodicals, Library Doctor | Issue chronology and provenance done | Step 4 |
+| D4: authors and contributions | Done | Step 4 |
+| D5: provenance, periodicals, Library Doctor | Done | Step 4 |
 | D6: PDF decomposition | Not started | Later |
 | LOC-02: translation runs | Done in 1.7.138, extended since | |
 | Speed and reading 1.2 to 1.9 | Done by 1.7.156 | |

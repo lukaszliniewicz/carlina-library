@@ -103,6 +103,22 @@ class Free_Library_REST_TOCs_Controller {
 		);
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/versions/(?P<id>[\d]+)/contributions',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_contributions' ),
+					'permission_callback' => array( $this, 'mutation_permissions_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this, 'describe_contributions' ),
+					'permission_callback' => array( $this, 'mutation_permissions_check' ),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/versions/(?P<id>[\d]+)/draft',
 			array(
 				array(
@@ -123,6 +139,48 @@ class Free_Library_REST_TOCs_Controller {
 				),
 			)
 		);
+	}
+
+	/**
+	 * What is known about the entries of a version (ADR-0208).
+	 *
+	 * @param WP_REST_Request $request WordPress REST request.
+	 * @return WP_REST_Response|WP_Error REST response or error.
+	 */
+	public function get_contributions( $request ) {
+		return $this->private_answer( ( new Free_Library_Contributions() )->of_version( (int) $request->get_param( 'id' ) ) );
+	}
+
+	/**
+	 * Says what entries are and where else the same work stands.
+	 *
+	 * @param WP_REST_Request $request WordPress REST request.
+	 * @return WP_REST_Response|WP_Error REST response or error.
+	 */
+	public function describe_contributions( $request ) {
+		$body = $this->json_body( $request );
+		if ( is_wp_error( $body ) ) {
+			return $body;
+		}
+		if ( ! empty( array_diff( array_keys( $body ), array( 'entries', 'dry_run' ) ) ) || ! isset( $body['entries'] ) || ! is_array( $body['entries'] ) || ( array_key_exists( 'dry_run', $body ) && ! is_bool( $body['dry_run'] ) ) ) {
+			return $this->error( 'toc_contributions_invalid', __( 'The body takes entries, an array, and dry_run, true or false.', 'free-library' ), 400 );
+		}
+		return $this->private_answer( ( new Free_Library_Contributions() )->describe( (int) $request->get_param( 'id' ), $body['entries'], $body['dry_run'] ?? false ) );
+	}
+
+	/**
+	 * An answer for one editor, which no cache keeps.
+	 *
+	 * @param array<string,mixed>|WP_Error $result Result of the service.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function private_answer( array|WP_Error $result ) {
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		$response = new WP_REST_Response( $result, 200 );
+		$response->header( 'Cache-Control', 'private, no-store' );
+		return $response;
 	}
 
 	/**
@@ -280,19 +338,7 @@ class Free_Library_REST_TOCs_Controller {
 	 * @return bool|WP_Error Permission result or error.
 	 */
 	private function can_edit_version( $version ) {
-		$item_id = (int) ( $version->item_id ?? 0 );
-		if ( $item_id > 0 ) {
-			$item = $this->service->get_item_record( $item_id );
-			if ( is_wp_error( $item ) ) {
-				return $item;
-			}
-			return $item && function_exists( 'free_library_user_can_edit_item' ) && free_library_user_can_edit_item( $item );
-		}
-		$actor = (int) get_current_user_id();
-		if ( $actor > 0 && (int) ( $version->author_id ?? 0 ) === $actor ) {
-			return true;
-		}
-		return function_exists( 'free_library_is_editor_or_admin' ) ? free_library_is_editor_or_admin() : ( function_exists( 'current_user_can' ) && current_user_can( 'manage_options' ) );
+		return Free_Library_Contributions::may_edit_version( $this->service, $version );
 	}
 
 	/**

@@ -14,6 +14,7 @@ require_once __DIR__ . '/mcp/class-free-library-mcp-tool-schemas.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-connect-adapter.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-oauth-projection.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-tool-result.php';
+require_once __DIR__ . '/services/class-free-library-contributions.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-authority.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-service.php';
 
@@ -603,7 +604,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_toc',
 				'title'        => 'Read or edit a version table of contents',
-				'description'  => 'Read the editable version TOC state, replace a draft, or publish a reviewed draft. Read first for content_revision, then replace_draft and publish with the exact revision. PDF entries use source_kind=pdf_agent and 1-based page numbers. Optional entry kind=part marks a published volume or booklet; omit for ordinary chapters. Read free-library://catalogue/structure-guidance for multipart books. Reads default to the full state; mutations default to a compact receipt. Use response.mode=full for the exact REST body or response.mode=compact for the bounded summary. Set dry_run=true to preview mutations.',
+				'description'  => 'Read the editable version TOC state, replace a draft, or publish a reviewed draft. Read first for content_revision, then replace_draft and publish with the exact revision. PDF entries use source_kind=pdf_agent and 1-based page numbers. Optional entry kind=part marks a published volume or booklet; omit for ordinary chapters. Read free-library://catalogue/structure-guidance for multipart books. Reads default to the full state; mutations default to a compact receipt. Use response.mode=full for the exact REST body or response.mode=compact for the bounded summary. Set dry_run=true to preview mutations. action=contributions reads what entries are and where else the same work is printed. action=describe says it for entries, by the ids from read: genre (a heading that is no work is section) and same_as (version_id and entry_id of the other printing; find it with library_search resource=contents_entries). Say nothing where you are not sure. These facts are saved at once and leave the list, its draft and its revision alone. A changed list sent back without the ids of its entries makes new entries, whose facts are lost at the next publication.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_toc_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Read or edit a version table of contents', false, true, true, false ),
@@ -659,7 +660,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_search',
 				'title'        => 'Search library and metadata sources',
-				'description'  => 'Search internal items, authors, or users, or external book/article metadata providers. Internal resources require a nonempty params.term string; params.query is accepted only as a compatibility alias when term is absent. External books/articles require params.query. Internal author results use positive canonical author IDs.',
+				'description'  => 'Search internal items, authors, users, or entries of tables of contents (contents_entries), or external book/article metadata providers. Internal resources require a nonempty params.term string; params.query is accepted only as a compatibility alias when term is absent. External books/articles require params.query. Internal author results use positive canonical author IDs. contents_entries takes params.term, params.author_id or both, and params.page; it gives each entry\'s version_id, id and other printings.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_search_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Search library and metadata sources', true, false, true, true ),
@@ -1371,8 +1372,9 @@ class Free_Library_MCP_Server {
 		if ( ! $this->is_mutation_tool( $tool ) ) {
 			return $this->tool_error_result( $this->invalid_arguments( 'Only previewable create, update, delete, ensure, upload, library_toc, library_translation_runs, and library_translation_review tools can be previewed.' ) );
 		}
-		if ( 'library_toc' === $tool && 'read' === $this->mcp_selector( $arguments['action'] ?? '' ) ) {
-			return $this->tool_error_result( $this->invalid_arguments( 'library_toc action=read is already side-effect free and cannot be previewed.' ) );
+		$toc_action = 'library_toc' === $tool ? $this->mcp_selector( $arguments['action'] ?? '' ) : '';
+		if ( in_array( $toc_action, Free_Library_MCP_Operation_Manifest::toc_reads(), true ) ) {
+			return $this->tool_error_result( $this->invalid_arguments( 'library_toc action=' . $toc_action . ' is already side-effect free and cannot be previewed.' ) );
 		}
 		if ( 'library_translation_review' === $tool && in_array( $this->mcp_selector( $arguments['action'] ?? '' ), Free_Library_MCP_Operation_Manifest::translation_review_reads(), true ) ) {
 			return $this->tool_error_result( $this->invalid_arguments( 'library_translation_review reads are already side-effect free and cannot be previewed.' ) );
@@ -1395,6 +1397,9 @@ class Free_Library_MCP_Server {
 		}
 		if ( 'library_update' === $tool && 'author_merge' === $this->mcp_selector( $arguments['resource'] ?? '' ) ) {
 			return $this->preview_author_merge( $operation );
+		}
+		if ( 'describe' === $toc_action ) {
+			return $this->preview_contributions( $operation );
 		}
 		if ( null !== Free_Library_OAuth_Context::current() ) {
 			$selector          = 'library_upload' === $tool ? ( $arguments['action'] ?? '' ) : ( $arguments['resource'] ?? '' );
@@ -1642,6 +1647,104 @@ class Free_Library_MCP_Server {
 				'command_preview' => $answer['data'],
 			)
 		);
+	}
+
+	/**
+	 * Preview what would be said about entries with the route's own dry run,
+	 * which knows the list, the targets and what would change.
+	 *
+	 * @param array<array-key,mixed> $operation Resolved operation.
+	 * @return array<array-key,mixed> MCP CallToolResult.
+	 */
+	private function preview_contributions( array $operation ) {
+		$operation['data']['dry_run'] = true;
+		$answer                       = $this->dispatch_rest_operation( $operation, false, true );
+		if ( (int) $answer['status'] >= 400 ) {
+			return $this->tool_result( $answer['status'], $answer['data'], array(), true );
+		}
+		return $this->tool_result( 200, array( 'executed' => false ) + (array) $answer['data'] );
+	}
+
+	/**
+	 * Keep of the route's answer what was asked about. An entry that is left
+	 * with nothing known is named too, so the caller sees that it was taken.
+	 * Of each entry five other printings are named and the rest counted, so that
+	 * the answer about a whole list stays within what a result may hold.
+	 *
+	 * @param mixed             $data REST answer.
+	 * @param list<string>|null $ids  Entries that were sent, null for all.
+	 * @return mixed
+	 */
+	private function project_contributions( $data, ?array $ids ) {
+		if ( ! is_array( $data ) || ! is_array( $data['entries'] ?? null ) ) {
+			return $data;
+		}
+		$known           = array_column( $data['entries'], null, 'id' );
+		$data['entries'] = array();
+		foreach ( $ids ?? array_keys( $known ) as $id ) {
+			$entry  = (array) ( $known[ $id ] ?? array() );
+			$others = array_values( (array) ( $entry['same_as'] ?? array() ) );
+			$named  = array();
+			foreach ( array_slice( $others, 0, 5 ) as $other ) {
+				$named[] = array(
+					'version_id' => $other['version_id'],
+					'entry_id'   => $other['entry_id'],
+					'label'      => $other['label'],
+					'title'      => $other['item']['title'] ?? '',
+				);
+			}
+			$data['entries'][] = array(
+				'id'             => $id,
+				'genre'          => $entry['genre'] ?? '',
+				'same_as'        => $named,
+				'same_as_more'   => count( $others ) - count( $named ),
+				'same_as_hidden' => $entry['same_as_hidden'] ?? 0,
+			);
+		}
+		return $data;
+	}
+
+	/**
+	 * Cut rows of the contents search to what finds and links another printing.
+	 *
+	 * @param mixed $rows Rows of the route.
+	 * @return list<array<string,mixed>>
+	 */
+	private function compact_contents_entries( $rows ): array {
+		$compact = array();
+		foreach ( (array) $rows as $row ) {
+			$credits = array();
+			foreach ( (array) ( $row['contributors'] ?? array() ) as $contributor ) {
+				$names  = array_filter( array( $contributor['display_name'] ?? '', $contributor['name'] ?? '', $contributor['author_name'] ?? '' ), static fn( $name ) => '' !== $name );
+				$credit = array(
+					'name' => reset( $names ) ?: '',
+					'role' => $contributor['role'] ?? '',
+				);
+				if ( ! empty( $contributor['author_id'] ) ) {
+					$credit['author_id'] = (int) $contributor['author_id'];
+				}
+				$credits[] = $credit;
+			}
+			$also_in = array();
+			foreach ( (array) ( $row['also_in'] ?? array() ) as $other ) {
+				$also_in[] = array(
+					'version_id' => $other['version_id'],
+					'id'         => $other['id'],
+					'title'      => $other['item']['title'] ?? '',
+				);
+			}
+			$compact[] = array(
+				'version_id'   => $row['version_id'],
+				'id'           => $row['id'],
+				'label'        => $row['label'],
+				'page'         => $row['page'],
+				'contributors' => $credits,
+				'genre'        => $row['genre'] ?? '',
+				'also_in'      => $also_in,
+				'item'         => array_intersect_key( (array) ( $row['item'] ?? array() ), array_flip( array( 'id', 'title', 'date_display', 'language_code' ) ) ),
+			);
+		}
+		return $compact;
 	}
 
 	/**
@@ -2561,15 +2664,35 @@ class Free_Library_MCP_Server {
 	 * @return array<array-key,mixed>|WP_Error
 	 */
 	private function resolve_toc_operation( $arguments ) {
-		$allowed = array( 'version_id', 'action', 'expected_revision', 'data', 'response' );
+		$allowed = array( 'version_id', 'action', 'expected_revision', 'data', 'response', 'entries' );
 		$unknown = array_diff( array_keys( $arguments ), array_merge( $allowed, array( 'dry_run' ) ) );
 		if ( ! empty( $unknown ) ) {
 			return $this->invalid_arguments( 'library_toc contains an unsupported argument.' );
 		}
 		$version_id = isset( $arguments['version_id'] ) && is_int( $arguments['version_id'] ) ? $arguments['version_id'] : 0;
 		$action     = isset( $arguments['action'] ) && is_string( $arguments['action'] ) ? $arguments['action'] : '';
-		if ( $version_id < 1 || ! in_array( $action, array( 'read', 'replace_draft', 'publish' ), true ) ) {
-			return $this->invalid_arguments( 'library_toc requires a positive version_id and action=read, replace_draft, or publish.' );
+		if ( $version_id < 1 || ! in_array( $action, array( 'read', 'replace_draft', 'publish', 'contributions', 'describe' ), true ) ) {
+			return $this->invalid_arguments( 'library_toc requires a positive version_id and action=read, replace_draft, publish, contributions, or describe.' );
+		}
+		if ( 'contributions' === $action ) {
+			if ( ! empty( array_diff( array_keys( $arguments ), array( 'version_id', 'action' ) ) ) ) {
+				return $this->invalid_arguments( 'library_toc contributions accepts version_id and action.' );
+			}
+			$operation                         = $this->operation( 'GET', '/tocs/versions/' . $version_id . '/contributions' );
+			$operation['contribution_entries'] = null;
+			return $operation;
+		}
+		if ( 'describe' === $action ) {
+			if ( ! empty( array_diff( array_keys( $arguments ), array( 'version_id', 'action', 'entries', 'dry_run' ) ) ) || ! isset( $arguments['entries'] ) || ! is_array( $arguments['entries'] ) ) {
+				return $this->invalid_arguments( 'library_toc describe accepts version_id, action, entries, and optional dry_run.' );
+			}
+			// The route checks each entry and names the one it refuses.
+			$operation                         = $this->operation( 'PUT', '/tocs/versions/' . $version_id . '/contributions', array(), array( 'entries' => $arguments['entries'] ) );
+			$operation['contribution_entries'] = array_values( array_filter( array_column( $arguments['entries'], 'id' ), 'is_string' ) );
+			return $operation;
+		}
+		if ( array_key_exists( 'entries', $arguments ) ) {
+			return $this->invalid_arguments( 'library_toc takes entries only with action=describe; replace_draft takes data.entries.' );
 		}
 		if ( 'read' === $action ) {
 			if ( array_key_exists( 'expected_revision', $arguments ) || array_key_exists( 'data', $arguments ) || array_key_exists( 'dry_run', $arguments ) ) {
@@ -3166,6 +3289,7 @@ class Free_Library_MCP_Server {
 			'users'    => '/searches/users',
 			'books'    => '/searches/books',
 			'articles' => '/searches/articles',
+			'contents_entries' => '/tocs/entries',
 		);
 
 		if ( ! isset( $routes[ $resource_key ] ) ) {
@@ -3175,6 +3299,18 @@ class Free_Library_MCP_Server {
 		$params = $this->normalize_search_params( $resource_key, $params );
 		if ( is_wp_error( $params ) ) {
 			return $params;
+		}
+
+		if ( 'contents_entries' === $resource_key ) {
+			// The route would read anything else as no person at all.
+			if ( array_key_exists( 'author_id', $params ) && ! $this->is_positive_integer_value( $params['author_id'] ) ) {
+				return $this->invalid_arguments( 'library_search resource=contents_entries takes a positive params.author_id.' );
+			}
+			// The route calls the words "search".
+			if ( isset( $params['term'] ) ) {
+				$params['search'] = $params['term'];
+				unset( $params['term'] );
+			}
 		}
 
 		return $this->operation( 'GET', $routes[ $resource_key ], $params );
@@ -3196,7 +3332,7 @@ class Free_Library_MCP_Server {
 			return $this->invalid_arguments( 'library_search resource=' . $resource_key . ' requires a params object.' );
 		}
 
-		$internal = in_array( $resource_key, array( 'items', 'authors', 'users' ), true );
+		$internal = in_array( $resource_key, array( 'items', 'authors', 'users', 'contents_entries' ), true );
 		if ( ! $internal ) {
 			if ( ! array_key_exists( 'query', $params ) || ! is_string( $params['query'] ) || '' === trim( $params['query'] ) ) {
 				return $this->invalid_arguments( 'library_search resource=' . $resource_key . ' requires a nonempty params.query string.' );
@@ -3207,6 +3343,10 @@ class Free_Library_MCP_Server {
 		$has_term  = array_key_exists( 'term', $params );
 		$has_query = array_key_exists( 'query', $params );
 		if ( ! $has_term && ! $has_query ) {
+			// A person alone is a question: in another language the title differs.
+			if ( 'contents_entries' === $resource_key && array_key_exists( 'author_id', $params ) ) {
+				return $params;
+			}
 			return $this->invalid_arguments( 'library_search resource=' . $resource_key . ' requires a nonempty params.term string; params.query is accepted only as an internal compatibility alias.' );
 		}
 
@@ -3514,6 +3654,7 @@ class Free_Library_MCP_Server {
 				'users'    => array( 'id', 'label', 'value', 'avatar' ),
 				'books'    => array( 'title', 'author_names', 'author', 'year', 'publication_date', 'isbn10', 'isbn13', 'thumbnail_url', 'infoLink', 'source', 'publisher', 'description', 'page_count', 'language', 'isbn', 'provider' ),
 				'articles' => array( 'openalex_id', 'title', 'author_names', 'author', 'journal', 'volume', 'issue', 'pages', 'year', 'doi' ),
+				'contents_entries' => array( 'entries', 'total', 'page', 'pages', 'complete' ),
 			);
 			return $resources[ $resource_key ] ?? null;
 		}
@@ -4583,11 +4724,17 @@ class Free_Library_MCP_Server {
 				return $this->tool_error_result( $data );
 			}
 		}
+		if ( $status < 400 && ! $preview && array_key_exists( 'contribution_entries', $operation ) ) {
+			$data = $this->project_contributions( $data, $operation['contribution_entries'] );
+		}
 		if ( $status < 400 && isset( $operation['projection'] ) ) {
 			if ( ! empty( $operation['projection']['toc_summary'] ) ) {
 				$data = $this->project_toc_summary( $data );
 			} else {
 				$data = $this->project_read_data( $data, $operation['projection']['fields'], $operation['projection_tool'] ?? '', $operation['projection_resource'] ?? '' );
+				if ( 'contents_entries' === ( $operation['projection_resource'] ?? '' ) && is_array( $data ) && isset( $data['entries'] ) ) {
+					$data['entries'] = $this->compact_contents_entries( $data['entries'] );
+				}
 			}
 			$headers_meta               = empty( $headers ) ? array() : array( 'headers' => $headers );
 			$headers_meta['projection'] = $operation['projection'];

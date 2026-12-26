@@ -346,13 +346,13 @@ final class Free_Library_MCP_Tool_Schemas {
 			'properties'           => array(
 				'resource' => array(
 					'type'        => 'string',
-					'enum'        => array( 'items', 'authors', 'users', 'books', 'articles' ),
-					'description' => 'Internal resources items/authors/users use params.term. External resources books/articles use params.query.',
+					'enum'        => array( 'items', 'authors', 'users', 'books', 'articles', 'contents_entries' ),
+					'description' => 'Internal resources use params.term. External resources books/articles use params.query.',
 				),
 				'params'   => array(
 					'type'                 => 'object',
 					'additionalProperties' => true,
-					'description'          => 'Internal items/authors/users require a nonempty term string; query is accepted only as a compatibility alias when term is absent. External books/articles require a nonempty query string. Other resource-specific filters are forwarded unchanged. Internal author matches use positive canonical IDs.',
+					'description'          => 'Internal items/authors/users/contents_entries require a nonempty term string (contents_entries: or author_id; takes page); query is accepted only as a compatibility alias when term is absent. External books/articles require a nonempty query string. Other resource-specific filters are forwarded unchanged. Internal author matches use positive canonical IDs.',
 					'properties'           => array(
 						'term'  => array(
 							'type'        => 'string',
@@ -2015,6 +2015,81 @@ final class Free_Library_MCP_Tool_Schemas {
 					),
 					'required'             => array( 'version_id', 'action', 'expected_revision' ),
 				),
+				array(
+					'type'                 => 'object',
+					'additionalProperties' => false,
+					'properties'           => array(
+						'version_id' => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+						),
+						'action'     => array( 'const' => 'contributions' ),
+					),
+					'required'             => array( 'version_id', 'action' ),
+				),
+				array(
+					'type'                 => 'object',
+					'additionalProperties' => false,
+					'properties'           => array(
+						'version_id' => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+						),
+						'action'     => array( 'const' => 'describe' ),
+						'entries'    => self::get_contribution_entries_schema(),
+						'dry_run'    => $dry_run,
+					),
+					'required'             => array( 'version_id', 'action', 'entries' ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * What library_toc action=describe says about entries.
+	 *
+	 * @return array<array-key,mixed>
+	 */
+	private static function get_contribution_entries_schema() {
+		$id = array(
+			'type'      => 'string',
+			'minLength' => 1,
+			'maxLength' => 64,
+		);
+		return array(
+			'type'     => 'array',
+			'minItems' => 1,
+			'maxItems' => Free_Library_Contributions::MAX_ENTRIES,
+			'items'    => array(
+				'type'                 => 'object',
+				'additionalProperties' => false,
+				'properties'           => array(
+					'id'      => $id,
+					'genre'   => array(
+						'type'        => 'string',
+						'enum'        => array_merge( Free_Library_Contributions::GENRES, array( '' ) ),
+						'description' => 'section: heading or administrative part; poem: also hymns; "": clear.',
+					),
+					'same_as' => array(
+						'oneOf'       => array(
+							array( 'type' => 'null' ),
+							array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => array(
+									'version_id' => array(
+										'type'    => 'integer',
+										'minimum' => 1,
+									),
+									'entry_id'   => $id,
+								),
+								'required'             => array( 'version_id', 'entry_id' ),
+							),
+						),
+						'description' => 'Same work in a published list; null unlinks.',
+					),
+				),
+				'required'             => array( 'id' ),
 			),
 		);
 	}

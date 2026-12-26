@@ -691,6 +691,7 @@ function toc_fixture_finish( $mode ) {
 	exit( 0 );
 }
 
+require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-contributions.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-tocs-controller.php';
 
 $GLOBALS['toc_fixture_assertions'] = 0;
@@ -724,7 +725,8 @@ $route_cases = array(
 	'free-library/v1/tocs/versions/(?P<id>[\d]+)/draft'   => array( WP_REST_Server::EDITABLE, 'replace_draft', array( $controller, 'mutation_permissions_check' ) ),
 	'free-library/v1/tocs/versions/(?P<id>[\d]+)/publish' => array( WP_REST_Server::CREATABLE, 'publish', array( $controller, 'mutation_permissions_check' ) ),
 );
-toc_fixture_assert( 4 === count( $GLOBALS['toc_fixture_state']['routes'] ), 'The controller registers exactly four TOC routes.' );
+// The route of facts about entries has two handlers; tests/contributions.test.php checks them.
+toc_fixture_assert( 5 === count( $GLOBALS['toc_fixture_state']['routes'] ), 'The controller registers exactly five TOC routes.' );
 foreach ( $route_cases as $route => $expected ) {
 	$handlers = $GLOBALS['toc_fixture_state']['routes'][ $route ] ?? array();
 	toc_fixture_assert( 1 === count( $handlers ), $route . ' has one registered endpoint.' );

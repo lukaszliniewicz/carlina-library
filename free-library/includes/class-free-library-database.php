@@ -80,6 +80,7 @@ class Free_Library_Database {
 			'version_tocs'              => $wpdb->prefix . 'free_library_version_tocs',
 			'version_toc_authors'       => $wpdb->prefix . 'free_library_version_toc_authors',
 			'version_toc_entries'       => $wpdb->prefix . 'free_library_version_toc_entries',
+			'version_toc_contributions' => $wpdb->prefix . 'free_library_version_toc_contributions',
 			'origins'                   => $wpdb->prefix . 'free_library_origins',
 			'item_localizations'        => $wpdb->prefix . 'free_library_item_localizations',
 			'item_localization_versions' => $wpdb->prefix . 'free_library_item_localization_versions',
@@ -469,6 +470,23 @@ class Free_Library_Database {
             KEY version_position (version_id, position)
         ) $charset_collate;";
 		dbDelta( $sql_version_toc_entries );
+
+		// What an entry of one list is, and which entries are printings of one
+		// work (ADR-0208). Said by editors, so it cannot be made again.
+		$table_contributions = $this->get_table_name( 'version_toc_contributions' );
+		$sql_contributions   = "CREATE TABLE $table_contributions (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            version_id BIGINT(20) UNSIGNED NOT NULL,
+            toc_entry_id VARCHAR(64) NOT NULL,
+            genre VARCHAR(20) NOT NULL DEFAULT '',
+            work_id BIGINT(20) UNSIGNED DEFAULT NULL,
+            date_created DATETIME NOT NULL,
+            date_modified DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY version_entry (version_id, toc_entry_id),
+            KEY work_id (work_id)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_contributions );
 
 		// Where a file or an item's details came from (ADR-0204). Written once;
 		// a row has a version or an item, never both.

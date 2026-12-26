@@ -664,6 +664,14 @@ final class Free_Library_Version_TOC_Service {
 		if ( false === $deleted ) {
 			return $this->error( 'toc_delete_failed', 'The version TOC could not be deleted.', 503 );
 		}
+		// Last, because nobody can say anything about the entries of a list that is
+		// gone. A deletion that stopped here is finished when it is repeated.
+		if ( class_exists( 'Free_Library_Contributions' ) ) {
+			$forgotten = ( new Free_Library_Contributions() )->forget_version( (int) $version_id );
+			if ( is_wp_error( $forgotten ) ) {
+				return $forgotten;
+			}
+		}
 		// The derived navigation cache is keyed by this version's fingerprint.
 		// Remove it with the version-owned state so a deletion leaves no option.
 		$version = $this->get_version_record( (int) $version_id );
@@ -927,7 +935,7 @@ final class Free_Library_Version_TOC_Service {
 	private function replacement_database_error(): ?WP_Error {
 		global $wpdb;
 		$message = (string) ( $wpdb->last_error ?? '' );
-		if ( false !== stripos( $message, 'deadlock' ) || false !== stripos( $message, 'lock wait timeout' ) ) {
+		if ( Free_Library_Transaction_State::is_contention( $message ) ) {
 			return $this->error( 'author_merge_busy', 'The records are being changed by somebody else. Nothing was merged; try again.', 503 );
 		}
 		return '' === $message ? null : $this->error( 'toc_lookup_failed', 'The TOC could not be loaded.', 503 );
@@ -2325,6 +2333,20 @@ final class Free_Library_Version_TOC_Service {
 
 
 	/**
+	 * The IDs of every entry of a tree.
+	 *
+	 * @param array<int,array<string,mixed>> $entries Verified tree.
+	 * @return list<string>
+	 */
+	private function entry_ids( array $entries ): array {
+		$ids = array();
+		foreach ( $entries as $entry ) {
+			$ids = array_merge( $ids, array( (string) $entry['id'] ), $this->entry_ids( $entry['children'] ) );
+		}
+		return $ids;
+	}
+
+	/**
 	 * Apply the existing mutation while its ordinary transaction is owned here.
 	 *
 	 * @param mixed $version_id Exact target version identifier.
@@ -2424,6 +2446,13 @@ final class Free_Library_Version_TOC_Service {
 		$synced = $this->sync_author_relations( (int) $version_id, 'published', $published_entries );
 		if ( is_wp_error( $synced ) ) {
 			return $synced;
+		}
+		// Facts go with their entry (ADR-0208).
+		if ( class_exists( 'Free_Library_Contributions' ) ) {
+			$forgotten = ( new Free_Library_Contributions() )->forget_missing( (int) $version_id, $this->entry_ids( $published_entries ) );
+			if ( is_wp_error( $forgotten ) ) {
+				return $forgotten;
+			}
 		}
 		return $this->state_from_row( $version, $fresh );
 	}

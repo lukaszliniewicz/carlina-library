@@ -325,6 +325,12 @@ replaced by the portable author identifier as `author`. A target keeps `type`,
 absent or not decodable. `draft_updated_by` and `published_by` are WordPress
 user identifiers and are never exported.
 
+`contributions` is present only where an editor has said something about an
+exported entry (ADR-0208): a list of `entry_id`, `genre` when given, and `work`
+when at least two exported entries are printings of the same work. A `work`
+identifier has no record of its own. In public scope only entries of published
+snapshots of exported versions count.
+
 ### 7.10 `localizations`
 
 Source: the item-localisation table, joined to its item. Ordered by
@@ -381,7 +387,9 @@ aggregate still produces the cursor's watermark; otherwise the service returns
 streamed form re-checks each section watermark and record count after the
 section and fails without an `end` line when they changed. The watermark
 detects insertions, deletions and changes to the newest key or timestamp, not
-every in-place edit; record digests (section 9) prove content.
+every in-place edit; record digests (section 9) prove content. A link between
+contents entries that is taken away while an export runs can leave a `work` on
+one entry only; whoever imports treats such an entry as having none.
 
 ## 9. Integrity
 

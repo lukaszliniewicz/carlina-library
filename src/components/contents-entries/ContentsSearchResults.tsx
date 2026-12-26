@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Credits, EntryPage, EntryTitle, SignInChanged, VolumeTitle } from './EntryParts';
+import { readerGenreLabel } from '../../utils/entryGenres';
+import { AlsoIn, Credits, EntryPage, EntryTitle, SignInChanged, VolumeTitle } from './EntryParts';
 import type { useContentsEntries } from './useContentsEntries';
 
 const FIRST_SHOWN = 5;
@@ -76,8 +77,12 @@ const ContentsSearchResults = ({
                     <li key={entry.key} className="flex items-baseline gap-4 px-4 py-3 sm:px-5">
                         <div className="min-w-0 flex-1 break-words leading-snug">
                             <EntryTitle entry={entry} terms={terms} />
-                            {entry.credits.length > 0 && (
+                            {(entry.credits.length > 0 || readerGenreLabel(entry.genre)) && (
                                 <p className="m-0 mt-0.5 text-sm fl-text-muted">
+                                    {readerGenreLabel(entry.genre)}
+                                    {entry.credits.length > 0 &&
+                                        readerGenreLabel(entry.genre) &&
+                                        ' · '}
                                     <Credits credits={entry.credits} terms={terms} />
                                 </p>
                             )}
@@ -85,6 +90,7 @@ const ContentsSearchResults = ({
                                 <VolumeTitle item={entry.item} terms={terms} />
                                 {entry.item.date && ` · ${entry.item.date}`}
                             </p>
+                            <AlsoIn entry={entry} />
                         </div>
                         <EntryPage page={entry.page} />
                     </li>

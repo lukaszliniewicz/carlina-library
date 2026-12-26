@@ -889,6 +889,7 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | --- | --- | --- |
 | `GET` | `/tocs/entries` | Anyone |
 | `GET` | `/tocs/versions/{id}` | Anyone |
+| `GET, POST, PUT, PATCH` | `/tocs/versions/{id}/contributions` | Users who may edit the item version |
 | `POST, PUT, PATCH` | `/tocs/versions/{id}/draft` | Users who may edit the item version |
 | `POST` | `/tocs/versions/{id}/publish` | Users who may edit the item version |
 | `GET` | `/navigation/versions/{id}` | Callers the version service authorises |
@@ -1473,7 +1474,13 @@ item's title in that language and leaves the titles of entries as published.
     "page_label": "47",
     "contributors": [{"name": "J. E. Carter", "role": "author", "author_id": 5}],
     "reader_path": "/reader/12?toc=toc_0123456789abcdef01234567",
-    "item": {"id": 9, "title": "…", "slug": "…", "url": "…", "date_display": "1910", "parent": null}
+    "item": {"id": 9, "title": "…", "slug": "…", "url": "…", "date_display": "1910", "language_code": "en", "parent": null},
+    "genre": "address",
+    "also_in": [{
+      "version_id": 31, "id": "toc_89abcdef0123456789abcdef", "label": "Religion und Freiheit",
+      "page": 71, "page_label": "55", "reader_path": "/reader/31?toc=toc_89abcdef0123456789abcdef",
+      "item": {"id": 14, "title": "…", "slug": "…", "url": "…", "date_display": "1911", "language_code": "de", "parent": null}
+    }]
   }],
   "total": 14, "page": 1, "pages": 2, "complete": true
 }
@@ -1487,6 +1494,12 @@ With words, a title equal to the question comes first, then titles that begin
 with it or hold it, then the newest; with `author_id` alone, the oldest first.
 A question without words or a person is `400 toc_entries_no_question`, a failed
 read `503 toc_entries_unavailable`.
+
+`genre` is empty when nobody has said what the entry is. `also_in` names at most
+five other printings of the same work (ADR-0208), oldest first and undated ones
+last, and only those the same reader could find by searching. Nothing is said
+about the others. If these facts cannot be read, the search still answers, with
+both fields empty.
 
 ### Version tables of contents (`/tocs/versions`)
 
@@ -1518,6 +1531,53 @@ volumes or booklets. No other kind value is accepted. Omission preserves the
 legacy canonical JSON, IDs and hashes. Top-level marked entries provide an
 ordered “Parts in this copy” list; this is not a completeness assertion or a
 work identity. See [cataloguing guidance](CATALOGUING_GUIDANCE.md).
+
+#### What entries are, and where else a work stands
+
+`GET /tocs/versions/{id}/contributions` returns what is known about the entries
+of a version (ADR-0208), for those who may edit it:
+
+```json
+{
+  "version_id": 7,
+  "entries": [{
+    "id": "toc_0123456789abcdef01234567",
+    "genre": "address",
+    "same_as": [{
+      "version_id": 9, "entry_id": "toc_89abcdef0123456789abcdef", "label": "…",
+      "item": {"id": 14, "title": "…", "date_display": "1911", "language_code": "de"}
+    }],
+    "same_as_hidden": 0
+  }]
+}
+```
+
+Only entries about which something is known are listed. Printings in versions
+the caller may not edit are counted in `same_as_hidden` and not named.
+
+`PUT /tocs/versions/{id}/contributions` takes `entries` (1 to 500) and optionally
+`dry_run`. Each entry has its `id` and may have:
+
+*   `genre`: `article`, `paper`, `address`, `report`, `sermon`, `editorial`,
+    `review`, `poem` (hymns too), `section` (a heading or an administrative
+    section), `other`, or `""` to take it back.
+*   `same_as`: `{"version_id": 9, "entry_id": "toc_…"}` says that the entry and
+    that one are printings of the same work, whether translated or reprinted.
+    The two works become one if both had one. `null` takes the entry out; a work
+    with one entry left is none. An absent key changes nothing.
+
+The answer is that of `GET`, with `changed` (entries whose facts changed) and
+`dry_run`. A trial answers the same and writes nothing. Facts apply at once, also
+to the published list; they have no draft and no revision, and the last write
+wins. The list, its hash and its revision are not changed. A publication drops
+the facts of entries it leaves out, and so does the deletion of a version.
+
+Refusals: `400 toc_contributions_invalid` (with `data.entry`),
+`409 toc_contribution_entry_not_found` (the list has changed; with
+`data.entry`), `404 toc_contribution_target_not_found` (the other entry is not in
+the published list of its version, is the entry itself, or the caller may not
+edit that version), `503 toc_contributions_busy` (try again) and
+`503 toc_contributions_unavailable`.
 
 EPUB 3 navigation and EPUB 2 NCX extraction create a reviewable draft during
 supported ingestion paths; extraction never publishes or overwrites reviewed or

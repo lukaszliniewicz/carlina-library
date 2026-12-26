@@ -288,6 +288,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-ite
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-version-toc-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contents-index.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contents-search.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contributions.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-origins.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-author-identifiers.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-author-addresses.php';
@@ -1654,6 +1655,12 @@ class Free_Library {
 			if ( ! Free_Library_Contents_Index::exists() ) {
 				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
 				error_log( 'Free Library upgrade: the table of contents entries is missing; retrying after a short backoff.' );
+				return;
+			}
+			// What editors say about contents entries is kept there.
+			if ( ! Free_Library_Contributions::exists() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the table of facts about contents entries is missing; retrying after a short backoff.' );
 				return;
 			}
 			// New files are recorded there from now on.

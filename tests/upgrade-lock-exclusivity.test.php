@@ -266,4 +266,11 @@ upgrade_lock_assert( true === Free_Library_Author_Addresses::exists(), 'The tabl
 $guard = strpos( $source, 'if ( ! Free_Library_Author_Identifiers::exists() || ! Free_Library_Author_Addresses::exists() ) {' );
 upgrade_lock_assert( false !== $guard && $guard < $write, 'People must be complete before the version is stored.' );
 
+// Nor before the table of facts about contents entries is.
+upgrade_lock_assert( false === Free_Library_Contributions::exists(), 'A missing table of facts about entries must be reported.' );
+$GLOBALS['upgrade_lock_test_wpdb']->tables = array( 'wp_free_library_version_toc_contributions' );
+upgrade_lock_assert( true === Free_Library_Contributions::exists(), 'The table of facts about entries must count.' );
+$guard = strpos( $source, 'if ( ! Free_Library_Contributions::exists() ) {' );
+upgrade_lock_assert( false !== $guard && $guard < $write, 'It must be looked for before the version is stored.' );
+
 echo "Upgrade lock exclusivity passed.\n";

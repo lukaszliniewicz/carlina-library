@@ -1444,6 +1444,10 @@ final class Free_Library_Catalogue_Export_Service {
 		if ( is_wp_error( $authors ) ) {
 			return $authors;
 		}
+		$contributions = $this->toc_contributions( $rows, $decoded );
+		if ( is_wp_error( $contributions ) ) {
+			return $contributions;
+		}
 		$last = null;
 		foreach ( $rows as $index => $row ) {
 			$version_id = (int) ( $row['version_id'] ?? 0 );
@@ -1462,6 +1466,9 @@ final class Free_Library_Catalogue_Export_Service {
 				'published'        => $published,
 				'origin'           => $this->origin( $row, $version_id ),
 			);
+			if ( isset( $contributions[ $version_id ] ) ) {
+				$record['contributions'] = $contributions[ $version_id ];
+			}
 			if ( ! $accept( $record ) ) {
 				return array(
 					'last'     => $last,
@@ -1474,6 +1481,134 @@ final class Free_Library_Catalogue_Export_Service {
 			'last'     => $last,
 			'complete' => count( $rows ) < $limit,
 		);
+	}
+
+	/**
+	 * What editors have said about the exported entries of a page of lists. A
+	 * work is named only where at least two exported entries share it, by an
+	 * identifier made from the first of them.
+	 *
+	 * @param array<int,array<string,mixed>>                                      $rows    TOC rows of the page.
+	 * @param array<int,array{draft:array<mixed>|null,published:array<mixed>|null}> $decoded Their exported snapshots.
+	 * @return array<int,list<array<string,string>>>|WP_Error By version ID.
+	 */
+	private function toc_contributions( array $rows, array $decoded ) {
+		$table    = $this->table( 'version_toc_contributions' );
+		$tocs     = $this->table( 'version_tocs' );
+		$versions = $this->table( 'item_versions' );
+		$items    = $this->table( 'items' );
+		if ( null === $table || null === $tocs || null === $versions || null === $items ) {
+			return $this->error( 'catalogue_export_unavailable' );
+		}
+		$exported = array();
+		foreach ( $rows as $index => $row ) {
+			$exported[ (int) ( $row['version_id'] ?? 0 ) ] = $this->toc_entry_ids( $decoded[ $index ]['draft'] ) + $this->toc_entry_ids( $decoded[ $index ]['published'] );
+		}
+		$facts = $this->chunked_rows(
+			array_keys( $exported ),
+			function ( array $chunk ) use ( $table ) {
+				$sql = $this->prepare( 'SELECT version_id, toc_entry_id, genre, work_id FROM %i WHERE version_id IN (' . $this->placeholders( $chunk ) . ') ORDER BY version_id ASC, toc_entry_id ASC', array_merge( array( $table ), $chunk ) );
+				return null === $sql ? $this->error( 'catalogue_export_query_failed' ) : $this->rows( $sql );
+			}
+		);
+		if ( is_wp_error( $facts ) ) {
+			return $facts;
+		}
+		$works = array();
+		foreach ( $facts as $index => $fact ) {
+			if ( ! isset( $exported[ (int) $fact['version_id'] ][ (string) $fact['toc_entry_id'] ] ) ) {
+				unset( $facts[ $index ] );
+			} elseif ( (int) ( $fact['work_id'] ?? 0 ) > 0 ) {
+				$works[] = (int) $fact['work_id'];
+			}
+		}
+
+		// Every member of these works that the export holds, wherever its page is.
+		$public = '';
+		if ( 'public' === $this->scope ) {
+			$item = $this->public_item_where();
+			if ( is_wp_error( $item ) ) {
+				return $item;
+			}
+			$public = ' AND ' . $item;
+		}
+		$members = $this->chunked_rows(
+			$works,
+			function ( array $chunk ) use ( $table, $tocs, $versions, $items, $public ) {
+				$sql = $this->prepare( 'SELECT c.version_id, c.toc_entry_id, c.work_id, i.slug AS item_slug FROM %i c INNER JOIN %i t ON t.version_id = c.version_id INNER JOIN %i v ON v.id = c.version_id INNER JOIN %i i ON i.id = v.item_id WHERE c.work_id IN (' . $this->placeholders( $chunk ) . ')' . $public . ' ORDER BY c.work_id ASC, c.version_id ASC, c.toc_entry_id ASC', array_merge( array( $table, $tocs, $versions, $items ), $chunk ) );
+				return null === $sql ? $this->error( 'catalogue_export_query_failed' ) : $this->rows( $sql );
+			}
+		);
+		if ( is_wp_error( $members ) ) {
+			return $members;
+		}
+		$elsewhere = array();
+		foreach ( $members as $member ) {
+			$version_id = (int) $member['version_id'];
+			if ( ! isset( $exported[ $version_id ] ) ) {
+				$elsewhere[ $version_id ] = $version_id;
+			}
+		}
+		$states = 'public' === $this->scope ? array( 'published' ) : array( 'draft', 'published' );
+		// A few lists at a time: each may be large, and only their IDs are kept.
+		foreach ( array_chunk( array_values( $elsewhere ), 20 ) as $chunk ) {
+			$sql   = $this->prepare( 'SELECT version_id, draft_json, published_json FROM %i WHERE version_id IN (' . $this->placeholders( $chunk ) . ')', array_merge( array( $tocs ), $chunk ) );
+			$lists = null === $sql ? $this->error( 'catalogue_export_query_failed' ) : $this->rows( $sql );
+			if ( is_wp_error( $lists ) ) {
+				return $lists;
+			}
+			foreach ( $lists as $list ) {
+				$ids = array();
+				foreach ( $states as $state ) {
+					$ids += $this->toc_entry_ids( $this->toc_decoded( $list[ $state . '_json' ] ?? null ) );
+				}
+				$exported[ (int) $list['version_id'] ] = $ids;
+			}
+		}
+		$shared = array();
+		foreach ( $members as $member ) {
+			if ( isset( $exported[ (int) $member['version_id'] ][ (string) $member['toc_entry_id'] ] ) ) {
+				$shared[ (int) $member['work_id'] ][] = $member;
+			}
+		}
+
+		$contributions = array();
+		foreach ( $facts as $fact ) {
+			$record = array( 'entry_id' => (string) $fact['toc_entry_id'] );
+			if ( '' !== (string) $fact['genre'] ) {
+				$record['genre'] = (string) $fact['genre'];
+			}
+			$work = $shared[ (int) ( $fact['work_id'] ?? 0 ) ] ?? array();
+			if ( count( $work ) > 1 ) {
+				$first          = $this->version_id( (string) $work[0]['item_slug'], (int) $work[0]['version_id'] );
+				$record['work'] = 'work:' . substr( hash( 'sha256', "free-library/work/v1\n" . $first . "\n" . $work[0]['toc_entry_id'] ), 0, 16 );
+			}
+			if ( count( $record ) > 1 ) {
+				$contributions[ (int) $fact['version_id'] ][] = $record;
+			}
+		}
+		return $contributions;
+	}
+
+	/**
+	 * The IDs of every entry of a decoded list, as keys.
+	 *
+	 * @param mixed $entries Decoded entries.
+	 * @param int   $depth   Current depth.
+	 * @return array<string,true>
+	 */
+	private function toc_entry_ids( $entries, int $depth = 0 ): array {
+		$ids = array();
+		if ( ! is_array( $entries ) || $depth > 32 ) {
+			return $ids;
+		}
+		foreach ( $entries as $entry ) {
+			if ( is_array( $entry ) && is_string( $entry['id'] ?? null ) ) {
+				$ids[ $entry['id'] ] = true;
+				$ids                += $this->toc_entry_ids( $entry['children'] ?? null, $depth + 1 );
+			}
+		}
+		return $ids;
 	}
 
 	/**

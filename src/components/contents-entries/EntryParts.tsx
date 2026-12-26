@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { contributorRoleLabel } from '../../utils/contributorRoles';
 import { itemPath, slugSegment } from '../../utils/itemPath';
 import { HighlightedText } from '../../utils/searchText';
+import { getItemLanguageLabel } from '../item-view/languagePresentation';
 import type { ContentsEntry, EntryCredit, EntryItem } from './records';
 
 const linkClass =
@@ -44,6 +45,35 @@ export const EntryPage = ({ page }: { page: string }) =>
         </span>
     ) : null;
 
+/** The same work in other volumes. A language is only said where it is another one. */
+export const AlsoIn = ({ entry }: { entry: ContentsEntry }) =>
+    entry.alsoIn.length > 0 ? (
+        <p className="m-0 mt-1 text-sm fl-text-muted">
+            {__('Also in:', 'free-library')}{' '}
+            {entry.alsoIn.map((place, index) => {
+                const to = place.readerPath || itemPath(place.item.slug);
+                const { language, date } = place.item;
+                const facts = [
+                    date,
+                    language && language !== entry.item.language && getItemLanguageLabel(language),
+                ].filter(Boolean);
+                return (
+                    <span key={place.key}>
+                        {index > 0 && '; '}
+                        {to ? (
+                            <Link to={to} className={`${linkClass} fl-text-text`}>
+                                {place.item.title}
+                            </Link>
+                        ) : (
+                            place.item.title
+                        )}
+                        {facts.length > 0 && ` (${facts.join(', ')})`}
+                    </span>
+                );
+            })}
+        </p>
+    ) : null;
+
 /** Asking again would be refused again: only a reload helps. */
 export const SignInChanged = () => (
     <p role="alert" className="mb-0 mt-3 text-sm fl-text-muted">
@@ -54,9 +84,12 @@ export const SignInChanged = () => (
 export const Credits = ({
     credits,
     terms = [],
+    plain = false,
 }: {
     credits: readonly EntryCredit[];
     terms?: string[];
+    /** Names without links, where following one would lose what somebody is doing. */
+    plain?: boolean;
 }) => (
     <>
         {credits.map((credit, index) => {
@@ -64,7 +97,7 @@ export const Credits = ({
             return (
                 <span key={`${credit.personId}-${credit.name}-${credit.role}`}>
                     {index > 0 && '; '}
-                    {credit.personSlug ? (
+                    {credit.personSlug && !plain ? (
                         <Link
                             to={`/author/${slugSegment(credit.personSlug)}`}
                             className={`${linkClass} fl-text-text`}

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hi_IN",
-  "po_sha256": "04d0d5826c9c907f7d14c81f49523b4b57f1848c2610a9bc4dd2c8aefb240330",
+  "po_sha256": "0f42fe2f70cdd62f502d89571a7194d6b8eacea31388766a78b56082267a24ac",
   "nplurals": 2,
   "entries": [
     {
@@ -469,6 +469,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "01a976d9c0",
+      "msgctxt": null,
+      "msgid": "Also in:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/EntryParts.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यहाँ भी:",
+      "msgstr_plural": null
+    },
+    {
       "id": "01b219b1c5",
       "msgctxt": null,
       "msgid": "The public catalogue presentation is malformed and requires administrator attention.",
@@ -909,6 +922,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0444858604",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Poem or hymn",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "कविता या भजन",
+      "msgstr_plural": null
+    },
+    {
       "id": "045412c3ee",
       "msgctxt": null,
       "msgid": "The file was uploaded, but it could not be applied. Check this draft before trying again.",
@@ -1177,6 +1203,19 @@
       ],
       "flags": [],
       "msgstr": "खोज क्वेरी में 5 से अधिक बहिष्कृत अंश नहीं हो सकते।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "057482b1bd",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Something else",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "कुछ और",
       "msgstr_plural": null
     },
     {
@@ -3098,6 +3137,19 @@
       ],
       "flags": [],
       "msgstr": "पहुँच इस संसाधन की सेटिंग्स के अनुसार होती है; यह लिंक उन्हें नहीं बदलता।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0f2daf287a",
+      "msgctxt": null,
+      "msgid": "Readers see this in the search and on the pages of people. Every change is saved at once; you need not publish the contents again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पाठक इसे खोज में और लोगों के पृष्ठों पर देखते हैं। हर बदलाव तुरंत सहेज लिया जाता है; आपको विषय-सूची दोबारा प्रकाशित करने की ज़रूरत नहीं है।",
       "msgstr_plural": null
     },
     {
@@ -5743,6 +5795,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d309b47f1",
+      "msgctxt": null,
+      "msgid": "Also in: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Volume, year, language and title of the same paper elsewhere."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "यहाँ भी: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d39204a71",
       "msgctxt": null,
       "msgid": "Plain text, one line, maximum 190 bytes.",
@@ -7180,6 +7249,26 @@
       "flags": [],
       "msgstr": "लेखक के बारे में",
       "msgstr_plural": null
+    },
+    {
+      "id": "2526686ce8",
+      "msgctxt": null,
+      "msgid": "%d entry names a person and has no kind yet:",
+      "msgid_plural": "%d entries name a person and have no kind yet:",
+      "comments": [
+        "translators: %d: number of entries."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d प्रविष्टि में किसी व्यक्ति का नाम है और उसका प्रकार अभी तय नहीं है:",
+        "%d प्रविष्टियों में किसी व्यक्ति का नाम है और उनका प्रकार अभी तय नहीं है:"
+      ]
     },
     {
       "id": "255beb6510",
@@ -8808,6 +8897,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "2cedf35139",
+      "msgctxt": null,
+      "msgid": "Choose “%1$s” in “%2$s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: Title of a paper, 2: title of the volume that has it."
+      ],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%2$s” में “%1$s” चुनें",
+      "msgstr_plural": null
+    },
+    {
       "id": "2d0e689398",
       "msgctxt": null,
       "msgid": "List the languages actually present in this file under Document details. Keep separate translations as separate Library items.",
@@ -8887,6 +8993,19 @@
       ],
       "flags": [],
       "msgstr": "%1$s के पास, %2$s तक",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2d5ca54ac6",
+      "msgctxt": null,
+      "msgid": "Add another place",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "एक और स्थान जोड़ें",
       "msgstr_plural": null
     },
     {
@@ -12494,6 +12613,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3e830f3da9",
+      "msgctxt": null,
+      "msgid": "Also printed elsewhere?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "क्या यह कहीं और भी छपा है?",
+      "msgstr_plural": null
+    },
+    {
       "id": "3e92efb766",
       "msgctxt": null,
       "msgid": "Unsubscribe",
@@ -13743,6 +13875,19 @@
       ],
       "flags": [],
       "msgstr": "चयनित टेक्स्ट की कार्रवाइयाँ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "44f22f9db0",
+      "msgctxt": null,
+      "msgid": "No other published table of contents has anything like this.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [],
+      "msgstr": "किसी अन्य प्रकाशित विषय-सूची में इससे मिलता-जुलता कुछ नहीं है।",
       "msgstr_plural": null
     },
     {
@@ -17257,6 +17402,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "57103ce30f",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Article",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "लेख",
+      "msgstr_plural": null
+    },
+    {
       "id": "57275aa7b8",
       "msgctxt": null,
       "msgid": "Ordered List",
@@ -17478,6 +17636,23 @@
       ],
       "flags": [],
       "msgstr": "इस अंश का मूल पाठ बदल गया है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "57e618be05",
+      "msgctxt": null,
+      "msgid": "Where else is “%s” printed? It may have another title there, for example in another language.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a paper."
+      ],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” और कहाँ छपा है? वहाँ इसका शीर्षक अलग हो सकता है, उदाहरण के लिए किसी दूसरी भाषा में।",
       "msgstr_plural": null
     },
     {
@@ -21214,6 +21389,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6b46b7e84d",
+      "msgctxt": "kind of contents entry: of a book",
+      "msgid": "Review",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "पुस्तक समीक्षा",
+      "msgstr_plural": null
+    },
+    {
       "id": "6b46f86602",
       "msgctxt": null,
       "msgid": "Search library items...",
@@ -22283,6 +22471,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "70ca942cfa",
+      "msgctxt": null,
+      "msgid": "“%s” is a work of its own: remove its links",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a paper."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” एक अलग रचना है: इसके लिंक हटाएँ",
+      "msgstr_plural": null
+    },
+    {
       "id": "70edfd7aaf",
       "msgctxt": null,
       "msgid": "Start a new run.",
@@ -22516,6 +22721,23 @@
       ],
       "flags": [],
       "msgstr": "आइटम संपादित करने से पहले नियंत्रित लाइब्रेरी 1.7 माइग्रेशन लागू और सत्यापित करना आवश्यक है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "71add04f64",
+      "msgctxt": null,
+      "msgid": "What “%s” is",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a paper or a heading."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "“%s” क्या है",
       "msgstr_plural": null
     },
     {
@@ -25013,6 +25235,19 @@
       ],
       "flags": [],
       "msgstr": "EPUB रीडर लोड नहीं हो सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7d98f46b12",
+      "msgctxt": null,
+      "msgid": "Look for a person or a title",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कोई व्यक्ति या शीर्षक खोजें",
       "msgstr_plural": null
     },
     {
@@ -29624,6 +29859,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "965825c56b",
+      "msgctxt": null,
+      "msgid": "What each entry is, and where else it is printed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "हर प्रविष्टि क्या है और वह और कहाँ छपी है",
+      "msgstr_plural": null
+    },
+    {
       "id": "965f69d2f5",
       "msgctxt": null,
       "msgid": "The primary file cannot be withdrawn from readers. Make another file primary first.",
@@ -32676,6 +32924,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a6a08dbd0c",
+      "msgctxt": null,
+      "msgid": "The connection failed. Below is what is stored now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कनेक्शन विफल रहा। नीचे वही दिख रहा है जो अभी सहेजा हुआ है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "a6a32dbc56",
       "msgctxt": null,
       "msgid": "Link",
@@ -33660,6 +33921,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "aac30aa66d",
+      "msgctxt": "kind of contents entry: a speech",
+      "msgid": "Address",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "भाषण",
+      "msgstr_plural": null
+    },
+    {
       "id": "aadf6c5898",
       "msgctxt": null,
       "msgid": "Search by ISBN, Title, or Author to automatically import book details.",
@@ -34426,6 +34700,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "af151221fc",
+      "msgctxt": null,
+      "msgid": "Not the same work",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह वही रचना नहीं है",
+      "msgstr_plural": null
+    },
+    {
       "id": "af2f83cf1e",
       "msgctxt": null,
       "msgid": "High contrast and fewer screen updates. Library only.",
@@ -34757,6 +35044,19 @@
       ],
       "flags": [],
       "msgstr": "पहुँच में बदलाव सहेजे गए, लेकिन साझाकरण विवरण रीफ़्रेश नहीं हो सके। दूसरा बदलाव करने से पहले रीफ़्रेश करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b0e53e9115",
+      "msgctxt": null,
+      "msgid": "This could not be loaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इसे लोड नहीं किया जा सका।",
       "msgstr_plural": null
     },
     {
@@ -35824,6 +36124,19 @@
       ],
       "flags": [],
       "msgstr": "लाइब्रेरी यह नहीं पहचान पाती कि ये क्या हैं, इसलिए फ़िल्टर इन्हें छोड़ देते हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b6ded5f28e",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Report",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "रिपोर्ट",
       "msgstr_plural": null
     },
     {
@@ -38280,6 +38593,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "c46a32e0dc",
+      "msgctxt": null,
+      "msgid": "And in %d volume that you cannot edit.",
+      "msgid_plural": "And in %d volumes that you cannot edit.",
+      "comments": [
+        "translators: %d: number of other volumes."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "और %d ऐसे खंड में, जिसे आप संपादित नहीं कर सकते।",
+        "और %d ऐसे खंडों में, जिन्हें आप संपादित नहीं कर सकते।"
+      ]
+    },
+    {
       "id": "c48cf724a3",
       "msgctxt": null,
       "msgid": "Stop searching",
@@ -38963,6 +39296,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c7f937836f",
+      "msgctxt": null,
+      "msgid": "Choose",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [],
+      "msgstr": "चुनें",
+      "msgstr_plural": null
+    },
+    {
       "id": "c80d079f2b",
       "msgctxt": null,
       "msgid": "The downloaded document checksum could not be verified.",
@@ -39145,6 +39491,19 @@
       ],
       "flags": [],
       "msgstr": "वापस लें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c8d409fa91",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Editorial",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "संपादकीय",
       "msgstr_plural": null
     },
     {
@@ -39351,6 +39710,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c9e1503464",
+      "msgctxt": "kind of contents entry: a heading",
+      "msgid": "Section",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "अनुभाग",
+      "msgstr_plural": null
+    },
+    {
       "id": "ca0aba83e5",
       "msgctxt": "book status: being read",
       "msgid": "Reading",
@@ -39445,6 +39817,19 @@
       ],
       "flags": [],
       "msgstr": "बंद",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ca9af230f3",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Sermon",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "धर्मोपदेश",
       "msgstr_plural": null
     },
     {
@@ -40442,6 +40827,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "cfd7cea8b8",
+      "msgctxt": null,
+      "msgid": "Say where else “%s” is printed",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a paper."
+      ],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "बताएँ कि “%s” और कहाँ छपा है",
+      "msgstr_plural": null
+    },
+    {
       "id": "cfd8c786c3",
       "msgctxt": null,
       "msgid": "Provide valid item search parameters.",
@@ -40557,6 +40959,19 @@
       ],
       "flags": [],
       "msgstr": "कवर बदलने के लिए मीडिया लाइब्रेरी की इमेज या स्टेज किया गया प्रीव्यू उपयोग करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d09f5c2e48",
+      "msgctxt": null,
+      "msgid": "Not said",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "बताया नहीं गया",
       "msgstr_plural": null
     },
     {
@@ -41362,6 +41777,19 @@
       ],
       "flags": [],
       "msgstr": "फ़ाइल कमांड पूरा नहीं किया जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d496822ce6",
+      "msgctxt": null,
+      "msgid": "Set for all of them",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सभी के लिए तय करें",
       "msgstr_plural": null
     },
     {
@@ -46370,6 +46798,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ee7b620826",
+      "msgctxt": null,
+      "msgid": "The same work elsewhere",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/SameWorkPicker.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यही रचना अन्य जगह",
+      "msgstr_plural": null
+    },
+    {
       "id": "ee9f67e84c",
       "msgctxt": null,
       "msgid": "No comments yet. Be the first to share your thoughts!",
@@ -46627,6 +47068,19 @@
       ],
       "flags": [],
       "msgstr": "लिंक कॉपी किया गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f021ab741a",
+      "msgctxt": "kind of contents entry",
+      "msgid": "Paper",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/entryGenres.ts"
+      ],
+      "flags": [],
+      "msgstr": "शोधपत्र",
       "msgstr_plural": null
     },
     {
@@ -48966,6 +49420,19 @@
       ],
       "flags": [],
       "msgstr": "उपनाम दर्ज करें...",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fca046ccd5",
+      "msgctxt": null,
+      "msgid": "Saved.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/contributions/EntryKinds.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सहेज लिया गया।",
       "msgstr_plural": null
     },
     {

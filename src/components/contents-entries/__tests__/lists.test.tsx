@@ -227,3 +227,38 @@ it('groups a person’s entries by volume with the printed name, the role and th
         'Paper 2Editor · With: B. Other (Translator)p. 42',
     );
 });
+
+it('says what an entry is and where else the same work is printed', async () => {
+    const { contributors: _, ...german } = entryFixture(8, {
+        version_id: 14,
+        label: 'Freiheit',
+        reader_path: '/reader/14?toc=toc_8',
+        item: {
+            id: 10,
+            title: 'Verhandlungen',
+            slug: 'verhandlungen',
+            date_display: '1911',
+            language_code: 'de',
+        },
+    });
+    const item = { ...entryFixture(1).item, language_code: 'en' };
+    const sameLanguage = { ...german, id: 'toc_9', reader_path: undefined, item };
+    const page = pageFixture([
+        entryFixture(1, { genre: 'address', also_in: [german, sameLanguage], item }),
+        entryFixture(2, { genre: 'section', contributors: [] }),
+    ]);
+    answer(page);
+    await show(<Search question="search=paper" perPage={20} />);
+    expect(rows()[0]?.textContent).toContain('Address · A. Example');
+    expect(rows()[0]?.textContent).toContain(
+        'Also in: Verhandlungen (1911, German); Proceedings (1910)',
+    );
+    expect(
+        [...(rows()[0]?.querySelectorAll('a') ?? [])].map((link) => link.getAttribute('href')),
+    ).toEqual(expect.arrayContaining(['/reader/14?toc=toc_8', '/item/proceedings']));
+    expect(rows()[1]?.textContent).not.toContain('Section');
+    answer(page);
+    await show(<Person />);
+    expect(host.textContent).toContain('Address · Printed as A. Example');
+    expect(host.textContent).toContain('Also in: Verhandlungen (1911, German)');
+});

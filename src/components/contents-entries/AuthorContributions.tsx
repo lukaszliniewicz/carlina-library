@@ -1,6 +1,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { contributorRoleLabel } from '../../utils/contributorRoles';
-import { Credits, EntryPage, EntryTitle, SignInChanged, VolumeTitle } from './EntryParts';
+import { readerGenreLabel } from '../../utils/entryGenres';
+import { AlsoIn, Credits, EntryPage, EntryTitle, SignInChanged, VolumeTitle } from './EntryParts';
 import type { ContentsEntry } from './records';
 import type { useContentsEntries } from './useContentsEntries';
 
@@ -23,7 +24,9 @@ const Entry = ({
         (name) => name !== person.name,
     );
     const others = entry.credits.filter((credit) => credit.personId !== person.id);
+    const genre = readerGenreLabel(entry.genre);
     const notes = [
+        ...(genre ? [genre] : []),
         ...(roles.some((role) => role !== 'author') ? roles.map(contributorRoleLabel) : []),
         ...printed.map((name) =>
             sprintf(
@@ -48,6 +51,7 @@ const Entry = ({
                         )}
                     </p>
                 )}
+                <AlsoIn entry={entry} />
             </div>
             <EntryPage page={entry.page} />
         </li>
