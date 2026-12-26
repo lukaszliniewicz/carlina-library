@@ -1,4 +1,5 @@
 import { readItemActionFiles, type ActionReadingCopy } from './itemActionFiles';
+import { selectRecording } from './itemReadPanel';
 import ItemActionDownloads from './ItemActionDownloads';
 import { __ } from '@wordpress/i18n';
 import { useState, useMemo } from '@wordpress/element';
@@ -7,6 +8,7 @@ import useAuth from '../../hooks/useAuth';
 import { useSettings } from '../../contexts/SettingsContext';
 import { canReadLibraryItemContent, getLibraryUrl, getLoginUrl } from '../../utils/libraryAccess';
 
+import { Headphones } from 'lucide-react';
 import Icon from '../Icon';
 import { getRecommendationDestination } from '../../utils/recommendations';
 import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
@@ -38,6 +40,7 @@ const CurrentItemSidebarActions = ({
     const files = media.downloads;
     const readableFiles = media.readable;
     const readableFile = readableFiles[0];
+    const recording = selectRecording(media.listenable, '');
     const hasMultipleReadableFiles = readableFiles.length > 1;
     const contentSummary = data.summary;
     const shareToken = useShareToken();
@@ -188,6 +191,20 @@ const CurrentItemSidebarActions = ({
                         </Link>
                     )
                 ) : null)}
+
+            {!isRecommendation && recording && canAccessFiles && (
+                <Link
+                    to={withShareTokenFragment(`/listen/${recording.id}`, shareToken)}
+                    className={`inline-flex items-center justify-center px-4 py-2 border text-sm font-medium rounded-md shadow-sm w-full ${
+                        readableFile
+                            ? 'fl-border-control-border fl-text-text fl-bg-surface hover:fl-bg-sunken'
+                            : 'border-transparent fl-text-on-action fl-bg-action hover:fl-bg-action-hover'
+                    }`}
+                >
+                    <Icon name={Headphones} className="mr-2 align-middle" />
+                    {__('Listen', 'free-library')}
+                </Link>
+            )}
 
             {requiresReadLogin && getLoginToReadUrl(readableFile) && (
                 <a

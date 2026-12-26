@@ -144,12 +144,15 @@ class Free_Library_REST_Reading_Controller {
 				ARRAY_A
 			);
 		} else {
+			// Where was I reading. A client that opens only text does not know a place in
+			// a recording, so it is told of one when it asks.
 			$row = $wpdb->get_row(
 				$wpdb->prepare(
                     // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table identifier is fixed by Free_Library_Database; current-user and item IDs remain typed placeholders.
-					"SELECT * FROM {$table} WHERE user_id = %d AND item_id = %d ORDER BY updated_at DESC, id DESC LIMIT 1",
+					"SELECT * FROM {$table} WHERE user_id = %d AND item_id = %d AND ( 1 = %d OR format <> 'audio' ) ORDER BY updated_at DESC, id DESC LIMIT 1",
 					$user_id,
-					(int) $context['item_id']
+					(int) $context['item_id'],
+					empty( $params['with_recordings'] ) ? 0 : 1
 				),
 				ARRAY_A
 			);
@@ -208,6 +211,9 @@ class Free_Library_REST_Reading_Controller {
 		if ( $version_id > 0 ) {
 			$where[]  = 'p.version_id = %d';
 			$values[] = $version_id;
+		} elseif ( empty( $request->get_param( 'with_recordings' ) ) ) {
+			// Clients that know only text refuse a list with a place in a recording.
+			$where[] = "p.format <> 'audio'";
 		}
 
 		$collection_filter = $this->add_collection_filter_sql( $where, $values, 'p.item_id', $collection_id );
@@ -333,9 +339,14 @@ class Free_Library_REST_Reading_Controller {
 		if ( is_wp_error( $context ) ) {
 			return $context;
 		}
-		$admission = $this->admit_new_reader_reference( $context );
+		// A place, unlike a note, can also be kept in a recording (ADR-0210).
+		$recording = '' === $context['format'] && '' !== free_library_audio_format_for_version( $context['version'] );
+		$admission = $recording ? true : $this->admit_new_reader_reference( $context );
 		if ( is_wp_error( $admission ) ) {
 			return $admission;
+		}
+		if ( $recording && isset( $params['format'] ) && 'audio' !== $params['format'] ) {
+			return new WP_Error( 'bad_request', __( 'A place in a recording has the format audio.', 'free-library' ), array( 'status' => 400 ) );
 		}
 		$has_locator  = array_key_exists( 'locator_json', $params ) || array_key_exists( 'locator', $params );
 		$locator_json = '';
@@ -343,6 +354,12 @@ class Free_Library_REST_Reading_Controller {
 			$locator_json = $this->normalize_json_param( array_key_exists( 'locator_json', $params ) ? $params['locator_json'] : $params['locator'] );
 			if ( is_wp_error( $locator_json ) ) {
 				return $locator_json;
+			}
+			if ( $recording ) {
+				$locator_json = $this->audio_locator( $locator_json );
+				if ( is_wp_error( $locator_json ) ) {
+					return $locator_json;
+				}
 			}
 		}
 
@@ -395,9 +412,13 @@ class Free_Library_REST_Reading_Controller {
 		}
 		$progress_percent_storage = number_format( $progress_percent, 2, '.', '' );
 
-		$format = isset( $params['format'] )
-			? $this->sanitize_reader_format( $params['format'] )
-			: $context['format'];
+		if ( $recording ) {
+			$format = 'audio';
+		} else {
+			$format = isset( $params['format'] )
+				? $this->sanitize_reader_format( $params['format'] )
+				: $context['format'];
+		}
 
 		$now  = current_time( 'mysql' );
 		$data = array(
@@ -1486,6 +1507,30 @@ class Free_Library_REST_Reading_Controller {
 		}
 
 		return $encoded;
+	}
+
+	/**
+	 * The place in a recording, in the one shape that is stored: seconds from the
+	 * start, and the length the player found, if it did.
+	 *
+	 * @param string $locator_json Encoded locator as sent.
+	 * @return string|WP_Error
+	 */
+	private function audio_locator( string $locator_json ): string|WP_Error {
+		$locator  = json_decode( $locator_json, true );
+		$seconds  = is_array( $locator ) ? ( $locator['seconds'] ?? null ) : null;
+		$duration = is_array( $locator ) ? ( $locator['duration'] ?? null ) : null;
+		$is_time  = static fn( mixed $value ): bool => ( is_int( $value ) || is_float( $value ) ) && is_finite( (float) $value ) && $value >= 0;
+		if ( ! is_array( $locator ) || 'audio' !== ( $locator['format'] ?? null ) || ! $is_time( $seconds ) || ( null !== $duration && ! $is_time( $duration ) ) ) {
+			return new WP_Error( 'bad_request', __( 'The locator of a recording needs format audio, seconds and a duration or null.', 'free-library' ), array( 'status' => 400 ) );
+		}
+		return (string) wp_json_encode(
+			array(
+				'format'   => 'audio',
+				'seconds'  => $seconds,
+				'duration' => $duration,
+			)
+		);
 	}
 
 	/** Checks sanitised annotation text against its character limits.

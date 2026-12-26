@@ -11,7 +11,7 @@ interface TitleSuffix {
 }
 
 const TITLE_SEPARATORS = [' – ', ' — ', ' | '];
-const ENTITY_ROUTE = /^\/(?:item|author|collection|reader)(?:\/|$)/;
+const ENTITY_ROUTE = /^\/(?:item|author|collection|reader|listen)(?:\/|$)/;
 const READER_ROUTE = /^\/reader(?:\/|$)/;
 const ROUTE_WATCH_TIMEOUT_MS = 3000;
 
@@ -70,6 +70,8 @@ const routeLabel = (pathname: string): string => {
             return __('Collection', 'free-library');
         case 'reader':
             return __('Reader', 'free-library');
+        case 'listen':
+            return __('Recording', 'free-library');
         case 'my-library':
             return __('My Library', 'free-library');
         case 'manage':

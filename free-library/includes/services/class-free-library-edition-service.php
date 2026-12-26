@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_Item_File_Service' ) ) {
 	require_once __DIR__ . '/class-free-library-item-file-service.php';
 }
+require_once __DIR__ . '/class-free-library-audio-signature.php';
 
 /**
  * Whoever may edit the item may do all of this, by screen, REST or MCP. Nothing
@@ -89,10 +90,11 @@ final class Free_Library_Edition_Service {
 		if ( $unknown ) {
 			return self::error( 'edition_unknown_field', 400, array( 'field' => (string) reset( $unknown ) ) );
 		}
-		if ( Free_Library_Derived_Editions::KIND_TEXT !== ( $data['kind'] ?? null ) ) {
+		$kind = $data['kind'] ?? null;
+		if ( Free_Library_Derived_Editions::KIND_TEXT !== $kind && Free_Library_Derived_Editions::KIND_AUDIO !== $kind ) {
 			return self::invalid( 'kind' );
 		}
-		$clean = array( 'kind' => Free_Library_Derived_Editions::KIND_TEXT );
+		$clean = array( 'kind' => $kind );
 		foreach ( array( 'source_version_id', 'staged_version_id' ) as $field ) {
 			if ( ! is_int( $data[ $field ] ?? null ) || $data[ $field ] < 1 ) {
 				return self::invalid( $field );
@@ -108,6 +110,10 @@ final class Free_Library_Edition_Service {
 		$made_with = self::normalize_made_with( $data['made_with'] ?? null );
 		if ( is_wp_error( $made_with ) ) {
 			return $made_with;
+		}
+		// Listeners and rights holders may ask whose voice it is.
+		if ( Free_Library_Derived_Editions::KIND_AUDIO === $kind && '' === $made_with['voice'] ) {
+			return self::invalid( 'made_with.voice' );
 		}
 		$clean['made_with'] = $made_with;
 		if ( ! is_string( $data['key'] ?? null ) || 1 !== preg_match( '/^[\x20-\x7E]{16,128}$/D', $data['key'] ) ) {
@@ -256,7 +262,7 @@ final class Free_Library_Edition_Service {
 	}
 
 	/**
-	 * Attach an uploaded EPUB to an item as an edition that waits.
+	 * Attach an uploaded EPUB or recording to an item as an edition that waits.
 	 *
 	 * @param int   $item_id  Item.
 	 * @param mixed $data     Untrusted input.
@@ -305,11 +311,17 @@ final class Free_Library_Edition_Service {
 		if ( is_wp_error( $source ) ) {
 			return $source;
 		}
-		$materialized = $this->materializer->materialize_epub( $checked['staged'] );
+		if ( Free_Library_Derived_Editions::KIND_AUDIO === $request['kind'] ) {
+			$materialized = $this->inspect_recording( $checked['staged'] );
+		} else {
+			$materialized = $this->materializer->materialize_epub( $checked['staged'] );
+			if ( ! is_wp_error( $materialized ) ) {
+				self::discard( $materialized );
+			}
+		}
 		if ( is_wp_error( $materialized ) ) {
 			return $materialized;
 		}
-		self::discard( $materialized );
 		if ( ! hash_equals( (string) $request['sha256'], $materialized['sha256'] ) ) {
 			return self::error( 'edition_hash_mismatch', 409 );
 		}
@@ -321,6 +333,39 @@ final class Free_Library_Edition_Service {
 			);
 		}
 		return $this->write_attach( (int) $item->id, $request, $checked, $materialized['bytes'], $actor_id );
+	}
+
+	/**
+	 * Size and hash of an uploaded recording, when its bytes are audio. The
+	 * ceiling is the one the upload itself had on that way in.
+	 *
+	 * @param object $staged Version row.
+	 * @return array{bytes:int,sha256:string}|WP_Error
+	 */
+	private function inspect_recording( object $staged ) {
+		// A long book takes a while to hash, and longer to fetch first.
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged, WordPress.PHP.NoSilencedErrors.Discouraged -- As for other large files.
+			@set_time_limit( 0 );
+		}
+		$mime    = Free_Library_Audio_Signature::CONTENT_TYPES[ free_library_audio_format_for_version( $staged ) ] ?? '';
+		$maximum = 'google_drive' === (string) $staged->source_type
+			? apply_filters( 'free_library_max_resumable_provider_upload_bytes', 4 * GB_IN_BYTES, $mime )
+			: apply_filters( 'free_library_max_server_upload_bytes', wp_max_upload_size(), $mime );
+		return $this->materializer->inspect_audio( $staged, max( 1, (int) $maximum ) );
+	}
+
+	/**
+	 * What an original is, as far as editions care: 'pdf', 'epub' or neither.
+	 *
+	 * @param object $version Version row.
+	 */
+	private static function source_format( object $version ): string {
+		$type = strtolower( trim( (string) $version->file_type ) );
+		if ( in_array( $type, array( 'pdf', 'application/pdf' ), true ) ) {
+			return 'pdf';
+		}
+		return in_array( $type, array( 'epub', 'application/epub+zip', 'application/x-epub+zip' ), true ) ? 'epub' : '';
 	}
 
 	/**
@@ -341,12 +386,15 @@ final class Free_Library_Edition_Service {
 		if ( null === $source || (int) $source->item_id !== $item_id ) {
 			return self::error( 'edition_source_not_found', 404 );
 		}
-		$own = Free_Library_Derived_Editions::of_versions( array( (int) $source->id ) );
+		$audio  = Free_Library_Derived_Editions::KIND_AUDIO === $request['kind'];
+		$format = self::source_format( $source );
+		$own    = Free_Library_Derived_Editions::of_versions( array( (int) $source->id ) );
 		if ( null === $own ) {
 			return self::unavailable();
 		}
+		// A recording may be read from an edition, such as the e-book made from a scan. An e-book may not.
 		if ( 'ready' !== (string) $source->readiness_status || Free_Library_Item_File_Service::version_is_superseded( $source )
-			|| ! in_array( strtolower( (string) $source->file_type ), array( 'pdf', 'application/pdf' ), true ) || $own ) {
+			|| ( $audio ? '' === $format : 'pdf' !== $format || $own ) ) {
 			return self::error( 'edition_source_unusable', 409 );
 		}
 		$staged = $this->version( (int) $request['staged_version_id'], $lock );
@@ -356,7 +404,7 @@ final class Free_Library_Edition_Service {
 		if ( null === $staged ) {
 			return self::error( 'library_staged_version_not_found', 404 );
 		}
-		$usable = $this->files->check_staged_epub( $staged, $actor_id );
+		$usable = $audio ? $this->files->check_staged_audio( $staged, $actor_id ) : $this->files->check_staged_epub( $staged, $actor_id );
 		if ( is_wp_error( $usable ) ) {
 			return $usable;
 		}
@@ -385,7 +433,8 @@ final class Free_Library_Edition_Service {
 			}
 		}
 		$original  = (string) $staged->original_filename;
-		$file_name = Free_Library_Item_File_Service::normalize_filename( $request['file_name'] ?? $original, 'epub', $original );
+		$expected  = $audio ? free_library_audio_format_for_version( $staged ) : 'epub';
+		$file_name = Free_Library_Item_File_Service::normalize_filename( $request['file_name'] ?? $original, $expected, $original );
 		if ( is_wp_error( $file_name ) ) {
 			return $file_name;
 		}
@@ -430,7 +479,7 @@ final class Free_Library_Edition_Service {
 			return $hash;
 		}
 		if ( null === $hash ) {
-			$materialized = $this->materializer->materialize_pdf( $source );
+			$materialized = 'epub' === self::source_format( $source ) ? $this->materializer->materialize_epub( $source ) : $this->materializer->materialize_pdf( $source );
 			if ( is_wp_error( $materialized ) ) {
 				return self::source_error( $materialized );
 			}
@@ -567,7 +616,7 @@ final class Free_Library_Edition_Service {
 						'request_hash'      => Free_Library_Derived_Editions::request_hash( (int) $item->id, (string) $request['key'] ),
 						'kind'              => (string) $request['kind'],
 						'source_version_id' => (int) $source->id,
-						'source_format'     => 'pdf',
+						'source_format'     => self::source_format( $source ),
 						'source_hash'       => 'sha256:' . $request['source_sha256'],
 						'content_hash'      => 'sha256:' . $request['sha256'],
 						'size_bytes'        => $bytes,
@@ -870,13 +919,17 @@ final class Free_Library_Edition_Service {
 		if ( null !== $version && (int) $version->item_id !== $item_id ) {
 			$version = null;
 		}
+		$format = 'epub';
+		if ( Free_Library_Derived_Editions::KIND_AUDIO === (string) $record['kind'] ) {
+			$format = null === $version ? '' : free_library_audio_format_for_version( $version );
+		}
 		return array(
 			'version_id' => (int) $record['version_id'],
 			'item_id'    => $item_id,
 			'state'      => self::state( $version, $item_id ),
 			'file'       => array(
 				'name'          => (string) ( $version->original_filename ?? '' ),
-				'format'        => 'epub',
+				'format'        => $format,
 				'language_code' => (string) ( $version->language_code ?? '' ),
 				'label'         => (string) ( $version->variant_label ?? '' ),
 			),
@@ -1103,7 +1156,7 @@ final class Free_Library_Edition_Service {
 			'edition_unknown_field'            => __( 'The request has a field that this command does not know.', 'free-library' ),
 			'edition_key_used'                 => __( 'This key was already used for another edition. Choose a new one.', 'free-library' ),
 			'edition_source_not_found'         => __( 'The original file is not a file of this item.', 'free-library' ),
-			'edition_source_unusable'          => __( 'An edition cannot be made from this file. It has to be a PDF that the item still has.', 'free-library' ),
+			'edition_source_unusable'          => __( 'An edition cannot be made from this file. An e-book is made from a PDF, a recording from a PDF or an EPUB, and the item has to still have it.', 'free-library' ),
 			'edition_upload_public'            => __( 'The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again.', 'free-library' ),
 			'edition_source_changed'           => __( 'The original file has changed since the edition was made from it.', 'free-library' ),
 			'edition_source_unreadable'        => __( 'The original file could not be read just now. Try again in a moment.', 'free-library' ),
@@ -1117,6 +1170,8 @@ final class Free_Library_Edition_Service {
 			'editions_unavailable'             => __( 'The editions could not be read just now. Try again in a moment.', 'free-library' ),
 			'rest_item_not_found'              => __( 'The item was not found.', 'free-library' ),
 			'rest_forbidden'                   => __( 'You do not have permission to edit this item.', 'free-library' ),
+			'item_file_invalid_audio'          => __( 'The uploaded file is not a recording. Upload an MP3, M4A, M4B, Ogg, WAV or FLAC file.', 'free-library' ),
+			'item_file_size_limit'             => __( 'This file is too large.', 'free-library' ),
 		);
 		return new WP_Error( $code, $messages[ $code ] ?? __( 'The file command could not be completed.', 'free-library' ), array_merge( array( 'status' => $status ), $data ) );
 	}

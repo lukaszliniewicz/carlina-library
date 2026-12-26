@@ -35,10 +35,13 @@ interface Options {
     previewCourseId?: number | undefined;
 }
 
-type Snapshot =
+/** Admits an answer, or throws; the same function on every render. */
+type PayloadReader<T> = (value: unknown, versionId: number, previewCourseId?: number) => T;
+
+type Snapshot<T> =
     | { owner: object; status: 'loading' }
     | { owner: object; status: 'error'; error: string }
-    | { owner: object; status: 'ready'; payload: ReaderPayload };
+    | { owner: object; status: 'ready'; payload: T };
 
 const failureMessage = () => __('Unable to open this reader.', 'free-library');
 const readFailure = (error: unknown) =>
@@ -51,20 +54,21 @@ const readFailure = (error: unknown) =>
         ? error.message
         : failureMessage();
 
-export function useReaderPayload({
-    versionId,
-    shareToken,
-    retryAttempt,
-    session,
-    previewCourseId,
-}: Options) {
+export const useReaderPayload = (options: Options) =>
+    useVersionPayload<ReaderPayload>(options, readReaderPayload);
+
+/** What the server says of one file: the text reader and the player ask alike and read differently. */
+export function useVersionPayload<T>(
+    { versionId, shareToken, retryAttempt, session, previewCourseId }: Options,
+    readPayload: PayloadReader<T>,
+) {
     const { userId, isLoggedIn, nonce } = session;
     const committed = useRef<object | null>(null);
     const owner = useMemo(
         () => ({ versionId, shareToken, retryAttempt, userId, isLoggedIn, nonce, previewCourseId }),
         [versionId, shareToken, retryAttempt, userId, isLoggedIn, nonce, previewCourseId],
     );
-    const [snapshot, setSnapshot] = useState<Snapshot>({ owner, status: 'loading' });
+    const [snapshot, setSnapshot] = useState<Snapshot<T>>({ owner, status: 'loading' });
     const controller = useRef<{ owner: object; controller: AbortController } | null>(null);
     const isCurrent = useCallback(() => {
         const fresh = readReaderSession();
@@ -111,7 +115,7 @@ export function useReaderPayload({
                     setSnapshot({
                         owner,
                         status: 'ready',
-                        payload: readReaderPayload(data, nativeVersionId, previewCourseId),
+                        payload: readPayload(data, nativeVersionId, previewCourseId),
                     });
             } catch (error: unknown) {
                 if (current()) setSnapshot({ owner, status: 'error', error: readFailure(error) });
@@ -128,10 +132,11 @@ export function useReaderPayload({
         nonce,
         isCurrent,
         previewCourseId,
+        readPayload,
     ]);
 
     const updatePayload = useCallback(
-        (update: (value: ReaderPayload) => ReaderPayload) => {
+        (update: (value: T) => T) => {
             setSnapshot((previous) =>
                 isCurrent() && previous.owner === owner && previous.status === 'ready'
                     ? { ...previous, payload: update(previous.payload) }

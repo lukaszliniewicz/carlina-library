@@ -1,4 +1,4 @@
-import type { ActionReadingCopy } from './itemActionFiles';
+import type { ActionReadingCopy, ActionRecording } from './itemActionFiles';
 import type { ReadingProgress } from '../../services/readingRecords';
 
 /** EPUB first: it suits the phones most readers use; the order never changes by device. */
@@ -11,16 +11,34 @@ export interface ReadPanelCopies {
     readonly others: readonly ActionReadingCopy[];
 }
 
-const sameLanguage = (copy: ActionReadingCopy, itemLanguage: string): boolean =>
+const sameLanguage = (copy: { language_code: string }, itemLanguage: string): boolean =>
     !copy.language_code ||
     copy.language_code === 'und' ||
     !itemLanguage ||
     copy.language_code.toLowerCase().split('-')[0] === itemLanguage.toLowerCase().split('-')[0];
 
 /**
- * The copy a reader means by "the EPUB" or "the PDF": the primary copy in the
- * item's own language, then any primary copy, then the first in the item's
- * language, then the first. Everything else stays reachable under Other versions.
+ * The primary copy in the item's own language, then any primary copy, then the
+ * first in the item's language, then the first.
+ */
+const chooseCopy = <T extends ActionReadingCopy | ActionRecording>(
+    candidates: readonly T[],
+    itemLanguage: string,
+): T | undefined =>
+    candidates.find((copy) => copy.is_primary && sameLanguage(copy, itemLanguage)) ??
+    candidates.find((copy) => copy.is_primary) ??
+    candidates.find((copy) => sameLanguage(copy, itemLanguage)) ??
+    candidates[0];
+
+/** The recording that "Listen" means; the player offers the others. */
+export const selectRecording = (
+    listenable: readonly ActionRecording[],
+    itemLanguage: string,
+): ActionRecording | undefined => chooseCopy(listenable, itemLanguage);
+
+/**
+ * The copy a reader means by "the EPUB" or "the PDF". Everything else stays
+ * reachable under Other versions.
  */
 export function selectReadCopies(
     readable: readonly ActionReadingCopy[],
@@ -28,12 +46,10 @@ export function selectReadCopies(
 ): ReadPanelCopies {
     const tiles: ActionReadingCopy[] = [];
     for (const format of FORMAT_ORDER) {
-        const candidates = readable.filter((copy) => copy.format === format);
-        const chosen =
-            candidates.find((copy) => copy.is_primary && sameLanguage(copy, itemLanguage)) ??
-            candidates.find((copy) => copy.is_primary) ??
-            candidates.find((copy) => sameLanguage(copy, itemLanguage)) ??
-            candidates[0];
+        const chosen = chooseCopy(
+            readable.filter((copy) => copy.format === format),
+            itemLanguage,
+        );
         if (chosen) tiles.push(chosen);
     }
     const chosenIds = new Set(tiles.map((copy) => copy.id));
@@ -59,8 +75,8 @@ export function selectReadingLayout(
     return !state.isLoggedIn && !state.canRead && (state.hasReadableFiles || state.summaryReadable);
 }
 
-export interface ContinueTarget {
-    readonly copy: ActionReadingCopy;
+export interface ContinueTarget<T = ActionReadingCopy> {
+    readonly copy: T;
     readonly progress: ReadingProgress;
     /** 0 to 100. */
     readonly percent: number;
@@ -70,10 +86,10 @@ export interface ContinueTarget {
  * Continue applies to the copy the saved place belongs to, whether or not it is
  * on a tile, so a reader who chose an earlier edition finds their way back to it.
  */
-export function selectContinueTarget(
+export function selectContinueTarget<T extends ActionReadingCopy | ActionRecording>(
     progress: ReadingProgress | null,
-    readable: readonly ActionReadingCopy[],
-): ContinueTarget | null {
+    readable: readonly T[],
+): ContinueTarget<T> | null {
     if (!progress) return null;
     const copy = readable.find((candidate) => candidate.id === progress.version_id);
     if (!copy) return null;

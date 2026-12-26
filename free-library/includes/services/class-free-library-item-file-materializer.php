@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-free-library-audio-signature.php';
+
 /**
  * Bounded byte materialization for raw version rows already admitted by a
  * caller. This class acquires and validates bytes; it does not authorize a
@@ -219,6 +221,148 @@ final class Free_Library_Item_File_Materializer {
 			return $this->validate_epub_path( $tmp, true );
 		}
 		return $this->invalid( 'item_file_staged_source_unsupported', 409 );
+	}
+
+	/**
+	 * Size and hash of an uploaded recording whose first bytes, or MP4 boxes,
+	 * say that it is audio. It can be hundreds of megabytes, so it is never held
+	 * in memory, and Drive is not asked for the whole of it when it can say the
+	 * hash itself.
+	 *
+	 * @param object $staged  Raw version row admitted by its caller, not encrypted.
+	 * @param int    $maximum Largest size taken.
+	 * @return array{bytes:int,sha256:string}|WP_Error
+	 */
+	public function inspect_audio( object $staged, int $maximum ) {
+		$type  = strtolower( trim( (string) ( $staged->source_type ?? '' ) ) );
+		$value = trim( (string) ( $staged->source_value ?? '' ) );
+		$seed  = 'free-library-audio-' . (int) $staged->id;
+		if ( 'google_drive' === $type ) {
+			return $this->inspect_drive_audio( $value, $seed, $maximum );
+		}
+		if ( 'local_file' === $type && str_starts_with( $value, 'bucket://' ) ) {
+			$copy = $this->copy_from_bucket( $value, $seed, $maximum );
+			if ( is_wp_error( $copy ) ) {
+				return $copy;
+			}
+			$result = $this->inspect_audio_path( $copy, $maximum );
+			wp_delete_file( $copy );
+			return $result;
+		}
+		if ( 'local_file' === $type ) {
+			$storage = $this->local_storage();
+			$path    = $storage && method_exists( $storage, 'get_path' ) ? $storage->get_path( $value ) : null;
+		} elseif ( 'media_library_id' === $type ) {
+			$path = get_attached_file( (int) $value );
+		} else {
+			return $this->invalid( 'item_file_staged_source_unsupported', 409 );
+		}
+		if ( ! is_string( $path ) || '' === $path || ! is_file( $path ) || ! is_readable( $path ) ) {
+			return $this->invalid( 'item_file_not_found', 404 );
+		}
+		return $this->inspect_audio_path( $path, $maximum );
+	}
+
+	/**
+	 * A recording that is a file on this server.
+	 *
+	 * @param string $path    File.
+	 * @param int    $maximum Largest size taken.
+	 * @return array{bytes:int,sha256:string}|WP_Error
+	 */
+	private function inspect_audio_path( string $path, int $maximum ) {
+		$size = filesize( $path );
+		if ( false === $size || $size < 1 ) {
+			return $this->invalid( 'item_file_download_failed', 502 );
+		}
+		if ( $size > $maximum ) {
+			return $this->invalid( 'item_file_size_limit', 413 );
+		}
+		$audio = Free_Library_Audio_Signature::matches(
+			static function ( int $offset, int $length ) use ( $path ): string {
+				return (string) file_get_contents( $path, false, null, $offset, $length );
+			},
+			$size
+		);
+		if ( true !== $audio ) {
+			return is_wp_error( $audio ) ? $audio : $this->invalid( 'item_file_invalid_audio', 415 );
+		}
+		$sha = hash_file( 'sha256', $path );
+		return false === $sha ? $this->invalid( 'item_file_download_failed', 502 ) : array(
+			'bytes'  => $size,
+			'sha256' => $sha,
+		);
+	}
+
+	/**
+	 * A recording in Drive: its own facts, and only the bytes that tell what it is.
+	 *
+	 * @param string $id      Drive file.
+	 * @param string $seed    Temp file name seed.
+	 * @param int    $maximum Largest size taken.
+	 * @return array{bytes:int,sha256:string}|WP_Error
+	 */
+	private function inspect_drive_audio( string $id, string $seed, int $maximum ) {
+		/** @var Free_Library_Google_Drive_API|null $api The configured client, or a double. */
+		$api = $this->drive_api();
+		try {
+			if ( ! $api || ! $api->is_authorized() ) {
+				return $this->invalid( 'item_file_provider_unavailable', 503 );
+			}
+			$gone    = false;
+			$details = $api->get_file_details( $id, 'id,size,sha256Checksum,trashed', $gone );
+			if ( $gone ) {
+				return $this->invalid( 'item_file_not_found', 404 );
+			}
+			if ( is_wp_error( $details ) || ! $details ) {
+				return $this->invalid( 'item_file_provider_unavailable', 502 );
+			}
+			$size = $this->detail_integer( $details, 'size', 'getSize' );
+			if ( $size < 1 ) {
+				return $this->invalid( 'item_file_provider_size_unavailable', 502 );
+			}
+			if ( $size > $maximum ) {
+				return $this->invalid( 'item_file_size_limit', 413 );
+			}
+			$sha = strtolower( $this->detail_value( $details, 'sha256Checksum', 'getSha256Checksum' ) );
+			if ( '' === $sha ) {
+				$copy = $this->create_temp_file( $seed );
+				if ( ! $copy ) {
+					return $this->invalid( 'item_file_temp_file_failed', 500 );
+				}
+				try {
+					$written = $api->download_file_to_path_bounded( $id, $copy, $size );
+					return $written === $size ? $this->inspect_audio_path( $copy, $maximum ) : $this->invalid( 'item_file_download_failed', 502 );
+				} finally {
+					wp_delete_file( $copy );
+				}
+			}
+			$audio = Free_Library_Audio_Signature::matches(
+				function ( int $offset, int $length ) use ( $api, $id, $seed ) {
+					$part = $this->create_temp_file( $seed );
+					if ( ! $part ) {
+						return $this->invalid( 'item_file_temp_file_failed', 500 );
+					}
+					try {
+						$answer = $api->download_file_range_to_path( $id, $part, $offset, $offset + $length - 1 );
+						$bytes  = is_wp_error( $answer ) ? false : file_get_contents( $part );
+					} finally {
+						wp_delete_file( $part );
+					}
+					return false === $bytes ? $this->invalid( 'item_file_download_failed', 502 ) : $bytes;
+				},
+				$size
+			);
+		} catch ( Throwable $error ) {
+			return $this->invalid( 'item_file_provider_unavailable', 502 );
+		}
+		if ( true !== $audio ) {
+			return is_wp_error( $audio ) ? $audio : $this->invalid( 'item_file_invalid_audio', 415 );
+		}
+		return array(
+			'bytes'  => $size,
+			'sha256' => $sha,
+		);
 	}
 
 	/**

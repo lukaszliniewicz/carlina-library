@@ -302,10 +302,10 @@ identifier or null), `readiness_status`, `playback_compatible`,
 `provider_managed`, `origin`.
 
 A version that a program made from another one (ADR-0209), and a copy of it,
-also has `edition`: `kind`, `source_format`, `source_version` (version
-identifier or null). Scope `all` adds `source_hash`, `content_hash`, `size`,
-`tool`, `tool_version`, `model`, `voice`, `settings` (an object, cleaned like
-other free-form values), `made_at`, `brought_at`, `brought_through`,
+also has `edition`: `kind` (`text` or `audio`), `source_format` (`pdf` or
+`epub`), `source_version` (version identifier or null). Scope `all` adds
+`source_hash`, `content_hash`, `size`, `tool`, `tool_version`, `model`,
+`voice`, `settings` (an object, cleaned like other free-form values), `made_at`, `brought_at`, `brought_through`,
 `published_at` and `published_through`. Who handed it in and who published it
 are accounts and are not exported. A version that nobody has published has the
 `readiness_status` `waiting`; scope `public` leaves it, its contents list and

@@ -22031,10 +22031,6 @@ msgstr "このキーはすでに別の版に使われています。新しいキ
 msgid "The original file is not a file of this item."
 msgstr "元のファイルは、このアイテムのファイルではありません。"
 
-#: free-library/includes/services/class-free-library-edition-service.php:1089
-msgid "An edition cannot be made from this file. It has to be a PDF that the item still has."
-msgstr "このファイルからは版を作成できません。このアイテムに現在もあるPDFである必要があります。"
-
 #: free-library/includes/services/class-free-library-edition-service.php:1090
 msgid "The original file has changed since the edition was made from it."
 msgstr "版の作成後に、元のファイルが変更されています。"
@@ -22185,13 +22181,6 @@ msgstr "読者にも表示されます。"
 msgid "Editions to look at"
 msgstr "確認待ちの版"
 
-#. translators: %s: number of e-books that a program made.
-#: src/components/editions/WaitingEditions.tsx:120
-#, js-format
-msgid "%s e-book made by machine from a file of this library. Readers do not see it before you publish it."
-msgid_plural "%s e-books made by machine from files of this library. Readers do not see them before you publish them."
-msgstr[0] "このライブラリのファイルから機械で作成した電子書籍が%s件あります。公開するまで読者には表示されません。"
-
 #. translators: %s: title of a book.
 #: src/components/editions/WaitingEditions.tsx:135
 #, js-format
@@ -22321,3 +22310,256 @@ msgstr "%sの許諾を得て公開"
 #: free-library/includes/services/class-free-library-edition-service.php:1107
 msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
 msgstr "アップロードされたファイルは固有のアドレスから直接開けるため、公開前に読者に見られる可能性があります。ライブラリにもう一度アップロードしてください。"
+
+#: free-library/includes/core/class-free-library-router.php:1780
+#: src/components/item-view/DownloadSection.tsx:154
+#: src/components/item-view/ItemReadPanel.tsx:292
+#: src/components/item-view/ItemSidebarActions.tsx:205
+msgid "Listen"
+msgstr "聴く"
+
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:349
+msgid "A place in a recording has the format audio."
+msgstr "録音内の位置の形式は audio です。"
+
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1525
+msgid "The locator of a recording needs format audio, seconds and a duration or null."
+msgstr "録音のロケーターには、形式 audio、秒数、再生時間（または null）が必要です。"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1158
+msgid "An edition cannot be made from this file. An e-book is made from a PDF, a recording from a PDF or an EPUB, and the item has to still have it."
+msgstr "このファイルから版は作成できません。電子書籍はPDFから、録音はPDFかEPUBから作成します。また、そのファイルがアイテムに残っている必要があります。"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1172
+#: free-library/includes/services/class-free-library-item-file-service.php:4780
+msgid "The uploaded file is not a recording. Upload an MP3, M4A, M4B, Ogg, WAV or FLAC file."
+msgstr "アップロードされたファイルは録音ではありません。MP3、M4A、M4B、Ogg、WAV、FLACのいずれかのファイルをアップロードしてください。"
+
+#: free-library/includes/services/class-free-library-item-file-service.php:4781
+msgid "A recording cannot be replaced in place. Add the new one beside it and move the old one to the trash."
+msgstr "録音は同じ場所で差し替えることができません。新しい録音を追加してから、古いほうをゴミ箱に移動してください。"
+
+#. translators: 1: file format such as EPUB, 2: file name.
+#: src/components/editions/editionWords.ts:12
+#, js-format
+msgid "Audiobook made from the %1$s “%2$s”"
+msgstr "%1$s「%2$s」から作成したオーディオブック"
+
+#. translators: %s: file format such as EPUB.
+#: src/components/editions/editionWords.ts:18
+#, js-format
+msgid "Audiobook made from the %s"
+msgstr "%sから作成したオーディオブック"
+
+#: src/components/editions/editionWords.ts:37
+msgid "Listen to it"
+msgstr "聴いてみる"
+
+#: src/components/editions/editionWords.ts:53
+#, js-format
+msgid "Voice: %s."
+msgstr "音声：%s。"
+
+#. translators: %s: number of e-books and audiobooks that a program made.
+#: src/components/editions/WaitingEditions.tsx:121
+#, js-format
+msgid "%s edition made by machine from a file of this library. Readers do not see it before you publish it."
+msgid_plural "%s editions made by machine from files of this library. Readers do not see them before you publish them."
+msgstr[0] "このライブラリのファイルから機械で作成した版が%s件あります。公開するまで読者には表示されません。"
+
+#: src/components/form/EditionNote.tsx:68
+msgid "Readers can listen to the audiobook now."
+msgstr "読者がこのオーディオブックを聴けるようになりました。"
+
+#: src/components/item-view/ItemReadPanel.tsx:187
+msgid "Continue listening"
+msgstr "続きを聴く"
+
+#: src/components/item-view/ItemReadPanel.tsx:224
+#: src/components/reader/ReaderView.tsx:1029
+msgid "Listen instead"
+msgstr "代わりに音声で聴く"
+
+#: src/components/item-view/ItemReadPanel.tsx:295
+msgid "Plays here and remembers your place."
+msgstr "このページで再生でき、再生位置も保存されます。"
+
+#. translators: %d: number of a chapter that has no name.
+#: src/components/listen/ChapterList.tsx:9
+#, js-format
+msgid "Chapter %d"
+msgstr "第%d章"
+
+#. translators: %d: number of hours.
+#: src/components/listen/listeningTime.ts:26
+#, js-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] "%d時間"
+
+#. translators: %d: number of minutes.
+#: src/components/listen/listeningTime.ts:29
+#: src/components/listen/Player.tsx:236
+#, js-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d分"
+
+#. translators: %d: number of seconds.
+#: src/components/listen/listeningTime.ts:32
+#, js-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d秒"
+
+#. translators: 1: hours, 2: minutes. Time that is left of a recording.
+#: src/components/listen/listeningTime.ts:42
+#, js-format
+msgid "%1$d h %2$d min left"
+msgstr "残り%1$d時間%2$d分"
+
+#. translators: %d: minutes. Time that is left of a recording.
+#: src/components/listen/listeningTime.ts:48
+#, js-format
+msgid "%d min left"
+msgstr "残り%d分"
+
+#: src/components/listen/ListenView.tsx:107
+msgid "Unable to open this recording"
+msgstr "この録音を開けません"
+
+#: src/components/listen/ListenView.tsx:120
+msgid "Loading the recording…"
+msgstr "録音を読み込み中…"
+
+#: src/components/listen/ListenView.tsx:165
+msgid "Listeners do not see this file yet"
+msgstr "このファイルはまだリスナーに表示されていません"
+
+#: src/components/listen/ListenView.tsx:172
+msgid "More of this work"
+msgstr "この作品の関連リンク"
+
+#: src/components/listen/ListenView.tsx:176
+msgid "Details and files"
+msgstr "詳細とファイル"
+
+#: src/components/listen/ListenView.tsx:198 src/components/ScrollToTop.tsx:74
+msgid "Recording"
+msgstr "録音"
+
+#. translators: %d: number of a file that has no name.
+#: src/components/listen/ListenView.tsx:218
+#, js-format
+msgid "Recording %d"
+msgstr "録音%d"
+
+#: src/components/listen/ListenView.tsx:228
+msgid "Your saved place could not be read, so this begins at the beginning."
+msgstr "保存した再生位置を読み込めなかったため、最初から始まります。"
+
+#: src/components/listen/ListenView.tsx:247
+msgid "Your place could not be saved. It will be tried again."
+msgstr "再生位置を保存できませんでした。あとでもう一度保存を試みます。"
+
+#: src/components/listen/Player.tsx:142
+msgid "Player"
+msgstr "プレーヤー"
+
+#: src/components/listen/Player.tsx:172
+msgid "Place in the chapter"
+msgstr "章内の再生位置"
+
+#: src/components/listen/Player.tsx:173
+msgid "Place in the recording"
+msgstr "録音内の再生位置"
+
+#: src/components/listen/Player.tsx:193
+msgid "This browser cannot play the file. You can download it from its page."
+msgstr "このブラウザーではこのファイルを再生できません。ファイルのページからダウンロードできます。"
+
+#: src/components/listen/Player.tsx:197
+msgid "The recording stopped loading. Check your connection and press play again."
+msgstr "録音の読み込みが止まりました。接続を確認して、もう一度再生ボタンを押してください。"
+
+#: src/components/listen/Player.tsx:206
+msgid "Speed"
+msgstr "再生速度"
+
+#: src/components/listen/Player.tsx:223
+msgid "Sleep timer"
+msgstr "スリープタイマー"
+
+#: src/components/listen/Player.tsx:243
+msgid "End of this chapter"
+msgstr "この章の終わり"
+
+#. translators: %d: number of minutes until the recording stops by itself.
+#: src/components/listen/Player.tsx:258
+#, js-format
+msgid "Stops in %d min"
+msgstr "%d分後に停止"
+
+#: src/components/listen/Player.tsx:268
+msgid "Chapters"
+msgstr "章"
+
+#: src/components/listen/PlayerControls.tsx:67
+msgid "Previous chapter"
+msgstr "前の章"
+
+#: src/components/listen/PlayerControls.tsx:68
+msgid "Next chapter"
+msgstr "次の章"
+
+#. translators: %d: number of seconds.
+#: src/components/listen/PlayerControls.tsx:90
+#, js-format
+msgid "Back %d seconds"
+msgstr "%d秒戻る"
+
+#: src/components/listen/PlayerControls.tsx:98
+msgid "Play"
+msgstr "再生"
+
+#. translators: %d: number of seconds.
+#: src/components/listen/PlayerControls.tsx:120
+#, js-format
+msgid "Forward %d seconds"
+msgstr "%d秒進む"
+
+#. translators: 1: time heard, such as "4 minutes 5 seconds", 2: length of the chapter or recording.
+#: src/components/listen/PositionSlider.tsx:50
+#, js-format
+msgid "%1$s of %2$s"
+msgstr "%2$s中%1$s"
+
+#. translators: %s: date the member last listened to the book.
+#: src/components/my-library/ContinueReadingStrip.tsx:123
+#, js-format
+msgid "listened %s"
+msgstr "%sに再生"
+
+#: src/components/my-library/readingLocator.ts:71
+#, js-format
+msgid "Continue listening to %s"
+msgstr "%sの続きを聴く"
+
+#: src/components/my-library/SavedBookRow.tsx:87
+msgctxt "book status: being listened to"
+msgid "Listening"
+msgstr "聴取中"
+
+#: src/components/my-library/SavedBookRow.tsx:155
+msgid "Start listening"
+msgstr "聴き始める"
+
+#. translators: %s: file format such as EPUB.
+#: src/editions/edition.ts:62
+#, js-format
+msgid "Read by a synthetic voice from the %s. It may contain mistakes."
+msgstr "%sをもとに合成音声で読み上げています。誤りが含まれる場合があります。"
+
+#: src/editions/edition.ts:68
+msgid "Read by a synthetic voice. It may contain mistakes."
+msgstr "合成音声で読み上げています。誤りが含まれる場合があります。"

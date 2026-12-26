@@ -52,7 +52,10 @@ const MIME_TO_DOWNLOAD_FORMAT: Record<string, string> = {
     'audio/mp3': 'MP3',
     'audio/mp4': 'M4A',
     'audio/x-m4a': 'M4A',
+    'audio/m4b': 'M4B',
+    'audio/x-m4b': 'M4B',
     'audio/ogg': 'OGG',
+    'audio/opus': 'OPUS',
     'audio/wav': 'WAV',
     'audio/x-wav': 'WAV',
     'audio/flac': 'FLAC',
@@ -96,7 +99,10 @@ const EXTENSION_TO_DOWNLOAD_FORMAT: Record<string, string> = {
     csv: 'CSV',
     mp3: 'MP3',
     m4a: 'M4A',
+    m4b: 'M4B',
     ogg: 'OGG',
+    oga: 'OGG',
+    opus: 'OPUS',
     wav: 'WAV',
     flac: 'FLAC',
     mp4: 'MP4',
@@ -211,6 +217,9 @@ export const getDownloadFormatLabel = (file: unknown): string => {
     for (const candidate of candidates) {
         if (GENERIC_DOWNLOAD_KINDS.has(candidate)) continue;
         const mapped = lookupFormat(MIME_TO_DOWNLOAD_FORMAT, candidate);
+        // An audiobook has the type of any other MPEG-4 sound file; only its name tells.
+        if (mapped === 'M4A' && getSafeFilenameExtension(file.original_filename) === 'm4b')
+            return 'M4B';
         if (mapped) return mapped;
     }
     for (const candidate of candidates) {
@@ -221,6 +230,11 @@ export const getDownloadFormatLabel = (file: unknown): string => {
     const extension = getSafeFilenameExtension(file.original_filename);
     return lookupFormat(EXTENSION_TO_DOWNLOAD_FORMAT, extension);
 };
+
+const LISTENABLE_FORMATS = new Set(['MP3', 'M4A', 'M4B', 'OGG', 'OPUS', 'WAV', 'FLAC']);
+
+/** Whether the Library's own player opens a file of this format. */
+export const isListenableFormat = (format: string): boolean => LISTENABLE_FORMATS.has(format);
 
 export const getReadableLibraryFormat = (file: unknown): ReadableLibraryFormat | '' => {
     const format = getDownloadFormatLabel(file);

@@ -124,6 +124,7 @@ it('keeps recommendation handoff separate from file and player eligibility', () 
     expect(readItemActionFiles({ is_recommendation: true, assets: {} }, true)).toEqual({
         isRecommendation: true,
         readable: [],
+        listenable: [],
         downloads: [],
         watchable: false,
         unavailable: false,

@@ -22,7 +22,7 @@ import ShareModal from './modals/ShareModal';
 import { ItemCover, ItemCoverThumb, ItemHeader } from './item-view/HeroSection';
 import ItemReadPanel from './item-view/ItemReadPanel';
 import { readItemActionFiles } from './item-view/itemActionFiles';
-import { selectReadCopies, selectReadingLayout } from './item-view/itemReadPanel';
+import { selectReadCopies, selectReadingLayout, selectRecording } from './item-view/itemReadPanel';
 import { isRecord } from '../utils/records';
 import ItemSidebarActions from './item-view/ItemSidebarActions';
 import SectionHeading from './item-view/SectionHeading';
@@ -281,6 +281,8 @@ const ItemView = () => {
     // The panel itself makes the same decision, so the two can never disagree.
     const readCopies = selectReadCopies(actionFiles.readable, itemLanguage);
     const readingTileIds = new Set(readCopies.tiles.map((copy) => copy.id));
+    const recordingTile = selectRecording(actionFiles.listenable, itemLanguage);
+    if (recordingTile) readingTileIds.add(recordingTile.id);
     const readingLayout =
         !isRecommendation &&
         !isCourse &&

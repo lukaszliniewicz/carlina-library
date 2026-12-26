@@ -94,6 +94,7 @@ test('date and percentage presentation preserve valid values and finite fallback
 
 test('Continue reads on from progress, or opens at the place of the saved item a book started from', () => {
     expect(getReadingProgressReaderPath(progress())).toBe('/reader/101');
+    expect(getReadingProgressReaderPath(progress({ format: 'audio' }))).toBe('/listen/101');
     const epub = note({
         format: 'epub',
         version_id: 202,

@@ -4,6 +4,8 @@ import { getLoginUrl } from '../../utils/libraryAccess';
 
 interface ReaderUnavailableProps {
     message: string;
+    /** What could not be opened, when it is not something to read. */
+    heading?: string;
     /** A signed-out visitor is offered the login first: most refusals end there. */
     isSignedIn: boolean;
     onRetry: () => void;
@@ -17,6 +19,7 @@ const secondary = `${action} border fl-border-control-border fl-bg-surface fl-te
 /** The reader could not open: say why in the app's own colours, light or dark. */
 export function ReaderUnavailable({
     message,
+    heading = __('Unable to open reader', 'free-library'),
     isSignedIn,
     onRetry,
     onBack,
@@ -30,9 +33,7 @@ export function ReaderUnavailable({
                 <Icon name={loginUrl ? 'lock' : 'warning'} className="text-3xl fl-text-muted" />
                 {/* Only the words are announced; the buttons stay ordinary controls. */}
                 <div role="alert">
-                    <h1 className="mt-3 text-xl font-bold leading-snug fl-text-text">
-                        {__('Unable to open reader', 'free-library')}
-                    </h1>
+                    <h1 className="mt-3 text-xl font-bold leading-snug fl-text-text">{heading}</h1>
                     <p className="mx-auto mt-2 max-w-sm fl-text-muted">{message}</p>
                 </div>
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">

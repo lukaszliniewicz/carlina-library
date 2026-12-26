@@ -1375,6 +1375,8 @@ $ctx_keys = array(
 	'translations',
 	'language_code',
 	'content_revision',
+	'thumbnail_image',
+	'thumbnail_url',
 );
 
 $ctx_expected = is_array( $ctx_full_edit )

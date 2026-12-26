@@ -2779,6 +2779,8 @@ $context_keys     = array(
 	'translations',
 	'language_code',
 	'content_revision',
+	'thumbnail_image',
+	'thumbnail_url',
 );
 $expected_context = is_array( $full_view )
 	? array_intersect_key( $full_view, array_fill_keys( $context_keys, true ) )

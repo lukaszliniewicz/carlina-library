@@ -492,6 +492,8 @@ function free_library_get_request_share_token( $request ) {
     return $token;
 }
 
+require_once __DIR__ . '/fixtures/audio-format-helper.php';
+
 /**
  * Stand-in for the helpers-loaded reader format resolver.
  *
@@ -889,7 +891,7 @@ if ( in_array( ( $argv[1] ?? '' ), array( '--stream-local', '--stream-inline-loc
         'source_value' => basename( $fixture_path ),
         'source_type' => $drive ? 'google_drive' : 'local_file',
         'is_encrypted' => $encrypted ? 1 : 0,
-    ) );
+    ) + ( str_ends_with( $fixture_path, '.mp3' ) ? array( 'file_type' => 'mp3', 'original_filename' => 'recording.mp3' ) : array() ) );
     reader_delivery_reset( $item, $version );
     $GLOBALS['reader_delivery_upload_basedir'] = dirname( $fixture_path );
     $GLOBALS['reader_delivery_drive_fixture'] = $fixture_path;
@@ -1291,6 +1293,22 @@ $response = $controller->get_reader_version( new Reader_Delivery_Request( array(
 parse_str( (string) parse_url( $response->data['asset_url'], PHP_URL_QUERY ), $standalone_query );
 reader_delivery_assert( ! isset( $standalone_query['_wpnonce'] ), 'reader-standalone-bearer-delivery-remains-session-independent' );
 
+// A recording is asked for piece by piece while somebody listens, far longer than an address holds.
+$lifetime = static function ( string $token ): int {
+	$claims = json_decode( base64_decode( strtr( explode( '.', $token )[0], '-_', '+/' ) ), true );
+	return $claims['exp'] - $claims['iat'];
+};
+foreach ( array( 17, 0 ) as $listener ) {
+	reader_delivery_reset( $public_item, reader_delivery_version( array( 'original_filename' => 'talk.mp3', 'file_type' => 'mp3' ) ) );
+	$GLOBALS['reader_delivery_current_user'] = $listener;
+	$response = $controller->get_reader_version( new Reader_Delivery_Request( array( 'id' => 111 ) ) );
+	reader_delivery_assert( $response instanceof WP_REST_Response && 'audio' === $response->data['format'], 'reader-recording-metadata-loads' );
+	parse_str( (string) parse_url( $response->data['asset_url'], PHP_URL_QUERY ), $recording_query );
+	reader_delivery_assert( ( $listener ? 'synthetic-reader-nonce-17' : null ) === ( $recording_query['_wpnonce'] ?? null ), 'reader-recording-goes-on-with-the-session-of-somebody-signed-in' );
+	reader_delivery_assert( ( $listener ? Free_Library_Media_Capability::DEFAULT_TTL : Free_Library_Media_Capability::MAX_TTL ) === $lifetime( $recording_query['media_cap'] ), 'reader-recording-address-of-a-visitor-holds-as-long-as-one-may' );
+}
+reader_delivery_assert( Free_Library_Media_Capability::DEFAULT_TTL === $lifetime( $standalone_query['media_cap'] ), 'reader-text-address-keeps-its-short-life' );
+
 reader_delivery_reset( $private_item, reader_delivery_version( array( 'source_type' => 'google_drive', 'source_value' => 'provider-fixture-id' ) ) );
 $GLOBALS['reader_delivery_access_override'] = false;
 $drive_capability = Free_Library_Media_Capability::issue( $private_item, 'reader', 'version', 111, 0, null, $private_item->sharing_token );
@@ -1359,6 +1377,36 @@ reader_delivery_assert( 416 === $range_parser->invoke( $controller, 'bytes=8-4',
 reader_delivery_assert( 416 === $range_parser->invoke( $controller, 'bytes=-0', strlen( $stream_content ) )['status'], 'reader-range-parser-rejects-empty-suffix' );
 reader_delivery_assert( array( 'start' => 0, 'end' => strlen( $stream_content ) - 1, 'status' => 200 ) === $range_parser->invoke( $controller, 'bytes=0-1,4-6', strlen( $stream_content ) ), 'reader-range-parser-ignores-unsupported-multiple-ranges' );
 reader_delivery_assert( 200 === $range_parser->invoke( $controller, 'items=0-1', strlen( $stream_content ) )['status'], 'reader-range-parser-ignores-unsupported-unit' );
+
+// A recording asked for "from here on" is answered in short pieces; every other range in full.
+$long = 3000000;
+foreach ( array(
+	'bytes=0-'        => array( 0, 1048575 ),
+	'bytes=1000000-'  => array( 1000000, 2048575 ),
+	'bytes=2999990-'  => array( 2999990, 2999999 ),
+	'bytes=0-2000000' => array( 0, 2000000 ),
+	'bytes=-2000000'  => array( 1000000, 2999999 ),
+) as $asked => list( $from, $to ) ) {
+	reader_delivery_assert( array( 'start' => $from, 'end' => $to, 'status' => 206 ) === $range_parser->invoke( $controller, $asked, $long, 1048576 ), 'reader-recording-range-' . $asked );
+}
+reader_delivery_assert( array( 'start' => 0, 'end' => $long - 1, 'status' => 200 ) === $range_parser->invoke( $controller, '', $long, 1048576 ), 'reader-recording-without-a-range-is-whole' );
+reader_delivery_assert( $long - 1 === $range_parser->invoke( $controller, 'bytes=0-', $long )['end'], 'reader-text-open-range-runs-to-the-end' );
+
+$recording_fixture = sys_get_temp_dir() . '/reader-delivery-' . bin2hex( random_bytes( 6 ) ) . '.mp3';
+$recording_bytes   = random_bytes( 1100000 );
+file_put_contents( $recording_fixture, $recording_bytes );
+register_shutdown_function( static function () use ( $recording_fixture ) {
+	if ( is_file( $recording_fixture ) ) {
+		unlink( $recording_fixture );
+	}
+} );
+foreach ( array(
+	'bytes=0-'        => array( substr( $recording_bytes, 0, 1048576 ), 206 ),
+	'bytes=5-1099999' => array( substr( $recording_bytes, 5 ), 206 ),
+	''                => array( $recording_bytes, 200 ),
+) as $asked => list( $expected, $status ) ) {
+	reader_delivery_assert_stream_result( reader_delivery_run_stream_child( $recording_fixture, (string) $asked ), $expected, $status, 'reader-recording-stream-' . $asked );
+}
 
 $memory_fits = new ReflectionMethod( $controller, 'reader_buffer_memory_fits' );
 $memory_limit_bytes = new ReflectionMethod( $controller, 'reader_memory_limit_bytes' );

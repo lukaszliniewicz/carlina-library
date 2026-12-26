@@ -59,7 +59,7 @@ export function useItemReaderState(
             },
         });
         const progress = apiFetch<unknown>({
-            path: `reader/progress?item_id=${itemId}`,
+            path: `reader/progress?item_id=${itemId}&with_recordings=1`,
             signal: controller.signal,
         })
             .then((value) => ({

@@ -33,7 +33,7 @@ class Free_Library_Router {
 	/**
 	 * Registered rewrite-rule version; a stored mismatch flushes once.
 	 */
-	const REWRITE_RULES_VERSION = 4;
+	const REWRITE_RULES_VERSION = 5;
 
 	/**
 	 * The prefix language of a served prefixed request: the listing, an item,
@@ -199,6 +199,7 @@ class Free_Library_Router {
 				add_rewrite_rule( '^' . $page_slug . '/edit-item/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=edit-item', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/add-item/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=add-item', 'top' );
 				add_rewrite_rule( self::reader_rule( $page_slug ), 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=reader&' . FREE_LIBRARY_PREFIX . '_reader_version_id=$matches[1]', 'top' );
+				add_rewrite_rule( self::listen_rule( $page_slug ), 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=listen&' . FREE_LIBRARY_PREFIX . '_reader_version_id=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/author/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_author_slug=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/collection/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_collection_slug=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/(collections|authors|recommendations|manage|my-library)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=$matches[1]', 'top' );
@@ -207,6 +208,7 @@ class Free_Library_Router {
 					add_rewrite_rule( '^(' . $prefixes . ')/' . $page_slug . '/item/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_item_slug=$matches[2]&' . FREE_LIBRARY_PREFIX . '_content_language=$matches[1]', 'top' );
 					add_rewrite_rule( self::prefixed_listing_rule( $page_slug ), 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_content_language=$matches[1]', 'top' );
 					add_rewrite_rule( self::prefixed_reader_rule( $page_slug ), 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=reader&' . FREE_LIBRARY_PREFIX . '_reader_version_id=$matches[2]&' . FREE_LIBRARY_PREFIX . '_content_language=$matches[1]', 'top' );
+					add_rewrite_rule( self::prefixed_listen_rule( $page_slug ), 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=listen&' . FREE_LIBRARY_PREFIX . '_reader_version_id=$matches[2]&' . FREE_LIBRARY_PREFIX . '_content_language=$matches[1]', 'top' );
 					add_rewrite_rule( self::prefixed_view_rule( $page_slug ), 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=$matches[2]&' . FREE_LIBRARY_PREFIX . '_content_language=$matches[1]', 'top' );
 					// Last among the Library's rules. A `bottom` rule would come
 					// after core's page rule, which matches any path, so it would
@@ -321,6 +323,27 @@ class Free_Library_Router {
 	}
 
 	/**
+	 * The rewrite rule that serves the player of a recording. It is an ordinary
+	 * page of the application: nothing of the reader's full screen applies.
+	 *
+	 * @param string $page_slug Catalogue page slug.
+	 * @return string
+	 */
+	public static function listen_rule( string $page_slug ): string {
+		return '^' . $page_slug . '/listen/([0-9]+)/?$';
+	}
+
+	/**
+	 * The rewrite rule that serves the player under a language prefix.
+	 *
+	 * @param string $page_slug Catalogue page slug.
+	 * @return string
+	 */
+	public static function prefixed_listen_rule( string $page_slug ): string {
+		return '^(' . self::prefix_pattern() . ')/' . $page_slug . '/listen/([0-9]+)/?$';
+	}
+
+	/**
 	 * The rewrite rule for the Library views served under a language prefix.
 	 *
 	 * My Library only: the interface follows the prefix and the member's own
@@ -346,7 +369,7 @@ class Free_Library_Router {
 		$page_id   = absint( get_option( 'free_library_page_id', 0 ) );
 		$page_slug = $page_id ? (string) get_post_field( 'post_name', $page_id ) : '';
 		return '' !== $page_slug
-			&& in_array( $wp->matched_rule, array( self::prefixed_reader_rule( $page_slug ), self::prefixed_view_rule( $page_slug ) ), true );
+			&& in_array( $wp->matched_rule, array( self::prefixed_reader_rule( $page_slug ), self::prefixed_listen_rule( $page_slug ), self::prefixed_view_rule( $page_slug ) ), true );
 	}
 
 	/**
@@ -542,7 +565,7 @@ class Free_Library_Router {
 				return;
 			}
 			if ( $this->matched_prefixed_view_rule() ) {
-				// The prefixed reader and My Library take their language from
+				// The prefixed reader, player and My Library take their language from
 				// the path, as the listing does: a decoded or unlaunched prefix
 				// is the same finite 404.
 				$view_language = $this->requested_content_language();
@@ -770,11 +793,14 @@ class Free_Library_Router {
 					);
 					$entity_found                = true;
 				}
-			} elseif ( $view && in_array( $view, array( 'collections', 'authors', 'recommendations', 'reader' ) ) ) {
+			} elseif ( $view && in_array( $view, array( 'collections', 'authors', 'recommendations', 'reader', 'listen' ) ) ) {
 				$free_library_current_entity = array(
 					'type' => 'view',
 					'data' => array( 'view' => $view ),
 				);
+				if ( 'listen' === $view ) {
+					$free_library_current_entity['data']['title'] = $this->listen_title( absint( get_query_var( FREE_LIBRARY_PREFIX . '_reader_version_id' ) ) );
+				}
 				$entity_found                = true;
 			}
 
@@ -952,7 +978,7 @@ class Free_Library_Router {
 			} elseif ( 'view' === $entity_type ) {
 				$dummy_post->post_author = 1;
 				$dummy_post->post_date   = current_time( 'mysql' );
-				$dummy_post->post_title  = ! empty( $entity_data['missing'] ) ? __( 'Item not found', 'free-library' ) : ucwords( $entity_data['view'] );
+				$dummy_post->post_title  = ! empty( $entity_data['missing'] ) ? __( 'Item not found', 'free-library' ) : ( $entity_data['title'] ?? ucwords( $entity_data['view'] ) );
 			}
 			// Keep virtual posts distinct from native page slugs. Theme
 			// template routers commonly use is_page( 'slug' ); reusing an
@@ -1744,6 +1770,27 @@ class Free_Library_Router {
 	}
 
 	/**
+	 * What the player's page is called: the recording's item for somebody who
+	 * may listen to it, "Listen" for anybody else.
+	 *
+	 * @param int $version_id Version in the address.
+	 */
+	private function listen_title( int $version_id ): string {
+		global $wpdb;
+		$title = __( 'Listen', 'free-library' );
+		if ( $version_id < 1 || ! class_exists( 'Free_Library_Version_Navigation_Service' ) ) {
+			return $title;
+		}
+		$version = ( new Free_Library_Version_Navigation_Service() )->authorize_version( $version_id );
+		if ( is_wp_error( $version ) || '' === free_library_audio_format_for_version( $version ) ) {
+			return $title;
+		}
+		$item  = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', Free_Library_Database::instance()->get_table_name( 'items' ), (int) $version->item_id ), ARRAY_A );
+		$named = is_array( $item ) ? trim( (string) ( $item['title'] ?? '' ) ) : '';
+		return '' !== $named ? $named : $title;
+	}
+
+	/**
 	 * Read one published item row by slug for an integration lookup.
 	 *
 	 * @param string $slug Item slug.
@@ -2278,7 +2325,7 @@ class Free_Library_Router {
 				// must carry the catalogue name rather than the bare site name.
 				$description                   = '';
 				unset( $document['alternates'] );
-				$shell_title                   = ! empty( $data['missing'] ) ? __( 'Item not found', 'free-library' ) : '';
+				$shell_title                   = ! empty( $data['missing'] ) ? __( 'Item not found', 'free-library' ) : (string) ( $data['title'] ?? '' );
 				$document                      = $this->with_document_title( $document, $shell_title, $description, $site_name, $fallback_title );
 				$document['schema']            = array();
 				$document['robots']['noindex'] = true;

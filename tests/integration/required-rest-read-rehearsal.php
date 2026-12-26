@@ -7972,7 +7972,7 @@ function filecmd_item_metadata_policy_availability_cases( array $users ): array 
 		$detail   = static fn() => $service->get_item( $parent_id );
 		$positive = $run( $detail, 'item_grant_positive' );
 		filecmd_assert( is_array( $positive ) && (int) ( $positive['id'] ?? 0 ) === $parent_id && array( $child_id ) === array_map( 'intval', wp_list_pluck( $positive['structure'] ?? array(), 'id' ) ), 'A live exact item grant did not expose the private unlisted child in complete detail.' );
-		$root_mask        = array_fill_keys( array( 'id', 'title', 'slug', 'visibility', 'can_share', 'can_edit', 'permalink', 'authors_full', 'date_display', 'publisher', 'identifier_1', 'identifier_2', 'versions', 'assets', 'translations', 'language_code', 'content_revision' ), true );
+		$root_mask        = array_fill_keys( array( 'id', 'title', 'slug', 'visibility', 'can_share', 'can_edit', 'permalink', 'authors_full', 'date_display', 'publisher', 'identifier_1', 'identifier_2', 'versions', 'assets', 'translations', 'language_code', 'content_revision', 'thumbnail_image', 'thumbnail_url' ), true );
 		$view_root        = array_intersect_key( $positive, $root_mask );
 		$child_sql        = static function ( string $sql ) use ( $tables ): bool {
 			return 1 === preg_match( '/\bFROM\s+`?' . preg_quote( $tables['items'], '/' ) . '`?(?:\s|$)/i', $sql )

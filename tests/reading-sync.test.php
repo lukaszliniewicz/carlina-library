@@ -519,6 +519,16 @@ $GLOBALS['readable'][4] = array( 21 => true );
 check( 204 === reader( array( 'version_id' => 2, 'with_app_position' => '1' ), 4 )->status, "another person's place is not offered" );
 check( 403 === reader( array( 'version_id' => 1 ), 4 )->get_error_data()['status'], 'the route keeps its own checks' );
 
+// A place in a recording is for clients that ask for it (ADR-0210).
+save_progress( 3, 20, 1, 'pdf', array( 'page' => 30 ), 60, -3600 );
+save_progress( 3, 20, 8, 'audio', array( 'format' => 'audio', 'seconds' => 725.5, 'duration' => 3600 ), 20, 0 );
+check( 1 === (int) reader( array( 'item_id' => 20 ) )->data['version_id'], 'a client that knows only text is told of the place in the text' );
+$latest = reader( array( 'item_id' => 20, 'with_recordings' => '1' ) )->data;
+check( 8 === (int) $latest['version_id'] && 'audio' === $latest['format'] && 725.5 === $latest['locator']['seconds'], 'one that asks is told of the later one in the recording' );
+$wpdb->pdo->exec( "DELETE FROM wp_free_library_reading_progress WHERE format = 'pdf'" );
+check( 204 === reader( array( 'item_id' => 20 ) )->status, 'and without another place there is none' );
+$wpdb->pdo->exec( 'DELETE FROM wp_free_library_reading_progress' );
+
 // Five thousand documents a person; the oldest go.
 $wpdb->pdo->exec( 'DELETE FROM wp_free_library_app_positions' );
 $wpdb->pdo->beginTransaction();

@@ -798,6 +798,51 @@ function free_library_reader_format_for_version( $version ): string {
 }
 
 /**
+ * Which recording a version is that the Library's own player can open.
+ *
+ * As for the text formats, the declared type wins over the file name. An
+ * encrypted file answers no ranges, a link and a YouTube video are not ours to
+ * stream: none of them is one. Whether it plays is the browser's to say.
+ *
+ * @param mixed $version Raw version row; an object or array carrying file_type, original_filename, source_type and is_encrypted.
+ * @return string 'mp3', 'm4a', 'm4b', 'ogg', 'oga', 'opus', 'wav', 'flac', or an empty string.
+ */
+function free_library_audio_format_for_version( $version ): string {
+	if ( ! is_object( $version ) && ! is_array( $version ) ) {
+		return '';
+	}
+	$version = (array) $version;
+	if ( ! empty( $version['is_encrypted'] ) || ! in_array( (string) ( $version['source_type'] ?? '' ), array( 'local_file', 'media_library_id', 'google_drive', 'source_object' ), true ) ) {
+		return '';
+	}
+	$types     = array(
+		'audio/mpeg'  => 'mp3',
+		'audio/mp3'   => 'mp3',
+		'audio/mp4'   => 'm4a',
+		'audio/x-m4a' => 'm4a',
+		'audio/m4b'   => 'm4b',
+		'audio/x-m4b' => 'm4b',
+		'audio/ogg'   => 'ogg',
+		'audio/opus'  => 'opus',
+		'audio/wav'   => 'wav',
+		'audio/x-wav' => 'wav',
+		'audio/flac'  => 'flac',
+	);
+	$formats   = array( 'mp3', 'm4a', 'm4b', 'ogg', 'oga', 'opus', 'wav', 'flac' );
+	$declared  = strtolower( trim( (string) ( $version['file_type'] ?? '' ) ) );
+	$declared  = $types[ $declared ] ?? $declared;
+	$extension = strtolower( pathinfo( (string) ( $version['original_filename'] ?? '' ), PATHINFO_EXTENSION ) );
+	// WordPress calls an audiobook an ordinary MP3 or M4A file: its name knows better.
+	if ( in_array( $declared, $formats, true ) && 'm4b' === $extension ) {
+		return 'm4b';
+	}
+	if ( in_array( $declared, $formats, true ) ) {
+		return $declared;
+	}
+	return in_array( $declared, array( '', 'audio' ), true ) && in_array( $extension, $formats, true ) ? $extension : '';
+}
+
+/**
  * Schedule subtitle synchronization through the available scheduler.
  *
  * @param mixed $item_id Raw item id input.

@@ -3,7 +3,8 @@
  * An edition that waits to be published (ADR-0209): those who may edit the item
  * can open it, and for everybody else it does not exist.
  *
- * One item has a published PDF and a waiting EPUB with a contents list. Each
+ * One item has a published PDF and a waiting EPUB with a contents list, or a
+ * waiting recording in its place. Each
  * route is asked twice, with and without the waiting file, and somebody who may
  * not edit must get the same answer both times.
  *
@@ -112,6 +113,24 @@ final class Test_WPDB {
 		$this->last_result = $this->get_results( $sql );
 		return count( $this->last_result );
 	}
+	public function insert( $table, $data ) {
+		$data['id']      = 1 + (int) $this->pdo->query( "SELECT MAX(id) FROM `{$table}`" )->fetchColumn();
+		$this->insert_id = $data['id'];
+		$statement       = $this->pdo->prepare( "INSERT INTO `{$table}` (" . implode( ',', array_keys( $data ) ) . ') VALUES (' . implode( ',', array_fill( 0, count( $data ), '?' ) ) . ')' );
+		foreach ( array_values( $data ) as $at => $value ) {
+			$statement->bindValue( $at + 1, $value, is_int( $value ) ? PDO::PARAM_INT : PDO::PARAM_STR );
+		}
+		return (int) $statement->execute();
+	}
+	public function update( $table, $data, $where ) {
+		$set       = static fn( array $columns, string $glue ) => implode( $glue, array_map( static fn( $column ) => "{$column} = ?", array_keys( $columns ) ) );
+		$statement = $this->pdo->prepare( "UPDATE `{$table}` SET " . $set( $data, ', ' ) . ' WHERE ' . $set( $where, ' AND ' ) );
+		foreach ( array_merge( array_values( $data ), array_values( $where ) ) as $at => $value ) {
+			$statement->bindValue( $at + 1, $value, is_int( $value ) ? PDO::PARAM_INT : PDO::PARAM_STR );
+		}
+		$statement->execute();
+		return $statement->rowCount();
+	}
 	public function esc_like( $text ) { return addcslashes( $text, '_%\\' ); }
 }
 final class Free_Library_Database {
@@ -144,7 +163,10 @@ final class Free_Library_Item_Read_Service {
 		global $wpdb;
 		$item             = $wpdb->get_row( "SELECT * FROM wp_free_library_items WHERE id = {$item_id}", ARRAY_A );
 		$item['versions'] = $wpdb->get_results( "SELECT * FROM wp_free_library_item_versions WHERE item_id = {$item_id} AND readiness_status = 'ready' ORDER BY id", ARRAY_A );
-		return $item + array( 'permalink' => 'https://library.example/item' );
+		return $item + array(
+			'permalink'       => 'https://library.example/item',
+			'thumbnail_image' => array( 'src' => 'https://library.example/cover.jpg' ),
+		);
 	}
 }
 
@@ -166,7 +188,10 @@ function free_library_assert_item_library_writable() { return true; }
 function free_library_is_editor_or_admin() { return false; }
 function free_library_current_user_has_member_access() { return get_current_user_id() > 0; }
 function free_library_get_request_share_token() { return ''; }
-function free_library_reader_format_for_version( $version ) { return $version->file_type; }
+function free_library_reader_format_for_version( $version ) { return in_array( $version->file_type, array( 'pdf', 'epub' ), true ) ? $version->file_type : ''; }
+require_once __DIR__ . '/fixtures/audio-format-helper.php';
+function get_transient() { return false; }
+function set_transient() { return true; }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $value ) ); }
 function sanitize_text_field( $value ) { return trim( strip_tags( (string) $value ) ); }
 function sanitize_textarea_field( $value ) { return trim( strip_tags( (string) $value ) ); }
@@ -200,6 +225,7 @@ function esc_url_raw( $url ) { return $url; }
 $root = dirname( __DIR__ ) . '/free-library/includes/';
 foreach ( array(
 	'core/class-free-library-derived-editions.php',
+	'core/class-free-library-router.php',
 	'core/class-free-library-policy-service.php',
 	'core/class-free-library-version-withdrawal.php',
 	'services/class-free-library-media-capability.php',
@@ -227,6 +253,9 @@ function check( $condition, $message ) {
 
 const PDF  = 11;
 const EPUB = 12;
+
+/** The waiting file's type: 'epub', or 'mp3' for a recording. */
+$GLOBALS['waiting_type'] = 'epub';
 
 /** One item with a published PDF and, if asked for, a waiting EPUB made from it. */
 function catalogue( bool $with_waiting ): void {
@@ -258,8 +287,9 @@ function catalogue( bool $with_waiting ): void {
 	if ( ! $with_waiting ) {
 		return;
 	}
-	$add( 'item_versions', array( 'readiness_status' => 'waiting' ) + $version + array( 'id' => EPUB, 'file_type' => 'epub', 'source_value' => 'books/example.epub', 'original_filename' => 'example.epub', 'is_primary' => 0 ) );
-	$add( 'derived_editions', array( 'id' => 1, 'item_id' => 5, 'version_id' => EPUB, 'kind' => 'text', 'source_version_id' => PDF, 'source_format' => 'pdf', 'source_hash' => str_repeat( 'a', 64 ), 'content_hash' => str_repeat( 'b', 64 ), 'size_bytes' => 10, 'tool' => 'example-tool', 'tool_version' => '1', 'model' => '', 'voice' => '', 'settings' => '{}', 'brought_at' => '2026-01-02 00:00:00', 'brought_by' => EDITOR, 'brought_through' => 'upload', 'published_through' => '' ) );
+	$type = $GLOBALS['waiting_type'];
+	$add( 'item_versions', array( 'readiness_status' => 'waiting' ) + $version + array( 'id' => EPUB, 'file_type' => $type, 'source_value' => "books/example.{$type}", 'original_filename' => "example.{$type}", 'is_primary' => 0 ) );
+	$add( 'derived_editions', array( 'id' => 1, 'item_id' => 5, 'version_id' => EPUB, 'kind' => 'mp3' === $type ? 'audio' : 'text', 'source_version_id' => PDF, 'source_format' => 'pdf', 'source_hash' => str_repeat( 'a', 64 ), 'content_hash' => str_repeat( 'b', 64 ), 'size_bytes' => 10, 'tool' => 'example-tool', 'tool_version' => '1', 'model' => '', 'voice' => '', 'settings' => '{}', 'brought_at' => '2026-01-02 00:00:00', 'brought_by' => EDITOR, 'brought_through' => 'upload', 'published_through' => '' ) );
 	$add( 'version_tocs', array( 'version_id' => EPUB, 'content_revision' => 1, 'published_json' => '[{"id":"one","label":"One","target":{"type":"epub","href":"one.xhtml"},"children":[]}]', 'published_source_kind' => 'manual', 'published_source_fingerprint' => str_repeat( 'c', 64 ) ) );
 	// Left from when they could still edit the item.
 	foreach ( array( MEMBER, EDITOR ) as $user_id ) {
@@ -403,6 +433,79 @@ foreach ( $former as $name => $said ) {
 	check( $without[ $name ] === $said, "{$name}: somebody who may no longer edit must not learn of the waiting file.\n  without: {$without[ $name ]}\n  with:    {$said}" );
 }
 $GLOBALS['editors'] = array( EDITOR );
+
+// A waiting recording is as invisible as a waiting e-book.
+$GLOBALS['waiting_type'] = 'mp3';
+foreach ( array( 'a visitor' => VISITOR, 'a member who may not edit' => MEMBER ) as $who => $user_id ) {
+	$with    = ask( true, $user_id );
+	$without = ask( false, $user_id );
+	foreach ( $with as $name => $said ) {
+		check( $without[ $name ] === $said, "{$name}: {$who} must not learn of the waiting recording.\n  without: {$without[ $name ]}\n  with:    {$said}" );
+	}
+}
+catalogue( true );
+$GLOBALS['current'] = EDITOR;
+$heard              = routes( EPUB )['reader metadata']();
+check( ! is_wp_error( $heard ), 'An editor listens to a waiting recording: ' . answer( $heard ) );
+check( 'audio' === $heard->data['format'] && 'audio' === $heard->data['version']['format'] && null === $heard->data['toc'], 'It is answered as a recording without contents.' );
+check( array( 'duration' => null, 'chapters' => array(), 'cover' => array( 'url' => 'https://library.example/cover.jpg', 'srcset' => '' ) ) === $heard->data['audio'], 'A file that cannot be read has no chapters, and the request succeeds: ' . answer( $heard ) );
+check( array( PDF ) === array_column( $heard->data['available_versions'], 'id' ), 'The text files stand beside it, and it is not among them.' );
+check( array( EPUB ) === array_column( $heard->data['recordings'], 'id' ) && array( 'audio' ) === array_column( $heard->data['recordings'], 'format' ), 'The opened recording is among the recordings.' );
+// The place in a recording: seconds, saved by its version and listed; notes stay refused.
+$reading = new Free_Library_REST_Reading_Controller();
+$place   = static fn( array $locator, array $more = array() ) => $reading->update_progress(
+	new Test_Request(
+		$more + array(
+			'version_id'       => EPUB,
+			'locator_json'     => $locator,
+			'progress_percent' => 3.43,
+		)
+	)
+);
+$GLOBALS['wpdb']->pdo->exec( 'DELETE FROM wp_free_library_reading_progress WHERE user_id = ' . EDITOR . ' AND version_id = ' . EPUB );
+$saved = $place( array( 'format' => 'audio', 'seconds' => 123.4, 'duration' => 3600, 'extra' => 'dropped' ) );
+check( ! is_wp_error( $saved ), 'A place is kept in a recording: ' . answer( $saved ) );
+check( 'audio' === $saved->data['format'] && array( 'format' => 'audio', 'seconds' => 123.4, 'duration' => 3600 ) === (array) $saved->data['locator'], 'In the one shape: ' . answer( $saved ) );
+check( ! is_wp_error( $place( array( 'format' => 'audio', 'seconds' => 0, 'duration' => null ), array( 'format' => 'audio' ) ) ), 'A length may be unknown.' );
+foreach ( array(
+	'another format'    => array( array( 'format' => 'pdf', 'seconds' => 1 ), array() ),
+	'no seconds'        => array( array( 'format' => 'audio', 'duration' => 10 ), array() ),
+	'a negative second' => array( array( 'format' => 'audio', 'seconds' => -1 ), array() ),
+	'seconds as text'   => array( array( 'format' => 'audio', 'seconds' => '12' ), array() ),
+	'a text length'     => array( array( 'format' => 'audio', 'seconds' => 1, 'duration' => 'long' ), array() ),
+	'a text format'     => array( array( 'format' => 'audio', 'seconds' => 1 ), array( 'format' => 'epub' ) ),
+) as $what => list( $locator, $more ) ) {
+	$refused = $place( $locator, $more );
+	check( is_wp_error( $refused ) && 400 === $refused->get_error_data()['status'], "A place with {$what} is refused." );
+}
+$note = $reading->create_annotation( new Test_Request( array( 'version_id' => EPUB, 'annotation_type' => 'note', 'note' => 'x' ) ) );
+check( is_wp_error( $note ) && 'reader_version_unsupported' === $note->get_error_code(), 'Notes on a recording stay refused: ' . answer( $note ) );
+$of_item = $reading->get_progress( new Test_Request( array( 'item_id' => 5 ) ) );
+check( PDF === $of_item->data['version_id'], 'Asked by item alone, the place is the one in a text: ' . answer( $of_item ) );
+$of_file = $reading->get_progress( new Test_Request( array( 'version_id' => EPUB ) ) );
+check( 'audio' === $of_file->data['format'], 'Asked by the recording, it is the place in it.' );
+check( ! str_contains( answer( $reading->get_progress( new Test_Request( array() ) ) ), '"format":"audio"' ), 'The list of places leaves it out for a client that knows only text.' );
+check( str_contains( answer( $reading->get_progress( new Test_Request( array( 'with_recordings' => '1' ) ) ) ), '"format":"audio"' ), 'A client that asks for recordings has it in the list.' );
+
+$beside = ( new Free_Library_REST_Reader_Controller() )->get_reader_version( new Test_Request( array( 'id' => PDF ) ) );
+check( array() === $beside->data['recordings'] && ! isset( $beside->data['audio'] ), 'A waiting recording is not offered beside a text.' );
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_item_versions SET readiness_status = 'ready', language_code = 'pl' WHERE id = " . EPUB );
+$GLOBALS['current'] = MEMBER;
+$beside             = ( new Free_Library_REST_Reader_Controller() )->get_reader_version( new Test_Request( array( 'id' => PDF ) ) );
+check( array( EPUB ) === array_column( $beside->data['recordings'], 'id' ) && array( PDF ) === array_column( $beside->data['available_versions'], 'id' ), 'A published recording is offered in any language, apart from the text files.' );
+// The player's page takes the item's title only for somebody who may listen.
+$title = static function ( int $user_id, int $version_id ): string {
+	$GLOBALS['current'] = $user_id;
+	$router             = ( new ReflectionClass( Free_Library_Router::class ) )->newInstanceWithoutConstructor();
+	return ( new ReflectionMethod( $router, 'listen_title' ) )->invoke( $router, $version_id );
+};
+catalogue( true );
+check( 'Example book' === $title( EDITOR, EPUB ), 'An editor sees the title of a waiting recording: ' . $title( EDITOR, EPUB ) );
+foreach ( array( VISITOR, MEMBER ) as $user_id ) {
+	check( 'Listen' === $title( $user_id, EPUB ) && 'Listen' === $title( $user_id, 999 ), 'Anybody else is on a page called Listen.' );
+}
+check( 'Listen' === $title( EDITOR, PDF ), 'A text file has no player.' );
+$GLOBALS['waiting_type'] = 'epub';
 
 // Ready files stay as they were for everybody, and a download by item never picks a waiting file.
 catalogue( true );

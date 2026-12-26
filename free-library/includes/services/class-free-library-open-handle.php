@@ -63,7 +63,8 @@ final class Free_Library_Open_Handle implements Free_Library_Open_File {
 	 * @return WP_Error|null
 	 */
 	public function ready( int $start, int $length ): ?WP_Error {
-		if ( $start > 0 && 0 !== fseek( $this->handle, $start ) ) {
+		// Also back to the beginning: more than one range may be taken from one handle.
+		if ( 0 !== fseek( $this->handle, $start ) ) {
 			return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ), array( 'status' => 500 ) );
 		}
 		$this->left = $length;

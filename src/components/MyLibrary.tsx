@@ -704,6 +704,8 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 query.set('tag', readingTagFilter);
             }
 
+            if (endpoint === 'reader/progress') query.set('with_recordings', '1');
+
             return `${endpoint}?${query.toString()}`;
         },
         [

@@ -11,7 +11,7 @@ interface ReaderAuthor {
     last_name?: string | null;
 }
 
-interface ReaderItem {
+export interface ReaderItem {
     id: number;
     title: string;
     slug: string;
@@ -26,7 +26,7 @@ interface ReaderItem {
     identifier_2: string;
 }
 
-interface ReaderVersionFields {
+export interface ReaderVersionFields {
     id: number;
     item_id: number;
     file_type: string;
@@ -39,7 +39,7 @@ interface ReaderVersionFields {
     format: 'pdf' | 'epub';
 }
 
-interface ReaderVersionOption extends ReaderVersionFields {
+export interface ReaderVersionOption extends ReaderVersionFields {
     source_type: string;
     original_filename: string;
     language_code: string;
@@ -65,6 +65,8 @@ export interface ReaderPayload {
     item: ReaderItem;
     version: ReaderVersion;
     available_versions: ReaderVersionOption[];
+    /** Recordings of the same work; read with readRecordings(). */
+    recordings?: unknown;
     toc: TocEntry[] | null;
     reading_context?: { type: 'lms_working'; course_id: number };
 }
@@ -92,7 +94,7 @@ const isAuthor = (value: unknown): value is ReaderAuthor =>
         'last_name',
     ].every((key) => value[key] === undefined || isNullableText(value[key]));
 
-const isItem = (value: unknown, preview = false): value is ReaderItem =>
+export const isItem = (value: unknown, preview = false): value is ReaderItem =>
     isRecord(value) &&
     (preview ? value.id === 0 : isId(value.id)) &&
     [
@@ -135,14 +137,14 @@ const isSelectedVersion = (value: unknown, preview = false): value is ReaderVers
             Number.isSafeInteger(value.file_size) &&
             value.file_size >= 0));
 
-const isVersionOption = (value: unknown, preview = false): value is ReaderVersionOption =>
+export const isVersionOption = (value: unknown, preview = false): value is ReaderVersionOption =>
     isRecord(value) &&
     isVersionFields(value, preview) &&
     ['source_type', 'original_filename', 'language_code', 'variant_label', 'version_role'].every(
         (key) => isText(value[key]),
     );
 
-const isAssetUrl = (value: unknown): value is string => {
+export const isAssetUrl = (value: unknown): value is string => {
     if (!isText(value) || !value.trim()) return false;
     try {
         const url = new URL(value, 'https://reader.invalid/');

@@ -99,6 +99,8 @@ class Free_Library_Item_Read_Service {
 		'translations'     => true,
 		'language_code'    => true,
 		'content_revision' => true,
+		'thumbnail_image'  => true,
+		'thumbnail_url'    => true,
 	);
 
 	/**

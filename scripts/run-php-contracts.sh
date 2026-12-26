@@ -29,6 +29,7 @@ php_tests=(
   tests/lms-material-metadata-policy.test.php
   tests/lms-reader-preview.test.php
   tests/edition-waiting.test.php
+  tests/audio-chapters.test.php
   tests/public-document-resource.test.php
   tests/version-navigation-service.test.php
   tests/sharing-token-regression.php

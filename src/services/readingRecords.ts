@@ -29,7 +29,8 @@ export interface ReadingProgress {
     user_id?: number;
     item_id: number;
     version_id: number;
-    format: 'pdf' | 'epub' | '';
+    /** `audio`: a recording, opened in the player. */
+    format: 'pdf' | 'epub' | 'audio' | '';
     locator: unknown;
     progress_percent: number;
     last_read_at: string;
@@ -64,7 +65,10 @@ const isReadingRecord = (value: unknown): value is Record<string, unknown> & { i
     isId(value.id) &&
     (value.user_id === undefined || isId(value.user_id)) &&
     isNonnegativeId(value.version_id) &&
-    (value.format === '' || value.format === 'pdf' || value.format === 'epub') &&
+    (value.format === '' ||
+        value.format === 'pdf' ||
+        value.format === 'epub' ||
+        value.format === 'audio') &&
     'locator' in value &&
     typeof value.created_at === 'string' &&
     typeof value.updated_at === 'string' &&
@@ -74,6 +78,7 @@ const invalidResponse = () => new Error('Invalid workspace response.');
 
 const isReadingAnnotation = (row: unknown): row is ReadingAnnotation =>
     isReadingRecord(row) &&
+    row.format !== 'audio' &&
     (row.item_id === undefined || isNonnegativeId(row.item_id)) &&
     typeof row.annotation_type === 'string' &&
     ['bookmark', 'highlight', 'note', 'citation'].includes(row.annotation_type) &&

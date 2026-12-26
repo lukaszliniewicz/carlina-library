@@ -3113,7 +3113,7 @@ phase0_contract_inventory_assert(
 			'path'    => 'free-library/includes/services/class-free-library-item-read-service.php',
 			'anchors' => array( 'MEDIA_CONTEXT_KEYS', 'get_item_media_context', 'get_item_media_context_for_edit', 'read_item_projection', 'read_item_for_edit_projection', 'project_media_context', 'enrich_items' ),
 		),
-		'keys'          => array( 'id', 'title', 'slug', 'visibility', 'can_share', 'can_edit', 'permalink', 'authors_full', 'date_display', 'publisher', 'identifier_1', 'identifier_2', 'versions', 'assets', 'translations', 'language_code', 'content_revision' ),
+		'keys'          => array( 'id', 'title', 'slug', 'visibility', 'can_share', 'can_edit', 'permalink', 'authors_full', 'date_display', 'publisher', 'identifier_1', 'identifier_2', 'versions', 'assets', 'translations', 'language_code', 'content_revision', 'thumbnail_image', 'thumbnail_url' ),
 		'selection'     => 'present_root_fields_only_original_values_nulls_order_and_nested_media_no_defaults',
 		'scope'         => 'skip_direct_and_recursive_child_hierarchy_only_preserve_root_policy_content_redaction_and_other_required_enrichment_errors',
 		'consumers'     => array(

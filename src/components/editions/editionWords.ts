@@ -4,8 +4,21 @@ import type { EditionAct, EditionRecord } from '../../editions/edition';
 import { formatDate } from '../../utils/date';
 
 /** What it is, and of which file. */
-export const whatItIs = (format: string, sourceName: string): string =>
-    sourceName
+export const whatItIs = (kind: string, format: string, sourceName: string): string => {
+    if (kind === 'audio')
+        return sourceName
+            ? sprintf(
+                  /* translators: 1: file format such as EPUB, 2: file name. */
+                  __('Audiobook made from the %1$s “%2$s”', 'free-library'),
+                  format.toUpperCase(),
+                  sourceName,
+              )
+            : sprintf(
+                  /* translators: %s: file format such as EPUB. */
+                  __('Audiobook made from the %s', 'free-library'),
+                  format.toUpperCase(),
+              );
+    return sourceName
         ? sprintf(
               /* translators: 1: file format such as PDF, 2: file name. */
               __('E-book made from the %1$s “%2$s”', 'free-library'),
@@ -17,11 +30,16 @@ export const whatItIs = (format: string, sourceName: string): string =>
               __('E-book made from the %s', 'free-library'),
               format.toUpperCase(),
           );
+};
 
-/** The program with its version and the model it used. */
-export const madeWith = ({ tool, version, model }: EditionRecord['made_with']): string => {
+/** The button that opens it. */
+export const openIt = (kind: string): string =>
+    kind === 'audio' ? __('Listen to it', 'free-library') : __('Read it', 'free-library');
+
+/** The program with its version, the model it used, and whose voice reads. */
+export const madeWith = ({ tool, version, model, voice }: EditionRecord['made_with']): string => {
     const program = [tool, version].filter(Boolean).join(' ');
-    return model
+    const made = model
         ? sprintf(
               /* translators: 1: name of a program, 2: name of a language or vision model. */
               __('Made with %1$s, model %2$s.', 'free-library'),
@@ -30,6 +48,10 @@ export const madeWith = ({ tool, version, model }: EditionRecord['made_with']): 
           )
         : /* translators: %s: name of a program. */
           sprintf(__('Made with %s.', 'free-library'), program);
+    return voice
+        ? /* translators: %s: name of a synthetic voice. */
+          `${made} ${sprintf(__('Voice: %s.', 'free-library'), voice)}`
+        : made;
 };
 
 const person = ({ by }: EditionAct): string =>

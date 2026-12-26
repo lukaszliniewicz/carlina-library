@@ -805,7 +805,7 @@ final class Free_Library_Item_File_Cover_Recovery {
  *     expected_sha256: string,
  *     file_name?: string
  * }
- * @phpstan-type SupportedFileExtension 'pdf'|'epub'|'mobi'|'mp3'|'m4a'|'m4b'|'mp4'|'txt'|'html'|'vtt'|'jpg'|'jpeg'|'png'|'gif'|'webp'|'wav'|'ogg'|''
+ * @phpstan-type SupportedFileExtension 'pdf'|'epub'|'mobi'|'mp3'|'m4a'|'m4b'|'mp4'|'txt'|'html'|'vtt'|'jpg'|'jpeg'|'png'|'gif'|'webp'|'wav'|'ogg'|'oga'|'opus'|'flac'|''
  * @phpstan-type PreviewRename array{
  *     preview:true,
  *     dry_run:true,
@@ -3667,7 +3667,7 @@ class Free_Library_Item_File_Service {
 	 * @return SupportedFileExtension Supported extension or '' when unresolved.
 	 */
 	public static function expected_extension( $file_type, $current_filename = '' ) {
-		$supported = array( 'pdf', 'epub', 'mobi', 'mp3', 'm4a', 'm4b', 'mp4', 'txt', 'html', 'vtt', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'wav', 'ogg' );
+		$supported = array( 'pdf', 'epub', 'mobi', 'mp3', 'm4a', 'm4b', 'mp4', 'txt', 'html', 'vtt', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'wav', 'ogg', 'oga', 'opus', 'flac' );
 		$token     = strtolower( trim( (string) $file_type ) );
 		if ( false !== strpos( $token, ';' ) ) {
 			$parts = explode( ';', $token, 2 );
@@ -3696,6 +3696,9 @@ class Free_Library_Item_File_Service {
 			'audio/wav'                      => 'wav',
 			'audio/x-wav'                    => 'wav',
 			'audio/ogg'                      => 'ogg',
+			'audio/opus'                     => 'opus',
+			'audio/flac'                     => 'flac',
+			'audio/x-flac'                   => 'flac',
 		);
 		if ( isset( $mimes[ $token ] ) ) {
 			return $mimes[ $token ];
@@ -4065,6 +4068,9 @@ class Free_Library_Item_File_Service {
 			? array( 'epub', 'application/epub+zip', 'application/x-epub+zip' )
 			: array( 'pdf', 'application/pdf' );
 		if ( ! in_array( $file_type, $allowed_types, true ) ) {
+			if ( '' !== free_library_audio_format_for_version( $old ) ) {
+				return self::invalid( 'item_file_recording_not_replaceable', 409 );
+			}
 			return self::invalid( 'epub' === $format ? 'library_version_epub_required' : 'library_version_pdf_required', 409 );
 		}
 		if ( 'google_drive' !== strtolower( trim( (string) ( $old->source_type ?? '' ) ) )
@@ -4406,9 +4412,10 @@ class Free_Library_Item_File_Service {
 	 *
 	 * @param object $staged Raw SELECT * item-version row with dynamic properties.
 	 * @param mixed  $actor_id Actor selector cast by this method for ownership checks.
+	 * @param bool   $audio    Ask for a recording in place of an EPUB; every other rule is the same.
 	 * @return true|WP_Error
 	 */
-	private function validate_epub_staged_row( $staged, $actor_id ) {
+	private function validate_epub_staged_row( $staged, $actor_id, $audio = false ) {
 		$metadata_check = $this->validate_version_metadata( $staged );
 		if ( is_wp_error( $metadata_check ) ) {
 			return $metadata_check;
@@ -4423,7 +4430,11 @@ class Free_Library_Item_File_Service {
 			return self::invalid( 'library_version_not_ready', 409 );
 		}
 		$file_type = strtolower( trim( (string) ( $staged->file_type ?? '' ) ) );
-		if ( ! in_array( $file_type, array( 'epub', 'application/epub+zip', 'application/x-epub+zip' ), true ) ) {
+		if ( $audio ) {
+			if ( '' === free_library_audio_format_for_version( $staged ) ) {
+				return self::invalid( 'library_version_audio_required', 409 );
+			}
+		} elseif ( ! in_array( $file_type, array( 'epub', 'application/epub+zip', 'application/x-epub+zip' ), true ) ) {
 			return self::invalid( 'library_version_epub_required', 409 );
 		}
 		if ( 'google_drive' !== strtolower( trim( (string) ( $staged->source_type ?? '' ) ) )
@@ -4469,6 +4480,17 @@ class Free_Library_Item_File_Service {
 	 */
 	public function check_staged_epub( $staged, $actor_id ) {
 		return $this->validate_epub_staged_row( $staged, $actor_id );
+	}
+
+	/**
+	 * The same checks for an uploaded recording.
+	 *
+	 * @param object $staged   Raw version row.
+	 * @param int    $actor_id Who wants to attach it.
+	 * @return true|WP_Error
+	 */
+	public function check_staged_audio( $staged, $actor_id ) {
+		return $this->validate_epub_staged_row( $staged, $actor_id, true );
 	}
 
 	/**
@@ -4755,6 +4777,8 @@ class Free_Library_Item_File_Service {
 			'rest_item_not_found'                 => __( 'The item was not found.', 'free-library' ),
 			'library_version_not_found'           => __( 'The media version was not found.', 'free-library' ),
 			'library_staged_version_not_found'    => __( 'The staged file was not found.', 'free-library' ),
+			'library_version_audio_required'      => __( 'The uploaded file is not a recording. Upload an MP3, M4A, M4B, Ogg, WAV or FLAC file.', 'free-library' ),
+			'item_file_recording_not_replaceable' => __( 'A recording cannot be replaced in place. Add the new one beside it and move the old one to the trash.', 'free-library' ),
 			'item_file_read_from_folder'          => __( 'This file is read from a folder on the server. Remove it and add another file instead.', 'free-library' ),
 			'item_file_withdraw_primary'          => __( 'The primary file cannot be withdrawn from readers. Make another file primary first.', 'free-library' ),
 			'item_file_withdraw_role_unsupported' => __( 'Subtitle files cannot be withdrawn from readers on their own.', 'free-library' ),

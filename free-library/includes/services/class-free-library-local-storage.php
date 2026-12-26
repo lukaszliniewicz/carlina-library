@@ -487,7 +487,12 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 			'mp3'  => array( 'audio/mpeg' ),
 			'wav'  => array( 'audio/wav', 'audio/x-wav' ),
 			'ogg'  => array( 'audio/ogg', 'application/ogg' ),
+			'oga'  => array( 'audio/ogg', 'application/ogg' ),
+			'opus' => array( 'audio/ogg', 'audio/opus', 'application/ogg' ),
+			'flac' => array( 'audio/flac', 'audio/x-flac' ),
 			'm4a'  => array( 'audio/x-m4a', 'audio/mp4', 'video/mp4' ),
+			// PHP calls an MP4 with the audiobook brand a video.
+			'm4b'  => array( 'audio/x-m4a', 'audio/x-m4b', 'audio/mp4', 'video/mp4' ),
 			'jpg'  => array( 'image/jpeg' ),
 			'jpeg' => array( 'image/jpeg' ),
 			'png'  => array( 'image/png' ),

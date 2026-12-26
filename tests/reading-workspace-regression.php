@@ -900,6 +900,7 @@ function reading_workspace_reset() {
 
 $GLOBALS['wpdb'] = new Reading_Workspace_WPDB();
 
+require_once __DIR__ . '/fixtures/audio-format-helper.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-reading-workspace-migration.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-policy-service.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-db-result.php';

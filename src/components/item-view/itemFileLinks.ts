@@ -1,5 +1,9 @@
 import { isRecord as record } from '../../utils/records';
-import { getDownloadFormatLabel, getDownloadSecondaryLabel } from '../../utils/libraryFiles';
+import {
+    getDownloadFormatLabel,
+    getDownloadSecondaryLabel,
+    isListenableFormat,
+} from '../../utils/libraryFiles';
 import { readMediaDeliveryUrl } from '../../utils/mediaDeliveryUrl';
 import { type MadeByMachine, readMadeByMachine } from '../../editions/edition';
 
@@ -14,6 +18,8 @@ interface ItemFileLink {
     readonly isPrimary: boolean;
     readonly external: boolean;
     readonly readerFormat: 'PDF' | 'EPUB' | '';
+    /** Opens in the Library's player. An encrypted file cannot be played from the middle. */
+    readonly listenable: boolean;
     readonly machine: MadeByMachine | null;
 }
 interface ItemFileLinks {
@@ -132,6 +138,11 @@ export function readItemFileLinks(
                         row.source_type !== 'url' && (format === 'PDF' || format === 'EPUB')
                             ? format
                             : '',
+                    listenable:
+                        row.source_type !== 'url' &&
+                        isListenableFormat(format) &&
+                        row.is_encrypted !== true &&
+                        Number(row.is_encrypted ?? 0) !== 1,
                     machine: readMadeByMachine(row.edition),
                 });
             }
