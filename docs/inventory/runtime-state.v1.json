@@ -1961,6 +1961,19 @@
         "type": "action",
         "hook": "free_library_daily_gc",
         "target": null,
+        "callback": "Free_Library_Derived_Editions::sweep",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-derived-editions.php",
+          "anchor": "Free_Library_Derived_Editions::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
         "callback": "Free_Library_Copy_Into_Library::daily",
         "priority": 10,
         "accepted_args": 0,
@@ -3969,6 +3982,16 @@
         "anchor": "Free_Library_Database"
       },
       "ownership": "Where each file and the details of an item came from (ADR-0204), written once and swept with its version or item. Shown to editors of the item only; no export."
+    },
+    {
+      "key": "derived_editions",
+      "suffix": "free_library_derived_editions",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "How an edition made by machine was made (ADR-0209), one row per version; swept daily once its version is gone. Shown to editors of the item; readers are told its kind and source."
     },
     {
       "key": "document_fingerprints",
@@ -14283,8 +14306,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 37,
-        "table_mapping_count": 38,
+        "literal_create_table_count": 38,
+        "table_mapping_count": 39,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14300,6 +14323,7 @@
           "version_toc_entries",
           "version_toc_contributions",
           "origins",
+          "derived_editions",
           "item_localizations",
           "item_localization_versions",
           "item_localization_suggestions",
@@ -14345,6 +14369,7 @@
           "version_toc_entries",
           "version_toc_contributions",
           "origins",
+          "derived_editions",
           "content_languages",
           "item_localizations",
           "item_localization_versions",
