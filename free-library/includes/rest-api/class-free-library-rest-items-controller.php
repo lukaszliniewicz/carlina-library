@@ -1593,7 +1593,9 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 				unset( $stored[ $hidden_key ] );
 			}
 		}
-		foreach ( array( 'bibliography_provenance', 'bibliography_language_codes' ) as $protected_key ) {
+		// Never taken from a request.
+		unset( $requested['rights'] );
+		foreach ( array( 'bibliography_provenance', 'bibliography_language_codes', 'rights' ) as $protected_key ) {
 			if ( array_key_exists( $protected_key, $stored ) ) {
 				unset( $requested[ $protected_key ], $stored[ $protected_key ] );
 			}

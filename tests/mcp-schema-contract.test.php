@@ -19,7 +19,8 @@ foreach ( $raw_tools as $raw_tool ) {
 // Raised for what is known about a person: certainty and identifiers.
 // Raised to describe what a merge of people takes.
 // Raised for what a contents entry is and where else the same work stands.
-mcp_assert( $raw_input_total < 69000, 'The published input schemas should stay below 69 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
+// Raised for the statement of an item's rights.
+mcp_assert( $raw_input_total < 70000, 'The published input schemas should stay below 70 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
 
 $raw_upload = array_column( $raw_tools, null, 'name' )['library_upload']['inputSchema'];
 $raw_update = array_column( $raw_tools, null, 'name' )['library_update']['inputSchema'];
