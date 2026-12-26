@@ -101,7 +101,7 @@ test('says nothing when nothing waits', async () => {
     expect(host.textContent).toBe('');
 });
 
-test('says what each one is, and opens it and its original', async () => {
+test('says what each one is, and opens the book, the original and it', async () => {
     mockAnswer = () => ({ data: list([row()]) });
     await show();
     expect(host.textContent).toContain('Readers do not see it before you publish it.');
@@ -109,6 +109,7 @@ test('says what each one is, and opens it and its original', async () => {
     expect(host.textContent).toContain('Made with Some Program 1.2, model a-model.');
     expect(host.textContent).toContain('Added by an agent for Alex on');
     expect([...host.querySelectorAll('a')].map((each) => each.href)).toEqual([
+        'https://library.test/library/item/the-open-door/',
         'https://library.test/library/reader/12',
         'https://library.test/library/reader/34',
     ]);

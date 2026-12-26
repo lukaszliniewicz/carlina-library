@@ -546,7 +546,7 @@ const BibliographyEditor = ({
             setProvenance(result.provenance);
             setRights(result.rights);
             setSavedRights(result.rights);
-            notify(__('Languages and relationships saved.', 'free-library'), 'success');
+            notify(__('These details are saved.', 'free-library'), 'success');
             onSaved?.({
                 previousRevision: expectedRevision,
                 expectedRevision: result.expected_revision,
@@ -572,7 +572,7 @@ const BibliographyEditor = ({
 
     return (
         <section
-            aria-label={__('Translations & editions', 'free-library')}
+            aria-label={__('Translations, editions and rights', 'free-library')}
             className="mb-6 overflow-hidden rounded-xl border fl-border-border fl-bg-info-surface"
         >
             <button
@@ -585,11 +585,11 @@ const BibliographyEditor = ({
                 <Icon name="translation" className="text-xl fl-text-info" />
                 <span className="flex-1">
                     <strong className="block fl-text-info">
-                        {__('Translations & editions', 'free-library')}
+                        {__('Translations, editions and rights', 'free-library')}
                     </strong>
                     <span className="text-xs fl-text-info">
                         {__(
-                            'Link a translation to its original, or record another edition of the same work.',
+                            'Link a translation to its original, record another edition of the same work, or say why the Library may publish it.',
                             'free-library',
                         )}
                     </span>
@@ -1234,7 +1234,7 @@ const BibliographyEditor = ({
                             >
                                 {saving
                                     ? __('Saving…', 'free-library')
-                                    : __('Save languages & relationships', 'free-library')}
+                                    : __('Save these details', 'free-library')}
                             </button>
                         )}
                     </fieldset>

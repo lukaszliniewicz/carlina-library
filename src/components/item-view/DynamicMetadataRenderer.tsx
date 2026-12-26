@@ -55,7 +55,12 @@ const DynamicMetadataRenderer = ({ item }: DynamicMetadataRendererProps) => {
     if (subjects !== null) fields.push({ label: __('Subject', 'free-library'), value: subjects });
 
     const rights = readRights(source.rights);
-    if (rights) fields.push({ label: __('Rights', 'free-library'), value: rightsSentence(rights) });
+    if (rights)
+        fields.push({
+            label: __('Rights', 'free-library'),
+            value: rightsSentence(rights),
+            fullWidth: true,
+        });
 
     if (fields.length === 0) return null;
 

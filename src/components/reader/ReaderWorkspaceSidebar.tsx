@@ -8,6 +8,7 @@ import { READER_SIDEBAR_MIN_WIDTH, READER_SIDEBAR_MAX_WIDTH } from './readerSide
 import { readerContentEntryFor } from './readerPlace';
 import { ReaderNoteDismissContext, useReaderNoteDismissGuard } from './ReaderNoteDismiss';
 import { ReaderNotesPanel, type ReaderNotesPanelProps } from './ReaderNotesPanel';
+import { machineNote, readMadeByMachine } from '../../editions/edition';
 
 export type ReaderSidebarTab = 'contents' | 'annotations';
 
@@ -40,6 +41,7 @@ const SidebarPanels = ({
         currentLocation,
         payload,
     } = props;
+    const machine = readMadeByMachine(payload.version.edition);
     const noteCount = props.bookmarks.length + props.selectionAnnotations.length;
     const currentEntry = currentLocation
         ? readerContentEntryFor(
@@ -121,6 +123,16 @@ const SidebarPanels = ({
             >
                 {activeTab === 'contents' ? (
                     <div className="p-3">
+                        {machine && (
+                            <p className="m-0 mb-3 border-b pb-3 text-sm fl-border-border fl-text-muted">
+                                {payload.version.readiness_status === 'waiting' && (
+                                    <strong className="block fl-text-text">
+                                        {__('Readers do not see this file yet', 'free-library')}
+                                    </strong>
+                                )}
+                                {machineNote(machine)}
+                            </p>
+                        )}
                         {contents.length > 0 ? (
                             <ReaderContents
                                 entries={contents}

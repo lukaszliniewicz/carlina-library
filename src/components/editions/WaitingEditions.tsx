@@ -260,7 +260,21 @@ function Row({
         <li className="m-0 border-b py-4 fl-border-border">
             <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                 <div className="min-w-0 flex-1 basis-72 [overflow-wrap:anywhere]">
-                    <h3 className="m-0 text-base font-bold fl-text-text">{title}</h3>
+                    <h3 className="m-0 text-base font-bold fl-text-text">
+                        {item.url ? (
+                            <a
+                                href={item.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="fl-text-text hover:underline"
+                            >
+                                {title}
+                                <NewTab />
+                            </a>
+                        ) : (
+                            title
+                        )}
+                    </h3>
                     <p className="m-0 mt-0.5 text-sm fl-text-text">
                         {whatItIs(edition.source_format, edition.source.name)}
                         {edition.source.there && (

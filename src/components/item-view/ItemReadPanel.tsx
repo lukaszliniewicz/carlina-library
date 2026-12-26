@@ -218,9 +218,7 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                     )}
                 </>
             ) : (
-                <div
-                    className={`grid gap-2.5 sm:gap-3 ${copies.tiles.length > 1 ? 'sm:grid-cols-2' : ''}`}
-                >
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2.5 sm:gap-3">
                     {copies.tiles.map((copy) => (
                         <Link
                             key={copy.id}

@@ -1203,8 +1203,8 @@ try {
         const title = page.getByPlaceholder('Enter the full title of the item');
         await expect(title).toHaveValue('Owned editor navigation');
         await title.fill('My unsaved editorial text');
-        const panel = page.getByRole('region', { name: 'Translations & editions', exact: true });
-        await panel.getByRole('button', { name: /^Translations & editions/ }).click();
+        const panel = page.getByRole('region', { name: 'Translations, editions and rights', exact: true });
+        await panel.getByRole('button', { name: /^Translations, editions and rights/ }).click();
         await panel.getByText('Edition, scope & citation details', { exact: true }).click();
         const source = panel.getByRole('combobox', { name: /Pinned source version/ });
         await source.focus();
@@ -1220,11 +1220,11 @@ try {
         await source.selectOption('51');
         const before = bibliographyWrites.length;
         await panel
-            .getByRole('button', { name: 'Save languages & relationships', exact: true })
+            .getByRole('button', { name: 'Save these details', exact: true })
             .click();
         await expect.poll(() => bibliographyWrites.length).toBe(before + 1);
         await expect(
-            page.getByText('Languages and relationships saved.', { exact: true }).first(),
+            page.getByText('These details are saved.', { exact: true }).first(),
         ).toBeVisible();
         await expect(source).toHaveValue('51');
         await expect(title).toHaveValue('My unsaved editorial text');
@@ -1249,13 +1249,13 @@ try {
         const uncertain = await browser.newPage({ viewport: { width, height: 1100 } });
         await uncertain.goto(origin + '/books/edit-item/23?collection_id=4');
         const recovery = uncertain.getByRole('region', {
-            name: 'Translations & editions',
+            name: 'Translations, editions and rights',
             exact: true,
         });
-        await recovery.getByRole('button', { name: /^Translations & editions/ }).click();
+        await recovery.getByRole('button', { name: /^Translations, editions and rights/ }).click();
         const savesBefore = bibliographyWrites.length;
         const save = recovery.getByRole('button', {
-            name: 'Save languages & relationships',
+            name: 'Save these details',
             exact: true,
         });
         await save.click();

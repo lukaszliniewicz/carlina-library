@@ -49,7 +49,10 @@ interface ReaderVersionOption extends ReaderVersionFields {
 
 interface ReaderVersion extends ReaderVersionFields {
     is_encrypted: boolean;
-    readiness_status: 'ready';
+    /** `waiting`: made by machine and not published yet; only sent to those who may edit the item. */
+    readiness_status: 'ready' | 'waiting';
+    /** Set for a file that a program made; read with readMadeByMachine(). */
+    edition?: unknown;
     /** Names the file's bytes for the browser cache; absent in course previews. */
     content_key?: string | null;
     /** Bytes the reader will receive, when the server knows it without a provider call. */
@@ -122,7 +125,7 @@ const isSelectedVersion = (value: unknown, preview = false): value is ReaderVers
     isRecord(value) &&
     isVersionFields(value, preview) &&
     typeof value.is_encrypted === 'boolean' &&
-    value.readiness_status === 'ready' &&
+    (value.readiness_status === 'ready' || (!preview && value.readiness_status === 'waiting')) &&
     (value.content_key === undefined ||
         value.content_key === null ||
         (isText(value.content_key) && /^[a-f0-9]{32}$/.test(value.content_key))) &&

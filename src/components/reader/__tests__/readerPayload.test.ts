@@ -132,6 +132,21 @@ test('admits EPUB metadata, empty options and healthy absent TOC without inventi
     expect(readReaderPayload(payload, 8)).toBe(payload);
 });
 
+test('a file that waits to be published is read, but never in a course preview', () => {
+    const waiting = readerPayload();
+    waiting.version.readiness_status = 'waiting';
+    waiting.version.edition = { kind: 'text', source_format: 'pdf', source_version_id: 4 };
+    expect(readReaderPayload(waiting, waiting.version.id).version.edition).toEqual(
+        waiting.version.edition,
+    );
+    const preview = readerPayload(8, 0);
+    Object.assign(preview.item, { visibility: 'private', can_share: false, can_edit: false });
+    preview.reading_context = { type: 'lms_working', course_id: 63 };
+    expect(readReaderPayload(preview, preview.version.id, 63)).toBe(preview);
+    preview.version.readiness_status = 'waiting';
+    expect(() => readReaderPayload(preview, preview.version.id, 63)).toThrow(ReaderPayloadError);
+});
+
 test.each([
     [
         'foreign selected identity',

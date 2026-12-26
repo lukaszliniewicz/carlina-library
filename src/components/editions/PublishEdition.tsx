@@ -25,7 +25,7 @@ export function PublishEdition({
             <RightsChoice value={rights} onChange={setRights} disabled={busy} />
             <p className="m-0 mt-3 text-sm fl-text-muted">
                 {__(
-                    'This is asked once for each work. You can change it later under the document details.',
+                    'This is asked once for each work. You can change it later when you edit the item, under “Translations, editions and rights”.',
                     'free-library',
                 )}
             </p>

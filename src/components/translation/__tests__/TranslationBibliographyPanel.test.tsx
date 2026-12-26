@@ -249,14 +249,14 @@ describe('bibliography editor current reads', () => {
     test('unknown sources require a citation and client row identities never reach PATCH', async () => {
         await render();
         await click('Add related work');
-        await click('Save languages & relationships');
+        await click('Save these details');
         expect(mockNotify).toHaveBeenCalledWith(
             expect.stringContaining('explicit source citation'),
             'error',
         );
         expect(patchMock).not.toHaveBeenCalled();
         await editText(citation(), 'Estate papers');
-        await click('Save languages & relationships');
+        await click('Save these details');
         const input = required(patchMock.mock.calls[0])[0];
         expect(input).toMatchObject({
             path: 'items/11/bibliography?context=edit',
@@ -310,7 +310,7 @@ describe('the rights of the work', () => {
         await render();
         expect(reason('Not stated').checked).toBe(true);
         await act(async () => reason('We have permission').click());
-        await click('Save languages & relationships');
+        await click('Save these details');
         expect(patchMock).not.toHaveBeenCalled();
         await editText(
             required(host.querySelector<HTMLInputElement>('input[id$="-from"]')),
@@ -323,12 +323,12 @@ describe('the rights of the work', () => {
             note: '',
         };
         patchMock.mockResolvedValueOnce(response(snapshot({ expected_revision: 6, rights })));
-        await click('Save languages & relationships');
+        await click('Save these details');
         expect(patchMock.mock.calls[0]?.[0].data).toMatchObject({ rights });
 
         // Saved once, they do not go along with the next change of something else.
         patchMock.mockResolvedValueOnce(response(snapshot({ expected_revision: 7, rights })));
-        await click('Save languages & relationships');
+        await click('Save these details');
         expect(patchMock.mock.calls[1]?.[0].data).not.toHaveProperty('rights');
     });
 });
@@ -358,7 +358,7 @@ describe('source-version discovery', () => {
                 }),
             ),
         );
-        await click('Save languages & relationships');
+        await click('Save these details');
         expect(patchMock).toHaveBeenCalledWith(
             expect.objectContaining({
                 data: expect.objectContaining({
@@ -457,20 +457,20 @@ describe('bibliography save ownership and recovery', () => {
             response(snapshot({ expected_revision: 6, provenance, language_codes: ['fr'] })),
         );
         await render({ onSaved });
-        await click('Save languages & relationships');
+        await click('Save these details');
         expect(onSaved).toHaveBeenCalledWith({
             previousRevision: 5,
             expectedRevision: 6,
             provenance,
             languageCodes: ['fr'],
         });
-        expect(mockNotify).toHaveBeenCalledWith('Languages and relationships saved.', 'success');
+        expect(mockNotify).toHaveBeenCalledWith('These details are saved.', 'success');
     });
     test('allows only one pending mutation and keeps controls inert until it completes', async () => {
         const pending = deferred<Awaited<ReturnType<typeof libraryRestTransport>>>();
         patchMock.mockReturnValue(pending.promise);
         await render();
-        const save = button('Save languages & relationships');
+        const save = button('Save these details');
         await act(async () => {
             save.click();
             save.click();
@@ -488,7 +488,7 @@ describe('bibliography save ownership and recovery', () => {
             response({ code: 'bibliography_revision_conflict', data: { status: 409 } }, 409),
         );
         readMock.mockResolvedValueOnce(snapshot({ expected_revision: 6 }));
-        await click('Save languages & relationships');
+        await click('Save these details');
         expect(citation().value).toBe('Keep this citation');
         expect(patchMock).toHaveBeenCalledTimes(1);
         expect(readMock).toHaveBeenCalledWith(
@@ -499,7 +499,7 @@ describe('bibliography save ownership and recovery', () => {
             'error',
         );
         patchMock.mockResolvedValueOnce(response(snapshot({ expected_revision: 7 })));
-        await click('Save languages & relationships');
+        await click('Save these details');
         expect(required(patchMock.mock.calls[1])[0].data).toMatchObject({ expected_revision: 6 });
     });
     test.each([
@@ -523,14 +523,14 @@ describe('bibliography save ownership and recovery', () => {
             await click('Add related work');
             await editText(citation(), 'Keep this draft');
             patchMock.mockResolvedValueOnce(response({ code, message, data: { status } }, status));
-            await click('Save languages & relationships');
+            await click('Save these details');
             expect(mockNotify).toHaveBeenLastCalledWith(message, 'error');
             expect(host.textContent).not.toContain('save could not be confirmed');
             expect(host.querySelector('fieldset[disabled]')).toBeNull();
             expect(citation().value).toBe('Keep this draft');
-            expect(button('Save languages & relationships').disabled).toBe(false);
+            expect(button('Save these details').disabled).toBe(false);
             patchMock.mockResolvedValueOnce(response(snapshot({ expected_revision: 6 })));
-            await click('Save languages & relationships');
+            await click('Save these details');
             expect(patchMock).toHaveBeenCalledTimes(2);
         },
     );
@@ -541,7 +541,7 @@ describe('bibliography save ownership and recovery', () => {
         patchMock.mockResolvedValueOnce(
             response({ code: 'bibliography_source_not_found', message: 'Refused.' }, 400),
         );
-        await click('Save languages & relationships');
+        await click('Save these details');
         expect(host.textContent).toContain('save could not be confirmed');
         expect(host.querySelector('fieldset[disabled]')).not.toBeNull();
     });
@@ -576,8 +576,8 @@ describe('bibliography save ownership and recovery', () => {
                                 }),
                       ),
             );
-        await click('Save languages & relationships');
-        await click('Save languages & relationships');
+        await click('Save these details');
+        await click('Save these details');
         expect(patchMock).toHaveBeenCalledTimes(1);
         expect(onSaved).not.toHaveBeenCalled();
         expect(citation().value).toBe('Keep this draft');
@@ -597,7 +597,7 @@ describe('bibliography save ownership and recovery', () => {
             patchMock.mockReturnValueOnce(pending.promise);
             const onSaved = jest.fn();
             await render({ onSaved });
-            await click('Save languages & relationships');
+            await click('Save these details');
             const request = required(patchMock.mock.calls[0])[0];
             if (change === 'item') await render({ itemId: 12 });
             else if (change === 'endpoint') {
