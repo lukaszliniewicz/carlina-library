@@ -1,7 +1,8 @@
 <?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Standalone contract with its own small doubles.
 /**
  * Editions made by machine (ADR-0209): taking one in, every refusal, replays,
- * publishing, the list of those that wait, the routes and the MCP mapping.
+ * publishing, the list of those that wait, the routes and the MCP mapping, for
+ * e-books and for recordings.
  *
  * The services, controllers, materialiser and EPUB validator are real and run
  * their SQL against SQLite in memory; WordPress and Google Drive are doubles.
@@ -14,6 +15,7 @@ declare( strict_types=1 );
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'MB_IN_BYTES', 1048576 );
+define( 'GB_IN_BYTES', 1073741824 );
 define( 'FREE_LIBRARY_PLUGIN_DIR', dirname( __DIR__ ) . '/free-library/' );
 
 final class WP_Error {
@@ -126,7 +128,8 @@ final class Free_Library_Local_Storage {
 	public static function is_protected_reference( $reference ) { return str_starts_with( (string) $reference, 'local://' ); }
 }
 final class Test_Drive_File {
-	public function __construct( private string $sha, private bool $trashed = false ) {}
+	public function __construct( private string $sha, private int $size = 0, private bool $trashed = false ) {}
+	public function getSize() { return $this->size; }
 	public function getSha256Checksum() { return $this->sha; }
 	public function getTrashed() { return $this->trashed; }
 }
@@ -140,13 +143,31 @@ final class Test_Drive {
 			return new WP_Error( 'get_details_failed' );
 		}
 		if ( str_contains( $fields, 'sha256' ) ) {
-			return new Test_Drive_File( $file['sha'] );
+			return new Test_Drive_File( $file['sha'], strlen( $file['bytes'] ) );
 		}
 		return array( 'id' => $id, 'size' => strlen( $file['bytes'] ), 'mimeType' => 'application/pdf' );
 	}
+	/** Bytes asked for in ranges, to show that the whole file is not fetched. */
+	public $ranged = 0;
+	public function download_file_range_to_path( $id, $path, $start, $end ) {
+		$bytes         = (string) substr( $GLOBALS['drive'][ $id ]['bytes'], $start, $end - $start + 1 );
+		$this->ranged += strlen( $bytes );
+		file_put_contents( $path, $bytes );
+		$this->maybe_break();
+		return array( 'status' => 206 );
+	}
 	public function download_file_to_path_bounded( $id, $path ) {
 		++$this->downloads;
-		return file_put_contents( $path, $GLOBALS['drive'][ $id ]['bytes'] );
+		$written = file_put_contents( $path, $GLOBALS['drive'][ $id ]['bytes'] );
+		$this->maybe_break();
+		return $written;
+	}
+	/** The connection goes after some bytes were written. */
+	public $breaks = false;
+	private function maybe_break() {
+		if ( $this->breaks ) {
+			throw new RuntimeException( 'The connection was lost.' );
+		}
 	}
 }
 
@@ -154,7 +175,11 @@ function __( $text ) { return $text; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function add_action() {}
 function add_filter() {}
-function apply_filters( $hook, $value ) { unset( $hook ); return $value; }
+function apply_filters( $hook, $value, ...$about ) {
+	$GLOBALS['asked'][ $hook ] = $about;
+	return $GLOBALS['filters'][ $hook ] ?? $value;
+}
+function wp_max_upload_size() { return 64 * MB_IN_BYTES; }
 function register_rest_route( $space, $route, $args ) { $GLOBALS['routes'][ $space . $route ] = $args; }
 function get_option( $name, $fallback = false ) { return 'free_library_page_id' === $name ? 7 : $fallback; }
 function get_permalink() { return 'https://library.example/library'; }
@@ -182,6 +207,10 @@ function free_library_user_can_edit_item( $item, $params = array(), $user = 0 ) 
 	return 1 === $user || ( $user > 1 && $user === (int) $GLOBALS['wpdb']->get_var( "SELECT author_id FROM wp_free_library_items WHERE id = {$id}" ) );
 }
 function free_library_bump_public_cache_version() { ++$GLOBALS['bumps']; }
+
+// The helpers file cannot be loaded beside these doubles, so the one function is taken from it as it is.
+preg_match( '/^function free_library_audio_format_for_version\(.*?^}/ms', (string) file_get_contents( FREE_LIBRARY_PLUGIN_DIR . 'includes/free-library-helpers.php' ), $helper );
+eval( $helper[0] ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- This plugin's own source.
 
 require_once __DIR__ . '/../free-library/includes/services/class-free-library-bibliography-service.php';
 $root = FREE_LIBRARY_PLUGIN_DIR . 'includes/';
@@ -345,7 +374,7 @@ const PD = array( 'basis' => 'public_domain' );
 library();
 $sha = staged( 34 );
 foreach ( array(
-	'kind'              => 'audio',
+	'kind'              => 'video',
 	'source_version_id' => '12',
 	'staged_version_id' => 0,
 	'sha256'            => strtoupper( $sha ),
@@ -686,5 +715,184 @@ $tried  = preview_through_mcp( 'publish_edition', array( 'item_id' => 10, 'versi
 check( is_array( $tried ) && true === $tried['changed'] && $before === dump(), 'nor does one of publishing' );
 $done = through_mcp( 'publish_edition', array( 'item_id' => 10, 'version_id' => 34, 'rights' => PD ) );
 check( $done instanceof WP_REST_Response && 'published' === $done->data['edition']['state'], 'publish through MCP' );
+
+// ------------------------------------------------------------ Recordings.
+
+function box( string $type, string $content ): string { return pack( 'N', 8 + strlen( $content ) ) . $type . $content; }
+/** An MP4 whose index follows the media, as recorders write it. */
+function mp4( string $brand, string $handler = 'soun', string $media = 'media' ): string {
+	$track = box( 'trak', box( 'tkhd', str_repeat( "\0", 84 ) ) . box( 'mdia', box( 'mdhd', str_repeat( "\0", 24 ) ) . box( 'hdlr', str_repeat( "\0", 8 ) . $handler . str_repeat( "\0", 13 ) ) ) );
+	return box( 'ftyp', $brand . "\0\0\0\0" . 'isom' ) . box( 'mdat', $media ) . box( 'moov', box( 'mvhd', str_repeat( "\0", 100 ) ) . $track );
+}
+function is_audio( string $bytes ): bool {
+	return true === Free_Library_Audio_Signature::matches( static fn( int $offset, int $length ): string => (string) substr( $bytes, $offset, $length ), strlen( $bytes ) );
+}
+/** An uploaded recording that nobody has attached. */
+function recording( int $id, string $bytes, string $name = 'book.m4b', array $fields = array() ): string {
+	$path = $GLOBALS['dir'] . '/staged-' . $id . '.audio';
+	file_put_contents( $path, $bytes );
+	$GLOBALS['paths'][ 'local://staged' . $id ] = $path;
+	version(
+		$id,
+		$fields + array(
+			'item_id'           => 0,
+			'file_type'         => strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ),
+			'source_value'      => 'local://staged' . $id,
+			'original_filename' => $name,
+			'version_role'      => 'main',
+		)
+	);
+	return hash( 'sha256', $bytes );
+}
+function spoken( string $sha, array $changes = array() ): array {
+	return request( $sha, $changes + array( 'kind' => 'audio', 'made_with' => array( 'tool' => 'Some Reader', 'voice' => 'Invented Voice', 'model' => 'm1' ) ) );
+}
+
+require_once $root . 'services/class-free-library-audio-signature.php';
+foreach ( array(
+	'an audiobook brand'             => mp4( 'M4B ', 'vide' ),
+	'a music brand'                  => mp4( 'M4A ', 'vide' ),
+	'a sound track behind the media' => mp4( 'isom' ),
+	'ID3'                            => "ID3\x04\0\0\0\0\0\0",
+	'an MPEG frame'                  => "\xFF\xFB\x90\x00more",
+	'Ogg'                            => "OggS\0\x02",
+	'WAV'                            => 'RIFF' . pack( 'V', 36 ) . 'WAVEfmt ',
+	'FLAC'                           => "fLaC\0\0\0\x22",
+) as $what => $bytes ) {
+	check( is_audio( $bytes ), "{$what} is audio" );
+}
+foreach ( array(
+	'nothing'                    => 'x',
+	'a PDF'                      => SCAN,
+	'a picture in RIFF'          => 'RIFF' . pack( 'V', 4 ) . 'WEBP',
+	'a silent video'             => mp4( 'isom', 'vide' ),
+	'a header with no rate'      => "\xFF\xFB\xFC\x00",
+	'a box longer than the file' => pack( 'N', 16 ) . 'ftypisom' . "\0\0\0\0" . pack( 'N', 9999 ) . 'moov',
+	'endless empty boxes'        => box( 'ftyp', 'isom' . "\0\0\0\0" ) . str_repeat( box( 'free', '' ), 500 ) . box( 'moov', '' ),
+) as $what => $bytes ) {
+	check( ! is_audio( $bytes ), "{$what} is not" );
+}
+
+library();
+$book = mp4( 'M4B ' );
+$sha  = recording( 50, $book );
+$no   = attach( spoken( $sha, array( 'staged_version_id' => 50, 'made_with' => array( 'tool' => 'Some Reader' ) ) ) );
+refused( $no, 'edition_invalid_request', 400, 'a recording names its voice' );
+check( 'made_with.voice' === $no->get_error_data()['field'], 'and says which field' );
+refused( attach( request( staged( 34 ), array( 'staged_version_id' => 50 ) ) ), 'library_version_epub_required', 409, 'a recording is no e-book' );
+refused( attach( spoken( $sha ) ), 'library_version_audio_required', 409, 'an e-book is no recording' );
+recording( 51, $book, 'book.m4b', array( 'is_encrypted' => 1 ) );
+refused( attach( spoken( $sha, array( 'staged_version_id' => 51 ) ) ), 'library_version_audio_required', 409, 'an encrypted file does not play' );
+recording( 52, $book, 'book.m4b', array( 'item_id' => 10 ) );
+refused( attach( spoken( $sha, array( 'staged_version_id' => 52 ) ) ), 'item_file_staged_attached', 409, 'an attached recording' );
+refused( attach( spoken( $sha, array( 'staged_version_id' => 50 ) ), 2 ), 'item_file_staged_forbidden', 403, 'somebody else’s recording' );
+refused( attach( spoken( $sha, array( 'staged_version_id' => 50, 'file_name' => 'named.mp3' ) ) ), 'item_file_extension_mismatch', 400, 'the name keeps the format' );
+recording( 53, 'This is not a sound.', 'book.mp3' );
+refused( attach( spoken( hash( 'sha256', 'This is not a sound.' ), array( 'staged_version_id' => 53 ) ) ), 'item_file_invalid_audio', 415, 'only audio' );
+refused( attach( spoken( str_repeat( '0', 64 ), array( 'staged_version_id' => 50 ) ) ), 'edition_hash_mismatch', 409, 'not the recording described' );
+$GLOBALS['filters'] = array( 'free_library_max_server_upload_bytes' => 10 );
+refused( attach( spoken( $sha, array( 'staged_version_id' => 50 ) ) ), 'item_file_size_limit', 413, 'no larger than an upload may be' );
+check( array( 'audio/mp4' ) === $GLOBALS['asked']['free_library_max_server_upload_bytes'], 'the ceiling is asked for by the name an upload has' );
+$GLOBALS['filters'] = array();
+foreach ( array(
+	60 => array( 'readiness_status' => 'waiting', 'file_type' => 'epub' ),
+	61 => array( 'file_type' => 'm4b', 'original_filename' => 'old.m4b' ),
+	62 => array( 'file_type' => 'epub', 'readiness_status' => 'trashed' ),
+	63 => array( 'file_type' => 'epub', 'source_metadata' => '{"epub_replacement":{"replaced_by":12}}' ),
+) as $id => $fields ) {
+	version( $id, $fields );
+	refused( attach( spoken( $sha, array( 'staged_version_id' => 50, 'source_version_id' => $id ) ) ), 'edition_source_unusable', 409, "no source for a recording {$id}" );
+}
+refused( attach( spoken( $sha, array( 'staged_version_id' => 50, 'source_sha256' => str_repeat( '0', 64 ) ) ) ), 'edition_source_changed', 409, 'a changed original of a recording' );
+
+$before = dump();
+check( true === attach( spoken( $sha, array( 'staged_version_id' => 50 ) ), 1, true )['dry_run'] && $before === dump(), 'a dry run of a recording writes nothing' );
+$made = attach( spoken( $sha, array( 'staged_version_id' => 50 ) ) );
+check( is_array( $made ), 'a recording of the scan is taken in: ' . ( is_wp_error( $made ) ? $made->get_error_code() : '' ) );
+$edition = $made['edition'];
+check( 'waiting' === $edition['state'] && 'audio' === $edition['kind'] && 'pdf' === $edition['source_format'] && 'Invented Voice' === $edition['made_with']['voice'] && strlen( $book ) === $edition['size'], 'it waits, with its record' );
+check( array( 'name' => 'book.m4b', 'format' => 'm4b', 'language_code' => 'de', 'label' => '' ) === $edition['file'], 'its file' );
+check( is_file( $GLOBALS['paths']['local://staged50'] ) && array() === glob( $GLOBALS['dir'] . '/free-library-*' ), 'the upload stays and no copy is left' );
+check( true === attach( spoken( $sha, array( 'staged_version_id' => 50 ) ) )['replay'], 'a replay' );
+refused( attach( request( $sha, array( 'staged_version_id' => 50 ) ) ), 'edition_key_used', 409, 'a key of a recording asked again as an e-book' );
+recording( 54, $book );
+refused( attach( spoken( $sha, array( 'staged_version_id' => 54, 'key' => 'caller-key-0000009' ) ) ), 'edition_exists', 409, 'the same recording twice' );
+$listed = ( new Free_Library_Edition_Service() )->waiting( 1, 50, 1 )['rows'][0]['edition'];
+check( 'audio' === $listed['kind'] && 'm4b' === $listed['file']['format'], 'the list of those that wait' );
+refused( publish( array(), 50 ), 'edition_rights_missing', 409, 'a recording needs a right' );
+check( 'published' === publish( array( 'rights' => PD ), 50 )['edition']['state'], 'and is published' );
+check( array( 'kind' => 'audio', 'source_format' => 'pdf', 'source_version_id' => 12 ) === Free_Library_Derived_Editions::for_readers( Free_Library_Derived_Editions::of_versions( array( 50 ) )[50] ), 'what readers are told' );
+
+// An e-book made from the scan, then a recording of the e-book: each file names what it was made from.
+library();
+$text = staged( 34 );
+attach( request( $text ) );
+$sha  = recording( 50, $book );
+$from = spoken( $sha, array( 'staged_version_id' => 50, 'source_version_id' => 34, 'source_sha256' => $text, 'key' => 'caller-key-0000010' ) );
+refused( attach( $from ), 'edition_source_unusable', 409, 'an e-book that still waits' );
+publish( array( 'rights' => PD ) );
+$made = attach( $from );
+check( is_array( $made ) && 'epub' === $made['edition']['source_format'] && 34 === $made['edition']['source']['version_id'], 'from an edition: ' . ( is_wp_error( $made ) ? $made->get_error_code() : '' ) );
+$records = Free_Library_Derived_Editions::of_versions( array( 34, 50 ) );
+check( 'pdf' === $records[34]['source_format'] && 'epub' === $records[50]['source_format'], 'both notes are there' );
+recording( 55, mp4( 'M4B ', 'soun', 'other' ) );
+refused( attach( spoken( hash( 'sha256', mp4( 'M4B ', 'soun', 'other' ) ), array( 'staged_version_id' => 55, 'source_version_id' => 50, 'key' => 'caller-key-0000011' ) ) ), 'edition_source_unusable', 409, 'never from a recording' );
+
+// What the file commands make of a recording: restoring never publishes it, and nothing replaces it in place.
+function file_rule( string $rule, mixed ...$arguments ) {
+	return ( new ReflectionMethod( 'Free_Library_Item_File_Service', $rule ) )->invoke( new Free_Library_Item_File_Service(), ...$arguments );
+}
+function rows( int $version ): array {
+	return array(
+		$GLOBALS['wpdb']->get_row( 'SELECT * FROM wp_free_library_items WHERE id = 10' ),
+		$GLOBALS['wpdb']->get_row( "SELECT * FROM wp_free_library_item_versions WHERE id = {$version}" ),
+	);
+}
+list( $item, $waiting ) = rows( 50 );
+check( true === file_rule( 'validate_trashable_row', $item, $waiting ), 'a waiting recording can be discarded' );
+check( array( 'primary' => false, 'state' => 'waiting' ) === file_rule( 'restore_decision', $item, $waiting, array() ), 'and waits again when restored' );
+publish( array(), 50 );
+list( $item, $offered ) = rows( 50 );
+check( true === file_rule( 'validate_withdrawable_row', $item, $offered ), 'a recording can be withdrawn' );
+$item->extra_data = null;
+$offered->source_metadata = '{"reader_withdrawal_v1":{}}';
+refused( file_rule( 'validate_reinstatable_row', $item, $offered ), 'item_file_rights_missing', 409, 'and is offered again only with a right' );
+foreach ( array( 'pdf', 'epub' ) as $format ) {
+	list( , $offered ) = rows( 50 );
+	refused( file_rule( 'validate_replaceable_old_row', $offered, $format ), 'item_file_recording_not_replaceable', 409, "no {$format} takes its place" );
+}
+
+// Drive says the hash itself; the file is only fetched where it does not.
+foreach ( array( true, false ) as $certain ) {
+	library();
+	$GLOBALS['drive']['r1'] = array( 'sha' => $certain ? hash( 'sha256', mp4( 'isom', 'soun', str_repeat( 'a', 100000 ) ) ) : '', 'bytes' => mp4( 'isom', 'soun', str_repeat( 'a', 100000 ) ) );
+	version( 70, array( 'item_id' => 0, 'file_type' => 'm4b', 'original_filename' => 'book.m4b', 'source_type' => 'google_drive', 'source_value' => 'r1', 'source_metadata' => '{"library_private":true}', 'version_role' => 'main' ) );
+	$client = new Test_Drive();
+	$made   = attach( spoken( hash( 'sha256', $GLOBALS['drive']['r1']['bytes'] ), array( 'staged_version_id' => 70 ) ), 1, false, $client );
+	check( is_array( $made ), 'a recording in Drive: ' . ( is_wp_error( $made ) ? $made->get_error_code() : '' ) );
+	check( $certain ? 0 === $client->downloads && $client->ranged < 2000 : 1 === $client->downloads, 'read no more than needed' );
+	$broken = mp4( 'isom', 'soun', str_repeat( 'b', 100000 ) );
+	$GLOBALS['drive']['r2'] = array( 'sha' => $certain ? hash( 'sha256', $broken ) : '', 'bytes' => $broken );
+	version( 71, array( 'item_id' => 0, 'file_type' => 'm4b', 'original_filename' => 'book.m4b', 'source_type' => 'google_drive', 'source_value' => 'r2', 'source_metadata' => '{"library_private":true}', 'version_role' => 'main' ) );
+	$client         = new Test_Drive();
+	$client->breaks = true;
+	refused( attach( spoken( hash( 'sha256', $broken ), array( 'staged_version_id' => 71, 'key' => 'caller-key-0000071' ) ), 1, false, $client ), 'item_file_provider_unavailable', 502, 'a connection lost on the way' );
+	check( array() === glob( get_temp_dir() . 'free-library-audio-71*' ), 'and nothing of it is left behind' );
+}
+library();
+$GLOBALS['drive']['r1'] = array( 'sha' => str_repeat( '1', 64 ), 'bytes' => SCAN );
+version( 70, array( 'item_id' => 0, 'file_type' => 'mp3', 'original_filename' => 'book.mp3', 'source_type' => 'google_drive', 'source_value' => 'r1', 'source_metadata' => '{"library_private":true}', 'version_role' => 'main' ) );
+refused( attach( spoken( str_repeat( '1', 64 ), array( 'staged_version_id' => 70 ) ), 1, false, new Test_Drive() ), 'item_file_invalid_audio', 415, 'Drive: only audio' );
+$GLOBALS['filters'] = array( 'free_library_max_resumable_provider_upload_bytes' => 5 );
+refused( attach( spoken( str_repeat( '1', 64 ), array( 'staged_version_id' => 70 ) ), 1, false, new Test_Drive() ), 'item_file_size_limit', 413, 'Drive: the ceiling of its own uploads' );
+$GLOBALS['filters'] = array();
+
+library();
+$sha    = recording( 50, $book );
+$data   = array( 'item_id' => 10, 'live_change_authorized' => true ) + spoken( $sha, array( 'staged_version_id' => 50 ) );
+$before = dump();
+check( true === preview_through_mcp( 'attach_edition', $data )['dry_run'] && $before === dump(), 'an MCP preview of a recording' );
+$made = through_mcp( 'attach_edition', $data );
+check( $made instanceof WP_REST_Response && 'audio' === $made->data['edition']['kind'], 'a recording through MCP' );
 
 fwrite( STDOUT, "Derived editions: {$assertions} assertions passed.\n" );

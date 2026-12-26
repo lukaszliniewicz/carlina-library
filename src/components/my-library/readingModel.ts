@@ -112,6 +112,7 @@ export type CurrentRead = ReadingProgress & { savedStart?: ReadingAnnotation };
  */
 export const getReadingProgressReaderPath = (progress: CurrentRead): string => {
     if (progress.version_id <= 0) return itemPath(progress.item?.slug);
+    if (progress.format === 'audio') return `/listen/${progress.version_id}`;
     if (!progress.savedStart) return `/reader/${progress.version_id}`;
     const path = `/${readerSharePath(progress.version_id, progress.locator)}`;
     return path.includes('?') ? `${path}&resume=1` : path;

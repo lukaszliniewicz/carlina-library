@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/services/class-free-library-stored-file.php';
+require_once dirname( __DIR__ ) . '/services/class-free-library-audio-chapters.php';
+require_once dirname( __DIR__ ) . '/services/class-free-library-audio-signature.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
 
 /** Authorized reader metadata and file-delivery endpoints. */
@@ -26,6 +28,13 @@ class Free_Library_REST_Reader_Controller {
 	 * @var string
 	 */
 	protected $rest_base = 'reader';
+
+	/**
+	 * Largest answer to a request for a recording "from here on". A browser asks
+	 * so and stops reading when it has enough, while the process behind a full
+	 * answer would wait for hours.
+	 */
+	const RECORDING_RANGE_BYTES = 1048576;
 
 	/**
 	 * Built on first use.
@@ -144,7 +153,7 @@ class Free_Library_REST_Reader_Controller {
 			return $exact_permission;
 		}
 
-		$format = $this->get_reader_format( $record['version'] );
+		$format = $this->get_delivery_format( $record['version'] );
 		if ( empty( $format ) ) {
 			return new WP_Error( 'unsupported_reader_format', __( 'This file type is not supported by the in-app reader.', 'free-library' ), array( 'status' => 415 ) );
 		}
@@ -157,24 +166,27 @@ class Free_Library_REST_Reader_Controller {
 			}
 		}
 
+		// A text is fetched at once, a recording for as long as somebody listens. A visitor's address therefore
+		// holds for as long as one may, and that of somebody signed in goes on with their session (below).
+		$in_session = is_user_logged_in() && ( ! class_exists( 'Free_Library_OAuth_Context' ) || null === Free_Library_OAuth_Context::current() );
 		$capability = class_exists( 'Free_Library_Media_Capability' )
-			? Free_Library_Media_Capability::issue( $record['item'], 'reader', 'version', (int) $record['version']->id, 0, null, $share_token )
+			? Free_Library_Media_Capability::issue( $record['item'], 'reader', 'version', (int) $record['version']->id, 'audio' === $format && ! is_user_logged_in() ? Free_Library_Media_Capability::MAX_TTL : 0, null, $share_token )
 			: '';
 		if ( '' === $capability ) {
 			return new WP_Error( 'reader_capability_failed', __( 'The protected reader URL could not be created.', 'free-library' ), array( 'status' => 500 ) );
 		}
-		$asset_url = add_query_arg(
-			'media_cap',
-			$capability,
-			rest_url( $this->namespace . '/' . $this->rest_base . '/assets/' . (int) $record['version']->id )
-		);
+		$asset_url = rest_url( $this->namespace . '/' . $this->rest_base . '/assets/' . (int) $record['version']->id );
+		// The session alone opens a recording: an address without a signature is of no use to anybody else.
+		// Whoever came by a share link needs the signature, which carries the link's permission.
+		if ( 'audio' !== $format || ! $in_session || '' !== $share_token ) {
+			$asset_url = add_query_arg( 'media_cap', $capability, $asset_url );
+		}
 
-		// Native course readers preserve their cookie principal on direct asset
-		// fetches. OAuth media capabilities reprove their explicit actor without
+		// Native course readers and players preserve their cookie principal on direct
+		// asset fetches. OAuth media capabilities reprove their explicit actor without
 		// cookies; a browser nonce would reject that request before verification.
 		$projection = Free_Library_LMS_Projection_Classifier::classify( $record['item'] );
-		if ( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) && is_user_logged_in()
-			&& ( ! class_exists( 'Free_Library_OAuth_Context' ) || null === Free_Library_OAuth_Context::current() ) ) {
+		if ( $in_session && ( 'audio' === $format || in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) ) ) {
 			$asset_url = add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), $asset_url );
 		}
 
@@ -183,17 +195,24 @@ class Free_Library_REST_Reader_Controller {
 		if ( is_wp_error( $item_data ) ) {
 			return $item_data;
 		}
-		$available_versions = $this->get_available_reader_versions( $record['version'], $record['item'], $item_data );
+		list( $available_versions, $recordings ) = $this->get_available_reader_versions( $record['version'], $record['item'], $item_data );
 		// The reader receives only a current published snapshot. The service
 		// distinguishes failed reads from absent/stale navigation. The reader
 		// retains its runtime navigation fallback; authorization above owns access.
 		$version_data            = $this->format_version( $record['version'] );
 		$version_data['edition'] = $this->edition_of( $record['version'], $item_data['versions'] ?? array() );
-		$toc                     = class_exists( 'Free_Library_Version_TOC_Service' )
+		// Contents lists are for text files.
+		$toc                     = 'audio' !== $format && class_exists( 'Free_Library_Version_TOC_Service' )
 			? ( new Free_Library_Version_TOC_Service() )->read_published_entries( (int) $record['version']->id, $record['version'] )
 			: null;
 		if ( is_wp_error( $toc ) ) {
 			$toc = null;
+		}
+
+		$audio = array();
+		if ( 'audio' === $format ) {
+			$chapters       = new Free_Library_Audio_Chapters( fn( object $version ) => ( new Free_Library_Stored_File( true, $this->linked_files ) )->open( $version ) );
+			$audio['audio'] = $chapters->read( $record['version'], (string) $version_data['content_key'] ) + array( 'cover' => $this->cover_of( $item_data ) );
 		}
 
 		$response = new WP_REST_Response(
@@ -216,8 +235,9 @@ class Free_Library_REST_Reader_Controller {
 				),
 				'version'            => $version_data,
 				'available_versions' => $available_versions,
+				'recordings'         => $recordings,
 				'toc'                => $toc,
-			),
+			) + $audio,
 			200
 		);
 		$response->header( 'Cache-Control', 'private, no-store, max-age=0' );
@@ -270,15 +290,16 @@ class Free_Library_REST_Reader_Controller {
 		}
 
 		$version = $record['version'];
-		$format  = $this->get_reader_format( $version );
+		$format  = $this->get_delivery_format( $version );
 		if ( empty( $format ) ) {
 			return new WP_Error( 'unsupported_reader_format', __( 'This file type is not supported by the in-app reader.', 'free-library' ), array( 'status' => 415 ) );
 		}
 
-		$content_type = $this->get_content_type( $format );
-		$filename     = $this->get_download_filename( $version, $record['item'], $format );
-		// Recognised for reading apps only once the file has gone out.
-		if ( class_exists( 'Free_Library_Document_Fingerprints' ) ) {
+		$recording    = 'audio' === $format ? free_library_audio_format_for_version( $version ) : '';
+		$content_type = $this->get_content_type( '' === $recording ? $format : $recording );
+		$filename     = $this->get_download_filename( $version, $record['item'], '' === $recording ? $format : $recording );
+		// Recognised for reading apps only once the file has gone out. They read text.
+		if ( '' === $recording && class_exists( 'Free_Library_Document_Fingerprints' ) ) {
 			Free_Library_Document_Fingerprints::after_delivery( (int) $version->id );
 		}
 
@@ -299,7 +320,18 @@ class Free_Library_REST_Reader_Controller {
 			return $file;
 		}
 
-		return $this->stream_open_file( $file, $content_type, $filename );
+		return $this->stream_open_file( $file, $content_type, $filename, '' !== $recording && $this->asks_for_the_rest() ? self::RECORDING_RANGE_BYTES : 0 );
+	}
+
+	/**
+	 * Whether this browser goes on by itself after a short answer. Chrome, its
+	 * relatives and Firefox do. WebKit on Linux takes the end of a short answer
+	 * for the end of the recording, so its relatives (Safari, and every browser on
+	 * an iPhone) and all unknown ones get the usual full answer.
+	 */
+	private function asks_for_the_rest(): bool {
+		$agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		return 1 === preg_match( '#(?:Chrome|Firefox)/\d#', $agent );
 	}
 
 	/**
@@ -431,13 +463,42 @@ class Free_Library_REST_Reader_Controller {
 	}
 
 	/**
-	 * Return the response content type for a reader format.
+	 * What these routes can open: a text for the reader or a recording for the player.
 	 *
-	 * @param string $format Reader format.
+	 * @param object $version Version row.
+	 * @return string 'pdf', 'epub', 'audio', or an empty string.
+	 */
+	private function get_delivery_format( $version ): string {
+		$format = $this->get_reader_format( $version );
+		if ( '' !== $format ) {
+			return $format;
+		}
+		return '' === free_library_audio_format_for_version( $version ) ? '' : 'audio';
+	}
+
+	/**
+	 * Return the response content type for a file.
+	 *
+	 * @param string $format Reader format or recording extension.
 	 * @return string Response content type.
 	 */
 	private function get_content_type( $format ) {
-		return 'epub' === $format ? 'application/epub+zip' : 'application/pdf';
+		return 'epub' === $format ? 'application/epub+zip' : ( Free_Library_Audio_Signature::CONTENT_TYPES[ $format ] ?? 'application/pdf' );
+	}
+
+	/**
+	 * The item's cover as the item page has it, signed where it must be.
+	 *
+	 * @param array<string,mixed> $item_data Item data from the read service.
+	 * @return array{url:string,srcset:string}|null
+	 */
+	private function cover_of( array $item_data ): ?array {
+		$image = isset( $item_data['thumbnail_image'] ) && is_array( $item_data['thumbnail_image'] ) ? $item_data['thumbnail_image'] : array();
+		$url   = (string) ( $image['src'] ?? $item_data['thumbnail_url'] ?? '' );
+		return '' === $url ? null : array(
+			'url'    => $url,
+			'srcset' => (string) ( $image['srcset'] ?? '' ),
+		);
 	}
 
 	/**
@@ -481,7 +542,7 @@ class Free_Library_REST_Reader_Controller {
 			'is_primary'        => (bool) $version->is_primary,
 			'readiness_status'  => (string) $version->readiness_status,
 		);
-		$formatted['format'] = $this->get_reader_format( $version );
+		$formatted['format'] = $this->get_delivery_format( $version );
 		if ( $delivery ) {
 			$formatted['content_key'] = $this->reader_content_key( $version );
 			$formatted['file_size']   = $this->reader_file_size( $version );
@@ -628,12 +689,16 @@ class Free_Library_REST_Reader_Controller {
 	}
 
 	/**
-	 * Return compatible reader versions for the selected version.
+	 * Return the text files that can be read beside the selected version, and
+	 * the recordings of the item.
+	 *
+	 * Text files share the selected file's role and language. Recordings are
+	 * listed whatever their language or role.
 	 *
 	 * @param object              $selected_version Selected version row.
 	 * @param object              $item             Item row.
 	 * @param array<string,mixed> $item_data        Item data from the read service.
-	 * @return list<array<string,mixed>> Compatible reader version fields.
+	 * @return array{0:list<array<string,mixed>>,1:list<array<string,mixed>>} Text versions, then recordings.
 	 */
 	private function get_available_reader_versions( $selected_version, $item, $item_data ) {
 		$raw_versions = array();
@@ -649,7 +714,8 @@ class Free_Library_REST_Reader_Controller {
 
 		$selected            = $this->format_version( $selected_version, false );
 		$selected['edition'] = $this->edition_of( $selected_version, $raw_versions );
-		$raw_versions[]      = $selected;
+		// The item read lists no waiting file, so the opened one is added from its row.
+		$raw_versions[] = $selected;
 		$selected_role     = $this->normalize_reader_role( $selected['version_role'] );
 		$item_language     = $this->normalize_reader_language(
 			isset( $item_data['language_code'] ) ? $item_data['language_code'] : ( isset( $item->language_code ) ? $item->language_code : '' ),
@@ -682,15 +748,12 @@ class Free_Library_REST_Reader_Controller {
 			if ( empty( $candidate->id ) || ! in_array( (string) ( $candidate->source_type ?? '' ), $supported_sources, true ) ) {
 				continue;
 			}
-			if ( $selected_role !== $this->normalize_reader_role( $candidate->version_role ) ) {
-				continue;
-			}
-			if ( $selected_language !== $this->normalize_reader_language( $candidate->language_code, $item_language ) ) {
-				continue;
-			}
-
-			$format = $this->get_reader_format( $candidate );
+			$format = $this->get_delivery_format( $candidate );
 			if ( '' === $format ) {
+				continue;
+			}
+			if ( 'audio' !== $format && ( $selected_role !== $this->normalize_reader_role( $candidate->version_role )
+				|| $selected_language !== $this->normalize_reader_language( $candidate->language_code, $item_language ) ) ) {
 				continue;
 			}
 
@@ -737,7 +800,10 @@ class Free_Library_REST_Reader_Controller {
 			}
 		);
 
-		return $choices;
+		return array(
+			array_values( array_filter( $choices, static fn( array $choice ): bool => 'audio' !== $choice['format'] ) ),
+			array_values( array_filter( $choices, static fn( array $choice ): bool => 'audio' === $choice['format'] ) ),
+		);
 	}
 
 	/**
@@ -799,14 +865,15 @@ class Free_Library_REST_Reader_Controller {
 	 * @param Free_Library_Open_File $file         File to send.
 	 * @param string                 $content_type Response content type.
 	 * @param string                 $filename     Response filename.
+	 * @param int                    $open_end     Most bytes for a range without an end; 0 for all.
 	 * @return WP_Error Error returned when the file cannot be streamed.
 	 */
-	private function stream_open_file( Free_Library_Open_File $file, $content_type, $filename ) {
+	private function stream_open_file( Free_Library_Open_File $file, $content_type, $filename, int $open_end = 0 ) {
 		$file_size    = $file->size();
 		$range_header = isset( $_SERVER['HTTP_RANGE'] ) && is_string( $_SERVER['HTTP_RANGE'] )
 			? sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) )
 			: '';
-		$range        = $this->parse_reader_range( $range_header, $file_size );
+		$range        = $this->parse_reader_range( $range_header, $file_size, $open_end );
 		if ( 416 === $range['status'] ) {
 			$file->close();
 			$this->send_reader_range_error( $content_type, $filename, $file_size );
@@ -908,11 +975,13 @@ class Free_Library_REST_Reader_Controller {
 	 * Parse one satisfiable byte range. Unsupported or malformed range syntax
 	 * is ignored, while a syntactically valid but unsatisfiable range is 416.
 	 *
-	 * @param string $header Raw Range header.
-	 * @param int    $size   Complete representation length.
+	 * @param string $header   Raw Range header.
+	 * @param int    $size     Complete representation length.
+	 * @param int    $open_end Most bytes for a range that names no end; 0 for all. A range that
+	 *                         names its end, a suffix range and no range are answered in full.
 	 * @return array{start:int,end:int,status:int}
 	 */
-	private function parse_reader_range( $header, $size ) {
+	private function parse_reader_range( $header, $size, int $open_end = 0 ) {
 		$size   = max( 0, (int) $size );
 		$full   = array(
 			'start'  => 0,
@@ -961,6 +1030,9 @@ class Free_Library_REST_Reader_Controller {
 			);
 		}
 		$end = '' === $matches[2] ? $size - 1 : min( (int) $matches[2], $size - 1 );
+		if ( '' === $matches[2] && $open_end > 0 ) {
+			$end = min( $end, $start + $open_end - 1 );
+		}
 		if ( $start > $end ) {
 			return array(
 				'start'  => $start,

@@ -324,7 +324,7 @@ export async function loadWorkspaceSnapshot(
                     isOwner
                         ? readAllReadingPages(
                               (offset) =>
-                                  `reader/progress?limit=${READING_PAGE_SIZE}&offset=${offset}`,
+                                  `reader/progress?limit=${READING_PAGE_SIZE}&offset=${offset}&with_recordings=1`,
                               READING_PAGE_SIZE,
                               readReadingProgress,
                               controller.signal,

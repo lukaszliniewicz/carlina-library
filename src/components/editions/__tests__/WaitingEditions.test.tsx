@@ -219,3 +219,20 @@ test('says when the list cannot be read, and tries again', async () => {
     expect(host.querySelector('[role="alert"]')).toBeNull();
     expect(host.textContent).toContain('The Open Door');
 });
+
+test('an audiobook is listened to before it is published', async () => {
+    const recording = row();
+    Object.assign(recording.edition, {
+        kind: 'audio',
+        source_format: 'epub',
+        made_with: { tool: 'Some Program', version: '1.2', model: 'a-model', voice: 'Ada' },
+    });
+    mockAnswer = () => ({ data: list([recording]) });
+    await show();
+    expect(host.textContent).toContain('Audiobook made from the EPUB “scan.pdf”');
+    expect(host.textContent).toContain('Made with Some Program 1.2, model a-model. Voice: Ada.');
+    const open = [...host.querySelectorAll('a')].find((each) =>
+        each.textContent?.startsWith('Listen to it'),
+    );
+    expect(open?.href).toBe('https://library.test/library/listen/34');
+});

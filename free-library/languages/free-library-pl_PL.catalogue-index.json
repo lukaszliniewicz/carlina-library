@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.193",
   "locale": "pl_PL",
-  "po_sha256": "d57cb2b32d8dd9715c53754fa7b9269dc214fe463aa28b2783fabcf63895bc37",
+  "po_sha256": "fa743e76c5a15f2ce4398ed37821b5ddbb842f305185a3febb96bce7b0887b06",
   "nplurals": 3,
   "entries": [
     {
@@ -443,6 +443,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "01998eb479",
+      "msgctxt": "book status: being listened to",
+      "msgid": "Listening",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/SavedBookRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "W trakcie słuchania",
+      "msgstr_plural": null
+    },
+    {
       "id": "01a83b95ec",
       "msgctxt": null,
       "msgid": "Free Library reading annotations",
@@ -532,6 +545,23 @@
       ],
       "flags": [],
       "msgstr": "Wycofać to tłumaczenie z witryny? Do czasu ponownej publikacji czytelnicy będą widzieć wersję angielską.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "01fcc121f3",
+      "msgctxt": null,
+      "msgid": "Audiobook made from the %1$s “%2$s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: file format such as EPUB, 2: file name."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Audiobook utworzony z pliku %1$s „%2$s”",
       "msgstr_plural": null
     },
     {
@@ -649,6 +679,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można wczytać tłumaczeń katalogowych. Istniejące zmiany są zachowane poniżej.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "02d4381dc6",
+      "msgctxt": null,
+      "msgid": "End of this chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Koniec tego rozdziału",
       "msgstr_plural": null
     },
     {
@@ -1445,6 +1488,20 @@
       ],
       "flags": [],
       "msgstr": "Sprawdzenie odwołań w LMS nie powiodło się, więc usuwanie zatrzymano.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0645a2b4e7",
+      "msgctxt": null,
+      "msgid": "The uploaded file is not a recording. Upload an MP3, M4A, M4B, Ogg, WAV or FLAC file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php",
+        "free-library/includes/services/class-free-library-item-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Przesłany plik nie jest nagraniem. Prześlij plik MP3, M4A, M4B, Ogg, WAV lub FLAC.",
       "msgstr_plural": null
     },
     {
@@ -2309,6 +2366,19 @@
       ],
       "flags": [],
       "msgstr": "Nie znaleziono książki o tym ISBN w Open Library.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0b27b8f9de",
+      "msgctxt": null,
+      "msgid": "Details and files",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szczegóły i pliki",
       "msgstr_plural": null
     },
     {
@@ -5578,6 +5648,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1b60e9bcf8",
+      "msgctxt": null,
+      "msgid": "A place in a recording has the format audio.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Miejsce w nagraniu ma format „audio”.",
+      "msgstr_plural": null
+    },
+    {
       "id": "1b8960be79",
       "msgctxt": null,
       "msgid": "The deferred provider cleanup queue could not be verified.",
@@ -6109,6 +6192,23 @@
       ],
       "flags": [],
       "msgstr": "Warianty multimediów Biblioteki nie są włączone.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e645690d4",
+      "msgctxt": null,
+      "msgid": "listened %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date the member last listened to the book."
+      ],
+      "files": [
+        "src/components/my-library/ContinueReadingStrip.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "słuchane %s",
       "msgstr_plural": null
     },
     {
@@ -6913,6 +7013,22 @@
       "msgstr_plural": null
     },
     {
+      "id": "225d29f620",
+      "msgctxt": null,
+      "msgid": "Listen",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-router.php",
+        "src/components/item-view/DownloadSection.tsx",
+        "src/components/item-view/ItemReadPanel.tsx",
+        "src/components/item-view/ItemSidebarActions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Słuchaj",
+      "msgstr_plural": null
+    },
+    {
       "id": "2262cef144",
       "msgctxt": null,
       "msgid": "Provide media versions as an array of records.",
@@ -6975,6 +7091,23 @@
       ],
       "flags": [],
       "msgstr": "Widoczność profilu",
+      "msgstr_plural": null
+    },
+    {
+      "id": "229266d275",
+      "msgctxt": null,
+      "msgid": "Audiobook made from the %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: file format such as EPUB."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Audiobook utworzony z pliku %s",
       "msgstr_plural": null
     },
     {
@@ -8866,6 +8999,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2bebdca31f",
+      "msgctxt": null,
+      "msgid": "Previous chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Poprzedni rozdział",
+      "msgstr_plural": null
+    },
+    {
       "id": "2bee5b9127",
       "msgctxt": null,
       "msgid": "Item patch fields must be strings.",
@@ -10403,19 +10549,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "3212eb6e54",
-      "msgctxt": null,
-      "msgid": "An edition cannot be made from this file. It has to be a PDF that the item still has.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/services/class-free-library-edition-service.php"
-      ],
-      "flags": [],
-      "msgstr": "Z tego pliku nie można utworzyć wydania. Musi to być plik PDF, który element nadal zawiera.",
-      "msgstr_plural": null
-    },
-    {
       "id": "321877cc4b",
       "msgctxt": "detail of a book, inside a sentence",
       "msgid": "number in the series",
@@ -10706,6 +10839,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można wczytać nazw kategorii. Dostępne opcje filtrów są wyświetlone poniżej.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "336c84d8da",
+      "msgctxt": null,
+      "msgid": "Sleep timer",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyłącznik czasowy",
       "msgstr_plural": null
     },
     {
@@ -11466,6 +11612,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "3723f207d2",
+      "msgctxt": null,
+      "msgid": "%1$d h %2$d min left",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: hours, 2: minutes. Time that is left of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Zostało %1$d godz. %2$d min",
+      "msgstr_plural": null
+    },
+    {
       "id": "372e3f3a14",
       "msgctxt": null,
       "msgid": "Title of the periodical",
@@ -11888,6 +12051,27 @@
       "msgstr_plural": null
     },
     {
+      "id": "38f0231e6b",
+      "msgctxt": null,
+      "msgid": "%s edition made by machine from a file of this library. Readers do not see it before you publish it.",
+      "msgid_plural": "%s editions made by machine from files of this library. Readers do not see them before you publish them.",
+      "comments": [
+        "translators: %s: number of e-books and audiobooks that a program made."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%s wydanie utworzone automatycznie z pliku z tej biblioteki. Czytelnicy nie zobaczą go, dopóki go nie opublikujesz.",
+        "%s wydania utworzone automatycznie z plików z tej biblioteki. Czytelnicy nie zobaczą ich, dopóki ich nie opublikujesz.",
+        "%s wydań utworzonych automatycznie z plików z tej biblioteki. Czytelnicy nie zobaczą ich, dopóki ich nie opublikujesz."
+      ]
+    },
+    {
       "id": "38f129d402",
       "msgctxt": null,
       "msgid": "Earliest added",
@@ -11924,6 +12108,19 @@
       ],
       "flags": [],
       "msgstr": "Wygląd",
+      "msgstr_plural": null
+    },
+    {
+      "id": "390eed89ab",
+      "msgctxt": null,
+      "msgid": "Listen to it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "Posłuchaj",
       "msgstr_plural": null
     },
     {
@@ -12888,6 +13085,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3ed0cc4796",
+      "msgctxt": null,
+      "msgid": "An edition cannot be made from this file. An e-book is made from a PDF, a recording from a PDF or an EPUB, and the item has to still have it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Z tego pliku nie można utworzyć wydania. E-book tworzy się z pliku PDF, a nagranie z pliku PDF lub EPUB, przy czym element musi nadal zawierać ten plik.",
+      "msgstr_plural": null
+    },
+    {
       "id": "3ef9c899e3",
       "msgctxt": null,
       "msgid": "The working reader requires authentication.",
@@ -13043,6 +13253,23 @@
       ],
       "flags": [],
       "msgstr": "Otwórz ustawienia",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3fa68c6d5e",
+      "msgctxt": null,
+      "msgid": "%d min left",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: minutes. Time that is left of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Zostało %d min",
       "msgstr_plural": null
     },
     {
@@ -13818,6 +14045,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4344dde797",
+      "msgctxt": null,
+      "msgid": "Next chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Następny rozdział",
+      "msgstr_plural": null
+    },
+    {
       "id": "4347f0949e",
       "msgctxt": null,
       "msgid": "The Media Library is not available. Please refresh the page.",
@@ -13841,6 +14081,19 @@
       ],
       "flags": [],
       "msgstr": "Ten element to…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "436e61016e",
+      "msgctxt": null,
+      "msgid": "Play",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Odtwórz",
       "msgstr_plural": null
     },
     {
@@ -15594,6 +15847,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4c15103c80",
+      "msgctxt": null,
+      "msgid": "Start listening",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/SavedBookRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zacznij słuchać",
+      "msgstr_plural": null
+    },
+    {
       "id": "4c35e633b0",
       "msgctxt": null,
       "msgid": "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people.",
@@ -17265,6 +17531,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5471a7eeed",
+      "msgctxt": null,
+      "msgid": "Place in the recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Miejsce w nagraniu",
+      "msgstr_plural": null
+    },
+    {
       "id": "547cf397c8",
       "msgctxt": null,
       "msgid": "The download could not be prepared. Please try again.",
@@ -18248,6 +18527,27 @@
       "msgstr_plural": null
     },
     {
+      "id": "59709344ac",
+      "msgctxt": null,
+      "msgid": "%d hour",
+      "msgid_plural": "%d hours",
+      "comments": [
+        "translators: %d: number of hours."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d godzina",
+        "%d godziny",
+        "%d godzin"
+      ]
+    },
+    {
       "id": "597e7ccad9",
       "msgctxt": null,
       "msgid": "Date shared",
@@ -19207,6 +19507,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5e8b3909f8",
+      "msgctxt": null,
+      "msgid": "The recording stopped loading. Check your connection and press play again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nagranie przestało się wczytywać. Sprawdź połączenie i ponownie naciśnij przycisk odtwarzania.",
+      "msgstr_plural": null
+    },
+    {
       "id": "5e95a2a9ea",
       "msgctxt": null,
       "msgid": "This term is still used by collections.",
@@ -19981,6 +20294,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "61e38a75fe",
+      "msgctxt": null,
+      "msgid": "Back %d seconds",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of seconds."
+      ],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Cofnij o %d sekund",
+      "msgstr_plural": null
+    },
+    {
       "id": "61ee5ad903",
       "msgctxt": null,
       "msgid": "Item \"%s\" cannot be auxiliary. Auxiliary items must be of auxiliary type (e.g. Handout).",
@@ -20545,6 +20875,19 @@
       ],
       "flags": [],
       "msgstr": "Wyświetl materiał",
+      "msgstr_plural": null
+    },
+    {
+      "id": "64aee8c6cb",
+      "msgctxt": null,
+      "msgid": "Player",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Odtwarzacz",
       "msgstr_plural": null
     },
     {
@@ -21777,6 +22120,19 @@
       ],
       "flags": [],
       "msgstr": "Podcasty",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6aea8a8bbb",
+      "msgctxt": null,
+      "msgid": "A recording cannot be replaced in place. Add the new one beside it and move the old one to the trash.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Nagrania nie można podmienić. Dodaj nowe obok niego, a stare przenieś do kosza.",
       "msgstr_plural": null
     },
     {
@@ -23651,6 +24007,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "734a744414",
+      "msgctxt": null,
+      "msgid": "Unable to open this recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie można otworzyć tego nagrania",
+      "msgstr_plural": null
+    },
+    {
       "id": "735aace494",
       "msgctxt": null,
       "msgid": "Source scope",
@@ -24255,6 +24624,27 @@
       "flags": [],
       "msgstr": "Podgląd:",
       "msgstr_plural": null
+    },
+    {
+      "id": "760c5d056c",
+      "msgctxt": null,
+      "msgid": "%d second",
+      "msgid_plural": "%d seconds",
+      "comments": [
+        "translators: %d: number of seconds."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d sekunda",
+        "%d sekundy",
+        "%d sekund"
+      ]
     },
     {
       "id": "76196e0889",
@@ -25821,6 +26211,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7d9d585237",
+      "msgctxt": null,
+      "msgid": "Continue listening",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/ItemReadPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Słuchaj dalej",
+      "msgstr_plural": null
+    },
+    {
       "id": "7d9eb7acb1",
       "msgctxt": null,
       "msgid": "Close",
@@ -25886,6 +26289,20 @@
       ],
       "flags": [],
       "msgstr": "Twoje konto lub połączenie uległo zmianie. Odśwież bibliotekę, aby wczytać spis treści.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7e0a34b203",
+      "msgctxt": null,
+      "msgid": "Listen instead",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/ItemReadPanel.tsx",
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Posłuchaj zamiast tego",
       "msgstr_plural": null
     },
     {
@@ -26523,6 +26940,20 @@
       ],
       "flags": [],
       "msgstr": "Nie można wczytać zarządzanych powiązań napisów do czyszczenia.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "80e8dd1a5a",
+      "msgctxt": null,
+      "msgid": "Recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx",
+        "src/components/ScrollToTop.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nagranie",
       "msgstr_plural": null
     },
     {
@@ -27946,6 +28377,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "89460b7326",
+      "msgctxt": null,
+      "msgid": "More of this work",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Więcej o tym dziele",
+      "msgstr_plural": null
+    },
+    {
       "id": "895584ec84",
       "msgctxt": null,
       "msgid": "This note will be displayed publicly with your profile photo in the recommendation box.",
@@ -28132,6 +28576,19 @@
       ],
       "flags": [],
       "msgstr": "Google Books",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a55b67e3b",
+      "msgctxt": null,
+      "msgid": "Listeners do not see this file yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Słuchacze jeszcze nie widzą tego pliku",
       "msgstr_plural": null
     },
     {
@@ -29022,6 +29479,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "8f45945351",
+      "msgctxt": null,
+      "msgid": "%1$s of %2$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: time heard, such as \"4 minutes 5 seconds\", 2: length of the chapter or recording."
+      ],
+      "files": [
+        "src/components/listen/PositionSlider.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s, długość: %2$s",
+      "msgstr_plural": null
+    },
+    {
       "id": "8f47b4cd90",
       "msgctxt": null,
       "msgid": "Request review",
@@ -29802,6 +30276,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9349462e3e",
+      "msgctxt": null,
+      "msgid": "The locator of a recording needs format audio, seconds and a duration or null.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Lokalizator nagrania wymaga formatu „audio”, liczby sekund oraz czasu trwania lub wartości null.",
+      "msgstr_plural": null
+    },
+    {
       "id": "9349b0e519",
       "msgctxt": null,
       "msgid": "Could not save annotation.",
@@ -29812,6 +30299,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można zapisać adnotacji.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9353155947",
+      "msgctxt": null,
+      "msgid": "Place in the chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Miejsce w rozdziale",
       "msgstr_plural": null
     },
     {
@@ -30806,6 +31306,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9831375bc6",
+      "msgctxt": null,
+      "msgid": "Chapters",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Rozdziały",
+      "msgstr_plural": null
+    },
+    {
       "id": "98557edd8d",
       "msgctxt": null,
       "msgid": "People whom nothing names",
@@ -30855,6 +31368,23 @@
       ],
       "flags": [],
       "msgstr": "Nie można zweryfikować konwersji YouTube.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "98a3492c51",
+      "msgctxt": null,
+      "msgid": "Chapter %d",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of a chapter that has no name."
+      ],
+      "files": [
+        "src/components/listen/ChapterList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Rozdział %d",
       "msgstr_plural": null
     },
     {
@@ -32759,6 +33289,19 @@
       ],
       "flags": [],
       "msgstr": "Oczekiwana rewizja elementu musi być dodatnią liczbą całkowitą.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a2613bc966",
+      "msgctxt": null,
+      "msgid": "Your saved place could not be read, so this begins at the beginning.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie można odczytać zapisanego miejsca, więc odtwarzanie zaczyna się od początku.",
       "msgstr_plural": null
     },
     {
@@ -36095,6 +36638,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "b21198c841",
+      "msgctxt": null,
+      "msgid": "Forward %d seconds",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of seconds."
+      ],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Przewiń o %d sekund do przodu",
+      "msgstr_plural": null
+    },
+    {
       "id": "b22bec21fe",
       "msgctxt": null,
       "msgid": "Adaptation of",
@@ -36781,27 +37341,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b6202cb07a",
-      "msgctxt": null,
-      "msgid": "%s e-book made by machine from a file of this library. Readers do not see it before you publish it.",
-      "msgid_plural": "%s e-books made by machine from files of this library. Readers do not see them before you publish them.",
-      "comments": [
-        "translators: %s: number of e-books that a program made."
-      ],
-      "files": [
-        "src/components/editions/WaitingEditions.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": null,
-      "msgstr_plural": [
-        "%s e-book utworzony automatycznie z pliku z tej biblioteki. Czytelnicy nie zobaczą go, dopóki go nie opublikujesz.",
-        "%s e-booki utworzone automatycznie z plików z tej biblioteki. Czytelnicy nie zobaczą ich, dopóki ich nie opublikujesz.",
-        "%s e-booków utworzonych automatycznie z plików z tej biblioteki. Czytelnicy nie zobaczą ich, dopóki ich nie opublikujesz."
-      ]
-    },
-    {
       "id": "b626c3ca89",
       "msgctxt": null,
       "msgid": "Progress percent",
@@ -36918,6 +37457,23 @@
       ],
       "flags": [],
       "msgstr": "Przeciągnij, aby ustawić kolejność czytania. Części książki zawsze mają tę kolejność; archiwa stosują ją po wybraniu kolejności ręcznej.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b6d35dad42",
+      "msgctxt": null,
+      "msgid": "Recording %d",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of a file that has no name."
+      ],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Nagranie %d",
       "msgstr_plural": null
     },
     {
@@ -38939,6 +39495,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "c1e3b53f22",
+      "msgctxt": null,
+      "msgid": "Voice: %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Głos: %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c1e5313e7a",
       "msgctxt": null,
       "msgid": "All Authors",
@@ -39210,6 +39781,19 @@
         "js-format"
       ],
       "msgstr": "Strona %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c372fee9b4",
+      "msgctxt": null,
+      "msgid": "Speed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Prędkość",
       "msgstr_plural": null
     },
     {
@@ -40957,6 +41541,19 @@
       ],
       "flags": [],
       "msgstr": "Przyciemnia blady druk na tym ekranie. Plik pozostaje bez zmian.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "cc3ea1ed6e",
+      "msgctxt": null,
+      "msgid": "Readers can listen to the audiobook now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/EditionNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Czytelnicy mogą już słuchać audiobooka.",
       "msgstr_plural": null
     },
     {
@@ -44456,6 +45053,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "dd0333e4e8",
+      "msgctxt": null,
+      "msgid": "Stops in %d min",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of minutes until the recording stops by itself."
+      ],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Zatrzyma się za %d min",
+      "msgstr_plural": null
+    },
+    {
       "id": "dd036462e6",
       "msgctxt": null,
       "msgid": "All resources",
@@ -44844,6 +45458,19 @@
       ],
       "flags": [],
       "msgstr": "Ten autor uległ zmianie. Sprawdź profil przed ponownym zapisem do niego.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "df8078b0a6",
+      "msgctxt": null,
+      "msgid": "Your place could not be saved. It will be tried again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie można zapisać Twojego miejsca. Zapis zostanie ponowiony.",
       "msgstr_plural": null
     },
     {
@@ -45419,6 +46046,19 @@
       ],
       "flags": [],
       "msgstr": "Nowa kolekcja z wybranych",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e310c03ad7",
+      "msgctxt": null,
+      "msgid": "This browser cannot play the file. You can download it from its page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ta przeglądarka nie może odtworzyć tego pliku. Możesz go pobrać z jego strony.",
       "msgstr_plural": null
     },
     {
@@ -46947,6 +47587,19 @@
       ]
     },
     {
+      "id": "ea8baf9b35",
+      "msgctxt": null,
+      "msgid": "Loading the recording…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ładowanie nagrania…",
+      "msgstr_plural": null
+    },
+    {
       "id": "ea8d04698f",
       "msgctxt": null,
       "msgid": "Deletion could not be confirmed. Refresh this page before trying again.",
@@ -47054,6 +47707,19 @@
       ],
       "flags": [],
       "msgstr": "Odrzuć",
+      "msgstr_plural": null
+    },
+    {
+      "id": "eb2030815a",
+      "msgctxt": null,
+      "msgid": "Read by a synthetic voice. It may contain mistakes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/editions/edition.ts"
+      ],
+      "flags": [],
+      "msgstr": "Czytane syntetycznym głosem. Może zawierać błędy.",
       "msgstr_plural": null
     },
     {
@@ -47842,6 +48508,28 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef29d7e711",
+      "msgctxt": null,
+      "msgid": "%d minute",
+      "msgid_plural": "%d minutes",
+      "comments": [
+        "translators: %d: number of minutes."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts",
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d minuta",
+        "%d minuty",
+        "%d minut"
+      ]
+    },
+    {
       "id": "ef3e56c305",
       "msgctxt": null,
       "msgid": "Parent items",
@@ -48531,6 +49219,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "f2d0c1f407",
+      "msgctxt": null,
+      "msgid": "Read by a synthetic voice from the %s. It may contain mistakes.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: file format such as EPUB."
+      ],
+      "files": [
+        "src/editions/edition.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Czytane syntetycznym głosem na podstawie pliku %s. Może zawierać błędy.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f2e87375c8",
       "msgctxt": null,
       "msgid": "Loading your notes…",
@@ -48810,6 +49515,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można rozpocząć transakcji usunięcia elementu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f488e7e568",
+      "msgctxt": null,
+      "msgid": "Plays here and remembers your place.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/ItemReadPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Odtwarza się tutaj i zapamiętuje Twoje miejsce.",
       "msgstr_plural": null
     },
     {
@@ -50365,6 +51083,21 @@
       ],
       "flags": [],
       "msgstr": "b.d.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fc38e80eb9",
+      "msgctxt": null,
+      "msgid": "Continue listening to %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/readingLocator.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Słuchaj dalej: %s",
       "msgstr_plural": null
     },
     {

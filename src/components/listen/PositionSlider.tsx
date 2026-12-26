@@ -1,0 +1,72 @@
+import { useEffect, useRef, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import type { Stretch } from './chapters';
+import { clockTime, spokenTime } from './listeningTime';
+
+interface PositionSliderProps {
+    /** What the slider covers: a chapter, or the whole recording. */
+    stretch: Stretch;
+    seconds: number;
+    label: string;
+    onJump: (seconds: number) => void;
+}
+
+/** Where one is. While it is dragged only the times move; the recording jumps on release. */
+export function PositionSlider({ stretch, seconds, label, onJump }: PositionSliderProps) {
+    // What is dragged keeps its chapter, though the recording may play on into the next.
+    const [held, setHeld] = useState<{ value: number; stretch: Stretch } | null>(null);
+    const input = useRef<HTMLInputElement | null>(null);
+    const jump = useRef(onJump);
+    jump.current = onJump;
+    const { start, end } = held?.stretch ?? stretch;
+    const length = Math.max(0, end - start);
+    const at = held?.value ?? Math.min(length, Math.max(0, seconds - start));
+
+    // React's onChange follows every pixel. The browser's own "change" comes once, when the
+    // thumb is let go, for a mouse, a finger, a key and a screen reader alike.
+    useEffect(() => {
+        const slider = input.current;
+        if (!slider) return undefined;
+        const release = () => {
+            setHeld(null);
+            jump.current(start + Number(slider.value));
+        };
+        slider.addEventListener('change', release);
+        return () => slider.removeEventListener('change', release);
+    }, [start]);
+
+    return (
+        <div dir="ltr">
+            <input
+                ref={input}
+                type="range"
+                min={0}
+                max={Math.max(1, Math.floor(length))}
+                step={1}
+                value={Math.floor(at)}
+                disabled={length <= 0}
+                aria-label={label}
+                aria-valuetext={sprintf(
+                    /* translators: 1: time heard, such as "4 minutes 5 seconds", 2: length of the chapter or recording. */
+                    __('%1$s of %2$s', 'free-library'),
+                    spokenTime(at),
+                    spokenTime(length),
+                )}
+                onChange={(event) =>
+                    setHeld({
+                        value: Number(event.target.value),
+                        stretch: held?.stretch ?? stretch,
+                    })
+                }
+                className="m-0 block h-11 w-full cursor-pointer accent-[var(--iarf-appearance-action)] disabled:cursor-default"
+            />
+            <div
+                aria-hidden="true"
+                className="flex justify-between text-sm tabular-nums fl-text-muted"
+            >
+                <span>{clockTime(at)}</span>
+                <span>{length > 0 ? `−${clockTime(length - at)}` : ''}</span>
+            </div>
+        </div>
+    );
+}

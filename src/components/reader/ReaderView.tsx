@@ -71,6 +71,7 @@ import { ReaderAnnotationPopover } from './ReaderAnnotationPopover';
 import { ALargeSmall, Maximize, Minimize, PanelLeft, Undo2 } from 'lucide-react';
 import Icon from '../Icon';
 import { ReaderLoading } from './ReaderLoading';
+import { readRecordings } from '../listen/listeningPayload';
 import { ReaderUnavailable } from './ReaderUnavailable';
 import ShareModal from '../modals/ShareModal';
 import {
@@ -1021,6 +1022,13 @@ const ReaderView = () => {
                       ),
             onSelect: () => switchVersion(version.id),
         }));
+    const recording = readRecordings(payload.recordings)[0];
+    if (recording)
+        formatSwitches.push({
+            id: recording.id,
+            label: __('Listen instead', 'free-library'),
+            onSelect: () => navigate(withShareTokenFragment(`/listen/${recording.id}`, shareToken)),
+        });
     const currentLocationBookmarked = currentLocation
         ? visibleBookmarks.some(
               (bookmark) => getLocatorKey(bookmark.locator) === currentLocation.key,

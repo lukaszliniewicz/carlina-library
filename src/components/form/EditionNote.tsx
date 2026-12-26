@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import { useSettings } from '../../contexts/SettingsContext';
-import type { EditionRecord } from '../../editions/edition';
+import { editionPath, type EditionRecord } from '../../editions/edition';
 import type { RightsDraft } from '../../editions/rights';
 import { isCurrentEditorSession, readEditorSession } from '../../utils/editorSession';
 import { getLibraryUrl } from '../../utils/libraryAccess';
 import { createEditionsClient } from '../editions/editionsClient';
-import { madeWith, whatItIs, whoBroughtIt, whoPublishedIt } from '../editions/editionWords';
+import { madeWith, openIt, whatItIs, whoBroughtIt, whoPublishedIt } from '../editions/editionWords';
 import { PublishEdition, useFocusBack } from '../editions/PublishEdition';
 import { SourcesError } from '../manage/sources/sourcesTransport';
 import { errorSentence } from '../manage/sources/sourceWords';
@@ -63,7 +63,12 @@ export function EditionNote({
                 previousRevision: revision,
                 revision: answer.content_revision,
             });
-            notify(__('Readers can open the e-book now.', 'free-library'), 'success');
+            notify(
+                edition.kind === 'audio'
+                    ? __('Readers can listen to the audiobook now.', 'free-library')
+                    : __('Readers can open the e-book now.', 'free-library'),
+                'success',
+            );
         } catch (error) {
             if (!here()) return;
             if (error instanceof SourcesError && error.code === 'edition_rights_missing')
@@ -82,7 +87,7 @@ export function EditionNote({
                 </strong>
             )}
             <span className={waiting ? 'mt-1 block' : 'block'}>
-                {whatItIs(edition.source_format, sourceName)}
+                {whatItIs(edition.kind, edition.source_format, sourceName)}
             </span>
             <span className="mt-1 block fl-text-muted">
                 {madeWith(edition.made_with)} {whoBroughtIt(edition.brought)}{' '}
@@ -91,12 +96,12 @@ export function EditionNote({
             {waiting && context && (
                 <div className="mt-3 flex flex-wrap gap-2.5">
                     <a
-                        href={getLibraryUrl(settings, `reader/${versionId}`)}
+                        href={getLibraryUrl(settings, editionPath(edition.kind, versionId))}
                         target="_blank"
                         rel="noreferrer"
                         className={secondaryButtonClass}
                     >
-                        {__('Read it', 'free-library')}
+                        {openIt(edition.kind)}
                         <span className="sr-only">
                             {' '}
                             {__('(opens in a new tab)', 'free-library')}

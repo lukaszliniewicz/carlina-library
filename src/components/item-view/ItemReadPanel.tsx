@@ -1,6 +1,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useId, useMemo, useRef, useState } from '@wordpress/element';
 import { Link } from 'react-router-dom';
+import { Headphones } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useNotifications } from '../../contexts/NotificationsContext';
@@ -11,9 +12,14 @@ import { isRecord } from '../../utils/records';
 import { joinDownloadLabel } from '../../utils/libraryFiles';
 import { getItemDownloadActionLabel } from './downloadPresentation';
 import { readItemActionFiles, type ActionReadingCopy } from './itemActionFiles';
-import { selectContinueTarget, selectReadCopies, selectReadingLayout } from './itemReadPanel';
+import {
+    selectContinueTarget,
+    selectReadCopies,
+    selectReadingLayout,
+    selectRecording,
+} from './itemReadPanel';
 import { useItemReaderState } from './useItemReaderState';
-import { getReaderLocatorLocationLabel } from '../my-library/readingLocator';
+import { getReaderLocatorLocationLabel, readingFormatLabel } from '../my-library/readingLocator';
 import Icon from '../Icon';
 import { machineNote } from '../../editions/edition';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
@@ -56,8 +62,14 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
         itemId,
         userId,
         isLoggedIn && canRead && media.readable.length > 0,
+        shareToken,
     );
-    const continueTarget = selectContinueTarget(reader.progress, media.readable);
+    const recording = selectRecording(media.listenable, itemLanguage);
+    const readOn = selectContinueTarget(reader.progress, media.readable);
+    const listenOn = selectContinueTarget(reader.progress, media.listenable);
+    const continueTarget = readOn ?? listenOn;
+    /** The recording that is offered: the one somebody is in the middle of, or the usual one. */
+    const heard = listenOn?.copy ?? recording;
     const bookmark = useBookmarkState({
         itemId,
         initialIsBookmarked: reader.saved,
@@ -86,6 +98,8 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
 
     const readerPath = (copy: ActionReadingCopy) =>
         withShareTokenFragment(`/reader/${copy.id}`, shareToken);
+    const listenPath = (copy: { id: number }) =>
+        withShareTokenFragment(`/listen/${copy.id}`, shareToken);
     const returnUrl = permalink.split('#')[0] ?? '';
     const loginUrl = returnUrl ? getLoginUrl(settings.login_url, returnUrl) : '';
     const summary = isRecord(item) && isRecord(item.content_summary) ? item.content_summary : null;
@@ -145,20 +159,18 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
             </section>
         );
     }
-    const otherTile = continueTarget
-        ? copies.tiles.find((copy) => copy.format !== continueTarget.copy.format)
-        : undefined;
-    const tileDownloads = media.downloads.filter((file) =>
-        copies.tiles.some((copy) => copy.id === file.id),
+    const otherTiles = continueTarget
+        ? copies.tiles.filter((copy) => copy.format !== continueTarget.copy.format)
+        : [];
+    const tileDownloads = media.downloads.filter(
+        (file) => file.id === recording?.id || copies.tiles.some((copy) => copy.id === file.id),
     );
     // The locator names a page or a share of the book; a bare format adds nothing.
+    const placeFormat = listenOn ? 'audio' : (continueTarget?.copy.format ?? '');
     const locatorLabel = continueTarget
-        ? getReaderLocatorLocationLabel(continueTarget.progress.locator, continueTarget.copy.format)
+        ? getReaderLocatorLocationLabel(continueTarget.progress.locator, placeFormat)
         : '';
-    const location =
-        continueTarget && locatorLabel !== continueTarget.copy.format.toUpperCase()
-            ? locatorLabel
-            : '';
+    const location = locatorLabel !== readingFormatLabel(placeFormat) ? locatorLabel : '';
 
     return (
         <section
@@ -168,16 +180,18 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
             {continueTarget ? (
                 <>
                     <Link
-                        to={readerPath(continueTarget.copy)}
+                        to={readOn ? readerPath(readOn.copy) : listenPath(continueTarget.copy)}
                         className="block rounded-lg fl-bg-action px-4 py-3 fl-text-on-action hover:fl-bg-action-hover sm:px-5"
                     >
                         <span className="flex flex-wrap items-baseline justify-between gap-x-4">
                             <span className="text-lg font-bold">
-                                {__('Continue reading', 'free-library')}
+                                {readOn
+                                    ? __('Continue reading', 'free-library')
+                                    : __('Continue listening', 'free-library')}
                             </span>
                             <span className="text-sm">
                                 {[
-                                    continueTarget.copy.format,
+                                    ...(readOn ? [readOn.copy.format] : []),
                                     location || `${Math.round(continueTarget.percent)}%`,
                                 ].join(' · ')}
                             </span>
@@ -193,16 +207,28 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                             />
                         </span>
                     </Link>
-                    {otherTile && (
-                        <Link
-                            to={readerPath(otherTile)}
-                            className="mt-3 inline-block text-sm font-bold fl-text-link hover:underline"
-                        >
-                            {otherTile.format === 'EPUB'
-                                ? __('Read the EPUB instead', 'free-library')
-                                : __('Read the PDF instead', 'free-library')}
-                        </Link>
-                    )}
+                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 empty:hidden">
+                        {otherTiles.map((copy) => (
+                            <Link
+                                key={copy.id}
+                                to={readerPath(copy)}
+                                className="text-sm font-bold fl-text-link hover:underline"
+                            >
+                                {copy.format === 'EPUB'
+                                    ? __('Read the EPUB instead', 'free-library')
+                                    : __('Read the PDF instead', 'free-library')}
+                            </Link>
+                        ))}
+                        {recording && !listenOn && (
+                            <Link
+                                to={listenPath(recording)}
+                                className="text-sm font-bold fl-text-link hover:underline"
+                            >
+                                {__('Listen instead', 'free-library')}
+                            </Link>
+                        )}
+                    </div>
+                    {/* On a tile the note stands by itself; here it names its file. */}
                     {copies.tiles.map(
                         ({ id, format, machine }) =>
                             machine && (
@@ -215,6 +241,11 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                                     )}
                                 </p>
                             ),
+                    )}
+                    {heard?.machine && (
+                        <p className="m-0 mt-2 text-sm fl-text-muted">
+                            {machineNote(heard.machine)}
+                        </p>
                     )}
                 </>
             ) : (
@@ -253,6 +284,27 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                             </span>
                         </Link>
                     ))}
+                    {recording && (
+                        <Link
+                            to={listenPath(recording)}
+                            className="flex items-start gap-3 rounded-lg border-[1.5px] fl-border-action fl-bg-info-surface px-4 py-3.5 hover:fl-bg-selection sm:px-5"
+                        >
+                            <Icon name={Headphones} className="mt-0.5 text-xl fl-text-link" />
+                            <span className="flex min-w-0 flex-col">
+                                <span className="text-base font-bold fl-text-link sm:text-lg">
+                                    {__('Listen', 'free-library')}
+                                </span>
+                                <span className="text-sm fl-text-muted">
+                                    {__('Plays here and remembers your place.', 'free-library')}
+                                </span>
+                                {recording.machine && (
+                                    <span className="mt-1 text-sm fl-text-muted">
+                                        {machineNote(recording.machine)}
+                                    </span>
+                                )}
+                            </span>
+                        </Link>
+                    )}
                 </div>
             )}
 

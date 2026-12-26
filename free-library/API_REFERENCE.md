@@ -1031,7 +1031,7 @@ The files the library has stored, on its server, in Google Drive, in a bucket an
 
 ### Editions made by machine
 
-A program can make an EPUB from a PDF of an item and bring it back (ADR-0209). The edition waits, unseen by readers, until somebody publishes it. Whoever may edit the item may do all of this, by screen, REST or MCP, themselves or through an agent. Every answer is `private, no-store`.
+A program can make an EPUB from a PDF of an item, or a recording from a PDF or EPUB of it, and bring it back (ADR-0209). The edition waits, unseen by readers, until somebody publishes it. Whoever may edit the item may do all of this, by screen, REST or MCP, themselves or through an agent. Every answer is `private, no-store`.
 
 | Methods | Path | Who may call it |
 | --- | --- | --- |
@@ -1043,7 +1043,14 @@ Both commands take `dry_run: true`, which runs every check and writes nothing. A
 
 #### `POST /items/{id}/editions`
 
-Upload the finished EPUB first (`POST /uploads/file` or Google Drive). An upload that nobody attaches is removed after a day.
+Upload the finished file first (`POST /uploads/file` or Google Drive). An upload that nobody attaches is removed after a day.
+
+`kind` is `text` (an EPUB from a PDF) or `audio` (one audio file, with its chapters inside, from a PDF or an EPUB; the EPUB may itself be a published edition). For `audio`:
+
+- `made_with.voice` is required.
+- The upload is an MP3, M4A, M4B, Ogg (also `.oga`, `.opus`), WAV or FLAC file that is not encrypted, and its first bytes, or for MP4 its sound track, have to say so.
+- The largest size is that of the way it was uploaded: the resumable Drive upload (4 GiB unless the site says otherwise) or the server's upload limit.
+- A recording cannot be replaced in place: the replace commands answer `409 item_file_recording_not_replaceable`. Add the new one and move the old one to the trash.
 
 ```json
 { "kind": "text", "source_version_id": 12, "source_sha256": "<64 hex: the bytes the program worked on>",
@@ -1060,16 +1067,16 @@ Success answers `201` `{ edition, replay: false, content_revision }`. The same k
 | --- | --- |
 | `409 edition_key_used` | The key stands for another source, hash or kind |
 | `404 edition_source_not_found` | The source is no file of this item |
-| `409 edition_source_unusable` | The source is not ready, replaced, in the trash, not a PDF, itself an edition, or its file is gone |
+| `409 edition_source_unusable` | The source is not ready, replaced, in the trash, or its file is gone. For `text`: not a PDF, or itself an edition. For `audio`: neither a PDF nor an EPUB |
 | `409 edition_source_changed` | Its bytes are not those of `source_sha256` |
 | `503 edition_source_unreadable` | The storage did not answer |
-| `404`, `403`, `409` as for `attach-epub` | The upload is missing, somebody else's, attached, claimed or not an EPUB |
+| `404`, `403`, `409` as for `attach-epub` | The upload is missing, somebody else's, attached, claimed, or not an EPUB (`library_version_audio_required`: not an audio file) |
 | `409 edition_upload_public` | The upload can be opened by an address of its own, so it would not wait unseen; new uploads never can |
 | `409 edition_exists` with `version_id`, `state` | The same bytes are an edition of this item already, also in the trash |
 | `409 edition_hash_mismatch` | The upload is not `sha256` |
-| `4xx item_file_*` | The upload is not a sound EPUB or is too large |
+| `4xx item_file_*` | The upload is not a sound EPUB, its bytes are not audio (`415 item_file_invalid_audio`), or it is too large |
 
-The original is compared without a copy where the storage can say what it holds: by Google Drive's checksum, or by hashing a file on the server or in the media library. An encrypted file, and a file in a bucket, is compared by the hash recorded when it arrived; where there is none it is read, decrypted and hashed, within the limits for PDF files.
+The original is compared without a copy where the storage can say what it holds: by Google Drive's checksum, or by hashing a file on the server or in the media library. An uploaded recording is hashed the same way, without holding it in memory; one in a bucket is copied to the server first. An encrypted file, and a file in a bucket, is compared by the hash recorded when it arrived; where there is none it is read, decrypted and hashed, within the limits for PDF or EPUB files.
 
 Success changes nothing else of the item. The upload becomes a file of it with the state `waiting`, and `content_revision` goes up by one. There is no activity and no notification.
 
@@ -2118,6 +2125,35 @@ place a reading app has sent is later than the saved one and differs from it.
 8601 in UTC. Without a saved place the answer stays 204, unless the request has
 `with_app_position=1` and there is an app's place: then 200
 `{ app_position }`.
+
+## 6.16 Listening (`GET /reader/versions/{id}`)
+
+A recording is opened by the reader's two routes and under the reader's rules
+(ADR-0210): an MP3, M4A, M4B, Ogg, Opus, WAV or FLAC file that is stored by the
+Library, on Drive or in a linked source, and is not encrypted.
+
+- `GET /reader/versions/{id}` answers `format: "audio"` and, beside the keys of a
+  text file, `audio: { duration, chapters, cover }`. `duration` is in seconds, or
+  `null` when unknown. `chapters` is `[{ start, title }]` in order, `start` in
+  seconds and `title` a plain string that may be empty; `[]` when the file has
+  none or cannot be read. Chapters are read from the file (MP4 `chpl` or chapter
+  track, ID3 `CHAP`). `cover` is `{ url, srcset }` or `null`. `toc` is `null`.
+- `available_versions` lists text files only (`pdf`, `epub`). `recordings`, in the
+  answer for a text file too, lists the item's recordings that the person may
+  open, in every language, with the same fields and `format: "audio"`.
+- `GET /reader/assets/{id}` streams it. A range without an end (`bytes=N-`) gets
+  at most 1 MiB, with its `Content-Range`; a player asks again from there. Other
+  ranges and requests without one are answered in full. For somebody signed in
+  `asset_url` also carries `_wpnonce`, so that it goes on with their session after
+  `media_cap` has run out; a visitor's holds for 15 minutes.
+- `POST /reader/progress` takes `format: "audio"` for a recording, with
+  `locator_json` `{ "format": "audio", "seconds": 123.4, "duration": 3600 }`
+  (`duration` may be `null`) and `progress_percent` by time. Notes are refused.
+- `GET /reader/progress` without a `version_id`, for one work or as a list, leaves
+  out places in recordings unless the request has `with_recordings=1`: clients that
+  know only text files refuse the format. Asked for by its version, a place in a
+  recording is always answered.
+- The page of a recording is `<catalogue>/listen/{version_id}`.
 
 ---
 

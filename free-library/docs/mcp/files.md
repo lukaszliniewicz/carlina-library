@@ -315,4 +315,8 @@ To give an item an EPUB made from one of its PDFs:
 4. Attach it with `library_upload action=attach_edition` and tell the person where it waits.
 5. Use `action=publish_edition` only when the person asks for it. The item has to state by what right it may be published; ask them, never guess.
 
+A recording comes back the same way with `kind` `audio`: one file with its chapters inside (M4B), made from a PDF or EPUB of the item, with the voice and the model in `made_with`. Whether the licence of the voice allows publication is for you to check.
+
+A long book is hundreds of megabytes. Where the site stores on Google Drive, use `action=gdrive_upload_url`, send the bytes to `upload_url` and finish with `action=process_gdrive_file`. Over an OAuth connection the address belongs to the Library, takes chunks of at most 4 MiB (in steps of 256 KiB, except the last) and lasts fifteen minutes at most, so a 300 MB file needs a steady 3 Mbit/s or so. Elsewhere the file goes to `POST /uploads/file` in one request, which the server's upload limit bounds.
+
 `library_list resource=editions` shows what waits. The routes, fields and errors are in the API reference under "Editions made by machine". After a lost answer, repeat the call with the same `key`.

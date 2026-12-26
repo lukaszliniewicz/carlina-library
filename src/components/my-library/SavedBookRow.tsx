@@ -5,8 +5,12 @@ import ItemCard from '../ItemCard';
 import { canReadLibraryItemContent } from '../../utils/libraryAccess';
 import type { LibraryListItem } from '../../utils/itemListRecords';
 import { readItemActionFiles, type ActionReadingCopy } from '../item-view/itemActionFiles';
-import { selectReadCopies } from '../item-view/itemReadPanel';
-import { getReadingProgressLocationLabel } from './readingLocator';
+import { selectReadCopies, selectRecording } from '../item-view/itemReadPanel';
+import {
+    continueLabel,
+    getReadingProgressLocationLabel,
+    readingFormatLabel,
+} from './readingLocator';
 import { clampReadingPercent, getReadingProgressReaderPath } from './readingModel';
 import type { SavedBookReadingSummary } from './savedBookSelectors';
 
@@ -79,8 +83,10 @@ function SavedBookRow({
         : progress.savedStart
           ? [__('Started from your notes', 'free-library')]
           : [
-                _x('Reading', 'book status: being read', 'free-library'),
-                location && location !== progress.format.toUpperCase()
+                progress.format === 'audio'
+                    ? _x('Listening', 'book status: being listened to', 'free-library')
+                    : _x('Reading', 'book status: being read', 'free-library'),
+                location && location !== readingFormatLabel(progress.format)
                     ? location
                     : `${Math.round(clampReadingPercent(Number(progress.progress_percent)))}%`,
             ];
@@ -114,21 +120,16 @@ function SavedBookRow({
         action = (
             <Link
                 to={readerDestination(readerPath)}
-                aria-label={sprintf(
-                    /* translators: %s: book title. */
-                    __('Continue reading %s', 'free-library'),
-                    item.title,
-                )}
+                aria-label={continueLabel(progress?.format === 'audio', item.title)}
                 className={`${actionClass} fl-bg-action fl-text-on-action hover:fl-bg-action-hover`}
             >
                 {__('Continue', 'free-library')}
             </Link>
         );
     } else if (isOwner && canReadLibraryItemContent(item)) {
-        const { tiles } = selectReadCopies(
-            readItemActionFiles(item, false).readable,
-            item.language_code || '',
-        );
+        const files = readItemActionFiles(item, false);
+        const { tiles } = selectReadCopies(files.readable, item.language_code || '');
+        const recording = selectRecording(files.listenable, item.language_code || '');
         const startClass = `${actionClass} border-[1.5px] fl-border-action fl-bg-surface fl-text-link hover:fl-bg-selection`;
         const label = __('Start reading', 'free-library');
         const single = tiles.length === 1 ? tiles[0] : undefined;
@@ -147,6 +148,12 @@ function SavedBookRow({
                 >
                     {label}
                 </button>
+            );
+        else if (recording)
+            action = (
+                <Link to={readerDestination(`/listen/${recording.id}`)} className={startClass}>
+                    {__('Start listening', 'free-library')}
+                </Link>
             );
     }
     return (

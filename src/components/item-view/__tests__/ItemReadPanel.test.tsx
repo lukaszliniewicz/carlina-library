@@ -127,6 +127,100 @@ it('offers two equal Read tiles, EPUB first, each opening its own copy', () => {
     expect(host.textContent).not.toContain('Continue reading');
 });
 
+it('offers the recording beside the text, with its own way in and its note', () => {
+    render(
+        book({
+            assets: [
+                asset(41, 'pdf'),
+                asset(50, 'pdf', { file_type: 'mp3', language_code: 'de' }),
+                asset(51, 'pdf', {
+                    file_type: 'audio/mp4',
+                    original_filename: 'quest.m4b',
+                    edition: { kind: 'audio', source_format: 'epub' },
+                }),
+            ],
+        }),
+    );
+    expect(hrefs()).toEqual(['/reader/41', '/listen/51']);
+    const tile = host.querySelector('a[href="/listen/51"]');
+    expect(tile?.textContent).toContain('Listen');
+    expect(tile?.textContent).toContain('Read by a synthetic voice from the EPUB.');
+    act(() => button('Download')?.click());
+    expect(hrefs()).toContain('/delivery/51');
+    expect(host.textContent).toContain('M4B');
+});
+
+it('does not offer a recording that the player cannot open', () => {
+    render(
+        book({
+            assets: [
+                asset(41, 'pdf'),
+                asset(50, 'pdf', { file_type: 'mp3', is_encrypted: '1' }),
+                asset(51, 'pdf', { file_type: 'mp3', source_type: 'url' }),
+            ],
+        }),
+    );
+    expect(hrefs()).toEqual(['/reader/41']);
+});
+
+it('goes on listening where the last place was in the recording', () => {
+    mockReader = readerState({
+        status: 'ready',
+        saved: true,
+        progress: {
+            id: 1,
+            item_id: 9,
+            version_id: 51,
+            format: 'audio',
+            locator: { format: 'audio', seconds: 3725, duration: 7450 },
+            progress_percent: 50,
+            last_read_at: '',
+            created_at: '',
+            updated_at: '',
+        },
+    });
+    render(
+        book({
+            assets: [asset(41, 'pdf'), asset(44, 'epub'), asset(51, 'pdf', { file_type: 'm4b' })],
+        }),
+    );
+    const resume = host.querySelector('a[href="/listen/51"]');
+    expect(resume?.textContent).toBe('Continue listening1:02:05');
+    expect(hrefs()).toEqual(['/listen/51', '/reader/44', '/reader/41']);
+});
+
+it('says of the recording one is in the middle of, not of the usual one, how it was made', () => {
+    mockReader = readerState({
+        status: 'ready',
+        saved: true,
+        progress: {
+            id: 1,
+            item_id: 9,
+            version_id: 52,
+            format: 'audio',
+            locator: { format: 'audio', seconds: 10, duration: 100 },
+            progress_percent: 10,
+            last_read_at: '',
+            created_at: '',
+            updated_at: '',
+        },
+    });
+    render(
+        book({
+            assets: [
+                asset(44, 'epub'),
+                asset(51, 'pdf', { file_type: 'm4b', is_primary: true }),
+                asset(52, 'pdf', {
+                    file_type: 'm4b',
+                    edition: { kind: 'audio', source_format: 'epub' },
+                }),
+            ],
+        }),
+    );
+    expect(hrefs()[0]).toBe('/listen/52');
+    expect(host.textContent).toContain('Read by a synthetic voice from the EPUB.');
+});
+
 it('names the format inside a single tile', () => {
     render(book({ assets: [asset(41, 'pdf')] }));
     const tile = host.querySelector('a[href="/reader/41"]');

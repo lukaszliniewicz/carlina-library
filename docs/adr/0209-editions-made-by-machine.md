@@ -29,6 +29,10 @@ decision before it is published existed only on paper.
 7. **Discarding is the trash (ADR-0070).** The edition can be brought back for as long as any file, and then waits again.
 8. **Only text for now:** an EPUB made from a PDF. Recordings follow with a player. A translated book is an item of its own (ADR-0063).
 
+**26 December 2026: audio came in.** The kind `audio` is one audio file made from a PDF or an EPUB of the item. Its source may be an edition, because an EPUB made from a scan is
+the natural thing to read aloud; the record then names the EPUB, and each of the two files carries its own note. The voice has to be named. The file is recognised by its bytes and may be
+as large as the way it was uploaded allows. There is no command that replaces a recording in place: a new one is brought back and the old one discarded.
+
 ## Consequences
 
 - A record lives as long as its version and is swept with the daily housekeeping afterwards. When the file is deleted but a link on another item keeps it, the record goes to that link.

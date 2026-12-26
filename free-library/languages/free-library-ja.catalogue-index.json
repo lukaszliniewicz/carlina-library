@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.193",
   "locale": "ja",
-  "po_sha256": "03663074af9dc36ea964c2f86c68947a5ab3f30ca3eb98566925d3fe7af738bf",
+  "po_sha256": "a5192279cf1eb69f3ca3af6c0dfe30a19a083ea861d899dce74360cccdf27be9",
   "nplurals": 1,
   "entries": [
     {
@@ -443,6 +443,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "01998eb479",
+      "msgctxt": "book status: being listened to",
+      "msgid": "Listening",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/SavedBookRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "聴取中",
+      "msgstr_plural": null
+    },
+    {
       "id": "01a83b95ec",
       "msgctxt": null,
       "msgid": "Free Library reading annotations",
@@ -532,6 +545,23 @@
       ],
       "flags": [],
       "msgstr": "この翻訳をサイトから取り下げますか？　再び公開されるまで、読者には英語版が表示されます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "01fcc121f3",
+      "msgctxt": null,
+      "msgid": "Audiobook made from the %1$s “%2$s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: file format such as EPUB, 2: file name."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s「%2$s」から作成したオーディオブック",
       "msgstr_plural": null
     },
     {
@@ -649,6 +679,19 @@
       ],
       "flags": [],
       "msgstr": "カタログの翻訳を読み込めませんでした。既存の編集は以下に保持されています。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "02d4381dc6",
+      "msgctxt": null,
+      "msgid": "End of this chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この章の終わり",
       "msgstr_plural": null
     },
     {
@@ -1443,6 +1486,20 @@
       ],
       "flags": [],
       "msgstr": "LMS参照の確認に失敗したため、削除を中止しました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0645a2b4e7",
+      "msgctxt": null,
+      "msgid": "The uploaded file is not a recording. Upload an MP3, M4A, M4B, Ogg, WAV or FLAC file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php",
+        "free-library/includes/services/class-free-library-item-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "アップロードされたファイルは録音ではありません。MP3、M4A、M4B、Ogg、WAV、FLACのいずれかのファイルをアップロードしてください。",
       "msgstr_plural": null
     },
     {
@@ -2305,6 +2362,19 @@
       ],
       "flags": [],
       "msgstr": "このISBNに一致する書籍はOpen Libraryで見つかりませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0b27b8f9de",
+      "msgctxt": null,
+      "msgid": "Details and files",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "詳細とファイル",
       "msgstr_plural": null
     },
     {
@@ -5568,6 +5638,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1b60e9bcf8",
+      "msgctxt": null,
+      "msgid": "A place in a recording has the format audio.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "録音内の位置の形式は audio です。",
+      "msgstr_plural": null
+    },
+    {
       "id": "1b8960be79",
       "msgctxt": null,
       "msgid": "The deferred provider cleanup queue could not be verified.",
@@ -6099,6 +6182,23 @@
       ],
       "flags": [],
       "msgstr": "ライブラリのメディアバリアントが有効になっていません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e645690d4",
+      "msgctxt": null,
+      "msgid": "listened %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date the member last listened to the book."
+      ],
+      "files": [
+        "src/components/my-library/ContinueReadingStrip.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sに再生",
       "msgstr_plural": null
     },
     {
@@ -6901,6 +7001,22 @@
       "msgstr_plural": null
     },
     {
+      "id": "225d29f620",
+      "msgctxt": null,
+      "msgid": "Listen",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-router.php",
+        "src/components/item-view/DownloadSection.tsx",
+        "src/components/item-view/ItemReadPanel.tsx",
+        "src/components/item-view/ItemSidebarActions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "聴く",
+      "msgstr_plural": null
+    },
+    {
       "id": "2262cef144",
       "msgctxt": null,
       "msgid": "Provide media versions as an array of records.",
@@ -6963,6 +7079,23 @@
       ],
       "flags": [],
       "msgstr": "プロフィールの公開範囲",
+      "msgstr_plural": null
+    },
+    {
+      "id": "229266d275",
+      "msgctxt": null,
+      "msgid": "Audiobook made from the %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: file format such as EPUB."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sから作成したオーディオブック",
       "msgstr_plural": null
     },
     {
@@ -8850,6 +8983,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2bebdca31f",
+      "msgctxt": null,
+      "msgid": "Previous chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [],
+      "msgstr": "前の章",
+      "msgstr_plural": null
+    },
+    {
       "id": "2bee5b9127",
       "msgctxt": null,
       "msgid": "Item patch fields must be strings.",
@@ -10385,19 +10531,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "3212eb6e54",
-      "msgctxt": null,
-      "msgid": "An edition cannot be made from this file. It has to be a PDF that the item still has.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/services/class-free-library-edition-service.php"
-      ],
-      "flags": [],
-      "msgstr": "このファイルからは版を作成できません。このアイテムに現在もあるPDFである必要があります。",
-      "msgstr_plural": null
-    },
-    {
       "id": "321877cc4b",
       "msgctxt": "detail of a book, inside a sentence",
       "msgid": "number in the series",
@@ -10688,6 +10821,19 @@
       ],
       "flags": [],
       "msgstr": "カテゴリー名を読み込めませんでした。利用可能な絞り込みの選択肢を以下に表示しています。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "336c84d8da",
+      "msgctxt": null,
+      "msgid": "Sleep timer",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "スリープタイマー",
       "msgstr_plural": null
     },
     {
@@ -11446,6 +11592,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "3723f207d2",
+      "msgctxt": null,
+      "msgid": "%1$d h %2$d min left",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: hours, 2: minutes. Time that is left of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "残り%1$d時間%2$d分",
+      "msgstr_plural": null
+    },
+    {
       "id": "372e3f3a14",
       "msgctxt": null,
       "msgid": "Title of the periodical",
@@ -11866,6 +12029,25 @@
       "msgstr_plural": null
     },
     {
+      "id": "38f0231e6b",
+      "msgctxt": null,
+      "msgid": "%s edition made by machine from a file of this library. Readers do not see it before you publish it.",
+      "msgid_plural": "%s editions made by machine from files of this library. Readers do not see them before you publish them.",
+      "comments": [
+        "translators: %s: number of e-books and audiobooks that a program made."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "このライブラリのファイルから機械で作成した版が%s件あります。公開するまで読者には表示されません。"
+      ]
+    },
+    {
       "id": "38f129d402",
       "msgctxt": null,
       "msgid": "Earliest added",
@@ -11902,6 +12084,19 @@
       ],
       "flags": [],
       "msgstr": "外観",
+      "msgstr_plural": null
+    },
+    {
+      "id": "390eed89ab",
+      "msgctxt": null,
+      "msgid": "Listen to it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "聴いてみる",
       "msgstr_plural": null
     },
     {
@@ -12862,6 +13057,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3ed0cc4796",
+      "msgctxt": null,
+      "msgid": "An edition cannot be made from this file. An e-book is made from a PDF, a recording from a PDF or an EPUB, and the item has to still have it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "このファイルから版は作成できません。電子書籍はPDFから、録音はPDFかEPUBから作成します。また、そのファイルがアイテムに残っている必要があります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "3ef9c899e3",
       "msgctxt": null,
       "msgid": "The working reader requires authentication.",
@@ -13015,6 +13223,23 @@
       ],
       "flags": [],
       "msgstr": "設定を開く",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3fa68c6d5e",
+      "msgctxt": null,
+      "msgid": "%d min left",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: minutes. Time that is left of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "残り%d分",
       "msgstr_plural": null
     },
     {
@@ -13788,6 +14013,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4344dde797",
+      "msgctxt": null,
+      "msgid": "Next chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [],
+      "msgstr": "次の章",
+      "msgstr_plural": null
+    },
+    {
       "id": "4347f0949e",
       "msgctxt": null,
       "msgid": "The Media Library is not available. Please refresh the page.",
@@ -13811,6 +14049,19 @@
       ],
       "flags": [],
       "msgstr": "このアイテムは…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "436e61016e",
+      "msgctxt": null,
+      "msgid": "Play",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [],
+      "msgstr": "再生",
       "msgstr_plural": null
     },
     {
@@ -15558,6 +15809,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4c15103c80",
+      "msgctxt": null,
+      "msgid": "Start listening",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/SavedBookRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "聴き始める",
+      "msgstr_plural": null
+    },
+    {
       "id": "4c35e633b0",
       "msgctxt": null,
       "msgid": "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people.",
@@ -17221,6 +17485,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5471a7eeed",
+      "msgctxt": null,
+      "msgid": "Place in the recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "録音内の再生位置",
+      "msgstr_plural": null
+    },
+    {
       "id": "547cf397c8",
       "msgctxt": null,
       "msgid": "The download could not be prepared. Please try again.",
@@ -18204,6 +18481,25 @@
       "msgstr_plural": null
     },
     {
+      "id": "59709344ac",
+      "msgctxt": null,
+      "msgid": "%d hour",
+      "msgid_plural": "%d hours",
+      "comments": [
+        "translators: %d: number of hours."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d時間"
+      ]
+    },
+    {
       "id": "597e7ccad9",
       "msgctxt": null,
       "msgid": "Date shared",
@@ -19159,6 +19455,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5e8b3909f8",
+      "msgctxt": null,
+      "msgid": "The recording stopped loading. Check your connection and press play again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "録音の読み込みが止まりました。接続を確認して、もう一度再生ボタンを押してください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "5e95a2a9ea",
       "msgctxt": null,
       "msgid": "This term is still used by collections.",
@@ -19931,6 +20240,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "61e38a75fe",
+      "msgctxt": null,
+      "msgid": "Back %d seconds",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of seconds."
+      ],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d秒戻る",
+      "msgstr_plural": null
+    },
+    {
       "id": "61ee5ad903",
       "msgctxt": null,
       "msgid": "Item \"%s\" cannot be auxiliary. Auxiliary items must be of auxiliary type (e.g. Handout).",
@@ -20491,6 +20817,19 @@
       ],
       "flags": [],
       "msgstr": "リソースを表示",
+      "msgstr_plural": null
+    },
+    {
+      "id": "64aee8c6cb",
+      "msgctxt": null,
+      "msgid": "Player",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "プレーヤー",
       "msgstr_plural": null
     },
     {
@@ -21719,6 +22058,19 @@
       ],
       "flags": [],
       "msgstr": "ポッドキャスト",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6aea8a8bbb",
+      "msgctxt": null,
+      "msgid": "A recording cannot be replaced in place. Add the new one beside it and move the old one to the trash.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "録音は同じ場所で差し替えることができません。新しい録音を追加してから、古いほうをゴミ箱に移動してください。",
       "msgstr_plural": null
     },
     {
@@ -23591,6 +23943,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "734a744414",
+      "msgctxt": null,
+      "msgid": "Unable to open this recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この録音を開けません",
+      "msgstr_plural": null
+    },
+    {
       "id": "735aace494",
       "msgctxt": null,
       "msgid": "Source scope",
@@ -24189,6 +24554,25 @@
       "flags": [],
       "msgstr": "プレビュー：",
       "msgstr_plural": null
+    },
+    {
+      "id": "760c5d056c",
+      "msgctxt": null,
+      "msgid": "%d second",
+      "msgid_plural": "%d seconds",
+      "comments": [
+        "translators: %d: number of seconds."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d秒"
+      ]
     },
     {
       "id": "76196e0889",
@@ -25751,6 +26135,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7d9d585237",
+      "msgctxt": null,
+      "msgid": "Continue listening",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/ItemReadPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "続きを聴く",
+      "msgstr_plural": null
+    },
+    {
       "id": "7d9eb7acb1",
       "msgctxt": null,
       "msgid": "Close",
@@ -25816,6 +26213,20 @@
       ],
       "flags": [],
       "msgstr": "接続またはアカウントが変更されました。目次を読み込むにはライブラリを再読み込みしてください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7e0a34b203",
+      "msgctxt": null,
+      "msgid": "Listen instead",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/ItemReadPanel.tsx",
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "代わりに音声で聴く",
       "msgstr_plural": null
     },
     {
@@ -26453,6 +26864,20 @@
       ],
       "flags": [],
       "msgstr": "クリーンアップ用の管理対象字幕バインディングを読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "80e8dd1a5a",
+      "msgctxt": null,
+      "msgid": "Recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx",
+        "src/components/ScrollToTop.tsx"
+      ],
+      "flags": [],
+      "msgstr": "録音",
       "msgstr_plural": null
     },
     {
@@ -27874,6 +28299,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "89460b7326",
+      "msgctxt": null,
+      "msgid": "More of this work",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この作品の関連リンク",
+      "msgstr_plural": null
+    },
+    {
       "id": "895584ec84",
       "msgctxt": null,
       "msgid": "This note will be displayed publicly with your profile photo in the recommendation box.",
@@ -28060,6 +28498,19 @@
       ],
       "flags": [],
       "msgstr": "Google Books",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a55b67e3b",
+      "msgctxt": null,
+      "msgid": "Listeners do not see this file yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このファイルはまだリスナーに表示されていません",
       "msgstr_plural": null
     },
     {
@@ -28950,6 +29401,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "8f45945351",
+      "msgctxt": null,
+      "msgid": "%1$s of %2$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: time heard, such as \"4 minutes 5 seconds\", 2: length of the chapter or recording."
+      ],
+      "files": [
+        "src/components/listen/PositionSlider.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%2$s中%1$s",
+      "msgstr_plural": null
+    },
+    {
       "id": "8f47b4cd90",
       "msgctxt": null,
       "msgid": "Request review",
@@ -29728,6 +30196,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9349462e3e",
+      "msgctxt": null,
+      "msgid": "The locator of a recording needs format audio, seconds and a duration or null.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "録音のロケーターには、形式 audio、秒数、再生時間（または null）が必要です。",
+      "msgstr_plural": null
+    },
+    {
       "id": "9349b0e519",
       "msgctxt": null,
       "msgid": "Could not save annotation.",
@@ -29738,6 +30219,19 @@
       ],
       "flags": [],
       "msgstr": "注釈を保存できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9353155947",
+      "msgctxt": null,
+      "msgid": "Place in the chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "章内の再生位置",
       "msgstr_plural": null
     },
     {
@@ -30732,6 +31226,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9831375bc6",
+      "msgctxt": null,
+      "msgid": "Chapters",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "章",
+      "msgstr_plural": null
+    },
+    {
       "id": "98557edd8d",
       "msgctxt": null,
       "msgid": "People whom nothing names",
@@ -30781,6 +31288,23 @@
       ],
       "flags": [],
       "msgstr": "YouTube変換を検証できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "98a3492c51",
+      "msgctxt": null,
+      "msgid": "Chapter %d",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of a chapter that has no name."
+      ],
+      "files": [
+        "src/components/listen/ChapterList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "第%d章",
       "msgstr_plural": null
     },
     {
@@ -32677,6 +33201,19 @@
       ],
       "flags": [],
       "msgstr": "アイテムの期待リビジョンは正の整数である必要があります。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a2613bc966",
+      "msgctxt": null,
+      "msgid": "Your saved place could not be read, so this begins at the beginning.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "保存した再生位置を読み込めなかったため、最初から始まります。",
       "msgstr_plural": null
     },
     {
@@ -36003,6 +36540,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "b21198c841",
+      "msgctxt": null,
+      "msgid": "Forward %d seconds",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of seconds."
+      ],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d秒進む",
+      "msgstr_plural": null
+    },
+    {
       "id": "b22bec21fe",
       "msgctxt": null,
       "msgid": "Adaptation of",
@@ -36687,25 +37241,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b6202cb07a",
-      "msgctxt": null,
-      "msgid": "%s e-book made by machine from a file of this library. Readers do not see it before you publish it.",
-      "msgid_plural": "%s e-books made by machine from files of this library. Readers do not see them before you publish them.",
-      "comments": [
-        "translators: %s: number of e-books that a program made."
-      ],
-      "files": [
-        "src/components/editions/WaitingEditions.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": null,
-      "msgstr_plural": [
-        "このライブラリのファイルから機械で作成した電子書籍が%s件あります。公開するまで読者には表示されません。"
-      ]
-    },
-    {
       "id": "b626c3ca89",
       "msgctxt": null,
       "msgid": "Progress percent",
@@ -36822,6 +37357,23 @@
       ],
       "flags": [],
       "msgstr": "ドラッグして閲覧順を設定します。書籍のパートは常にこの順序を使用し、アーカイブは「手動順」が選択されている場合に使用します。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b6d35dad42",
+      "msgctxt": null,
+      "msgid": "Recording %d",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of a file that has no name."
+      ],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "録音%d",
       "msgstr_plural": null
     },
     {
@@ -38839,6 +39391,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "c1e3b53f22",
+      "msgctxt": null,
+      "msgid": "Voice: %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "音声：%s。",
+      "msgstr_plural": null
+    },
+    {
       "id": "c1e5313e7a",
       "msgctxt": null,
       "msgid": "All Authors",
@@ -39108,6 +39675,19 @@
         "js-format"
       ],
       "msgstr": "%sページ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c372fee9b4",
+      "msgctxt": null,
+      "msgid": "Speed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "再生速度",
       "msgstr_plural": null
     },
     {
@@ -40845,6 +41425,19 @@
       ],
       "flags": [],
       "msgstr": "この画面で薄い印字を濃くします。ファイルは変更されません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "cc3ea1ed6e",
+      "msgctxt": null,
+      "msgid": "Readers can listen to the audiobook now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/EditionNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "読者がこのオーディオブックを聴けるようになりました。",
       "msgstr_plural": null
     },
     {
@@ -44334,6 +44927,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "dd0333e4e8",
+      "msgctxt": null,
+      "msgid": "Stops in %d min",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of minutes until the recording stops by itself."
+      ],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d分後に停止",
+      "msgstr_plural": null
+    },
+    {
       "id": "dd036462e6",
       "msgctxt": null,
       "msgid": "All resources",
@@ -44722,6 +45332,19 @@
       ],
       "flags": [],
       "msgstr": "この著者は変更されています。もう一度保存する前にプロフィールを確認してください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "df8078b0a6",
+      "msgctxt": null,
+      "msgid": "Your place could not be saved. It will be tried again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "再生位置を保存できませんでした。あとでもう一度保存を試みます。",
       "msgstr_plural": null
     },
     {
@@ -45297,6 +45920,19 @@
       ],
       "flags": [],
       "msgstr": "これらで新しいコレクション",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e310c03ad7",
+      "msgctxt": null,
+      "msgid": "This browser cannot play the file. You can download it from its page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このブラウザーではこのファイルを再生できません。ファイルのページからダウンロードできます。",
       "msgstr_plural": null
     },
     {
@@ -46819,6 +47455,19 @@
       ]
     },
     {
+      "id": "ea8baf9b35",
+      "msgctxt": null,
+      "msgid": "Loading the recording…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "録音を読み込み中…",
+      "msgstr_plural": null
+    },
+    {
       "id": "ea8d04698f",
       "msgctxt": null,
       "msgid": "Deletion could not be confirmed. Refresh this page before trying again.",
@@ -46926,6 +47575,19 @@
       ],
       "flags": [],
       "msgstr": "破棄",
+      "msgstr_plural": null
+    },
+    {
+      "id": "eb2030815a",
+      "msgctxt": null,
+      "msgid": "Read by a synthetic voice. It may contain mistakes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/editions/edition.ts"
+      ],
+      "flags": [],
+      "msgstr": "合成音声で読み上げています。誤りが含まれる場合があります。",
       "msgstr_plural": null
     },
     {
@@ -47714,6 +48376,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef29d7e711",
+      "msgctxt": null,
+      "msgid": "%d minute",
+      "msgid_plural": "%d minutes",
+      "comments": [
+        "translators: %d: number of minutes."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts",
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d分"
+      ]
+    },
+    {
       "id": "ef3e56c305",
       "msgctxt": null,
       "msgid": "Parent items",
@@ -48399,6 +49081,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "f2d0c1f407",
+      "msgctxt": null,
+      "msgid": "Read by a synthetic voice from the %s. It may contain mistakes.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: file format such as EPUB."
+      ],
+      "files": [
+        "src/editions/edition.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sをもとに合成音声で読み上げています。誤りが含まれる場合があります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "f2e87375c8",
       "msgctxt": null,
       "msgid": "Loading your notes…",
@@ -48678,6 +49377,19 @@
       ],
       "flags": [],
       "msgstr": "アイテムの削除トランザクションを開始できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f488e7e568",
+      "msgctxt": null,
+      "msgid": "Plays here and remembers your place.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/ItemReadPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このページで再生でき、再生位置も保存されます。",
       "msgstr_plural": null
     },
     {
@@ -50227,6 +50939,21 @@
       ],
       "flags": [],
       "msgstr": "日付なし",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fc38e80eb9",
+      "msgctxt": null,
+      "msgid": "Continue listening to %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/readingLocator.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sの続きを聴く",
       "msgstr_plural": null
     },
     {

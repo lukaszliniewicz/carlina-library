@@ -2664,18 +2664,21 @@ final class Free_Library_MCP_Tool_Schemas {
 				array(
 					'action' => array(
 						'const'       => 'attach_edition',
-						'description' => 'Bring back an EPUB a program made from a PDF of the item. It waits, unseen by readers, until somebody publishes it.',
+						'description' => 'Bring back an EPUB a program made from a PDF of the item (kind=text), or a recording made from a PDF or EPUB of it (kind=audio). It waits, unseen by readers, until somebody publishes it.',
 					),
 					'data'   => array(
 						'type'                 => 'object',
 						'additionalProperties' => false,
 						'properties'           => array(
 							'item_id'                         => array( '$ref' => '#/$defs/id' ),
-							'kind'                            => array( 'const' => 'text' ),
+							'kind'                            => array(
+								'enum'        => array( 'text', 'audio' ),
+								'description' => 'audio: one audio file with its chapters inside, preferably M4B, with made_with.voice named. Whether the licence of that voice allows publication is yours to check.',
+							),
 							'source_version_id'               => array( '$ref' => '#/$defs/id' ),
 							'source_sha256'                   => $hex_schema + array( 'description' => 'SHA-256 of the original bytes the program worked on.' ),
 							'staged_version_id'               => array( '$ref' => '#/$defs/staged_version_id' ),
-							'sha256'                          => $hex_schema + array( 'description' => 'SHA-256 of the uploaded EPUB.' ),
+							'sha256'                          => $hex_schema + array( 'description' => 'SHA-256 of the uploaded file.' ),
 							'made_with'                       => array(
 								'type'                 => 'object',
 								'additionalProperties' => false,

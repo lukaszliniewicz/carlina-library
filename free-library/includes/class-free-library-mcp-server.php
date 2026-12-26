@@ -677,7 +677,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_upload',
 				'title'        => 'Prepare and process library media',
-				'description'  => 'Prepare Google Drive or YouTube uploads, process previews/covers, cancel staged files, and run bounded existing-item file commands. Staging requires data.file_name, data.file_type, and positive data.file_size; processing requires data.gdrive_id and the positive data.staged_file_id. File commands put the routing item_id in the path and revision-bound fields in data, with current expected_revision and idempotency_key; replacements trash the predecessor for 30 days or indefinitely with retention_days=null, and expiry only permits explicit purge while current references block it. Replacement does not copy a PDF or EPUB table of contents. Rename, replacement, rollback, trash, restore, purge and EPUB attach require data.live_change_authorized=true (the legacy data.iarf_mcp_live_change_authorized alias is accepted and must agree if both are supplied) as a transport acknowledgment only; both are stripped before dispatch and never grant authorization. Previews need no acknowledgment. Binary multipart upload is excluded. Set dry_run=true or use library_preview to inspect the exact request without dispatching REST. For an edition made by machine (an EPUB made from a PDF of an item): download the original and hash those bytes, make the edition, upload it when it is finished (an upload nobody attaches is kept for a day; where files are stored on the server or in a bucket, send it to POST /uploads/file), attach it with action=attach_edition and tell the person where it waits. Use action=publish_edition only when the person asks for it. Both take data.live_change_authorized=true like the file commands, and their own fields instead of expected_revision and idempotency_key.',
+				'description'  => 'Prepare Google Drive or YouTube uploads, process previews/covers, cancel staged files, and run bounded existing-item file commands. Staging requires data.file_name, data.file_type, and positive data.file_size; processing requires data.gdrive_id and the positive data.staged_file_id. File commands put the routing item_id in the path and revision-bound fields in data, with current expected_revision and idempotency_key; replacements trash the predecessor for 30 days or indefinitely with retention_days=null, and expiry only permits explicit purge while current references block it. Replacement does not copy a PDF or EPUB table of contents. Rename, replacement, rollback, trash, restore, purge and EPUB attach require data.live_change_authorized=true (the legacy data.iarf_mcp_live_change_authorized alias is accepted and must agree if both are supplied) as a transport acknowledgment only; both are stripped before dispatch and never grant authorization. Previews need no acknowledgment. Binary multipart upload is excluded. Set dry_run=true or use library_preview to inspect the exact request without dispatching REST. For an edition made by machine (an EPUB made from a PDF of an item): download the original and hash those bytes, make the edition, upload it when it is finished (an upload nobody attaches is kept for a day; where files are stored on the server or in a bucket, send it to POST /uploads/file), attach it with action=attach_edition and tell the person where it waits. Use action=publish_edition only when the person asks for it. Both take data.live_change_authorized=true like the file commands, and their own fields instead of expected_revision and idempotency_key. A recording comes back the same way with kind=audio: one file with its chapters inside (M4B), made from a PDF or EPUB of the item, the voice and model in made_with; whether the licence of the voice allows it is yours to check. A large one goes through action=gdrive_upload_url and process_gdrive_file where the site stores on Drive, otherwise through POST /uploads/file, which takes no more than the server accepts in one request.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_upload_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Prepare and process library media', false, true, false, true ),
@@ -2238,7 +2238,7 @@ class Free_Library_MCP_Server {
 				$version_id > 0 ? 403 : 404,
 				array(
 					'code'    => 'free_library_mcp_reader_link_unavailable',
-					'message' => $version_id > 0 ? 'The requested version is not readable by you.' : 'This item has no readable document version.',
+					'message' => ( $version_id > 0 ? 'The requested version is not readable by you.' : 'This item has no readable document version.' ) . ' A recording has no pages to link to: people listen to it at <catalogue>/listen/{version_id}.',
 				),
 				array(),
 				true
@@ -3269,7 +3269,7 @@ class Free_Library_MCP_Server {
 			case 'comments':
 				return $this->operation( 'GET', '/comments', $params );
 			case 'reading_progress':
-				return $this->operation( 'GET', '/reader/progress', $params );
+				return $this->operation( 'GET', '/reader/progress', array_merge( array( 'with_recordings' => 1 ), (array) $params ) );
 			case 'annotations':
 				return $this->operation( 'GET', '/reader/annotations', $params );
 			case 'digest':
@@ -3629,7 +3629,7 @@ class Free_Library_MCP_Server {
 				'collection'           => array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink', 'items' ),
 				'collection_by_slug'   => array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink', 'items' ),
 				'collection_sharing'   => array( 'id', 'visibility', 'sharing_token', 'shared_users' ),
-				'reader_version'       => array( 'asset_url', 'format', 'item', 'version', 'available_versions', 'toc' ),
+				'reader_version'       => array( 'asset_url', 'format', 'item', 'version', 'available_versions', 'recordings', 'audio', 'toc' ),
 				'user_settings'        => array( 'profile_visibility', 'profile_sharing_token' ),
 				'quick_filters'        => array( 'schema_version', 'revision', 'enabled', 'filters' ),
 				'item_file_trash'      => array( 'item_id', 'content_revision', 'entries', 'limit', 'offset' ),
@@ -4948,15 +4948,15 @@ class Free_Library_MCP_Server {
 				true
 			);
 		}
-		return $this->tool_result(
-			$status,
-			array(
-				'code'    => $error->get_error_code(),
-				'message' => $error->get_error_message(),
-			),
-			array(),
-			true
+		$answer = array(
+			'code'    => $error->get_error_code(),
+			'message' => $error->get_error_message(),
 		);
+		// Which value is wrong, when the command says so: an agent has no form to look at.
+		if ( is_array( $data ) && isset( $data['field'] ) && is_string( $data['field'] ) ) {
+			$answer['field'] = $data['field'];
+		}
+		return $this->tool_result( $status, $answer, array(), true );
 	}
 
 	/**

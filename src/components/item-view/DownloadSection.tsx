@@ -4,7 +4,11 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useMemo } from '@wordpress/element';
 import { Link } from 'react-router-dom';
 import { canReadLibraryItemContent } from '../../utils/libraryAccess';
-import { joinDownloadLabel, labelNamesLanguage } from '../../utils/libraryFiles';
+import {
+    isListenableFormat,
+    joinDownloadLabel,
+    labelNamesLanguage,
+} from '../../utils/libraryFiles';
 import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
 import { readRootDownloads } from './rootDownloads';
 import { getItemLanguageLabel } from './languagePresentation';
@@ -17,7 +21,7 @@ type Row = ReturnType<typeof readRootDownloads>['groups'][number]['rows'][number
 const fileIcon = (file: Row) => {
     if (file.external) return 'admin-links';
     if (file.format === 'PDF') return 'pdf';
-    if (['MP3', 'M4A', 'OGG', 'WAV', 'FLAC'].includes(file.format)) return 'media-audio';
+    if (isListenableFormat(file.format)) return 'media-audio';
     if (['MP4', 'WEBM', 'MKV', 'MOV'].includes(file.format)) return 'video-alt3';
     return 'media-default';
 };
@@ -137,6 +141,17 @@ function renderRows(model: ReturnType<typeof readRootDownloads>, shareToken: str
                                         className="button button-small fl-primary-control justify-center fl-bg-action text-center fl-text-on-action hover:fl-bg-action-hover"
                                     >
                                         {__('Read', 'free-library')}
+                                    </Link>
+                                )}
+                                {file.listenable && (
+                                    <Link
+                                        to={withShareTokenFragment(
+                                            `/listen/${file.id}`,
+                                            shareToken,
+                                        )}
+                                        className="button button-small fl-primary-control justify-center fl-bg-action text-center fl-text-on-action hover:fl-bg-action-hover"
+                                    >
+                                        {__('Listen', 'free-library')}
                                     </Link>
                                 )}
                                 <a

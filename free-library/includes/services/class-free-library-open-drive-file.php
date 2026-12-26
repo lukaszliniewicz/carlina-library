@@ -210,6 +210,8 @@ final class Free_Library_Open_Drive_File implements Free_Library_Open_File {
 			self::close_body( is_array( $response ) ? ( $response['stream'] ?? null ) : null );
 			return $refused;
 		}
+		// A second range of the same file takes the place of the first.
+		self::close_body( $this->body );
 		$this->body = $response['stream'];
 		$this->left = $length;
 		return null;

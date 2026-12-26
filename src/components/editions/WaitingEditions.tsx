@@ -11,7 +11,8 @@ import type { SessionSettings } from '../manage/sources/sourcesTransport';
 import { count, errorSentence } from '../manage/sources/sourceWords';
 import { quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { createEditionsClient, type Waiting, type WaitingRow } from './editionsClient';
-import { madeWith, whatItIs, whoBroughtIt } from './editionWords';
+import { editionPath } from '../../editions/edition';
+import { madeWith, openIt, whatItIs, whoBroughtIt } from './editionWords';
 import { PublishEdition, useFocusBack } from './PublishEdition';
 
 type Done =
@@ -116,10 +117,10 @@ export default function WaitingEditions() {
             {waiting.total > 0 && (
                 <p className="m-0 mt-1 max-w-2xl text-sm fl-text-muted">
                     {sprintf(
-                        /* translators: %s: number of e-books that a program made. */
+                        /* translators: %s: number of e-books and audiobooks that a program made. */
                         _n(
-                            '%s e-book made by machine from a file of this library. Readers do not see it before you publish it.',
-                            '%s e-books made by machine from files of this library. Readers do not see them before you publish them.',
+                            '%s edition made by machine from a file of this library. Readers do not see it before you publish it.',
+                            '%s editions made by machine from files of this library. Readers do not see them before you publish them.',
                             waiting.total,
                             'free-library',
                         ),
@@ -185,7 +186,7 @@ export default function WaitingEditions() {
                         row={row}
                         busy={busy}
                         asked={asking === row.edition.version_id}
-                        reader={(version) => getLibraryUrl(settings, `reader/${version}`)}
+                        open={(path) => getLibraryUrl(settings, path)}
                         onPublish={(rights) => {
                             if (rights || row.item.rights) void publish(row, rights);
                             else setAsking(row.edition.version_id);
@@ -241,7 +242,7 @@ function Row({
     row,
     busy,
     asked,
-    reader,
+    open,
     onPublish,
     onCancel,
     onDiscard,
@@ -249,7 +250,7 @@ function Row({
     row: WaitingRow;
     busy: boolean;
     asked: boolean;
-    reader: (version: number) => string;
+    open: (path: string) => string;
     onPublish: (rights: RightsDraft | null) => void;
     onCancel: () => void;
     onDiscard: () => void;
@@ -277,12 +278,12 @@ function Row({
                         )}
                     </h3>
                     <p className="m-0 mt-0.5 text-sm fl-text-text">
-                        {whatItIs(edition.source_format, edition.source.name)}
+                        {whatItIs(edition.kind, edition.source_format, edition.source.name)}
                         {edition.source.there && (
                             <>
                                 {' · '}
                                 <a
-                                    href={reader(edition.source.version_id)}
+                                    href={open(editionPath('text', edition.source.version_id))}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="fl-text-link"
@@ -308,12 +309,12 @@ function Row({
                 </div>
                 <div className="flex flex-wrap gap-2.5">
                     <a
-                        href={reader(edition.version_id)}
+                        href={open(editionPath(edition.kind, edition.version_id))}
                         target="_blank"
                         rel="noreferrer"
                         className={secondaryButtonClass}
                     >
-                        {__('Read it', 'free-library')}
+                        {openIt(edition.kind)}
                         <NewTab />
                     </a>
                     {!asked && (

@@ -1736,6 +1736,10 @@ try {
 	$response_identity = new WP_REST_Response( array( 'id' => 42 ), 201, array( 'X-WP-Total' => '3' ) );
 	mcp_assert( Free_Library_MCP_Tool_Result::normalize_native_response( $response_identity ) === $response_identity, 'Already normalized native responses retain exact object identity.' );
 
+	$told = new ReflectionMethod( Free_Library_MCP_Server::class, 'tool_error_result' );
+	$told = $told->invoke( $server, new WP_Error( 'edition_invalid_request', 'Not valid.', array( 'status' => 400, 'field' => 'made_with.voice' ) ) );
+	mcp_assert( true === $told['isError'] && 'made_with.voice' === ( $told['structuredContent']['data']['field'] ?? null ), 'A refusal names the field that is wrong when the command does.' );
+
 	// A live completion trap proves error status prevents delegated-upload completion.
 	$upload_property      = new ReflectionProperty( Free_Library_MCP_Server::class, 'delegated_upload' );
 	$prior_upload_context = $upload_property->getValue( $server );

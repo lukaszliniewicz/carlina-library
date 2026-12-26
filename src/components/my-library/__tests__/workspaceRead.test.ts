@@ -189,12 +189,20 @@ describe('workspace snapshot reads', () => {
         ['reader/annotations?limit=100', [{ ...annotation, version_id: -1 }], 'annotations'],
         ['reader/annotations?limit=100', [{ ...annotation, version_id: '0' }], 'annotations'],
         [
-            'reader/progress?limit=100&offset=0',
+            'reader/progress?limit=100&offset=0&with_recordings=1',
             [{ ...progress, progress_percent: '10' }],
             'progress',
         ],
-        ['reader/progress?limit=100&offset=0', [{ ...progress, version_id: -1 }], 'progress'],
-        ['reader/progress?limit=100&offset=0', [{ ...progress, version: { id: '0' } }], 'progress'],
+        [
+            'reader/progress?limit=100&offset=0&with_recordings=1',
+            [{ ...progress, version_id: -1 }],
+            'progress',
+        ],
+        [
+            'reader/progress?limit=100&offset=0&with_recordings=1',
+            [{ ...progress, version: { id: '0' } }],
+            'progress',
+        ],
     ])(
         'malformed %s fails only its own family and keeps the siblings',
         async (path, value, family) => {

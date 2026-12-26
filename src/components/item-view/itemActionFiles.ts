@@ -3,15 +3,21 @@ import { readRootDownloads } from './rootDownloads';
 import { readItemPlayback } from './itemPlayback';
 import type { MadeByMachine } from '../../editions/edition';
 
-export interface ActionReadingCopy {
+interface ActionCopy {
     readonly id: number;
-    readonly format: 'PDF' | 'EPUB';
     readonly variant_label: string;
     readonly language_code: string;
     readonly language_label: string;
     readonly is_primary: boolean;
     /** Set for a copy that a program made of another file. */
     readonly machine: MadeByMachine | null;
+}
+export interface ActionReadingCopy extends ActionCopy {
+    readonly format: 'PDF' | 'EPUB';
+}
+/** A recording that opens in the Library's player. */
+export interface ActionRecording extends ActionCopy {
+    readonly format: string;
 }
 type Download = ReturnType<typeof readRootDownloads>['groups'][number]['rows'][number];
 export interface ActionDownload extends Download {
@@ -21,6 +27,7 @@ interface ActionFiles {
     readonly isRecommendation: boolean;
     readonly downloads: readonly ActionDownload[];
     readonly readable: readonly ActionReadingCopy[];
+    readonly listenable: readonly ActionRecording[];
     readonly watchable: boolean;
     readonly unavailable: boolean;
 }
@@ -57,6 +64,7 @@ export function readItemActionFiles(value: unknown, variants: boolean): ActionFi
         isRecommendation: false,
         downloads: [],
         readable: [],
+        listenable: [],
         watchable: false,
         unavailable: false,
     } as const;
@@ -73,25 +81,27 @@ export function readItemActionFiles(value: unknown, variants: boolean): ActionFi
         const playback = isCourse ? null : readItemPlayback(value, variants);
         const downloads: ActionDownload[] = [];
         const readable: ActionReadingCopy[] = [];
+        const listenable: ActionRecording[] = [];
         for (const group of root.groups) {
             for (const file of group.rows) {
                 downloads.push({ ...file, groupLanguage: group.language });
-                if (file.readerFormat)
-                    readable.push({
-                        id: file.id,
-                        format: file.readerFormat,
-                        variant_label: file.variant,
-                        language_code: file.languageCode,
-                        language_label: file.languageLabel,
-                        is_primary: file.isPrimary,
-                        machine: file.machine,
-                    });
+                const copy: ActionCopy = {
+                    id: file.id,
+                    variant_label: file.variant,
+                    language_code: file.languageCode,
+                    language_label: file.languageLabel,
+                    is_primary: file.isPrimary,
+                    machine: file.machine,
+                };
+                if (file.readerFormat) readable.push({ ...copy, format: file.readerFormat });
+                if (file.listenable) listenable.push({ ...copy, format: file.format });
             }
         }
         return {
             isRecommendation,
             downloads,
             readable,
+            listenable,
             watchable: (playback?.recordings.length ?? 0) > 0,
             unavailable: root.unavailable || (playback?.unavailable ?? false),
         };

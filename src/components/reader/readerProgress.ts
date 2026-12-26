@@ -1,5 +1,5 @@
 import apiFetch from '@wordpress/api-fetch';
-import { useEffect, useLayoutEffect, useRef } from '@wordpress/element';
+import { useCallback, useEffect, useLayoutEffect, useRef } from '@wordpress/element';
 import { shareTokenHeaders } from '../../hooks/useShareToken';
 import {
     checkReaderProgressAcknowledgement,
@@ -87,34 +87,24 @@ export function createProgressWriter(
     };
 }
 
-export function useReaderProgress({
-    payload,
-    location,
+type ProgressPlace = Omit<PendingReaderProgress, 'item_id' | 'version_id'>;
+
+/**
+ * The queue of one person's place in one file. The function it returns also works while the
+ * page is being left, when a change of state would come too late; `leaving` sends at once.
+ */
+export function useProgressWriter({
+    item,
+    version,
     enabled,
-    loading,
-    readyAt,
-    savedProgressUnavailable,
     shareToken,
     userId,
     nonce,
     onError,
 }: {
-    payload: { item: { id: number }; version: { id: number } } | null;
-    location:
-        | (Omit<PendingReaderProgress, 'item_id' | 'version_id'> & {
-              key: string;
-              user_initiated?: boolean;
-          })
-        | null;
+    item: number;
+    version: number;
     enabled: boolean;
-    loading: boolean;
-    readyAt: { current: number };
-    /**
-     * True while the saved progress read has failed: the engines still emit
-     * their opening location, and without the saved place to compare it must
-     * not overwrite one. Only a member's own turn may be written then.
-     */
-    savedProgressUnavailable?: boolean;
     shareToken: string;
     userId: number;
     nonce: string;
@@ -122,9 +112,6 @@ export function useReaderProgress({
 }) {
     const errorRef = useRef(onError);
     errorRef.current = onError;
-    const writerRef = useRef<ReturnType<typeof createProgressWriter> | null>(null);
-    const item = Number(payload?.item.id),
-        version = Number(payload?.version.id);
     useLayoutEffect(() => {
         const context = { userId, itemId: item, versionId: version };
         if (
@@ -173,7 +160,6 @@ export function useReaderProgress({
             for (const [oldKey, oldWriter] of writers) {
                 if (oldKey !== mapKey && oldWriter.idle()) writers.delete(oldKey);
             }
-        writerRef.current = writer;
         const flush = () => {
             void writer.flush();
         };
@@ -186,12 +172,74 @@ export function useReaderProgress({
         return () => {
             active = false;
             flush();
-            writerRef.current = null;
             window.removeEventListener('pagehide', flush);
             window.removeEventListener('online', flush);
             document.removeEventListener('visibilitychange', hide);
         };
     }, [enabled, item, version, shareToken, userId, nonce]);
+    return useCallback(
+        (place: ProgressPlace, leaving = false) => {
+            const context = { userId, itemId: item, versionId: version };
+            const writer = writers.get(readerProgressStorageKey(context));
+            if (!enabled || !writer || !isReaderProgressSessionCurrent(userId, nonce)) return;
+            const value = {
+                item_id: item,
+                version_id: version,
+                format: place.format,
+                locator: place.locator,
+                progress_percent: place.progress_percent,
+                observed_at: place.observed_at,
+            };
+            if (!isPendingReaderProgress(value, context)) {
+                errorRef.current(true);
+                return;
+            }
+            writer.update(value);
+            if (leaving) void writer.flush();
+        },
+        [enabled, item, version, userId, nonce],
+    );
+}
+
+export function useReaderProgress({
+    payload,
+    location,
+    enabled,
+    loading,
+    readyAt,
+    savedProgressUnavailable,
+    shareToken,
+    userId,
+    nonce,
+    onError,
+}: {
+    payload: { item: { id: number }; version: { id: number } } | null;
+    location: (ProgressPlace & { key: string; user_initiated?: boolean }) | null;
+    enabled: boolean;
+    loading: boolean;
+    readyAt: { current: number };
+    /**
+     * True while the saved progress read has failed: the engines still emit
+     * their opening location, and without the saved place to compare it must
+     * not overwrite one. Only a member's own turn may be written then.
+     */
+    savedProgressUnavailable?: boolean;
+    shareToken: string;
+    userId: number;
+    nonce: string;
+    onError: (failed: boolean) => void;
+}) {
+    const item = Number(payload?.item.id),
+        version = Number(payload?.version.id);
+    const write = useProgressWriter({
+        item,
+        version,
+        enabled,
+        shareToken,
+        userId,
+        nonce,
+        onError,
+    });
     // A member's page turn made while saved progress loads must survive even
     // though it was observed before readiness. Engine-only updates (the
     // opening chapter, a reflow key) carry no user_initiated flag and are not
@@ -230,26 +278,13 @@ export function useReaderProgress({
             readyAt.current <= 0 ||
             !isReaderProgressSessionCurrent(userId, nonce) ||
             !location?.key ||
-            !writerRef.current ||
             ((location.observed_at < readyAt.current ||
                 (savedProgressUnavailable === true && location.user_initiated !== true)) &&
                 !turnedBeforeReady)
         )
             return;
         if (turnedBeforeReady) preReadyTurnRef.current = null;
-        const value = {
-            item_id: item,
-            version_id: version,
-            format: location.format,
-            locator: location.locator,
-            progress_percent: location.progress_percent,
-            observed_at: location.observed_at,
-        };
-        if (!isPendingReaderProgress(value, { userId, itemId: item, versionId: version })) {
-            errorRef.current(true);
-            return;
-        }
-        writerRef.current.update(value);
+        write(location);
     }, [
         enabled,
         loading,
@@ -261,5 +296,6 @@ export function useReaderProgress({
         userId,
         nonce,
         shareToken,
+        write,
     ]);
 }

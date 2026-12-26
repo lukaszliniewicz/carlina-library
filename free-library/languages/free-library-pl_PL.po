@@ -22307,10 +22307,6 @@ msgstr "Ten klucz został już użyty dla innego wydania. Wybierz nowy."
 msgid "The original file is not a file of this item."
 msgstr "Plik oryginalny nie należy do tego elementu."
 
-#: free-library/includes/services/class-free-library-edition-service.php:1089
-msgid "An edition cannot be made from this file. It has to be a PDF that the item still has."
-msgstr "Z tego pliku nie można utworzyć wydania. Musi to być plik PDF, który element nadal zawiera."
-
 #: free-library/includes/services/class-free-library-edition-service.php:1090
 msgid "The original file has changed since the edition was made from it."
 msgstr "Plik oryginalny zmienił się od czasu, gdy utworzono z niego wydanie."
@@ -22461,15 +22457,6 @@ msgstr "Zobaczą ją czytelnicy."
 msgid "Editions to look at"
 msgstr "Wydania do przejrzenia"
 
-#. translators: %s: number of e-books that a program made.
-#: src/components/editions/WaitingEditions.tsx:120
-#, js-format
-msgid "%s e-book made by machine from a file of this library. Readers do not see it before you publish it."
-msgid_plural "%s e-books made by machine from files of this library. Readers do not see them before you publish them."
-msgstr[0] "%s e-book utworzony automatycznie z pliku z tej biblioteki. Czytelnicy nie zobaczą go, dopóki go nie opublikujesz."
-msgstr[1] "%s e-booki utworzone automatycznie z plików z tej biblioteki. Czytelnicy nie zobaczą ich, dopóki ich nie opublikujesz."
-msgstr[2] "%s e-booków utworzonych automatycznie z plików z tej biblioteki. Czytelnicy nie zobaczą ich, dopóki ich nie opublikujesz."
-
 #. translators: %s: title of a book.
 #: src/components/editions/WaitingEditions.tsx:135
 #, js-format
@@ -22599,3 +22586,264 @@ msgstr "Opublikowano za pozwoleniem: %s"
 #: free-library/includes/services/class-free-library-edition-service.php:1107
 msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
 msgstr "Przesłany plik można otworzyć pod jego własnym adresem, więc czytelnicy mogliby go zobaczyć przed publikacją. Prześlij go do Biblioteki ponownie."
+
+#: free-library/includes/core/class-free-library-router.php:1780
+#: src/components/item-view/DownloadSection.tsx:154
+#: src/components/item-view/ItemReadPanel.tsx:292
+#: src/components/item-view/ItemSidebarActions.tsx:205
+msgid "Listen"
+msgstr "Słuchaj"
+
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:349
+msgid "A place in a recording has the format audio."
+msgstr "Miejsce w nagraniu ma format „audio”."
+
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1525
+msgid "The locator of a recording needs format audio, seconds and a duration or null."
+msgstr "Lokalizator nagrania wymaga formatu „audio”, liczby sekund oraz czasu trwania lub wartości null."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1158
+msgid "An edition cannot be made from this file. An e-book is made from a PDF, a recording from a PDF or an EPUB, and the item has to still have it."
+msgstr "Z tego pliku nie można utworzyć wydania. E-book tworzy się z pliku PDF, a nagranie z pliku PDF lub EPUB, przy czym element musi nadal zawierać ten plik."
+
+#: free-library/includes/services/class-free-library-edition-service.php:1172
+#: free-library/includes/services/class-free-library-item-file-service.php:4780
+msgid "The uploaded file is not a recording. Upload an MP3, M4A, M4B, Ogg, WAV or FLAC file."
+msgstr "Przesłany plik nie jest nagraniem. Prześlij plik MP3, M4A, M4B, Ogg, WAV lub FLAC."
+
+#: free-library/includes/services/class-free-library-item-file-service.php:4781
+msgid "A recording cannot be replaced in place. Add the new one beside it and move the old one to the trash."
+msgstr "Nagrania nie można podmienić. Dodaj nowe obok niego, a stare przenieś do kosza."
+
+#. translators: 1: file format such as EPUB, 2: file name.
+#: src/components/editions/editionWords.ts:12
+#, js-format
+msgid "Audiobook made from the %1$s “%2$s”"
+msgstr "Audiobook utworzony z pliku %1$s „%2$s”"
+
+#. translators: %s: file format such as EPUB.
+#: src/components/editions/editionWords.ts:18
+#, js-format
+msgid "Audiobook made from the %s"
+msgstr "Audiobook utworzony z pliku %s"
+
+#: src/components/editions/editionWords.ts:37
+msgid "Listen to it"
+msgstr "Posłuchaj"
+
+#: src/components/editions/editionWords.ts:53
+#, js-format
+msgid "Voice: %s."
+msgstr "Głos: %s."
+
+#. translators: %s: number of e-books and audiobooks that a program made.
+#: src/components/editions/WaitingEditions.tsx:121
+#, js-format
+msgid "%s edition made by machine from a file of this library. Readers do not see it before you publish it."
+msgid_plural "%s editions made by machine from files of this library. Readers do not see them before you publish them."
+msgstr[0] "%s wydanie utworzone automatycznie z pliku z tej biblioteki. Czytelnicy nie zobaczą go, dopóki go nie opublikujesz."
+msgstr[1] "%s wydania utworzone automatycznie z plików z tej biblioteki. Czytelnicy nie zobaczą ich, dopóki ich nie opublikujesz."
+msgstr[2] "%s wydań utworzonych automatycznie z plików z tej biblioteki. Czytelnicy nie zobaczą ich, dopóki ich nie opublikujesz."
+
+#: src/components/form/EditionNote.tsx:68
+msgid "Readers can listen to the audiobook now."
+msgstr "Czytelnicy mogą już słuchać audiobooka."
+
+#: src/components/item-view/ItemReadPanel.tsx:187
+msgid "Continue listening"
+msgstr "Słuchaj dalej"
+
+#: src/components/item-view/ItemReadPanel.tsx:224
+#: src/components/reader/ReaderView.tsx:1029
+msgid "Listen instead"
+msgstr "Posłuchaj zamiast tego"
+
+#: src/components/item-view/ItemReadPanel.tsx:295
+msgid "Plays here and remembers your place."
+msgstr "Odtwarza się tutaj i zapamiętuje Twoje miejsce."
+
+#. translators: %d: number of a chapter that has no name.
+#: src/components/listen/ChapterList.tsx:9
+#, js-format
+msgid "Chapter %d"
+msgstr "Rozdział %d"
+
+#. translators: %d: number of hours.
+#: src/components/listen/listeningTime.ts:26
+#, js-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] "%d godzina"
+msgstr[1] "%d godziny"
+msgstr[2] "%d godzin"
+
+#. translators: %d: number of minutes.
+#: src/components/listen/listeningTime.ts:29
+#: src/components/listen/Player.tsx:236
+#, js-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d minuta"
+msgstr[1] "%d minuty"
+msgstr[2] "%d minut"
+
+#. translators: %d: number of seconds.
+#: src/components/listen/listeningTime.ts:32
+#, js-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d sekunda"
+msgstr[1] "%d sekundy"
+msgstr[2] "%d sekund"
+
+#. translators: 1: hours, 2: minutes. Time that is left of a recording.
+#: src/components/listen/listeningTime.ts:42
+#, js-format
+msgid "%1$d h %2$d min left"
+msgstr "Zostało %1$d godz. %2$d min"
+
+#. translators: %d: minutes. Time that is left of a recording.
+#: src/components/listen/listeningTime.ts:48
+#, js-format
+msgid "%d min left"
+msgstr "Zostało %d min"
+
+#: src/components/listen/ListenView.tsx:107
+msgid "Unable to open this recording"
+msgstr "Nie można otworzyć tego nagrania"
+
+#: src/components/listen/ListenView.tsx:120
+msgid "Loading the recording…"
+msgstr "Ładowanie nagrania…"
+
+#: src/components/listen/ListenView.tsx:165
+msgid "Listeners do not see this file yet"
+msgstr "Słuchacze jeszcze nie widzą tego pliku"
+
+#: src/components/listen/ListenView.tsx:172
+msgid "More of this work"
+msgstr "Więcej o tym dziele"
+
+#: src/components/listen/ListenView.tsx:176
+msgid "Details and files"
+msgstr "Szczegóły i pliki"
+
+#: src/components/listen/ListenView.tsx:198 src/components/ScrollToTop.tsx:74
+msgid "Recording"
+msgstr "Nagranie"
+
+#. translators: %d: number of a file that has no name.
+#: src/components/listen/ListenView.tsx:218
+#, js-format
+msgid "Recording %d"
+msgstr "Nagranie %d"
+
+#: src/components/listen/ListenView.tsx:228
+msgid "Your saved place could not be read, so this begins at the beginning."
+msgstr "Nie można odczytać zapisanego miejsca, więc odtwarzanie zaczyna się od początku."
+
+#: src/components/listen/ListenView.tsx:247
+msgid "Your place could not be saved. It will be tried again."
+msgstr "Nie można zapisać Twojego miejsca. Zapis zostanie ponowiony."
+
+#: src/components/listen/Player.tsx:142
+msgid "Player"
+msgstr "Odtwarzacz"
+
+#: src/components/listen/Player.tsx:172
+msgid "Place in the chapter"
+msgstr "Miejsce w rozdziale"
+
+#: src/components/listen/Player.tsx:173
+msgid "Place in the recording"
+msgstr "Miejsce w nagraniu"
+
+#: src/components/listen/Player.tsx:193
+msgid "This browser cannot play the file. You can download it from its page."
+msgstr "Ta przeglądarka nie może odtworzyć tego pliku. Możesz go pobrać z jego strony."
+
+#: src/components/listen/Player.tsx:197
+msgid "The recording stopped loading. Check your connection and press play again."
+msgstr "Nagranie przestało się wczytywać. Sprawdź połączenie i ponownie naciśnij przycisk odtwarzania."
+
+#: src/components/listen/Player.tsx:206
+msgid "Speed"
+msgstr "Prędkość"
+
+#: src/components/listen/Player.tsx:223
+msgid "Sleep timer"
+msgstr "Wyłącznik czasowy"
+
+#: src/components/listen/Player.tsx:243
+msgid "End of this chapter"
+msgstr "Koniec tego rozdziału"
+
+#. translators: %d: number of minutes until the recording stops by itself.
+#: src/components/listen/Player.tsx:258
+#, js-format
+msgid "Stops in %d min"
+msgstr "Zatrzyma się za %d min"
+
+#: src/components/listen/Player.tsx:268
+msgid "Chapters"
+msgstr "Rozdziały"
+
+#: src/components/listen/PlayerControls.tsx:67
+msgid "Previous chapter"
+msgstr "Poprzedni rozdział"
+
+#: src/components/listen/PlayerControls.tsx:68
+msgid "Next chapter"
+msgstr "Następny rozdział"
+
+#. translators: %d: number of seconds.
+#: src/components/listen/PlayerControls.tsx:90
+#, js-format
+msgid "Back %d seconds"
+msgstr "Cofnij o %d sekund"
+
+#: src/components/listen/PlayerControls.tsx:98
+msgid "Play"
+msgstr "Odtwórz"
+
+#. translators: %d: number of seconds.
+#: src/components/listen/PlayerControls.tsx:120
+#, js-format
+msgid "Forward %d seconds"
+msgstr "Przewiń o %d sekund do przodu"
+
+#. translators: 1: time heard, such as "4 minutes 5 seconds", 2: length of the chapter or recording.
+#: src/components/listen/PositionSlider.tsx:50
+#, js-format
+msgid "%1$s of %2$s"
+msgstr "%1$s, długość: %2$s"
+
+#. translators: %s: date the member last listened to the book.
+#: src/components/my-library/ContinueReadingStrip.tsx:123
+#, js-format
+msgid "listened %s"
+msgstr "słuchane %s"
+
+#: src/components/my-library/readingLocator.ts:71
+#, js-format
+msgid "Continue listening to %s"
+msgstr "Słuchaj dalej: %s"
+
+#: src/components/my-library/SavedBookRow.tsx:87
+msgctxt "book status: being listened to"
+msgid "Listening"
+msgstr "W trakcie słuchania"
+
+#: src/components/my-library/SavedBookRow.tsx:155
+msgid "Start listening"
+msgstr "Zacznij słuchać"
+
+#. translators: %s: file format such as EPUB.
+#: src/editions/edition.ts:62
+#, js-format
+msgid "Read by a synthetic voice from the %s. It may contain mistakes."
+msgstr "Czytane syntetycznym głosem na podstawie pliku %s. Może zawierać błędy."
+
+#: src/editions/edition.ts:68
+msgid "Read by a synthetic voice. It may contain mistakes."
+msgstr "Czytane syntetycznym głosem. Może zawierać błędy."

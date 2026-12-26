@@ -1690,7 +1690,7 @@ pe_assert( false !== $pe_listing_at && 'index.php?page_id=23&free_library_conten
 pe_assert( array( 'top' ) === array_values( array_unique( array_column( $pe_rules, 2 ) ) ), 'every-library-rule-is-a-top-rule' );
 pe_assert( '^library/reader/([0-9]+)/?$' === Free_Library_Router::reader_rule( 'library' ) && in_array( Free_Library_Router::reader_rule( 'library' ), $pe_regexes, true ), 'the-reader-rule-is-the-registered-reader-route' );
 pe_assert( count( $pe_rules ) - 1 === $pe_fallback_at, 'fallback-rule-is-registered-last-among-the-library-rules' );
-pe_assert( 4 === Free_Library_Router::REWRITE_RULES_VERSION, 'rewrite-version-is-bumped-so-installs-flush-once' );
+pe_assert( 5 === Free_Library_Router::REWRITE_RULES_VERSION, 'rewrite-version-is-bumped-so-installs-flush-once' );
 $pe_reader_prefixed = Free_Library_Router::prefixed_reader_rule( 'library' );
 $pe_view_prefixed   = Free_Library_Router::prefixed_view_rule( 'library' );
 $pe_reader_at       = array_search( $pe_reader_prefixed, $pe_regexes, true );
@@ -1716,6 +1716,18 @@ foreach ( array( 'pl/library/author/ada/', 'pl/library/collection/shelf/', 'pl/l
 }
 pe_assert( '^library/author/([^/]+)/?$' === $pe_first_match( 'library/author/ada/' ), 'bare-paths-keep-their-rules' );
 pe_assert( '' === $pe_first_match( 'pl/about/' ), 'other-prefixed-site-paths-are-not-the-librarys' );
+
+// The player's page has its own rules and is an ordinary page, not the reader.
+$pe_listen          = Free_Library_Router::listen_rule( 'library' );
+$pe_listen_prefixed = Free_Library_Router::prefixed_listen_rule( 'library' );
+pe_assert( $pe_listen === $pe_first_match( 'library/listen/4/' ) && $pe_listen_prefixed === $pe_first_match( 'pl/library/listen/4' ), 'the-player-has-its-own-rules-bare-and-prefixed' );
+pe_assert( $pe_fallback === $pe_first_match( 'pl/library/listen/x/' ), 'a-player-address-without-a-version-reaches-the-fallback' );
+foreach ( array( $pe_listen, $pe_listen_prefixed ) as $pe_rule ) {
+	pe_reset_request();
+	$GLOBALS['wp'] = (object) array( 'matched_rule' => $pe_rule );
+	pe_assert( false === Free_Library_Router::is_reader_document(), 'the-player-is-no-reader-address' );
+}
+unset( $GLOBALS['wp'] );
 
 // LOC-05d. The prefixed listing is served for a launched language only.
 pe_reset_request();
@@ -1796,6 +1808,7 @@ pe_assert( false === Free_Library_Router::is_reader_document(), 'no-matched-rout
 foreach ( array(
 	array( '/pl/library/reader/4/', $pe_reader_prefixed, array( 'free_library_view' => 'reader', 'free_library_reader_version_id' => '4' ), 'reader' ),
 	array( '/pl/library/my-library/', $pe_view_prefixed, array( 'free_library_view' => 'my-library' ), 'my-library' ),
+	array( '/pl/library/listen/4/', $pe_listen_prefixed, array( 'free_library_view' => 'listen', 'free_library_reader_version_id' => '4' ), 'listen' ),
 ) as list( $pe_path, $pe_rule, $pe_vars, $pe_name ) ) {
 	pe_reset_request();
 	$GLOBALS['wp']            = (object) array( 'matched_rule' => $pe_rule );

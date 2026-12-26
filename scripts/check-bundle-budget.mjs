@@ -67,7 +67,9 @@ const budgets = {
     // of the item form; measured 5,356,809 raw / 1,467,334 gzip.
     // Editions made by machine: the list of those that wait, publishing them and the rights of an item, with
     // their texts; measured 5,430,849 raw / 1,490,674 gzip.
-    total: { raw: 5_485_000, gzip: 1_506_000 },
+    // Listening: the player, a lazy chunk of its own (42 KB), and Listen on the item page and in My Library;
+    // measured 5,491,061 raw / 1,509,703 gzip.
+    total: { raw: 5_546_000, gzip: 1_525_000 },
 };
 
 const measured = (path) => {

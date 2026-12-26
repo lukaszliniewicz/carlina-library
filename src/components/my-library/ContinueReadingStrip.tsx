@@ -4,7 +4,11 @@ import { Link } from 'react-router-dom';
 import FauxCover from '../FauxCover';
 import CoverImage from '../cover/CoverImage';
 import type { LibraryListItem } from '../../utils/itemListRecords';
-import { getReadingProgressLocationLabel } from './readingLocator';
+import {
+    continueLabel,
+    getReadingProgressLocationLabel,
+    readingFormatLabel,
+} from './readingLocator';
 import {
     clampReadingPercent,
     formatReadingAnnotationDate,
@@ -102,7 +106,8 @@ export default function ContinueReadingStrip({
                     const title =
                         book?.title || read.item?.title || __('Untitled resource', 'free-library');
                     const percent = clampReadingPercent(Number(read.progress_percent));
-                    const format = read.format.toUpperCase();
+                    const isRecording = read.format === 'audio';
+                    const format = readingFormatLabel(read.format);
                     const location = getReadingProgressLocationLabel(read);
                     const lastRead = formatReadingAnnotationDate(
                         read.last_read_at || read.updated_at,
@@ -112,11 +117,17 @@ export default function ContinueReadingStrip({
                         // The bar is decorative; the share read is said in words when no page is.
                         location && location !== format ? location : `${Math.round(percent)}%`,
                         lastRead
-                            ? sprintf(
-                                  /* translators: %s: date the member last read the book. */
-                                  __('read %s', 'free-library'),
-                                  lastRead,
-                              )
+                            ? isRecording
+                                ? sprintf(
+                                      /* translators: %s: date the member last listened to the book. */
+                                      __('listened %s', 'free-library'),
+                                      lastRead,
+                                  )
+                                : sprintf(
+                                      /* translators: %s: date the member last read the book. */
+                                      __('read %s', 'free-library'),
+                                      lastRead,
+                                  )
                             : '',
                     ].filter(Boolean);
                     const destination = readerDestination(getReadingProgressReaderPath(read));
@@ -155,11 +166,7 @@ export default function ContinueReadingStrip({
                                 </span>
                                 <Link
                                     to={destination}
-                                    aria-label={sprintf(
-                                        /* translators: %s: book title. */
-                                        __('Continue reading %s', 'free-library'),
-                                        title,
-                                    )}
+                                    aria-label={continueLabel(isRecording, title)}
                                     className={`mt-3 self-start ${primaryButtonClass}`}
                                 >
                                     {__('Continue', 'free-library')}

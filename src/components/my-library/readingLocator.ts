@@ -1,4 +1,6 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
+import { savedSeconds } from '../listen/listeningPlace';
+import { clockTime } from '../listen/listeningTime';
 import type { ReadingAnnotation, ReadingProgress } from './workspaceRecords';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -58,13 +60,29 @@ export function getReaderLocatorPlace(locator: unknown): ReaderLocatorPlace {
     };
 }
 
+/** What a saved place is in, as its row names it: PDF, EPUB, or a recording. */
+export const readingFormatLabel = (format: string): string =>
+    format === 'audio' ? __('Audio', 'free-library') : format.toUpperCase();
+
+/** Names the book on a button that says only "Continue". */
+export const continueLabel = (isRecording: boolean, title: string): string =>
+    isRecording
+        ? /* translators: %s: book title. */
+          sprintf(__('Continue listening to %s', 'free-library'), title)
+        : /* translators: %s: book title. */
+          sprintf(__('Continue reading %s', 'free-library'), title);
+
 export function getReaderLocatorLocationLabel(locator: unknown, fallbackFormat?: string): string {
+    const seconds = fallbackFormat === 'audio' ? savedSeconds(locator) : null;
+    if (seconds !== null) return clockTime(seconds);
     const location = readLocator(locator);
     if (location.page !== undefined && location.page > 0)
         return `${__('Page', 'free-library')} ${location.page}`;
     if (location.progress !== undefined && location.progress > 0)
         return `${Math.round(location.progress)}%`;
-    return fallbackFormat ? fallbackFormat.toUpperCase() : __('Saved location', 'free-library');
+    return fallbackFormat
+        ? readingFormatLabel(fallbackFormat)
+        : __('Saved location', 'free-library');
 }
 
 /** How far into the book a saved location lies, where its locator says; otherwise 0. */

@@ -9,7 +9,7 @@ export interface ReaderProgressContext {
 export interface PendingReaderProgress {
     item_id: number;
     version_id: number;
-    format: 'pdf' | 'epub';
+    format: 'pdf' | 'epub' | 'audio';
     locator: unknown;
     progress_percent: number;
     observed_at: number;
@@ -75,7 +75,7 @@ export const isPendingReaderProgress = (
     return (
         Reflect.get(value, 'item_id') === context.itemId &&
         Reflect.get(value, 'version_id') === context.versionId &&
-        (Reflect.get(value, 'format') === 'pdf' || Reflect.get(value, 'format') === 'epub') &&
+        ['pdf', 'epub', 'audio'].includes(String(Reflect.get(value, 'format'))) &&
         'locator' in value &&
         validPercent(Reflect.get(value, 'progress_percent')) &&
         typeof Reflect.get(value, 'observed_at') === 'number' &&

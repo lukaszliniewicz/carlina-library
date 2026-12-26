@@ -1,5 +1,6 @@
 import apiFetch from '@wordpress/api-fetch';
 import { useCallback, useEffect, useState } from '@wordpress/element';
+import { shareTokenHeaders } from '../../hooks/useShareToken';
 import { readBookmarkState } from '../../services/bookmarks';
 import { readReadingProgressRecord, type ReadingProgress } from '../../services/readingRecords';
 
@@ -28,6 +29,20 @@ const idle: Omit<ItemReaderState, 'retry'> = {
     savedFailed: false,
 };
 
+/** Where somebody signed in was last in this item, in a text or a recording. */
+export async function readItemPlace(
+    itemId: number,
+    shareToken: string,
+    signal: AbortSignal,
+): Promise<ReadingProgress | null> {
+    const value = await apiFetch<unknown>({
+        path: `reader/progress?item_id=${itemId}&with_recordings=1`,
+        headers: shareTokenHeaders(shareToken),
+        signal,
+    });
+    return value === null ? null : readReadingProgressRecord(value);
+}
+
 /**
  * A signed-in reader's place in this book and whether it is in My Books. Two
  * small reads, made only for a signed-in person on a book they may read.
@@ -36,6 +51,7 @@ export function useItemReaderState(
     itemId: number,
     userId: number,
     enabled: boolean,
+    shareToken = '',
 ): ItemReaderState {
     const [attempt, setAttempt] = useState(0);
     const [state, setState] = useState<{
@@ -58,14 +74,8 @@ export function useItemReaderState(
                 savedFailed: false,
             },
         });
-        const progress = apiFetch<unknown>({
-            path: `reader/progress?item_id=${itemId}`,
-            signal: controller.signal,
-        })
-            .then((value) => ({
-                ok: true,
-                value: value === null ? null : readReadingProgressRecord(value),
-            }))
+        const progress = readItemPlace(itemId, shareToken, controller.signal)
+            .then((value) => ({ ok: true, value }))
             .catch(() => ({ ok: false, value: null }));
         const saved = readBookmarkState(userId, itemId, controller.signal)
             .then((value) => ({ ok: true, value }))
@@ -84,7 +94,7 @@ export function useItemReaderState(
             });
         });
         return () => controller.abort();
-    }, [key, itemId, userId]);
+    }, [key, itemId, userId, shareToken]);
 
     return { ...(state.key === key ? state.value : idle), retry };
 }

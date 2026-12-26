@@ -23,6 +23,7 @@ const CollectionView = lazy(() => import('./components/CollectionView'));
 const Manage = lazy(() => import('./components/Manage'));
 const MyLibrary = lazy(() => import('./components/MyLibrary'));
 const ReaderView = lazy(() => import('./components/reader/ReaderView'));
+const ListenView = lazy(() => import('./components/listen/ListenView'));
 const EmbedItem = lazy(() => import('./components/EmbedItem'));
 const EmbedCollection = lazy(() => import('./components/EmbedCollection'));
 
@@ -258,6 +259,14 @@ const AppRoutes = ({
                                         <CollectionView
                                             initialData={getInitialData('collection')}
                                         />
+                                    </AppearanceSurface>
+                                }
+                            />
+                            <Route
+                                path="/listen/:versionId"
+                                element={
+                                    <AppearanceSurface className="fl-item-page">
+                                        <ListenView />
                                     </AppearanceSurface>
                                 }
                             />

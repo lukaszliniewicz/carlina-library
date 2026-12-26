@@ -22169,10 +22169,6 @@ msgstr "यह कुंजी पहले ही किसी अन्य स
 msgid "The original file is not a file of this item."
 msgstr "मूल फ़ाइल इस आइटम की फ़ाइल नहीं है।"
 
-#: free-library/includes/services/class-free-library-edition-service.php:1089
-msgid "An edition cannot be made from this file. It has to be a PDF that the item still has."
-msgstr "इस फ़ाइल से संस्करण नहीं बनाया जा सकता। यह ऐसी PDF होनी चाहिए जो अब भी आइटम में मौजूद हो।"
-
 #: free-library/includes/services/class-free-library-edition-service.php:1090
 msgid "The original file has changed since the edition was made from it."
 msgstr "इस फ़ाइल से संस्करण बनने के बाद मूल फ़ाइल बदल गई है।"
@@ -22323,14 +22319,6 @@ msgstr "यह पाठकों को दिखती है।"
 msgid "Editions to look at"
 msgstr "जाँचे जाने वाले संस्करण"
 
-#. translators: %s: number of e-books that a program made.
-#: src/components/editions/WaitingEditions.tsx:120
-#, js-format
-msgid "%s e-book made by machine from a file of this library. Readers do not see it before you publish it."
-msgid_plural "%s e-books made by machine from files of this library. Readers do not see them before you publish them."
-msgstr[0] "इस लाइब्रेरी की एक फ़ाइल से मशीन द्वारा बनी %s ई-पुस्तक। आपके प्रकाशित करने से पहले यह पाठकों को नहीं दिखती।"
-msgstr[1] "इस लाइब्रेरी की फ़ाइलों से मशीन द्वारा बनी %s ई-पुस्तकें। आपके प्रकाशित करने से पहले ये पाठकों को नहीं दिखतीं।"
-
 #. translators: %s: title of a book.
 #: src/components/editions/WaitingEditions.tsx:135
 #, js-format
@@ -22460,3 +22448,260 @@ msgstr "%s की अनुमति से प्रकाशित"
 #: free-library/includes/services/class-free-library-edition-service.php:1107
 msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
 msgstr "अपलोड की गई फ़ाइल अपने ही पते से खोली जा सकती है, इसलिए पाठक उसे प्रकाशन से पहले देख सकते हैं। उसे लाइब्रेरी में फिर से अपलोड करें।"
+
+#: free-library/includes/core/class-free-library-router.php:1780
+#: src/components/item-view/DownloadSection.tsx:154
+#: src/components/item-view/ItemReadPanel.tsx:292
+#: src/components/item-view/ItemSidebarActions.tsx:205
+msgid "Listen"
+msgstr "सुनें"
+
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:349
+msgid "A place in a recording has the format audio."
+msgstr "रिकॉर्डिंग में किसी जगह का फ़ॉर्मैट audio होता है।"
+
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1525
+msgid "The locator of a recording needs format audio, seconds and a duration or null."
+msgstr "रिकॉर्डिंग के लोकेटर में audio फ़ॉर्मैट, सेकंड और अवधि (या null) होना ज़रूरी है।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1158
+msgid "An edition cannot be made from this file. An e-book is made from a PDF, a recording from a PDF or an EPUB, and the item has to still have it."
+msgstr "इस फ़ाइल से संस्करण नहीं बनाया जा सकता। ई-पुस्तक PDF से और रिकॉर्डिंग PDF या EPUB से बनती है, और वह फ़ाइल अब भी आइटम में होनी चाहिए।"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1172
+#: free-library/includes/services/class-free-library-item-file-service.php:4780
+msgid "The uploaded file is not a recording. Upload an MP3, M4A, M4B, Ogg, WAV or FLAC file."
+msgstr "अपलोड की गई फ़ाइल रिकॉर्डिंग नहीं है। MP3, M4A, M4B, Ogg, WAV या FLAC फ़ाइल अपलोड करें।"
+
+#: free-library/includes/services/class-free-library-item-file-service.php:4781
+msgid "A recording cannot be replaced in place. Add the new one beside it and move the old one to the trash."
+msgstr "रिकॉर्डिंग को उसी जगह पर बदला नहीं जा सकता। नई रिकॉर्डिंग उसके साथ जोड़ें और पुरानी को ट्रैश में भेजें।"
+
+#. translators: 1: file format such as EPUB, 2: file name.
+#: src/components/editions/editionWords.ts:12
+#, js-format
+msgid "Audiobook made from the %1$s “%2$s”"
+msgstr "%1$s “%2$s” से बनी ऑडियोबुक"
+
+#. translators: %s: file format such as EPUB.
+#: src/components/editions/editionWords.ts:18
+#, js-format
+msgid "Audiobook made from the %s"
+msgstr "%s से बनी ऑडियोबुक"
+
+#: src/components/editions/editionWords.ts:37
+msgid "Listen to it"
+msgstr "इसे सुनें"
+
+#: src/components/editions/editionWords.ts:53
+#, js-format
+msgid "Voice: %s."
+msgstr "आवाज़: %s।"
+
+#. translators: %s: number of e-books and audiobooks that a program made.
+#: src/components/editions/WaitingEditions.tsx:121
+#, js-format
+msgid "%s edition made by machine from a file of this library. Readers do not see it before you publish it."
+msgid_plural "%s editions made by machine from files of this library. Readers do not see them before you publish them."
+msgstr[0] "इस लाइब्रेरी की एक फ़ाइल से मशीन द्वारा बना %s संस्करण। आपके प्रकाशित करने से पहले यह पाठकों को नहीं दिखता।"
+msgstr[1] "इस लाइब्रेरी की फ़ाइलों से मशीन द्वारा बने %s संस्करण। आपके प्रकाशित करने से पहले ये पाठकों को नहीं दिखते।"
+
+#: src/components/form/EditionNote.tsx:68
+msgid "Readers can listen to the audiobook now."
+msgstr "पाठक अब ऑडियोबुक सुन सकते हैं।"
+
+#: src/components/item-view/ItemReadPanel.tsx:187
+msgid "Continue listening"
+msgstr "सुनना जारी रखें"
+
+#: src/components/item-view/ItemReadPanel.tsx:224
+#: src/components/reader/ReaderView.tsx:1029
+msgid "Listen instead"
+msgstr "इसके बजाय सुनें"
+
+#: src/components/item-view/ItemReadPanel.tsx:295
+msgid "Plays here and remembers your place."
+msgstr "यहीं चलती है और आपकी जगह याद रखती है।"
+
+#. translators: %d: number of a chapter that has no name.
+#: src/components/listen/ChapterList.tsx:9
+#, js-format
+msgid "Chapter %d"
+msgstr "अध्याय %d"
+
+#. translators: %d: number of hours.
+#: src/components/listen/listeningTime.ts:26
+#, js-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] "%d घंटा"
+msgstr[1] "%d घंटे"
+
+#. translators: %d: number of minutes.
+#: src/components/listen/listeningTime.ts:29
+#: src/components/listen/Player.tsx:236
+#, js-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d मिनट"
+msgstr[1] "%d मिनट"
+
+#. translators: %d: number of seconds.
+#: src/components/listen/listeningTime.ts:32
+#, js-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d सेकंड"
+msgstr[1] "%d सेकंड"
+
+#. translators: 1: hours, 2: minutes. Time that is left of a recording.
+#: src/components/listen/listeningTime.ts:42
+#, js-format
+msgid "%1$d h %2$d min left"
+msgstr "%1$d घं. %2$d मि. शेष"
+
+#. translators: %d: minutes. Time that is left of a recording.
+#: src/components/listen/listeningTime.ts:48
+#, js-format
+msgid "%d min left"
+msgstr "%d मि. शेष"
+
+#: src/components/listen/ListenView.tsx:107
+msgid "Unable to open this recording"
+msgstr "यह रिकॉर्डिंग नहीं खोली जा सकी"
+
+#: src/components/listen/ListenView.tsx:120
+msgid "Loading the recording…"
+msgstr "रिकॉर्डिंग लोड हो रही है…"
+
+#: src/components/listen/ListenView.tsx:165
+msgid "Listeners do not see this file yet"
+msgstr "श्रोताओं को यह फ़ाइल अभी नहीं दिखती"
+
+#: src/components/listen/ListenView.tsx:172
+msgid "More of this work"
+msgstr "इस रचना से जुड़े और विकल्प"
+
+#: src/components/listen/ListenView.tsx:176
+msgid "Details and files"
+msgstr "विवरण और फ़ाइलें"
+
+#: src/components/listen/ListenView.tsx:198 src/components/ScrollToTop.tsx:74
+msgid "Recording"
+msgstr "रिकॉर्डिंग"
+
+#. translators: %d: number of a file that has no name.
+#: src/components/listen/ListenView.tsx:218
+#, js-format
+msgid "Recording %d"
+msgstr "रिकॉर्डिंग %d"
+
+#: src/components/listen/ListenView.tsx:228
+msgid "Your saved place could not be read, so this begins at the beginning."
+msgstr "आपकी सहेजी गई जगह पढ़ी नहीं जा सकी, इसलिए शुरुआत आरंभ से होगी।"
+
+#: src/components/listen/ListenView.tsx:247
+msgid "Your place could not be saved. It will be tried again."
+msgstr "आपकी जगह सहेजी नहीं जा सकी। दोबारा कोशिश की जाएगी।"
+
+#: src/components/listen/Player.tsx:142
+msgid "Player"
+msgstr "प्लेयर"
+
+#: src/components/listen/Player.tsx:172
+msgid "Place in the chapter"
+msgstr "अध्याय में स्थिति"
+
+#: src/components/listen/Player.tsx:173
+msgid "Place in the recording"
+msgstr "रिकॉर्डिंग में स्थिति"
+
+#: src/components/listen/Player.tsx:193
+msgid "This browser cannot play the file. You can download it from its page."
+msgstr "यह ब्राउज़र इस फ़ाइल को नहीं चला सकता। आप इसे इसके पेज से डाउनलोड कर सकते हैं।"
+
+#: src/components/listen/Player.tsx:197
+msgid "The recording stopped loading. Check your connection and press play again."
+msgstr "रिकॉर्डिंग लोड होना रुक गया। अपना कनेक्शन जाँचें और चलाने का बटन फिर से दबाएँ।"
+
+#: src/components/listen/Player.tsx:206
+msgid "Speed"
+msgstr "गति"
+
+#: src/components/listen/Player.tsx:223
+msgid "Sleep timer"
+msgstr "स्लीप टाइमर"
+
+#: src/components/listen/Player.tsx:243
+msgid "End of this chapter"
+msgstr "इस अध्याय के अंत में"
+
+#. translators: %d: number of minutes until the recording stops by itself.
+#: src/components/listen/Player.tsx:258
+#, js-format
+msgid "Stops in %d min"
+msgstr "%d मिनट में रुकेगा"
+
+#: src/components/listen/Player.tsx:268
+msgid "Chapters"
+msgstr "अध्याय"
+
+#: src/components/listen/PlayerControls.tsx:67
+msgid "Previous chapter"
+msgstr "पिछला अध्याय"
+
+#: src/components/listen/PlayerControls.tsx:68
+msgid "Next chapter"
+msgstr "अगला अध्याय"
+
+#. translators: %d: number of seconds.
+#: src/components/listen/PlayerControls.tsx:90
+#, js-format
+msgid "Back %d seconds"
+msgstr "%d सेकंड पीछे"
+
+#: src/components/listen/PlayerControls.tsx:98
+msgid "Play"
+msgstr "चलाएँ"
+
+#. translators: %d: number of seconds.
+#: src/components/listen/PlayerControls.tsx:120
+#, js-format
+msgid "Forward %d seconds"
+msgstr "%d सेकंड आगे"
+
+#. translators: 1: time heard, such as "4 minutes 5 seconds", 2: length of the chapter or recording.
+#: src/components/listen/PositionSlider.tsx:50
+#, js-format
+msgid "%1$s of %2$s"
+msgstr "%1$s, कुल %2$s"
+
+#. translators: %s: date the member last listened to the book.
+#: src/components/my-library/ContinueReadingStrip.tsx:123
+#, js-format
+msgid "listened %s"
+msgstr "%s को सुना"
+
+#: src/components/my-library/readingLocator.ts:71
+#, js-format
+msgid "Continue listening to %s"
+msgstr "%s सुनना जारी रखें"
+
+#: src/components/my-library/SavedBookRow.tsx:87
+msgctxt "book status: being listened to"
+msgid "Listening"
+msgstr "सुनना जारी"
+
+#: src/components/my-library/SavedBookRow.tsx:155
+msgid "Start listening"
+msgstr "सुनना शुरू करें"
+
+#. translators: %s: file format such as EPUB.
+#: src/editions/edition.ts:62
+#, js-format
+msgid "Read by a synthetic voice from the %s. It may contain mistakes."
+msgstr "%s से कृत्रिम आवाज़ में पढ़ा गया। इसमें गलतियाँ हो सकती हैं।"
+
+#: src/editions/edition.ts:68
+msgid "Read by a synthetic voice. It may contain mistakes."
+msgstr "कृत्रिम आवाज़ में पढ़ा गया। इसमें गलतियाँ हो सकती हैं।"

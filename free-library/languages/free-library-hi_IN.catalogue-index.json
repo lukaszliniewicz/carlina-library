@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.193",
   "locale": "hi_IN",
-  "po_sha256": "2991b08c149d568a79d1a98615ceaaf646cf74571d9e643470aab03dd47499af",
+  "po_sha256": "74c429fde19555c76b653c0e1bdfb619151a2c6bf1b101f4490a5ea790f46f92",
   "nplurals": 2,
   "entries": [
     {
@@ -443,6 +443,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "01998eb479",
+      "msgctxt": "book status: being listened to",
+      "msgid": "Listening",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/SavedBookRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सुनना जारी",
+      "msgstr_plural": null
+    },
+    {
       "id": "01a83b95ec",
       "msgctxt": null,
       "msgid": "Free Library reading annotations",
@@ -532,6 +545,23 @@
       ],
       "flags": [],
       "msgstr": "यह अनुवाद साइट से हटाएँ? जब तक इसे दोबारा प्रकाशित नहीं किया जाता, पाठकों को अंग्रेज़ी पाठ दिखेगा।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "01fcc121f3",
+      "msgctxt": null,
+      "msgid": "Audiobook made from the %1$s “%2$s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: file format such as EPUB, 2: file name."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s “%2$s” से बनी ऑडियोबुक",
       "msgstr_plural": null
     },
     {
@@ -649,6 +679,19 @@
       ],
       "flags": [],
       "msgstr": "कैटलॉग अनुवाद लोड नहीं हो सके। मौजूदा संपादन नीचे सुरक्षित हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "02d4381dc6",
+      "msgctxt": null,
+      "msgid": "End of this chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस अध्याय के अंत में",
       "msgstr_plural": null
     },
     {
@@ -1444,6 +1487,20 @@
       ],
       "flags": [],
       "msgstr": "LMS संदर्भ जाँच विफल होने के कारण विलोपन रोक दिया गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0645a2b4e7",
+      "msgctxt": null,
+      "msgid": "The uploaded file is not a recording. Upload an MP3, M4A, M4B, Ogg, WAV or FLAC file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php",
+        "free-library/includes/services/class-free-library-item-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "अपलोड की गई फ़ाइल रिकॉर्डिंग नहीं है। MP3, M4A, M4B, Ogg, WAV या FLAC फ़ाइल अपलोड करें।",
       "msgstr_plural": null
     },
     {
@@ -2307,6 +2364,19 @@
       ],
       "flags": [],
       "msgstr": "Open Library में इस ISBN के लिए कोई पुस्तक नहीं मिली।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0b27b8f9de",
+      "msgctxt": null,
+      "msgid": "Details and files",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "विवरण और फ़ाइलें",
       "msgstr_plural": null
     },
     {
@@ -5573,6 +5643,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1b60e9bcf8",
+      "msgctxt": null,
+      "msgid": "A place in a recording has the format audio.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "रिकॉर्डिंग में किसी जगह का फ़ॉर्मैट audio होता है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "1b8960be79",
       "msgctxt": null,
       "msgid": "The deferred provider cleanup queue could not be verified.",
@@ -6104,6 +6187,23 @@
       ],
       "flags": [],
       "msgstr": "लाइब्रेरी मीडिया वेरिएंट सक्षम नहीं हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e645690d4",
+      "msgctxt": null,
+      "msgid": "listened %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date the member last listened to the book."
+      ],
+      "files": [
+        "src/components/my-library/ContinueReadingStrip.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s को सुना",
       "msgstr_plural": null
     },
     {
@@ -6907,6 +7007,22 @@
       "msgstr_plural": null
     },
     {
+      "id": "225d29f620",
+      "msgctxt": null,
+      "msgid": "Listen",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-router.php",
+        "src/components/item-view/DownloadSection.tsx",
+        "src/components/item-view/ItemReadPanel.tsx",
+        "src/components/item-view/ItemSidebarActions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सुनें",
+      "msgstr_plural": null
+    },
+    {
       "id": "2262cef144",
       "msgctxt": null,
       "msgid": "Provide media versions as an array of records.",
@@ -6969,6 +7085,23 @@
       ],
       "flags": [],
       "msgstr": "प्रोफ़ाइल दृश्यता",
+      "msgstr_plural": null
+    },
+    {
+      "id": "229266d275",
+      "msgctxt": null,
+      "msgid": "Audiobook made from the %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: file format such as EPUB."
+      ],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s से बनी ऑडियोबुक",
       "msgstr_plural": null
     },
     {
@@ -8858,6 +8991,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2bebdca31f",
+      "msgctxt": null,
+      "msgid": "Previous chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पिछला अध्याय",
+      "msgstr_plural": null
+    },
+    {
       "id": "2bee5b9127",
       "msgctxt": null,
       "msgid": "Item patch fields must be strings.",
@@ -10394,19 +10540,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "3212eb6e54",
-      "msgctxt": null,
-      "msgid": "An edition cannot be made from this file. It has to be a PDF that the item still has.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/services/class-free-library-edition-service.php"
-      ],
-      "flags": [],
-      "msgstr": "इस फ़ाइल से संस्करण नहीं बनाया जा सकता। यह ऐसी PDF होनी चाहिए जो अब भी आइटम में मौजूद हो।",
-      "msgstr_plural": null
-    },
-    {
       "id": "321877cc4b",
       "msgctxt": "detail of a book, inside a sentence",
       "msgid": "number in the series",
@@ -10697,6 +10830,19 @@
       ],
       "flags": [],
       "msgstr": "श्रेणी नाम लोड नहीं हो सके। उपलब्ध फ़िल्टर विकल्प नीचे दिखाए गए हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "336c84d8da",
+      "msgctxt": null,
+      "msgid": "Sleep timer",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "स्लीप टाइमर",
       "msgstr_plural": null
     },
     {
@@ -11456,6 +11602,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "3723f207d2",
+      "msgctxt": null,
+      "msgid": "%1$d h %2$d min left",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: hours, 2: minutes. Time that is left of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$d घं. %2$d मि. शेष",
+      "msgstr_plural": null
+    },
+    {
       "id": "372e3f3a14",
       "msgctxt": null,
       "msgid": "Title of the periodical",
@@ -11877,6 +12040,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "38f0231e6b",
+      "msgctxt": null,
+      "msgid": "%s edition made by machine from a file of this library. Readers do not see it before you publish it.",
+      "msgid_plural": "%s editions made by machine from files of this library. Readers do not see them before you publish them.",
+      "comments": [
+        "translators: %s: number of e-books and audiobooks that a program made."
+      ],
+      "files": [
+        "src/components/editions/WaitingEditions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "इस लाइब्रेरी की एक फ़ाइल से मशीन द्वारा बना %s संस्करण। आपके प्रकाशित करने से पहले यह पाठकों को नहीं दिखता।",
+        "इस लाइब्रेरी की फ़ाइलों से मशीन द्वारा बने %s संस्करण। आपके प्रकाशित करने से पहले ये पाठकों को नहीं दिखते।"
+      ]
+    },
+    {
       "id": "38f129d402",
       "msgctxt": null,
       "msgid": "Earliest added",
@@ -11913,6 +12096,19 @@
       ],
       "flags": [],
       "msgstr": "स्वरूप",
+      "msgstr_plural": null
+    },
+    {
+      "id": "390eed89ab",
+      "msgctxt": null,
+      "msgid": "Listen to it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "इसे सुनें",
       "msgstr_plural": null
     },
     {
@@ -12875,6 +13071,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3ed0cc4796",
+      "msgctxt": null,
+      "msgid": "An edition cannot be made from this file. An e-book is made from a PDF, a recording from a PDF or an EPUB, and the item has to still have it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "इस फ़ाइल से संस्करण नहीं बनाया जा सकता। ई-पुस्तक PDF से और रिकॉर्डिंग PDF या EPUB से बनती है, और वह फ़ाइल अब भी आइटम में होनी चाहिए।",
+      "msgstr_plural": null
+    },
+    {
       "id": "3ef9c899e3",
       "msgctxt": null,
       "msgid": "The working reader requires authentication.",
@@ -13029,6 +13238,23 @@
       ],
       "flags": [],
       "msgstr": "सेटिंग्स खोलें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3fa68c6d5e",
+      "msgctxt": null,
+      "msgid": "%d min left",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: minutes. Time that is left of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d मि. शेष",
       "msgstr_plural": null
     },
     {
@@ -13803,6 +14029,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4344dde797",
+      "msgctxt": null,
+      "msgid": "Next chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अगला अध्याय",
+      "msgstr_plural": null
+    },
+    {
       "id": "4347f0949e",
       "msgctxt": null,
       "msgid": "The Media Library is not available. Please refresh the page.",
@@ -13826,6 +14065,19 @@
       ],
       "flags": [],
       "msgstr": "यह आइटम…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "436e61016e",
+      "msgctxt": null,
+      "msgid": "Play",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [],
+      "msgstr": "चलाएँ",
       "msgstr_plural": null
     },
     {
@@ -15576,6 +15828,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4c15103c80",
+      "msgctxt": null,
+      "msgid": "Start listening",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/SavedBookRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सुनना शुरू करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "4c35e633b0",
       "msgctxt": null,
       "msgid": "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people.",
@@ -17243,6 +17508,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5471a7eeed",
+      "msgctxt": null,
+      "msgid": "Place in the recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "रिकॉर्डिंग में स्थिति",
+      "msgstr_plural": null
+    },
+    {
       "id": "547cf397c8",
       "msgctxt": null,
       "msgid": "The download could not be prepared. Please try again.",
@@ -18226,6 +18504,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "59709344ac",
+      "msgctxt": null,
+      "msgid": "%d hour",
+      "msgid_plural": "%d hours",
+      "comments": [
+        "translators: %d: number of hours."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d घंटा",
+        "%d घंटे"
+      ]
+    },
+    {
       "id": "597e7ccad9",
       "msgctxt": null,
       "msgid": "Date shared",
@@ -19183,6 +19481,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5e8b3909f8",
+      "msgctxt": null,
+      "msgid": "The recording stopped loading. Check your connection and press play again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "रिकॉर्डिंग लोड होना रुक गया। अपना कनेक्शन जाँचें और चलाने का बटन फिर से दबाएँ।",
+      "msgstr_plural": null
+    },
+    {
       "id": "5e95a2a9ea",
       "msgctxt": null,
       "msgid": "This term is still used by collections.",
@@ -19956,6 +20267,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "61e38a75fe",
+      "msgctxt": null,
+      "msgid": "Back %d seconds",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of seconds."
+      ],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d सेकंड पीछे",
+      "msgstr_plural": null
+    },
+    {
       "id": "61ee5ad903",
       "msgctxt": null,
       "msgid": "Item \"%s\" cannot be auxiliary. Auxiliary items must be of auxiliary type (e.g. Handout).",
@@ -20518,6 +20846,19 @@
       ],
       "flags": [],
       "msgstr": "संसाधन देखें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "64aee8c6cb",
+      "msgctxt": null,
+      "msgid": "Player",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "प्लेयर",
       "msgstr_plural": null
     },
     {
@@ -21748,6 +22089,19 @@
       ],
       "flags": [],
       "msgstr": "पॉडकास्ट",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6aea8a8bbb",
+      "msgctxt": null,
+      "msgid": "A recording cannot be replaced in place. Add the new one beside it and move the old one to the trash.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "रिकॉर्डिंग को उसी जगह पर बदला नहीं जा सकता। नई रिकॉर्डिंग उसके साथ जोड़ें और पुरानी को ट्रैश में भेजें।",
       "msgstr_plural": null
     },
     {
@@ -23621,6 +23975,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "734a744414",
+      "msgctxt": null,
+      "msgid": "Unable to open this recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह रिकॉर्डिंग नहीं खोली जा सकी",
+      "msgstr_plural": null
+    },
+    {
       "id": "735aace494",
       "msgctxt": null,
       "msgid": "Source scope",
@@ -24222,6 +24589,26 @@
       "flags": [],
       "msgstr": "प्रीव्यू:",
       "msgstr_plural": null
+    },
+    {
+      "id": "760c5d056c",
+      "msgctxt": null,
+      "msgid": "%d second",
+      "msgid_plural": "%d seconds",
+      "comments": [
+        "translators: %d: number of seconds."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d सेकंड",
+        "%d सेकंड"
+      ]
     },
     {
       "id": "76196e0889",
@@ -25786,6 +26173,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7d9d585237",
+      "msgctxt": null,
+      "msgid": "Continue listening",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/ItemReadPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सुनना जारी रखें",
+      "msgstr_plural": null
+    },
+    {
       "id": "7d9eb7acb1",
       "msgctxt": null,
       "msgid": "Close",
@@ -25851,6 +26251,20 @@
       ],
       "flags": [],
       "msgstr": "आपका कनेक्शन या खाता बदल गया है। सामग्री लोड करने के लिए लाइब्रेरी फिर से लोड करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7e0a34b203",
+      "msgctxt": null,
+      "msgid": "Listen instead",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/ItemReadPanel.tsx",
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इसके बजाय सुनें",
       "msgstr_plural": null
     },
     {
@@ -26488,6 +26902,20 @@
       ],
       "flags": [],
       "msgstr": "सफ़ाई के लिए प्रबंधित कैप्शन बाइंडिंग लोड नहीं की जा सकीं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "80e8dd1a5a",
+      "msgctxt": null,
+      "msgid": "Recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx",
+        "src/components/ScrollToTop.tsx"
+      ],
+      "flags": [],
+      "msgstr": "रिकॉर्डिंग",
       "msgstr_plural": null
     },
     {
@@ -27910,6 +28338,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "89460b7326",
+      "msgctxt": null,
+      "msgid": "More of this work",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस रचना से जुड़े और विकल्प",
+      "msgstr_plural": null
+    },
+    {
       "id": "895584ec84",
       "msgctxt": null,
       "msgid": "This note will be displayed publicly with your profile photo in the recommendation box.",
@@ -28096,6 +28537,19 @@
       ],
       "flags": [],
       "msgstr": "Google Books",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a55b67e3b",
+      "msgctxt": null,
+      "msgid": "Listeners do not see this file yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "श्रोताओं को यह फ़ाइल अभी नहीं दिखती",
       "msgstr_plural": null
     },
     {
@@ -28986,6 +29440,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "8f45945351",
+      "msgctxt": null,
+      "msgid": "%1$s of %2$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: time heard, such as \"4 minutes 5 seconds\", 2: length of the chapter or recording."
+      ],
+      "files": [
+        "src/components/listen/PositionSlider.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s, कुल %2$s",
+      "msgstr_plural": null
+    },
+    {
       "id": "8f47b4cd90",
       "msgctxt": null,
       "msgid": "Request review",
@@ -29765,6 +30236,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9349462e3e",
+      "msgctxt": null,
+      "msgid": "The locator of a recording needs format audio, seconds and a duration or null.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "रिकॉर्डिंग के लोकेटर में audio फ़ॉर्मैट, सेकंड और अवधि (या null) होना ज़रूरी है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "9349b0e519",
       "msgctxt": null,
       "msgid": "Could not save annotation.",
@@ -29775,6 +30259,19 @@
       ],
       "flags": [],
       "msgstr": "एनोटेशन सहेजा नहीं जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9353155947",
+      "msgctxt": null,
+      "msgid": "Place in the chapter",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अध्याय में स्थिति",
       "msgstr_plural": null
     },
     {
@@ -30769,6 +31266,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9831375bc6",
+      "msgctxt": null,
+      "msgid": "Chapters",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अध्याय",
+      "msgstr_plural": null
+    },
+    {
       "id": "98557edd8d",
       "msgctxt": null,
       "msgid": "People whom nothing names",
@@ -30818,6 +31328,23 @@
       ],
       "flags": [],
       "msgstr": "YouTube रूपांतरण सत्यापित नहीं किया जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "98a3492c51",
+      "msgctxt": null,
+      "msgid": "Chapter %d",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of a chapter that has no name."
+      ],
+      "files": [
+        "src/components/listen/ChapterList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "अध्याय %d",
       "msgstr_plural": null
     },
     {
@@ -32718,6 +33245,19 @@
       ],
       "flags": [],
       "msgstr": "अपेक्षित आइटम रिवीज़न धनात्मक पूर्णांक होना चाहिए।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a2613bc966",
+      "msgctxt": null,
+      "msgid": "Your saved place could not be read, so this begins at the beginning.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपकी सहेजी गई जगह पढ़ी नहीं जा सकी, इसलिए शुरुआत आरंभ से होगी।",
       "msgstr_plural": null
     },
     {
@@ -36049,6 +36589,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "b21198c841",
+      "msgctxt": null,
+      "msgid": "Forward %d seconds",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of seconds."
+      ],
+      "files": [
+        "src/components/listen/PlayerControls.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d सेकंड आगे",
+      "msgstr_plural": null
+    },
+    {
       "id": "b22bec21fe",
       "msgctxt": null,
       "msgid": "Adaptation of",
@@ -36734,26 +37291,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b6202cb07a",
-      "msgctxt": null,
-      "msgid": "%s e-book made by machine from a file of this library. Readers do not see it before you publish it.",
-      "msgid_plural": "%s e-books made by machine from files of this library. Readers do not see them before you publish them.",
-      "comments": [
-        "translators: %s: number of e-books that a program made."
-      ],
-      "files": [
-        "src/components/editions/WaitingEditions.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": null,
-      "msgstr_plural": [
-        "इस लाइब्रेरी की एक फ़ाइल से मशीन द्वारा बनी %s ई-पुस्तक। आपके प्रकाशित करने से पहले यह पाठकों को नहीं दिखती।",
-        "इस लाइब्रेरी की फ़ाइलों से मशीन द्वारा बनी %s ई-पुस्तकें। आपके प्रकाशित करने से पहले ये पाठकों को नहीं दिखतीं।"
-      ]
-    },
-    {
       "id": "b626c3ca89",
       "msgctxt": null,
       "msgid": "Progress percent",
@@ -36870,6 +37407,23 @@
       ],
       "flags": [],
       "msgstr": "पठन क्रम तय करने के लिए खींचें। पुस्तक के भाग हमेशा यही क्रम उपयोग करते हैं; आर्काइव इसका उपयोग तब करते हैं जब मैन्युअल क्रम चुना गया हो।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b6d35dad42",
+      "msgctxt": null,
+      "msgid": "Recording %d",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of a file that has no name."
+      ],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "रिकॉर्डिंग %d",
       "msgstr_plural": null
     },
     {
@@ -38889,6 +39443,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "c1e3b53f22",
+      "msgctxt": null,
+      "msgid": "Voice: %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/editions/editionWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "आवाज़: %s।",
+      "msgstr_plural": null
+    },
+    {
       "id": "c1e5313e7a",
       "msgctxt": null,
       "msgid": "All Authors",
@@ -39159,6 +39728,19 @@
         "js-format"
       ],
       "msgstr": "पेज %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c372fee9b4",
+      "msgctxt": null,
+      "msgid": "Speed",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "गति",
       "msgstr_plural": null
     },
     {
@@ -40901,6 +41483,19 @@
       ],
       "flags": [],
       "msgstr": "इस स्क्रीन पर धुंधली छपाई को गहरा करता है। फ़ाइल जस की तस रहती है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "cc3ea1ed6e",
+      "msgctxt": null,
+      "msgid": "Readers can listen to the audiobook now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/EditionNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पाठक अब ऑडियोबुक सुन सकते हैं।",
       "msgstr_plural": null
     },
     {
@@ -44395,6 +44990,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "dd0333e4e8",
+      "msgctxt": null,
+      "msgid": "Stops in %d min",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of minutes until the recording stops by itself."
+      ],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d मिनट में रुकेगा",
+      "msgstr_plural": null
+    },
+    {
       "id": "dd036462e6",
       "msgctxt": null,
       "msgid": "All resources",
@@ -44783,6 +45395,19 @@
       ],
       "flags": [],
       "msgstr": "यह लेखक बदल गया है। इसमें दोबारा सहेजने से पहले प्रोफ़ाइल जाँचें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "df8078b0a6",
+      "msgctxt": null,
+      "msgid": "Your place could not be saved. It will be tried again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपकी जगह सहेजी नहीं जा सकी। दोबारा कोशिश की जाएगी।",
       "msgstr_plural": null
     },
     {
@@ -45358,6 +45983,19 @@
       ],
       "flags": [],
       "msgstr": "इनसे नया संग्रह",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e310c03ad7",
+      "msgctxt": null,
+      "msgid": "This browser cannot play the file. You can download it from its page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह ब्राउज़र इस फ़ाइल को नहीं चला सकता। आप इसे इसके पेज से डाउनलोड कर सकते हैं।",
       "msgstr_plural": null
     },
     {
@@ -46883,6 +47521,19 @@
       ]
     },
     {
+      "id": "ea8baf9b35",
+      "msgctxt": null,
+      "msgid": "Loading the recording…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/ListenView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "रिकॉर्डिंग लोड हो रही है…",
+      "msgstr_plural": null
+    },
+    {
       "id": "ea8d04698f",
       "msgctxt": null,
       "msgid": "Deletion could not be confirmed. Refresh this page before trying again.",
@@ -46990,6 +47641,19 @@
       ],
       "flags": [],
       "msgstr": "छोड़ दें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "eb2030815a",
+      "msgctxt": null,
+      "msgid": "Read by a synthetic voice. It may contain mistakes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/editions/edition.ts"
+      ],
+      "flags": [],
+      "msgstr": "कृत्रिम आवाज़ में पढ़ा गया। इसमें गलतियाँ हो सकती हैं।",
       "msgstr_plural": null
     },
     {
@@ -47778,6 +48442,27 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef29d7e711",
+      "msgctxt": null,
+      "msgid": "%d minute",
+      "msgid_plural": "%d minutes",
+      "comments": [
+        "translators: %d: number of minutes."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts",
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d मिनट",
+        "%d मिनट"
+      ]
+    },
+    {
       "id": "ef3e56c305",
       "msgctxt": null,
       "msgid": "Parent items",
@@ -48465,6 +49150,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "f2d0c1f407",
+      "msgctxt": null,
+      "msgid": "Read by a synthetic voice from the %s. It may contain mistakes.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: file format such as EPUB."
+      ],
+      "files": [
+        "src/editions/edition.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s से कृत्रिम आवाज़ में पढ़ा गया। इसमें गलतियाँ हो सकती हैं।",
+      "msgstr_plural": null
+    },
+    {
       "id": "f2e87375c8",
       "msgctxt": null,
       "msgid": "Loading your notes…",
@@ -48744,6 +49446,19 @@
       ],
       "flags": [],
       "msgstr": "आइटम विलोपन लेन-देन शुरू नहीं किया जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f488e7e568",
+      "msgctxt": null,
+      "msgid": "Plays here and remembers your place.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/item-view/ItemReadPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यहीं चलती है और आपकी जगह याद रखती है।",
       "msgstr_plural": null
     },
     {
@@ -50296,6 +51011,21 @@
       ],
       "flags": [],
       "msgstr": "बिना तिथि",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fc38e80eb9",
+      "msgctxt": null,
+      "msgid": "Continue listening to %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/readingLocator.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s सुनना जारी रखें",
       "msgstr_plural": null
     },
     {

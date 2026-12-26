@@ -21,6 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Free_Library_Derived_Editions {
 	/** An e-book made from the page images of a scan. */
 	const KIND_TEXT = 'text';
+	/** A recording made from an e-book or a PDF, as one audio file. */
+	const KIND_AUDIO = 'audio';
 	/** The `readiness_status` of an edition that nobody has published. */
 	const WAITING = 'waiting';
 

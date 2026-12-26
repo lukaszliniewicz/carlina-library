@@ -1,5 +1,7 @@
 import { readItemActionFiles, type ActionReadingCopy } from './itemActionFiles';
+import { selectRecording } from './itemReadPanel';
 import ItemActionDownloads from './ItemActionDownloads';
+import ListenAction from './ListenAction';
 import { __ } from '@wordpress/i18n';
 import { useState, useMemo } from '@wordpress/element';
 import { Link } from 'react-router-dom';
@@ -38,6 +40,7 @@ const CurrentItemSidebarActions = ({
     const files = media.downloads;
     const readableFiles = media.readable;
     const readableFile = readableFiles[0];
+    const recording = selectRecording(media.listenable, '');
     const hasMultipleReadableFiles = readableFiles.length > 1;
     const contentSummary = data.summary;
     const shareToken = useShareToken();
@@ -188,6 +191,17 @@ const CurrentItemSidebarActions = ({
                         </Link>
                     )
                 ) : null)}
+
+            {!isRecommendation && recording && canAccessFiles && (
+                <ListenAction
+                    itemId={data.id}
+                    recording={recording}
+                    recordings={media.listenable}
+                    userId={isLoggedIn ? currentUserId : 0}
+                    shareToken={shareToken}
+                    beside={Boolean(readableFile)}
+                />
+            )}
 
             {requiresReadLogin && getLoginToReadUrl(readableFile) && (
                 <a
