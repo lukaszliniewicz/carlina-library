@@ -882,6 +882,36 @@ $wpdb->load(
 );
 
 $wpdb->load(
+	'wp_free_library_derived_editions',
+	array(
+		array(
+			'id'                => 1,
+			'item_id'           => 1,
+			'version_id'        => 15,
+			'request_hash'      => 'request-hash-marker',
+			'content_hash'      => str_repeat( 'b', 64 ),
+			'size_bytes'        => 2048,
+			'kind'              => 'text',
+			'source_version_id' => 10,
+			'source_format'     => 'pdf',
+			'source_hash'       => str_repeat( 'a', 64 ),
+			'tool'              => 'example-tool',
+			'tool_version'      => '1.0',
+			'model'             => 'example-model',
+			'voice'             => '',
+			'settings'          => '{"pages":"all","api_key":"SECRET-MARKER"}',
+			'made_at'           => '2026-01-07 10:00:00',
+			'brought_at'        => '2026-01-07 11:00:00',
+			'brought_by'        => 900000007,
+			'brought_through'   => 'upload',
+			'published_at'      => null,
+			'published_by'      => null,
+			'published_through' => '',
+		),
+	)
+);
+
+$wpdb->load(
 	'wp_free_library_item_versions',
 	array(
 		array(
@@ -971,6 +1001,28 @@ $wpdb->load(
 			'provider_managed'   => 0,
 			'source_hash'        => null,
 			'date_created'       => '2026-01-05 00:00:00',
+		),
+		array(
+			'id'                 => 15,
+			'item_id'            => 1,
+			'author_id'          => 900000007,
+			'file_type'          => 'epub',
+			'source_type'        => 'local_file',
+			'source_value'       => 'free-library/books/waiting.epub',
+			'is_encrypted'       => 0,
+			'original_filename'  => 'waiting.epub',
+			'language_code'      => 'en',
+			'variant_label'      => null,
+			'version_role'       => 'main',
+			'is_primary'         => 0,
+			'timeline_group'     => 'original',
+			'source_version_id'  => null,
+			'source_metadata'    => null,
+			'readiness_status'   => 'waiting',
+			'playback_compatible' => 0,
+			'provider_managed'   => 0,
+			'source_hash'        => null,
+			'date_created'       => '2026-01-07 00:00:00',
 		),
 		array(
 			'id'                 => 12,
@@ -1338,11 +1390,11 @@ try {
 			'collections'      => 2,
 			'collection_items' => 3,
 			'items'            => 3,
-			'item_versions'    => 4,
+			'item_versions'    => 5,
 			'item_relations'   => 2,
 			'tocs'             => 1,
 			'localizations'    => 3,
-			'media'            => 7,
+			'media'            => 8,
 		) === $counts,
 		'Exact all-scope section counts must exclude staging rows: ' . json_encode( $counts )
 	);
@@ -1488,6 +1540,18 @@ try {
 		}
 		catalogue_export_assert( null !== $record_kind, 'Every record identifier must use a contracted prefix: ' . $record['id'] );
 		$actual_keys = array_keys( $record );
+		if ( 'version:' === $record_kind && array_key_exists( 'edition', $record ) ) {
+			// Only on a file that a program made, and without the accounts.
+			$actual_keys = array_values( array_diff( $actual_keys, array( 'edition' ) ) );
+			$said_keys   = array_keys( $record['edition'] );
+			sort( $said_keys );
+			catalogue_export_assert(
+				array( 'brought_at', 'brought_through', 'content_hash', 'kind', 'made_at', 'model', 'published_at', 'published_through', 'settings', 'size', 'source_format', 'source_hash', 'source_version', 'tool', 'tool_version', 'voice' ) === $said_keys
+					&& 'waiting' === $record['readiness_status'] && null === $record['edition']['published_at'] && '2026-01-07T10:00:00Z' === $record['edition']['made_at']
+					&& array( 'pages' => 'all' ) === (array) $record['edition']['settings'],
+				'A full export says what a waiting edition was made of, and no account or secret.'
+			);
+		}
 		if ( 'toc:' === $record_kind ) {
 			$actual_keys = array_values( array_diff( $actual_keys, array( 'contributions' ) ) );
 			$said        = array_column( $record['contributions'] ?? array(), null, 'entry_id' );
@@ -1690,6 +1754,8 @@ try {
 	catalogue_export_assert( ! is_wp_error( $window ) && null !== $window['next_cursor'], 'The page before the large records must be readable.' );
 	$oversized_page = $all->read_page( 'items', $window['next_cursor'], 3 );
 	catalogue_export_assert( is_wp_error( $oversized_page ) && 'catalogue_export_page_too_large' === $oversized_page->get_error_code(), 'A page beyond 4 MiB must be refused with 413 semantics.' );
+
+	catalogue_export_assert( 1 === count( array_filter( $all_records, static fn( array $record ): bool => isset( $record['edition'] ) ) ), 'A full export carries the one edition.' );
 
 	// Public scope: anonymous policy only.
 	$public         = new Free_Library_Catalogue_Export_Service( 'public' );

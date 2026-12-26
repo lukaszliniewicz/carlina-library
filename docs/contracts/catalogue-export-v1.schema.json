@@ -1145,6 +1145,29 @@
         },
         "origin": {
           "$ref": "#/$defs/origin"
+        },
+        "edition": {
+          "type": "object",
+          "required": ["kind", "source_format", "source_version"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string" },
+            "source_format": { "type": "string" },
+            "source_version": { "type": ["string", "null"], "pattern": "^version:" },
+            "source_hash": { "type": "string" },
+            "content_hash": { "type": "string" },
+            "size": { "type": "integer" },
+            "tool": { "type": "string" },
+            "tool_version": { "type": "string" },
+            "model": { "type": "string" },
+            "voice": { "type": "string" },
+            "settings": { "type": "object" },
+            "made_at": { "type": ["string", "null"] },
+            "brought_at": { "type": ["string", "null"] },
+            "brought_through": { "type": "string" },
+            "published_at": { "type": ["string", "null"] },
+            "published_through": { "type": ["string", "null"] }
+          }
         }
       }
     },

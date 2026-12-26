@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 if ( ! class_exists( 'Free_Library_Database' ) ) {
 	require_once dirname( __DIR__ ) . '/class-free-library-database.php';
 }
@@ -116,6 +118,9 @@ final class Free_Library_Catalogue_Export_Service {
 		'user_id',
 		'user_ids',
 	);
+
+	/** What the public scope adds where versions are read: a waiting edition is not public. */
+	private const NOT_WAITING = "v.readiness_status <> 'waiting'";
 
 	/**
 	 * Selected scope.
@@ -629,6 +634,7 @@ final class Free_Library_Catalogue_Export_Service {
 						return $item;
 					}
 					$where[] = $item;
+					$where[] = self::NOT_WAITING;
 				}
 				return array(
 					'sql'    => "SELECT COUNT(*) AS n, COALESCE(MAX(CONCAT(LPAD(v.item_id, 20, '0'), ':', LPAD(v.id, 20, '0'))), '') AS k FROM %i v INNER JOIN %i i ON i.id = v.item_id" . ( array() === $where ? '' : ' WHERE ' . implode( ' AND ', $where ) ),
@@ -671,6 +677,7 @@ final class Free_Library_Catalogue_Export_Service {
 						return $item;
 					}
 					$where[] = $item;
+					$where[] = self::NOT_WAITING;
 				}
 				return array(
 					'sql'    => "SELECT COUNT(*) AS n, COALESCE(MAX(LPAD(t.version_id, 20, '0')), '') AS k FROM %i t INNER JOIN %i v ON v.id = t.version_id INNER JOIN %i i ON i.id = v.item_id" . ( array() === $where ? '' : ' WHERE ' . implode( ' AND ', $where ) ),
@@ -1284,6 +1291,7 @@ final class Free_Library_Catalogue_Export_Service {
 				return $item;
 			}
 			$where[] = $item;
+			$where[] = self::NOT_WAITING;
 		}
 		$params[] = $limit;
 		$prepared = $this->prepare( 'SELECT v.*, i.slug AS item_slug FROM %i v INNER JOIN %i i ON i.id = v.item_id WHERE ' . implode( ' AND ', $where ) . ' ORDER BY v.item_id ASC, v.id ASC LIMIT %d', $params );
@@ -1298,6 +1306,14 @@ final class Free_Library_Catalogue_Export_Service {
 		if ( is_wp_error( $source_versions ) ) {
 			return $source_versions;
 		}
+		$editions = Free_Library_Derived_Editions::of_files( $rows );
+		if ( null === $editions ) {
+			return $this->error( 'catalogue_export_query_failed' );
+		}
+		$made_from = $this->version_identities( $this->column_values( array_values( $editions ), 'source_version_id' ) );
+		if ( is_wp_error( $made_from ) ) {
+			return $made_from;
+		}
 		$last = null;
 		$seen = array();
 		foreach ( $rows as $row ) {
@@ -1305,6 +1321,10 @@ final class Free_Library_Catalogue_Export_Service {
 			$record = $this->version_record( $row, $source_versions );
 			if ( is_wp_error( $record ) ) {
 				return $record;
+			}
+			$edition = $editions[ (int) $row['id'] ] ?? null;
+			if ( null !== $edition ) {
+				$record['edition'] = $this->edition_record( $edition, $made_from );
 			}
 			$base   = $record['id'];
 			$suffix = 1;
@@ -1413,6 +1433,7 @@ final class Free_Library_Catalogue_Export_Service {
 				return $item;
 			}
 			$where[] = $item;
+			$where[] = self::NOT_WAITING;
 		}
 		$params[] = $limit;
 		$prepared = $this->prepare( 'SELECT t.*, v.item_id, i.slug AS item_slug FROM %i t INNER JOIN %i v ON v.id = t.version_id INNER JOIN %i i ON i.id = v.item_id WHERE ' . implode( ' AND ', $where ) . ' ORDER BY t.version_id ASC LIMIT %d', $params );
@@ -1530,7 +1551,7 @@ final class Free_Library_Catalogue_Export_Service {
 			if ( is_wp_error( $item ) ) {
 				return $item;
 			}
-			$public = ' AND ' . $item;
+			$public = ' AND ' . $item . ' AND ' . self::NOT_WAITING;
 		}
 		$members = $this->chunked_rows(
 			$works,
@@ -1870,7 +1891,7 @@ final class Free_Library_Catalogue_Export_Service {
 					'source_prefix' => 'version',
 					// A linked version's value is the UUID of its source link, which stays on this site.
 					'where'         => array( 'v.source_value IS NOT NULL', "v.source_value <> ''", "( v.source_type IS NULL OR v.source_type <> 'source_object' )" ),
-					'public_where'  => $public_item,
+					'public_where'  => $public ? $public_item . ' AND ' . self::NOT_WAITING : null,
 				);
 			default:
 				return $this->error( 'catalogue_export_invalid_cursor' );
@@ -2178,6 +2199,46 @@ final class Free_Library_Catalogue_Export_Service {
 			'playback_compatible'  => $this->flag( $row, 'playback_compatible' ),
 			'provider_managed'     => $this->flag( $row, 'provider_managed' ),
 			'origin'               => $this->origin( $row, $native_id, 'date_created', '' ),
+		);
+	}
+
+	/**
+	 * What a program made a file from, and how (ADR-0209). The public scope says
+	 * what readers are told; who handed it in and who published it are accounts
+	 * and are left out of both.
+	 *
+	 * @param array<string,mixed> $edition Record.
+	 * @param array<int,string>   $made_from Item slugs by source version ID.
+	 * @return array<string,mixed>
+	 */
+	private function edition_record( array $edition, array $made_from ): array {
+		$source_id = (int) $edition['source_version_id'];
+		$record    = array(
+			'kind'           => (string) $edition['kind'],
+			'source_format'  => (string) $edition['source_format'],
+			'source_version' => isset( $made_from[ $source_id ] ) ? $this->version_id( $made_from[ $source_id ], $source_id ) : null,
+		);
+		if ( 'public' === $this->scope ) {
+			return $record;
+		}
+		$settings = json_decode( (string) $edition['settings'], true );
+		// The record's times are stored as UTC, unlike the Library's local ones.
+		$utc = static fn( $value ): ?string => null === $value ? null : str_replace( ' ', 'T', (string) $value ) . 'Z';
+		return $record + array(
+			'source_hash'       => (string) $edition['source_hash'],
+			'content_hash'      => (string) $edition['content_hash'],
+			'size'              => (int) $edition['size_bytes'],
+			'tool'              => (string) $edition['tool'],
+			'tool_version'      => (string) $edition['tool_version'],
+			'model'             => (string) $edition['model'],
+			'voice'             => (string) $edition['voice'],
+			// The settings are the program's own words, cleaned like every free-form value.
+			'settings'          => (object) $this->filter_json( is_array( $settings ) ? $settings : array(), 0 ),
+			'made_at'           => $utc( $edition['made_at'] ),
+			'brought_at'        => $utc( $edition['brought_at'] ),
+			'brought_through'   => (string) $edition['brought_through'],
+			'published_at'      => $utc( $edition['published_at'] ),
+			'published_through' => null === $edition['published_at'] ? null : (string) $edition['published_through'],
 		);
 	}
 
