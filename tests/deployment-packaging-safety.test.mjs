@@ -861,7 +861,7 @@ test('packaged migration rehearsal pins and verifies WordPress, PHP, and databas
     assert.match(browserFixture, /free_library_bump_public_cache_version\(\)/);
     assert.doesNotMatch(browserFixture, /https?:\/\//);
     assert.doesNotMatch(applicationCss, /@import\s+url\(\s*['"]?https?:\/\//i);
-    assert.equal(packageJson.devDependencies['@playwright/test'], '1.66.0');
+    assert.equal(packageJson.devDependencies['@playwright/test'], '1.66.1');
     assert.equal(
         packageJson.scripts['test:browser-smoke'],
         'playwright install chromium && FL_MIGRATION_REHEARSAL_BROWSER=chromium bash tests/integration/run-migration-rehearsal.sh',
