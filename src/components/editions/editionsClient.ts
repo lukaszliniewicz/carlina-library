@@ -4,7 +4,7 @@ import type { Rights, RightsDraft } from '../../editions/rights';
 import { createFileCommandKey } from '../../utils/readerWithdrawal';
 import { createSend, isRecord, type SessionSettings } from '../manage/sources/sourcesTransport';
 
-export interface Edition extends EditionRecord {
+interface Edition extends EditionRecord {
     version_id: number;
     item_id: number;
     state: string;
@@ -101,4 +101,3 @@ export function createEditionsClient(settings: SessionSettings) {
             file('restore', item, version, revision),
     };
 }
-export type EditionsClient = ReturnType<typeof createEditionsClient>;
