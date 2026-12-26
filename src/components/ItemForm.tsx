@@ -29,7 +29,7 @@ import TypeStep from './wizard/TypeStep';
 import DetailsStep from './wizard/DetailsStep';
 import ContentStep, { type ContentCover } from './wizard/ContentStep';
 import type { CopiedFile } from './form/useCopyIntoLibrary';
-import type { ReaderOfferCommit } from './form/useFileReaderOffer';
+import type { PublishedEdition, ReaderOfferCommit } from './form/useFileReaderOffer';
 import TaxonomyStep from './wizard/TaxonomyStep';
 import ReviewStep from './wizard/ReviewStep';
 import Icon from './Icon';
@@ -44,6 +44,7 @@ import { readTranslationPrefill } from './form/translationPrefill';
 import {
     isYoutubeIdentity,
     adoptEditorCopy,
+    adoptPublishedEdition,
     markEditorReaderWithdrawal,
     updateEditorImportedLink,
     updateEditorRecommendationLink,
@@ -616,6 +617,21 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
         setFileFormats((rows) => adoptEditorCopy(rows, file));
     };
 
+    const handleEditionPublished = ({
+        versionId,
+        edition,
+        previousRevision,
+        revision,
+    }: PublishedEdition) => {
+        if (!currentInitial() || currentEditorScope.current !== editorScope) return;
+        if (currentRevision.current !== previousRevision || revision !== previousRevision + 1) {
+            setSaveConflict(true);
+            return;
+        }
+        setLoadedRevision(revision);
+        setFileFormats((rows) => adoptPublishedEdition(rows, versionId, edition));
+    };
+
     const applyImportedLink = (source: string, owner: { current: FileFormat | null }) => {
         const previous = owner.current;
         const candidate: FileFormat = { format: 'other', source_type: 'url', source_value: source };
@@ -1010,6 +1026,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                                       savedVersionIds: readerOfferVersionIds,
                                       onCommitted: handleReaderOfferCommitted,
                                       onCopied: handleFileCopied,
+                                      onPublished: handleEditionPublished,
                                   }
                                 : undefined
                         }

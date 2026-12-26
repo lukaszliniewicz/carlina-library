@@ -1,4 +1,5 @@
 import type { FileFormat } from '../components/form/FileFormats';
+import type { EditionRecord } from '../editions/edition';
 import { draftRowKey, inheritDraftRow } from './draftRowIdentity';
 import {
     READER_WITHDRAWAL_KEY,
@@ -58,6 +59,18 @@ export const markEditorReaderWithdrawal = (
                   ...version,
                   source_metadata: withReaderWithdrawal(version.source_metadata, withdrawnAt),
               })
+            : version,
+    );
+
+/** An edition that waited is offered to readers now. */
+export const adoptPublishedEdition = (
+    versions: readonly FileFormat[],
+    versionId: number,
+    edition: EditionRecord,
+): FileFormat[] =>
+    versions.map((version) =>
+        Number(version.id) === versionId
+            ? inheritDraftRow(version, { ...version, readiness_status: 'ready', edition })
             : version,
     );
 

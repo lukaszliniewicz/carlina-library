@@ -1,6 +1,7 @@
 import type { FileFormat } from './FileFormats';
 import type { ContentCover } from '../wizard/ContentStep';
 import { readOrigin } from './origins';
+import { isEditionRecord } from '../../editions/edition';
 
 const invalid = (): never => {
     throw new Error('Invalid editable media.');
@@ -58,6 +59,7 @@ export function readEditorVersions(rows: readonly unknown[]): FileFormat[] {
             playback_compatible: Number(flag(row.playback_compatible)),
             provider_managed: Number(flag(row.provider_managed)),
             ...(origin ? { origin } : {}),
+            ...(isEditionRecord(row.edition) ? { edition: row.edition } : {}),
         };
     });
 }

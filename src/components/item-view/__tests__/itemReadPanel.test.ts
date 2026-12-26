@@ -10,6 +10,7 @@ const copy = (id: number, overrides: Partial<ActionReadingCopy> = {}): ActionRea
     language_code: 'en',
     language_label: 'English',
     is_primary: false,
+    machine: null,
     ...overrides,
 });
 const progress = (versionId: number, percent: number): ReadingProgress => ({

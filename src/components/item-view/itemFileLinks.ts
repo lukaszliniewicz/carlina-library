@@ -1,6 +1,7 @@
 import { isRecord as record } from '../../utils/records';
 import { getDownloadFormatLabel, getDownloadSecondaryLabel } from '../../utils/libraryFiles';
 import { readMediaDeliveryUrl } from '../../utils/mediaDeliveryUrl';
+import { type MadeByMachine, readMadeByMachine } from '../../editions/edition';
 
 interface ItemFileLink {
     readonly id: number;
@@ -13,6 +14,7 @@ interface ItemFileLink {
     readonly isPrimary: boolean;
     readonly external: boolean;
     readonly readerFormat: 'PDF' | 'EPUB' | '';
+    readonly machine: MadeByMachine | null;
 }
 interface ItemFileLinks {
     readonly files: readonly ItemFileLink[];
@@ -130,6 +132,7 @@ export function readItemFileLinks(
                         row.source_type !== 'url' && (format === 'PDF' || format === 'EPUB')
                             ? format
                             : '',
+                    machine: readMadeByMachine(row.edition),
                 });
             }
         }

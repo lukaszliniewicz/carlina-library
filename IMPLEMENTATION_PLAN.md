@@ -84,8 +84,10 @@ It is deliberately not:
 8. **Helpers are optional.** PHP coordinates and decides. Heavy or long work runs outside the
    request, in a worker, a standard tool or an external service, through a small contract whose
    results can be checked. A plain install does everything a small library needs.
-9. **An editor publishes.** Nothing an agent or a processor produces is published without an
-   editor's act, and a derived edition needs its rights basis recorded first.
+9. **An editor publishes.** What a processor produces waits, unseen by readers, until somebody
+   who may edit the item publishes it, and a derived edition needs its rights basis recorded
+   first. An agent may do whatever the person it works for may do, and the record says when an
+   agent did it.
 10. **No telemetry, no hosted account, and you can leave with your data.**
 11. **Experiments decide what measurement can decide.** Each is listed under "Experiments" with
     the choice it settles.
@@ -112,7 +114,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | | |
 | --- | --- |
 | Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)). Its second part, importing a list of books from a CSV, RIS or BibTeX file into the same review, is in 1.7.190 ([ADR-0194](docs/adr/0194-catalogue-files.md)). New in 1.7.192: removing a source ([ADR-0195](docs/adr/0195-removing-a-source.md)), a daily clearing of temporary previews that nothing uses, and all of step 3, storage and files. New in 1.7.193: every new upload is private, except in a library that visitors may read and whose server allows no protected folder ([ADR-0202](docs/adr/0202-uploads-are-private.md)), and all of step 4, catalogue depth: papers and chapters in the search with a page for the people they name ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md)), a record of where each file came from ([ADR-0204](docs/adr/0204-a-record-of-where-a-file-came-from.md)), Library Doctor ([ADR-0205](docs/adr/0205-library-doctor.md)), new issues of periodicals ([ADR-0206](docs/adr/0206-new-issues.md)), looking after people ([ADR-0207](docs/adr/0207-look-before-a-merge.md)), and what a contents entry is and where else the same work is printed ([ADR-0208](docs/adr/0208-what-an-entry-is.md)) |
-| Next | Trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library; then the design of step 5, derived editions through agents |
+| Next | Trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library; the first trial of step 5, three to five scans turned into EPUBs |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | In use for sources since step 1: the source tables, the scan stores and the job runner. They are set up only when an administrator confirms it. The code that the journeys did not use is removed; its tables stay ([ADR-0196](docs/adr/0196-retire-the-unused-import-machinery.md)). |
@@ -128,7 +130,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | 2. Reading apps | OPDS 1.2 and KOReader progress sync, with a password for each app ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)); importing a catalogue from a file ([ADR-0194](docs/adr/0194-catalogue-files.md)) | Reading apps released in 1.7.188, switched off until an administrator turns them on; the import in 1.7.190 |
 | 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 and moving files between places ([ADR-0197](docs/adr/0197-stored-files.md) to [ADR-0201](docs/adr/0201-moving-stored-files.md)) | Released in 1.7.192 |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md) to [ADR-0208](docs/adr/0208-what-an-entry-is.md)) | Released in 1.7.193 |
-| 5. Derived editions through agents | Audio, scan-to-EPUB and translated editions attached safely, with lineage and a player | Later |
+| 5. Derived editions through agents | Audio, scan-to-EPUB and translated editions attached safely, with lineage and a player | In progress: the way back, waiting and publishing are built |
 | 6. Installer and distribution | Setup assistant polish, a Compose bundle, WordPress.org | Later |
 | 7. Sharing | Hashed and expiring links, invitations, moderation settings | Later |
 | 8. Agents | MCP on WordPress abilities, if the trial succeeds | Later |
@@ -281,12 +283,26 @@ one-step workflow for periodical issues (#634); author authority (#632); contrib
 work identity (#633). Left out until somebody needs them: partner display (#554), roles beyond
 those that a contents list has, and filters and structured data by kind of entry.
 
-**5. Derived editions through agents.** The groundwork that makes agent-driven work safe: a
-content hash on every stored file; a checked, repeat-safe attach command for any format; lineage
-on every result (source hash, processor, version); a processor as a source of contents drafts;
-the rights basis recorded before a derived edition can be published (a rule for editors until
-this step makes the Library check it); an audio player with saved place, chapters and speed. Then the pilots, E4 with Pandrator and E5 with Carlina Documents, both
-run by agents over MCP.
+**5. Derived editions through agents.** An agent takes a book from the Library, has a tool make
+something new of it, and brings the result back to the right place. In six parts, each of which
+can be released by itself:
+
+1. The way back. Built for EPUBs made from a PDF ([ADR-0209](docs/adr/0209-editions-made-by-machine.md)):
+   one repeat-safe command that checks the source and the result by their hashes, and a record of
+   which file it was made from, with which program, version and model, when, and for whom.
+2. Waiting, looking, publishing. Built: an edition waits where only those who may edit the item see
+   it, publishing asks once for each work why it may be published, and readers are told beside
+   the file that a machine made it.
+3. A trial with three to five scans and Carlina Documents (E5).
+4. A player for audio, with chapters, speed and a saved place. An audiobook is one M4B file with
+   its chapters inside.
+5. A trial with up to ten audiobooks and Pandrator (E4).
+6. After the trials: whether translations and subtitles follow in numbers, and whether a direct
+   connection to the two tools is worth building.
+
+An edition stands on the page of the work it was made from; a translated book gets a page of its
+own, linked with the original. Left out on purpose: making editions inside the Library, doing it
+for a whole collection at once, and reading any page aloud on request.
 
 **6. Installer and distribution.** The remaining setup assistant findings; a Compose bundle
 (WordPress, a database, the same plugin ZIP, a minimal shell theme, a bootstrap command, an
@@ -350,7 +366,7 @@ Settled, with the date where it is not 17 December 2026:
 | Public repository | A new repository started from one clean commit; the earlier one stays private as the history. Trains were exported to it as pull requests at first; development moved here on 20 December 2026 |
 | Shared contracts | One public repository; the source of the shared contracts stays private for now |
 | Processors | Through agents and MCP first; direct connections later. A connection shared with the host must leave each product able to work alone |
-| Derived editions | Not published until the basis for making them is recorded on the item |
+| Derived editions | Not published until the basis for making them is recorded on the item: public domain, own rights, or permission. Readers see the basis, and beside the file that a machine made it. Whoever may edit the item may publish, by hand or through an agent (26 December 2026) |
 | Agents | MCP on WordPress abilities if E2 succeeds; one actor per call, tested with no signed-in WordPress user; a rate limit per actor of about 120 calls a minute, adjustable |
 | Reading data | Bookmark lists are private unless the member chose public |
 | Groups | A group collection follows current group management; its author keeps special rights only on personal collections; detaching a collection from its group needs group authority |

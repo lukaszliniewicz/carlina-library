@@ -1,6 +1,7 @@
 import { isRecord as record } from '../../utils/records';
 import { readRootDownloads } from './rootDownloads';
 import { readItemPlayback } from './itemPlayback';
+import type { MadeByMachine } from '../../editions/edition';
 
 export interface ActionReadingCopy {
     readonly id: number;
@@ -9,6 +10,8 @@ export interface ActionReadingCopy {
     readonly language_code: string;
     readonly language_label: string;
     readonly is_primary: boolean;
+    /** Set for a copy that a program made of another file. */
+    readonly machine: MadeByMachine | null;
 }
 type Download = ReturnType<typeof readRootDownloads>['groups'][number]['rows'][number];
 export interface ActionDownload extends Download {
@@ -81,6 +84,7 @@ export function readItemActionFiles(value: unknown, variants: boolean): ActionFi
                         language_code: file.languageCode,
                         language_label: file.languageLabel,
                         is_primary: file.isPrimary,
+                        machine: file.machine,
                     });
             }
         }

@@ -24,6 +24,7 @@ const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
 const SourcesManager = lazy(() => import('./manage/SourcesManager'));
 const FilesManager = lazy(() => import('./manage/FilesManager'));
 const LibraryDoctor = lazy(() => import('./manage/LibraryDoctor'));
+const WaitingEditions = lazy(() => import('./editions/WaitingEditions'));
 const HighlightManager = lazy(() => import('./highlights/HighlightManager'));
 
 const Manage = () => {
@@ -258,7 +259,16 @@ const Manage = () => {
 
             {/* Content Area */}
             <div className="animate-fade-in min-h-[500px]">
-                {selectedTab === 'moderation' && <ModerationQueue />}
+                {selectedTab === 'moderation' && (
+                    <>
+                        {isEditorOrAdmin && (
+                            <Suspense fallback={null}>
+                                <WaitingEditions />
+                            </Suspense>
+                        )}
+                        <ModerationQueue />
+                    </>
+                )}
 
                 {selectedTab === 'types' && <TypeManager />}
 

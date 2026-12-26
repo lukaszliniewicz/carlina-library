@@ -6,6 +6,7 @@ import {
     readSourceVersions,
 } from '../bibliographyRecords';
 import { emptyProvenance, emptyRelation } from '../resourceTranslation';
+import { noRights } from '../../editions/rights';
 const state = () => ({
     item_id: 11,
     expected_revision: 5,
@@ -44,6 +45,7 @@ describe('current bibliography input records', () => {
             language_codes: ['en', 'fr'],
             relations: input.relations,
             provenance: emptyProvenance(),
+            rights: noRights(),
         });
         input.language_codes[0] = 'changed';
         input.provenance.authorisation.basis = 'changed';
@@ -83,9 +85,9 @@ describe('current bibliography input records', () => {
     ])('refuses malformed consumed values instead of coercing defaults: %#', (input) => {
         expect(() => readBibliography(input, 11)).toThrow();
     });
-    test('PATCH serialization contains only the four allowed fields and no draft identity', () => {
+    test('PATCH serialization contains only the allowed fields and no draft identity', () => {
         const draft = { ...emptyRelation(), draftKey: 'client-only', unrelated: true };
-        const payload = bibliographyPayload({ ...state(), relations: [draft] });
+        const payload = bibliographyPayload({ ...state(), relations: [draft], rights: null });
         expect(payload).toEqual({
             expected_revision: 5,
             language_codes: ['en', 'fr'],
@@ -93,6 +95,18 @@ describe('current bibliography input records', () => {
             provenance: emptyProvenance(),
         });
         expect(JSON.stringify(payload)).not.toContain('client-only');
+    });
+    test('the stated rights are read, and sent only when they were changed', () => {
+        const rights = { basis: 'permission', from: 'The estate', date: '', note: '' };
+        expect(readBibliography(state(), 11).rights.basis).toBe('');
+        expect(readBibliography({ ...state(), rights }, 11).rights).toEqual(rights);
+        const changed = { basis: 'own' as const, from: 'left over', date: '1999', note: ' Ours ' };
+        expect(bibliographyPayload({ ...state(), rights: changed }).rights).toEqual({
+            basis: 'own',
+            from: '',
+            date: '',
+            note: 'Ours',
+        });
     });
 });
 
