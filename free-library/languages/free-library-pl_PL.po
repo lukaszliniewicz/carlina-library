@@ -21677,3 +21677,134 @@ msgstr "Sprawdzono – elementy: %1$s, osoby: %2$s. Bez elementów kursów i pry
 #: src/components/manage/LibraryDoctor.tsx:149
 msgid "The stored files have not been looked through yet, so a missing file may not be listed here."
 msgstr "Zapisane pliki nie zostały jeszcze przejrzane, więc brakującego pliku może tu nie być."
+
+#: free-library/includes/rest-api/class-free-library-rest-issues-controller.php:68
+#: free-library/includes/services/class-free-library-issues.php:224
+msgid "Only editors add issues to a periodical."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-issues-controller.php:98
+#: free-library/includes/services/class-free-library-issues.php:573
+msgid "A value of the issue is not admitted."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:71
+msgid "There is no such periodical."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:75
+msgid "This item does not take issues."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:227
+msgid "Give a key of 16 to 128 letters, digits, dots, underscores, colons or hyphens."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:242
+msgid "An issue is being added to this periodical. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:294
+msgid "This key has made another issue. Use a new key for a new issue."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:307
+msgid "This periodical has an issue with this number already."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:392
+msgid "This issue is not complete, and you may no longer edit it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:576
+msgid "The request has a field that an issue does not take."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:603
+msgid "Give the date as it is printed on the issue."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:606
+msgid "Give a volume or an issue number."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:683
+msgid "The Library could not be read. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-issues.php:693
+msgid "The issue was added but is not complete. Repeat the call with the same key to finish it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-item-write-service.php:1023
+msgid "The uploaded file could not be read."
+msgstr ""
+
+#. translators: %s: Suggested title of an issue, such as "The Open Door, Vol. 2, No. 3".
+#: src/components/form/issue/IssueFields.tsx:26
+#, js-format
+msgid "Use “%s”"
+msgstr "Użyj „%s”"
+
+#. translators: %s: Title of a periodical.
+#: src/components/form/issue/IssueFields.tsx:43
+#, js-format
+msgid "This issue seems to be in “%s” already:"
+msgstr "Ten numer chyba już jest w czasopiśmie „%s”:"
+
+#. translators: %d: Number of further issues.
+#: src/components/form/issue/IssueFields.tsx:79
+#, js-format
+msgid "And %d more."
+msgid_plural "And %d more."
+msgstr[0] "I jeszcze %d."
+msgstr[1] "I jeszcze %d."
+msgstr[2] "I jeszcze %d."
+
+#: src/components/form/issue/IssueFields.tsx:84
+msgid "You can save it all the same."
+msgstr "Mimo to można go zapisać."
+
+#: src/components/form/issue/IssueFields.tsx:95
+msgid "Title of the periodical"
+msgstr "Tytuł czasopisma"
+
+#: src/components/form/issue/IssueFields.tsx:121
+msgid "What this issue shares with its periodical could not be read."
+msgstr "Nie można wczytać danych, które ten numer przejmuje od czasopisma."
+
+#. translators: %s: Title of a periodical.
+#: src/components/form/issue/IssueFields.tsx:134
+#, js-format
+msgid "Publisher, ISSN, language, categories, tags and access are taken over from “%s”. Change what is different in this issue."
+msgstr "Wydawca, ISSN, język, kategorie, tagi i dostęp są przejęte z czasopisma „%s”. Zmień to, co w tym numerze jest inne."
+
+#. translators: %s: Title of an issue.
+#: src/components/form/issue/IssueSaved.tsx:24
+#, js-format
+msgid "“%s” is in the library"
+msgstr "„%s” jest już w bibliotece"
+
+#. translators: %s: Title of an issue.
+#: src/components/form/issue/IssueSaved.tsx:29
+#, js-format
+msgid "“%s” is saved as a draft"
+msgstr "„%s” zapisano jako wersję roboczą"
+
+#: src/components/form/issue/IssueSaved.tsx:35
+msgid "With a table of contents, readers find the articles in it and the people who wrote them."
+msgstr "Dzięki spisowi treści czytelnicy znajdą artykuły z tego numeru i osoby, które je napisały."
+
+#: src/components/form/issue/IssueSaved.tsx:47
+msgid "Add its table of contents"
+msgstr "Dodaj spis treści tego numeru"
+
+#: src/components/form/issue/IssueSaved.tsx:55
+msgid "Add the next issue"
+msgstr "Dodaj następny numer"
+
+#. translators: %s: Title of a periodical.
+#: src/components/form/issue/IssueSaved.tsx:63
+#, js-format
+msgid "All issues of “%s”"
+msgstr "Wszystkie numery czasopisma „%s”"

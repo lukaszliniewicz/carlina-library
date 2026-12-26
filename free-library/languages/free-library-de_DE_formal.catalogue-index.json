@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "de_DE_formal",
-  "po_sha256": "0be1c53f9c9cc8d4c5eae07fc6258e82734bdde462ae640e162155811cb8392c",
+  "po_sha256": "68cdd6a34fddab85956b8ec934f61a0adde585833d8058b1924cde1007d56085",
   "nplurals": 2,
   "entries": [
     {
@@ -737,6 +737,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "031feee4d5",
+      "msgctxt": null,
+      "msgid": "Add the next issue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nächste Ausgabe hinzufügen",
+      "msgstr_plural": null
+    },
+    {
       "id": "033347311a",
       "msgctxt": null,
       "msgid": "File content is not a PDF.",
@@ -945,6 +958,23 @@
       ],
       "flags": [],
       "msgstr": "Ihre Notizen und Lesepositionen bleiben erhalten.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "04a367aef4",
+      "msgctxt": null,
+      "msgid": "Publisher, ISSN, language, categories, tags and access are taken over from “%s”. Change what is different in this issue.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Verlag, ISSN, Sprache, Kategorien, Schlagwörter und Zugriff werden aus „%s“ übernommen. Ändern Sie, was bei dieser Ausgabe anders ist.",
       "msgstr_plural": null
     },
     {
@@ -3102,6 +3132,23 @@
       ],
       "flags": [],
       "msgstr": "Arbeitsbereiche verwalten",
+      "msgstr_plural": null
+    },
+    {
+      "id": "102f324844",
+      "msgctxt": null,
+      "msgid": "“%s” is in the library",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of an issue."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "„%s“ ist in der Bibliothek",
       "msgstr_plural": null
     },
     {
@@ -10939,6 +10986,19 @@
       ],
       "flags": [],
       "msgstr": "Karussell",
+      "msgstr_plural": null
+    },
+    {
+      "id": "372e3f3a14",
+      "msgctxt": null,
+      "msgid": "Title of the periodical",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Titel der Zeitschrift",
       "msgstr_plural": null
     },
     {
@@ -23848,6 +23908,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7a47e1f60b",
+      "msgctxt": null,
+      "msgid": "Add its table of contents",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Inhaltsverzeichnis hinzufügen",
+      "msgstr_plural": null
+    },
+    {
       "id": "7a48592147",
       "msgctxt": null,
       "msgid": "Provide a valid catalogue metadata value.",
@@ -35990,6 +36063,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "bb1c117a9b",
+      "msgctxt": null,
+      "msgid": "“%s” is saved as a draft",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of an issue."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "„%s“ ist als Entwurf gespeichert",
+      "msgstr_plural": null
+    },
+    {
       "id": "bb1cbfe472",
       "msgctxt": null,
       "msgid": "e.g. von, de, van der",
@@ -39489,6 +39579,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ce82ae1259",
+      "msgctxt": null,
+      "msgid": "This issue seems to be in “%s” already:",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Diese Ausgabe scheint in „%s“ bereits vorhanden zu sein:",
+      "msgstr_plural": null
+    },
+    {
       "id": "cea4d2e010",
       "msgctxt": null,
       "msgid": "Clear selection",
@@ -40812,6 +40919,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "d583e32058",
+      "msgctxt": null,
+      "msgid": "Use “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Suggested title of an issue, such as \"The Open Door, Vol. 2, No. 3\"."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "„%s“ verwenden",
+      "msgstr_plural": null
+    },
+    {
       "id": "d589d43b6a",
       "msgctxt": null,
       "msgid": "This media deletion was requested from an attached item and cannot be cancelled through staged upload cleanup.",
@@ -41741,6 +41865,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "d9d23aaed3",
+      "msgctxt": null,
+      "msgid": "All issues of “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Alle Ausgaben von „%s“",
+      "msgstr_plural": null
+    },
+    {
       "id": "d9da8a40ef",
       "msgctxt": null,
       "msgid": "Expand %s",
@@ -42025,6 +42166,19 @@
       ],
       "flags": [],
       "msgstr": "Senden Sie ihnen diesen Link. Nach der Anmeldung öffnet sich diese Seite.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "db9776809a",
+      "msgctxt": null,
+      "msgid": "What this issue shares with its periodical could not be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Was diese Ausgabe mit ihrer Zeitschrift gemeinsam hat, konnte nicht gelesen werden.",
       "msgstr_plural": null
     },
     {
@@ -43548,6 +43702,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e46bf80790",
+      "msgctxt": null,
+      "msgid": "You can save it all the same.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sie können sie trotzdem speichern.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e48c5f5ea8",
       "msgctxt": null,
       "msgid": "Shared collections could not be loaded.",
@@ -44444,6 +44611,19 @@
       ],
       "flags": [],
       "msgstr": "Senden Sie mir eine E-Mail, wenn jemand einen Bibliothekseintrag oder eine Sammlung für mich freigibt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e91b4f9da3",
+      "msgctxt": null,
+      "msgid": "With a table of contents, readers find the articles in it and the people who wrote them.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mit einem Inhaltsverzeichnis finden Leserinnen und Leser die Artikel dieser Ausgabe und die Menschen, die sie geschrieben haben.",
       "msgstr_plural": null
     },
     {
@@ -46217,6 +46397,26 @@
       "flags": [],
       "msgstr": "Vietnamesisch",
       "msgstr_plural": null
+    },
+    {
+      "id": "f26cbd09a8",
+      "msgctxt": null,
+      "msgid": "And %d more.",
+      "msgid_plural": "And %d more.",
+      "comments": [
+        "translators: %d: Number of further issues."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "Und %d weitere.",
+        "Und %d weitere."
+      ]
     },
     {
       "id": "f297587645",

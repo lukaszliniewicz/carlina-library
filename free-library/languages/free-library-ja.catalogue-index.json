@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "ja",
-  "po_sha256": "dade1e8c554107eb7a0329240771fd2860116984d4bd297a61bbdc7c26a5dd4a",
+  "po_sha256": "1866cbbb625fc8881f036fb293e05fbba58a89370d39091b8cbea8e691bda2cf",
   "nplurals": 1,
   "entries": [
     {
@@ -737,6 +737,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "031feee4d5",
+      "msgctxt": null,
+      "msgid": "Add the next issue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "次の号を追加",
+      "msgstr_plural": null
+    },
+    {
       "id": "033347311a",
       "msgctxt": null,
       "msgid": "File content is not a PDF.",
@@ -945,6 +958,23 @@
       ],
       "flags": [],
       "msgstr": "ノートと読書位置は残ります。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "04a367aef4",
+      "msgctxt": null,
+      "msgid": "Publisher, ISSN, language, categories, tags and access are taken over from “%s”. Change what is different in this issue.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "出版社、ISSN、言語、カテゴリー、タグ、アクセス設定は「%s」から引き継がれます。この号で異なる点を変更してください。",
       "msgstr_plural": null
     },
     {
@@ -3099,6 +3129,23 @@
       ],
       "flags": [],
       "msgstr": "ワークスペースを管理",
+      "msgstr_plural": null
+    },
+    {
+      "id": "102f324844",
+      "msgctxt": null,
+      "msgid": "“%s” is in the library",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of an issue."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "「%s」がライブラリに登録されました",
       "msgstr_plural": null
     },
     {
@@ -10931,6 +10978,19 @@
       ],
       "flags": [],
       "msgstr": "カルーセル",
+      "msgstr_plural": null
+    },
+    {
+      "id": "372e3f3a14",
+      "msgctxt": null,
+      "msgid": "Title of the periodical",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "定期刊行物のタイトル",
       "msgstr_plural": null
     },
     {
@@ -23818,6 +23878,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7a47e1f60b",
+      "msgctxt": null,
+      "msgid": "Add its table of contents",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この号の目次を追加",
+      "msgstr_plural": null
+    },
+    {
       "id": "7a48592147",
       "msgctxt": null,
       "msgid": "Provide a valid catalogue metadata value.",
@@ -35946,6 +36019,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "bb1c117a9b",
+      "msgctxt": null,
+      "msgid": "“%s” is saved as a draft",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of an issue."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "「%s」を下書きとして保存しました",
+      "msgstr_plural": null
+    },
+    {
       "id": "bb1cbfe472",
       "msgctxt": null,
       "msgid": "e.g. von, de, van der",
@@ -39439,6 +39529,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ce82ae1259",
+      "msgctxt": null,
+      "msgid": "This issue seems to be in “%s” already:",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "この号は「%s」にすでに登録されているようです：",
+      "msgstr_plural": null
+    },
+    {
       "id": "cea4d2e010",
       "msgctxt": null,
       "msgid": "Clear selection",
@@ -40759,6 +40866,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "d583e32058",
+      "msgctxt": null,
+      "msgid": "Use “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Suggested title of an issue, such as \"The Open Door, Vol. 2, No. 3\"."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "「%s」を使う",
+      "msgstr_plural": null
+    },
+    {
       "id": "d589d43b6a",
       "msgctxt": null,
       "msgid": "This media deletion was requested from an attached item and cannot be cancelled through staged upload cleanup.",
@@ -41687,6 +41811,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "d9d23aaed3",
+      "msgctxt": null,
+      "msgid": "All issues of “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: Title of a periodical."
+      ],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "「%s」のすべての号",
+      "msgstr_plural": null
+    },
+    {
       "id": "d9da8a40ef",
       "msgctxt": null,
       "msgid": "Expand %s",
@@ -41971,6 +42112,19 @@
       ],
       "flags": [],
       "msgstr": "このリンクを送ってください。サインインすると、このページが開きます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "db9776809a",
+      "msgctxt": null,
+      "msgid": "What this issue shares with its periodical could not be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この号が定期刊行物から引き継ぐ情報を読み込めませんでした。",
       "msgstr_plural": null
     },
     {
@@ -43494,6 +43648,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e46bf80790",
+      "msgctxt": null,
+      "msgid": "You can save it all the same.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "それでも保存できます。",
+      "msgstr_plural": null
+    },
+    {
       "id": "e48c5f5ea8",
       "msgctxt": null,
       "msgid": "Shared collections could not be loaded.",
@@ -44388,6 +44555,19 @@
       ],
       "flags": [],
       "msgstr": "ライブラリアイテムやコレクションが共有されたときにメールで通知する。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e91b4f9da3",
+      "msgctxt": null,
+      "msgid": "With a table of contents, readers find the articles in it and the people who wrote them.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/issue/IssueSaved.tsx"
+      ],
+      "flags": [],
+      "msgstr": "目次があると、読者はこの号の記事とその執筆者を見つけられます。",
       "msgstr_plural": null
     },
     {
@@ -46159,6 +46339,25 @@
       "flags": [],
       "msgstr": "ベトナム語",
       "msgstr_plural": null
+    },
+    {
+      "id": "f26cbd09a8",
+      "msgctxt": null,
+      "msgid": "And %d more.",
+      "msgid_plural": "And %d more.",
+      "comments": [
+        "translators: %d: Number of further issues."
+      ],
+      "files": [
+        "src/components/form/issue/IssueFields.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "ほかに%d件あります。"
+      ]
     },
     {
       "id": "f297587645",
