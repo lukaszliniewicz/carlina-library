@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.193",
   "locale": "hu_HU",
-  "po_sha256": "f3905b6b48e018c38f605f7d351b76e58f88a1bbab15b6dfed794dbee3d915ec",
+  "po_sha256": "0f3161d591ffe62ba023a55113ea34c6438ec0cc94294d49872968f7b0a80717",
   "nplurals": 2,
   "entries": [
     {
@@ -3164,6 +3164,19 @@
       ],
       "flags": [],
       "msgstr": "Nem mentett módosításai vannak. Elhagyja ezt az elemet, és elveti a piszkozatot?",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0efcb53714",
+      "msgctxt": null,
+      "msgid": "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "A feltöltött fájl a saját címén is megnyitható, így az olvasók a közzététel előtt is láthatnák. Töltse fel újra a Könyvtárba.",
       "msgstr_plural": null
     },
     {

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.193",
   "locale": "de_DE_formal",
-  "po_sha256": "211f3e4aab33297375683d16b871bc241e0bf220ba378d2e74ad7e9dcf3b87db",
+  "po_sha256": "c071306c92a8ee1f2af1f2ad308924b6855747d1f00e4e677e640b95a07a36c8",
   "nplurals": 2,
   "entries": [
     {
@@ -3164,6 +3164,19 @@
       ],
       "flags": [],
       "msgstr": "Sie haben nicht gespeicherte Änderungen. Diesen Eintrag verlassen und Ihren Entwurf verwerfen?",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0efcb53714",
+      "msgctxt": null,
+      "msgid": "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Die hochgeladene Datei lässt sich über ihre eigene Adresse öffnen, sodass Leserinnen und Leser sie vor der Veröffentlichung sehen könnten. Laden Sie sie erneut in die Bibliothek hoch.",
       "msgstr_plural": null
     },
     {

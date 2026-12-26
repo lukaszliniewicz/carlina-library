@@ -22456,3 +22456,7 @@ msgstr "Veröffentlicht mit Erlaubnis von %1$s (%2$s)"
 #, js-format
 msgid "Published with permission from %s"
 msgstr "Veröffentlicht mit Erlaubnis von %s"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1107
+msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
+msgstr "Die hochgeladene Datei lässt sich über ihre eigene Adresse öffnen, sodass Leserinnen und Leser sie vor der Veröffentlichung sehen könnten. Laden Sie sie erneut in die Bibliothek hoch."

@@ -22456,3 +22456,7 @@ msgstr "Közzétéve %1$s engedélyével (%2$s)"
 #, js-format
 msgid "Published with permission from %s"
 msgstr "Közzétéve %s engedélyével"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1107
+msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
+msgstr "A feltöltött fájl a saját címén is megnyitható, így az olvasók a közzététel előtt is láthatnák. Töltse fel újra a Könyvtárba."

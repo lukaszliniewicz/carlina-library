@@ -22595,3 +22595,7 @@ msgstr "Opublikowano za pozwoleniem: %1$s (%2$s)"
 #, js-format
 msgid "Published with permission from %s"
 msgstr "Opublikowano za pozwoleniem: %s"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1107
+msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
+msgstr "Przesłany plik można otworzyć pod jego własnym adresem, więc czytelnicy mogliby go zobaczyć przed publikacją. Prześlij go do Biblioteki ponownie."

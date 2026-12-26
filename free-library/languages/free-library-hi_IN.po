@@ -22456,3 +22456,7 @@ msgstr "%1$s की अनुमति से प्रकाशित (%2$s)"
 #, js-format
 msgid "Published with permission from %s"
 msgstr "%s की अनुमति से प्रकाशित"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1107
+msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
+msgstr "अपलोड की गई फ़ाइल अपने ही पते से खोली जा सकती है, इसलिए पाठक उसे प्रकाशन से पहले देख सकते हैं। उसे लाइब्रेरी में फिर से अपलोड करें।"

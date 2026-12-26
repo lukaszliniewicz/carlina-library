@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.193",
   "locale": "ja",
-  "po_sha256": "9ba293feac05aacba06625747e4cc5d8361a1ef0a2b5e81b9e9639fed1f74240",
+  "po_sha256": "03663074af9dc36ea964c2f86c68947a5ab3f30ca3eb98566925d3fe7af738bf",
   "nplurals": 1,
   "entries": [
     {
@@ -3161,6 +3161,19 @@
       ],
       "flags": [],
       "msgstr": "保存されていない変更があります。このアイテムを離れて、下書きを破棄しますか？",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0efcb53714",
+      "msgctxt": null,
+      "msgid": "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "アップロードされたファイルは固有のアドレスから直接開けるため、公開前に読者に見られる可能性があります。ライブラリにもう一度アップロードしてください。",
       "msgstr_plural": null
     },
     {

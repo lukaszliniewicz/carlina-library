@@ -22317,3 +22317,7 @@ msgstr "%1$sの許諾を得て公開（%2$s）"
 #, js-format
 msgid "Published with permission from %s"
 msgstr "%sの許諾を得て公開"
+
+#: free-library/includes/services/class-free-library-edition-service.php:1107
+msgid "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again."
+msgstr "アップロードされたファイルは固有のアドレスから直接開けるため、公開前に読者に見られる可能性があります。ライブラリにもう一度アップロードしてください。"

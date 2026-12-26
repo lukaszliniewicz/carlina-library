@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.193",
   "locale": "hi_IN",
-  "po_sha256": "6741aa7098a6827b5bcc3b7345a7087015778960158b3bd16246aa1a4cd7cbc0",
+  "po_sha256": "2991b08c149d568a79d1a98615ceaaf646cf74571d9e643470aab03dd47499af",
   "nplurals": 2,
   "entries": [
     {
@@ -3164,6 +3164,19 @@
       ],
       "flags": [],
       "msgstr": "आपके बदलाव सहेजे नहीं गए हैं। इस आइटम को छोड़कर अपना ड्राफ़्ट छोड़ दें?",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0efcb53714",
+      "msgctxt": null,
+      "msgid": "The uploaded file can be opened by its own address, so readers could see it before it is published. Upload it to the Library again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-edition-service.php"
+      ],
+      "flags": [],
+      "msgstr": "अपलोड की गई फ़ाइल अपने ही पते से खोली जा सकती है, इसलिए पाठक उसे प्रकाशन से पहले देख सकते हैं। उसे लाइब्रेरी में फिर से अपलोड करें।",
       "msgstr_plural": null
     },
     {
