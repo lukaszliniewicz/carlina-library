@@ -17,6 +17,10 @@ if ( ! class_exists( 'Free_Library_Author_Identifiers' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-author-identifiers.php';
 }
 
+if ( ! class_exists( 'Free_Library_Author_Addresses' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-author-addresses.php';
+}
+
 if ( ! class_exists( 'Free_Library_Author_Profile_Input', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-author-profile-input.php';
 }
@@ -1374,6 +1378,12 @@ class Free_Library_Author_Service {
 					return $this->identity_abort( $write_database, $owns_transaction, 'rest_network_author_save_failed', static fn() => __( 'The canonical Library author could not be saved.', 'free-library' ), 500 );
 				}
 				return $author_id;
+			}
+			if ( $existing_author && $slug !== $existing_author->slug ) {
+				$led = Free_Library_Author_Addresses::remember( $author_id, (string) $existing_author->slug );
+				if ( is_wp_error( $led ) ) {
+					return $this->identity_abort( $write_database, $owns_transaction, $led->get_error_code(), $led->get_error_message(), 500 );
+				}
 			}
 			if ( null !== $identifiers && ( $existing_author || array() !== $identifiers ) ) {
 				$stored = Free_Library_Author_Identifiers::write( $author_id, $identifiers );

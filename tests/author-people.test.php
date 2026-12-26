@@ -221,4 +221,9 @@ people_assert( ! is_wp_error( $second ) && $second['id'] !== $first['id'] && 'ad
 $again = $service->save_author_details( array( 'name' => 'Ada Quill', 'allow_same_name' => true, 'identifiers' => array( 'viaf' => '78' ) ), true );
 people_assert( ! is_wp_error( $again ) && ! in_array( $again['id'], array( $first['id'], $second['id'] ), true ), 'also with identifiers, which need a transaction' );
 
+// A corrected name has a new address; the old one still leads to the person.
+$service->save_author_details( array( 'author_id' => $second['id'], 'name' => 'Adelaide Quill' ) );
+people_assert( 'adelaide-quill' === $stored( $second['id'] )['slug'] && $second['id'] === Free_Library_Author_Addresses::find( 'ada-quill-2' ), 'the address before a rename' );
+people_assert( null === Free_Library_Author_Addresses::find( 'ada-quill' ), 'an unchanged name leaves nothing behind' );
+
 echo "People tests passed ({$checks} checks).\n";

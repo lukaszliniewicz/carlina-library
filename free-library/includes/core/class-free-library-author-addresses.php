@@ -64,19 +64,40 @@ final class Free_Library_Author_Addresses {
 				return self::unavailable();
 			}
 			foreach ( $slugs as $slug ) {
-				$kept = $wpdb->replace(
-					self::table(),
-					array(
-						'slug'         => (string) $slug,
-						'author_id'    => $to,
-						'date_created' => current_time( 'mysql' ),
-					)
-				);
-				if ( false === $kept ) {
-					return self::unavailable();
+				$kept = self::remember( $to, (string) $slug );
+				if ( is_wp_error( $kept ) ) {
+					return $kept;
 				}
 			}
 			return true;
+		} catch ( Throwable $error ) {
+			return self::unavailable();
+		}
+	}
+
+	/**
+	 * Lead an address to a person who no longer has it, because the name was
+	 * corrected or the records were merged. Joins the caller's transaction.
+	 *
+	 * @param int    $author_id Author ID.
+	 * @param string $slug      Slug until now.
+	 * @return true|WP_Error
+	 */
+	public static function remember( int $author_id, string $slug ): true|WP_Error {
+		global $wpdb;
+		if ( $author_id <= 0 || '' === $slug ) {
+			return true;
+		}
+		try {
+			$kept = $wpdb->replace(
+				self::table(),
+				array(
+					'slug'         => $slug,
+					'author_id'    => $author_id,
+					'date_created' => current_time( 'mysql' ),
+				)
+			);
+			return false === $kept ? self::unavailable() : true;
 		} catch ( Throwable $error ) {
 			return self::unavailable();
 		}

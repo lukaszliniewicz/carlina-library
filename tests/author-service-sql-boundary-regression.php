@@ -297,6 +297,7 @@ final class Free_Library_Database {
 		$tables = array(
 			'authors'       => 'wp_free_library_authors',
 			'author_aliases' => 'wp_free_library_author_aliases',
+			'author_addresses' => 'wp_free_library_author_addresses',
 		);
 
 		if ( ! isset( $tables[ $name ] ) ) {
@@ -1573,6 +1574,17 @@ final class Author_SQL_Boundary_WPDB {
 			}
 		}
 		return 'wp_free_library_authors' === $table ? $this->primary_write_ack( 1 ) : 1;
+	}
+
+	/**
+	 * Keep an address that a person had before a rename.
+	 *
+	 * @param string $table Target table.
+	 * @param array  $data  Row.
+	 */
+	public function replace( $table, $data ): int {
+		author_sql_assert( 'wp_free_library_author_addresses' === $table && '' !== $data['slug'], 'Only former addresses are replaced.' );
+		return 1;
 	}
 
 	public function delete( $table, $where, $where_formats = null ): int {

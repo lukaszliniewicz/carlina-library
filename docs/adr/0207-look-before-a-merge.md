@@ -18,6 +18,7 @@ what will be lost, or which printed names will change. As soon as one of the two
    so that somebody who has the list open is told. The printed name in a list never changes. A list that cannot be read stops the merge.
 3. **Nothing disappears silently.** What the remaining record lacks (biography, photograph, dates, identifiers, note) it takes over from the others. What cannot be kept is named before the merge.
 4. **Old addresses lead on.** The address of a merged record answers with a permanent redirect to the remaining one.
+   So does the address a person had before the name was corrected.
 5. **A name that somebody is also known by finds that person.** An item saved with such a name is credited to them, printed as it was given. When several people have exactly the same name, a person has to choose;
    a draft that the Library makes itself takes the oldest record.
 6. **How sure we are:** each person is "as printed" (nobody has looked), "probable" or "confirmed", with a note why. Editors see this, readers do not.

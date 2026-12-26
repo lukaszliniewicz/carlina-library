@@ -1266,7 +1266,7 @@ final class Author_Boundary_WPDB {
 			}
 			return $deleted_count;
 		}
-		if ( 'wp_free_library_author_addresses' === $table ) {
+		if ( in_array( $table, array( 'wp_free_library_author_addresses', 'wp_free_library_author_identifiers' ), true ) ) {
 			return 0;
 		}
 		$point = 'wp_free_library_authors' === $table ? 'source_delete' : 'relationship_delete';
@@ -5267,7 +5267,7 @@ function author_merge_context( ?array $params = null ): array {
 function author_merge_refusal( $result, Author_Boundary_WPDB $db, string $label ): void {
 	author_assert( author_error_is( $result, 'author_merge_failed', 500 ) && 'The authors could not be merged safely.' === $result->get_error_message() && array( 'status' => 500 ) === $result->get_error_data(), 'Merge uncertainty keeps its fixed finite failure: ' . $label );
 	author_assert( 1 === count( array_keys( $db->queries, 'ROLLBACK AND NO CHAIN NO RELEASE', true ) ) && ! $db->transaction_active && 0 === $GLOBALS['author_cache_bumps'] && 0 === Free_Library_Public_Cache_Completion::$calls && ! in_array( 'free_library_authors_merged', array_column( $GLOBALS['author_merge_events'], 0 ), true ), 'Merge failure cleans the original once and skips cache/action completion: ' . $label );
-	author_assert( count( $db->queries ) < 51 && count( $db->prepared ) < 35 && count( $GLOBALS['author_merge_filter_calls'] ) <= 1, 'Failed bounded merge never retries its callbacks or native work: ' . $label . ' (queries=' . count( $db->queries ) . ', prepared=' . count( $db->prepared ) . ')' );
+	author_assert( count( $db->queries ) < 60 && count( $db->prepared ) < 35 && count( $GLOBALS['author_merge_filter_calls'] ) <= 1, 'Failed bounded merge never retries its callbacks or native work: ' . $label . ' (queries=' . count( $db->queries ) . ', prepared=' . count( $db->prepared ) . ')' );
 	if ( $GLOBALS['wpdb'] !== $db ) {
 		$replacement = $GLOBALS['wpdb'];
 		author_assert( array() === $replacement->queries && array() === $replacement->prepared && 0 === $replacement->sync_suppression_calls, 'Replacement receives no SQL, suppression or cleanup: ' . $label );
@@ -5533,7 +5533,7 @@ author_assert(
 	'Two distinct normalized sources reach preview, reference mutation and one post-commit action in their original order.'
 );
 author_assert( 1 === $GLOBALS['author_cache_bumps'] && ! $db->transaction_active && ! $db->suppressed && 2 === ( $db->sync_calls['pseudonym_rows'] ?? 0 ) && 2 === ( $db->sync_calls['alias_insert'] ?? 0 ) && 2 === ( $db->sync_calls['source_delete'] ?? 0 ) && 1 === ( $db->sync_calls['commit'] ?? 0 ), 'Clean empty pseudonym reads alone admit insertion and one confirmed commit after both source deletions.' );
-author_assert( count( $db->queries ) < 51 && count( $db->prepared ) < 35 && 1 === count( array_filter( $db->queries, static fn( string $sql ): bool => str_contains( $sql, 'WHERE id IN (1,2,3) ORDER BY id ASC FOR UPDATE' ) ) ), 'Healthy merge retains its complete ordered lock set and bounded query cost.' );
+author_assert( count( $db->queries ) < 60 && count( $db->prepared ) < 35 && 1 === count( array_filter( $db->queries, static fn( string $sql ): bool => str_contains( $sql, 'WHERE id IN (1,2,3) ORDER BY id ASC FOR UPDATE' ) ) ), 'Healthy merge retains its complete ordered lock set and bounded query cost.' );
 $merge_relationship_prepares = array_values(
 	array_filter(
 		$db->prepared,

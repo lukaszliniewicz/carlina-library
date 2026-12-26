@@ -548,7 +548,7 @@ asks not to be indexed.
   person has that name already it answers 409 `author_name_exists` with
   `data.people` (`id`, `name`, `slug`), unless `allow_same_name` is true.
 
-**Former addresses.** After a merge, `GET /authors/{old slug}` answers with the
+**Former addresses.** After a merge or a corrected name, `GET /authors/{old slug}` answers with the
 remaining person, and `/author/{old slug}` redirects permanently. Both follow
 the same rules of who may see the person.
 

@@ -884,7 +884,7 @@ final class Free_Library_Doctor {
 	 */
 	private function judge_people( array $wanted ): void {
 		$people = array();
-		foreach ( self::rows( 'SELECT id, name, slug, author_type, entity_type, network_user_id FROM %i', self::table( 'authors' ) ) as $row ) {
+		foreach ( self::rows( 'SELECT id, name, slug, author_type, entity_type, network_user_id, certainty FROM %i', self::table( 'authors' ) ) as $row ) {
 			$row['name']                = Free_Library_Stored_Text::read( $row['name'] );
 			$people[ (int) $row['id'] ] = $row + array(
 				'others'  => array(),
@@ -943,6 +943,10 @@ final class Free_Library_Doctor {
 				$people[ (int) $row['author_id'] ]['others'][] = Free_Library_Stored_Text::read( $row['alias_name'] );
 			}
 		}
+		$identifiers = Free_Library_Author_Identifiers::of( array_keys( $people ) );
+		if ( is_wp_error( $identifiers ) ) {
+			throw new RuntimeException( 'The database could not be read.' );
+		}
 		$given = array();
 		foreach ( $people as $id => $person ) {
 			$given[] = array(
@@ -951,6 +955,8 @@ final class Free_Library_Doctor {
 				'others'       => $person['others'],
 				'network'      => (int) $person['network_user_id'] > 0,
 				'organisation' => ! in_array( (string) $person['entity_type'], array( '', 'person' ), true ),
+				'confirmed'    => 'confirmed' === $person['certainty'],
+				'identifiers'  => $identifiers[ $id ] ?? array(),
 			);
 		}
 		$order  = array_flip( array_keys( $people ) );

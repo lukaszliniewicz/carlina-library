@@ -203,6 +203,10 @@ final class Test_WPDB {
 		$statement = $this->pdo->prepare( "INSERT INTO {$table} (" . implode( ',', array_keys( $row ) ) . ') VALUES (' . implode( ',', array_fill( 0, count( $row ), '?' ) ) . ')' );
 		return $statement->execute( array_values( $row ) ) ? 1 : false;
 	}
+	public function replace( $table, $row ) {
+		$sql = 'REPLACE INTO ' . $table . ' (' . implode( ',', array_keys( $row ) ) . ') VALUES (' . implode( ',', array_fill( 0, count( $row ), '%s' ) ) . ')';
+		return $this->query( $this->prepare( $sql, ...array_values( $row ) ) );
+	}
 	public function update( $table, $data, $where ) {
 		$this->last_error = '';
 		if ( $this->failing( "UPDATE {$table}" ) ) {
@@ -272,7 +276,6 @@ final class Free_Library_Localization_Service {
 	public function prepare_decoration_batch() { return array( 'decorate' => static fn( array $data ): array => $data ); }
 }
 
-require_once __DIR__ . '/fixtures/people-stand-ins.php';
 $root = dirname( __DIR__ ) . '/free-library/includes/';
 require_once $root . 'class-free-library-database.php';
 require_once $root . 'core/class-free-library-transaction-state.php';
@@ -348,7 +351,7 @@ function library(): void {
 			"authors (id INTEGER PRIMARY KEY, name TEXT COLLATE NOCASE, slug TEXT, author_type TEXT DEFAULT 'custom', entity_type TEXT DEFAULT 'person', network_user_id INT DEFAULT 0, bio TEXT DEFAULT '', override_bio INT DEFAULT 0, photo_path TEXT DEFAULT '', og_photo_path TEXT DEFAULT '', override_photo INT DEFAULT 0, date_of_birth TEXT DEFAULT '', date_of_death TEXT DEFAULT '', date_modified TEXT DEFAULT '', certainty TEXT DEFAULT 'printed', certainty_note TEXT)",
 			"author_aliases (id INTEGER PRIMARY KEY, author_id INT, alias_name TEXT COLLATE NOCASE, type TEXT DEFAULT 'pseudonym')",
 			'author_identifiers (author_id INT, scheme TEXT, value TEXT, PRIMARY KEY (author_id, scheme))',
-			'author_addresses (slug TEXT PRIMARY KEY, author_id INT)',
+			'author_addresses (slug TEXT PRIMARY KEY, author_id INT, date_created TEXT)',
 			'item_author_relationships (id INTEGER PRIMARY KEY, item_id INT, author_id INT, author_role TEXT, display_name TEXT COLLATE NOCASE, sort_order INT DEFAULT 0, UNIQUE (item_id, author_id, author_role))',
 			'terms (term_id INTEGER PRIMARY KEY, name TEXT, slug TEXT, taxonomy TEXT, show_in_catalogue INT, is_subsidiary INT)',
 			'term_relationships (item_id INT, term_id INT)',
@@ -602,8 +605,8 @@ $failures = array(
 	'the record'      => static function () { $GLOBALS['wpdb']->fault = 'UPDATE wp_free_library_authors'; },
 	'the credits'     => static function () { $GLOBALS['wpdb']->fault = 'UPDATE IGNORE wp_free_library_item_author_relationships'; },
 	'an item string'  => static function () { $GLOBALS['wpdb']->fault = 'UPDATE wp_free_library_items'; },
-	'the identifiers' => static function () { Free_Library_Author_Identifiers::$fails = true; },
-	'the addresses'   => static function () { Free_Library_Author_Addresses::$fails = true; },
+	'the identifiers' => static function () { $GLOBALS['wpdb']->fault = 'UPDATE wp_free_library_author_identifiers'; },
+	'the addresses'   => static function () { $GLOBALS['wpdb']->fault = 'REPLACE INTO wp_free_library_author_addresses'; },
 	'the Network'     => static function () {
 		$GLOBALS['filters']['free_library_author_merge_references'] = static function () {
 			$GLOBALS['wpdb']->query( "UPDATE wp_free_library_authors SET bio = 'half' WHERE id = 1" );

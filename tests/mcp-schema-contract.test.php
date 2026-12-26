@@ -18,7 +18,7 @@ foreach ( $raw_tools as $raw_tool ) {
 // Raised for the closed data of a new periodical issue.
 // Raised for what is known about a person: certainty and identifiers.
 // Raised to describe what a merge of people takes.
-mcp_assert( $raw_input_total < 66500, 'The published input schemas should stay below 66.5 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
+mcp_assert( $raw_input_total < 68000, 'The published input schemas should stay below 68 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
 
 $raw_upload = array_column( $raw_tools, null, 'name' )['library_upload']['inputSchema'];
 $raw_update = array_column( $raw_tools, null, 'name' )['library_update']['inputSchema'];

@@ -3908,7 +3908,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 148 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 148.' );
+phase0_contract_inventory_assert( 149 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 149.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
