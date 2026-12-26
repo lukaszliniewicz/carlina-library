@@ -4401,6 +4401,28 @@ class Free_Library_Item_File_Service {
 	}
 
 	/**
+	 * The checks an uploaded EPUB must pass before another command may attach it.
+	 *
+	 * @param object $staged   Raw version row.
+	 * @param int    $actor_id Who attaches it.
+	 * @return true|WP_Error
+	 */
+	public function check_staged_epub( $staged, $actor_id ) {
+		return $this->validate_epub_staged_row( $staged, $actor_id );
+	}
+
+	/**
+	 * Lock the item's row for this transaction and repeat the right to edit it.
+	 *
+	 * @param int $item_id  Item.
+	 * @param int $actor_id Who.
+	 * @return array{item:object}|WP_Error
+	 */
+	public function authorize_item_locked( $item_id, $actor_id ) {
+		return $this->authorize_locked( $item_id, $actor_id );
+	}
+
+	/**
 	 * Best-effort removal of a materialized temporary file when its result marks the path as owned.
 	 *
 	 * @param mixed $materialized Raw materializer result checked for an owned path.

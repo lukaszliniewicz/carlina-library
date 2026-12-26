@@ -1688,6 +1688,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Editions_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-editions-controller.php",
+          "anchor": "Free_Library_REST_Editions_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Stored_Files_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -2007,6 +2020,19 @@
         "source": {
           "path": "free-library/includes/services/class-free-library-reading-sync.php",
           "anchor": "Free_Library_Reading_Sync::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library_Derived_Editions::sweep",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-derived-editions.php",
+          "anchor": "Free_Library_Derived_Editions::register_hooks"
         }
       },
       {
@@ -3971,6 +3997,16 @@
       "ownership": "Where each file and the details of an item came from (ADR-0204), written once and swept with its version or item. Shown to editors of the item only; no export."
     },
     {
+      "key": "derived_editions",
+      "suffix": "free_library_derived_editions",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "How each edition made by machine was made (ADR-0209), one row for each such version; swept daily after its version. Shown to those who may edit the item."
+    },
+    {
       "key": "document_fingerprints",
       "suffix": "free_library_document_fingerprints",
       "status": "database_service_created",
@@ -5088,6 +5124,11 @@
             "class": "Free_Library_REST_Doctor_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-doctor-controller.php",
             "anchor": "Free_Library_REST_Doctor_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Editions_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-editions-controller.php",
+            "anchor": "Free_Library_REST_Editions_Controller::register_routes"
           },
           {
             "class": "Free_Library_REST_Stored_Files_Controller",
@@ -7374,6 +7415,39 @@
           }
         },
         {
+          "route_template": "/editions",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_waiting",
+          "permission_callback": "editor_permissions_check",
+          "controller": "Free_Library_REST_Editions_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-editions-controller.php",
+            "anchor": "Free_Library_REST_Editions_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/items/(?P<id>[\\d]+)/editions",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "attach_edition",
+          "permission_callback": "edit_permissions_check",
+          "controller": "Free_Library_REST_Editions_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-editions-controller.php",
+            "anchor": "Free_Library_REST_Editions_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/items/(?P<id>[\\d]+)/editions/(?P<version_id>[\\d]+)/publish",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "publish_edition",
+          "permission_callback": "edit_permissions_check",
+          "controller": "Free_Library_REST_Editions_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-editions-controller.php",
+            "anchor": "Free_Library_REST_Editions_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/stored-files",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_files",
@@ -7667,6 +7741,10 @@
       {
         "class": "Free_Library_REST_Doctor_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-doctor-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Editions_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-editions-controller.php"
       },
       {
         "class": "Free_Library_REST_Stored_Files_Controller",
@@ -14283,8 +14361,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 37,
-        "table_mapping_count": 38,
+        "literal_create_table_count": 38,
+        "table_mapping_count": 39,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14300,6 +14378,7 @@
           "version_toc_entries",
           "version_toc_contributions",
           "origins",
+          "derived_editions",
           "item_localizations",
           "item_localization_versions",
           "item_localization_suggestions",
@@ -14345,6 +14424,7 @@
           "version_toc_entries",
           "version_toc_contributions",
           "origins",
+          "derived_editions",
           "content_languages",
           "item_localizations",
           "item_localization_versions",

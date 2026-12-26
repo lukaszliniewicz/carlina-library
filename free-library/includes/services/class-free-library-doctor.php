@@ -350,7 +350,7 @@ final class Free_Library_Doctor {
 	 *
 	 * @param object $row Item.
 	 */
-	private static function shown( object $row ): bool {
+	public static function shown( object $row ): bool {
 		return 'trash' !== (string) $row->status
 			&& ( 'private' !== (string) ( $row->visibility ?? '' ) || (int) ( $row->author_id ?? 0 ) === get_current_user_id() );
 	}
@@ -1002,30 +1002,44 @@ final class Free_Library_Doctor {
 	 * @return list<array<string,mixed>>
 	 */
 	private function item_rows( string $check, array $found, int $offset, int $per_page ): array {
-		$page_id = (int) get_option( 'free_library_page_id', 0 );
-		$base    = $page_id ? get_permalink( $page_id ) : false;
-		$rows    = array();
+		$rows = array();
 		foreach ( array_slice( $this->by_title( array_keys( $found ) ), $offset, $per_page ) as $id ) {
 			$item   = $this->items[ $id ];
-			$parent = $this->items[ (int) $item->parent_id ] ?? null;
 			$rows[] = array(
-				'item'   => array(
-					'id'         => $id,
-					'title'      => Free_Library_Stored_Text::read( $item->title ),
-					'type'       => $this->types[ $id ]['slug'] ?? '',
-					'type_label' => $this->types[ $id ]['name'] ?? '',
-					'status'     => (string) $item->status,
-					'parent'     => $parent && self::shown( $parent ) ? array(
-						'id'    => (int) $parent->id,
-						'title' => Free_Library_Stored_Text::read( $parent->title ),
-					) : null,
-					'url'        => free_library_get_item_public_url( $item ),
-					'edit_url'   => $base ? user_trailingslashit( trailingslashit( $base ) . 'edit-item/' . $id ) . '?step=' . self::CHECKS[ $check ][1] : null,
-				),
+				'item'   => self::item_summary( $item, $this->types[ $id ] ?? array(), $this->items[ (int) $item->parent_id ] ?? null, self::CHECKS[ $check ][1] ),
 				'detail' => $found[ $id ] ? $found[ $id ] : (object) array(),
 			);
 		}
 		return $rows;
+	}
+
+	/**
+	 * What a list for editors says about an item. Also used by the list of
+	 * editions that wait.
+	 *
+	 * @param object                             $item   Item row.
+	 * @param array{slug?:string,name?:string}   $type   Its type.
+	 * @param object|null                        $parent Parent row.
+	 * @param string                             $step   Editor step the link opens.
+	 * @return array{id:int,title:string,type:string,type_label:string,status:string,parent:array{id:int,title:string}|null,url:string,edit_url:?string}
+	 */
+	public static function item_summary( object $item, array $type, ?object $parent, string $step ): array {
+		$page_id = (int) get_option( 'free_library_page_id', 0 );
+		$base    = $page_id ? get_permalink( $page_id ) : false;
+		$id      = (int) $item->id;
+		return array(
+			'id'         => $id,
+			'title'      => Free_Library_Stored_Text::read( $item->title ),
+			'type'       => $type['slug'] ?? '',
+			'type_label' => $type['name'] ?? '',
+			'status'     => (string) $item->status,
+			'parent'     => $parent && self::shown( $parent ) ? array(
+				'id'    => (int) $parent->id,
+				'title' => Free_Library_Stored_Text::read( $parent->title ),
+			) : null,
+			'url'        => free_library_get_item_public_url( $item ),
+			'edit_url'   => $base ? user_trailingslashit( trailingslashit( $base ) . 'edit-item/' . $id ) . '?step=' . $step : null,
+		);
 	}
 
 	/**
