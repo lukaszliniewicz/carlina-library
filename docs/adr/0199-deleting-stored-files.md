@@ -18,11 +18,11 @@ files in Google Drive it made and which somebody put there.
    other Drive file can only be set aside, that is, taken off the list of unused files. Nothing is deleted past Drive's bin,
    which keeps a file for thirty days.
 3. **Attachments are never deleted by the Library.**
-4. **A file goes only after a fresh and complete search.** Every text of every table of the site is read for its name, escaped
-   or not; then, for each file, the catalogue is read again. Whatever names it keeps it, and a table that cannot be read keeps
-   every file of the run. Left out are the Library's own lists of files and jobs, its tables about sources, whose files often
-   have the names of their copies, the clean-up queue, transients, and the tables of Action Scheduler and Wordfence, which
-   note files without using them.
+4. **A file goes only after a fresh and complete search.** Every text of every table of the site is read for its name,
+   escaped or not; then, for each file, the catalogue is read again. Whatever names it keeps it, and a table that cannot be
+   read keeps every file of the run. Left out are the Library's own lists of files and jobs, its tables about sources, whose
+   files often have the names of their copies, the record of where each file came from, which holds the name it came with,
+   the clean-up queue, transients, and the tables of Action Scheduler and Wordfence, which note files without using them.
 5. **A use and a deletion meet under a lock.** In one transaction the record is locked, the rows of the catalogue that could
    name the file are read with a shared lock, and the record says that the file is leaving. A save under way is waited for
    and seen. Adoption and deletion of a Drive file take the same named lock, so whoever comes second finds the file in the bin.
