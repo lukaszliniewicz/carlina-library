@@ -872,7 +872,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-router.php:1780
 #: src/components/item-view/DownloadSection.tsx:154
-#: src/components/item-view/ItemReadPanel.tsx:294
+#: src/components/item-view/ItemReadPanel.tsx:295
 #: src/components/item-view/ListenAction.tsx:63
 msgid "Listen"
 msgstr ""
@@ -7842,7 +7842,7 @@ msgstr ""
 #: src/components/form/ChildItemManager.tsx:194
 #: src/components/form/issue/IssueFields.tsx:107
 #: src/components/form/ItemLocalizationPanel.tsx:95
-#: src/components/item-view/ItemReadPanel.tsx:343
+#: src/components/item-view/ItemReadPanel.tsx:344
 #: src/components/item-view/VideoPlayer.tsx:251
 #: src/components/ItemForm.tsx:835
 #: src/components/ItemView.tsx:209
@@ -10426,8 +10426,8 @@ msgstr ""
 #. translators: 1: an action such as Edit, 2: title of a work.
 #. translators: 1: what somebody does, such as "Who runs the library", 2: a role of the site.
 #: src/components/highlights/HighlightButton.tsx:69
-#: src/components/item-view/ItemReadPanel.tsx:237
-#: src/components/item-view/ItemReadPanel.tsx:273
+#: src/components/item-view/ItemReadPanel.tsx:238
+#: src/components/item-view/ItemReadPanel.tsx:274
 #: src/components/manage/sources/ImportRow.tsx:29
 #: src/components/manage/sources/ProposalRow.tsx:33
 #: src/components/manage/sources/RemoveSource.tsx:390
@@ -10660,7 +10660,7 @@ msgstr ""
 #: src/components/item-view/ItemActionDownloads.tsx:11
 #: src/components/item-view/ItemActionDownloads.tsx:13
 #: src/components/item-view/ItemFileLinks.tsx:19
-#: src/components/item-view/ItemReadPanel.tsx:375
+#: src/components/item-view/ItemReadPanel.tsx:376
 msgid "Download"
 msgstr ""
 
@@ -10695,9 +10695,9 @@ msgid "Downloads & Resources"
 msgstr ""
 
 #: src/components/item-view/DownloadSection.tsx:143
-#: src/components/item-view/ItemReadPanel.tsx:144
-#: src/components/item-view/ItemReadPanel.tsx:176
-#: src/components/item-view/ItemReadPanel.tsx:266
+#: src/components/item-view/ItemReadPanel.tsx:145
+#: src/components/item-view/ItemReadPanel.tsx:177
+#: src/components/item-view/ItemReadPanel.tsx:267
 #: src/components/item-view/ItemSidebarActions.tsx:182
 #: src/components/item-view/ItemSidebarActions.tsx:190
 #: src/components/ItemCardActions.tsx:406
@@ -10900,74 +10900,74 @@ msgstr ""
 msgid "Read PDF"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:81
+#: src/components/item-view/ItemReadPanel.tsx:82
 #: src/components/ItemCardActions.tsx:102
 #: src/components/reader/ReaderMoreMenu.tsx:112
 msgid "The request could not be confirmed. Saved status has been refreshed."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:85
+#: src/components/item-view/ItemReadPanel.tsx:86
 #: src/components/ItemCardActions.tsx:106
 #: src/components/reader/ReaderMoreMenu.tsx:116
 msgid "Could not verify the saved status. Please check it again."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:150
+#: src/components/item-view/ItemReadPanel.tsx:151
 msgid "Log in to read this book."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:154
+#: src/components/item-view/ItemReadPanel.tsx:155
 #: src/components/item-view/ItemSidebarActions.tsx:212
 #: src/components/ItemCardActions.tsx:440
 #: src/components/ItemCardActions.tsx:752
 msgid "Log in to Read"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:188
+#: src/components/item-view/ItemReadPanel.tsx:189
 #: src/components/my-library/ContinueReadingStrip.tsx:79
 msgid "Continue reading"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:189
+#: src/components/item-view/ItemReadPanel.tsx:190
 #: src/components/item-view/ListenAction.tsx:60
 msgid "Continue listening"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:217
+#: src/components/item-view/ItemReadPanel.tsx:218
 #: src/components/reader/ReaderView.tsx:1017
 msgid "Read the EPUB instead"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:218
+#: src/components/item-view/ItemReadPanel.tsx:219
 #: src/components/reader/ReaderView.tsx:1016
 msgid "Read the PDF instead"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:226
+#: src/components/item-view/ItemReadPanel.tsx:227
 #: src/components/reader/ReaderView.tsx:1029
 msgid "Listen instead"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:297
+#: src/components/item-view/ItemReadPanel.tsx:298
 msgid "Plays here and remembers your place."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:326
+#: src/components/item-view/ItemReadPanel.tsx:327
 #: src/components/ItemCardActions.tsx:548
 #: src/components/ItemCardActions.tsx:821
 #: src/components/reader/ReaderMoreMenu.tsx:149
 msgid "Check saved status"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:328
+#: src/components/item-view/ItemReadPanel.tsx:329
 #: src/components/ItemCardActions.tsx:550
 #: src/components/ItemCardActions.tsx:823
 #: src/components/reader/ReaderMoreMenu.tsx:160
 msgid "Remove from My Books"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:329
-#: src/components/item-view/ItemReadPanel.tsx:351
+#: src/components/item-view/ItemReadPanel.tsx:330
+#: src/components/item-view/ItemReadPanel.tsx:352
 #: src/components/ItemCardActions.tsx:551
 #: src/components/ItemCardActions.tsx:824
 #: src/components/reader/ReaderMoreMenu.tsx:131
@@ -10975,18 +10975,18 @@ msgstr ""
 msgid "Save to My Books"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:336
+#: src/components/item-view/ItemReadPanel.tsx:337
 msgid "Try again to load your reading place"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:407
+#: src/components/item-view/ItemReadPanel.tsx:408
 #: src/components/item-view/ItemSidebarActions.tsx:158
 #: src/components/ItemCardActions.tsx:459
 #: src/components/ItemCardActions.tsx:764
 msgid "Watch Video"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:413
+#: src/components/item-view/ItemReadPanel.tsx:414
 #: src/components/item-view/ItemSidebarActions.tsx:219
 #: src/components/ItemCardActions.tsx:198
 msgid "Some file actions are unavailable."
