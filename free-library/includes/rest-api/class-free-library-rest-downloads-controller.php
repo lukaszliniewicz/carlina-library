@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 require_once dirname( __DIR__ ) . '/services/class-free-library-stored-file.php';
 
 if ( ! class_exists( 'Free_Library_Membership_Adapter' ) ) {
@@ -308,7 +310,9 @@ class Free_Library_REST_Downloads_Controller {
 		if ( is_wp_error( $context ) ) {
 			return $context;
 		}
-		return 'item' === $type ? $context->read_item_version( $id ) : $context->read_version( $id );
+		// A waiting edition is read here and admitted by check_download_permissions().
+		// A reading app is offered published files only.
+		return 'item' === $type ? $context->read_item_version( $id ) : $context->read_version( $id, ! $this->reading_app );
 	}
 
 	/**
@@ -918,6 +922,8 @@ class Free_Library_REST_Downloads_Controller {
 			return false;
 		}
 
+		// The state of the selected version, where the request names one.
+		$state = '';
 		if ( $translation_id ) {
 			if ( null !== $context->guard() ) {
 				return false;
@@ -928,11 +934,12 @@ class Free_Library_REST_Downloads_Controller {
 			}
 			$item_id = (int) $translation->item_id;
 		} elseif ( $version_id ) {
-			$version = $context->read_version_identity( $version_id );
+			$version = $context->read_version_identity( $version_id, ! $this->reading_app );
 			if ( is_wp_error( $version ) ) {
 				return false;
 			}
 			$item_id = (int) $version->item_id;
+			$state   = (string) ( $version->readiness_status ?? '' );
 		}
 
 		if ( ! $item_id ) {
@@ -979,6 +986,13 @@ class Free_Library_REST_Downloads_Controller {
 		if ( null !== $context->guard() ) {
 			return false;
 		}
+		// A file that waits to be published is there for those who may edit the item,
+		// whether they ask themselves or with an address signed for them (ADR-0209).
+		// Asked before a signed address can answer by itself.
+		if ( Free_Library_Derived_Editions::WAITING === $state
+			&& ! Free_Library_Policy_Service::allows_version_state( array( 'readiness_status' => $state ), $item, $has_capability ? (int) $capability_authority['actor_id'] : (int) ( $principal ?? get_current_user_id() ) ) ) {
+			return false;
+		}
 		$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
 		if ( null !== $context->guard() ) {
 			return false;
@@ -1003,7 +1017,7 @@ class Free_Library_REST_Downloads_Controller {
 				return false;
 			}
 			$record = $translation_id ? $this->get_translation_download_record( $translation_id )
-				: ( $version_id ? $context->read_version( $version_id ) : $context->read_item_version( $item_id ) );
+				: ( $version_id ? $context->read_version( $version_id, true ) : $context->read_item_version( $item_id ) );
 			if ( null !== $context->guard() || is_wp_error( $record ) ) {
 				return false;
 			}

@@ -4,6 +4,9 @@
 declare(strict_types=1);
 define('FREE_LIBRARY_NAVIGATION_FIXTURE_ONLY',true);
 require __DIR__.'/version-navigation-service.test.php';
+if ( ! defined( 'ARRAY_A' ) ) {
+	define( 'ARRAY_A', 'ARRAY_A' );
+}
 function __($message,$domain=null):string{return $message;}
 function is_user_logged_in():bool{return get_current_user_id()>0;}
 function free_library_user_can_edit_item($item):bool{return true;}

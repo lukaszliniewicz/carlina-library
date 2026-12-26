@@ -322,6 +322,8 @@ final class Item_Read_Enrichment_DB {
 			foreach ( explode( ',', $m[1] ) as $id ) {
 				$rows = array_merge( $rows, $this->versions[ (int) $id ] ?? array() );
 			}
+		} elseif ( preg_match( '/^SELECT \* FROM `?wp_free_library_derived_editions`? WHERE version_id IN \(([1-9][0-9]*(?:, ?[1-9][0-9]*)*)\)$/', $sql, $m ) ) {
+			$label = 'editions:' . $m[1];
 		} elseif ( preg_match( '/^SELECT r\.item_id, t\.name, t\.slug, t\.taxonomy, t\.media_type, t\.allowed_formats, t\.logical_archetype, t\.type_config, t\.show_in_catalogue, t\.is_subsidiary FROM wp_free_library_terms t JOIN wp_free_library_term_relationships r ON t\.term_id = r\.term_id WHERE r\.item_id IN \(([1-9][0-9]*(?:,[1-9][0-9]*)*)\)$/', $sql, $m ) ) {
 			$label = 'terms:' . $m[1];
 		} elseif ( preg_match( '/^SELECT r\.item_id, r\.author_role, r\.display_name, a\.\* FROM wp_free_library_item_author_relationships r JOIN wp_free_library_authors a ON r\.author_id = a\.id WHERE r\.item_id IN \(([1-9][0-9]*(?:,[1-9][0-9]*)*)\) ORDER BY r\.item_id ASC, r\.(?:sort_order ASC, r\.)?id ASC$/', $sql, $m ) ) {

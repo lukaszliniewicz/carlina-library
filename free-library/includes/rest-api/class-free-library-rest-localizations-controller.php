@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 if ( ! class_exists( 'Free_Library_Input' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-input.php';
 }
@@ -613,6 +615,10 @@ class Free_Library_REST_Localizations_Controller extends WP_REST_Controller {
 			}
 
 			$effective_version = array_merge( $version, $updates );
+			// Neither the main place nor the rewriting of a subtitle may publish an edition (ADR-0209).
+			if ( Free_Library_Derived_Editions::WAITING === (string) ( $version['readiness_status'] ?? '' ) && ( ! empty( $updates['is_primary'] ) || 'subtitle' === ( $effective_version['version_role'] ?? '' ) ) ) {
+				return new WP_Error( 'media_version_waiting', __( 'An edition that is waiting to be published can be neither the primary file nor a subtitle. Publish it first.', 'free-library' ), array( 'status' => 409 ) );
+			}
 			if ( 'subtitle' === ( $effective_version['version_role'] ?? 'main' ) ) {
 				$is_canonical = 'local_file' === ( $effective_version['source_type'] ?? '' )
 				&& 'text/vtt' === ( $effective_version['file_type'] ?? '' )

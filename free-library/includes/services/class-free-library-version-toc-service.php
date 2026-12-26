@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+
 /**
  * Version-owned table-of-contents persistence and redacted projections.
  *
@@ -1038,7 +1040,7 @@ final class Free_Library_Version_TOC_Service {
 	 */
 	public function public_state( $version_id, $share_token = '' ) {
 		$version = $this->get_version( $version_id );
-		if ( is_wp_error( $version ) || (int) ( $version->item_id ?? 0 ) <= 0 || 'ready' !== strtolower( (string) ( $version->readiness_status ?? 'ready' ) ) ) {
+		if ( is_wp_error( $version ) || (int) ( $version->item_id ?? 0 ) <= 0 ) {
 			return $this->empty_public_state( $version_id );
 		}
 		$item = $this->get_item( (int) $version->item_id );
@@ -1046,6 +1048,11 @@ final class Free_Library_Version_TOC_Service {
 			return $this->empty_public_state( $version_id );
 		}
 		if ( ! class_exists( 'Free_Library_Policy_Service' ) ) {
+			return $this->empty_public_state( $version_id );
+		}
+		// Ready, or an edition that waits and that this person may edit (ADR-0209).
+		$state = strtolower( (string) ( $version->readiness_status ?? 'ready' ) );
+		if ( 'ready' !== $state && ( Free_Library_Derived_Editions::WAITING !== $state || ! Free_Library_Policy_Service::allows_version_state( $version, $item, (int) get_current_user_id() ) ) ) {
 			return $this->empty_public_state( $version_id );
 		}
 		if ( empty( Free_Library_Policy_Service::decide_item_metadata_view( $item, $share_token )['allowed'] ) ) {

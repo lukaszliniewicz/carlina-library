@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 define( 'ABSPATH', __DIR__ . '/' );
 if ( ! defined( 'OBJECT' ) ) define( 'OBJECT', 'OBJECT' );
+if ( ! defined( 'ARRAY_A' ) ) define( 'ARRAY_A', 'ARRAY_A' );
 if ( ! defined( 'MB_IN_BYTES' ) ) define( 'MB_IN_BYTES', 1048576 );
 
 final class WP_Error {
@@ -204,7 +205,7 @@ final class File_Service_Test_DB {
 	public $transaction_snapshot = null;
 
 	public function prepare( $query, ...$args ) {
-		foreach ( $args as $arg ) $query = preg_replace( '/%[ds]/', is_int( $arg ) ? (string) $arg : "'" . addslashes( (string) $arg ) . "'", $query, 1 );
+		foreach ( $args as $arg ) $query = preg_replace( '/%[dsi]/', is_int( $arg ) ? (string) $arg : "'" . addslashes( (string) $arg ) . "'", $query, 1 );
 		return $query;
 	}
 	private function table_of( $query ) {
@@ -323,9 +324,16 @@ final class File_Service_Test_DB {
 		}
 		return null;
 	}
+	/** Records of files made by machine, as rows. */
+	public $editions = array();
 	public function get_results( $query, $output = OBJECT ) {
 		unset( $output );
 		$this->last_error = '';
+		if ( false !== strpos( $query, 'derived_editions' ) ) {
+			preg_match( '/version_id IN \(([0-9, ]+)\)/', $query, $m );
+			$ids = array_map( 'intval', explode( ',', $m[1] ?? '' ) );
+			return array_values( array_filter( $this->editions, static fn( $row ) => in_array( (int) $row['version_id'], $ids, true ) ) );
+		}
 		$table = $this->table_of( $query );
 		if ( 'versions' !== $table ) return array();
 		$item_id = $this->id_arg( $query, 'item_id' );
@@ -338,6 +346,13 @@ final class File_Service_Test_DB {
 		usort( $rows, static function ( $left, $right ) { return (int) $left->id <=> (int) $right->id; } );
 		if ( preg_match( '/LIMIT (\d+) OFFSET (\d+)/', $query, $m ) ) $rows = array_slice( $rows, (int) $m[2], (int) $m[1] );
 		return $rows;
+	}
+	public function insert( $table, $data ) {
+		if ( false === strpos( $table, 'derived_editions' ) ) {
+			return false;
+		}
+		$this->editions[] = $data;
+		return 1;
 	}
 	public function query( $query ) {
 		$this->queries[] = $query;
@@ -1996,11 +2011,15 @@ seed_version( $db, 880, array( 'item_id' => 88, 'file_type' => 'epub', 'source_v
 seed_version( $db, 881, array( 'item_id' => 0, 'author_id' => 91, 'file_type' => 'application/epub+zip', 'source_value' => 'local://new-epub', 'original_filename' => 'new.epub' ) );
 $svc = new Free_Library_Item_File_Service( null, new Free_Library_Local_Storage() );
 $new_epub_sha = hash_file( 'sha256', $new_epub_path );
+$db->editions = array(
+	array( 'id' => 1, 'version_id' => 880, 'request_hash' => str_repeat( 'd', 64 ), 'kind' => 'text', 'source_format' => 'pdf', 'published_at' => '2026-01-01 00:00:00' ),
+);
 $epub_body = array( 'old_version_id' => 880, 'staged_version_id' => 881, 'expected_revision' => 1, 'idempotency_key' => 'epub-replace-key-01', 'expected_sha256' => $new_epub_sha );
 $epub_replaced = $svc->execute_replace_epub( 88, $epub_body, 91 );
 $epub_old_meta = json_decode( (string) $db->versions[880]['source_metadata'], true );
 $epub_new_meta = json_decode( (string) $db->versions[881]['source_metadata'], true );
 check( is_array( $epub_replaced ) && 2 === $epub_replaced['content_revision'] && 'trashed' === $db->versions[880]['readiness_status'], 'EPUB replacement uses default predecessor trash lifecycle' );
+check( array( 880, 881 ) === array_column( $db->editions, 'version_id' ) && 'text' === $db->editions[1]['kind'] && 'sha256:' . $new_epub_sha === $db->editions[1]['content_hash'], 'a corrected e-book keeps the record of what it was made of' );
 check( 30 === (int) ( $epub_old_meta['file_trash_v1']['retention_days'] ?? 0 ) && 880 === (int) ( $epub_new_meta['epub_replacement']['replaces'] ?? 0 ), 'EPUB replacement records lineage and default deadline' );
 check( $new_epub_sha === ( $epub_new_meta['epub_verified_receipt']['sha256'] ?? '' ) && 'ready' === $db->versions[881]['readiness_status'], 'EPUB replacement validates bytes and stores plaintext digest' );
 check( is_err( $svc->preview_rollback( 88, array( 'replacement_version_id' => 881, 'expected_revision' => 2, 'idempotency_key' => 'cross-format-rollback-1' ), 91 ), 'item_file_not_a_replacement' ), 'PDF rollback refuses EPUB lineage' );
@@ -2180,6 +2199,43 @@ if ( is_string( $private_temp ) ) {
 @unlink( $cc_path );
 @unlink( $pe_path );
 @unlink( $penc_path );
+
+// --- An edition that waits to be published (ADR-0209) --------------------------
+
+$record = static fn( int $version_id, ?string $published_at ) => array(
+	'id'            => $version_id,
+	'version_id'    => $version_id,
+	'request_hash'  => str_repeat( 'd', 64 ),
+	'kind'          => 'text',
+	'source_format' => 'pdf',
+	'published_at'  => $published_at,
+);
+Free_Library_Media_Service::$guard_result = true;
+$db = fresh_db();
+seed_item( $db, 60, 1 );
+seed_version( $db, 600, array( 'item_id' => 60, 'source_value' => 'local://book', 'original_filename' => 'book.pdf', 'is_primary' => 1 ) );
+seed_version( $db, 601, array( 'item_id' => 60, 'file_type' => 'epub', 'source_value' => 'local://made', 'original_filename' => 'made.epub', 'readiness_status' => 'waiting' ) );
+$db->editions = array( $record( 601, null ) );
+$svc          = new Free_Library_Item_File_Service();
+$renamed      = $svc->execute_rename( 60, array( 'version_id' => 601, 'file_name' => 'Checked.epub', 'expected_revision' => 1, 'idempotency_key' => 'waiting-rename-0001' ), 91 );
+check( is_array( $renamed ) && 'Checked.epub' === $db->versions[601]['original_filename'] && 'waiting' === $db->versions[601]['readiness_status'], 'a waiting edition is renamed and goes on waiting' );
+check( is_err( $svc->execute_withdraw( 60, array( 'version_id' => 601, 'expected_revision' => 2, 'idempotency_key' => 'waiting-withdraw-001' ), 91 ), 'library_version_not_ready' ), 'a waiting edition cannot be withdrawn' );
+check( is_err( $svc->execute_reinstate( 60, array( 'version_id' => 601, 'expected_revision' => 2, 'idempotency_key' => 'waiting-reinstate-01' ), 91 ), 'library_version_not_ready' ), 'nor reinstated' );
+$discarded = $svc->execute_trash( 60, array( 'version_id' => 601, 'expected_revision' => 2, 'idempotency_key' => 'waiting-trash-00001' ), 91 );
+check( is_array( $discarded ) && 'trashed' === $db->versions[601]['readiness_status'], 'a waiting edition is discarded to the trash' );
+// Even a file that says it was the main one does not come back as it.
+$meta = json_decode( (string) $db->versions[601]['source_metadata'], true );
+$meta['file_trash_v1']['previous_is_primary'] = true;
+$db->versions[601]['source_metadata']         = json_encode( $meta );
+$db->versions[600]['is_primary']              = 0;
+$preview                                      = $svc->preview_restore( 60, array( 'version_id' => 601, 'expected_revision' => 3, 'idempotency_key' => 'waiting-restore-001' ), 91 );
+check( is_array( $preview ) && false === $preview['will_become_primary'], 'the preview does not promise the main place to an edition nobody published' );
+$restored = $svc->execute_restore( 60, array( 'version_id' => 601, 'expected_revision' => 3, 'idempotency_key' => 'waiting-restore-001' ), 91 );
+check( is_array( $restored ) && 'waiting' === $db->versions[601]['readiness_status'] && 0 === (int) $db->versions[601]['is_primary'], 'restoring from the trash never publishes' );
+$svc->execute_trash( 60, array( 'version_id' => 601, 'expected_revision' => 4, 'idempotency_key' => 'waiting-trash-00002' ), 91 );
+$db->editions = array( $record( 601, '2026-01-01 00:00:00' ) );
+$svc->execute_restore( 60, array( 'version_id' => 601, 'expected_revision' => 5, 'idempotency_key' => 'waiting-restore-002' ), 91 );
+check( 'ready' === $db->versions[601]['readiness_status'], 'an edition that had been published returns as it was' );
 
 fwrite( STDOUT, "\npass={$pass} fail={$fail}\n" );
 exit( $fail > 0 ? 1 : 0 );
