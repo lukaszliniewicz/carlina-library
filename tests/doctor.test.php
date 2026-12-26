@@ -131,6 +131,7 @@ foreach ( array(
 	'core/class-free-library-document-files.php',
 	'core/class-free-library-person-name.php',
 	'core/class-free-library-same-person.php',
+	'core/class-free-library-stored-text.php',
 	'core/class-free-library-issue-number.php',
 	'mcp/class-free-library-mcp-tool-schemas.php',
 	'core/class-free-library-source-boundary-storage.php',

@@ -1,6 +1,7 @@
 {
     "counts": {
         "free-library/includes/core/class-free-library-router.php": 15,
+        "free-library/includes/core/class-free-library-stored-text.php": 1,
         "free-library/includes/core/class-free-library-term-input-contract.php": 1,
         "free-library/includes/rest-api/class-free-library-rest-authors-controller.php": 5,
         "free-library/includes/rest-api/class-free-library-rest-collections-controller.php": 11,

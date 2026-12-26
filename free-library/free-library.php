@@ -291,6 +291,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-ori
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf-outline-extractor.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-format.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-reader.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-text.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-person-name.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-same-person.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-issue-number.php';

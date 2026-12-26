@@ -298,7 +298,7 @@ final class Free_Library_Doctor {
 			// One record for each type, which its items share.
 			$term = $terms[ (int) $row['term_id'] ] ?? array(
 				'slug'      => (string) $row['slug'],
-				'name'      => stripslashes( (string) $row['name'] ),
+				'name'      => Free_Library_Stored_Text::read( $row['name'] ),
 				'archetype' => (string) ( $row['logical_archetype'] ?? '' ) === '' ? 'singular' : (string) $row['logical_archetype'],
 			);
 
@@ -522,11 +522,11 @@ final class Free_Library_Doctor {
 	private function judge_years( int $id, object $row, array $counted ): void {
 		$parent = $this->items[ (int) $row->parent_id ] ?? null;
 		$texts  = array(
-			stripslashes( (string) $row->title ),
+			Free_Library_Stored_Text::read( $row->title ),
 			(string) ( $row->date_display ?? '' ),
 			(string) ( $row->part_detail_1 ?? '' ),
 			(string) ( $row->part_detail_2 ?? '' ),
-			$parent && self::shown( $parent ) ? stripslashes( (string) $parent->title ) : '',
+			$parent && self::shown( $parent ) ? Free_Library_Stored_Text::read( $parent->title ) : '',
 		);
 		$own    = self::years( implode( "\n", $texts ), true );
 		if ( ! $own ) {
@@ -738,7 +738,7 @@ final class Free_Library_Doctor {
 					'others' => array_map(
 						fn( int $other ): array => array(
 							'id'    => $other,
-							'title' => stripslashes( (string) $this->items[ $other ]->title ),
+							'title' => Free_Library_Stored_Text::read( $this->items[ $other ]->title ),
 						),
 						array_slice( array_values( array_diff( $group, array( $id ) ) ), 0, self::NAMED )
 					),
@@ -885,7 +885,7 @@ final class Free_Library_Doctor {
 	private function judge_people( array $wanted ): void {
 		$people = array();
 		foreach ( self::rows( 'SELECT id, name, slug, author_type, entity_type, network_user_id FROM %i', self::table( 'authors' ) ) as $row ) {
-			$row['name']                = stripslashes( (string) $row['name'] );
+			$row['name']                = Free_Library_Stored_Text::read( $row['name'] );
 			$people[ (int) $row['id'] ] = $row + array(
 				'others'  => array(),
 				'items'   => array(),
@@ -940,7 +940,7 @@ final class Free_Library_Doctor {
 		}
 		foreach ( self::rows( 'SELECT author_id, alias_name FROM %i ORDER BY id', self::table( 'author_aliases' ) ) as $row ) {
 			if ( isset( $people[ (int) $row['author_id'] ] ) ) {
-				$people[ (int) $row['author_id'] ]['others'][] = stripslashes( (string) $row['alias_name'] );
+				$people[ (int) $row['author_id'] ]['others'][] = Free_Library_Stored_Text::read( $row['alias_name'] );
 			}
 		}
 		$given = array();
@@ -974,7 +974,7 @@ final class Free_Library_Doctor {
 	private function by_title( array $ids ): array {
 		$titles = array();
 		foreach ( $ids as $id ) {
-			$titles[ $id ] = stripslashes( (string) $this->items[ $id ]->title );
+			$titles[ $id ] = Free_Library_Stored_Text::read( $this->items[ $id ]->title );
 		}
 		usort(
 			$ids,
@@ -1005,13 +1005,13 @@ final class Free_Library_Doctor {
 			$rows[] = array(
 				'item'   => array(
 					'id'         => $id,
-					'title'      => stripslashes( (string) $item->title ),
+					'title'      => Free_Library_Stored_Text::read( $item->title ),
 					'type'       => $this->types[ $id ]['slug'] ?? '',
 					'type_label' => $this->types[ $id ]['name'] ?? '',
 					'status'     => (string) $item->status,
 					'parent'     => $parent && self::shown( $parent ) ? array(
 						'id'    => (int) $parent->id,
-						'title' => stripslashes( (string) $parent->title ),
+						'title' => Free_Library_Stored_Text::read( $parent->title ),
 					) : null,
 					'url'        => free_library_get_item_public_url( $item ),
 					'edit_url'   => $base ? user_trailingslashit( trailingslashit( $base ) . 'edit-item/' . $id ) . '?step=' . self::CHECKS[ $check ][1] : null,
@@ -1052,7 +1052,7 @@ final class Free_Library_Doctor {
 	 * @param string $html Stored description.
 	 */
 	private static function is_blank_html( string $html ): bool {
-		$text = html_entity_decode( wp_strip_all_tags( stripslashes( $html ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = html_entity_decode( wp_strip_all_tags( Free_Library_Stored_Text::read( $html ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		return '' === preg_replace( '/[\s\p{Z}\x{200B}\x{FEFF}]+/u', '', $text );
 	}
 
