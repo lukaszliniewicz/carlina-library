@@ -6,11 +6,13 @@ import type { ActionRecording } from '../itemActionFiles';
 import ListenAction from '../ListenAction';
 
 const mockPaths: string[] = [];
+const mockHeaders: unknown[] = [];
 let mockAnswer: () => Promise<unknown>;
 jest.mock('@wordpress/api-fetch', () => ({
     __esModule: true,
-    default: ({ path }: { path: string }) => {
+    default: ({ path, headers }: { path: string; headers?: unknown }) => {
         mockPaths.push(path);
+        mockHeaders.push(headers);
         return mockAnswer();
     },
 }));
@@ -43,7 +45,7 @@ afterEach(() => {
     act(() => root.unmount());
     host.remove();
 });
-const render = async (userId: number) => {
+const render = async (userId: number, shareToken = '') => {
     await act(async () => {
         root.render(
             <MemoryRouter>
@@ -52,7 +54,7 @@ const render = async (userId: number) => {
                     recording={usual}
                     recordings={recordings}
                     userId={userId}
-                    shareToken=""
+                    shareToken={shareToken}
                     beside={false}
                 />
             </MemoryRouter>,
@@ -67,6 +69,12 @@ it('goes on in the recording that somebody was last in', async () => {
     mockAnswer = async () => place;
     expect(await render(5)).toEqual(['/listen/52', 'Continue listening · 1:02:05']);
     expect(mockPaths).toEqual(['reader/progress?item_id=9&with_recordings=1']);
+});
+
+it('asks with the permission of a share link', async () => {
+    mockAnswer = async () => place;
+    expect((await render(5, 'shared'))[1]).toBe('Continue listening · 1:02:05');
+    expect(mockHeaders.at(-1)).toEqual({ 'X-Free-Library-Share-Token': 'shared' });
 });
 
 it('offers the usual recording without a place, without an answer, and to a visitor', async () => {

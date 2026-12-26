@@ -36,13 +36,13 @@ const ListenAction = ({
         if (userId <= 0 || itemId <= 0) return undefined;
         const request = new AbortController();
         // Without an answer it is "Listen", and the player still finds the place.
-        readItemPlace(itemId, request.signal)
+        readItemPlace(itemId, shareToken, request.signal)
             .then((value) => {
                 if (!request.signal.aborted) setPlace(value);
             })
             .catch(() => undefined);
         return () => request.abort();
-    }, [itemId, userId]);
+    }, [itemId, userId, shareToken]);
 
     const target = selectContinueTarget(place, recordings);
     return (

@@ -609,6 +609,20 @@ test('going away and back to the same second still outdates the answer', async (
     expect(audio().currentTime).toBe(600);
 });
 
+test('what plays on from a place chosen meanwhile is kept', async () => {
+    await standStillAt(100);
+    const account = slowly();
+    await press(button('Play'));
+    await press(button('Second'));
+    await say('timeupdate', { time: 616 });
+    await press(button('Pause'));
+    await later();
+    await account.answer(1500);
+    await later();
+    expect(audio().currentTime).toBe(616);
+    expect(saves().at(-1)?.locator).toMatchObject({ seconds: 616 });
+});
+
 test('going on where another device was does not end the sleep timer', async () => {
     await standStillAt(100);
     await select('Sleep timer', 'chapter');

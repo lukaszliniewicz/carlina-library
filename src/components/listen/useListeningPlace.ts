@@ -46,8 +46,6 @@ export function useListeningPlace({ owner, payload, session, shareToken }: Optio
     const known = useRef(0);
     /** The account's place could not be read, so it must not be written over unasked. */
     const unread = useRef(false);
-    /** Counts what was kept here: an answer that was on its way meanwhile is out of date. */
-    const changes = useRef(0);
     const asking = useRef<Question | null>(null);
 
     const read = useCallback(
@@ -108,15 +106,14 @@ export function useListeningPlace({ owner, payload, session, shareToken }: Optio
     /** False when the place was not kept because the saved one is not known yet. */
     const keep = useCallback(
         (seconds: number, duration: number, why: Keeping): boolean => {
-            if (why !== 'moved') {
-                if (asking.current) {
-                    asking.current.played = { seconds, duration };
-                    return true;
-                }
-                if (unread.current) return false;
-            }
+            if (why === 'moved') {
+                // A place that is chosen here is later than an answer on its way.
+                asking.current = null;
+            } else if (asking.current) {
+                asking.current.played = { seconds, duration };
+                return true;
+            } else if (unread.current) return false;
             found();
-            changes.current += 1;
             const locator = listeningLocator(seconds, duration);
             known.current = locator.seconds;
             if (onAccount)
@@ -139,7 +136,6 @@ export function useListeningPlace({ owner, payload, session, shareToken }: Optio
     const elsewhere = useCallback(async (): Promise<number | null> => {
         if (asking.current) return null;
         const question: Question = { played: null };
-        const before = changes.current;
         asking.current = question;
         let locator: unknown;
         let failed = false;
@@ -148,11 +144,10 @@ export function useListeningPlace({ owner, payload, session, shareToken }: Optio
         } catch {
             failed = true;
         }
-        // Another recording was opened meanwhile.
+        // Another recording was opened, or a place chosen, meanwhile.
         if (asking.current !== question) return null;
         asking.current = null;
-        // A place that was chosen here meanwhile is later than the answer.
-        if (!owner?.isCurrent() || changes.current !== before) return null;
+        if (!owner?.isCurrent()) return null;
         if (failed) {
             unread.current = true;
             return null;

@@ -1,5 +1,6 @@
 import apiFetch from '@wordpress/api-fetch';
 import { useCallback, useEffect, useState } from '@wordpress/element';
+import { shareTokenHeaders } from '../../hooks/useShareToken';
 import { readBookmarkState } from '../../services/bookmarks';
 import { readReadingProgressRecord, type ReadingProgress } from '../../services/readingRecords';
 
@@ -31,10 +32,12 @@ const idle: Omit<ItemReaderState, 'retry'> = {
 /** Where somebody signed in was last in this item, in a text or a recording. */
 export async function readItemPlace(
     itemId: number,
+    shareToken: string,
     signal: AbortSignal,
 ): Promise<ReadingProgress | null> {
     const value = await apiFetch<unknown>({
         path: `reader/progress?item_id=${itemId}&with_recordings=1`,
+        headers: shareTokenHeaders(shareToken),
         signal,
     });
     return value === null ? null : readReadingProgressRecord(value);
@@ -48,6 +51,7 @@ export function useItemReaderState(
     itemId: number,
     userId: number,
     enabled: boolean,
+    shareToken = '',
 ): ItemReaderState {
     const [attempt, setAttempt] = useState(0);
     const [state, setState] = useState<{
@@ -70,7 +74,7 @@ export function useItemReaderState(
                 savedFailed: false,
             },
         });
-        const progress = readItemPlace(itemId, controller.signal)
+        const progress = readItemPlace(itemId, shareToken, controller.signal)
             .then((value) => ({ ok: true, value }))
             .catch(() => ({ ok: false, value: null }));
         const saved = readBookmarkState(userId, itemId, controller.signal)
@@ -90,7 +94,7 @@ export function useItemReaderState(
             });
         });
         return () => controller.abort();
-    }, [key, itemId, userId]);
+    }, [key, itemId, userId, shareToken]);
 
     return { ...(state.key === key ? state.value : idle), retry };
 }

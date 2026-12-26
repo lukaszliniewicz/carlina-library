@@ -62,6 +62,7 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
         itemId,
         userId,
         isLoggedIn && canRead && media.readable.length > 0,
+        shareToken,
     );
     const recording = selectRecording(media.listenable, itemLanguage);
     const readOn = selectContinueTarget(reader.progress, media.readable);
