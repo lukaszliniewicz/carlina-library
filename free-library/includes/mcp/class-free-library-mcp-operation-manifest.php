@@ -52,10 +52,10 @@ final class Free_Library_MCP_Operation_Manifest {
 		'reinstate_item_file',
 	);
 
-	/** Translation-review actions that are already side-effect-free reads. */
-	// library_toc actions that change nothing.
+	/** Actions of library_toc that change nothing. */
 	const TOC_READS = array( 'read', 'contributions' );
 
+	/** Translation-review actions that are already side-effect-free reads. */
 	const TRANSLATION_REVIEW_READS = array( 'summary', 'items', 'item', 'history', 'version', 'suggestions' );
 
 	/** Mutation tools accepted by the read-only preview wrapper. */
