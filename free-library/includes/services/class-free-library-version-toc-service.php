@@ -715,7 +715,7 @@ final class Free_Library_Version_TOC_Service {
 			if ( is_wp_error( $replaced ) ) {
 				return $this->replacement_database_error() ?? $replaced;
 			}
-			$names = array_map( static fn( $person ): string => (string) $person['name'], $replaced );
+			$names = array_map( fn( $person ): string => trim( $this->normalize_text( $person['name'], 300 ) ), $replaced );
 		}
 
 		$plan   = array();
@@ -754,11 +754,13 @@ final class Free_Library_Version_TOC_Service {
 				$list[ $state ] = $entries;
 				if ( $changed ) {
 					$encoded = $this->encode( $entries );
-					if ( strlen( $encoded ) > self::MAX_JSON_BYTES ) {
+					$hash    = hash( 'sha256', $encoded );
+					// What is written has to be readable again, by the same rule.
+					if ( strlen( $encoded ) > self::MAX_JSON_BYTES || null === $this->verified_entries( $encoded, $hash ) ) {
 						return $this->unreadable_list( $version_id );
 					}
 					$list['columns'][ $state . '_json' ]         = $encoded;
-					$list['columns'][ $state . '_content_hash' ] = hash( 'sha256', $encoded );
+					$list['columns'][ $state . '_content_hash' ] = $hash;
 				}
 				foreach ( $this->collect_canonical_author_links( $entries ) as $link ) {
 					$people[ $link['author_id'] ][ $version_id ] = true;

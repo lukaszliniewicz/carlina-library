@@ -592,14 +592,18 @@ same( 'author_merge_changed 409', code( merge( array( 2, 3 ), false, false, $loo
 same( null, $GLOBALS['wpdb']->meanwhile, 'it was saved in between' );
 same( array( '0', '2' ), array( value( 'SELECT COUNT(*) FROM wp_free_library_version_tocs WHERE version_id = 13' ), value( 'SELECT COUNT(*) FROM wp_free_library_authors WHERE id IN (2, 3)' ) ), 'and nothing is merged' );
 
-// A credit that only links, without a printed name, showed the name of the record. It keeps that name.
+// A credit that only links, without a printed name, showed the name of the record. It keeps that name,
+// written as a list writes it: a list with another kind of space in it could not be read again.
 family();
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_authors SET name = 'J.\u{00A0}Carter' WHERE id = 2" );
 volume( 13, 3, array( entry( 'Only linked', array( by( '', 2 ) ) ) ) );
 $look = trial( array( 2, 3 ) );
 same( array( 'J. Carter' ), array_values( array_column( array_filter( $look['contents']['rows'], static fn( $row ) => 'Only linked' === $row['label'] ), 'printed' ) ), 'the trial shows the name that readers see' );
 done( merge( array( 2, 3 ), false, false, $look['state'] ), 'merged' );
 $linked = json_decode( (string) value( 'SELECT published_json FROM wp_free_library_version_tocs WHERE version_id = 13' ), true )[0]['contributors'][0];
 same( array( 1, 'J. Carter' ), array( $linked['author_id'], $linked['name'] ), 'another number, the same name' );
+$stored = rows( 'SELECT published_json, published_content_hash FROM wp_free_library_version_tocs WHERE version_id = 13' )[0];
+check( null !== ( new Free_Library_Version_TOC_Service() )->verify_stored_entries( $stored['published_json'], $stored['published_content_hash'] ), 'and the list can be read' );
 
 // Whoever calls, only an editor merges or looks.
 $GLOBALS['editor'] = 0;
