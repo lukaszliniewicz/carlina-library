@@ -368,6 +368,17 @@ final class Free_Library_Source_Composition {
 			$wpdb->prefix,
 			static function (): array {
 				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			},
+			null,
+			null,
+			null,
+			null,
+			null,
+			// Composed when the first draft is published.
+			static function ( int $actor, int $item_id ): bool {
+				static $drafts = null;
+				$drafts      ??= self::draft_service( self::apply_store() );
+				return $drafts->publish( $actor, $item_id );
 			}
 		);
 	}
@@ -921,8 +932,8 @@ final class Free_Library_Source_Composition {
 						}
 					}
 				},
-				'lock_item' => static function ( int $item_id ): ?callable {
-					if ( true !== Free_Library_Media_Storage_Migration::acquire_item_storage_lock( $item_id ) ) {
+				'lock_item' => static function ( int $item_id, int $wait = 5 ): ?callable {
+					if ( true !== Free_Library_Media_Storage_Migration::acquire_item_storage_lock( $item_id, $wait ) ) {
 						return null;
 					}
 					return static function () use ( $item_id ): void {

@@ -16,6 +16,8 @@ export interface Draft {
         | { item_id: number; title: string; status: string; url: string; edit_url: string }
         | { hidden: true }
         | null;
+    /** The item was there before, and only got the files. */
+    attached: boolean;
 }
 
 export interface ProposalFile {
@@ -89,7 +91,7 @@ export interface ProposalsPage {
     up_to_id: string;
 }
 
-export type ProposalAction = 'accept' | 'skip' | 'ignore' | 'restore' | 'take_back';
+export type ProposalAction = 'accept' | 'skip' | 'ignore' | 'restore' | 'take_back' | 'publish';
 /** An empty value says that there is none; null takes an earlier correction back. */
 export type ProposalEdits = Partial<{
     [Key in keyof ProposalFields]: ProposalFields[Key] | '' | null;

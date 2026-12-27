@@ -99,6 +99,11 @@ final class Draft_Writer {
 	/** Titles whose creation always fails, and how many failing calls were made. */
 	public array $bad_titles = array();
 	public int $bad_calls    = 0;
+	/** Data of each published item, and what a publication answers instead, by item. */
+	public array $published       = array();
+	public array $publish_answers = array();
+	/** What the writer answers although it saved. */
+	public ?WP_Error $after_save = null;
 	/** Whether the next creation ends the transaction it is in. */
 	public bool $ends_transaction = false;
 
@@ -139,8 +144,11 @@ final class Draft_Writer {
 		return $this->delete_answer ?? true;
 	}
 
-	public function update_item( int $id, array $data, array $context ): mixed {
-		proposal_store_assert( ! $this->db->in_transaction, 'the cover is attached outside the transaction' );
+	public function update_item( int $id, array $data, ?array $context = null ): mixed {
+		proposal_store_assert( ! $this->db->in_transaction, 'the cover is attached, and a draft published, outside a transaction' );
+		if ( null === $context ) {
+			return $this->publish( $id, $data );
+		}
 		if ( $this->cover_answer instanceof Throwable ) {
 			throw $this->cover_answer;
 		}
@@ -154,6 +162,22 @@ final class Draft_Writer {
 			$this->db->exec( "UPDATE wp_free_library_items SET content_revision = content_revision + 1 WHERE id = {$id}" );
 		}
 		return $id;
+	}
+
+	/** An ordinary save that changes the status. */
+	private function publish( int $id, array $data ): mixed {
+		if ( isset( $this->publish_answers[ $id ] ) ) {
+			$answer = $this->publish_answers[ $id ];
+			if ( $answer instanceof Throwable ) {
+				throw $answer;
+			}
+			return $answer;
+		}
+		$revision = (int) $this->db->db->querySingle( "SELECT content_revision FROM wp_free_library_items WHERE id = {$id}" );
+		proposal_store_same( $revision, $data['expected_revision'], 'a draft is saved at the revision it has' );
+		$this->published[ $id ] = $data;
+		$this->db->exec( "UPDATE wp_free_library_items SET status = '{$data['status']}', content_revision = content_revision + 1 WHERE id = {$id}" );
+		return $this->after_save ?? $id;
 	}
 }
 
@@ -188,10 +212,14 @@ final class Draft_World {
 	/** Whether the actor still holds the rights, and may edit. */
 	public bool $may      = true;
 	public bool $may_edit = true;
+	/** Items that may not be edited all the same. */
+	public array $forbidden = array();
 	/** What the cover reader and the preview store answer. */
 	public array $cover    = array( 'state' => 'ok', 'bytes' => 'image' );
 	public ?string $staged = 'temp/u7-abcdefabcdef-epub-cover.jpg';
 	public int $releases   = 0;
+	/** Seconds each lock was waited for. */
+	public array $waits    = array();
 	/** Whether somebody else holds the lock of the item. */
 	public bool $busy = false;
 	/** A real cover reader, in place of the answers above. */
@@ -206,7 +234,7 @@ final class Draft_World {
 		$GLOBALS['draft_bumps'] = 0;
 		$this->review           = new Review_World();
 		$this->db               = $this->review->world->db;
-		foreach ( array( 'status TEXT', 'language_code TEXT', 'content_revision INTEGER DEFAULT 1', 'date_modified TEXT', 'thumbnail_path TEXT', 'og_image_path TEXT', 'extra_data TEXT', 'parent_id INTEGER' ) as $column ) {
+		foreach ( array( 'status TEXT', 'description TEXT', 'submission_reason TEXT', 'language_code TEXT', 'content_revision INTEGER DEFAULT 1', 'date_modified TEXT', 'thumbnail_path TEXT', 'og_image_path TEXT', 'extra_data TEXT', 'parent_id INTEGER' ) as $column ) {
 			$this->db->exec( "ALTER TABLE wp_free_library_items ADD COLUMN {$column}" );
 		}
 		$this->db->exec(
@@ -242,7 +270,7 @@ final class Draft_World {
 					}
 				},
 				'may'       => fn( int $actor ): bool => $this->may,
-				'may_edit'  => fn( int $actor, int $item ): bool => $this->may_edit,
+				'may_edit'  => fn( int $actor, int $item ): bool => $this->may_edit && ! in_array( $item, $this->forbidden, true ),
 				'preview'   => function ( string $bytes ): ?string {
 					$this->previewed[] = $bytes;
 					return $this->staged;
@@ -250,12 +278,16 @@ final class Draft_World {
 				'discard'   => function ( array $paths ): void {
 					$this->discarded[] = $paths;
 				},
-				'lock_item' => fn( int $item ): ?callable => $this->busy ? null : function (): void {
-					++$this->releases;
+				'lock_item' => function ( int $item, int $wait = 5 ): ?callable {
+					$this->waits[] = $wait;
+					return $this->busy ? null : function (): void {
+						++$this->releases;
+					};
 				},
 				'announce'  => true,
 			)
 		);
+		$this->review->publisher = fn( int $actor, int $item ): bool => $this->drafts->publish( $actor, $item );
 	}
 
 	/** Put a file and its sample fingerprint, as the analysis leaves them. */
@@ -1046,6 +1078,150 @@ proposal_store_same( array( 3, 0 ), array( $world->written()[0], $world->written
 $world->take_back( 'An Article' );
 $taken = (int) $world->column( "SELECT r.id FROM wp_free_library_source_apply_reservations r INNER JOIN wp_free_library_source_proposals p ON p.id = r.proposal_id WHERE r.reservation_state <> 'applied' LIMIT 1" )[0];
 proposal_store_same( array( 'done', 1 ), array( $world->run( $taken )['state'], count( $world->writer->deleted ) ), 'an untouched draft is deleted when it is taken back' );
+
+// Publishing added works: each draft is saved on its own, and nobody is told.
+$added = static function ( array $titles ): array {
+	$world = new Draft_World();
+	$items = array();
+	foreach ( $titles as $number => $title ) {
+		$world->file( $number + 1, "books/{$number}.epub", $title );
+	}
+	$world->review->scan();
+	foreach ( $titles as $title ) {
+		$id = $world->accept( $title );
+		$world->run( $id );
+		$items[ $title ] = $world->reservation( $id )['item_id'];
+	}
+	return array( $world, $items );
+};
+$statuses = static fn( Draft_World $world ): array => $world->column( 'SELECT status FROM wp_free_library_items ORDER BY id' );
+$answer   = static fn( array $result ): array => array( $result['state'], $result['done'], $result['changed_count'], $result['more'] );
+$publish  = static fn( Draft_World $world ): array => $world->review->decide_all( 'publish', 'added', $world->review->list()['up_to_id'] );
+
+list( $world, $items ) = $added( array( 'One', 'Two', 'Three' ) );
+$world->db->exec( "UPDATE wp_free_library_items SET title = 'One \\ \"first\"', description = 'About it', content_revision = 9 WHERE id = {$items['One']}" );
+$one      = $world->review->row( 'One', 'added' );
+$two      = $world->review->row( 'Two', 'added' );
+$released = $world->releases;
+$result   = $world->review->decide( 'publish', array( $one, $two ) );
+proposal_store_same( array( 'ok', 2, 0, false ), $answer( $result ), 'the named drafts are published' );
+proposal_store_same( array( array(), array() ), array( $result['changed'], $result['sources'] ), 'and no job is asked for' );
+proposal_store_same( array( 'publish', 'publish', 'draft' ), $statuses( $world ), 'the unnamed one stays a draft' );
+proposal_store_same(
+	array( 'status' => 'publish', 'post_to_activity' => 0, 'expected_revision' => 9, 'title' => addslashes( 'One \\ "first"' ), 'description' => 'About it' ),
+	$world->writer->published[ $items['One'] ],
+	'only the status changes, the stored texts keep their backslashes, and nothing is posted to activity'
+);
+proposal_store_same( 2, $world->releases - $released, 'each lock is given back' );
+proposal_store_same( $one['revision'], $world->review->row( 'One', 'added' )['revision'], 'the proposal is not written' );
+
+// Taking back afterwards leaves a published work, also one saved at the revision the job left.
+$reservation = static fn( string $title ): int => (int) $world->column( "SELECT id FROM wp_free_library_source_apply_reservations WHERE item_id = {$items[ $title ]}" )[0];
+$id          = $reservation( 'Two' );
+proposal_store_same( false, Free_Library_Source_Draft_Service::untouched( array( 'status' => 'publish', 'content_revision' => 1 ), array( 'content_revision' => 1 ), array(), 0 ), 'a published item is not untouched' );
+$world->db->exec( "UPDATE wp_free_library_items SET content_revision = 1 WHERE id = {$items['Two']}" );
+$world->take_back( 'Two' );
+$world->run( $id );
+proposal_store_same( array( array(), 'applied', 'touched' ), array( $world->writer->deleted, $world->reservation( $id )['state'], $world->reservation( $id )['progress']['reason'] ), 'a published work is not deleted by taking it back' );
+
+// What moved on is counted, and does not stop the others.
+list( $world, $items ) = $added( array( 'Ready', 'Published', 'Edited', 'Taking', 'Moved', 'Refused', 'Forbidden', 'Busy', 'Broken', 'Gone', 'Cover' ) );
+$rows                  = array();
+foreach ( array_keys( $items ) as $title ) {
+	$rows[ $title ] = $world->review->row( $title, 'added' );
+}
+$world->db->exec( "UPDATE wp_free_library_items SET status = 'publish' WHERE id = {$items['Published']}" );
+$world->db->exec( "UPDATE wp_free_library_items SET content_revision = 5 WHERE id = {$items['Edited']}" );
+$world->take_back( 'Taking' );
+$rows['Moved']['revision']                        -= 1;
+$world->writer->publish_answers[ $items['Refused'] ] = new WP_Error( 'item_revision_conflict', '', array( 'status' => 409 ) );
+$world->writer->publish_answers[ $items['Broken'] ]  = new RuntimeException( 'x' );
+$world->forbidden                                    = array( $items['Forbidden'] );
+$world->db->exec( "DELETE FROM wp_free_library_items WHERE id = {$items['Gone']}" );
+$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET progress = '{\"cover\":\"pending\"}' WHERE item_id = {$items['Cover']}" );
+$world->busy = true;
+proposal_store_same( array( 'ok', 0, 1, false ), $answer( $world->review->decide( 'publish', array( $rows['Busy'] ) ) ), 'an item somebody else is saving is left' );
+$world->busy = false;
+unset( $rows['Busy'] );
+$result = $world->review->decide( 'publish', array_values( $rows ) );
+proposal_store_same( array( 'ok', 2, 8, false ), $answer( $result ), 'ready and edited drafts are published, the rest counted' );
+proposal_store_same( array( $items['Ready'], $items['Edited'] ), array_keys( $world->writer->published ), 'which they are' );
+$left = array_column( $result['changed'], 'proposal_id' );
+foreach ( $rows as $title => $row ) {
+	proposal_store_same( ! in_array( $title, array( 'Ready', 'Edited' ), true ), in_array( $row['proposal_id'], $left, true ), "{$title} is named or not" );
+}
+// All of them finds only what can be published, and tells what then could not be.
+$result = $publish( $world );
+proposal_store_same( array( 'ok', 2, 4, false ), $answer( $result ), 'the busy one and the one named at an old revision now; those refused, broken, forbidden or without their cover are counted' );
+proposal_store_same( 'forbidden', $world->review->decide( 'publish', array( $rows['Refused'] ), 5 )['reason_code'], 'a reader publishes nothing' );
+
+// All of them, in slices of the time there is: what cannot be published never holds up the rest.
+list( $world, $items )  = $added( array( 'A', 'B', 'C', 'D', 'E' ) );
+$world->forbidden       = array( $items['A'], $items['B'] );
+$up_to                  = $world->review->list()['up_to_id'];
+$world->review->tick    = 20.0;
+foreach ( array( array( 'ok', 1, 0, true ), array( 'ok', 1, 0, true ), array( 'ok', 1, 2, false ), array( 'ok', 0, 2, false ) ) as $call => $expected ) {
+	proposal_store_same( $expected, $answer( $world->review->decide_all( 'publish', 'added', $up_to ) ), "call {$call}" );
+}
+proposal_store_same( array( 'draft', 'draft', 'publish', 'publish', 'publish' ), $statuses( $world ), 'all the others are published' );
+$world->review->tick = 0.0;
+$world->forbidden    = array();
+proposal_store_same( array( 'ok', 1, 0, false ), $answer( $world->review->decide_all( 'publish', 'added', $up_to, '1.epub' ) ), 'a search narrows what is meant' );
+
+// A draft that was there before and only got files is not published with the others, a cover that is still being made counts.
+list( $world, $items ) = $added( array( 'Made', 'Attached', 'Cover' ) );
+$row                   = $world->review->row( 'Attached', 'added' );
+$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET progress = '{\"target_item_id\":{$items['Attached']}}' WHERE item_id = {$items['Attached']}" );
+$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET progress = '{\"cover\":\"pending\"}' WHERE item_id = {$items['Cover']}" );
+$world->waits          = array();
+proposal_store_same( array( 'ok', 0, 1, false ), $answer( $world->review->decide( 'publish', array( $row ) ) ), 'not by name' );
+proposal_store_same( array( 'ok', 1, 1, false ), $answer( $publish( $world ) ), 'nor with all; the one without its cover is told' );
+proposal_store_same( array( 'publish', 'draft', 'draft' ), $statuses( $world ), 'only the draft made here is published' );
+proposal_store_same( array( 0 ), array_unique( $world->waits ), 'nobody waits for an item that is busy' );
+
+// Somebody takes a work back while others are being published.
+list( $world, $items )    = $added( array( 'First', 'Second', 'Third' ) );
+$save                     = $world->review->publisher;
+$world->review->publisher = static function ( int $actor, int $item ) use ( $world, $items, $save ): bool {
+	$saved = $save( $actor, $item );
+	if ( $item === $items['First'] ) {
+		$world->take_back( 'Second' );
+	}
+	return $saved;
+};
+proposal_store_same( array( 'ok', 2, 1, false ), $answer( $publish( $world ) ), 'it is not published' );
+proposal_store_same( array( 'publish', 'draft', 'publish' ), $statuses( $world ), 'and stays a draft for the job to remove' );
+
+// The writer reports a step after the save that failed: the work is published all the same.
+list( $world, $items ) = $added( array( 'Saved' ) );
+$world->review->publisher = static function ( int $actor, int $item ) use ( $world ): bool {
+	$world->writer->after_save = new WP_Error( 'item_cache_invalidation_failed', '', array( 'status' => 500 ) );
+	return $world->drafts->publish( $actor, $item );
+};
+proposal_store_same( array( 'ok', 1, 0, false ), $answer( $publish( $world ) ), 'and counted as published' );
+
+// Nothing of a source that is being removed is published.
+list( $world, $items ) = $added( array( 'Stays' ) );
+$row                   = $world->review->row( 'Stays', 'added' );
+$world->db->exec( "UPDATE wp_free_library_catalogue_sources SET readiness_state = 'quarantined'" );
+proposal_store_same( array( 'ok', 0, 1, false ), $answer( $world->review->decide( 'publish', array( $row ) ) ), 'not by name' );
+proposal_store_same( array( 'ok', 0, 0, false ), $answer( $publish( $world ) ), 'nor with all' );
+proposal_store_same( array( 'draft' ), $statuses( $world ), 'it stays a draft' );
+
+// More works than one read of the list takes.
+$world = new Draft_World();
+for ( $i = 1; $i <= 205; $i++ ) {
+	$world->file( $i, sprintf( 'many/w%03d.epub', $i ), "Volume {$i}" );
+}
+$world->review->scan();
+$up_to = $world->review->list()['up_to_id'];
+proposal_store_same( 205, $world->review->decide_all( 'accept', 'all_open', $up_to )['done'], 'all are accepted' );
+$world->db->exec(
+	"INSERT INTO wp_free_library_items (id, title, status, content_revision) SELECT 1000 + proposal_id, 'Draft', 'draft', 1 FROM wp_free_library_source_apply_reservations;
+	UPDATE wp_free_library_source_apply_reservations SET reservation_state = 'applied', item_id = 1000 + proposal_id;
+	UPDATE wp_free_library_source_proposals SET proposal_state = 'applied'"
+);
+proposal_store_same( array( 'ok', 205, 0, false ), $answer( $world->review->decide_all( 'publish', 'added', $up_to ) ), 'and published' );
 
 // Removing a source: unedited drafts go, every other item stays, and the source goes last.
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-removal-store.php';

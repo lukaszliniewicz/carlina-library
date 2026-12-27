@@ -17775,14 +17775,6 @@ msgid "No author found"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:213
-#, js-format
-msgid "%s work is being added. Look under Added to see it arrive."
-msgid_plural "%s works are being added. Look under Added to see them arrive."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: number of works.
 #: src/components/manage/sources/proposalWords.tsx:221
 #, js-format
 msgid "%s work is being taken back."
@@ -22727,3 +22719,46 @@ msgstr "WordPress-beheer"
 #: src/components/AccountMenu.tsx:54
 msgid "Log out"
 msgstr "Uitloggen"
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:310
+#, js-format
+msgid "%s work is being added as a draft. Look under Added to see it arrive, and publish it there."
+msgid_plural "%s works are being added as drafts. Look under Added to see them arrive, and publish them there."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:318
+#, js-format
+msgid "%s work is in the catalogue now."
+msgid_plural "%s works are in the catalogue now."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/sources/ReviewList.tsx:324
+msgid "Publish every draft in this list?"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:327
+#, js-format
+msgid "Publish %s work?"
+msgid_plural "Publish %s works?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/sources/ReviewList.tsx:332
+msgid "Everybody can then find them in the catalogue."
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:333
+msgid "Everybody who logs in can then find them in the catalogue."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:353
+#, js-format
+msgid "%s work could not be published now and was left as it is."
+msgid_plural "%s works could not be published now and were left as they are."
+msgstr[0] ""
+msgstr[1] ""

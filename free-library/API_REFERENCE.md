@@ -4,14 +4,14 @@
 
 ## 1. Introduction & Authentication
 
-*   **Base URL & Versioning**: `https://library.example.org/wp-json/free-library/v1/`
-*   **Authentication Methods**:
-    *   **Cookie/Nonce**: For frontend React components (internal use) using `X-WP-Nonce`.
-    *   **Application Passwords**: The recommended method for external scripts, cURL, and Python integrations.
-    *   **OAuth**: Standard WordPress OAuth1/OAuth2 plugins can be used for external client integrations.
-*   **Response Standards**: 
-    *   **Pagination**: Collection endpoints return standard WordPress headers: `X-WP-Total` (total items) and `X-WP-TotalPages` (total pages).
-    *   **Error Handling**: Returns standard WP REST API error JSON (`code`, `message`, `data` with HTTP status).
+- **Base URL & Versioning**: `https://library.example.org/wp-json/free-library/v1/`
+- **Authentication Methods**:
+    - **Cookie/Nonce**: For frontend React components (internal use) using `X-WP-Nonce`.
+    - **Application Passwords**: The recommended method for external scripts, cURL, and Python integrations.
+    - **OAuth**: Standard WordPress OAuth1/OAuth2 plugins can be used for external client integrations.
+- **Response Standards**:
+    - **Pagination**: Collection endpoints return standard WordPress headers: `X-WP-Total` (total items) and `X-WP-TotalPages` (total pages).
+    - **Error Handling**: Returns standard WP REST API error JSON (`code`, `message`, `data` with HTTP status).
 
 ---
 
@@ -72,19 +72,19 @@ make a full-form save atomic.
 
 **Standard Generic Field Mapping:**
 
-| Generic JSON / DB Key | Semantic Meaning (Book) | Semantic Meaning (Article) | Semantic Meaning (Periodical/Issue) |
-| :--- | :--- | :--- | :--- |
-| `identifier_1` | ISBN | ISSN | ISSN (Periodical) |
-| `identifier_2` | DOI (optional) | DOI | DOI (optional) |
-| `publisher` | Publisher | Publisher | Publisher |
-| `container_title` | (Unused) | Journal Name | (Unused) |
-| `part_detail_1` | (Unused) | Volume | Volume |
-| `part_detail_2` | (Unused) | Issue | Issue |
-| `extent` | Page Count | Page Range | Page Count |
-| `date_display` | Publication Date | Date | Publication Date |
-| `date_start` | Derived sorting date | Derived sorting date | Derived sorting date |
-| `date_end` | Explicit end date (optional) | Explicit end date (optional) | Explicit end date (optional) |
-| `extra_data` | JSON (e.g., Edition) | JSON | JSON |
+| Generic JSON / DB Key | Semantic Meaning (Book)      | Semantic Meaning (Article)   | Semantic Meaning (Periodical/Issue) |
+| :-------------------- | :--------------------------- | :--------------------------- | :---------------------------------- |
+| `identifier_1`        | ISBN                         | ISSN                         | ISSN (Periodical)                   |
+| `identifier_2`        | DOI (optional)               | DOI                          | DOI (optional)                      |
+| `publisher`           | Publisher                    | Publisher                    | Publisher                           |
+| `container_title`     | (Unused)                     | Journal Name                 | (Unused)                            |
+| `part_detail_1`       | (Unused)                     | Volume                       | Volume                              |
+| `part_detail_2`       | (Unused)                     | Issue                        | Issue                               |
+| `extent`              | Page Count                   | Page Range                   | Page Count                          |
+| `date_display`        | Publication Date             | Date                         | Publication Date                    |
+| `date_start`          | Derived sorting date         | Derived sorting date         | Derived sorting date                |
+| `date_end`            | Explicit end date (optional) | Explicit end date (optional) | Explicit end date (optional)        |
+| `extra_data`          | JSON (e.g., Edition)         | JSON                         | JSON                                |
 
 ---
 
@@ -103,20 +103,24 @@ already saved new URL and returns an error; this is not a whole-form transaction
 Every Item must have a **Type** (assigned via the `type` taxonomy). Every Type is strictly bound to a **Logical Archetype** defined in the `Free_Library_Type_Registry`. This dictates validation rules, frontend display, and hierarchical behavior.
 
 ### 1. Singular
-*   **Definition:** A standalone resource (Book, Video, Podcast, Article).
-*   **Behavior:** Visible in the main catalogue. Requires at least one media asset in the `versions` table (unless it's a metadata-only record).
+
+- **Definition:** A standalone resource (Book, Video, Podcast, Article).
+- **Behavior:** Visible in the main catalogue. Requires at least one media asset in the `versions` table (unless it's a metadata-only record).
 
 ### 2. Container
-*   **Definition:** A wrapper that holds other items (Course, Periodical, Series).
-*   **Behavior:** Does not typically have a primary file download. Its content is dynamically generated from its child items.
+
+- **Definition:** A wrapper that holds other items (Course, Periodical, Series).
+- **Behavior:** Does not typically have a primary file download. Its content is dynamically generated from its child items.
 
 ### 3. Unit
-*   **Definition:** A component part of a Container (Session, Issue, Lesson).
-*   **Behavior:** `is_subsidiary` is true. **Must** have a valid `parent_id`. `is_unlisted` is not forced by the archetype: a direct `POST /items` takes the payload's value (default `0`, or the existing row's on update), while nested structure children and group-collection contributions are created with `is_unlisted=1`. Top-level listings also hide children by default (see `GET /items`). Files uploaded to Units are automatically nested inside the Parent's folder in Google Drive.
+
+- **Definition:** A component part of a Container (Session, Issue, Lesson).
+- **Behavior:** `is_subsidiary` is true. **Must** have a valid `parent_id`. `is_unlisted` is not forced by the archetype: a direct `POST /items` takes the payload's value (default `0`, or the existing row's on update), while nested structure children and group-collection contributions are created with `is_unlisted=1`. Top-level listings also hide children by default (see `GET /items`). Files uploaded to Units are automatically nested inside the Parent's folder in Google Drive.
 
 ### 4. Auxiliary
-*   **Definition:** Supporting material (Handout, Transcript, Presentation Slides).
-*   **Behavior:** `is_subsidiary` is true. Cannot exist alone; attaches to Singular or Unit items and appears in the "Downloads & Resources" section.
+
+- **Definition:** Supporting material (Handout, Transcript, Presentation Slides).
+- **Behavior:** `is_subsidiary` is true. Cannot exist alone; attaches to Singular or Unit items and appears in the "Downloads & Resources" section.
 
 ---
 
@@ -146,11 +150,13 @@ the authorized Reader/media/download paths; a source value is not an access
 grant.
 
 ### Version Roles & API Bucketing
+
 In the database, every file has a `version_role`. When you `GET` an item via the API, the Read Service automatically separates the flat versions array into logical buckets for easier frontend rendering:
-*   `assets`: Current main/dub files or viewable links (`version_role: 'main'` or `'dub'`).
-*   `subtitles`: VTT files mapped to video players (`version_role: 'subtitle'`).
-*   `transcripts`: Document-based transcripts (`version_role: 'transcript'`).
-*   `translations`: Translated documents (`version_role: 'translated_document'`). Recursive child translations also contain transcript versions.
+
+- `assets`: Current main/dub files or viewable links (`version_role: 'main'` or `'dub'`).
+- `subtitles`: VTT files mapped to video players (`version_role: 'subtitle'`).
+- `transcripts`: Document-based transcripts (`version_role: 'transcript'`).
+- `translations`: Translated documents (`version_role: 'translated_document'`). Recursive child translations also contain transcript versions.
 
 Root `versions` can retain replacement history marked by `superseded_by`; active
 role buckets and optional derived `media_tracks` omit that history. An emitted
@@ -174,10 +180,10 @@ not a credential or a delivery/write grant: every file or command request still
 reauthorizes its current principal and target. Editing projections retain their
 separate contract.
 
-*Note: metadata localizations translate the catalogue title and description on
+_Note: metadata localizations translate the catalogue title and description on
 the same item. A book whose publication itself is translated is a separate
 sibling item, linked through `translation_group_id` and returned in the
-`sibling_translations` array.*
+`sibling_translations` array._
 
 ---
 
@@ -185,24 +191,23 @@ sibling item, linked through `translation_group_id` and returned in the
 
 Authors are canonical Library records (`wp_free_library_authors`), separate from WordPress-user ownership. Profiles support structured names and item-specific credits.
 
-*   **Custom vs. linked profiles:** `author_type` can be `custom` (Library only) or `network` (linked to a WordPress `network_user_id`). BuddyPress presentation is optional; a neutral installation does not require BuddyPress or the host.
-*   **Structured Data:** Can accept plain string names, OR structured data (`first_name`, `last_name`, `honorific_prefix`) for strict bibliographical sorting.
-*   **Relationships & Pseudonyms:** The `wp_free_library_item_author_relationships` pivot table links Authors to Items. It supports specific `author_role`s (Author, Editor, Speaker) and an item-specific `display_name` (allowing "J.K. Rowling" to be credited as "Robert Galbraith" on a specific book without creating a second profile).
-
+- **Custom vs. linked profiles:** `author_type` can be `custom` (Library only) or `network` (linked to a WordPress `network_user_id`). BuddyPress presentation is optional; a neutral installation does not require BuddyPress or the host.
+- **Structured Data:** Can accept plain string names, OR structured data (`first_name`, `last_name`, `honorific_prefix`) for strict bibliographical sorting.
+- **Relationships & Pseudonyms:** The `wp_free_library_item_author_relationships` pivot table links Authors to Items. It supports specific `author_role`s (Author, Editor, Speaker) and an item-specific `display_name` (allowing "J.K. Rowling" to be credited as "Robert Galbraith" on a specific book without creating a second profile).
 
 **A name becomes a person.** An item can be saved with an author given by
 `name` and no `author_id`:
 
-*   exactly one person has this name: that person;
-*   several have it: `409 author_name_ambiguous` with `data.name` and
-    `data.people` (`id`, `name`, `slug`; empty for anybody who is not an editor),
-    before anything is written. Send the
-    `author_id` of the one who is meant. Drafts made from sources or lists and
-    the private PDF import take the oldest record instead;
-*   nobody has it and exactly one person is also known by it: that person, with
-    the name as given as the printed name of this credit unless a
-    `display_name` was sent;
-*   otherwise a new person.
+- exactly one person has this name: that person;
+- several have it: `409 author_name_ambiguous` with `data.name` and
+  `data.people` (`id`, `name`, `slug`; empty for anybody who is not an editor),
+  before anything is written. Send the
+  `author_id` of the one who is meant. Drafts made from sources or lists and
+  the private PDF import take the oldest record instead;
+- nobody has it and exactly one person is also known by it: that person, with
+  the name as given as the printed name of this credit unless a
+  `display_name` was sent;
+- otherwise a new person.
 
 Editable item reads (`GET /items/{id}?context=edit`) expose each contributor's
 canonical Library `id`, relationship `role`, and exact nullable `display_name`.
@@ -220,8 +225,20 @@ or the records cannot be read. Public reads, lists, the trash, exports and the
 be changed; a save that sends these keys back ignores them.
 
 ```json
-{"route":"upload","place":"","name":"scan 12 (final).pdf","by":{"id":3,"name":"Ada"},"at":"2026-12-25T18:00:00Z","found_later":false,"size":123,
- "content_hash":"sha256:…","drive":{"name":"…","uploaded_as":"…","created":"…"},"folder":"…","fields":{"title":"opf"},"lookups":[{"provider":"crossref","at":"…"}]}
+{
+    "route": "upload",
+    "place": "",
+    "name": "scan 12 (final).pdf",
+    "by": { "id": 3, "name": "Ada" },
+    "at": "2026-12-25T18:00:00Z",
+    "found_later": false,
+    "size": 123,
+    "content_hash": "sha256:…",
+    "drive": { "name": "…", "uploaded_as": "…", "created": "…" },
+    "folder": "…",
+    "fields": { "title": "opf" },
+    "lookups": [{ "provider": "crossref", "at": "…" }]
+}
 ```
 
 - `route` is `upload`, `agent`, `drive`, `source` or `list`, and empty when the record was made later (`found_later`).
@@ -249,10 +266,10 @@ The `Free_Library_Structure_Service` allows you to create or update massive hier
 
 When sending data to `POST /items` or `PUT /items/{id}`, you can include child items in specific arrays. The service processes them recursively, assigns parent IDs, and automatically structures the nested folders in Google Drive.
 
-*   **`structure` Array:** Used for **Unit** archetypes (e.g., Course -> Sessions).
-*   **`auxiliary` Array:** Used for **Auxiliary** archetypes (e.g., Session -> Handouts).
-*   **`references` Array:** Explicitly replaces the complete ordered reference family; `[]` clears it. Other relation families remain separate.
-*   **`reference_additions` Array:** Ensures selected existing items are referenced without replacing current edges. Supply at most 500 positive integer IDs or canonical decimal strings; duplicates are normalized in first-seen order. Targets already referenced cause no new edge. Other targets append after current reference order, preserving existing row identities, duplicates and opaque metadata.
+- **`structure` Array:** Used for **Unit** archetypes (e.g., Course -> Sessions).
+- **`auxiliary` Array:** Used for **Auxiliary** archetypes (e.g., Session -> Handouts).
+- **`references` Array:** Explicitly replaces the complete ordered reference family; `[]` clears it. Other relation families remain separate.
+- **`reference_additions` Array:** Ensures selected existing items are referenced without replacing current edges. Supply at most 500 positive integer IDs or canonical decimal strings; duplicates are normalized in first-seen order. Targets already referenced cause no new edge. Other targets append after current reference order, preserving existing row identities, duplicates and opaque metadata.
 
 Reference additions are root-payload only, including a separately edited child's
 own item request. Do not combine them with `references` or place them in recursive
@@ -271,35 +288,36 @@ saves may still advance revisions or retain earlier effects; this is no whole-fo
 transaction or general request-idempotency guarantee.
 
 ### Example Hierarchical Payload
+
 ```json
 {
-  "title": "History 101",
-  "type_slug": "course",
-  "structure": [
-    {
-      "title": "Week 1: Ancient Greece",
-      "type_slug": "session",
-      "date_display": "2023-09-01",
-      "versions": [
+    "title": "History 101",
+    "type_slug": "course",
+    "structure": [
         {
-          "file_type": "mp4",
-          "source_type": "google_drive",
-          "source_value": "1A2B3C...",
-          "version_role": "main",
-          "is_primary": true
+            "title": "Week 1: Ancient Greece",
+            "type_slug": "session",
+            "date_display": "2023-09-01",
+            "versions": [
+                {
+                    "file_type": "mp4",
+                    "source_type": "google_drive",
+                    "source_value": "1A2B3C...",
+                    "version_role": "main",
+                    "is_primary": true
+                }
+            ],
+            "auxiliary": [
+                {
+                    "title": "Plato Reading",
+                    "type_slug": "handout",
+                    "source_type": "url",
+                    "source_value": "https://example.com/plato.pdf"
+                }
+            ]
         }
-      ],
-      "auxiliary": [
-        {
-          "title": "Plato Reading",
-          "type_slug": "handout",
-          "source_type": "url",
-          "source_value": "https://example.com/plato.pdf"
-        }
-      ]
-    }
-  ],
-  "references": [105, 204] // IDs of pre-existing standard books required for this course
+    ],
+    "references": [105, 204] // IDs of pre-existing standard books required for this course
 }
 ```
 
@@ -307,21 +325,22 @@ transaction or general request-idempotency guarantee.
 
 Items and Collections support granular visibility controls to allow for private curation and collaborative sharing.
 
-*   **Visibility Types**:
-    *   `public`: Visible to all users in the main catalogue and search results (subject to `access_level` for file downloads).
-    *   `private`: Hidden from the main catalogue and search. Only accessible by the owner, explicitly shared users, or via a secret link.
-*   **Access Methods**:
-    *   **Ownership**: `author_id` identifies the WordPress-user owner. Ownership remains subject to current workflow and delegated-source authority.
-    *   **Secret Links**: Send `X-Free-Library-Share-Token`; the `share_token` query parameter is also accepted. Exact private-item tokens can permit content access. Public-item membership restrictions and delegated LMS authority still apply. Collection-token inheritance is limited to eligible top-level private items, not nested children.
-    *   **User Sharing**: Specific users can be granted view access via the sharing endpoints, which stores relationships in the `shared_access` table.
-*   **Profile Privacy**: Users can set their entire Library Profile to `private` via `/users/me/settings`. When private, their bookmarks and contributions are only visible to themselves or via a profile-level `share_token`.
+- **Visibility Types**:
+    - `public`: Visible to all users in the main catalogue and search results (subject to `access_level` for file downloads).
+    - `private`: Hidden from the main catalogue and search. Only accessible by the owner, explicitly shared users, or via a secret link.
+- **Access Methods**:
+    - **Ownership**: `author_id` identifies the WordPress-user owner. Ownership remains subject to current workflow and delegated-source authority.
+    - **Secret Links**: Send `X-Free-Library-Share-Token`; the `share_token` query parameter is also accepted. Exact private-item tokens can permit content access. Public-item membership restrictions and delegated LMS authority still apply. Collection-token inheritance is limited to eligible top-level private items, not nested children.
+    - **User Sharing**: Specific users can be granted view access via the sharing endpoints, which stores relationships in the `shared_access` table.
+- **Profile Privacy**: Users can set their entire Library Profile to `private` via `/users/me/settings`. When private, their bookmarks and contributions are only visible to themselves or via a profile-level `share_token`.
 
 ---
 
 # 3. Data Dictionary
 
 ## 3.1 Item Object (Read Response)
-The `Item` is the primary resource. The schema below represents the heavily formatted object returned by `GET /items/{id}` via the `Free_Library_Item_Read_Service`. 
+
+The `Item` is the primary resource. The schema below represents the heavily formatted object returned by `GET /items/{id}` via the `Free_Library_Item_Read_Service`.
 
 Use generic metadata and current role buckets. Read-only response mirrors remain
 for compatibility; media writes use canonical `versions` rather than flat mirrors.
@@ -330,110 +349,110 @@ delivery fallbacks.
 
 ```json
 {
-  "id": 101,
-  "parent_id": 0,
-  "title": "Moby Dick",
-  "description": "<p>Call me Ishmael...</p>",
-  "slug": "moby-dick",
-  "permalink": "https://library.example.org/library/item/moby-dick",
-  "status": "publish",
-  
-  // -- Classification --
-  "terms": {
-    "type": [
-      { "term_id": 5, "name": "Book", "slug": "book" }
+    "id": 101,
+    "parent_id": 0,
+    "title": "Moby Dick",
+    "description": "<p>Call me Ishmael...</p>",
+    "slug": "moby-dick",
+    "permalink": "https://library.example.org/library/item/moby-dick",
+    "status": "publish",
+
+    // -- Classification --
+    "terms": {
+        "type": [{ "term_id": 5, "name": "Book", "slug": "book" }],
+        "content_category": [{ "term_id": 12, "name": "Fiction", "slug": "fiction" }]
+    },
+    "tags": "whales, sea, classics",
+
+    // -- Generic Metadata (Mappings vary by Type) --
+    "identifier_1": "978-0142437247", // e.g., ISBN or ISSN
+    "identifier_2": "", // e.g., DOI
+    "publisher": "Harper & Brothers", // Bibliographic publisher
+    "container_title": "", // e.g., Journal Name or Conference
+    "part_detail_1": "", // e.g., Volume
+    "part_detail_2": "", // e.g., Issue
+    "extent": "635", // e.g., Pages or Duration
+    "date_display": "1851-10-18", // Human-readable date
+
+    // -- Custom / Extended Fields --
+    "extra_data": {
+        "edition": "First Edition",
+        "illustrator": "Rockwell Kent"
+    },
+
+    // -- Authorship --
+    "item_author": "Herman Melville", // Denormalized string for quick display
+    "authors_full": [
+        // Relational Author Profiles
+        {
+            "id": 50,
+            "name": "Herman Melville",
+            "display_name": "Herman Melville",
+            "role": "author",
+            "author_type": "custom",
+            "is_structured": true,
+            "first_name": "Herman",
+            "last_name": "Melville",
+            "permalink": "https://library.example.org/library/author/herman-melville",
+            "photo_url": "https://library.example.org/media/example-author.jpg"
+        }
     ],
-    "content_category": [
-      { "term_id": 12, "name": "Fiction", "slug": "fiction" }
-    ]
-  },
-  "tags": "whales, sea, classics",
-  
-  // -- Generic Metadata (Mappings vary by Type) --
-  "identifier_1": "978-0142437247",  // e.g., ISBN or ISSN
-  "identifier_2": "",                // e.g., DOI
-  "publisher": "Harper & Brothers",  // Bibliographic publisher
-  "container_title": "",             // e.g., Journal Name or Conference
-  "part_detail_1": "",               // e.g., Volume
-  "part_detail_2": "",               // e.g., Issue
-  "extent": "635",                   // e.g., Pages or Duration
-  "date_display": "1851-10-18",      // Human-readable date
-  
-  // -- Custom / Extended Fields --
-  "extra_data": {
-    "edition": "First Edition",
-    "illustrator": "Rockwell Kent"
-  },
 
-  // -- Authorship --
-  "item_author": "Herman Melville",  // Denormalized string for quick display
-  "authors_full": [                  // Relational Author Profiles
-    {
-      "id": 50,
-      "name": "Herman Melville",
-      "display_name": "Herman Melville",
-      "role": "author",
-      "author_type": "custom",
-      "is_structured": true,
-      "first_name": "Herman",
-      "last_name": "Melville",
-      "permalink": "https://library.example.org/library/author/herman-melville",
-      "photo_url": "https://library.example.org/media/example-author.jpg"
-    }
-  ],
+    // -- Bucketed Media & Files (From unified versions table) --
+    "thumbnail_url": "https://library.example.org/media/example-cover.jpg",
+    "source_url": "https://library.example.org/media/example.pdf", // Read-only primary-file mirror
 
-  // -- Bucketed Media & Files (From unified versions table) --
-  "thumbnail_url": "https://library.example.org/media/example-cover.jpg",
-  "source_url": "https://library.example.org/media/example.pdf", // Read-only primary-file mirror
-  
-  "assets": [                        // Current main/dub files
-    {
-      "id": 202,
-      "version_role": "main",
-      "file_type": "pdf",
-      "source_type": "media_library_id",
-      "source_value": "42",          // Storage reference, for someone who can edit the item; "" for other readers (a YouTube id or outside link is kept). An unencrypted Drive or unprotected local file is still delivered by its direct address in `url`
-      "url": "https://library.example.org/media/example.pdf", // Calculated direct download/view link
-      "language_code": "en",
-      "is_primary": true,
-      "is_encrypted": false,
-      "readiness_status": "ready",
-      "playback_compatible": false
-    }
-  ],
-  "subtitles": [],                   // .vtt files (version_role: subtitle)
-  "transcripts": [],                 // Document transcripts (version_role: transcript)
-  "translations": [],                // Translated documents (version_role: translated_document)
-  "content_summary": {               // Path-free hints; present even when protected buckets are empty
-    "readable": true,
-    "watchable": false,
-    "downloadable": true
-  },
+    "assets": [
+        // Current main/dub files
+        {
+            "id": 202,
+            "version_role": "main",
+            "file_type": "pdf",
+            "source_type": "media_library_id",
+            "source_value": "42", // Storage reference, for someone who can edit the item; "" for other readers (a YouTube id or outside link is kept). An unencrypted Drive or unprotected local file is still delivered by its direct address in `url`
+            "url": "https://library.example.org/media/example.pdf", // Calculated direct download/view link
+            "language_code": "en",
+            "is_primary": true,
+            "is_encrypted": false,
+            "readiness_status": "ready",
+            "playback_compatible": false
+        }
+    ],
+    "subtitles": [], // .vtt files (version_role: subtitle)
+    "transcripts": [], // Document transcripts (version_role: transcript)
+    "translations": [], // Translated documents (version_role: translated_document)
+    "content_summary": {
+        // Path-free hints; present even when protected buckets are empty
+        "readable": true,
+        "watchable": false,
+        "downloadable": true
+    },
 
-  "capabilities": { "read_content": true, "edit": false, "delete": false, "share": false },
+    "capabilities": { "read_content": true, "edit": false, "delete": false, "share": false },
 
-  // -- Sibling Translations --
-  "translation_group_id": "550e8400-e29b-41d4-a716-446655440000",
-  "sibling_translations": [          // Links to entirely separate Item records
-    {
-      "id": 105,
-      "slug": "moby-dick-es",
-      "title": "Moby Dick (Spanish)",
-      "language_code": "es",
-      "permalink": "https://library.example.org/library/item/moby-dick-es"
-    }
-  ],
+    // -- Sibling Translations --
+    "translation_group_id": "550e8400-e29b-41d4-a716-446655440000",
+    "sibling_translations": [
+        // Links to entirely separate Item records
+        {
+            "id": 105,
+            "slug": "moby-dick-es",
+            "title": "Moby Dick (Spanish)",
+            "language_code": "es",
+            "permalink": "https://library.example.org/library/item/moby-dick-es"
+        }
+    ],
 
-  // -- Hierarchy & Relationships (Recursive) --
-  "structure": [],                   // Array of Unit/Container Item Objects (e.g. Sessions)
-  "auxiliary": [],                   // Array of Auxiliary Item Objects (e.g. Handouts)
-  "references": [],                  // Array of linked standalone Items (Reading list)
+    // -- Hierarchy & Relationships (Recursive) --
+    "structure": [], // Array of Unit/Container Item Objects (e.g. Sessions)
+    "auxiliary": [], // Array of Auxiliary Item Objects (e.g. Handouts)
+    "references": [], // Array of linked standalone Items (Reading list)
 
-  // -- Settings --
-  "is_recommendation": false,
-  "is_unlisted": false,
-  "access_level": "default",
-  "visibility": "public"             // 'public' or 'private'
+    // -- Settings --
+    "is_recommendation": false,
+    "is_unlisted": false,
+    "access_level": "default",
+    "visibility": "public" // 'public' or 'private'
 }
 ```
 
@@ -441,68 +460,66 @@ delivery fallbacks.
 
 ## 3.2 Write Payload & Staged Files (POST/PUT)
 
-When writing data, the `Free_Library_Item_Write_Service` allows you to send data in a single, deeply nested payload. 
+When writing data, the `Free_Library_Item_Write_Service` allows you to send data in a single, deeply nested payload.
 
-**Staged Files & Claiming:** 
+**Staged Files & Claiming:**
 When you upload a file via the API (see Scenario B), the system creates a "Staged" version record (`item_id = 0`). To attach that file to your new item, you simply pass the `id` of the staged version in the `versions` array.
 
 ```json
 {
-  "title": "Introduction to Philosophy",
-  "type_slug": "course",
-  "description": "Course overview.",
-  "status": "publish",
-  "date_display": "2024-01-15",
-  "date_end": "2024-05-15", // Explicit course endpoint; publisher is independent
-  
-  // Tagging
-  "item_taxonomies": {
-    "free_library_type": 10,
-    "free_library_content_category": [14, 15]
-  },
-  
-  // Claiming a staged media file as the main asset
-  "versions": [
-    {
-      "id": 450,             // The ID of the staged file returned from the upload endpoint
-      "is_primary": true,
-      "version_role": "main"
+    "title": "Introduction to Philosophy",
+    "type_slug": "course",
+    "description": "Course overview.",
+    "status": "publish",
+    "date_display": "2024-01-15",
+    "date_end": "2024-05-15", // Explicit course endpoint; publisher is independent
+
+    // Tagging
+    "item_taxonomies": {
+        "free_library_type": 10,
+        "free_library_content_category": [14, 15]
     },
-    {
-      // Creating a URL link directly (no staged file required)
-      "source_type": "url",
-      "source_value": "https://example.com/syllabus",
-      "file_type": "url",
-      "version_role": "main"
-    }
-  ],
-  
-  // Linking an existing author
-  "authors": [
-    { "author_id": 55, "role": "instructor" }
-  ],
-  
-  // Creating Hierarchical Children simultaneously
-  "structure": [
-    {
-      "title": "Week 1: Socrates",
-      "type_slug": "session",
-      "date_display": "2024-01-22",
-      "versions": [
-        { "id": 451, "is_primary": true } // Claiming a staged video file
-      ],
-      "auxiliary": [
+
+    // Claiming a staged media file as the main asset
+    "versions": [
         {
-          "title": "Socrates Reading Guide",
-          "type_slug": "handout",
-          "versions": [ { "id": 452 } ] // Claiming a staged PDF
+            "id": 450, // The ID of the staged file returned from the upload endpoint
+            "is_primary": true,
+            "version_role": "main"
+        },
+        {
+            // Creating a URL link directly (no staged file required)
+            "source_type": "url",
+            "source_value": "https://example.com/syllabus",
+            "file_type": "url",
+            "version_role": "main"
         }
-      ]
-    }
-  ],
-  
-  // Linking pre-existing books in the library as required reading
-  "references": [101, 102]
+    ],
+
+    // Linking an existing author
+    "authors": [{ "author_id": 55, "role": "instructor" }],
+
+    // Creating Hierarchical Children simultaneously
+    "structure": [
+        {
+            "title": "Week 1: Socrates",
+            "type_slug": "session",
+            "date_display": "2024-01-22",
+            "versions": [
+                { "id": 451, "is_primary": true } // Claiming a staged video file
+            ],
+            "auxiliary": [
+                {
+                    "title": "Socrates Reading Guide",
+                    "type_slug": "handout",
+                    "versions": [{ "id": 452 }] // Claiming a staged PDF
+                }
+            ]
+        }
+    ],
+
+    // Linking pre-existing books in the library as required reading
+    "references": [101, 102]
 }
 ```
 
@@ -562,81 +579,81 @@ LMS editing or learner access.
 
 ```json
 {
-  "id": 50,
-  "name": "Dr. Jane Goodall",        // Fallback/Display string
-  "slug": "jane-goodall",
-  "author_type": "custom",           // 'network' (WP User) or 'custom' (Standalone)
-  
-  // -- BuddyPress Sync & Overrides --
-  "network_user_id": 12,             // WP User ID (Syncs Avatar and xProfile Bio automatically)
-  "override_bio": false,             // If true, ignores BP Bio and uses the "bio" field below
-  "override_photo": true,            // If true, ignores BP Avatar and uses the uploaded photo path
-  
-  // -- Media & Content --
-  "bio": "<p>Primatologist...</p>",  // Used if custom or override_bio is true
-  "photo_url": "https://library.example.org/media/example-profile.jpg", // From local photo_path or an optional linked-profile avatar
-  "photo_path": "free-library/authors/50_jane-goodall/photo.jpg", // New Local Storage path
-  
-  // -- Structured Bibliographical Data --
-  "entity_type": "person",           // 'person' or 'corporate' (e.g., "World Health Organization")
-  "is_structured": true,             // Tells the frontend/API to use the parsed fields below
-  "honorific_prefix": "Dr.",
-  "first_name": "Jane",
-  "middle_name": "",
-  "last_name_prefix": "",            // e.g., "van", "de"
-  "last_name": "Goodall",
-  "honorific_suffix": "DBE",
-  "date_of_birth": "1934",           // YYYY or YYYY-MM-DD
-  "date_of_death": "",
-  
-  // -- Aliases (Read/Write) --
-  "aliases": [
-    { "name": "Baroness Jane van Lawick-Goodall", "type": "former_name" }
-  ]
+    "id": 50,
+    "name": "Dr. Jane Goodall", // Fallback/Display string
+    "slug": "jane-goodall",
+    "author_type": "custom", // 'network' (WP User) or 'custom' (Standalone)
+
+    // -- BuddyPress Sync & Overrides --
+    "network_user_id": 12, // WP User ID (Syncs Avatar and xProfile Bio automatically)
+    "override_bio": false, // If true, ignores BP Bio and uses the "bio" field below
+    "override_photo": true, // If true, ignores BP Avatar and uses the uploaded photo path
+
+    // -- Media & Content --
+    "bio": "<p>Primatologist...</p>", // Used if custom or override_bio is true
+    "photo_url": "https://library.example.org/media/example-profile.jpg", // From local photo_path or an optional linked-profile avatar
+    "photo_path": "free-library/authors/50_jane-goodall/photo.jpg", // New Local Storage path
+
+    // -- Structured Bibliographical Data --
+    "entity_type": "person", // 'person' or 'corporate' (e.g., "World Health Organization")
+    "is_structured": true, // Tells the frontend/API to use the parsed fields below
+    "honorific_prefix": "Dr.",
+    "first_name": "Jane",
+    "middle_name": "",
+    "last_name_prefix": "", // e.g., "van", "de"
+    "last_name": "Goodall",
+    "honorific_suffix": "DBE",
+    "date_of_birth": "1934", // YYYY or YYYY-MM-DD
+    "date_of_death": "",
+
+    // -- Aliases (Read/Write) --
+    "aliases": [{ "name": "Baroness Jane van Lawick-Goodall", "type": "former_name" }]
 }
 ```
-*Agentic Tip for Authors:* If an AI agent or script is passing author data to the `POST /items` payload, it only strictly requires the `name`. However, passing `"is_structured": true` along with `first_name` and `last_name` ensures correct A-Z sorting in the library catalogue.
 
+_Agentic Tip for Authors:_ If an AI agent or script is passing author data to the `POST /items` payload, it only strictly requires the `name`. However, passing `"is_structured": true` along with `first_name` and `last_name` ensures correct A-Z sorting in the library catalogue.
 
 ---
 
 # 4. Workflows: Order of Operations for Media & Files
 
-Because WordPress servers often have strict PHP upload limits (e.g., 2MB - 50MB) and execution timeouts, this API uses a **"Smart Upload Routing"** system. 
+Because WordPress servers often have strict PHP upload limits (e.g., 2MB - 50MB) and execution timeouts, this API uses a **"Smart Upload Routing"** system.
 
 Before attaching a file to an Item, you must create a **Staged Version Record** (`file_id`). The sequence to get that `file_id` changes based on your file.
 
 ### Workflow A: Small Files & Local Storage (The Standard Route)
-*Use for: PDFs, EPUBs, Documents under your server's upload limit.*
+
+_Use for: PDFs, EPUBs, Documents under your server's upload limit._
 
 1.  **Upload to Server:**
-    *   **Request:** `POST /uploads/file` (Multipart form-data)
-    *   **Action:** The server receives the file, checks if it should be encrypted, encrypts it via OpenSSL if needed, generates JPG preview covers (if PDF), saves it as a private file where new files are stored (`visibility` matters only on a server without a private folder), and creates a Staged Version.
-    *   **Response:** Includes `file_id`, `original_filename`, canonical `library_version_id`/`library_version`, and generated previews (`id`, `path`, `url`) when available.
+    - **Request:** `POST /uploads/file` (Multipart form-data)
+    - **Action:** The server receives the file, checks if it should be encrypted, encrypts it via OpenSSL if needed, generates JPG preview covers (if PDF), saves it as a private file where new files are stored (`visibility` matters only on a server without a private folder), and creates a Staged Version.
+    - **Response:** Includes `file_id`, `original_filename`, canonical `library_version_id`/`library_version`, and generated previews (`id`, `path`, `url`) when available.
 2.  **Attach to Item:**
-    *   **Request:** `POST /items`
-    *   **Payload:** Pass the staged ID into the versions array: `"versions": [{ "id": 450, "is_primary": true }]`.
+    - **Request:** `POST /items`
+    - **Payload:** Pass the staged ID into the versions array: `"versions": [{ "id": 450, "is_primary": true }]`.
 
 ### Workflow B: Large Files (Direct-to-Google Drive)
-*Use for: Large PDFs, ZIPs, or when `gdrive_only_uploads` is strictly enforced in settings.*
+
+_Use for: Large PDFs, ZIPs, or when `gdrive_only_uploads` is strictly enforced in settings._
 
 Because the file is too large for the WP server, the client sends the bytes directly to Google, but the WP server still needs to process it (encrypt it, generate covers) afterward.
 
 1.  **Get Google Session URL:**
-    *   **Request:** `POST /uploads/gdrive-url`
-    *   **Payload:** `{ "file_name": "large-book.pdf", "file_type": "application/pdf", "file_size": 150000000 }`
-    *   **Response:** Includes `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope. Retain the staged ID for completion. The file lies in the Library's closed folder in Drive and is handed out only by the Library; `500` `gdrive_error` if somebody shared that folder.
+    - **Request:** `POST /uploads/gdrive-url`
+    - **Payload:** `{ "file_name": "large-book.pdf", "file_type": "application/pdf", "file_size": 150000000 }`
+    - **Response:** Includes `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope. Retain the staged ID for completion. The file lies in the Library's closed folder in Drive and is handed out only by the Library; `500` `gdrive_error` if somebody shared that folder.
 2.  **Upload Bytes to Google:**
-    *   **Request:** `PUT {upload_url}` (Direct to Google from client)
-    *   **Response:** Google returns a JSON object containing the `id` (e.g., `1A2B3C`).
+    - **Request:** `PUT {upload_url}` (Direct to Google from client)
+    - **Response:** Google returns a JSON object containing the `id` (e.g., `1A2B3C`).
 3.  **Process the Staged Version on WP Server:**
-    *   **Request:** `POST /uploads/process-gdrive-file`
-    *   **Payload:** `{ "gdrive_id": "1A2B3C", "staged_file_id": 451, "auto_select_cover": true }`
-    *   **Action:** The server validates the exact staged row and provider reference, processes/encrypts the file when required, generates available covers, and commits the same staged version. Replaced originals remain subject to the durable cleanup/reference policy; processing does not promise physical deletion.
-    *   **Response:** Includes matching `file_id`/`staged_file_id`, the canonical version envelope, and available preview or thumbnail fields. Generic completion reports `cleanup_pending`; deferred reference coordination reports `true` without scheduling an immediate retry. LMS claim completion uses its own receipt.
+    - **Request:** `POST /uploads/process-gdrive-file`
+    - **Payload:** `{ "gdrive_id": "1A2B3C", "staged_file_id": 451, "auto_select_cover": true }`
+    - **Action:** The server validates the exact staged row and provider reference, processes/encrypts the file when required, generates available covers, and commits the same staged version. Replaced originals remain subject to the durable cleanup/reference policy; processing does not promise physical deletion.
+    - **Response:** Includes matching `file_id`/`staged_file_id`, the canonical version envelope, and available preview or thumbnail fields. Generic completion reports `cleanup_pending`; deferred reference coordination reports `true` without scheduling an immediate retry. LMS claim completion uses its own receipt.
 4.  **Attach to Item:**
-    *   **Request:** `POST /items`
-    *   **Payload:** `"versions": [{ "id": 451 }]`, and optionally `"thumbnail_path": "..."` to claim the generated cover.
+    - **Request:** `POST /items`
+    - **Payload:** `"versions": [{ "id": 451 }]`, and optionally `"thumbnail_path": "..."` to claim the generated cover.
 
 ### Workflow C: Video Files (Direct-to-YouTube)
 
@@ -728,188 +745,188 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 
 ### Comments and moderation
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET, POST` | `/comments` | Anyone the item policy allows (GET); Signed-in users the item policy allows (POST) |
-| `POST, PUT, PATCH, DELETE` | `/comments/{id}` | The comment owner or an editor/administrator |
-| `POST` | `/moderation/submissions/{id}/approve` | Editors or administrators |
-| `POST` | `/moderation/submissions/{id}/reject` | Editors or administrators |
+| Methods                    | Path                                   | Who may call it                                                                    |
+| -------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------- |
+| `GET, POST`                | `/comments`                            | Anyone the item policy allows (GET); Signed-in users the item policy allows (POST) |
+| `POST, PUT, PATCH, DELETE` | `/comments/{id}`                       | The comment owner or an editor/administrator                                       |
+| `POST`                     | `/moderation/submissions/{id}/approve` | Editors or administrators                                                          |
+| `POST`                     | `/moderation/submissions/{id}/reject`  | Editors or administrators                                                          |
 
 ### Search and import
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/searches/authors` | Signed-in users |
-| `GET` | `/searches/users` | Signed-in users |
-| `GET` | `/searches/items` | Signed-in users |
-| `GET` | `/searches/books` | Signed-in users |
-| `POST` | `/searches/books/import` | Signed-in users |
-| `GET` | `/searches/articles` | Signed-in users |
-| `GET` | `/digest` | Signed-in users |
+| Methods | Path                     | Who may call it |
+| ------- | ------------------------ | --------------- |
+| `GET`   | `/searches/authors`      | Signed-in users |
+| `GET`   | `/searches/users`        | Signed-in users |
+| `GET`   | `/searches/items`        | Signed-in users |
+| `GET`   | `/searches/books`        | Signed-in users |
+| `POST`  | `/searches/books/import` | Signed-in users |
+| `GET`   | `/searches/articles`     | Signed-in users |
+| `GET`   | `/digest`                | Signed-in users |
 
 ### Languages, localizations and media variants
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET, POST` | `/languages` | Anyone, once the language registry is ready (GET); Administrators, once the language registry is ready (POST) |
-| `POST, PUT, PATCH` | `/languages/{language}` | Administrators, once the language registry is ready |
-| `GET, POST` | `/items/{id}/localizations` | Anyone the item policy allows, when enabled (GET); Item editors, when enabled (POST) |
-| `GET, POST, PUT, PATCH` | `/items/{id}/localizations/{language}` | Anyone the item policy allows, when enabled (GET); Item editors, when enabled (POST, PUT, PATCH) |
-| `POST` | `/items/{id}/localizations/{language}/transition` | Item editors, when enabled |
-| `POST` | `/items/{id}/localizations/{language}/unpublish` | Item editors with publish authority |
-| `GET` | `/items/{id}/media-variants` | Anyone the item policy allows, when enabled |
-| `POST, PUT, PATCH` | `/items/{id}/media-variants/{version_id}` | Item editors, when enabled |
+| Methods                 | Path                                              | Who may call it                                                                                               |
+| ----------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `GET, POST`             | `/languages`                                      | Anyone, once the language registry is ready (GET); Administrators, once the language registry is ready (POST) |
+| `POST, PUT, PATCH`      | `/languages/{language}`                           | Administrators, once the language registry is ready                                                           |
+| `GET, POST`             | `/items/{id}/localizations`                       | Anyone the item policy allows, when enabled (GET); Item editors, when enabled (POST)                          |
+| `GET, POST, PUT, PATCH` | `/items/{id}/localizations/{language}`            | Anyone the item policy allows, when enabled (GET); Item editors, when enabled (POST, PUT, PATCH)              |
+| `POST`                  | `/items/{id}/localizations/{language}/transition` | Item editors, when enabled                                                                                    |
+| `POST`                  | `/items/{id}/localizations/{language}/unpublish`  | Item editors with publish authority                                                                           |
+| `GET`                   | `/items/{id}/media-variants`                      | Anyone the item policy allows, when enabled                                                                   |
+| `POST, PUT, PATCH`      | `/items/{id}/media-variants/{version_id}`         | Item editors, when enabled                                                                                    |
 
 ### Authors and taxonomies
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET, POST` | `/authors` | Anyone (GET); Editors or administrators (POST) |
-| `POST` | `/authors/merge` | Editors or administrators |
-| `POST` | `/authors/ensure-network-user/{user_id}` | Editors or administrators, or an LMS author-identity allow |
-| `POST` | `/authors/{slug}/aliases` | Editors or administrators |
-| `GET, POST, PUT, PATCH, DELETE` | `/authors/{slug}` | Anyone (GET); Editors or administrators (POST, PUT, PATCH, DELETE) |
-| `GET` | `/taxonomies` | Anyone |
-| `GET, POST` | `/taxonomies/{taxonomy}/terms` | Anyone (GET); Editors or administrators (POST) |
-| `POST, PUT, PATCH, DELETE` | `/taxonomies/{taxonomy}/terms/{id}` | Editors or administrators |
-| `POST` | `/taxonomies/{taxonomy}/bulk-add` | Editors or administrators |
+| Methods                         | Path                                     | Who may call it                                                    |
+| ------------------------------- | ---------------------------------------- | ------------------------------------------------------------------ |
+| `GET, POST`                     | `/authors`                               | Anyone (GET); Editors or administrators (POST)                     |
+| `POST`                          | `/authors/merge`                         | Editors or administrators                                          |
+| `POST`                          | `/authors/ensure-network-user/{user_id}` | Editors or administrators, or an LMS author-identity allow         |
+| `POST`                          | `/authors/{slug}/aliases`                | Editors or administrators                                          |
+| `GET, POST, PUT, PATCH, DELETE` | `/authors/{slug}`                        | Anyone (GET); Editors or administrators (POST, PUT, PATCH, DELETE) |
+| `GET`                           | `/taxonomies`                            | Anyone                                                             |
+| `GET, POST`                     | `/taxonomies/{taxonomy}/terms`           | Anyone (GET); Editors or administrators (POST)                     |
+| `POST, PUT, PATCH, DELETE`      | `/taxonomies/{taxonomy}/terms/{id}`      | Editors or administrators                                          |
+| `POST`                          | `/taxonomies/{taxonomy}/bulk-add`        | Editors or administrators                                          |
 
 ### Collections
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET, POST` | `/collections` | Anyone (GET); Collection managers, or a signed-in user creating a private collection (POST) |
-| `GET, POST, PUT, PATCH, DELETE` | `/collections/{id}` | Anyone (GET); Collection managers, or a signed-in user creating a private collection (POST, PUT, PATCH, DELETE) |
-| `PATCH` | `/collections/{id}/items` | Signed-in users |
-| `GET, POST, DELETE` | `/collections/{id}/share` | Users who may share the collection |
-| `GET` | `/collections/shared-with-me` | Signed-in users |
-| `GET` | `/collections/slug/{slug}` | Anyone |
+| Methods                         | Path                          | Who may call it                                                                                                 |
+| ------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `GET, POST`                     | `/collections`                | Anyone (GET); Collection managers, or a signed-in user creating a private collection (POST)                     |
+| `GET, POST, PUT, PATCH, DELETE` | `/collections/{id}`           | Anyone (GET); Collection managers, or a signed-in user creating a private collection (POST, PUT, PATCH, DELETE) |
+| `PATCH`                         | `/collections/{id}/items`     | Signed-in users                                                                                                 |
+| `GET, POST, DELETE`             | `/collections/{id}/share`     | Users who may share the collection                                                                              |
+| `GET`                           | `/collections/shared-with-me` | Signed-in users                                                                                                 |
+| `GET`                           | `/collections/slug/{slug}`    | Anyone                                                                                                          |
 
 ### Items
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/items/{id}/outline` | Anyone |
-| `GET, POST` | `/items` | Anyone (GET); Editors or administrators, or a member allowed by the request (POST) |
-| `GET` | `/items/facets` | Anyone |
-| `GET, POST, PUT, PATCH, DELETE` | `/items/{id}` | Anyone (GET); Item editors (POST, PUT, PATCH, DELETE) |
-| `GET, POST, DELETE` | `/items/{id}/share` | Users who may share the item |
-| `POST` | `/items/bulk-update` | Editors or administrators |
-| `POST` | `/items/reorder` | Editors or administrators |
-| `GET, POST` | `/items/settings/quick-filters` | Anyone (GET); Editors or administrators (POST) |
-| `GET` | `/items/shared-with-me` | Signed-in users |
-| `GET` | `/items/slug/{slug}` | Anyone |
-| `POST` | `/items/{id}/relations` | Item editors |
-| `POST` | `/items/{id}/activity` | Item editors |
-| `POST` | `/items/{id}/files/rename` | Item editors |
-| `POST` | `/items/{id}/files/replace-pdf` | Item editors |
-| `POST` | `/items/{id}/files/rollback-pdf` | Item editors |
-| `POST` | `/items/{id}/files/attach-epub` | Item editors |
-| `GET, POST` | `/items/{id}/files/trash` | Item editors |
-| `POST` | `/items/{id}/files/restore` | Item editors |
-| `POST` | `/items/{id}/files/purge` | Item editors |
-| `POST` | `/items/{id}/files/replace-epub` | Item editors |
-| `POST` | `/items/{id}/files/rollback-epub` | Item editors |
-| `POST` | `/items/{id}/files/withdraw` | Item editors |
-| `POST` | `/items/{id}/files/reinstate` | Item editors |
+| Methods                         | Path                              | Who may call it                                                                    |
+| ------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------- |
+| `GET`                           | `/items/{id}/outline`             | Anyone                                                                             |
+| `GET, POST`                     | `/items`                          | Anyone (GET); Editors or administrators, or a member allowed by the request (POST) |
+| `GET`                           | `/items/facets`                   | Anyone                                                                             |
+| `GET, POST, PUT, PATCH, DELETE` | `/items/{id}`                     | Anyone (GET); Item editors (POST, PUT, PATCH, DELETE)                              |
+| `GET, POST, DELETE`             | `/items/{id}/share`               | Users who may share the item                                                       |
+| `POST`                          | `/items/bulk-update`              | Editors or administrators                                                          |
+| `POST`                          | `/items/reorder`                  | Editors or administrators                                                          |
+| `GET, POST`                     | `/items/settings/quick-filters`   | Anyone (GET); Editors or administrators (POST)                                     |
+| `GET`                           | `/items/shared-with-me`           | Signed-in users                                                                    |
+| `GET`                           | `/items/slug/{slug}`              | Anyone                                                                             |
+| `POST`                          | `/items/{id}/relations`           | Item editors                                                                       |
+| `POST`                          | `/items/{id}/activity`            | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/rename`        | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/replace-pdf`   | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/rollback-pdf`  | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/attach-epub`   | Item editors                                                                       |
+| `GET, POST`                     | `/items/{id}/files/trash`         | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/restore`       | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/purge`         | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/replace-epub`  | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/rollback-epub` | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/withdraw`      | Item editors                                                                       |
+| `POST`                          | `/items/{id}/files/reinstate`     | Item editors                                                                       |
 
 ### Reader and reading
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/reader/versions/{id}` | Anyone |
-| `GET` | `/reader/assets/{id}` | Anyone |
-| `GET, POST, PUT, PATCH` | `/reader/progress` | Signed-in users |
-| `GET, POST` | `/reader/annotations` | Signed-in users |
-| `POST, PUT, PATCH, DELETE` | `/reader/annotations/{id}` | Signed-in users |
-| `GET, POST` | `/reading-apps` | Approved members, while reading apps are on |
-| `DELETE` | `/reading-apps/{id}` | Approved members, their own apps |
+| Methods                    | Path                       | Who may call it                             |
+| -------------------------- | -------------------------- | ------------------------------------------- |
+| `GET`                      | `/reader/versions/{id}`    | Anyone                                      |
+| `GET`                      | `/reader/assets/{id}`      | Anyone                                      |
+| `GET, POST, PUT, PATCH`    | `/reader/progress`         | Signed-in users                             |
+| `GET, POST`                | `/reader/annotations`      | Signed-in users                             |
+| `POST, PUT, PATCH, DELETE` | `/reader/annotations/{id}` | Signed-in users                             |
+| `GET, POST`                | `/reading-apps`            | Approved members, while reading apps are on |
+| `DELETE`                   | `/reading-apps/{id}`       | Approved members, their own apps            |
 
 ### User profile and bookmarks
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/users/{id}/bookmarks` | Anyone |
-| `PUT` | `/users/me/bookmarks/{item_id}` | Signed-in users |
-| `GET, POST` | `/users/me/settings` | Signed-in users |
+| Methods     | Path                            | Who may call it |
+| ----------- | ------------------------------- | --------------- |
+| `GET`       | `/users/{id}/bookmarks`         | Anyone          |
+| `PUT`       | `/users/me/bookmarks/{item_id}` | Signed-in users |
+| `GET, POST` | `/users/me/settings`            | Signed-in users |
 
 ### Media, uploads and downloads
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/downloads/{type}/{id}/link` | Signed-in users who may download now |
-| `GET, HEAD` | `/downloads/{type}/{id}` | Anyone with current content access |
-| `POST` | `/uploads/file` | Signed-in users |
-| `DELETE` | `/uploads/staged-file/{id}` | Signed-in users |
-| `POST` | `/uploads/gdrive-url` | Signed-in users |
-| `POST` | `/uploads/gdrive-adopt` | Signed-in users |
-| `POST` | `/uploads/youtube-url` | Signed-in users |
-| `POST` | `/uploads/youtube-link` | Signed-in users |
-| `POST` | `/uploads/provider-claim` | Signed-in users |
-| `POST, DELETE` | `/uploads/previews` | Signed-in users |
-| `POST` | `/uploads/process-gdrive-file` | Signed-in users |
-| `POST` | `/uploads/item-pdf-cover` | Item editors |
-| `GET` | `/media/items/{id}/cover/{profile}` | Anyone |
-| `PUT` | `/uploads/delegated/{upload_id}` | A valid delegated-upload capability |
+| Methods        | Path                                | Who may call it                      |
+| -------------- | ----------------------------------- | ------------------------------------ |
+| `GET`          | `/downloads/{type}/{id}/link`       | Signed-in users who may download now |
+| `GET, HEAD`    | `/downloads/{type}/{id}`            | Anyone with current content access   |
+| `POST`         | `/uploads/file`                     | Signed-in users                      |
+| `DELETE`       | `/uploads/staged-file/{id}`         | Signed-in users                      |
+| `POST`         | `/uploads/gdrive-url`               | Signed-in users                      |
+| `POST`         | `/uploads/gdrive-adopt`             | Signed-in users                      |
+| `POST`         | `/uploads/youtube-url`              | Signed-in users                      |
+| `POST`         | `/uploads/youtube-link`             | Signed-in users                      |
+| `POST`         | `/uploads/provider-claim`           | Signed-in users                      |
+| `POST, DELETE` | `/uploads/previews`                 | Signed-in users                      |
+| `POST`         | `/uploads/process-gdrive-file`      | Signed-in users                      |
+| `POST`         | `/uploads/item-pdf-cover`           | Item editors                         |
+| `GET`          | `/media/items/{id}/cover/{profile}` | Anyone                               |
+| `PUT`          | `/uploads/delegated/{upload_id}`    | A valid delegated-upload capability  |
 
 ### Setup and settings
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET, PUT` | `/setup/state` | Administrators |
-| `GET, PUT` | `/setup/presentation` | Administrators |
-| `GET` | `/setup/presets` | Administrators |
-| `POST` | `/setup/exposure-preview` | Administrators |
-| `GET` | `/setup/catalogue-page-candidates` | Administrators |
-| `GET` | `/setup/role-capability-candidates` | Administrators |
-| `GET` | `/setup/adoption` | Administrators |
-| `POST` | `/setup/adoption/preview` | Administrators |
-| `POST` | `/setup/adoption/confirm` | Administrators |
-| `POST` | `/setup/adoption/apply-visibility` | Administrators |
-| `POST` | `/setup/adoption/rollback-visibility` | Administrators |
-| `POST` | `/setup/adoption/prepare-catalogue-page` | Administrators |
-| `POST` | `/setup/adoption/prepare-role-capabilities` | Administrators |
-| `POST` | `/setup/adoption/apply-role-capabilities` | Administrators |
-| `POST` | `/setup/adoption/rollback-role-capabilities` | Administrators |
-| `POST` | `/setup/adoption/abandon` | Administrators |
-| `POST` | `/setup/adoption/apply-catalogue-page` | Administrators |
-| `POST` | `/setup/adoption/rollback-catalogue-page` | Administrators |
-| `POST` | `/setup/adoption/archive-drifted` | Administrators |
-| `POST` | `/setup/adoption/finalize` | Administrators |
-| `POST` | `/setup/adoption/resume-visibility` | Administrators |
-| `POST` | `/setup/adoption/resume-catalogue-page` | Administrators |
-| `POST` | `/setup/adoption/resume-role-capabilities` | Administrators |
-| `GET, POST` | `/settings` | Administrators |
-| `POST` | `/settings/google` | Administrators |
-| `POST` | `/settings/encryption-key` | Administrators |
+| Methods     | Path                                         | Who may call it |
+| ----------- | -------------------------------------------- | --------------- |
+| `GET, PUT`  | `/setup/state`                               | Administrators  |
+| `GET, PUT`  | `/setup/presentation`                        | Administrators  |
+| `GET`       | `/setup/presets`                             | Administrators  |
+| `POST`      | `/setup/exposure-preview`                    | Administrators  |
+| `GET`       | `/setup/catalogue-page-candidates`           | Administrators  |
+| `GET`       | `/setup/role-capability-candidates`          | Administrators  |
+| `GET`       | `/setup/adoption`                            | Administrators  |
+| `POST`      | `/setup/adoption/preview`                    | Administrators  |
+| `POST`      | `/setup/adoption/confirm`                    | Administrators  |
+| `POST`      | `/setup/adoption/apply-visibility`           | Administrators  |
+| `POST`      | `/setup/adoption/rollback-visibility`        | Administrators  |
+| `POST`      | `/setup/adoption/prepare-catalogue-page`     | Administrators  |
+| `POST`      | `/setup/adoption/prepare-role-capabilities`  | Administrators  |
+| `POST`      | `/setup/adoption/apply-role-capabilities`    | Administrators  |
+| `POST`      | `/setup/adoption/rollback-role-capabilities` | Administrators  |
+| `POST`      | `/setup/adoption/abandon`                    | Administrators  |
+| `POST`      | `/setup/adoption/apply-catalogue-page`       | Administrators  |
+| `POST`      | `/setup/adoption/rollback-catalogue-page`    | Administrators  |
+| `POST`      | `/setup/adoption/archive-drifted`            | Administrators  |
+| `POST`      | `/setup/adoption/finalize`                   | Administrators  |
+| `POST`      | `/setup/adoption/resume-visibility`          | Administrators  |
+| `POST`      | `/setup/adoption/resume-catalogue-page`      | Administrators  |
+| `POST`      | `/setup/adoption/resume-role-capabilities`   | Administrators  |
+| `GET, POST` | `/settings`                                  | Administrators  |
+| `POST`      | `/settings/google`                           | Administrators  |
+| `POST`      | `/settings/encryption-key`                   | Administrators  |
 
 ### Tables of contents and navigation
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/tocs/entries` | Anyone |
-| `GET` | `/tocs/versions/{id}` | Anyone |
-| `GET, POST, PUT, PATCH` | `/tocs/versions/{id}/contributions` | Users who may edit the item version |
-| `POST, PUT, PATCH` | `/tocs/versions/{id}/draft` | Users who may edit the item version |
-| `POST` | `/tocs/versions/{id}/publish` | Users who may edit the item version |
-| `GET` | `/navigation/versions/{id}` | Callers the version service authorises |
-| `POST` | `/navigation/versions/{id}/prepare` | Callers the version service authorises |
-| `POST` | `/navigation/versions/{id}/resolve` | Callers the version service authorises |
+| Methods                 | Path                                | Who may call it                        |
+| ----------------------- | ----------------------------------- | -------------------------------------- |
+| `GET`                   | `/tocs/entries`                     | Anyone                                 |
+| `GET`                   | `/tocs/versions/{id}`               | Anyone                                 |
+| `GET, POST, PUT, PATCH` | `/tocs/versions/{id}/contributions` | Users who may edit the item version    |
+| `POST, PUT, PATCH`      | `/tocs/versions/{id}/draft`         | Users who may edit the item version    |
+| `POST`                  | `/tocs/versions/{id}/publish`       | Users who may edit the item version    |
+| `GET`                   | `/navigation/versions/{id}`         | Callers the version service authorises |
+| `POST`                  | `/navigation/versions/{id}/prepare` | Callers the version service authorises |
+| `POST`                  | `/navigation/versions/{id}/resolve` | Callers the version service authorises |
 
 ### Highlights
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/highlights` | Anyone |
-| `POST` | `/highlights/settings` | Signed-in users who may manage highlights |
-| `POST` | `/items/{id}/highlight` | Signed-in users who may manage highlights |
+| Methods | Path                    | Who may call it                           |
+| ------- | ----------------------- | ----------------------------------------- |
+| `GET`   | `/highlights`           | Anyone                                    |
+| `POST`  | `/highlights/settings`  | Signed-in users who may manage highlights |
+| `POST`  | `/items/{id}/highlight` | Signed-in users who may manage highlights |
 
 ### Issues of periodicals
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/items/{id}/issue-defaults` | Editors and administrators who may edit the periodical |
-| `POST` | `/items/{id}/issues` | Editors and administrators who may edit the periodical |
+| Methods | Path                         | Who may call it                                        |
+| ------- | ---------------------------- | ------------------------------------------------------ |
+| `GET`   | `/items/{id}/issue-defaults` | Editors and administrators who may edit the periodical |
+| `POST`  | `/items/{id}/issues`         | Editors and administrators who may edit the periodical |
 
 A visitor gets 401 `rest_not_logged_in`, and somebody who is not an editor 403 `issue_forbidden`, also for a periodical of their own. An editor who may not edit the periodical is told that there is none (404). An item that takes no issues, or that a course owns, answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
 
@@ -917,18 +934,18 @@ A visitor gets 401 `rest_not_logged_in`, and somebody who is not an editor 403 `
 
 `POST /items/{id}/issues` adds an issue once. Its JSON body takes these keys and no others:
 
-| Key | Meaning |
-| --- | --- |
-| `key` | Required: 16 to 128 characters of `A-Za-z0-9._:-`. The same key gives the same issue, also after a failure half way |
-| `date` | Required: the date as printed, such as `April 1931` |
-| `volume`, `number` | At least one |
-| `title` | Otherwise the suggested title |
-| `description` | HTML, as for an item |
-| `publisher`, `issn`, `language_code` | Instead of what the periodical has |
-| `status` | `draft` (default) or `publish` |
-| `version_id` | An uploaded file that belongs to no item yet (`staged_file_id`) |
-| `allow_same_number` | Add the issue although the number is there already |
-| `dry_run` | Check everything and write nothing |
+| Key                                  | Meaning                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `key`                                | Required: 16 to 128 characters of `A-Za-z0-9._:-`. The same key gives the same issue, also after a failure half way |
+| `date`                               | Required: the date as printed, such as `April 1931`                                                                 |
+| `volume`, `number`                   | At least one                                                                                                        |
+| `title`                              | Otherwise the suggested title                                                                                       |
+| `description`                        | HTML, as for an item                                                                                                |
+| `publisher`, `issn`, `language_code` | Instead of what the periodical has                                                                                  |
+| `status`                             | `draft` (default) or `publish`                                                                                      |
+| `version_id`                         | An uploaded file that belongs to no item yet (`staged_file_id`)                                                     |
+| `allow_same_number`                  | Add the issue although the number is there already                                                                  |
+| `dry_run`                            | Check everything and write nothing                                                                                  |
 
 It answers 201 with `created`, `issue`, `version_id`, `taken_over` and `same_number`; 200 with `created: false` and `taken_over: null` where the key made the issue already (`issue.status` is `trash` when somebody has thrown it away since); and 200 with `dry_run: true` for a dry run. It refuses with 409 `issue_number_exists` (with `same_number`) and 409 `issue_key_reused`. 503 `issue_incomplete` names the item that is not complete: repeat the call with the same key.
 
@@ -936,37 +953,37 @@ It answers 201 with `created`, `issue`, `version_id`, `taken_over` and `same_num
 
 Folders the library reads: on its own server, on a Nextcloud or another WebDAV server, or in a bucket of S3-compatible storage; and imported catalogue files. Answers name a server folder by its root alias and never carry a server path, a password or a token; all of them are `private, no-store`. "Source managers" hold `free_library_manage_sources` or `manage_options`.
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET, POST` | `/sources` | Source managers (GET); Administrators (POST) |
-| `POST` | `/sources/setup` | Administrators |
-| `GET` | `/sources/folders` | Administrators |
-| `POST` | `/sources/{uuid}/scan` | Source managers |
-| `POST` | `/sources/{uuid}/cancel` | Source managers |
-| `POST` | `/sources/{uuid}/pause` | Source managers |
-| `POST` | `/sources/{uuid}/resume` | Source managers |
-| `POST` | `/sources/{uuid}/lookups` | Source managers |
-| `POST` | `/sources/{uuid}/schedule` | Source managers |
-| `POST` | `/sources/{uuid}/confirm-absent` | Source managers |
-| `POST` | `/sources/{uuid}/reconnect` | Administrators |
-| `POST` | `/sources/connections` | Administrators |
-| `GET, DELETE` | `/sources/connections/{id}` | Administrators; the person who started the connection |
-| `GET` | `/sources/connections/{id}/folders` | Administrators; the person who started the connection |
-| `POST` | `/sources/imports/files` | Administrators |
-| `POST, DELETE` | `/sources/imports/files/{upload}` | Administrators |
-| `POST` | `/sources/imports` | Administrators |
-| `DELETE` | `/sources/{uuid}` | Administrators |
-| `GET` | `/sources/{uuid}/removal` | Administrators |
-| `GET, POST, DELETE` | `/sources/{uuid}/copying` | Administrators |
-| `GET` | `/source-proposals` | Source managers |
-| `POST` | `/source-proposals/decide` | Source managers |
-| `POST` | `/source-proposals/{uuid}` | Source managers |
-| `POST` | `/source-proposals/merge` | Source managers |
-| `POST` | `/source-proposals/{uuid}/split` | Source managers |
-| `GET` | `/source-proposals/{uuid}/cover` | Source managers |
-| `GET` | `/source-links` | Source managers |
-| `POST` | `/source-links/accept` | Source managers |
-| `POST` | `/source-links/copy` | Whoever may edit the item and its files |
+| Methods             | Path                                | Who may call it                                       |
+| ------------------- | ----------------------------------- | ----------------------------------------------------- |
+| `GET, POST`         | `/sources`                          | Source managers (GET); Administrators (POST)          |
+| `POST`              | `/sources/setup`                    | Administrators                                        |
+| `GET`               | `/sources/folders`                  | Administrators                                        |
+| `POST`              | `/sources/{uuid}/scan`              | Source managers                                       |
+| `POST`              | `/sources/{uuid}/cancel`            | Source managers                                       |
+| `POST`              | `/sources/{uuid}/pause`             | Source managers                                       |
+| `POST`              | `/sources/{uuid}/resume`            | Source managers                                       |
+| `POST`              | `/sources/{uuid}/lookups`           | Source managers                                       |
+| `POST`              | `/sources/{uuid}/schedule`          | Source managers                                       |
+| `POST`              | `/sources/{uuid}/confirm-absent`    | Source managers                                       |
+| `POST`              | `/sources/{uuid}/reconnect`         | Administrators                                        |
+| `POST`              | `/sources/connections`              | Administrators                                        |
+| `GET, DELETE`       | `/sources/connections/{id}`         | Administrators; the person who started the connection |
+| `GET`               | `/sources/connections/{id}/folders` | Administrators; the person who started the connection |
+| `POST`              | `/sources/imports/files`            | Administrators                                        |
+| `POST, DELETE`      | `/sources/imports/files/{upload}`   | Administrators                                        |
+| `POST`              | `/sources/imports`                  | Administrators                                        |
+| `DELETE`            | `/sources/{uuid}`                   | Administrators                                        |
+| `GET`               | `/sources/{uuid}/removal`           | Administrators                                        |
+| `GET, POST, DELETE` | `/sources/{uuid}/copying`           | Administrators                                        |
+| `GET`               | `/source-proposals`                 | Source managers                                       |
+| `POST`              | `/source-proposals/decide`          | Source managers                                       |
+| `POST`              | `/source-proposals/{uuid}`          | Source managers                                       |
+| `POST`              | `/source-proposals/merge`           | Source managers                                       |
+| `POST`              | `/source-proposals/{uuid}/split`    | Source managers                                       |
+| `GET`               | `/source-proposals/{uuid}/cover`    | Source managers                                       |
+| `GET`               | `/source-links`                     | Source managers                                       |
+| `POST`              | `/source-links/accept`              | Source managers                                       |
+| `POST`              | `/source-links/copy`                | Whoever may edit the item and its files               |
 
 - `GET /sources` answers `{ setup, can_add, roots, refused, sources, without_source, connect: { ready, reason } }`. `without_source` is the number of items with a file whose source was removed. `connect.reason` is `null`, or `no_key`, `invalid_key` or `no_curl` when this server cannot connect to another one. `setup` is `ready`, `needs_setup`, `needs_upgrade` or `unavailable`; unless it is `ready`, the lists are empty.
 - A source is `{ source_id, label, kind, place, enabled, reachable, answer, service, lookups, every, next_scan, activity: { state, found, reason }, last_scan, files: { waiting, analysed, unsupported, failed }, copying, proposals: { new_work, known_work, new_version, duplicate_file, deferred, accepted, applied, withdrawing, folders_waiting }, links: { gone, changed, unseen }, import }`. `activity.state` is `never_scanned`, `scanning` (with `found`), `analysing`, `grouping`, `creating` (drafts are being made; `found` is the works left), `taking_back` (likewise), `idle` or `failed` (with `reason`: `stalled` or `scan_stopped`). `last_scan` is `null` or `{ scan_ref, finished_at, files, problems }`. `links.gone` and `links.changed` count the linked files that are missing or wait for a review. `links.unseen` counts files that the last completed scan did not find and that are not marked missing; it is `0` while a scan, analysis or reconciliation of the source is waiting or running. `grouping` also covers reconciliation. Times are ISO 8601 in UTC.
@@ -998,7 +1015,7 @@ Folders the library reads: on its own server, on a Nextcloud or another WebDAV s
 - `POST /sources/imports` with `upload`, `label` and the choices as the last reading had them (all four for `csv`, only `encoding` for the others) answers `201` with the source. Its `kind` is `catalogue_file`, `place`, `answer`, `service`, `lookups` and `last_scan` are `null`, `reachable` is `true`, the file and link counts are `0`, and `import` is `{ name, format, records, read, left_out }`. `activity.state` is `importing` (`found` is the works read), then `creating`, `taking_back` or `idle`, or `failed` with `reason` `import_stopped`; `POST /sources/{uuid}/scan` goes on with a stopped import. `pause`, `cancel`, `resume`, `lookups`, `schedule` and `confirm-absent` answer `409` `source_unsupported_type`.
 - Refusals of an import carry `source_file_missing`, `source_spreadsheet_file`, `source_format_unknown` (no text, no rows, or no table), `source_no_works` (no record has a title), `source_too_many_works`, `source_invalid_request` (400), `source_upload_gone` (404), `source_busy` (409), `source_file_too_large` (413), `source_no_private_folder` or `source_file_unreadable` (500).
 - `GET /source-proposals?source=&filter=&search=&page=&per_page=` answers `{ total, rows, counts, up_to_id }`. `filter` is `to_review` (default), `in_library`, `copies`, `check`, `skipped`, `all_open` or `added` (accepted and applied works); `counts` has a number for each. A row is `{ id, revision, state, kind, source, folder, title, title_from_file_name, file_title, authors, contributors, tags, published, language, isbn, doi, item_type, publisher, series, series_index, container, volume, issue, pages, edition, place, imported, edited, looked_up, files, cover, matches, version_of, copy_of, needs_check, ignored, draft, returned }`; `state` is `open`, `deferred`, `accepted` or `applied`. `contributors` is a list of `{ name, role }` with `role` `editor`, `translator` or `contributor`, and `tags` a list of texts; a correction changes neither. A draft takes both. `looked_up` lists the fields (`title`, `authors`, `published`, `language`, `publisher`) whose value an online lookup gave and nobody has edited. `draft` is `null` unless the work was accepted, else `{ state, item }` with `state` `creating`, `made`, `taking_back` or `gone` (the item was deleted) and `item` `null`, `{ hidden: true }` or `{ item_id, title, url, status, edit_url }`. `returned` is `null` or why a work came back (`actor`, `files_changed`, `known_now`, `refused`, `no_usable_file`, `failed`) or was not taken back (`touched`, `actor`, `failed`). `imported` is `true` for a work of a catalogue file, which has no files and cannot be ignored, attached, merged or split. `folder` is the path within the folder of the source, or `null` (also for a catalogue file) while the settings of the source cannot be read. A match is `{ item_id, title, url, reason }`, or `{ hidden: true, reason }` for an item the person may not see. `version_of` (for `new_version`) is such an item without the reason; `copy_of` is `{ item }` of that form, or `{ name, folder }` of another file, with `source` when it is in another one.
-- `POST /source-proposals/decide` takes `{ action, rows: [{ id, revision }] }` (at most 200) or `{ action, all: { source, filter, search, up_to_id } }`, with `action` `skip`, `ignore`, `restore` (opens a skipped or ignored proposal), `accept` (make a draft item of an open work; with `all`, works the catalogue already has are left out, and a copy is never accepted), `attach` (rows only, with `item_id`: add the files of an open new or known work to that item) or `take_back` (delete the untouched draft, or remove the files that were added, of an applied work). `accept`, `attach` and `take_back` also need the right to create items (`403` `source_cannot_create`), and `attach` the right to edit the item (`403` `source_cannot_edit`). A background job does the work; the answer is `{ done, changed, changed_count, more }`, and on `more`, send the same request again.
+- `POST /source-proposals/decide` takes `{ action, rows: [{ id, revision }] }` (at most 200) or `{ action, all: { source, filter, search, up_to_id } }`, with `action` `skip`, `ignore`, `restore` (opens a skipped or ignored proposal), `accept` (make a draft item of an open work; with `all`, works the catalogue already has are left out, and a copy is never accepted), `attach` (rows only, with `item_id`: add the files of an open new or known work to that item), `take_back` (delete the untouched draft, or remove the files that were added, of an applied work) or `publish` (publish the draft item that was made for an applied work, telling nobody; a draft that only got files is left out; it needs the right to edit and publish each item, is done at once without a job, and counts in `changed` what it could not publish; with `all`, those are told only by the answer whose `more` is `false`). `accept`, `attach` and `take_back` also need the right to create items (`403` `source_cannot_create`), and `attach` the right to edit the item (`403` `source_cannot_edit`). A background job does the work of all but `publish`; the answer is `{ done, changed, changed_count, more }`, and on `more`, send the same request again.
 - `POST /source-proposals/{uuid}` takes `{ revision, edits }` (`title`, `authors`, `published`, `language`, `isbn`, `doi`, `item_type` (`book` or `article`); `null` takes an edit back, and an empty text or list, except as title, says there is none). `merge` takes `{ rows }` and `split` takes `{ revision }`. All three answer `{ rows }` with the changed rows.
 - `GET /source-proposals/{uuid}/cover` answers with the image itself, at most 160 px wide (WebP, or JPEG), and `Cache-Control: private, max-age=86400`. The cover is an image file beside the book or the one inside its EPUB; `404` without one that may be shown, `503` when the folder does not answer. A server without an image editor sends the original when it is under 200 KiB.
 - `GET /source-links?source=&state=&page=&per_page=` lists the items whose file is gone or waits for a review, by item title. `state` is `gone`, `changed` or empty for both; `source` is a source id or empty for all; `per_page` is at most 200, default 50. It answers `{ total, rows, counts: { gone, changed } }`. A row is `{ id, revision, state, source: { id, label }, folder, file, item, version_id, since, doubt, may_accept }`. `item` is as in `draft.item` above; `folder` is `null` while the settings of the source cannot be read. `doubt` says why a changed file should be looked at first: `format` or `identifiers` when it may be another book, `broken` when it cannot be opened, else `null`. `may_accept` says whether the person may accept the change now.
@@ -1011,14 +1028,14 @@ Folders the library reads: on its own server, on a Nextcloud or another WebDAV s
 
 The files the library has stored, on its server, in Google Drive, in a bucket and in the Media Library, with what names each one (ADR-0197), the deletion of those that a person asks for (ADR-0199) and the moving of them to another place (ADR-0201). The list is as old as the last look, which runs daily and on request and changes no file. All routes are for administrators and are `private, no-store`.
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/stored-files` | Administrators |
-| `GET` | `/stored-files/summary` | Administrators |
-| `POST` | `/stored-files/look` | Administrators |
-| `POST` | `/stored-files/delete` | Administrators |
-| `POST, DELETE` | `/stored-files/move` | Administrators |
-| `POST` | `/stored-files/aside` | Administrators |
+| Methods        | Path                    | Who may call it |
+| -------------- | ----------------------- | --------------- |
+| `GET`          | `/stored-files`         | Administrators  |
+| `GET`          | `/stored-files/summary` | Administrators  |
+| `POST`         | `/stored-files/look`    | Administrators  |
+| `POST`         | `/stored-files/delete`  | Administrators  |
+| `POST, DELETE` | `/stored-files/move`    | Administrators  |
+| `POST`         | `/stored-files/aside`   | Administrators  |
 
 - `GET /stored-files/summary` answers `{ look, places, lists, deletion, moving, linked }`. `look` is `{ state, started_at, finished_at, files, problems }` with `state` `never`, `looking` or `done`; `finished_at` is that of the last finished look, also while another runs, and each problem is `{ storage, reason }` with `reason` a sentence to show. `places` holds `{ place, files, bytes, unsized, movable }` (`movable` is `{ files, bytes }`, those there that may be moved) for `server_public`, `server_private`, `google_drive`, `media_library` and `bucket`; places that neither hold a file nor should are left out, and a missing file is not counted. `lists` holds `{ files, bytes }` for `used`, `unused`, `trash`, `missing`, `working`, `aside` and `deleted`: `missing` has the files that are missing or in Google Drive's bin, `deleted` those deleted here in the last ninety days, and the others files that are there. A file that waits to be deleted is in none. `deletion` is `{ state, files, deleted, kept }`: `state` is `idle`, `searching` (also while a run waits for a look) or `deleting`, `files` how many wait, `deleted` how many the last or current run removed, and `kept` what it left, as `{ reason, files }` with `reason` a sentence. `moving` is `{ state, to, files, moved, kept }`: `state` is `idle` or `moving`, `to` the destination of what waits (`null` when idle), `files` how many wait, `moved` how many were moved since something was asked for while nothing waited, and `kept` what stayed where it was, as `{ reason, files }`. `linked` counts versions read from sources, which are not stored files. `upload_fallback` is present only while the place chosen for uploads cannot be used and new files go to the server instead; it names the chosen place.
 - `GET /stored-files?list=&place=&q=&sort=&order=&page=&per_page=` answers `{ total, bytes, rows }`. `list` is `all` (default; everything but the working folders and the deleted), `used`, `unused`, `trash`, `missing`, `working`, `aside` or `deleted`; `sort` is `size` (default), `name` or `date`; `order` is `desc` (default) or `asc`; `per_page` is at most 100, default 50. `q` searches names, folders and the titles of items that use a file. Other values answer `400`.
@@ -1033,11 +1050,11 @@ The files the library has stored, on its server, in Google Drive, in a bucket an
 
 A program can make an EPUB from a PDF of an item, or a recording from a PDF or EPUB of it, and bring it back (ADR-0209). The edition waits, unseen by readers, until somebody publishes it. Whoever may edit the item may do all of this, by screen, REST or MCP, themselves or through an agent. Every answer is `private, no-store`.
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/editions` | Approved editors and administrators |
-| `POST` | `/items/{id}/editions` | Item editors |
-| `POST` | `/items/{id}/editions/{version_id}/publish` | Item editors |
+| Methods | Path                                        | Who may call it                     |
+| ------- | ------------------------------------------- | ----------------------------------- |
+| `GET`   | `/editions`                                 | Approved editors and administrators |
+| `POST`  | `/items/{id}/editions`                      | Item editors                        |
+| `POST`  | `/items/{id}/editions/{version_id}/publish` | Item editors                        |
 
 Both commands take `dry_run: true`, which runs every check and writes nothing. An unknown field answers `400` `edition_unknown_field`, a wrong value `400` `edition_invalid_request` with `field`.
 
@@ -1053,28 +1070,44 @@ Upload the finished file first (`POST /uploads/file` or Google Drive). An upload
 - A recording cannot be replaced in place: the replace commands answer `409 item_file_recording_not_replaceable`. Add the new one and move the old one to the trash.
 
 ```json
-{ "kind": "text", "source_version_id": 12, "source_sha256": "<64 hex: the bytes the program worked on>",
-  "staged_version_id": 34, "sha256": "<64 hex: the result>",
-  "made_with": { "tool": "Some Program", "version": "1.2", "model": "", "voice": "", "settings": {}, "made_at": "2026-12-26T10:00:00Z" },
-  "language_code": "de", "label": "", "file_name": "book.epub", "key": "a key of your own", "dry_run": false }
+{
+    "kind": "text",
+    "source_version_id": 12,
+    "source_sha256": "<64 hex: the bytes the program worked on>",
+    "staged_version_id": 34,
+    "sha256": "<64 hex: the result>",
+    "made_with": {
+        "tool": "Some Program",
+        "version": "1.2",
+        "model": "",
+        "voice": "",
+        "settings": {},
+        "made_at": "2026-12-26T10:00:00Z"
+    },
+    "language_code": "de",
+    "label": "",
+    "file_name": "book.epub",
+    "key": "a key of your own",
+    "dry_run": false
+}
 ```
 
 `kind`, `source_version_id`, `source_sha256`, `staged_version_id`, `sha256`, `made_with.tool` and `key` are required. `language_code` defaults to that of the source, `file_name` to that of the upload. `settings` is a flat object of scalars, at most 40 keys and 4 KB as JSON. `key` is 16 to 128 printable ASCII characters.
 
 Success answers `201` `{ edition, replay: false, content_revision }`. The same key with the same source, hashes and kind answers `200` with `replay: true` and the edition as it is now, also after it was published or put in the trash. A dry run answers `200` `{ dry_run: true, replay: false, content_revision }`.
 
-| Answer | When |
-| --- | --- |
-| `409 edition_key_used` | The key stands for another source, hash or kind |
-| `404 edition_source_not_found` | The source is no file of this item |
-| `409 edition_source_unusable` | The source is not ready, replaced, in the trash, or its file is gone. For `text`: not a PDF, or itself an edition. For `audio`: neither a PDF nor an EPUB |
-| `409 edition_source_changed` | Its bytes are not those of `source_sha256` |
-| `503 edition_source_unreadable` | The storage did not answer |
-| `404`, `403`, `409` as for `attach-epub` | The upload is missing, somebody else's, attached, claimed, or not an EPUB (`library_version_audio_required`: not an audio file) |
-| `409 edition_upload_public` | The upload can be opened by an address of its own, so it would not wait unseen; new uploads never can |
-| `409 edition_exists` with `version_id`, `state` | The same bytes are an edition of this item already, also in the trash |
-| `409 edition_hash_mismatch` | The upload is not `sha256` |
-| `4xx item_file_*` | The upload is not a sound EPUB, its bytes are not audio (`415 item_file_invalid_audio`), or it is too large |
+| Answer                                          | When                                                                                                                                                      |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `409 edition_key_used`                          | The key stands for another source, hash or kind                                                                                                           |
+| `404 edition_source_not_found`                  | The source is no file of this item                                                                                                                        |
+| `409 edition_source_unusable`                   | The source is not ready, replaced, in the trash, or its file is gone. For `text`: not a PDF, or itself an edition. For `audio`: neither a PDF nor an EPUB |
+| `409 edition_source_changed`                    | Its bytes are not those of `source_sha256`                                                                                                                |
+| `503 edition_source_unreadable`                 | The storage did not answer                                                                                                                                |
+| `404`, `403`, `409` as for `attach-epub`        | The upload is missing, somebody else's, attached, claimed, or not an EPUB (`library_version_audio_required`: not an audio file)                           |
+| `409 edition_upload_public`                     | The upload can be opened by an address of its own, so it would not wait unseen; new uploads never can                                                     |
+| `409 edition_exists` with `version_id`, `state` | The same bytes are an edition of this item already, also in the trash                                                                                     |
+| `409 edition_hash_mismatch`                     | The upload is not `sha256`                                                                                                                                |
+| `4xx item_file_*`                               | The upload is not a sound EPUB, its bytes are not audio (`415 item_file_invalid_audio`), or it is too large                                               |
 
 The original is compared without a copy where the storage can say what it holds: by Google Drive's checksum, or by hashing a file on the server or in the media library. An uploaded recording is hashed the same way, without holding it in memory; one in a bucket is copied to the server first. An encrypted file, and a file in a bucket, is compared by the hash recorded when it arrived; where there is none it is read, decrypted and hashed, within the limits for PDF or EPUB files.
 
@@ -1095,10 +1128,28 @@ Discard an edition with `POST /items/{id}/files/trash`.
 Query: `page` and `per_page` (at most 100, default 50). Editions that wait, newest first, of items the caller may edit and that are not in the trash. A private item counts only for the person it belongs to.
 
 ```json
-{ "total": 1, "page": 1, "pages": 1, "rows": [ {
-  "item": { "id": 5, "title": "…", "type": "book", "type_label": "Book", "status": "publish", "parent": null,
-    "url": "…", "edit_url": "…", "content_revision": 8, "rights": null },
-  "edition": { } } ] }
+{
+    "total": 1,
+    "page": 1,
+    "pages": 1,
+    "rows": [
+        {
+            "item": {
+                "id": 5,
+                "title": "…",
+                "type": "book",
+                "type_label": "Book",
+                "status": "publish",
+                "parent": null,
+                "url": "…",
+                "edit_url": "…",
+                "content_revision": 8,
+                "rights": null
+            },
+            "edition": {}
+        }
+    ]
+}
 ```
 
 A failed read answers `503` `editions_unavailable`, never an empty list.
@@ -1117,9 +1168,9 @@ A failed read answers `503` `editions_unavailable`, never an empty list.
 
 What is broken, odd or missing in the Library (ADR-0205). The route looks when it is asked and writes nothing. It is for editors and is `private, no-store`.
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/doctor` | Approved editors and administrators |
+| Methods | Path      | Who may call it                     |
+| ------- | --------- | ----------------------------------- |
+| `GET`   | `/doctor` | Approved editors and administrators |
 
 - Query: `check` (one of the ids below), `item` (this item and everything below it), `drafts` (`true` or `false`, default `false`: also items in `draft` or `pending`), `page` and `per_page` (at most 100, default 50). Other values answer `400`.
 - The items looked at are not trashed, are published (or drafts, when asked), are not looked after by a course and may be edited by the person asking. A private item counts only for the person it belongs to, also when an administrator asks: it is no finding, and its title is not given as a parent or as another issue.
@@ -1130,36 +1181,36 @@ What is broken, odd or missing in the Library (ADR-0205). The route looks when i
 
 A file counts when it is offered to readers, ready and has a source.
 
-| Group | Check | Found when | `detail` |
-| --- | --- | --- | --- |
-| broken | `file_gone` | A counted file is missing or in the bin, or its source no longer has it | `{ files: [ { name, where } ], count }`, at most five named; `where` is `server`, `google_drive`, `bucket` or `source` |
-| broken | `no_file` | No counted file, no YouTube video and nothing filed under the item; recommendations are left out | `{}` |
-| broken | `file_waiting` | A file that has been `pending`, `processing` or `failed` for more than a day | as `file_gone`, each file with its `state` |
-| broken | `contents_outdated` | No published contents list fits its file, or the one that does cannot be verified | `{}` |
-| odd | `file_year` | Every year in the name of a PDF or EPUB is more than a year from every year of the item and its parent | `{ file, file_years, item_years }` |
-| odd | `same_number` | Issues of one periodical with the same number | `{ number, others: [ { id, title } ] }` |
-| odd | `same_person` | People whose names suggest that they are one | `{ reason }` |
-| odd | `no_type` | No type | `{}` |
-| missing | `no_cover` | No cover or social image, except auxiliary types | `{}` |
-| missing | `no_description` | A description that says nothing | `{}` |
-| missing | `no_date` | No date, on a single work or a part | `{}` |
-| missing | `no_language` | No language, or an undetermined one | `{}` |
-| missing | `nobody_named` | Nobody credited on a single work | `{}` |
-| missing | `no_publisher` | A book, periodical or issue without a publisher; an issue may rely on its periodical's | `{}` |
-| missing | `no_number` | An issue with neither volume nor number | `{}` |
-| missing | `no_contents` | A book or issue with a PDF or EPUB and no contents list | `{}` |
-| missing | `contents_draft` | A contents list that was never published | `{}` |
-| missing | `contents_names` | Names in the list shown that lead to no person | `{ names, count }`, at most five named |
-| missing | `unused_person` | A person without an account whom no item and no contents list names | `{}` |
+| Group   | Check               | Found when                                                                                             | `detail`                                                                                                               |
+| ------- | ------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| broken  | `file_gone`         | A counted file is missing or in the bin, or its source no longer has it                                | `{ files: [ { name, where } ], count }`, at most five named; `where` is `server`, `google_drive`, `bucket` or `source` |
+| broken  | `no_file`           | No counted file, no YouTube video and nothing filed under the item; recommendations are left out       | `{}`                                                                                                                   |
+| broken  | `file_waiting`      | A file that has been `pending`, `processing` or `failed` for more than a day                           | as `file_gone`, each file with its `state`                                                                             |
+| broken  | `contents_outdated` | No published contents list fits its file, or the one that does cannot be verified                      | `{}`                                                                                                                   |
+| odd     | `file_year`         | Every year in the name of a PDF or EPUB is more than a year from every year of the item and its parent | `{ file, file_years, item_years }`                                                                                     |
+| odd     | `same_number`       | Issues of one periodical with the same number                                                          | `{ number, others: [ { id, title } ] }`                                                                                |
+| odd     | `same_person`       | People whose names suggest that they are one                                                           | `{ reason }`                                                                                                           |
+| odd     | `no_type`           | No type                                                                                                | `{}`                                                                                                                   |
+| missing | `no_cover`          | No cover or social image, except auxiliary types                                                       | `{}`                                                                                                                   |
+| missing | `no_description`    | A description that says nothing                                                                        | `{}`                                                                                                                   |
+| missing | `no_date`           | No date, on a single work or a part                                                                    | `{}`                                                                                                                   |
+| missing | `no_language`       | No language, or an undetermined one                                                                    | `{}`                                                                                                                   |
+| missing | `nobody_named`      | Nobody credited on a single work                                                                       | `{}`                                                                                                                   |
+| missing | `no_publisher`      | A book, periodical or issue without a publisher; an issue may rely on its periodical's                 | `{}`                                                                                                                   |
+| missing | `no_number`         | An issue with neither volume nor number                                                                | `{}`                                                                                                                   |
+| missing | `no_contents`       | A book or issue with a PDF or EPUB and no contents list                                                | `{}`                                                                                                                   |
+| missing | `contents_draft`    | A contents list that was never published                                                               | `{}`                                                                                                                   |
+| missing | `contents_names`    | Names in the list shown that lead to no person                                                         | `{ names, count }`, at most five named                                                                                 |
+| missing | `unused_person`     | A person without an account whom no item and no contents list names                                    | `{}`                                                                                                                   |
 
 ### Storage
 
 Where new uploads go, and the bucket that is one of the places (ADR-0200). All routes are for administrators and are `private, no-store`.
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET, POST` | `/storage` | Administrators |
-| `POST, DELETE` | `/storage/bucket` | Administrators |
+| Methods        | Path              | Who may call it |
+| -------------- | ----------------- | --------------- |
+| `GET, POST`    | `/storage`        | Administrators  |
+| `POST, DELETE` | `/storage/bucket` | Administrators  |
 
 - Every answer that is not an error is `{ destination, choices, bucket, connect }`. `destination` is the place in force now: `server`, `google_drive` or `bucket`. `choices` holds `{ id, usable, why_not }` for those three, `why_not` being a sentence or `null`. `bucket` is `null` or `{ address, region, bucket, folder, access_key, files, bytes }`; the secret is never sent. `connect` is `{ ready, reason }` as in `GET /sources`.
 - `POST /storage { destination }` chooses the place. The setting `gdrive_only_uploads` follows it, and a change of that setting changes it.
@@ -1170,60 +1221,60 @@ Where new uploads go, and the bucket that is one of the places (ADR-0200). All r
 
 ### Bibliography and document resource
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/items/{id}/document-resource` | Anyone |
-| `GET, PATCH` | `/items/{id}/bibliography` | Anyone (GET); Item editors (PATCH) |
+| Methods      | Path                            | Who may call it                    |
+| ------------ | ------------------------------- | ---------------------------------- |
+| `GET`        | `/items/{id}/document-resource` | Anyone                             |
+| `GET, PATCH` | `/items/{id}/bibliography`      | Anyone (GET); Item editors (PATCH) |
 
 ### Quick filters
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
+| Methods     | Path             | Who may call it                                |
+| ----------- | ---------------- | ---------------------------------------------- |
 | `GET, POST` | `/quick-filters` | Anyone (GET); Editors or administrators (POST) |
 
 ### Translation runs
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `POST` | `/translation-runs` | Signed-in users the run preflight allows |
-| `GET` | `/translation-runs/overview` | Signed-in users the run preflight allows |
-| `GET` | `/translation-runs/list` | Signed-in users the run preflight allows |
-| `GET` | `/translation-runs/{run}` | Signed-in users the run preflight allows |
-| `POST` | `/translation-runs/{run}/claim` | Signed-in users the run preflight allows |
-| `POST` | `/translation-runs/{run}/batches/{batch}/packet` | Signed-in users the run preflight allows |
-| `POST` | `/translation-runs/{run}/batches/{batch}/renew` | Signed-in users the run preflight allows |
-| `POST` | `/translation-runs/{run}/batches/{batch}/release` | Signed-in users the run preflight allows |
-| `POST` | `/translation-runs/{run}/batches/{batch}/submit` | Signed-in users the run preflight allows |
-| `POST` | `/translation-runs/{run}/cancel` | Signed-in users the run preflight allows |
-| `DELETE` | `/translation-runs/{run}/delete` | Signed-in users the run preflight allows |
+| Methods  | Path                                              | Who may call it                          |
+| -------- | ------------------------------------------------- | ---------------------------------------- |
+| `POST`   | `/translation-runs`                               | Signed-in users the run preflight allows |
+| `GET`    | `/translation-runs/overview`                      | Signed-in users the run preflight allows |
+| `GET`    | `/translation-runs/list`                          | Signed-in users the run preflight allows |
+| `GET`    | `/translation-runs/{run}`                         | Signed-in users the run preflight allows |
+| `POST`   | `/translation-runs/{run}/claim`                   | Signed-in users the run preflight allows |
+| `POST`   | `/translation-runs/{run}/batches/{batch}/packet`  | Signed-in users the run preflight allows |
+| `POST`   | `/translation-runs/{run}/batches/{batch}/renew`   | Signed-in users the run preflight allows |
+| `POST`   | `/translation-runs/{run}/batches/{batch}/release` | Signed-in users the run preflight allows |
+| `POST`   | `/translation-runs/{run}/batches/{batch}/submit`  | Signed-in users the run preflight allows |
+| `POST`   | `/translation-runs/{run}/cancel`                  | Signed-in users the run preflight allows |
+| `DELETE` | `/translation-runs/{run}/delete`                  | Signed-in users the run preflight allows |
 
 ### Catalogue export
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/catalogue/export` | Administrators |
-| `GET` | `/catalogue/export/{section}` | Administrators |
+| Methods | Path                          | Who may call it |
+| ------- | ----------------------------- | --------------- |
+| `GET`   | `/catalogue/export`           | Administrators  |
+| `GET`   | `/catalogue/export/{section}` | Administrators  |
 
 ### Translation review
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/translation-review/summary` | Review staff with a language grant |
-| `GET` | `/translation-review/grants` | Signed-in review staff |
-| `GET` | `/translation-review/items` | Review staff with a language grant |
-| `GET, POST` | `/translation-review/items/{ref}` | Review staff with a language grant |
-| `GET` | `/translation-review/items/{ref}/history` | Review staff with a language grant |
-| `GET` | `/translation-review/items/{ref}/history/{version}` | Review staff with a language grant |
-| `POST` | `/translation-review/items/{ref}/history/{version}/restore` | Review staff with a language grant |
-| `POST` | `/translation-review/confirm` | Review staff with a language grant |
-| `GET` | `/translation-review/suggestions/passages` | Signed-in users |
-| `GET, POST` | `/translation-review/suggestions` | Signed-in users |
-| `POST` | `/translation-review/suggestions/{id}` | Signed-in users |
+| Methods     | Path                                                        | Who may call it                    |
+| ----------- | ----------------------------------------------------------- | ---------------------------------- |
+| `GET`       | `/translation-review/summary`                               | Review staff with a language grant |
+| `GET`       | `/translation-review/grants`                                | Signed-in review staff             |
+| `GET`       | `/translation-review/items`                                 | Review staff with a language grant |
+| `GET, POST` | `/translation-review/items/{ref}`                           | Review staff with a language grant |
+| `GET`       | `/translation-review/items/{ref}/history`                   | Review staff with a language grant |
+| `GET`       | `/translation-review/items/{ref}/history/{version}`         | Review staff with a language grant |
+| `POST`      | `/translation-review/items/{ref}/history/{version}/restore` | Review staff with a language grant |
+| `POST`      | `/translation-review/confirm`                               | Review staff with a language grant |
+| `GET`       | `/translation-review/suggestions/passages`                  | Signed-in users                    |
+| `GET, POST` | `/translation-review/suggestions`                           | Signed-in users                    |
+| `POST`      | `/translation-review/suggestions/{id}`                      | Signed-in users                    |
 
 ### MCP
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
+| Methods             | Path   | Who may call it                                                          |
+| ------------------- | ------ | ------------------------------------------------------------------------ |
 | `GET, POST, DELETE` | `/mcp` | Approved editors or administrators with an Application Password or OAuth |
 
 The MCP endpoint is documented in [MCP.md](MCP.md). Agents read the findings of
@@ -1235,29 +1286,34 @@ the vendored review-v1 document.
 ## 6.1 Items (`/items`)
 
 ### `GET /items`
+
 Retrieve a paginated list of library items.
-*   **Key Parameters:**
-    *   `page`, `per_page`
-    *   `search`, `search_in` (`all`, `title`, `description`, `author`). With `search_mode=terms`, an author is found by the printed name, their own name or an alias.
-    *   `type` (string): Taxonomy slug (e.g., `book`).
-    *   `parent_id` (int): Get children of a specific container. When omitted without `include`, `search`, `type`, `author` or `bibliographic_author_ids`, the listing covers top-level items only (`parent_id = 0`); with any of those filters it returns matching items at every level.
-    *   `include` (string): Comma-separated list of IDs.
-    *   `author` (string): Exact canonical bibliographic author name.
-    *   `submitter` (int): Owning WordPress user ID (`items.author_id`), not a bibliographic author ID.
-    *   `bibliographic_author_ids` (array of 1–100 unique positive integers): Restrict results through the item-author relationship table.
-    *   `content_category`, `tags`, and `is_recommendation` provide the corresponding safe catalogue filters.
-    *   `available_in` (legacy `language`): Declared resource language, including eligible ready media/subtitle variants. Translated listing text alone does not satisfy this filter.
-    *   Item responses expose `resource_languages` as canonical language tags for those actual resources. The separate `available_languages` field retains catalogue-text/player compatibility semantics.
-    *   `lang` (legacy `content_language`): Published catalogue title/description overlay with fallback; it does not filter membership.
-*   **Response:** Returns an array of Item Objects (bucketed into `assets`, `subtitles`, etc.). Legacy flat source columns are removed.
+
+- **Key Parameters:**
+    - `page`, `per_page`
+    - `search`, `search_in` (`all`, `title`, `description`, `author`). With `search_mode=terms`, an author is found by the printed name, their own name or an alias.
+    - `type` (string): Taxonomy slug (e.g., `book`).
+    - `parent_id` (int): Get children of a specific container. When omitted without `include`, `search`, `type`, `author` or `bibliographic_author_ids`, the listing covers top-level items only (`parent_id = 0`); with any of those filters it returns matching items at every level.
+    - `include` (string): Comma-separated list of IDs.
+    - `author` (string): Exact canonical bibliographic author name.
+    - `submitter` (int): Owning WordPress user ID (`items.author_id`), not a bibliographic author ID.
+    - `bibliographic_author_ids` (array of 1–100 unique positive integers): Restrict results through the item-author relationship table.
+    - `content_category`, `tags`, and `is_recommendation` provide the corresponding safe catalogue filters.
+    - `available_in` (legacy `language`): Declared resource language, including eligible ready media/subtitle variants. Translated listing text alone does not satisfy this filter.
+    - Item responses expose `resource_languages` as canonical language tags for those actual resources. The separate `available_languages` field retains catalogue-text/player compatibility semantics.
+    - `lang` (legacy `content_language`): Published catalogue title/description overlay with fallback; it does not filter membership.
+- **Response:** Returns an array of Item Objects (bucketed into `assets`, `subtitles`, etc.). Legacy flat source columns are removed.
 
 ### `GET /items/shared-with-me`
+
 Retrieve items that have been explicitly shared with the current authenticated user.
 
 ### `GET /items/{id}`
+
 Retrieve a single item. Expands all relational data, including `authors_full`, hierarchical `structure`, and `sibling_translations`.
 
 ### `GET /items/{id}/share`
+
 Retrieve sharing information for an item (visibility, sharing token, list of explicitly shared users, and `can_issue_secret_link`).
 `can_issue_secret_link` is a boolean for the current actor; it is `false` when the item belongs to a group collection and the actor is not an editor or administrator.
 Malformed replies, unavailable recipient replies and reported read/provider
@@ -1268,8 +1324,10 @@ reader after mutation: a failed refresh does not establish that the write was
 rolled back. Read the current sharing state before deciding to retry.
 
 ### `POST /items/{id}/share`
+
 Grant view access to specific users.
-*   **Payload:** `{ "user_ids": [1, 2, 3] }`
+
+- **Payload:** `{ "user_ids": [1, 2, 3] }`
 
 Recipients must be a list of at most 200 supplied positive JSON integer IDs before
 deduplication. Scalar lists, string IDs and non-boolean link flags return
@@ -1300,9 +1358,11 @@ changes retain their existing cache behavior. Cache and sharing-detail refresh
 are separate follow-up operations after the checked commit.
 
 ### `DELETE /items/{id}/share`
+
 Remove named invitations using a positive integer `user_id` (a canonical positive decimal query string is also accepted), or explicitly remove every item invitation with JSON `{ "all_users": true }`. Omitted intent returns `410 item_unshare_intent_required`; malformed or conflicting fields return `400 bad_request` before deletion. Zero, null and boolean/string aliases never mean all users. Secret links and item metadata remain unchanged. The checked owner refuses bulk removal above 200 invitations with `409 item_sharing_scope_too_large`; named removal remains available.
 
 ### `POST /items` & `POST /items/{id}` / `PUT /items/{id}`
+
 Create an item or submit the existing complete edit form. Existing-item editors
 must retain the `expected_revision` returned by the editable read. A conflict
 returns `item_revision_conflict` (409); preserve the draft and reload the current
@@ -1327,6 +1387,7 @@ must not be treated as proof that item creation was rolled back. A neutral
 installation without an activity host continues normally.
 
 ### `PATCH /items/{id}`
+
 Apply one bounded metadata command. The JSON body requires a positive integer
 `expected_revision` and accepts only string values for `title`, `description`,
 `date_display`, `date_end`, `publisher`, `container_title`, `identifier_1`, `identifier_2`,
@@ -1351,6 +1412,7 @@ and `changes`. The command cannot change ownership, media,
 recommendation provenance, hierarchy, or LMS-owned items.
 
 ### `POST /items/{id}/relations`
+
 Apply one explicit relation-set command using a current `expected_revision`,
 `family` (`authors`, `taxonomies`, or `collections`), `mode` (`replace`, `add`, or
 `remove`), and a `values` array of at most 500 unique entries. Taxonomy commands
@@ -1362,10 +1424,10 @@ identifies an author and role and does not accept a display name.
 
 ```json
 {
-  "expected_revision": 8,
-  "family": "authors",
-  "mode": "add",
-  "values": [{ "author_id": 42, "role": "editor" }]
+    "expected_revision": 8,
+    "family": "authors",
+    "mode": "add",
+    "values": [{ "author_id": 42, "role": "editor" }]
 }
 ```
 
@@ -1376,6 +1438,7 @@ do not edit canonical author profiles. All target and collection permissions
 must pass before the atomic change; the revision advances once only if changed.
 
 ### `POST /items/{id}/activity`
+
 Publish eligible item activity separately from metadata editing. The exact body
 is `{ "expected_revision": 9 }`. The actor must still be able to edit the current
 item, and the current public-activity eligibility rules apply. Publication does
@@ -1434,6 +1497,7 @@ reload before retrying.
 ## 6.2 Collections (`/collections`)
 
 ### `GET /collections`
+
 List one policy-filtered page of collections. `type` (a collection-type slug), `page` and
 `per_page` (1–200, default 100) are joined by `submitter` (author ID), `bp_group_id`
 (BuddyPress group ID) and `include` (one or more collection IDs, as `include[]=23&include[]=17`
@@ -1442,9 +1506,11 @@ and the current user's reading summary to each row. Anonymous requests to public
 served from the public read cache.
 
 ### `GET /collections/shared-with-me`
+
 Retrieve collections shared explicitly with the current user.
 
 ### `GET /collections/{id}/share` | `POST /share` | `DELETE /share`
+
 The collection sharing contract is close to the item one but not identical.
 GET returns the current sharing state. POST accepts only `user_ids` (a list of
 at most 200 supplied positive JSON integer IDs), `rotate_token` and
@@ -1463,6 +1529,7 @@ returns `500 collection_sharing_committed_read_failed` with
 ## 6.3 Media, Uploads, & Downloads
 
 ### `GET /downloads/{type}/{id}`
+
 Download a stored file through the server, which checks the reader on every request. A reader
 response's `url` points here for every encrypted or protected file, every playable video, every
 file of a private item and every file only members may read (an item whose
@@ -1470,10 +1537,12 @@ file of a private item and every file only members may read (an item whose
 keeps its direct address, and so does one of a course-owned item, whose course access the route
 re-checks for the requesting tab. Encrypted files are decrypted on the way and refuse byte ranges
 (`415 encrypted_range_unsupported`); other files accept a single range.
-*   **Params:** `type` (`item`, `translation`, `version`), `id` (The ID of the version/item), `media_cap` (the capability in the response's address, valid a few minutes), `inline`.
-*   **Access:** a public file needs nothing; otherwise a valid `media_cap`, a signed-in request with a WP nonce or an application password, or (GET and HEAD, since 1.7.163) the member's browser session alone, as a link, a video or a caption track sends it. Such a request is decided for the member the session cookie names, under the current policy, so an address keeps working for them after its capability has run out; a course-owned file is checked against that member's course access, and an unpublished item against their edit rights. The session counts only for the site's own pages (`Sec-Fetch-Site: same-origin` or `none`) and for a page opened from elsewhere (`Sec-Fetch-Mode: navigate` with `Sec-Fetch-Dest: document`, such as a link in an email), never for another site's script, embed or frame; a browser that sends no fetch metadata is taken at its word. An agent's request keeps its delegation.
+
+- **Params:** `type` (`item`, `translation`, `version`), `id` (The ID of the version/item), `media_cap` (the capability in the response's address, valid a few minutes), `inline`.
+- **Access:** a public file needs nothing; otherwise a valid `media_cap`, a signed-in request with a WP nonce or an application password, or (GET and HEAD, since 1.7.163) the member's browser session alone, as a link, a video or a caption track sends it. Such a request is decided for the member the session cookie names, under the current policy, so an address keeps working for them after its capability has run out; a course-owned file is checked against that member's course access, and an unpublished item against their edit rights. The session counts only for the site's own pages (`Sec-Fetch-Site: same-origin` or `none`) and for a page opened from elsewhere (`Sec-Fetch-Mode: navigate` with `Sec-Fetch-Dest: document`, such as a link in an email), never for another site's script, embed or frame; a browser that sends no fetch metadata is taken at its word. An agent's request keeps its delegation.
 
 ### `GET /downloads/{type}/{id}/link`
+
 A fresh address, `{ "url": "…/downloads/{type}/{id}?inline=1&media_cap=…" }`, for a signed-in
 reader who may download the file now (the download's own decision, made without a capability).
 The application uses it when a download link's capability has run out, since a link opened in
@@ -1482,18 +1551,24 @@ Refuses visitors and requests carrying `media_cap` or `lms_course_id`. `Cache-Co
 no-store`.
 
 ### `POST /uploads/file`
+
 Smart local upload. Uploads a file to the custom local storage (`wp-content/uploads/free-library/`), encrypts it if applicable, generates PDF previews, and creates a **Staged Version Record** in the DB.
-*   **Payload:** `multipart/form-data` with a `file` field.
-*   **Returns:** `{ "file_id": 450, "previews": [...] }`
+
+- **Payload:** `multipart/form-data` with a `file` field.
+- **Returns:** `{ "file_id": 450, "previews": [...] }`
 
 ### `POST /uploads/gdrive-url`
+
 Get a signed, resumable upload URL for bypassing the server and sending files straight to Google Drive.
-*   **Payload:** `{ "file_name": "...", "file_type": "...", "file_size": 1024 }`
-*   **Returns:** `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope.
+
+- **Payload:** `{ "file_name": "...", "file_type": "...", "file_size": 1024 }`
+- **Returns:** `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope.
 
 ### `POST /uploads/process-gdrive-file`
+
 Complete the existing staged version after direct-to-Drive transfer. See [Workflow B](#workflow-b-large-files-direct-to-google-drive) for processing, retention and completion receipts.
-*   **Payload:** `{ "gdrive_id": "...", "staged_file_id": 451, "auto_select_cover": true }`
+
+- **Payload:** `{ "gdrive_id": "...", "staged_file_id": 451, "auto_select_cover": true }`
 
 Native upload, Drive initiation and processing accept optional `expected_user_id`
 (a positive integer or canonical decimal string). A supplied value must match the
@@ -1502,6 +1577,7 @@ current actor before staging effects; mismatch returns
 operation and LMS authority.
 
 ### `DELETE /uploads/staged-file/{id}`
+
 Cancel an owned, unattached Library-managed staged version after reference checks.
 Manager authority may act on another owner's stage. A referenced, attached or
 uncertain stage is refused. Success is `{ "deleted": true, "file_id": 451 }` for
@@ -1510,6 +1586,7 @@ cancellation; provider or preview cleanup may remain deferred. A lost or malform
 receipt does not prove that cancellation failed and must not trigger automatic replay.
 
 ### `DELETE /uploads/previews`
+
 Clean up generated temporary covers using JSON `all_ids` and optional
 `selected_id`; the selected preview is excluded. Only canonical temporary paths
 owned by the current actor (or allowed by manager authority) are eligible. Missing
@@ -1520,16 +1597,17 @@ failure returns `500 preview_cleanup_failed` with `deleted` and `failed_ids`;
 invalid, foreign and selected paths are skipped.
 
 ### `POST /uploads/item-pdf-cover`
+
 Generate and attach a cover from physical page one of an already attached,
 ready Google Drive PDF. The caller must be able to edit the item, the item must
 remain writable under the Library/LMS boundary, and no thumbnail or Open Graph
 cover may already exist. Encrypted PDFs are supported; source downloads are
 bounded to 100 MiB.
 
-*   **Payload:** `{ "item_id": 709, "version_id": 925, "expected_revision": 12 }`
-*   **Returns:** a path-free cover state with the resulting item revision.
-*   **Replay:** an exact retry returns `already_attached` only while source and
-    cover provenance still match; there is no force or replacement parameter.
+- **Payload:** `{ "item_id": 709, "version_id": 925, "expected_revision": 12 }`
+- **Returns:** a path-free cover state with the resulting item revision.
+- **Replay:** an exact retry returns `already_attached` only while source and
+  cover provenance still match; there is no force or replacement parameter.
 
 ### Search of contents entries (`/tocs/entries`)
 
@@ -1550,23 +1628,50 @@ item's title in that language and leaves the titles of entries as published.
 
 ```json
 {
-  "entries": [{
-    "id": "toc_0123456789abcdef01234567",
-    "version_id": 12,
-    "label": "Religion and liberty",
-    "page": 63,
-    "page_label": "47",
-    "contributors": [{"name": "J. E. Carter", "role": "author", "author_id": 5}],
-    "reader_path": "/reader/12?toc=toc_0123456789abcdef01234567",
-    "item": {"id": 9, "title": "…", "slug": "…", "url": "…", "date_display": "1910", "language_code": "en", "parent": null},
-    "genre": "address",
-    "also_in": [{
-      "version_id": 31, "id": "toc_89abcdef0123456789abcdef", "label": "Religion und Freiheit",
-      "page": 71, "page_label": "55", "reader_path": "/reader/31?toc=toc_89abcdef0123456789abcdef",
-      "item": {"id": 14, "title": "…", "slug": "…", "url": "…", "date_display": "1911", "language_code": "de", "parent": null}
-    }]
-  }],
-  "total": 14, "page": 1, "pages": 2, "complete": true
+    "entries": [
+        {
+            "id": "toc_0123456789abcdef01234567",
+            "version_id": 12,
+            "label": "Religion and liberty",
+            "page": 63,
+            "page_label": "47",
+            "contributors": [{ "name": "J. E. Carter", "role": "author", "author_id": 5 }],
+            "reader_path": "/reader/12?toc=toc_0123456789abcdef01234567",
+            "item": {
+                "id": 9,
+                "title": "…",
+                "slug": "…",
+                "url": "…",
+                "date_display": "1910",
+                "language_code": "en",
+                "parent": null
+            },
+            "genre": "address",
+            "also_in": [
+                {
+                    "version_id": 31,
+                    "id": "toc_89abcdef0123456789abcdef",
+                    "label": "Religion und Freiheit",
+                    "page": 71,
+                    "page_label": "55",
+                    "reader_path": "/reader/31?toc=toc_89abcdef0123456789abcdef",
+                    "item": {
+                        "id": 14,
+                        "title": "…",
+                        "slug": "…",
+                        "url": "…",
+                        "date_display": "1911",
+                        "language_code": "de",
+                        "parent": null
+                    }
+                }
+            ]
+        }
+    ],
+    "total": 14,
+    "page": 1,
+    "pages": 2,
+    "complete": true
 }
 ```
 
@@ -1591,14 +1696,14 @@ Each eligible PDF or EPUB version can own one atomically replaced draft and one
 separately retained published snapshot under a shared optimistic
 `content_revision`.
 
-*   `GET /tocs/versions/{id}` returns the current published projection by
-    default. Use `?context=edit` with item-edit permission to retrieve draft,
-    published snapshot, warnings, stale flags, and the current revision.
-*   `PUT /tocs/versions/{id}/draft` replaces the complete draft. The body
-    requires `expected_revision`, `source_kind` (`manual` or `pdf_agent`), and
-    `entries`; `warnings` is optional.
-*   `POST /tocs/versions/{id}/publish` publishes the current nonempty,
-    source-current draft and requires only `expected_revision`.
+- `GET /tocs/versions/{id}` returns the current published projection by
+  default. Use `?context=edit` with item-edit permission to retrieve draft,
+  published snapshot, warnings, stale flags, and the current revision.
+- `PUT /tocs/versions/{id}/draft` replaces the complete draft. The body
+  requires `expected_revision`, `source_kind` (`manual` or `pdf_agent`), and
+  `entries`; `warnings` is optional.
+- `POST /tocs/versions/{id}/publish` publishes the current nonempty,
+  source-current draft and requires only `expected_revision`.
 
 PDF targets are `{ "type": "pdf", "page": 3, "page_label": "1" }`, with
 one-based physical pages. EPUB targets are package-local
@@ -1623,16 +1728,27 @@ of a version (ADR-0208), for those who may edit it:
 
 ```json
 {
-  "version_id": 7,
-  "entries": [{
-    "id": "toc_0123456789abcdef01234567",
-    "genre": "address",
-    "same_as": [{
-      "version_id": 9, "entry_id": "toc_89abcdef0123456789abcdef", "label": "…",
-      "item": {"id": 14, "title": "…", "date_display": "1911", "language_code": "de"}
-    }],
-    "same_as_hidden": 0
-  }]
+    "version_id": 7,
+    "entries": [
+        {
+            "id": "toc_0123456789abcdef01234567",
+            "genre": "address",
+            "same_as": [
+                {
+                    "version_id": 9,
+                    "entry_id": "toc_89abcdef0123456789abcdef",
+                    "label": "…",
+                    "item": {
+                        "id": 14,
+                        "title": "…",
+                        "date_display": "1911",
+                        "language_code": "de"
+                    }
+                }
+            ],
+            "same_as_hidden": 0
+        }
+    ]
 }
 ```
 
@@ -1642,13 +1758,13 @@ the caller may not edit are counted in `same_as_hidden` and not named.
 `PUT /tocs/versions/{id}/contributions` takes `entries` (1 to 500) and optionally
 `dry_run`. Each entry has its `id` and may have:
 
-*   `genre`: `article`, `paper`, `address`, `report`, `sermon`, `editorial`,
-    `review`, `poem` (hymns too), `section` (a heading or an administrative
-    section), `other`, or `""` to take it back.
-*   `same_as`: `{"version_id": 9, "entry_id": "toc_…"}` says that the entry and
-    that one are printings of the same work, whether translated or reprinted.
-    The two works become one if both had one. `null` takes the entry out; a work
-    with one entry left is none. An absent key changes nothing.
+- `genre`: `article`, `paper`, `address`, `report`, `sermon`, `editorial`,
+  `review`, `poem` (hymns too), `section` (a heading or an administrative
+  section), `other`, or `""` to take it back.
+- `same_as`: `{"version_id": 9, "entry_id": "toc_…"}` says that the entry and
+  that one are printings of the same work, whether translated or reprinted.
+  The two works become one if both had one. `null` takes the entry out; a work
+  with one entry left is none. An absent key changes nothing.
 
 The answer is that of `GET`, with `changed` (entries whose facts changed) and
 `dry_run`. A trial answers the same and writes nothing. Facts apply at once, also
@@ -1672,18 +1788,19 @@ published content. Public item and reader navigation ignore stale snapshots.
 ## 6.3 Authors & Taxonomy
 
 ### `POST /authors/merge`
+
 Merge the records of one person into one, or ask first what that would do. A
 merge cannot be undone. It takes at most 100 records besides the remaining one,
 and either all of it happens or nothing does.
 
-*   **Payload:**
+- **Payload:**
     ```json
     {
-      "primary_id": 10,
-      "merge_ids": [11, 12],
-      "make_pseudonyms": true,
-      "dry_run": false,
-      "expected_state": "the state of a dry run (64 hexadecimal characters)"
+        "primary_id": 10,
+        "merge_ids": [11, 12],
+        "make_pseudonyms": true,
+        "dry_run": false,
+        "expected_state": "the state of a dry run (64 hexadecimal characters)"
     }
     ```
     `make_pseudonyms` (default `false`) keeps the merged names as other names of
@@ -1692,35 +1809,35 @@ and either all of it happens or nothing does.
 
 What the merge does:
 
-*   Credits, other names and linked external references move to the remaining
-    person. Where both have the same role in an item, one credit remains.
-*   Draft and published tables of contents that name a merged person are
-    rewritten in the same transaction. Only the person's number, the hashes and
-    the revision change: the printed names, dates and the link to the file stay,
-    a draft stays unpublished and a stale draft stays stale. Somebody who has
-    the list open gets the usual revision conflict.
-*   The remaining record takes over the biography, photograph, dates and note it
-    lacks, in the order of `merge_ids`, and their identifiers and former
-    addresses. It adopts a linked account when it has none.
+- Credits, other names and linked external references move to the remaining
+  person. Where both have the same role in an item, one credit remains.
+- Draft and published tables of contents that name a merged person are
+  rewritten in the same transaction. Only the person's number, the hashes and
+  the revision change: the printed names, dates and the link to the file stay,
+  a draft stays unpublished and a stale draft stays stale. Somebody who has
+  the list open gets the usual revision conflict.
+- The remaining record takes over the biography, photograph, dates and note it
+  lacks, in the order of `merge_ids`, and their identifiers and former
+  addresses. It adopts a linked account when it has none.
 
 **Dry run.** With `dry_run: true` nothing is written and the answer is `200`:
 
-*   `state`: fingerprint of everything the answer was worked out from.
-*   `people`: the remaining person first, each with `certainty`, `aliases`,
-    `identifiers`, `has_bio`, `has_photo` and the number of `works` and contents
-    `entries`.
-*   `works` and `contents`: `total`, `hidden` and at most 50 `rows`. A work row
-    has `item`, `role` and the printed name `before` and `after`; a contents row
-    has `item`, `version_id`, `label`, `printed` and `draft`. `contents.lists`
-    counts the lists. Items the caller may not edit, and other members' private
-    items, are only counted in `hidden`.
-*   `together`: items where two of the credits become one.
-*   `taken` and `lost`: `what`, `from` (the person's number) and `value` (at most
-    200 characters; empty for a photograph).
-*   `against`: any of `different_identifier`, `both_confirmed`, `different_kind`.
-*   `elsewhere`: what linked parts of the site report.
-*   `refused`: `null`, or the `code` and `message` the merge would be refused
-    with now.
+- `state`: fingerprint of everything the answer was worked out from.
+- `people`: the remaining person first, each with `certainty`, `aliases`,
+  `identifiers`, `has_bio`, `has_photo` and the number of `works` and contents
+  `entries`.
+- `works` and `contents`: `total`, `hidden` and at most 50 `rows`. A work row
+  has `item`, `role` and the printed name `before` and `after`; a contents row
+  has `item`, `version_id`, `label`, `printed` and `draft`. `contents.lists`
+  counts the lists. Items the caller may not edit, and other members' private
+  items, are only counted in `hidden`.
+- `together`: items where two of the credits become one.
+- `taken` and `lost`: `what`, `from` (the person's number) and `value` (at most
+  200 characters; empty for a photograph).
+- `against`: any of `different_identifier`, `both_confirmed`, `different_kind`.
+- `elsewhere`: what linked parts of the site report.
+- `refused`: `null`, or the `code` and `message` the merge would be refused
+  with now.
 
 **Refusals.** `409 author_merge_changed` when `expected_state` no longer fits;
 `409 author_merge_network_identity_conflict` for two different accounts;
@@ -1738,6 +1855,7 @@ ordered integer `merged_author_ids`. Refresh the author list instead of repeatin
 the merge. An uncertain commit does not receive these confirmation fields.
 
 ### `DELETE /authors/{slug}`
+
 Deletes an unreferenced author and its aliases. A confirmed deletion followed by
 unavailable final processing returns `500 rest_author_delete_completion_incomplete`
 with `author_deleted: true`, integer `author_id` and the original `author_slug`.
@@ -1745,8 +1863,10 @@ Review the refreshed state instead of repeating a confirmed deletion; a generic
 failure alone does not establish whether a commit persisted.
 
 ### `GET /taxonomies/{taxonomy}/terms`
+
 Fetch terms for `type`, `content_category`, or `collection_type`.
-*   **Note on Types:** If querying the `type` taxonomy, the response will decode the `type_config` JSON blob automatically, returning the frontend mapping configuration.
+
+- **Note on Types:** If querying the `type` taxonomy, the response will decode the `type_config` JSON blob automatically, returning the frontend mapping configuration.
 
 ### Single-term taxonomy writes
 
@@ -1766,6 +1886,7 @@ suffixes and type-configuration omission rules remain.
 ## 6.4 Searches & Digest
 
 ### `GET /searches/authors`, `/searches/users`, and `/searches/items`
+
 Authenticated autocomplete endpoints returning lightweight `{ "id": 1, "label": "Jane Doe" }` objects. Author results are limited by the requester's item `view` policy. Member-facing user lookup searches public names only; editors and administrators retain login/email-assisted lookup. Item autocomplete is open to every logged-in member and returns only items the requester may discover.
 
 Item lookup accepts `term` (a title substring, sanitized to 100 characters),
@@ -1778,6 +1899,7 @@ the retained `value` title. A clean empty read returns `[]`; an unavailable or
 malformed required read returns a generic 500 instead of partial or empty success.
 
 ### `GET /searches/books` and `/searches/articles`
+
 Authenticated metadata searches against Google Books, Open Library, or OpenAlex. Query strings are bounded to 200 characters, provider page numbers to 1–1000, and JSON responses to 2 MiB with safe redirect validation.
 
 Book searches accept `query`, `search_by` (`all`, `title`, `author`, `isbn`),
@@ -1807,54 +1929,66 @@ returns the failure, not an empty success. A valid completed search with no
 matches returns `200` with an empty `books` array. Article lookup is unchanged.
 
 ### `POST /searches/books/import`
+
 Fetch merged book metadata for a well-formed ISBN-10 or ISBN-13, using Google Books or Open Library as the preferred provider.
-*   **Payload:** `{ "isbn": "9780142437247", "source": "google" }` (or `openlibrary`).
-*   **Failures:** A genuine ISBN miss returns `404 not_found`. Provider failures remain `502`/`503` even when the other provider has no match. Failed optional enrichment preserves successful primary metadata.
-*   **`infoLink`:** The response includes a provider-derived catalogue/search link without an extra request. Google primary imports use the Google Books ISBN URL (`books.google.com/books?vid=ISBN` followed by the ISBN). Open Library imports use a strictly validated edition URL when one is returned, otherwise the Open Library ISBN catalogue URL. If Google metadata is enriched from a matched Open Library record, its Open Library `infoLink` is preferred while the primary provider and ISBN remain unchanged.
-*   **Cover behavior:** A requester with WordPress `upload_files` may sideload the bounded raster cover. Other authenticated users receive the remote preview URL without an attachment write.
+
+- **Payload:** `{ "isbn": "9780142437247", "source": "google" }` (or `openlibrary`).
+- **Failures:** A genuine ISBN miss returns `404 not_found`. Provider failures remain `502`/`503` even when the other provider has no match. Failed optional enrichment preserves successful primary metadata.
+- **`infoLink`:** The response includes a provider-derived catalogue/search link without an extra request. Google primary imports use the Google Books ISBN URL (`books.google.com/books?vid=ISBN` followed by the ISBN). Open Library imports use a strictly validated edition URL when one is returned, otherwise the Open Library ISBN catalogue URL. If Google metadata is enriched from a matched Open Library record, its Open Library `infoLink` is preferred while the primary provider and ISBN remain unchanged.
+- **Cover behavior:** A requester with WordPress `upload_files` may sideload the bounded raster cover. Other authenticated users receive the remote preview URL without an attachment write.
 
 ### `GET /digest`
+
 Return lightweight recently published items visible under the requester's current item `view` policy. Authentication is required, hidden candidate counts are not exposed, and malformed `after` values return `400`.
-*   **Params:** `after` (ISO 8601 date-time), `page`, and `per_page` (1–100).
-*   **Known pagination boundary:** Policy filtering currently occurs after each SQL candidate page; headers describe only the visible rows in that page. A policy-aware cursor/index design is tracked for Phase 1/5.
+
+- **Params:** `after` (ISO 8601 date-time), `page`, and `per_page` (1–100).
+- **Known pagination boundary:** Policy filtering currently occurs after each SQL candidate page; headers describe only the visible rows in that page. A policy-aware cursor/index design is tracked for Phase 1/5.
 
 ---
 
 ## 6.5 Comments & Reviews (`/comments`)
 
 ### `GET /comments?item_id={id}` and `POST /comments`
+
 Read or create an approved discussion entry for an item. Reads require the normal item `view` policy; creation additionally requires authentication. A reply parent must be approved, belong to the same item, and resolve through a bounded, non-circular thread.
 
 ### `PUT /comments/{id}` and `DELETE /comments/{id}`
+
 Update or recursively delete a comment. The requester must be the comment owner or an editor/administrator and must still pass the underlying item's current `view` policy. Missing and unauthorized comments/items return non-enumerable errors, and callbacks repeat authorization before mutation.
 
 ## 6.6 User Profile & Settings (`/users`)
 
 ### `GET /users/{id}/bookmarks`
+
 Retrieve the normalized bookmark IDs visible to the current requester. Private profiles require the owner, an editor/administrator, or the profile sharing token. Missing or currently undiscoverable items are omitted through the normal item discovery policy; a profile token never becomes an item credential. Failed or malformed profile/bookmark metadata returns unavailable rather than a healthy public or empty profile.
 
 ### `PUT /users/me/bookmarks/{item_id}`
+
 Set the current user's saved state with `{ "is_bookmarked": true | false }`.
-The response is `{ "item_id": 42, "is_bookmarked": false }` for removal of item
-42. The URL supplies identity; the boolean must be explicit. Addition requires the
+The response is `{ "item_id": 42, "is_bookmarked": false }` for removal of item 42. The URL supplies identity; the boolean must be explicit. Addition requires the
 existing item metadata-view policy. Removal remains possible after access is
 revoked. Repeated desired state is safe and preserves other saved IDs. Storage or
 completion failures return an error, including explicit uncertainty when completion
 cannot be proved. The former toggle route is retired.
 
 ### `GET /users/me/settings`
+
 Retrieve the current user's profile privacy settings.
-*   **Returns:** `{ "profile_visibility": "public" | "private", "profile_sharing_token": "..." }`
+
+- **Returns:** `{ "profile_visibility": "public" | "private", "profile_sharing_token": "..." }`
 
 ### `POST /users/me/settings`
+
 Update profile visibility.
-*   **Payload:** `{ "profile_visibility": "private" }`
-*   **Action:** If set to `private`, a profile sharing token is generated if one doesn't exist. If set to `public`, the token is revoked.
-*   **Validation:** Only `public` and `private` are accepted.
+
+- **Payload:** `{ "profile_visibility": "private" }`
+- **Action:** If set to `private`, a profile sharing token is generated if one doesn't exist. If set to `public`, the token is revoked.
+- **Validation:** Only `public` and `private` are accepted.
 
 ## 6.7 Submission Moderation (`/moderation`)
 
 ### `POST /moderation/submissions/{id}/approve` and `/reject`
+
 Atomically transition a pending standalone Library submission to `publish` or `trash`. These endpoints require an editor/administrator, repeat that permission check in the callback, reject LMS-managed projections, and return `409 moderation_transition_conflict` if another moderator wins the pending-state transition. Approval emits public BuddyPress activity only after the status transition succeeds; a failed activity write retains its pending marker.
 
 ## 6.8 Languages, Localizations & Media Variants
@@ -1993,12 +2127,12 @@ so a filter can lower a limit but never remove it. Validation needs the
 `ZipArchive` extension; without it the upload reports
 `epub_validation_unavailable` (503).
 
-| Filter | Default | Minimum | Maximum |
-| --- | --- | --- | --- |
-| `free_library_epub_max_entries` | 3000 | 100 | 5000 |
-| `free_library_epub_max_expanded_bytes` | 268435456 (256 MiB) | 16777216 (16 MiB) | 536870912 (512 MiB) |
-| `free_library_epub_max_entry_bytes` | 67108864 (64 MiB) | 1048576 (1 MiB) | 134217728 (128 MiB) |
-| `free_library_epub_max_compression_ratio` | 200 | 10 | 500 |
+| Filter                                    | Default             | Minimum           | Maximum             |
+| ----------------------------------------- | ------------------- | ----------------- | ------------------- |
+| `free_library_epub_max_entries`           | 3000                | 100               | 5000                |
+| `free_library_epub_max_expanded_bytes`    | 268435456 (256 MiB) | 16777216 (16 MiB) | 536870912 (512 MiB) |
+| `free_library_epub_max_entry_bytes`       | 67108864 (64 MiB)   | 1048576 (1 MiB)   | 134217728 (128 MiB) |
+| `free_library_epub_max_compression_ratio` | 200                 | 10                | 500                 |
 
 The first bounds the number of archive entries, the second the total expanded
 size, the third one entry, and the fourth the expansion ratio. An archive outside
@@ -2025,10 +2159,10 @@ add_filter(
 );
 ```
 
-| Setting | Default | Values |
-| --- | --- | --- |
-| `FREE_LIBRARY_MEDIA_CONVERTER` | `auto` | `auto`, `wp`, `cwebp`, `cwebp-only`. `wordpress`, `wp_editor` and `wp-image-editor` are aliases for `wp`. An unknown value falls back to `auto`. |
-| `FREE_LIBRARY_MEDIA_CWEBP_BIN` | empty | Path to the `cwebp` executable. When empty or unusable, `/usr/bin/cwebp`, `/usr/local/bin/cwebp` and `cwebp` on `PATH` are tried in that order. |
+| Setting                        | Default | Values                                                                                                                                           |
+| ------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `FREE_LIBRARY_MEDIA_CONVERTER` | `auto`  | `auto`, `wp`, `cwebp`, `cwebp-only`. `wordpress`, `wp_editor` and `wp-image-editor` are aliases for `wp`. An unknown value falls back to `auto`. |
+| `FREE_LIBRARY_MEDIA_CWEBP_BIN` | empty   | Path to the `cwebp` executable. When empty or unusable, `/usr/bin/cwebp`, `/usr/local/bin/cwebp` and `cwebp` on `PATH` are tried in that order.  |
 
 In `wp`, only the WordPress image editor is used. In `auto` and `cwebp`, cwebp is
 tried for WebP output and the WordPress editor is the fallback. In `cwebp-only`,
@@ -2078,7 +2212,7 @@ administrator turns the feature on with `reading_apps_enabled` in `/settings`
 sees only their own apps. Times are ISO 8601 in UTC.
 
 - `GET /reading-apps` answers `{ apps, user_name, limit, addresses, encrypted,
-  available }`. An app is `{ id, name, created_at, last_used_at, last_used_for }`;
+available }`. An app is `{ id, name, created_at, last_used_at, last_used_for }`;
   the last two are `null` until it is used, and `last_used_for` is `catalogue` or
   `position`. `addresses` is `{ catalogue, public, position }`: `catalogue` asks
   for the password, `public` never does and is `null` unless the catalogue is
@@ -2097,12 +2231,12 @@ always `private, no-store`, and 404 while reading apps are off. The headers
 `x-auth-user` and `x-auth-key` (the MD5 of an app password, in hex) sign in.
 Wrong passwords are limited as for the feed (429 with `Retry-After`).
 
-| Call | Answer |
-| --- | --- |
-| `GET healthcheck` | 200 `{"state":"OK"}`, no password |
-| `POST users/create` | 402 `{"code":2005,"message"}`: accounts are not made here |
-| `GET users/auth` | 200 `{"authorized":"OK"}`, or 401 `{"code":2001,"message":"Unauthorized"}` |
-| `PUT syncs/progress` | 200 `{document, timestamp}` |
+| Call                            | Answer                                                                        |
+| ------------------------------- | ----------------------------------------------------------------------------- |
+| `GET healthcheck`               | 200 `{"state":"OK"}`, no password                                             |
+| `POST users/create`             | 402 `{"code":2005,"message"}`: accounts are not made here                     |
+| `GET users/auth`                | 200 `{"authorized":"OK"}`, or 401 `{"code":2001,"message":"Unauthorized"}`    |
+| `PUT syncs/progress`            | 200 `{document, timestamp}`                                                   |
 | `GET syncs/progress/{document}` | 200 `{document, percentage, progress, device, device_id, timestamp}`, or `{}` |
 
 `document` is 32 hexadecimal characters. `progress` is a string of up to 1,000
@@ -2164,46 +2298,48 @@ The Carlina Library system is polymorphic. The API dynamically maps the database
 You can create entirely new resource types (e.g., "Thesis", "Map", "Data Set") via the API without altering PHP code.
 
 ## 7.1 The `type_config` Object
+
 When creating or updating a Term in the `type` taxonomy, you can pass a `type_config` JSON blob.
 
 **Endpoint:** `POST /taxonomies/type/terms`
 
 ```json
 {
-  "term_name": "Thesis",
-  "media_type": "document",
-  "logical_archetype": "singular",
-  "allowed_formats": "pdf,docx",
-  "type_config": {
-    "capabilities": ["openalex_import"],
-    "marc_leader": "t",
-    "fields": {
-      "identifier_2": { "label": "DOI", "type": "text", "marc": "024$a" },
-      "publisher": { "label": "University", "type": "text", "marc": "264$b" },
-      "date_display": { "label": "Defense Date", "type": "date" },
-      "extent": { "label": "Pages", "type": "number", "marc": "300$a" }
-    },
-    "custom_fields": [
-      {
-        "key": "degree_level",
-        "label": "Degree Level (e.g. PhD)",
-        "type": "text"
-      }
-    ]
-  }
+    "term_name": "Thesis",
+    "media_type": "document",
+    "logical_archetype": "singular",
+    "allowed_formats": "pdf,docx",
+    "type_config": {
+        "capabilities": ["openalex_import"],
+        "marc_leader": "t",
+        "fields": {
+            "identifier_2": { "label": "DOI", "type": "text", "marc": "024$a" },
+            "publisher": { "label": "University", "type": "text", "marc": "264$b" },
+            "date_display": { "label": "Defense Date", "type": "date" },
+            "extent": { "label": "Pages", "type": "number", "marc": "300$a" }
+        },
+        "custom_fields": [
+            {
+                "key": "degree_level",
+                "label": "Degree Level (e.g. PhD)",
+                "type": "text"
+            }
+        ]
+    }
 }
 ```
 
 ### Key Configuration Directives:
-*   **`logical_archetype`**: Determines validation behavior (`singular`, `container`, `unit`, `auxiliary`).
-*   **`fields`**: Maps standard generic columns (`publisher`, `identifier_1`, `extent`, `part_detail_1`) to UI labels. If a column is missing from this array, the frontend will not display an input for it.
-*   **`custom_fields`**: Defines additional fields that do not fit into the generic columns. These are saved automatically into the item's `extra_data` JSON column.
-*   **Display settings**: `is_public` controls the single-item metadata grid. `show_in_parent` independently controls list/accordion placement. Authorization and server response projections govern which data is delivered.
-*   **Hierarchical Settings**:
-    *   `child_label`: What to call children in the UI (e.g., "Session").
-    *   `display_style`: `accordion` (curriculum), `grid` (archive cards), or `parts` (book parts). A singular Book may opt into `parts` without LMS behavior; parts always use ascending `menu_order`.
-    *   `allowed_child_types`: configured child type slugs; the book-parts editor selects one subsidiary unit type and manages its records separately.
-    *   `supports_sub_units`: container configuration for a 3rd level of depth (Course -> Session -> Sub-session).
+
+- **`logical_archetype`**: Determines validation behavior (`singular`, `container`, `unit`, `auxiliary`).
+- **`fields`**: Maps standard generic columns (`publisher`, `identifier_1`, `extent`, `part_detail_1`) to UI labels. If a column is missing from this array, the frontend will not display an input for it.
+- **`custom_fields`**: Defines additional fields that do not fit into the generic columns. These are saved automatically into the item's `extra_data` JSON column.
+- **Display settings**: `is_public` controls the single-item metadata grid. `show_in_parent` independently controls list/accordion placement. Authorization and server response projections govern which data is delivered.
+- **Hierarchical Settings**:
+    - `child_label`: What to call children in the UI (e.g., "Session").
+    - `display_style`: `accordion` (curriculum), `grid` (archive cards), or `parts` (book parts). A singular Book may opt into `parts` without LMS behavior; parts always use ascending `menu_order`.
+    - `allowed_child_types`: configured child type slugs; the book-parts editor selects one subsidiary unit type and manages its records separately.
+    - `supports_sub_units`: container configuration for a 3rd level of depth (Course -> Session -> Sub-session).
 
 ---
 
@@ -2213,18 +2349,18 @@ When creating or updating a Term in the `type` taxonomy, you can pass a `type_co
 
 The API utilizes standard HTTP status codes (200, 201, 400, 403, 404, 500). The JSON response body will always contain a `code` string, which is highly reliable for programmatic error handling.
 
-| Error Code | HTTP | Description |
-| :--- | :--- | :--- |
-| `rest_forbidden` | 403 | User does not have permission (e.g., trying to write without Editor caps). |
-| `rest_item_not_found` | 404 | The requested Item ID or Slug does not exist in the database. |
-| `rest_title_required` | 400 | The payload is missing the required `title` field. |
-| `rest_parent_required` | 400 | Attempted to create a `unit` archetype without providing a `parent_id`. |
-| `rest_invalid_structure_type` | 400 | Attempted to nest a Container inside another Container, or placed a non-Unit in the `structure` array. |
-| `gdrive_error` | 500 | The Google Drive API is not authorized, or the refresh token expired. |
-| `gdrive_upload_incomplete` | 409 | The upload was completed before its bytes arrived in Google Drive. Send them, then complete it again. |
-| `gdrive_upload_failed` | 500 | File transfer to Google Drive failed mid-stream or hit a quota limit. |
-| `db_error` | 500 | Critical database insertion/update failure (often due to foreign key constraints). |
-| `imagick_missing` | 500 | Attempted to generate a PDF preview cover, but neither the PHP Imagick extension nor a usable Poppler installation is available. |
+| Error Code                    | HTTP | Description                                                                                                                      |
+| :---------------------------- | :--- | :------------------------------------------------------------------------------------------------------------------------------- |
+| `rest_forbidden`              | 403  | User does not have permission (e.g., trying to write without Editor caps).                                                       |
+| `rest_item_not_found`         | 404  | The requested Item ID or Slug does not exist in the database.                                                                    |
+| `rest_title_required`         | 400  | The payload is missing the required `title` field.                                                                               |
+| `rest_parent_required`        | 400  | Attempted to create a `unit` archetype without providing a `parent_id`.                                                          |
+| `rest_invalid_structure_type` | 400  | Attempted to nest a Container inside another Container, or placed a non-Unit in the `structure` array.                           |
+| `gdrive_error`                | 500  | The Google Drive API is not authorized, or the refresh token expired.                                                            |
+| `gdrive_upload_incomplete`    | 409  | The upload was completed before its bytes arrived in Google Drive. Send them, then complete it again.                            |
+| `gdrive_upload_failed`        | 500  | File transfer to Google Drive failed mid-stream or hit a quota limit.                                                            |
+| `db_error`                    | 500  | Critical database insertion/update failure (often due to foreign key constraints).                                               |
+| `imagick_missing`             | 500  | Attempted to generate a PDF preview cover, but neither the PHP Imagick extension nor a usable Poppler installation is available. |
 
 ## Recommendation provenance
 
@@ -2235,7 +2371,6 @@ Recommendation responses add `recommendation_kind` and a safe `recommendation` p
 Authenticated members may associate a new recommendation with one or more existing BuddyPress group collections by sending the canonical `collections: [id]` field with `is_recommendation: true`. Every selected collection must be a group collection and the submitting WordPress user must belong to each group; invalid, non-group, non-member, or mixed selections return `403`. A group recommendation is stored as published, private, and unlisted, without activity publication or a sharing token. Recommendations without collections retain the pending/public moderation contract. On updates, an existing group recommendation remains bound to its stored group collections when `collections` is omitted or empty.
 
 Member edits preserve the recommendation library scope selected at creation; an existing public recommendation cannot acquire group collections through the member submission route.
-
 
 ## Document bibliography and resource choices
 

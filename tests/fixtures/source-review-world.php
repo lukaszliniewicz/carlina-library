@@ -18,6 +18,8 @@ final class Review_World {
 	public array $no_create = array();
 	/** Items that may be edited. */
 	public array $editable = array();
+	/** What publishes a draft item, when a test publishes. */
+	public ?Closure $publisher = null;
 
 	public function __construct() {
 		$this->world   = new Proposal_Store_World();
@@ -53,6 +55,9 @@ final class Review_World {
 			},
 			function ( int $actor, int $item_id ): bool {
 				return in_array( $item_id, $this->editable, true ) && ! in_array( $actor, $this->no_create, true );
+			},
+			function ( int $actor, int $item_id ): bool {
+				return null !== $this->publisher && ( $this->publisher )( $actor, $item_id );
 			}
 		);
 		$this->matcher = new Free_Library_Catalogue_Work_Matcher( $this->world->db, 'wp_' );

@@ -236,7 +236,20 @@ $enricher = new class() {
 	array(
 		'lookup_store'   => $enricher,
 		'service'        => $service,
-		'review_store'   => new Free_Library_Source_Review_Store( $db, 'wp_', $verify ),
+		'review_store'   => new Free_Library_Source_Review_Store(
+			$db,
+			'wp_',
+			$verify,
+			null,
+			null,
+			null,
+			null,
+			null,
+			static function ( int $actor, int $item_id ) use ( $db ): bool {
+				$db->exec( "UPDATE wp_free_library_items SET status = 'publish' WHERE id = {$item_id}" );
+				return true;
+			}
+		),
 		'proposal_store' => new Free_Library_Source_Proposal_Store( $db, 'wp_', $verify ),
 		'matcher'        => $matcher,
 	)
@@ -429,7 +442,7 @@ proposal_store_same( array( 200, 1 ), array( $accepted->status, $accepted->data[
 proposal_store_same( array( 'done', 'changed', 'changed_count', 'more' ), array_keys( $accepted->data ), 'the answer is as for the other actions' );
 proposal_store_same( array( 'source_apply', $books ), array( $jobs->enqueued[0]['kind'] ?? null, $jobs->enqueued[0]['source_id'] ?? null ), 'one job is queued for the source' );
 $row = $listed( 'source_manager', 'added' )['Open Book'];
-proposal_store_same( array( 'accepted', array( 'state' => 'creating', 'item' => null ), 1 ), array( $row['state'], $row['draft'], $call( 'source_manager', 'GET', '/source-proposals' )->data['counts']['added'] ), 'its draft is being made' );
+proposal_store_same( array( 'accepted', array( 'state' => 'creating', 'item' => null, 'attached' => false ), 1 ), array( $row['state'], $row['draft'], $call( 'source_manager', 'GET', '/source-proposals' )->data['counts']['added'] ), 'its draft is being made' );
 
 // As the job leaves it.
 $made = static function ( int $item_id, string $state = 'applied', string $progress = '{}' ) use ( $db ): void {
@@ -438,17 +451,23 @@ $made = static function ( int $item_id, string $state = 'applied', string $progr
 };
 $made( 8802 );
 $item = array( 'item_id' => 8802, 'title' => 'Open Book', 'url' => 'https://example.test/item/open-book', 'status' => 'publish', 'edit_url' => 'https://example.test/library/edit-item/8802' );
-proposal_store_same( array( 'state' => 'made', 'item' => $item ), $listed( 'source_manager', 'added' )['Open Book']['draft'], 'the draft and where to edit it' );
+proposal_store_same( array( 'state' => 'made', 'item' => $item, 'attached' => false ), $listed( 'source_manager', 'added' )['Open Book']['draft'], 'the draft and where to edit it' );
 $made( 8802, 'applied', '{"reason":"touched"}' );
 proposal_store_same( 'touched', $listed( 'source_manager', 'added' )['Open Book']['returned'], 'why it was not taken back' );
 $made( 8802, 'withdrawing' );
 proposal_store_same( 'taking_back', $listed( 'source_manager', 'added' )['Open Book']['draft']['state'], 'being taken back' );
 $made( 8801 );
-proposal_store_same( array( 'state' => 'made', 'item' => array( 'hidden' => true ) ), $listed( 'source_manager', 'added' )['Open Book']['draft'], 'an item the person may not see is only hidden' );
+proposal_store_same( array( 'state' => 'made', 'item' => array( 'hidden' => true ), 'attached' => false ), $listed( 'source_manager', 'added' )['Open Book']['draft'], 'an item the person may not see is only hidden' );
 $made( 4040 );
-proposal_store_same( array( 'state' => 'gone', 'item' => null ), $listed( 'administrator', 'added' )['Open Book']['draft'], 'a draft that was deleted' );
+proposal_store_same( array( 'state' => 'gone', 'item' => null, 'attached' => false ), $listed( 'administrator', 'added' )['Open Book']['draft'], 'a draft that was deleted' );
 $made( 8802 );
-$row = $listed( 'administrator', 'added' )['Open Book'];
+$db->exec( "UPDATE wp_free_library_items SET status = 'draft' WHERE id = 8802" );
+$row       = $listed( 'administrator', 'added' )['Open Book'];
+$queued    = count( $jobs->enqueued );
+$published = $call( 'source_manager', 'POST', '/source-proposals/decide', array( 'action' => 'publish', 'all' => array( 'source' => '', 'filter' => 'added', 'search' => '', 'up_to_id' => $call( 'source_manager', 'GET', '/source-proposals' )->data['up_to_id'] ) ) );
+proposal_store_same( array( 200, array( 'done' => 1, 'changed' => array(), 'changed_count' => 0, 'more' => false ) ), array( $published->status, $published->data ), 'publishing needs no right to create items, and answers as the other actions do' );
+proposal_store_same( array( $queued, 'publish' ), array( count( $jobs->enqueued ), $listed( 'administrator', 'added' )['Open Book']['draft']['item']['status'] ), 'it is done at once, with no job' );
+proposal_store_same( array( array( 'id' => $row['id'] ) ), $decide( 'administrator', 'publish', $row )->data['changed'], 'a published work is named as changed' );
 proposal_store_same( array( 200, 1 ), array( $decide( 'administrator', 'take_back', $row )->status, count( $jobs->enqueued ) - 1 ), 'taking back queues the job' );
 $json = (string) json_encode( $answers );
 foreach ( array( 'object_uuid', '00000000-0000-4000-8000', 'creation_key', 'version_ids' ) as $never ) {

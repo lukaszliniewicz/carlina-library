@@ -7,6 +7,7 @@ import type { MutableRefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useNotifications } from '../../../contexts/NotificationsContext';
+import { useSettings } from '../../../contexts/SettingsContext';
 import FilterChip from '../../ui/FilterChip';
 import { LoadingStatus } from '../../ui/LoadingStatus';
 import SearchField from '../../ui/SearchField';
@@ -22,7 +23,7 @@ import {
     type ProposalsClient,
     type ProposalsPage,
 } from './proposalsClient';
-import { doneSentence, filterLabel } from './proposalWords';
+import { doneSentence, filterLabel, isDraft } from './proposalWords';
 import { REVIEW_FILTERS, type ReviewPlace } from './reviewPlace';
 import { count, errorSentence } from './sourceWords';
 import { SourcesError } from './sourcesTransport';
@@ -55,6 +56,7 @@ export function ReviewList({
     onDirtyChange,
 }: Props) {
     const { confirm } = useNotifications();
+    const { catalogue_visibility: catalogueVisibility } = useSettings();
     /** The last answer, and which address it answers. */
     const [list, setList] = useState<(ProposalsPage & { at: string }) | null>(null);
     const [error, setError] = useState('');
@@ -203,7 +205,7 @@ export function ReviewList({
         }
     };
 
-    const decide = (action: ProposalAction) =>
+    const decide = (action: ProposalAction, these: Proposal[] = chosen) =>
         work(async () => {
             if (!list) return '';
             const finish = (done: number, changed: number) => {
@@ -212,7 +214,7 @@ export function ReviewList({
                 return sentence;
             };
             if (!everything) {
-                const answer = await client.decide(action, chosen);
+                const answer = await client.decide(action, these);
                 return finish(answer.done, answer.changed_count);
             }
             let done = 0;
@@ -315,6 +317,25 @@ export function ReviewList({
             confirmLabel: __('Take back', 'free-library'),
         });
         if (sure) await decide('take_back');
+    };
+    const drafts = chosen.filter(isDraft);
+    const publish = async () => {
+        const question = everything
+            ? __('Publish every draft in this list?', 'free-library')
+            : sprintf(
+                  /* translators: %s: number of works. */
+                  _n('Publish %s work?', 'Publish %s works?', drafts.length, 'free-library'),
+                  count(drafts.length),
+              );
+        const audience =
+            catalogueVisibility === 'public'
+                ? __('Everybody can then find them in the catalogue.', 'free-library')
+                : __('Everybody who logs in can then find them in the catalogue.', 'free-library');
+        const sure = await confirm({
+            message: `${question} ${audience}`,
+            confirmLabel: __('Publish', 'free-library'),
+        });
+        if (sure) await decide('publish', drafts);
     };
     // A copy is never added, and an item that exists is doubled only by naming the work.
     const addable = everything
@@ -545,6 +566,16 @@ export function ReviewList({
                     </p>
                     {filter === 'skipped' &&
                         action('restore', __('Put back', 'free-library'), primaryButtonClass)}
+                    {filter === 'added' && (everything || drafts.length > 0) && (
+                        <button
+                            type="button"
+                            className={primaryButtonClass}
+                            disabled={working}
+                            onClick={() => void publish()}
+                        >
+                            {__('Publish', 'free-library')}
+                        </button>
+                    )}
                     {filter === 'added' && (
                         <button
                             type="button"

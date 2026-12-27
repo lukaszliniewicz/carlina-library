@@ -2467,7 +2467,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:130
 #: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:186
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:528
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:754
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:757
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
 #: free-library/includes/services/class-free-library-doctor.php:168
 #: free-library/includes/services/class-free-library-edition-service.php:1160
@@ -3292,7 +3292,7 @@ msgid "You are not allowed to manage setup."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:525
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:750
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:753
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1007
 msgid "The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
@@ -3306,13 +3306,13 @@ msgid "This file is not read from a source."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:537
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:799
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:802
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1071
 msgid "This source is being removed."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:539
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:805
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:808
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1140
 msgid "The source tables are not ready. Set up sources first."
 msgstr ""
@@ -3321,50 +3321,50 @@ msgstr ""
 msgid "This work has no cover to show."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:758
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:761
 msgid "This is not a valid ISBN. Check its digits."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:762
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:765
 msgid "This is not a valid DOI. It starts with 10. and has a slash."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:766
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:769
 msgid "This is too much text for one work. Shorten it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:770
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:773
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:703
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1075
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:35
 msgid "You do not have permission to manage sources."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:774
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:777
 msgid "You do not have permission to create items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:778
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:781
 msgid "You do not have permission to add files to this item. Choose an item that you may edit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:782
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:785
 msgid "This is no longer in the list. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:787
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:790
 msgid "This changed while you were looking. Reload the page and try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:791
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:794
 msgid "The files of this folder are being read. Try again when the scan has finished."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:795
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:798
 msgid "These cannot be put together or separated. Put together works of one folder, separate a work with several files, and leave new versions as they are."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:802
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:805
 msgid "This is saved, but the list could not be read again. Reload the page."
 msgstr ""
 
@@ -7882,7 +7882,7 @@ msgstr ""
 #: src/components/manage/sources/CopyFiles.tsx:216
 #: src/components/manage/sources/LinkedFiles.tsx:252
 #: src/components/manage/sources/RemoveSource.tsx:324
-#: src/components/manage/sources/ReviewList.tsx:414
+#: src/components/manage/sources/ReviewList.tsx:435
 #: src/components/manage/SourcesManager.tsx:298
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
@@ -8144,7 +8144,7 @@ msgstr ""
 #: src/components/Browse.tsx:607
 #: src/components/item-view/ItemNotFound.tsx:57
 #: src/components/manage/FilesManager.tsx:488
-#: src/components/manage/sources/ReviewList.tsx:393
+#: src/components/manage/sources/ReviewList.tsx:414
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/reader/ReaderView.tsx:1182
@@ -8700,6 +8700,8 @@ msgstr ""
 #: src/components/form/EditionNote.tsx:118
 #: src/components/form/ItemLocalizationPanel.tsx:352
 #: src/components/ItemForm.tsx:1133
+#: src/components/manage/sources/ReviewList.tsx:336
+#: src/components/manage/sources/ReviewList.tsx:576
 msgid "Publish"
 msgstr ""
 
@@ -12456,7 +12458,7 @@ msgid "Delete for good…"
 msgstr ""
 
 #: src/components/manage/files/ChooseFiles.tsx:116
-#: src/components/manage/sources/ReviewList.tsx:600
+#: src/components/manage/sources/ReviewList.tsx:631
 msgid "Clear"
 msgstr ""
 
@@ -13157,7 +13159,7 @@ msgid "Change"
 msgstr ""
 
 #: src/components/manage/FilesManager.tsx:455
-#: src/components/manage/sources/ReviewList.tsx:352
+#: src/components/manage/sources/ReviewList.tsx:373
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
 #: src/components/MyLibrary.tsx:2055
@@ -16016,7 +16018,7 @@ msgid "Accept them"
 msgstr ""
 
 #: src/components/manage/sources/LinkedFiles.tsx:200
-#: src/components/manage/sources/ReviewList.tsx:338
+#: src/components/manage/sources/ReviewList.tsx:359
 msgid "All sources"
 msgstr ""
 
@@ -16309,74 +16311,82 @@ msgstr ""
 msgid "Not taken back: somebody has worked on it. Delete it on its own page if it has to go."
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:197
+#: src/components/manage/sources/proposalWords.tsx:205
 msgid "Being added…"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:198
+#: src/components/manage/sources/proposalWords.tsx:206
 msgid "Being taken back…"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:199
+#: src/components/manage/sources/proposalWords.tsx:207
 msgid "Its item has been deleted."
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:204
+#: src/components/manage/sources/proposalWords.tsx:212
 msgid "In the Library:"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:204
+#: src/components/manage/sources/proposalWords.tsx:212
 msgid "Draft:"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:228
+#: src/components/manage/sources/proposalWords.tsx:236
 msgid "Another file for"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:237
+#: src/components/manage/sources/proposalWords.tsx:245
 msgid "The same file belongs to"
 msgstr ""
 
 #. translators: 1: file name, 2: folder.
-#: src/components/manage/sources/proposalWords.tsx:247
+#: src/components/manage/sources/proposalWords.tsx:255
 #, js-format
 msgid "The same file as %1$s in %2$s"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:269
+#: src/components/manage/sources/proposalWords.tsx:277
 msgid "Title taken from the file name"
 msgstr ""
 
 #. translators: %s: list of details, such as "authors, year".
-#: src/components/manage/sources/proposalWords.tsx:276
+#: src/components/manage/sources/proposalWords.tsx:284
 #, js-format
 msgid "Looked up online: %s"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:282
+#: src/components/manage/sources/proposalWords.tsx:290
 msgid "No author found"
 msgstr ""
 
 #. translators: %s: file format such as PDF.
-#: src/components/manage/sources/proposalWords.tsx:289
+#: src/components/manage/sources/proposalWords.tsx:297
 #, js-format
 msgid "The %s could not be read in full"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:293
+#: src/components/manage/sources/proposalWords.tsx:301
 msgid "Always ignored"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:303
+#: src/components/manage/sources/proposalWords.tsx:311
 #, js-format
-msgid "%s work is being added. Look under Added to see it arrive."
-msgid_plural "%s works are being added. Look under Added to see them arrive."
+msgid "%s work is being added as a draft. Look under Added to see it arrive, and publish it there."
+msgid_plural "%s works are being added as drafts. Look under Added to see them arrive, and publish them there."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:311
+#: src/components/manage/sources/proposalWords.tsx:319
+#, js-format
+msgid "%s work is in the catalogue now."
+msgid_plural "%s works are in the catalogue now."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:327
 #, js-format
 msgid "%s work is being taken back."
 msgid_plural "%s works are being taken back."
@@ -16384,7 +16394,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:319
+#: src/components/manage/sources/proposalWords.tsx:335
 #, js-format
 msgid "%s work skipped."
 msgid_plural "%s works skipped."
@@ -16392,7 +16402,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:322
+#: src/components/manage/sources/proposalWords.tsx:338
 #, js-format
 msgid "%s work will be ignored from now on."
 msgid_plural "%s works will be ignored from now on."
@@ -16400,7 +16410,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:330
+#: src/components/manage/sources/proposalWords.tsx:346
 #, js-format
 msgid "%s work put back."
 msgid_plural "%s works put back."
@@ -16408,7 +16418,15 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:336
+#: src/components/manage/sources/proposalWords.tsx:354
+#, js-format
+msgid "%s work could not be published now and was left as it is."
+msgid_plural "%s works could not be published now and were left as they are."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:364
 #, js-format
 msgid "%s had changed in the meantime and was left as it is."
 msgid_plural "%s had changed in the meantime and were left as they are."
@@ -16539,77 +16557,97 @@ msgstr ""
 msgid "Being removed. This goes on when you leave the page."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:130
+#: src/components/manage/sources/ReviewList.tsx:132
 msgid "Leave without saving your corrections?"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:131
+#: src/components/manage/sources/ReviewList.tsx:133
 msgid "Discard them"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:291
+#: src/components/manage/sources/ReviewList.tsx:293
 #, js-format
 msgid "Add %s work as a draft? Only people who look after the Library see it until it is published, and you can take it back."
 msgid_plural "Add %s works as drafts? Only people who look after the Library see them until they are published, and you can take them back."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ReviewList.tsx:299
+#: src/components/manage/sources/ReviewList.tsx:301
 msgid "Add them"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:307
+#: src/components/manage/sources/ReviewList.tsx:309
 #, js-format
 msgid "Take back %s work? Its draft is deleted, unless somebody has worked on it."
 msgid_plural "Take back %s works? Their drafts are deleted, except those that somebody has worked on."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ReviewList.tsx:314
+#: src/components/manage/sources/ReviewList.tsx:316
 msgid "The files stay where they are."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:315
-#: src/components/manage/sources/ReviewList.tsx:555
+#: src/components/manage/sources/ReviewList.tsx:317
+#: src/components/manage/sources/ReviewList.tsx:586
 msgid "Take back"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:380
+#: src/components/manage/sources/ReviewList.tsx:324
+msgid "Publish every draft in this list?"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:327
+#, js-format
+msgid "Publish %s work?"
+msgid_plural "Publish %s works?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/sources/ReviewList.tsx:332
+msgid "Everybody can then find them in the catalogue."
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:333
+msgid "Everybody who logs in can then find them in the catalogue."
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:401
 msgid "Search titles and authors"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:381
+#: src/components/manage/sources/ReviewList.tsx:402
 msgid "Search titles, authors and files"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:385
+#: src/components/manage/sources/ReviewList.tsx:406
 msgid "Title or author"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:386
+#: src/components/manage/sources/ReviewList.tsx:407
 msgid "Title, author or file"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:418
+#: src/components/manage/sources/ReviewList.tsx:439
 msgid "Loading works…"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:422
+#: src/components/manage/sources/ReviewList.tsx:443
 msgid "Nothing here matches your search."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:424
+#: src/components/manage/sources/ReviewList.tsx:445
 msgid "Nothing left to review."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:425
+#: src/components/manage/sources/ReviewList.tsx:446
 msgid "Nothing here."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:449
+#: src/components/manage/sources/ReviewList.tsx:470
 #, js-format
 msgid "Select the %s work on this page"
 msgid_plural "Select the %s works on this page"
@@ -16617,48 +16655,48 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:467
+#: src/components/manage/sources/ReviewList.tsx:488
 #, js-format
 msgid "Select all %s in this list"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:519
+#: src/components/manage/sources/ReviewList.tsx:540
 msgid "Each file is a work of its own now."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:536
+#: src/components/manage/sources/ReviewList.tsx:557
 msgid "Selected works"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:542
+#: src/components/manage/sources/ReviewList.tsx:563
 #, js-format
 msgid "%s selected"
 msgid_plural "%s selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ReviewList.tsx:547
+#: src/components/manage/sources/ReviewList.tsx:568
 msgid "Put back"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:567
+#: src/components/manage/sources/ReviewList.tsx:598
 msgid "Add as drafts"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:570
+#: src/components/manage/sources/ReviewList.tsx:601
 msgid "Skip"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:574
+#: src/components/manage/sources/ReviewList.tsx:605
 msgid "Always ignore"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:587
+#: src/components/manage/sources/ReviewList.tsx:618
 msgid "They are one work now."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:591
+#: src/components/manage/sources/ReviewList.tsx:622
 msgid "Put together"
 msgstr ""
 

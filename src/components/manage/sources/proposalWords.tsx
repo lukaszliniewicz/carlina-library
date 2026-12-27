@@ -193,6 +193,14 @@ const keptSentence = (reason: string): string =>
         'free-library',
     );
 
+/** Whether the work has arrived and waits to be published. */
+export const isDraft = ({ draft }: Proposal): boolean =>
+    draft?.state === 'made' &&
+    !draft.attached &&
+    !!draft.item &&
+    'status' in draft.item &&
+    draft.item.status === 'draft';
+
 function draftLine({ state, item }: Draft): ReactNode {
     if (state === 'creating') return __('Being added…', 'free-library');
     if (state === 'taking_back') return __('Being taken back…', 'free-library');
@@ -301,8 +309,16 @@ export function doneSentence(action: ProposalAction, done: number, changed: numb
         accept: () =>
             /* translators: %s: number of works. */
             _n(
-                '%s work is being added. Look under Added to see it arrive.',
-                '%s works are being added. Look under Added to see them arrive.',
+                '%s work is being added as a draft. Look under Added to see it arrive, and publish it there.',
+                '%s works are being added as drafts. Look under Added to see them arrive, and publish them there.',
+                done,
+                'free-library',
+            ),
+        publish: () =>
+            /* translators: %s: number of works. */
+            _n(
+                '%s work is in the catalogue now.',
+                '%s works are in the catalogue now.',
                 done,
                 'free-library',
             ),
@@ -331,15 +347,27 @@ export function doneSentence(action: ProposalAction, done: number, changed: numb
     }[action]();
     const first = done || !changed ? sprintf(said, number) : '';
     if (!changed) return first;
-    const left = sprintf(
-        /* translators: %s: number of works. */
-        _n(
-            '%s had changed in the meantime and was left as it is.',
-            '%s had changed in the meantime and were left as they are.',
-            changed,
-            'free-library',
-        ),
-        count(changed),
-    );
+    const left =
+        action === 'publish'
+            ? sprintf(
+                  /* translators: %s: number of works. */
+                  _n(
+                      '%s work could not be published now and was left as it is.',
+                      '%s works could not be published now and were left as they are.',
+                      changed,
+                      'free-library',
+                  ),
+                  count(changed),
+              )
+            : sprintf(
+                  /* translators: %s: number of works. */
+                  _n(
+                      '%s had changed in the meantime and was left as it is.',
+                      '%s had changed in the meantime and were left as they are.',
+                      changed,
+                      'free-library',
+                  ),
+                  count(changed),
+              );
     return first ? `${first} ${left}` : left;
 }
