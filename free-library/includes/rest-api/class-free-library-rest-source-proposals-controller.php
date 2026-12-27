@@ -408,7 +408,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		if ( 'ok' !== $result['state'] ) {
 			return $this->refusal( $result );
 		}
-		$this->checks()?->settle( (string) $request['uuid'] );
+		$this->checks()?->settle( (string) $request['uuid'], array_keys( (array) $request->get_param( 'edits' ) ) );
 		return $this->answer_rows( $this->saved_rows( array( (string) $request['uuid'] ) ) );
 	}
 

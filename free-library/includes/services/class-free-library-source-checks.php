@@ -235,7 +235,8 @@ final class Free_Library_Source_Checks {
 				}
 				$answer = array_map( 'intval', $counts ) + array( 'remaining' => $left );
 				if ( $next && $left > 0 ) {
-					$packet = $this->claim_locked( $tables, $run_id, $size );
+					// The same call sent again finds the packet it was given by the token that follows from its own.
+					$packet = $this->claim_locked( $tables, $run_id, $size, hash( 'sha256', 'next ' . $token ) );
 					// The answers are written: a packet that cannot be made is claimed later.
 					if ( ! isset( $packet['reason_code'] ) && $packet['works'] ) {
 						$answer['next'] = array( 'run' => $run ) + $packet;
@@ -368,7 +369,7 @@ final class Free_Library_Source_Checks {
 				$more     = false;
 				do {
 					$works = $this->rows(
-						"SELECT k.id, k.proposal_uuid, k.answer FROM {$tables['works']} k INNER JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE k.run_id = %d AND k.state = 'changed' AND p.proposal_state IN ( 'open', 'deferred' ) AND s.readiness_state <> 'quarantined' AND k.id > %d ORDER BY k.id ASC LIMIT 100",
+						"SELECT k.id, k.proposal_uuid, k.state, k.answer, k.updated_at FROM {$tables['works']} k INNER JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE k.run_id = %d AND ( k.state = 'changed' OR ( k.state IN ( 'out', 'waiting' ) AND k.answer IS NOT NULL ) ) AND p.proposal_state IN ( 'open', 'deferred' ) AND s.readiness_state <> 'quarantined' AND k.id > %d ORDER BY k.id ASC LIMIT 100",
 						array( $run_id, $after )
 					);
 					if ( null === $works ) {
@@ -413,10 +414,11 @@ final class Free_Library_Source_Checks {
 	/**
 	 * After a person's edit: see Free_Library_Source_Check_Edits::settle().
 	 *
-	 * @param string $proposal_uuid Proposal.
+	 * @param string            $proposal_uuid Proposal.
+	 * @param array<int,string> $fields        Fields the person set or took back.
 	 */
-	public function settle( string $proposal_uuid ): void {
-		$this->edits->settle( $proposal_uuid );
+	public function settle( string $proposal_uuid, array $fields ): void {
+		$this->edits->settle( $proposal_uuid, $fields );
 	}
 
 	/** Whether the upgrade has made the run tables. */
@@ -485,13 +487,26 @@ final class Free_Library_Source_Checks {
 	 * @param array<string,string> $tables Table names.
 	 * @param int                  $run_id Run.
 	 * @param int                  $size   Most works.
+	 * @param string|null          $token  Token of the packet; works that are out under it are handed out again. A new one without.
 	 * @return array<string,mixed> `works` and `remaining`, with `token` and `until` when there are works.
 	 */
-	private function claim_locked( array $tables, int $run_id, int $size ): array {
+	private function claim_locked( array $tables, int $run_id, int $size, ?string $token = null ): array {
 		$now   = (string) $this->now();
 		$until = gmdate( 'Y-m-d H:i:s', (int) strtotime( $now . ' UTC' ) + self::LEASE );
-		$token = bin2hex( random_bytes( 24 ) );
 		$taken = array();
+		$held  = null === $token ? array() : $this->rows( "SELECT id, proposal_uuid, state FROM {$tables['works']} WHERE run_id = %d AND token_hash = %s ORDER BY id ASC", array( $run_id, hash( 'sha256', $token ) ) );
+		if ( null === $held ) {
+			return Free_Library_Source_Check_Format::unavailable();
+		}
+		if ( $held && array( 'out' ) === array_values( array_unique( array_column( $held, 'state' ) ) ) ) {
+			$size  = 0;
+			$taken = array_column( $held, 'proposal_uuid', 'id' );
+			if ( null === $this->write( "UPDATE {$tables['works']} SET out_until = %s WHERE run_id = %d AND token_hash = %s", array( $until, $run_id, hash( 'sha256', $token ) ) ) ) {
+				return Free_Library_Source_Check_Format::unavailable();
+			}
+		} elseif ( null === $token || $held ) {
+			$token = bin2hex( random_bytes( 24 ) );
+		}
 		while ( count( $taken ) < $size ) {
 			$free = $this->rows(
 				"SELECT k.id, k.proposal_uuid FROM {$tables['works']} k WHERE k.run_id = %d AND ( k.state = 'waiting' OR ( k.state = 'out' AND k.out_until < %s ) ) AND NOT EXISTS (SELECT 1 FROM {$tables['works']} o WHERE o.proposal_uuid = k.proposal_uuid AND o.id <> k.id AND o.state = 'out' AND o.out_until >= %s) ORDER BY k.id ASC LIMIT %d",
@@ -526,6 +541,13 @@ final class Free_Library_Source_Checks {
 			if ( $good && null === $this->write(
 				"UPDATE {$tables['works']} SET state = 'out', token_hash = %s, out_until = %s, updated_at = %s WHERE id IN ( " . Free_Library_Source_Check_Edits::list_of( $good, '%d' ) . ' )',
 				array_merge( array( hash( 'sha256', $token ), $until, $now ), array_keys( $good ) )
+			) ) {
+				return Free_Library_Source_Check_Format::unavailable();
+			}
+			// Another run whose time for a work was over gets it back unanswered, so that its late answer cannot undo this one.
+			if ( $good && null === $this->write(
+				"UPDATE {$tables['works']} SET state = 'waiting', token_hash = NULL, out_until = NULL WHERE state = 'out' AND run_id <> %d AND proposal_uuid IN ( " . Free_Library_Source_Check_Edits::list_of( $good, '%s' ) . ' )',
+				array_merge( array( $run_id ), array_values( $good ) )
 			) ) {
 				return Free_Library_Source_Check_Format::unavailable();
 			}

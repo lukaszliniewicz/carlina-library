@@ -1039,6 +1039,16 @@ test('what an agent checked has a list of its own, and a whole check can be take
     await press('Take back');
     expect(sent()).toHaveLength(0);
 
+    // Corrections that somebody is typing are not thrown away unasked.
+    await press('Edit: Work 1');
+    await type(host.querySelector<HTMLInputElement>(`#fl-work-${uuid(1)}-title`)!, 'Typing');
+    mockConfirm.mockClear().mockResolvedValueOnce(false);
+    await press('Take back');
+    expect(mockConfirm.mock.calls).toEqual([
+        [expect.objectContaining({ message: 'Leave without saving your corrections?' })],
+    ]);
+    expect(sent()).toHaveLength(0);
+
     await press('Take back');
     expect(sent().map(({ path }) => path)).toEqual(
         Array(2).fill(`source-checks/${uuid(900)}/undo`),

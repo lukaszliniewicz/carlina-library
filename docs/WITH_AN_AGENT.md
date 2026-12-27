@@ -29,8 +29,9 @@ Every step below works without.
 
 ## 1. Install it
 
-Follow [CONTAINER.md](CONTAINER.md). Write the database password straight into
-`.env` without printing it, and keep that file readable for its owner only:
+Follow [CONTAINER.md](CONTAINER.md), but put `env.example` into the folder under
+its own name. Make `.env` from it with the database password written straight
+into the file, without printing it, and readable for its owner only:
 
 ```bash
 umask 077

@@ -447,6 +447,7 @@ export function ReviewList({
                     client={client.checks}
                     source={source}
                     disabled={busy}
+                    mayLeave={mayLeave}
                     onUndone={(sentence) => {
                         tell(sentence);
                         setAttempt((value) => value + 1);

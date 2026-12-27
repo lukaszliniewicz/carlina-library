@@ -52,11 +52,13 @@ interface Props {
     client: ChecksClient;
     source: string;
     disabled: boolean;
+    /** Whether corrections that are being typed may be given up. */
+    mayLeave: () => Promise<boolean>;
     /** Called with a sentence once the works have changed. */
     onUndone: (sentence: string) => void;
 }
 
-export function CheckRuns({ client, source, disabled, onUndone }: Props) {
+export function CheckRuns({ client, source, disabled, mayLeave, onUndone }: Props) {
     const { confirm } = useNotifications();
     const [runs, setRuns] = useState<CheckRun[]>([]);
     const [error, setError] = useState('');
@@ -73,6 +75,7 @@ export function CheckRuns({ client, source, disabled, onUndone }: Props) {
     useEffect(() => void read(), [read]);
 
     const undo = async ({ run }: CheckRun) => {
+        if (!(await mayLeave())) return;
         const sure = await confirm({
             message: __(
                 'Take back what the agent corrected in this check? What people have corrected since stays, and so do works that were added.',

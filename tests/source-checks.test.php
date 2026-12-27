@@ -227,7 +227,7 @@ ok( $world->checks->release( 7, $next['run'], $later['next']['token'] ), 'releas
 
 // A person overrides everything the agent did: the filter lets go.
 $world->review->edit( $world->review->row( 'Typed by hand' ), array( 'authors' => array( 'My Own' ), 'language' => 'fr', 'series' => 'Hills' ) );
-$world->checks->settle( $ids[0] );
+$world->checks->settle( $ids[0], array( 'authors', 'language', 'series' ) );
 proposal_store_assert( ! isset( $world->checks->made_by_agent( $world->review->list()['rows'] )[ $ids[0] ] ), 'no correction stands' );
 proposal_store_same( 1, $world->review->list( 'by_agent' )['total'], 'only the doubt is left' );
 
@@ -305,6 +305,69 @@ proposal_store_same( array( 1, 0 ), array( $sent['changed'], $sent['left_as_edit
 ok( $stop->checks->undo( 7, $run['run'] ), 'and undone' );
 proposal_store_assert( empty( $stop->payload( $stop->id( 'Alone' ) )['edits'] ), 'null takes the edit back' );
 
+// The same without sending it again: undo finds what was written.
+$stop->review->world->db->fail_write = "SET state = 'changed'";
+$run    = ok( $stop->checks->start( 7, null, 'to_review', true ), 'start' );
+refused( 'transient_failure', $stop->checks->submit( 7, $run['run'], $run['token'], $answer ), 'the record fails' );
+$back = ok( $stop->checks->undo( 7, $run['run'] ), 'undo at once' );
+proposal_store_same( array( 1, 0 ), array( $back['undone'], $back['left_as_edited'] ), 'counted' );
+proposal_store_assert( empty( $stop->payload( $stop->id( 'Alone' ) )['edits'] ), 'and taken back' );
+
+// Whose a value is.
+$own = new Checks_World();
+$own->review->file( 1, 'root/a.epub', 'First' );
+$own->review->scan();
+$uuid    = $own->id( 'First' );
+$correct = static function ( string $title, string $time ) use ( $own, $uuid ): string {
+	$own->now = $time;
+	$run      = ok( $own->checks->start( 7, null, 'to_review', true ), 'start' );
+	ok( $own->checks->submit( 7, $run['run'], $run['token'], array( array( 'id' => $uuid, 'set' => array( 'title' => $title ) ) ) ), "correct to {$title}" );
+	return $run['run'];
+};
+$title   = static fn(): string => $own->payload( $uuid )['edits']['title'] ?? 'First';
+$one     = $correct( 'Second', '2026-03-02 10:00:00' );
+$two     = $correct( 'Third', '2026-03-02 11:00:00' );
+$three   = $correct( 'Second', '2026-03-02 12:00:00' );
+ok( $own->checks->undo( 7, $one ), 'undo the first' );
+proposal_store_same( 'Second', $title(), 'the same value of a later run stays' );
+ok( $own->checks->undo( 7, $three ), 'undo the last' );
+proposal_store_same( 'Third', $title(), 'what stood before it' );
+ok( $own->checks->undo( 7, $two ), 'undo the one between' );
+proposal_store_same( 'First', $title(), 'a run that was undone earlier does not come back' );
+$correct( 'Second', '2026-03-02 13:00:00' );
+$own->review->edit( $own->review->row( 'Second' ), array( 'title' => 'Mine' ) );
+$own->checks->settle( $uuid, array( 'title' ) );
+$own->review->edit( $own->review->row( 'Mine' ), array( 'title' => 'Second' ) );
+$own->checks->settle( $uuid, array( 'title' ) );
+$run = ok( $own->checks->start( 7, null, 'to_review', true ), 'start' );
+proposal_store_same( array( 'title' ), $run['works'][0]['settled'], 'what a person types again is theirs' );
+
+// The same call again answers with the same next packet.
+$twice = new Checks_World();
+foreach ( array( 1, 2, 3, 4 ) as $i ) {
+	$twice->review->file( $i, "root/{$i}.epub", "T{$i}" );
+}
+$twice->review->scan();
+$run   = ok( $twice->checks->start( 7, null, 'to_review', false, 1 ), 'start' );
+$first = ok( $twice->checks->submit( 7, $run['run'], $run['token'], all_right( $run ), true, 1 ), 'submit' );
+$again = ok( $twice->checks->submit( 7, $run['run'], $run['token'], all_right( $run ), true, 1 ), 'the answer was lost' );
+proposal_store_same( array( $first['next']['token'], $first['next']['works'] ), array( $again['next']['token'], $again['next']['works'] ), 'the same packet' );
+proposal_store_same( 1, $twice->count( "SELECT COUNT(*) FROM wp_free_library_check_works WHERE state = 'out'" ), 'and no other is out' );
+$next  = ok( $twice->checks->submit( 7, $run['run'], $first['next']['token'], all_right( $first['next'] ), true, 1 ), 'go on' );
+$late  = ok( $twice->checks->submit( 7, $run['run'], $run['token'], all_right( $run ), true, 1 ), 'the first call, very late' );
+proposal_store_assert( ! in_array( $late['next']['token'], array( $first['next']['token'], $next['next']['token'] ), true ), 'a token is never given to two packets' );
+
+// A work whose time is over goes to another run, and the late answer no longer counts.
+$slow = new Checks_World();
+$slow->review->file( 1, 'root/a.epub', 'Slow' );
+$slow->review->scan();
+$old       = ok( $slow->checks->start( 7 ), 'start' );
+$slow->now = '2026-03-01 11:00:00';
+$new       = ok( $slow->checks->start( 8 ), 'another person starts' );
+ok( $slow->checks->submit( 8, $new['run'], $new['token'], array( array( 'id' => $slow->id( 'Slow' ), 'set' => array( 'title' => 'Newer' ) ) ) ), 'and answers' );
+refused( 'stale_token', $slow->checks->submit( 7, $old['run'], $old['token'], array( array( 'id' => $old['works'][0]['id'], 'set' => array( 'title' => 'Older' ) ) ) ), 'too late' );
+proposal_store_same( 'Newer', $slow->payload( $new['works'][0]['id'] )['edits']['title'], 'the newer answer stays' );
+
 // Before the upgrade has made the tables nothing breaks.
 $bare = new Checks_World();
 $bare->review->file( 1, 'root/a.epub', 'Alone' );
@@ -313,7 +376,7 @@ $bare->review->world->db->db->exec( 'DROP TABLE wp_free_library_check_works; DRO
 refused( 'checks_not_ready', $bare->checks->start( 7 ), 'the tools say the tables are missing' );
 proposal_store_same( array(), $bare->checks->made_by_agent( $bare->review->list()['rows'] ), 'rows carry nothing' );
 proposal_store_same( 0, $bare->review->list( 'by_agent' )['total'], 'the filter is empty' );
-$bare->checks->settle( $bare->id( 'Alone' ) );
+$bare->checks->settle( $bare->id( 'Alone' ), array( 'title' ) );
 proposal_store_assert( ! $bare->checks->tables_exist(), 'and the upgrade can tell' );
 
 // Two thousand works start in one call and are claimed in packets.
