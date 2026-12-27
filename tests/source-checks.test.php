@@ -148,6 +148,7 @@ proposal_store_same( array( 'Ann Author' ), $first['found']['authors'], 'authors
 proposal_store_same( '9780306406157', $first['found']['isbn'], 'one ISBN' );
 proposal_store_same( 'pdf_info', $first['from']['title'], 'where the title is from' );
 proposal_store_assert( str_contains( $first['pages'], 'Story 1' ) && ! isset( $first['picture'] ) && ! isset( $first['settled'] ) && ! isset( $first['found']['doi'] ), 'the excerpt, and nothing empty' );
+proposal_store_same( array( 'published', 'publisher' ), $first['missing'], 'what it does not have is named' );
 proposal_store_assert( ! str_contains( json_encode( $world->review->list() ), 'first page of' ), 'no excerpt in the list' );
 proposal_store_assert( ! str_contains( implode( '', $world->review->world->column( 'SELECT payload FROM wp_free_library_source_proposals' ) ), 'first page of' ), 'no excerpt in a proposal' );
 

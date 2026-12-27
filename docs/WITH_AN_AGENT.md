@@ -107,7 +107,9 @@ nothing is left. The instructions come with the first works.
 - A scan without text can be looked at with `picture`.
 - What a person has corrected stays as it is.
 - A small, inexpensive model is enough for this. In a trial with two hundred
-  books it did about as well as a larger one.
+  books it did about as well as a larger one, for about 3,500 tokens a book.
+- Several agents can work on the same check at the same time. Each says `start`
+  and gets other works.
 
 Then look at the list with `library_source_review`, `list`. Things only you will
 notice belong here: two rows that are one book (`merge`), one row that is two

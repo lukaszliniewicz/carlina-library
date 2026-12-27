@@ -22617,3 +22617,142 @@ msgstr ""
 msgid "%s work could not be published now and was left as it is."
 msgid_plural "%s works could not be published now and were left as they are."
 msgstr[0] ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:276
+msgid "The request is incomplete or a value in it is not valid."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:278
+msgid "This run belongs to somebody else. Start your own."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:279
+msgid "This run or source does not exist."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:280
+msgid "There is nothing to check. Works that an earlier run answered are left out unless you ask for them again."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:281
+msgid "These works were given back or handed out again. Claim works anew."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:282
+msgid "This run was undone."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:283
+msgid "Another check is being written. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:285
+msgid "The tables for check runs are missing. Open the administration or run wp free-library upgrade."
+msgstr ""
+
+#. translators: 1: identifier of a work, 2: what is wrong with its answer.
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:290
+#, php-format
+msgid "Nothing was written. The answer for %1$s %2$s."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:310
+msgid "There is no such page to show."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:101
+msgid "An agent, from the first pages"
+msgstr ""
+
+#: src/components/manage/sources/CheckRuns.tsx:11
+msgid "Taken back."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/CheckRuns.tsx:14
+#, js-format
+msgid "%s checked"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/CheckRuns.tsx:16
+#, js-format
+msgid "%s corrected"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/CheckRuns.tsx:20
+#, js-format
+msgid "%s not settled"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/CheckRuns.tsx:23
+#, js-format
+msgid "%s still to check"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/CheckRuns.tsx:30
+#, js-format
+msgid "The details of %s work are as they were."
+msgid_plural "The details of %s works are as they were."
+msgstr[0] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/CheckRuns.tsx:41
+#, js-format
+msgid "%s is in the Library already and stays as it is."
+msgid_plural "%s are in the Library already and stay as they are."
+msgstr[0] ""
+
+#: src/components/manage/sources/CheckRuns.tsx:80
+msgid "Take back what the agent corrected in this check? What people have corrected since stays, and so do works that were added."
+msgstr ""
+
+#: src/components/manage/sources/CheckRuns.tsx:108
+msgid "Checks by an agent"
+msgstr ""
+
+#. translators: 1: date and time, 2: name of a person.
+#: src/components/manage/sources/CheckRuns.tsx:119
+#, js-format
+msgid "%1$s, for %2$s:"
+msgstr ""
+
+#: src/components/manage/sources/ProposalRow.tsx:165
+#: src/components/manage/sources/ProposalRow.tsx:170
+msgid "Take back what the agent corrected"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:23
+msgid "Checked by an agent"
+msgstr ""
+
+#. translators: 1: a detail such as "year", 2: what it was before.
+#: src/components/manage/sources/proposalWords.tsx:227
+#, js-format
+msgctxt "corrected detail of a book"
+msgid "%1$s (was %2$s)"
+msgstr ""
+
+#. translators: %s: a detail such as "year".
+#: src/components/manage/sources/proposalWords.tsx:233
+#, js-format
+msgctxt "corrected detail of a book"
+msgid "%s (was empty)"
+msgstr ""
+
+#. translators: %s: corrected details, such as "year (was 2004), publisher (was empty)".
+#: src/components/manage/sources/proposalWords.tsx:245
+#, js-format
+msgid "An agent corrected: %s"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:261
+msgid "An agent could not settle:"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:564
+msgid "The details are as they were."
+msgstr ""

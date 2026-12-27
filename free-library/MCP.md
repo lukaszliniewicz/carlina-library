@@ -423,7 +423,8 @@ file. The server chooses the works, hands out packets and writes the
 corrections; no model runs on the server.
 
 1. `start` takes a `filter` (`to_review`, `check` or `all_open`), perhaps one
-   `source`, and answers the first packet with instructions. Works that an
+   `source`, and answers the first packet with instructions. A work of a packet
+   has what was `found`, where it came `from`, what is `missing`, and the `pages`. Works that an
    earlier run answered are left out unless `again` is true. An open run of the
    same person, source and filter goes on.
 2. `submit` takes the `run`, the packet's `token` and one answer for every work:

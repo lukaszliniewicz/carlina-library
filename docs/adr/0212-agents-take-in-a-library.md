@@ -28,6 +28,9 @@ e-book, a shop or a conversion. The book's own title and copyright pages settle 
 ## Consequences
 
 - The scan reads every file once more after this version, to keep the excerpts.
-- The first trial, over 206 works with reference answers made from the books: right titles rose from 157 to 181, authors from 167 to 197, years from 91 to 171, languages from 185 to 205 and ISBNs from 139 to 174. Eight values that had been
-  right were changed, four of them because an e-book states two years. The excerpts take about 500 tokens a work.
+- Measured through the tool itself, over 206 works with reference answers made from the books, by three agents with a small model side by side: right titles rose from 157 to 191, authors from 167 to 196, years from 91 to 152, languages from
+  185 to 204 and ISBNs from 139 to 173. Eight values that had been right were changed, five of them years. It took five minutes and about 3,500 tokens a work, everything included. No answer was refused. Undoing the whole check put every
+  value back as it was.
+- Most years that are still wrong are not printed on the first pages. A lookup by ISBN can settle some of them.
+- A packet names the fields that are missing. In a first round without that, fourteen ISBNs that stood in the excerpts were overlooked.
 - Works that are already in the catalogue are not checked this way yet.
