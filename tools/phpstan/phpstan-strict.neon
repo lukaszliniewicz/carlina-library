@@ -103,6 +103,7 @@ parameters:
 		- ../../free-library/includes/mcp/class-free-library-mcp-connect-adapter.php
 		- ../../free-library/includes/mcp/class-free-library-mcp-oauth-projection.php
 		- ../../free-library/includes/mcp/class-free-library-mcp-tool-result.php
+		- ../../free-library/includes/mcp/class-free-library-mcp-source-tools.php
 		- ../../free-library/includes/mcp/class-free-library-mcp-private-pdf-envelope.php
 		- ../../free-library/includes/services/class-free-library-delegated-upload-authority.php
 		- ../../free-library/includes/services/class-free-library-delegated-upload-service.php

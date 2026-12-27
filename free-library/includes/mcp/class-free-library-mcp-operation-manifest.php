@@ -59,6 +59,12 @@ final class Free_Library_MCP_Operation_Manifest {
 	/** Actions of library_toc that change nothing. */
 	const TOC_READS = array( 'read', 'contributions' );
 
+	/** Actions of the source tools that change nothing. */
+	const SOURCE_READS = array(
+		'library_sources'       => array( 'overview', 'connection', 'folders', 'copying', 'removal' ),
+		'library_source_review' => array( 'list' ),
+	);
+
 	/** Translation-review actions that are already side-effect-free reads. */
 	const TRANSLATION_REVIEW_READS = array( 'summary', 'items', 'item', 'history', 'version', 'suggestions' );
 
@@ -72,6 +78,8 @@ final class Free_Library_MCP_Operation_Manifest {
 		'library_toc',
 		'library_translation_runs',
 		'library_translation_review',
+		'library_sources',
+		'library_source_review',
 	);
 
 	/** Native tools whose calls can mutate state and accept dry-run previews. */
@@ -84,6 +92,8 @@ final class Free_Library_MCP_Operation_Manifest {
 		'library_toc',
 		'library_translation_runs',
 		'library_translation_review',
+		'library_sources',
+		'library_source_review',
 	);
 
 	/**
@@ -163,6 +173,8 @@ final class Free_Library_MCP_Operation_Manifest {
 			'library_ensure',
 			'library_get',
 			'library_shortcode',
+			'library_sources',
+			'library_source_review',
 			'library_toc',
 			'library_translation_runs',
 			'library_translation_review',
@@ -278,6 +290,9 @@ final class Free_Library_MCP_Operation_Manifest {
 			if ( 'library_translation_review' === $tool && in_array( $selector, self::TRANSLATION_REVIEW_READS, true ) ) {
 				throw new InvalidArgumentException( 'A review read cannot be previewed.' );
 			}
+			if ( self::is_source_read( $tool, $selector ) ) {
+				throw new InvalidArgumentException( 'A source read cannot be previewed.' );
+			}
 			$preview = true;
 		}
 
@@ -333,6 +348,9 @@ final class Free_Library_MCP_Operation_Manifest {
 		if ( 'library_translation_review' === $normalized['tool'] && in_array( $normalized['arguments']['action'] ?? '', self::TRANSLATION_REVIEW_READS, true ) ) {
 			throw new InvalidArgumentException( 'A translation review read cannot be previewed.' );
 		}
+		if ( self::is_source_read( $normalized['tool'], $normalized['arguments']['action'] ?? '' ) ) {
+			throw new InvalidArgumentException( 'A source read cannot be previewed.' );
+		}
 
 		$normalized['preview'] = true;
 
@@ -378,6 +396,8 @@ final class Free_Library_MCP_Operation_Manifest {
 			'library_toc'                => array( 'read', 'replace_draft', 'publish', 'contributions', 'describe' ),
 			'library_translation_runs'   => array( 'start', 'overview', 'list', 'status', 'claim', 'get_batch', 'renew', 'release', 'submit', 'cancel', 'delete' ),
 			'library_translation_review' => array( 'summary', 'items', 'item', 'save', 'publish', 'check', 'withdraw', 'discard', 'history', 'version', 'confirm', 'accept', 'return', 'restore', 'suggestions', 'decide_suggestion' ),
+			'library_sources'            => array( 'overview', 'setup', 'connect', 'connection', 'disconnect', 'folders', 'add', 'reconnect', 'scan', 'pause', 'resume', 'cancel', 'schedule', 'lookups', 'confirm_absent', 'copying', 'copy', 'stop_copying', 'removal', 'remove' ),
+			'library_source_review'      => array( 'list', 'correct', 'merge', 'split', 'skip', 'ignore', 'restore', 'add', 'take_back', 'publish', 'attach' ),
 			'library_private_pdf_import' => array( 'preflight', 'stage', 'process', 'finalize', 'status' ),
 		);
 	}
@@ -512,6 +532,10 @@ final class Free_Library_MCP_Operation_Manifest {
 			$scopes[] = self::SCOPE_CONTENT_WRITE;
 		}
 
+		if ( isset( self::SOURCE_READS[ $tool ] ) && ! self::is_source_read( $tool, $selector ) ) {
+			$scopes[] = self::SCOPE_CONTENT_WRITE;
+		}
+
 		if ( 'library_upload' === $tool && in_array( $selector, array( 'gdrive_upload_url', 'youtube_upload_url', 'process_gdrive_file' ), true ) ) {
 			$scopes[] = self::SCOPE_IMPORT;
 		}
@@ -522,6 +546,17 @@ final class Free_Library_MCP_Operation_Manifest {
 		}
 
 		return self::unique_scopes( $scopes );
+	}
+
+	/**
+	 * Whether a call of a source tool changes nothing.
+	 *
+	 * @param string $tool     Native tool name.
+	 * @param mixed  $selector Its action.
+	 * @return bool
+	 */
+	private static function is_source_read( string $tool, $selector ): bool {
+		return in_array( $selector, self::SOURCE_READS[ $tool ] ?? array(), true );
 	}
 
 	/**
@@ -549,7 +584,7 @@ final class Free_Library_MCP_Operation_Manifest {
 	 * @return string|null Selector key or null for an unsupported family.
 	 */
 	private static function selector_key( string $tool ): ?string {
-		if ( in_array( $tool, array( 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_private_pdf_import', 'library_upload' ), true ) ) {
+		if ( in_array( $tool, array( 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_sources', 'library_source_review', 'library_private_pdf_import', 'library_upload' ), true ) ) {
 			return 'action';
 		}
 

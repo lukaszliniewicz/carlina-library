@@ -27,6 +27,7 @@ $GLOBALS['mcp_test_lms_owned_items'] = array( 99 );
 $GLOBALS['mcp_test_item_edit_allowed'] = true;
 $GLOBALS['mcp_test_translation_runs'] = true;
 $GLOBALS['mcp_test_review_enabled'] = true;
+$GLOBALS['mcp_test_manage_sources'] = true;
 $GLOBALS['mcp_test_current_user_id'] = 7;
 $GLOBALS['mcp_test_approved_actor_ids'] = array();
 $GLOBALS['mcp_test_filters'] = array(
@@ -185,6 +186,10 @@ function free_library_is_editor_or_admin( $user_id = null ) {
         return $GLOBALS['mcp_test_approved'] && ( current_user_can( 'edit_others_posts' ) || current_user_can( 'manage_options' ) );
     }
     return $GLOBALS['mcp_test_approved'] && in_array( $uid, $GLOBALS['mcp_test_approved_actor_ids'], true );
+}
+function free_library_user_can_manage_sources( $user_id = 0 ) {
+    $uid = $user_id > 0 ? (int) $user_id : get_current_user_id();
+    return $GLOBALS['mcp_test_manage_sources'] && $GLOBALS['mcp_test_approved'] && ( 7 === $uid || in_array( $uid, $GLOBALS['mcp_test_approved_actor_ids'], true ) );
 }
 function free_library_translation_runs_feature_enabled() {
     return $GLOBALS['mcp_test_translation_runs'];
@@ -623,7 +628,7 @@ foreach ( $tools as $tool_definition ) {
 }
 mcp_assert( ! isset( $tools_by_name['library_maintenance'] ), 'The retired maintenance tool is absent from the advertised tools.' );
 mcp_assert( ! in_array( 'encryption_queue', $tools_by_name['library_list']['inputSchema']['properties']['resource']['enum'], true ) && ! in_array( 'og_image_queue', $tools_by_name['library_list']['inputSchema']['properties']['resource']['enum'], true ), 'Listing omits the retired encryption and OG image queues.' );
-mcp_assert( $tool_names === array( 'library_create', 'library_delete', 'library_ensure', 'library_get', 'library_shortcode', 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_list', 'library_preview', 'library_private_pdf_import', 'library_search', 'library_update', 'library_upload' ), 'Tool order should be deterministic.' );
+mcp_assert( $tool_names === array( 'library_create', 'library_delete', 'library_ensure', 'library_get', 'library_shortcode', 'library_sources', 'library_source_review', 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_list', 'library_preview', 'library_private_pdf_import', 'library_search', 'library_update', 'library_upload' ), 'Tool order should be deterministic.' );
 foreach ( $tools as $tool ) {
     mcp_assert( isset( $tool['inputSchema']['type'] ) && 'object' === $tool['inputSchema']['type'], 'Every MCP tool inputSchema must declare top-level type=object for SDK compatibility: ' . $tool['name'] );
 }

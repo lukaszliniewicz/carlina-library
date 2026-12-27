@@ -14,6 +14,7 @@ require_once __DIR__ . '/mcp/class-free-library-mcp-tool-schemas.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-connect-adapter.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-oauth-projection.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-tool-result.php';
+require_once __DIR__ . '/mcp/class-free-library-mcp-source-tools.php';
 require_once __DIR__ . '/services/class-free-library-contributions.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-authority.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-service.php';
@@ -601,6 +602,7 @@ class Free_Library_MCP_Server {
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Generate a collection embed shortcode', true, false, true, false ),
 			),
+			...Free_Library_MCP_Source_Tools::definitions( $this->get_mutation_tool_meta() ),
 			array(
 				'name'         => 'library_toc',
 				'title'        => 'Read or edit a version table of contents',
@@ -637,7 +639,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_preview',
 				'title'        => 'Preview a library mutation',
-				'description'  => 'Resolve a create, update, delete, ensure, upload, TOC, translation-run start/delete, or translation-review write call without dispatching any REST handler, except that a new periodical_issue is checked by its route with dry_run. Item updates may use item_patch, item_relations, bibliography, or item_activity for explicit revision-checked commands. Returns the exact method, route, query, body, patch semantics, command preview, and validation limits. This tool never executes the target operation.',
+				'description'  => 'Resolve a create, update, delete, ensure, upload, TOC, translation-run start/delete, translation-review write or source change without dispatching any REST handler, except that a new periodical_issue is checked by its route with dry_run. Item updates may use item_patch, item_relations, bibliography, or item_activity for explicit revision-checked commands. Returns the exact method, route, query, body, patch semantics, command preview, and validation limits. This tool never executes the target operation.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_preview_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Preview a library mutation', true, false, true, false ),
@@ -745,6 +747,17 @@ class Free_Library_MCP_Server {
 					$tools,
 					static function ( array $tool ): bool {
 						return 'library_translation_review' !== $tool['name'];
+					}
+				)
+			);
+		}
+		// The source tools are listed only to those who may manage sources.
+		if ( ! $this->full_tool_set && ! Free_Library_MCP_Source_Tools::available( $this->resolve_actor_id() ) ) {
+			$tools = array_values(
+				array_filter(
+					$tools,
+					static function ( array $tool ): bool {
+						return ! Free_Library_MCP_Source_Tools::handles( $tool['name'] );
 					}
 				)
 			);
@@ -986,8 +999,8 @@ class Free_Library_MCP_Server {
 		$prior_sharing    = $this->allow_sharing_credentials;
 		$prior_upload     = $this->delegated_upload;
 		$prior_data_only  = $this->data_only_tool_result;
-		// The translation-run and review tools return one compact data-only text part.
-		$this->data_only_tool_result = in_array( $params['name'], array( 'library_translation_runs', 'library_translation_review' ), true );
+		// The translation and source tools return one compact data-only text part.
+		$this->data_only_tool_result = in_array( $params['name'], array( 'library_translation_runs', 'library_translation_review' ), true ) || Free_Library_MCP_Source_Tools::handles( $params['name'] );
 		try {
 			$dry_run_check = $this->validate_dry_run_argument( $params['name'], $arguments );
 			if ( is_wp_error( $dry_run_check ) ) {
@@ -1002,6 +1015,9 @@ class Free_Library_MCP_Server {
 				return $this->jsonrpc_result( $id, $this->tool_error_result( $this->invalid_arguments( $error->getMessage() ) ) );
 			}
 			Free_Library_MCP_Connect_Adapter::instance()->admit( $invocation['name'], $invocation['arguments'] );
+			if ( Free_Library_MCP_Source_Tools::handles( $invocation['tool'] ) && ! Free_Library_MCP_Source_Tools::available( $this->resolve_actor_id() ) ) {
+				return $this->jsonrpc_result( $id, $this->tool_error_result( new WP_Error( 'sources_forbidden', 'You do not have permission to manage sources.', array( 'status' => 403 ) ) ) );
+			}
 			$tool                            = $invocation['tool'];
 			$arguments                       = $invocation['arguments'];
 			$this->normalized_tool_call      = true;
@@ -1108,8 +1124,7 @@ class Free_Library_MCP_Server {
 			}
 
 			if ( $this->data_only_tool_result ) {
-				$raw = $this->dispatch_rest_operation( $operation, false, true );
-				return $this->jsonrpc_result( $id, $this->data_only_result( (int) $raw['status'], $raw['data'], ! empty( $raw['mutation'] ) ) );
+				return $this->jsonrpc_result( $id, $this->run_data_only_operation( $operation ) );
 			}
 			$result = $this->dispatch_rest_operation( $operation );
 			return $this->jsonrpc_result( $id, $result );
@@ -1400,6 +1415,10 @@ class Free_Library_MCP_Server {
 		}
 		if ( 'describe' === $toc_action ) {
 			return $this->preview_contributions( $operation );
+		}
+		// A source preview that is a read of its own, such as what a removal would take.
+		if ( isset( $operation['instead'] ) ) {
+			return $this->run_data_only_operation( $operation['instead'] );
 		}
 		if ( null !== Free_Library_OAuth_Context::current() ) {
 			$selector          = 'library_upload' === $tool ? ( $arguments['action'] ?? '' ) : ( $arguments['resource'] ?? '' );
@@ -1853,6 +1872,9 @@ class Free_Library_MCP_Server {
 				return $this->resolve_translation_run_operation( $arguments );
 			case 'library_translation_review':
 				return $this->resolve_translation_review_operation( $arguments );
+			case Free_Library_MCP_Source_Tools::SOURCES:
+			case Free_Library_MCP_Source_Tools::REVIEW:
+				return Free_Library_MCP_Source_Tools::resolve( $tool, $arguments, '/' . $this->namespace );
 			default:
 				return $this->invalid_arguments( 'Unsupported tool.' );
 		}
@@ -5003,6 +5025,21 @@ class Free_Library_MCP_Server {
 	}
 
 	/**
+	 * Dispatch one operation and answer with one data-only text part.
+	 *
+	 * @param array<array-key,mixed> $operation Resolved operation, with an optional `answer` that shortens a success.
+	 * @return array<array-key,mixed> MCP CallToolResult.
+	 */
+	private function run_data_only_operation( array $operation ): array {
+		$raw  = $this->dispatch_rest_operation( $operation, false, true );
+		$data = $raw['data'];
+		if ( (int) $raw['status'] < 400 && isset( $operation['answer'] ) ) {
+			$data = call_user_func( $operation['answer'], $data );
+		}
+		return $this->data_only_result( (int) $raw['status'], $data, ! empty( $raw['mutation'] ) );
+	}
+
+	/**
 	 * Build one data-only translation-run result from a REST status and body.
 	 *
 	 * An error keeps the bounded detail the run service attached to its WP_Error
@@ -5019,7 +5056,7 @@ class Free_Library_MCP_Server {
 			$error  = is_array( $data ) ? $data : array();
 			$report = array(
 				'error'   => is_string( $error['code'] ?? null ) ? $error['code'] : 'free_library_mcp_execution_error',
-				'message' => is_string( $error['message'] ?? null ) ? $error['message'] : 'The translation run operation failed.',
+				'message' => is_string( $error['message'] ?? null ) ? $error['message'] : 'The operation failed.',
 				'status'  => $status,
 			);
 			$detail = is_array( $error['data'] ?? null ) ? $error['data'] : array();
