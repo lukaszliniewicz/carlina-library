@@ -4,7 +4,7 @@ import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
 export interface CheckRun {
     run: string;
     state: 'open' | 'done' | 'undone';
-    created_at: string;
+    date: string;
     /** Whose agent it was. */
     by: string;
     counts: { checked: number; changed: number; unsure: number; waiting: number };
@@ -14,7 +14,7 @@ interface Undone {
     /** Works whose details are again as they were. */
     undone: number;
     /** Works that kept the changes, because they are in the Library already. */
-    kept: number;
+    left_added: number;
     more: boolean;
 }
 
@@ -26,7 +26,7 @@ const isRun = (value: unknown): value is CheckRun => {
     return (
         typeof value.run === 'string' &&
         typeof value.state === 'string' &&
-        typeof value.created_at === 'string' &&
+        typeof value.date === 'string' &&
         typeof value.by === 'string' &&
         COUNTS.every((name) => typeof counts[name] === 'number')
     );
@@ -38,7 +38,7 @@ const isRuns = (value: unknown): value is { runs: CheckRun[] } =>
 const isUndone = (value: unknown): value is Undone =>
     isRecord(value) &&
     typeof value.undone === 'number' &&
-    typeof value.kept === 'number' &&
+    typeof value.left_added === 'number' &&
     typeof value.more === 'boolean';
 
 export function createChecksClient(settings: SessionSettings) {

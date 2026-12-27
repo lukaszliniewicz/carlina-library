@@ -249,9 +249,30 @@ final class Free_Library_Source_Check_Edits {
 					return Free_Library_Source_Check_Format::unavailable();
 				}
 			}
+			$this->drop_older_doubts( $tables, $uuid, $id );
 			return $this->finish( $tables, $id, $state, $record );
 		}
 		return Free_Library_Source_Check_Format::unavailable();
+	}
+
+	/**
+	 * A new answer settles what an earlier run was unsure of, or says so again.
+	 *
+	 * @param array<string,string> $tables Table names.
+	 * @param string               $uuid   Proposal.
+	 * @param int                  $id     Work of the new answer.
+	 */
+	private function drop_older_doubts( array $tables, string $uuid, int $id ): void {
+		$older = $this->rows(
+			"SELECT id, answer FROM {$tables['works']} WHERE proposal_uuid = %s AND id <> %d AND INSTR(answer, '\"unsure\":') > 0",
+			array( $uuid, $id )
+		);
+		foreach ( $older ?? array() as $work ) {
+			$answer                = (array) json_decode( (string) $work['answer'], true );
+			$answer['was_unsure'] = (string) ( $answer['unsure'] ?? '' );
+			unset( $answer['unsure'] );
+			$this->save_answer( $tables, (int) $work['id'], $answer );
+		}
 	}
 
 	/**

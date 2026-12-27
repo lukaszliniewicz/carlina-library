@@ -257,6 +257,13 @@ $mine = array_values( array_filter( $list, static fn( array $row ): bool => $row
 proposal_store_same( array( 'Person 7', 'done', '2026-03-01T10:00:00Z' ), array( $mine['by'], $mine['state'], $mine['date'] ), 'who, how and when' );
 proposal_store_same( array( 'checked' => 5, 'changed' => 1, 'unsure' => 1, 'waiting' => 0 ), $mine['counts'], 'its counts' );
 
+// A later answer settles an earlier doubt.
+proposal_store_same( 1, $world->review->list( 'by_agent' )['total'], 'the doubt still stands' );
+$rest = ok( $world->checks->start( 7, null, 'all_open', true, 20 ), 'the open run goes on' );
+proposal_store_same( true, $rest['resumed'], 'it is the same run' );
+ok( $world->checks->submit( 7, $rest['run'], $rest['token'], all_right( $rest ), false ), 'all is right' );
+proposal_store_same( 0, $world->review->list( 'by_agent' )['total'], 'nothing is left for a person' );
+
 // Undo: a new run, taken back by somebody else.
 $undo = new Checks_World();
 foreach ( array( 1 => 'One', 2 => 'Two', 3 => 'Three' ) as $i => $title ) {

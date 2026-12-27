@@ -195,6 +195,12 @@ $GLOBALS['mcp_test_rest_fixture'] = array(
 			'reachable'     => false,
 		),
 	),
+	'roots'         => array(
+		array(
+			'alias' => 'books',
+			'ready' => false,
+		),
+	),
 	'app_password'  => 'withdrawn',
 	'done'          => 0,
 	'more'          => false,
@@ -213,12 +219,18 @@ mcp_assert(
 				'reachable' => false,
 			),
 		),
+		'roots'         => array(
+			array(
+				'alias' => 'books',
+				'ready' => false,
+			),
+		),
 		'app_password'  => 'withdrawn',
 		'done'          => 0,
 		'more'          => false,
 		'total'         => 0,
 	) === $call['reply'],
-	'Empty values are left out except the counted ones and whether a source answers: ' . $call['text']
+	'Empty values are left out, but no false about a source: ' . $call['text']
 );
 mcp_assert(
 	array(
@@ -326,7 +338,7 @@ mcp_assert( array() === $call['requests'] && true === $call['reply']['dry_run'] 
 $call = $source_call( 'library_preview', array( 'tool' => 'library_source_review', 'arguments' => array( 'action' => 'skip', 'rows' => $rows ) ) );
 mcp_assert( array() === $call['requests'] && str_contains( $call['text'], 'source-proposals' ), 'library_preview resolves a decision too.' );
 $GLOBALS['mcp_test_rest_fixture'] = array( 'waiting' => 2, 'drafts' => 0, 'published' => 1, 'others' => 0 );
-$call                             = $source_call( 'library_sources', array( 'action' => 'remove', 'source' => MCP_SOURCE, 'dry_run' => true ) );
+$call                             = $source_call( 'library_sources', array( 'action' => 'remove', 'source' => MCP_SOURCE, 'stay' => 0, 'dry_run' => true ) );
 mcp_assert( 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && '/free-library/v1/sources/' . MCP_SOURCE . '/removal' === $call['requests'][0]->get_route() && 1 === $call['reply']['published'], 'A dry run of remove answers with removal: ' . $call['text'] );
 $GLOBALS['mcp_test_rest_fixture'] = array( 'total' => 14, 'rows' => array() );
 $call                             = $source_call( 'library_source_review', array( 'action' => 'publish', 'all' => array( 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'up_to_id' => '90' ), 'dry_run' => true ) );

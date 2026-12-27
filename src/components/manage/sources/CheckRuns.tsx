@@ -9,7 +9,7 @@ import { count, errorSentence, moment } from './sourceWords';
 /** What came of one check, such as "120 checked, 85 corrected, 12 not settled". */
 function outcome({ state, counts }: CheckRun): string {
     if (state === 'undone') return __('Taken back.', 'free-library');
-    const parts = [
+    const parts: string[] = [
         /* translators: %s: number of works. */
         sprintf(__('%s checked', 'free-library'), count(counts.checked)),
         /* translators: %s: number of works. */
@@ -83,16 +83,14 @@ export function CheckRuns({ client, source, disabled, onUndone }: Props) {
         if (!sure) return;
         setWorking(true);
         setError('');
-        let undone = 0;
         try {
             let answer = await client.undo(run);
-            undone += answer.undone;
-            // An answer that took nothing back would repeat itself for ever.
-            while (answer.more && answer.undone > 0) {
+            // The numbers are those of the whole check. One that stands still would be asked for ever.
+            for (let before = 0; answer.more && answer.undone > before;) {
+                before = answer.undone;
                 answer = await client.undo(run);
-                undone += answer.undone;
             }
-            onUndone(undoneSentence(undone, answer.kept));
+            onUndone(undoneSentence(answer.undone, answer.left_added));
         } catch (reason) {
             setError(errorSentence(reason));
         }
@@ -116,7 +114,7 @@ export function CheckRuns({ client, source, disabled, onUndone }: Props) {
                             {sprintf(
                                 /* translators: 1: date and time, 2: name of a person. */
                                 __('%1$s, for %2$s:', 'free-library'),
-                                moment(run.created_at),
+                                moment(run.date),
                                 run.by,
                             )}{' '}
                             {outcome(run)}

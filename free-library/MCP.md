@@ -396,8 +396,9 @@ MCP-specific differences:
 listed only to people who may manage sources, and are passed to the same REST
 routes as Manage > Sources, so those routes decide what each person may do.
 Connecting, adding, listing folders, setting up, copying and removing also need
-an administrator. All of them with one data-only text part; values that are null, false or empty are
-left out, apart from totals, counts, and whether a source is enabled and answers.
+an administrator. All of them answer with one data-only text part. Empty values
+are left out, apart from totals and counts, and so is a false, except in the
+answers of `library_sources`.
 
 The usual order is:
 

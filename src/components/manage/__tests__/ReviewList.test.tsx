@@ -97,18 +97,21 @@ class Server {
     constructor(works: Proposal[]) {
         this.works = works;
     }
+    private undone = 0;
     /** What one request about taking a check back gets through. */
     private checks(method: string): { data: unknown } {
         const standing = this.works.filter((each) => each.checked);
         if (method === 'GET') {
             const counts = { checked: 9, changed: 3, unsure: 1, waiting: 0 };
             const state = standing.length ? 'done' : 'undone';
-            const run = { run: uuid(900), created_at: '2026-12-27T08:00:00Z', by: 'Ada', counts };
+            const run = { run: uuid(900), date: '2026-12-27T08:00:00Z', by: 'Ada', counts };
             return { data: { runs: [{ ...run, state }] } };
         }
         const now = standing.slice(0, 2);
         for (const each of now) each.checked = null;
-        return { data: { undone: now.length, kept: 1, more: standing.length > now.length } };
+        this.undone += now.length;
+        const more = standing.length > now.length;
+        return { data: { undone: this.undone, left_added: 1, left_as_edited: 0, more } };
     }
     private under(filter: string, search: string) {
         const words = search.toLowerCase().split(' ').filter(Boolean);
