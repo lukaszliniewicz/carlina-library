@@ -44,7 +44,7 @@ COPY --from=parts /packages/carlina-library-app /srv/library/wp-content/themes/c
 COPY --from=parts /languages /srv/library/wp-content/languages
 COPY --from=parts /usr/local/bin/wp /usr/local/bin/wp
 COPY mu-plugins /srv/library/wp-content/mu-plugins
-COPY etc/wp-config.php /srv/library/wp-config.php
+COPY etc/configuration.php /srv/library/wp-config.php
 COPY etc/php.ini /usr/local/etc/php/conf.d/zz-library.ini
 COPY etc/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY bin/library /usr/local/bin/library

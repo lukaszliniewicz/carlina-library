@@ -549,11 +549,11 @@ menus. The theme is not part of the plugin ZIP; `npm run zip:theme` packs it fro
 `container/` makes an image of WordPress, the plugin and that theme, which runs as web server
 and as worker beside a MariaDB ([guide](docs/CONTAINER.md)). The plugin does not know about it.
 
-- **The program is in `/srv/library`** and belongs to root; the web server runs as `www-data`
-  and can write only to the uploads and to `/var/lib/library` (keys, private files, the
-  database as it was before an update). It is not in `/var/www/html`, because the base image
-  declares that as a volume and Compose hands such a volume on to the next container: an
-  update would keep running the old program.
+- **The program belongs to root.** The web server runs as `www-data` and can write only to the
+  uploads and to one folder of its own (keys, private files, the database as it was before an
+  update). The program is not in the base image's web folder, because that image declares it as
+  a volume and Compose hands such a volume on to the next container: an update would keep
+  running the old program.
 - **`container/bin/library`** is the image's one command: `start`, `work`, `backup`,
   `restore`. `start` makes the library the first time. When the program in the image differs
   from the one in the database it copies the database first, then updates. The worker leaves

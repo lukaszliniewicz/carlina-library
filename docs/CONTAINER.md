@@ -14,7 +14,7 @@ If you have a WordPress site already, install the plugin there instead (see the
 ## Start
 
 1. Put [`container/compose.yaml`](../container/compose.yaml) and a copy of
-   [`container/.env.example`](../container/.env.example) named `.env` in a folder
+   [`container/env.example`](../container/env.example) named `.env` in a folder
    of their own.
 2. In `.env`, set `LIBRARY_ADDRESS` and `LIBRARY_DB_PASSWORD`. `openssl rand -hex 24`
    makes a good password.

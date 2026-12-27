@@ -1,5 +1,5 @@
 # A library of your own: docker compose up -d
-# The settings are in .env (copy .env.example); docs/CONTAINER.md explains them.
+# The settings are in .env (copy env.example); docs/CONTAINER.md explains them.
 name: carlina-library
 
 services:
