@@ -114,7 +114,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | | |
 | --- | --- |
 | Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)). Its second part, importing a list of books from a CSV, RIS or BibTeX file into the same review, is in 1.7.190 ([ADR-0194](docs/adr/0194-catalogue-files.md)). New in 1.7.192: removing a source ([ADR-0195](docs/adr/0195-removing-a-source.md)), a daily clearing of temporary previews that nothing uses, and all of step 3, storage and files. New in 1.7.193: every new upload is private, except in a library that visitors may read and whose server allows no protected folder ([ADR-0202](docs/adr/0202-uploads-are-private.md)), and all of step 4, catalogue depth: papers and chapters in the search with a page for the people they name ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md)), a record of where each file came from ([ADR-0204](docs/adr/0204-a-record-of-where-a-file-came-from.md)), Library Doctor ([ADR-0205](docs/adr/0205-library-doctor.md)), new issues of periodicals ([ADR-0206](docs/adr/0206-new-issues.md)), looking after people ([ADR-0207](docs/adr/0207-look-before-a-merge.md)), and what a contents entry is and where else the same work is printed ([ADR-0208](docs/adr/0208-what-an-entry-is.md)). New in 1.7.194: e-books and audiobooks that a program made come back, wait until somebody has looked at them, and are published with a stated right ([ADR-0209](docs/adr/0209-editions-made-by-machine.md)); recordings open in a player ([ADR-0210](docs/adr/0210-listening.md)) |
-| Next | Trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library |
+| Next | The first two parts of step 6, a library of its own; trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | In use for sources since step 1: the source tables, the scan stores and the job runner. They are set up only when an administrator confirms it. The code that the journeys did not use is removed; its tables stay ([ADR-0196](docs/adr/0196-retire-the-unused-import-machinery.md)). |
@@ -131,9 +131,10 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 and moving files between places ([ADR-0197](docs/adr/0197-stored-files.md) to [ADR-0201](docs/adr/0201-moving-stored-files.md)) | Released in 1.7.192 |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md) to [ADR-0208](docs/adr/0208-what-an-entry-is.md)) | Released in 1.7.193 |
 | 5. Derived editions through agents | EPUBs made from scans and audiobooks attached safely, with lineage and a player; a translated book is an item of its own | Released in 1.7.194: the way back, waiting, publishing and the player ([ADR-0209](docs/adr/0209-editions-made-by-machine.md), [ADR-0210](docs/adr/0210-listening.md)) |
-| 6. Installer and distribution | Setup assistant polish, a Compose bundle, WordPress.org | Later |
-| 7. Sharing | Hashed and expiring links, invitations, moderation settings | Later |
+| 6. A library of its own | One thing to start, a browser, and a library, with WordPress as the back end: a container image, a Compose file, a small theme and an account menu; books in a folder or on a Nextcloud, read where they are | Next: its first two parts, tried on the maintainer's own server |
+| 7. Sharing | Hashed and expiring links, invitations, moderation settings | After the first two parts of step 6 |
 | 8. Agents | MCP on WordPress abilities, if the trial succeeds | Later |
+| 9. WordPress.org | A listing in the plugin directory | Later, after step 7 |
 
 Low and minor findings from the review are cleared in sweeps by area, or when a feature touches
 the area.
@@ -195,7 +196,7 @@ structural tests run in the gate, and the neutral-install lane passes.
 ## Step O: public release
 
 The repository becomes public so that CI and automated review can run on it. Distribution starts
-on GitHub Releases; WordPress.org comes in step 6.
+on GitHub Releases; WordPress.org comes in step 9.
 
 - **Owner decisions.** RIGHTS-001 (authority to publish, provenance, AI-assisted work),
   NOTICE-002 (licences and notices of the exact distribution), GOV-005 (security contact,
@@ -304,10 +305,33 @@ An edition stands on the page of the work it was made from; a translated book ge
 own, linked with the original. Left out on purpose: making editions inside the Library, doing it
 for a whole collection at once, and reading any page aloud on request.
 
-**6. Installer and distribution.** The remaining setup assistant findings; a Compose bundle
-(WordPress, a database, the same plugin ZIP, a minimal shell theme, a bootstrap command, an
-optional worker); WordPress.org, with its rules on the text domain, disclosed services and
-bundled code.
+**6. A library of its own.** For a person or a small organisation without a WordPress site: one thing
+to start, a browser, and a library. WordPress supplies accounts, database and REST and is hardly
+ever seen. Everything uses the same plugin ZIP and no code asks how it is installed; what differs is
+settings, a theme and a start script ([ADR-0019](docs/adr/0019-standalone-deployment-and-shell-theme.md),
+to be amended). In four parts:
+
+1. **The app's own look.** A theme that gives the application the whole window, an account menu in
+   the application, and a command that upgrades the tables without the administration. It works on
+   any empty WordPress, with or without containers.
+2. **It runs.** An image with WordPress, the plugin, the theme and the PDF tools; a Compose file
+   with a database and a worker for background jobs; settings for the address, the folders with books
+   and hosts on a private network. The first start leaves out WordPress's sample content, closes what
+   a private library does not need, makes the keys and switches sources on; a code from the log makes
+   the first visitor the owner. Backup and restore are part of it, and a written way to update. Tried
+   on the maintainer's own server beside a Nextcloud, which is also the acceptance of step 1.
+3. **The first five minutes.** For a library of one's own, two questions and one button; a login
+   page that belongs to the Library; the setup as a command; on ordinary sites a notice after
+   activation that leads to it, and the catalogue as the site's front page.
+4. **For others.** The image from the release workflow, for amd64 and arm64, attested like the ZIP
+   and rebuilt for security releases of WordPress and PHP; updating, going back and moving to another
+   machine as one command each; moving between this form and an ordinary WordPress site; a one-page
+   quick start; notices of new versions; the theme as a ZIP of its own.
+
+Step 7 comes between parts 2 and 3 and brings the settings for a mail server, which invitations need.
+
+Left out on purpose: a desktop program without containers, a single binary, SQLite (the plugin
+relies on MySQL's locks), packages for each app store, and several libraries in one installation.
 
 **7. Sharing.** Share links stored as hashes, with scope, expiry, revocation and an audit
 trail, while old links keep working until migrated; invitations; settings for who may comment
@@ -316,6 +340,9 @@ and annotate; the public interaction defaults.
 **8. Agents.** If experiment E2 succeeds, Library operations are registered as WordPress
 abilities and the official MCP adapter carries protocol and transport, one tool family at a
 time; the custom server retires at parity. E2 itself may run any time after the hot fix.
+
+**9. WordPress.org.** A listing in the plugin directory, with its rules on the text domain,
+disclosed services and bundled code.
 
 **Later, on demand:** a request queue with direct connections to Pandrator and Carlina
 Documents (with a small connection contract shared with the host, so that each product still
