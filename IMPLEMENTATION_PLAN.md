@@ -308,8 +308,7 @@ for a whole collection at once, and reading any page aloud on request.
 **6. A library of its own.** For a person or a small organisation without a WordPress site: one thing
 to start, a browser, and a library. WordPress supplies accounts, database and REST and is hardly
 ever seen. Everything uses the same plugin ZIP and no code asks how it is installed; what differs is
-settings, a theme and a start script ([ADR-0019](docs/adr/0019-standalone-deployment-and-shell-theme.md),
-to be amended). In four parts:
+settings, a theme and a start script ([ADR-0211](docs/adr/0211-a-library-of-its-own.md)). In four parts:
 
 1. **The app's own look.** A theme that gives the application the whole window, an account menu in
    the application, and a command that upgrades the tables without the administration. It works on

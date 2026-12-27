@@ -301,3 +301,4 @@ decision changes.
 - [ADR-0208: What a contents entry is, and where else the same work stands](0208-what-an-entry-is.md): a genre and a shared work beside the list, said by editors, named to readers only where they could find it.
 - [ADR-0209: Editions made by machine](0209-editions-made-by-machine.md): a command that takes back what a program made of a file, a record of how, a state that hides it until somebody publishes it, the item's stated rights before that, and the same rights for a person and their agent.
 - [ADR-0210: Listening](0210-listening.md): a page of its own for a recording, under the reader's rules, with chapters read from the file, short answers to open ranges and the place kept on the account.
+- [ADR-0211: A library of its own](0211-a-library-of-its-own.md): a theme for sites that are only a library, an account menu and a start page that a theme asks for, an upgrade command, and a sealed image with its worker, backup and owner's code.
