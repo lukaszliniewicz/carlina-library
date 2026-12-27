@@ -177,6 +177,33 @@ metadata_assert_same( true, strlen( (string) json_encode( $metadata, JSON_UNESCA
 $result = $extract( 'opf', $opf( $authors ) );
 metadata_assert_same( 50, count( $result['metadata']['authors'] ), 'At most 50 authors.' );
 
+// The first pages of an EPUB: the first documents, and copyright pages further on.
+$book  = sys_get_temp_dir() . '/first-pages-' . getmypid() . '.epub';
+$zip   = new ZipArchive();
+$zip->open( $book, ZipArchive::CREATE | ZipArchive::OVERWRITE );
+$zip->addFromString( 'mimetype', 'application/epub+zip' );
+$zip->setCompressionName( 'mimetype', ZipArchive::CM_STORE );
+$zip->addFromString( 'META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' );
+$manifest = '';
+$spine    = '';
+for ( $i = 1; $i <= 12; $i++ ) {
+	$body = array(
+		1  => '<style>p { color: red }</style><h1>The Glass Orchard</h1><p>by Ivo &amp; Ren</p>',
+		11 => '<p>An ordinary late chapter.</p>',
+		12 => '<p>Copyright © 2009 Invented Press</p>',
+	)[ $i ] ?? "<p>Chapter {$i}.</p>";
+	$zip->addFromString( "d{$i}.xhtml", '<?xml version="1.0"?><!DOCTYPE html [<!ENTITY x SYSTEM "file:///etc/hostname">]><html xmlns="http://www.w3.org/1999/xhtml"><head><title>no</title></head><body>' . $body . '&x;</body></html>' );
+	$manifest .= "<item id=\"d{$i}\" href=\"d{$i}.xhtml\" media-type=\"application/xhtml+xml\"/>";
+	$spine    .= "<itemref idref=\"d{$i}\"/>";
+}
+$zip->addFromString( 'c.opf', '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>T</dc:title></metadata><manifest>' . $manifest . '</manifest><spine>' . $spine . '</spine></package>' );
+$zip->close();
+$text = Free_Library_EPUB_Extractor::read_text( $book );
+unlink( $book );
+metadata_assert_same( true, str_contains( $text, 'The Glass Orchard' ) && str_contains( $text, 'Ivo & Ren' ) && str_contains( $text, 'Chapter 9.' ) && str_contains( $text, 'Invented Press' ), 'The first nine documents and the copyright page: ' . $text );
+metadata_assert_same( false, str_contains( $text, 'late chapter' ) || str_contains( $text, 'color' ) || str_contains( $text, '<' ), 'Nothing else, and no markup or styles.' );
+metadata_assert_same( '', Free_Library_EPUB_Extractor::read_text( __FILE__ ), 'What is no EPUB gives no text.' );
+
 // pdfinfo and pdftotext output as captured; these run without Poppler.
 $runner = static function ( array $info, string $text = '', int $text_exit = 0 ): callable {
 	return static function ( array $arguments ) use ( $info, $text, $text_exit ): ?array {
@@ -212,6 +239,7 @@ metadata_assert_same(
 		'page_count'  => 12,
 		'isbn'        => array( '9783161484100' ),
 		'doi'         => '10.1234/abc.5',
+		'pages'       => "doi: 10.1234/Abc.5.\nISBN 978-3-16-148410-0",
 	),
 	$result['metadata'],
 	'PDF information and identifiers.'

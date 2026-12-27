@@ -47,6 +47,15 @@ final class Free_Library_EPUB_Extractor {
 	const DEFAULT_MAX_COVER_PIXELS = 12000000;
 	const MAX_COVER_DIMENSION_HARD = 8192;
 	const MAX_COVER_PIXELS_HARD    = 16000000;
+	/** Documents of the reading order whose text is read, whatever it says. */
+	const TEXT_FIRST_DOCUMENTS = 9;
+	/** Characters kept of each of them. */
+	const TEXT_CHARACTERS = 2500;
+	/** A later document is kept only below this length, and only if it names the edition. */
+	const TEXT_LATE_CHARACTERS = 6000;
+	/** Most documents looked at, and most bytes read of them all. */
+	const TEXT_MAX_DOCUMENTS = 200;
+	const TEXT_MAX_BYTES     = 8388608;
 
 	/**
 	 * Extract EPUB 2/3 metadata and a single local, public temporary cover.
@@ -156,6 +165,94 @@ final class Free_Library_EPUB_Extractor {
 		} finally {
 			$zip->close();
 		}
+	}
+
+	/**
+	 * The text of the opening of a book, and of a later copyright or colophon page.
+	 *
+	 * The documents are read as markup to be taken off, not as XML, so that no
+	 * entity is ever expanded and a damaged one costs only itself.
+	 *
+	 * @param string $path Local EPUB path.
+	 * @return string Lines of text; empty when nothing can be read.
+	 */
+	public static function read_text( $path ): string {
+		if ( ! class_exists( 'ZipArchive' ) || ! class_exists( 'DOMDocument' ) ) {
+			return '';
+		}
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $path, ZipArchive::CHECKCONS ) ) {
+			return '';
+		}
+		try {
+			$warnings = array();
+			$entries  = self::entry_map( $zip );
+			$package  = self::open_package( $zip, $entries, $warnings );
+			if ( ! $package ) {
+				return '';
+			}
+			list( $opf, $opf_path ) = $package;
+			$documents              = self::spine_paths( $opf, self::manifest_from_package( $opf, $opf_path, $warnings ) );
+			$encrypted              = self::encrypted_resources( $zip, $entries, $warnings );
+			$texts                  = array();
+			$bytes                  = 0;
+			foreach ( array_slice( $documents, 0, self::TEXT_MAX_DOCUMENTS ) as $position => $document ) {
+				$size = (int) ( $entries[ $document ]['stat']['size'] ?? 0 );
+				if ( isset( $encrypted[ $document ] ) || $bytes + $size > self::TEXT_MAX_BYTES ) {
+					continue;
+				}
+				$content = self::read_entry( $zip, $entries, $document, self::MAX_XML_BYTES, $warnings, 'text' );
+				if ( null === $content ) {
+					continue;
+				}
+				$bytes  += strlen( $content );
+				$text    = self::visible_text( $content );
+				$length  = mb_strlen( $text, 'UTF-8' );
+				$late    = $position >= self::TEXT_FIRST_DOCUMENTS;
+				$telling = $late && $length < self::TEXT_LATE_CHARACTERS && 1 === preg_match( '/ISBN|©|copyright/iu', $text );
+				if ( ! $late || $telling ) {
+					$texts[] = $late ? $text : mb_substr( $text, 0, self::TEXT_CHARACTERS, 'UTF-8' );
+				}
+			}
+			return implode( "\n", $texts );
+		} finally {
+			$zip->close();
+		}
+	}
+
+	/**
+	 * Archive paths of the documents in reading order.
+	 *
+	 * @param DOMDocument $opf      Package.
+	 * @param Manifest    $manifest Its resources.
+	 * @return list<string>
+	 */
+	private static function spine_paths( $opf, $manifest ): array {
+		$paths = array();
+		foreach ( self::elements( $opf ) as $element ) {
+			if ( self::OPF_NS === (string) $element->namespaceURI && 'itemref' === self::local_name( $element ) ) {
+				$path = $manifest[ self::collapse_whitespace( $element->getAttribute( 'idref' ) ) ]['path'] ?? null;
+				if ( null !== $path ) {
+					$paths[] = $path;
+				}
+			}
+		}
+		return $paths;
+	}
+
+	/**
+	 * What a page of XHTML shows, one block to a line.
+	 *
+	 * @param string $markup Document.
+	 * @return string Empty when it is not UTF-8.
+	 */
+	private static function visible_text( string $markup ): string {
+		$markup = (string) preg_replace( '~<(head|script|style)\b.*?(?:</\1\s*>|$)~is', ' ', $markup );
+		$markup = (string) preg_replace( '~\s+~', ' ', $markup );
+		$markup = (string) preg_replace( '~<(?:br\b|/p\b|/div\b|/li\b|/h[1-6]\b|/tr\b)[^>]*>~i', "$0\n", $markup );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- Script and style bodies are removed above.
+		$text = html_entity_decode( strip_tags( $markup ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return 1 === preg_match( '//u', $text ) ? trim( (string) preg_replace( '~[ \t]*\n\s*~', "\n", $text ) ) : '';
 	}
 
 	/**
