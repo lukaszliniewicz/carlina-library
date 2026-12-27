@@ -2449,9 +2449,8 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     if (!isLoggedIn && !userId)
         return (
             <div className="p-8 text-center fl-bg-danger-surface fl-text-danger">
-                {__('Please log in.', 'free-library')}{' '}
                 <a href={getLoginUrl(settings.login_url)} className="underline">
-                    {__('Log in', 'free-library')}
+                    {__('Please log in.', 'free-library')}
                 </a>
             </div>
         );

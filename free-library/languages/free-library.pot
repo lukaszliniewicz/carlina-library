@@ -7710,7 +7710,6 @@ msgid "A related Library author string could not be saved."
 msgstr ""
 
 #: src/components/AccountMenu.tsx:28
-#: src/components/MyLibrary.tsx:2454
 #: src/components/reader/ReaderUnavailable.tsx:45
 msgid "Log in"
 msgstr ""
@@ -7891,8 +7890,8 @@ msgstr ""
 #: src/components/modals/MergeAuthorsModal.tsx:375
 #: src/components/my-library/ReadingAppsTab.tsx:173
 #: src/components/my-library/SavedReadingTab.tsx:149
-#: src/components/MyLibrary.tsx:2470
-#: src/components/MyLibrary.tsx:2537
+#: src/components/MyLibrary.tsx:2469
+#: src/components/MyLibrary.tsx:2536
 #: src/components/PublicCollectionsList.tsx:214
 #: src/components/reader/ReaderPdfEngine.tsx:1570
 #: src/components/reader/ReaderUnavailable.tsx:57
@@ -11278,7 +11277,7 @@ msgid "Classify"
 msgstr ""
 
 #: src/components/ItemForm.tsx:520
-#: src/components/MyLibrary.tsx:2452
+#: src/components/MyLibrary.tsx:2453
 msgid "Please log in."
 msgstr ""
 
@@ -20004,21 +20003,21 @@ msgstr ""
 msgid "More loaded items may appear only if they match the current filters."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2458
+#: src/components/MyLibrary.tsx:2457
 msgid "Loading library..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2488
+#: src/components/MyLibrary.tsx:2487
 msgid "User Library"
 msgstr ""
 
 #. translators: %s: comma-separated names of the library sections that could not be loaded.
-#: src/components/MyLibrary.tsx:2523
+#: src/components/MyLibrary.tsx:2522
 #, js-format
 msgid "Some of My Library could not be loaded: %s."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2748
+#: src/components/MyLibrary.tsx:2747
 msgid "Reading apps are switched off on this site."
 msgstr ""
 
