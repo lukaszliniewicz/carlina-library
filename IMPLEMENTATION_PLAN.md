@@ -114,7 +114,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | | |
 | --- | --- |
 | Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)). Its second part, importing a list of books from a CSV, RIS or BibTeX file into the same review, is in 1.7.190 ([ADR-0194](docs/adr/0194-catalogue-files.md)). New in 1.7.192: removing a source ([ADR-0195](docs/adr/0195-removing-a-source.md)), a daily clearing of temporary previews that nothing uses, and all of step 3, storage and files. New in 1.7.193: every new upload is private, except in a library that visitors may read and whose server allows no protected folder ([ADR-0202](docs/adr/0202-uploads-are-private.md)), and all of step 4, catalogue depth: papers and chapters in the search with a page for the people they name ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md)), a record of where each file came from ([ADR-0204](docs/adr/0204-a-record-of-where-a-file-came-from.md)), Library Doctor ([ADR-0205](docs/adr/0205-library-doctor.md)), new issues of periodicals ([ADR-0206](docs/adr/0206-new-issues.md)), looking after people ([ADR-0207](docs/adr/0207-look-before-a-merge.md)), and what a contents entry is and where else the same work is printed ([ADR-0208](docs/adr/0208-what-an-entry-is.md)). New in 1.7.194: e-books and audiobooks that a program made come back, wait until somebody has looked at them, and are published with a stated right ([ADR-0209](docs/adr/0209-editions-made-by-machine.md)); recordings open in a player ([ADR-0210](docs/adr/0210-listening.md)) |
-| Next | Trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library; the first trial of step 5, three to five scans turned into EPUBs |
+| Next | Trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | In use for sources since step 1: the source tables, the scan stores and the job runner. They are set up only when an administrator confirms it. The code that the journeys did not use is removed; its tables stay ([ADR-0196](docs/adr/0196-retire-the-unused-import-machinery.md)). |
@@ -130,7 +130,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | 2. Reading apps | OPDS 1.2 and KOReader progress sync, with a password for each app ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)); importing a catalogue from a file ([ADR-0194](docs/adr/0194-catalogue-files.md)) | Reading apps released in 1.7.188, switched off until an administrator turns them on; the import in 1.7.190 |
 | 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 and moving files between places ([ADR-0197](docs/adr/0197-stored-files.md) to [ADR-0201](docs/adr/0201-moving-stored-files.md)) | Released in 1.7.192 |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md) to [ADR-0208](docs/adr/0208-what-an-entry-is.md)) | Released in 1.7.193 |
-| 5. Derived editions through agents | Audio, scan-to-EPUB and translated editions attached safely, with lineage and a player | In progress: the way back, waiting, publishing and the player ([ADR-0209](docs/adr/0209-editions-made-by-machine.md), [ADR-0210](docs/adr/0210-listening.md)) are released in 1.7.194; trials with real books come next |
+| 5. Derived editions through agents | EPUBs made from scans and audiobooks attached safely, with lineage and a player; a translated book is an item of its own | Released in 1.7.194: the way back, waiting, publishing and the player ([ADR-0209](docs/adr/0209-editions-made-by-machine.md), [ADR-0210](docs/adr/0210-listening.md)) |
 | 6. Installer and distribution | Setup assistant polish, a Compose bundle, WordPress.org | Later |
 | 7. Sharing | Hashed and expiring links, invitations, moderation settings | Later |
 | 8. Agents | MCP on WordPress abilities, if the trial succeeds | Later |
@@ -284,21 +284,21 @@ work identity (#633). Left out until somebody needs them: partner display (#554)
 those that a contents list has, and filters and structured data by kind of entry.
 
 **5. Derived editions through agents.** An agent takes a book from the Library, has a tool make
-something new of it, and brings the result back to the right place. In six parts, each of which
-can be released by itself:
+something new of it, and brings the result back to the right place. The agent runs the work, with
+the Library's MCP server and that of the other tool; the Library starts no jobs and knows neither
+tool. Built, in three parts:
 
-1. The way back. Built for EPUBs made from a PDF ([ADR-0209](docs/adr/0209-editions-made-by-machine.md)):
-   one repeat-safe command that checks the source and the result by their hashes, and a record of
-   which file it was made from, with which program, version and model, when, and for whom.
-2. Waiting, looking, publishing. Built: an edition waits where only those who may edit the item see
-   it, publishing asks once for each work why it may be published, and readers are told beside
-   the file that a machine made it.
-3. A trial with three to five scans and Carlina Documents (E5).
-4. A player for audio, with chapters, speed and a saved place. An audiobook is one M4B file with
-   its chapters inside.
-5. A trial with up to ten audiobooks and Pandrator (E4).
-6. After the trials: whether translations and subtitles follow in numbers, and whether a direct
-   connection to the two tools is worth building.
+1. The way back ([ADR-0209](docs/adr/0209-editions-made-by-machine.md)): one repeat-safe command
+   that checks the source and the result by their hashes, and a record of which file it was made
+   from, with which program, version and model, when, and for whom. It takes EPUBs and audiobooks.
+2. Waiting, looking, publishing: an edition waits where only those who may edit the item see it,
+   publishing asks once for each work why it may be published, and readers are told beside the
+   file that a machine made it.
+3. A player for audio ([ADR-0210](docs/adr/0210-listening.md)), with chapters, speed and a saved
+   place. An audiobook is one M4B file with its chapters inside.
+
+How well a scan becomes a book, or a book a recording, is tested in Carlina Documents and
+Pandrator, not here (E4 and E5).
 
 An edition stands on the page of the work it was made from; a translated book gets a page of its
 own, linked with the original. Left out on purpose: making editions inside the Library, doing it
@@ -331,8 +331,8 @@ client; an in-app assistant; native workspaces.
 | E1 | Is PHP with `find` enough for large libraries, or does a helper earn its place? | List, hash and copy 10,000, 100,000 and 1,000,000 files on local disk, a network mount, WebDAV and S3-compatible storage with PHP and `find`, with rclone, and with a small compiled helper (Rust or Go); record rates, memory and behaviour on a hung mount | Step 1. A helper is adopted only if it cuts time by a large factor on the big set or lets a substantial part of the PHP machinery go. **Decided, December 2026: PHP is enough and there is no helper.** A walk of 100,000 files took PHP 0.4 to 2.2 s, `find` 0.2 to 1.2 s and rclone 1.0 to 1.4 s, while the whole first scan of 100,000 small books took about 40 minutes with 128 MB of memory (4 to list, 30 to read, 4 to match), a third to a half of it in the database. An unchanged scan took 2.5 minutes, a page of the review list 2 s. A folder on the server may now hold 131,072 files. Not measured: a million files and a network mount; against another server the requests decide, not the language |
 | E2 | Can MCP run on WordPress abilities and the official adapter? | One tool family, with Application Passwords and OAuth delegation, compared with the custom server for permissions, results and payload size | Step 8, and whether LIB-R-516 is done at all |
 | E3 | Should the reader engine change? | Readium's web toolkit behind the reader adapter, on the EPUBs that trouble the present engine; saved places and notes must survive | Step 2 onwards |
-| E4 | What does an audio edition cost through an agent? | Pandrator: ten EPUBs to audiobooks and five recordings to transcripts and captions, interrupted once | Whether a direct connection is worth building; whether chapter proposals beat the files' own contents |
-| E5 | What does scan-to-EPUB and translation cost through an agent? | Carlina Documents: three scanned PDFs to EPUB and one translation, attached back with the checked command | Model calls, cost and review time per book; whether a direct connection is worth building |
+| E4 | What does an audio edition cost through an agent? | Pandrator: ten EPUBs to audiobooks and five recordings to transcripts and captions, interrupted once | Whether a direct connection is worth building; whether chapter proposals beat the files' own contents. **Moved, December 2026:** a test of that tool, so it is no longer part of this plan |
+| E5 | What does scan-to-EPUB and translation cost through an agent? | Carlina Documents: three scanned PDFs to EPUB and one translation, attached back with the checked command | Model calls, cost and review time per book; whether a direct connection is worth building. **Moved, December 2026:** a test of that tool, so it is no longer part of this plan |
 | E6 | Which job runner? | Folder import on the durable-job store built earlier, against the translation-run tables made general | The one runner for step 1 and everything after. There is no fourth mechanism |
 | E7 | Does cleaned text search better than plain extraction? | Fifty books | Only if full-text search is scheduled |
 
