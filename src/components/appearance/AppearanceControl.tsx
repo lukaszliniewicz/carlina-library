@@ -4,25 +4,14 @@ import type {} from '../../utils/appearanceBoundary';
 import DisplayControl from '../../display/DisplayControl';
 import Icon from '../Icon';
 import { useLibraryDisplay } from '../../display/useLibraryDisplay';
+import { useDismissibleDetails } from '../../hooks/useDismissibleDetails';
 
 /** Shared appearance and Library-local display controls, also available in the reader. */
 export default function AppearanceControl() {
     const id = useId();
     const display = useLibraryDisplay();
     const detailsRef = useRef<HTMLDetailsElement>(null);
-    useEffect(() => {
-        const details = detailsRef.current;
-        if (!details) return undefined;
-        const handleKey = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                details.open = false;
-                details.querySelector('summary')?.focus();
-                event.stopPropagation();
-            }
-        };
-        details.addEventListener('keydown', handleKey);
-        return () => details.removeEventListener('keydown', handleKey);
-    }, []);
+    useDismissibleDetails(detailsRef);
     const runtime = window.IARFAppearanceV1;
     const compatible =
         runtime?.version?.split('.')[0] === '1' &&

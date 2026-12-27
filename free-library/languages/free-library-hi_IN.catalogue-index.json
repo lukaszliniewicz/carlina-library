@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "hi_IN",
-  "po_sha256": "74c429fde19555c76b653c0e1bdfb619151a2c6bf1b101f4490a5ea790f46f92",
+  "po_sha256": "e8141a13509a43faa238b8fa983e4a8fa8e2ee2b4bcd97a3dc24a3739dd5f4c4",
   "nplurals": 2,
   "entries": [
     {
@@ -5409,6 +5409,19 @@
       ],
       "flags": [],
       "msgstr": "केवल सदस्य",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1a43820a81",
+      "msgctxt": null,
+      "msgid": "Profile and password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "प्रोफ़ाइल और पासवर्ड",
       "msgstr_plural": null
     },
     {
@@ -15369,6 +15382,19 @@
       ],
       "flags": [],
       "msgstr": "संबंधित अनुवाद और संस्करण देखें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4961614551",
+      "msgctxt": null,
+      "msgid": "Log out",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "लॉग आउट करें",
       "msgstr_plural": null
     },
     {
@@ -26228,6 +26254,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7db2089705",
+      "msgctxt": null,
+      "msgid": "People",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "लोग",
+      "msgstr_plural": null
+    },
+    {
       "id": "7dd1f73be7",
       "msgctxt": null,
       "msgid": "Log in to save books",
@@ -36011,6 +36050,19 @@
       ],
       "flags": [],
       "msgstr": "लेखक मर्ज कर दिए गए, लेकिन अंतिम प्रोसेसिंग की पुष्टि नहीं हो सकी।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "af80440d4a",
+      "msgctxt": null,
+      "msgid": "WordPress administration",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "WordPress प्रशासन",
       "msgstr_plural": null
     },
     {
@@ -46490,6 +46542,23 @@
       ],
       "flags": [],
       "msgstr": "निर्देशों पर वापस जाएँ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e5c4eee85e",
+      "msgctxt": null,
+      "msgid": "Account: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name of the person who is logged in."
+      ],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "खाता: %s",
       "msgstr_plural": null
     },
     {

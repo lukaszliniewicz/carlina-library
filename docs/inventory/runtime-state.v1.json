@@ -776,6 +776,32 @@
       },
       {
         "type": "action",
+        "hook": "template_redirect",
+        "target": null,
+        "callback": "Free_Library_Start_Page::maybe_redirect",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/class-free-library-start-page.php",
+          "anchor": "Free_Library_Start_Page::register_hooks"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "login_redirect",
+        "target": null,
+        "callback": "Free_Library_Start_Page::filter_login_redirect",
+        "priority": 10,
+        "accepted_args": 2,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/class-free-library-start-page.php",
+          "anchor": "Free_Library_Start_Page::register_hooks"
+        }
+      },
+      {
+        "type": "action",
         "hook": "wp_loaded",
         "target": null,
         "callback": "Free_Library_Settings::handle_google_oauth_migration",
@@ -12244,6 +12270,7 @@
       "edit_post",
       "upload_files",
       "activate_plugins",
+      "list_users",
       "free_library_manage_sources"
     ],
     "source": {
@@ -12265,6 +12292,11 @@
         "path": "free-library/includes/free-library-permissions.php",
         "anchor": "free_library_user_can_manage_sources",
         "capability": "free_library_manage_sources"
+      },
+      {
+        "path": "free-library/includes/class-free-library-account-menu.php",
+        "anchor": "Free_Library_Account_Menu::settings",
+        "capability": "list_users, manage_options"
       }
     ],
     "editorial_recommendations": {

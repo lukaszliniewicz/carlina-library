@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "nl_NL",
-  "po_sha256": "0f2f7ef20689f68b2765de0b06fd29b1160a86a92840695faca39bd3e2b51821",
+  "po_sha256": "c5e4b898eaadc8867118594385f750467bbb425217e463561d348bd4df91b976",
   "nplurals": 2,
   "entries": [
     {
@@ -5409,6 +5409,19 @@
       ],
       "flags": [],
       "msgstr": "Alleen voor leden",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1a43820a81",
+      "msgctxt": null,
+      "msgid": "Profile and password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Profiel en wachtwoord",
       "msgstr_plural": null
     },
     {
@@ -15369,6 +15382,19 @@
       ],
       "flags": [],
       "msgstr": "Verken gerelateerde vertalingen en edities.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4961614551",
+      "msgctxt": null,
+      "msgid": "Log out",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Uitloggen",
       "msgstr_plural": null
     },
     {
@@ -26228,6 +26254,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7db2089705",
+      "msgctxt": null,
+      "msgid": "People",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mensen",
+      "msgstr_plural": null
+    },
+    {
       "id": "7dd1f73be7",
       "msgctxt": null,
       "msgid": "Log in to save books",
@@ -36011,6 +36050,19 @@
       ],
       "flags": [],
       "msgstr": "De auteurs zijn samengevoegd, maar de laatste verwerking kon niet worden bevestigd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "af80440d4a",
+      "msgctxt": null,
+      "msgid": "WordPress administration",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "WordPress-beheer",
       "msgstr_plural": null
     },
     {
@@ -46490,6 +46542,23 @@
       ],
       "flags": [],
       "msgstr": "Terug naar de instructies",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e5c4eee85e",
+      "msgctxt": null,
+      "msgid": "Account: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name of the person who is logged in."
+      ],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Account: %s",
       "msgstr_plural": null
     },
     {

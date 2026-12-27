@@ -522,11 +522,27 @@ call each route with the payload the application really builds.
   external services are disclosed, built JavaScript has public source, and no binaries or
   downloaded code.
 - **A Compose bundle** for people who want the whole thing: WordPress, a database, the same
-  ZIP, a minimal shell theme as a stable neutral presentation, a bootstrap command that calls
+  ZIP, the theme below as a stable neutral presentation, a bootstrap command that calls
   the same setup operations as the assistant, and an optional worker. Root and subpath
   addresses are separate acceptance cases. Activating or updating the plugin on an existing
   site never installs or switches a theme.
 - **A Playground demo** for the catalogue, the reader and setup.
+
+### A site that is only a library
+
+`theme/carlina-library-app` gives the application the whole window (ADR-0211). It holds looks:
+colours, a template without header and title for the page with the `[free_library]` shortcode,
+templates for ordinary pages, the login page's style, icons and a manifest for "Add to home
+screen". What such a site has to do is the plugin's, behind two theme features that any theme
+can declare with `add_theme_support()`:
+
+- `carlina-library-account-menu`: the application's bar gets the person's own links
+  (`Free_Library_Account_Menu`, `AccountMenu.tsx`), or "Log in" for a visitor.
+- `carlina-library-start-page`: the bare start address and a login without a destination lead to
+  the catalogue (`Free_Library_Start_Page`).
+
+Without these declarations nothing changes, so a site with a header of its own never shows two
+menus. The theme is not part of the plugin ZIP; `npm run zip:theme` packs it from the commit.
 
 ## Open source
 

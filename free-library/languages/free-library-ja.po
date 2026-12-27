@@ -22563,3 +22563,25 @@ msgstr "%sをもとに合成音声で読み上げています。誤りが含ま�
 #: src/editions/edition.ts:68
 msgid "Read by a synthetic voice. It may contain mistakes."
 msgstr "合成音声で読み上げています。誤りが含まれる場合があります。"
+
+#. translators: %s: the name of the person who is logged in.
+#: src/components/AccountMenu.tsx:39
+#, js-format
+msgid "Account: %s"
+msgstr "アカウント: %s"
+
+#: src/components/AccountMenu.tsx:46
+msgid "Profile and password"
+msgstr "プロフィールとパスワード"
+
+#: src/components/AccountMenu.tsx:48
+msgid "People"
+msgstr "ユーザー"
+
+#: src/components/AccountMenu.tsx:52
+msgid "WordPress administration"
+msgstr "WordPress の管理画面"
+
+#: src/components/AccountMenu.tsx:54
+msgid "Log out"
+msgstr "ログアウト"

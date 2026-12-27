@@ -45,6 +45,7 @@ parameters:
 		- ../../free-library/includes/class-free-library-public-equivalents.php
 		- ../../free-library/includes/equivalents-v1/class-public-equivalents-v1.php
 		- ../../free-library/includes/class-free-library-settings.php
+		- ../../free-library/includes/class-free-library-start-page.php
 		- ../../free-library/free-library.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-uploads-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-downloads-controller.php
@@ -205,6 +206,9 @@ parameters:
 		- ../../free-library/includes/class-free-library-translation-retirement-cli.php
 		- ../../free-library/includes/class-free-library-translation-review-cli.php
 		- ../../free-library/includes/class-free-library-jobs-cli.php
+		- ../../free-library/includes/class-free-library-account-menu.php
+		- ../../theme/carlina-library-app/functions.php
+		- ../../theme/carlina-library-app/patterns/not-found.php
 		- ../../free-library/includes/services/class-free-library-translation-retirement.php
 		- ../../free-library/includes/services/class-free-library-translation-review-access.php
 		- ../../free-library/includes/services/class-free-library-translation-review-queue.php

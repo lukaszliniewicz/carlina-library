@@ -1,0 +1,80 @@
+/*
+Theme Name: Carlina Library App
+Theme URI: https://github.com/lukaszliniewicz/carlina-library
+Author: Lukasz Liniewicz
+Author URI: https://github.com/lukaszliniewicz
+Description: For a site that is only a library. Gives the Carlina Library plugin the whole window, opens the site at the catalogue and styles the login page. Use it with the plugin; it adds nothing of its own to an ordinary site.
+Version: 1.0.0
+Requires at least: 6.9
+Tested up to: 7.1
+Requires PHP: 8.2
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: carlina-library-app
+Tags: full-site-editing, block-patterns, translation-ready
+*/
+
+/*
+ * The page has the Library's own background, so nothing shows around it. The
+ * Library marks the document with the person's choice (`data-iarf-mode`); until
+ * it runs, and on pages without it, the system decides.
+ */
+:root {
+    --app-page: #fff;
+    --app-text: #343a40;
+    --app-muted: #5f6872;
+    --app-link: #1a5494;
+    --app-line: #d4dae1;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-iarf-mode='light']) {
+        --app-page: #111820;
+        --app-text: #edf2f7;
+        --app-muted: #b6c2cf;
+        --app-link: #9ecbff;
+        --app-line: #3d4d60;
+        color-scheme: dark;
+    }
+}
+:root[data-iarf-mode='dark'] {
+    --app-page: #111820;
+    --app-text: #edf2f7;
+    --app-muted: #b6c2cf;
+    --app-link: #9ecbff;
+    --app-line: #3d4d60;
+    color-scheme: dark;
+}
+/* The Library's e-ink display is black on white whatever the mode. */
+:root[data-free-library-initial-display='eink'],
+:root:has([data-free-library-display='eink']) {
+    --app-page: #fff;
+    --app-text: #111;
+    color-scheme: light;
+}
+
+html,
+body {
+    margin: 0;
+    background: var(--app-page);
+    color: var(--app-text);
+}
+
+/* Ordinary pages: a line back to the library, and a column that is easy to read. */
+.app-header {
+    border-bottom: 1px solid var(--app-line);
+    padding: 1rem clamp(1rem, 4vw, 2rem);
+}
+.app-header a {
+    color: inherit;
+    text-decoration: none;
+}
+.app-header a:hover {
+    text-decoration: underline;
+}
+.app-page {
+    padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 5rem;
+}
+.app-page a:where(:not(.wp-element-button)) {
+    color: var(--app-link);
+}

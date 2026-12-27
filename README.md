@@ -137,11 +137,20 @@ Set it to `false` to use Imagick only.
 2. If you want to check the download, run `sha256sum -c SHA256SUMS.txt`, or
    verify its build provenance with
    `gh attestation verify free-library.zip --repo lukaszliniewicz/carlina-library`
+   (the same for `carlina-library-app.zip`, if you use it)
    ([details](docs/RELEASING.md)).
 3. In WordPress, go to **Plugins > Add New > Upload Plugin**, choose the ZIP,
    then **Install Now** and **Activate**.
 
 The plugin works with your existing theme and leaves it as it is.
+
+If the site is only a library, also install `carlina-library-app.zip` from the
+same release under **Appearance > Themes**. With this theme the Library fills
+the window, the start address and the login lead to the catalogue, and the bar
+gets a menu with your profile, the way into WordPress and **Log out**.
+
+After updating the plugin, `wp free-library upgrade` brings its tables up to date
+at once. Without it this happens when somebody next opens wp-admin.
 
 ### Setting it up
 

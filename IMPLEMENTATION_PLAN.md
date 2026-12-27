@@ -312,7 +312,7 @@ settings, a theme and a start script ([ADR-0211](docs/adr/0211-a-library-of-its-
 
 1. **The app's own look.** A theme that gives the application the whole window, an account menu in
    the application, and a command that upgrades the tables without the administration. It works on
-   any empty WordPress, with or without containers.
+   any empty WordPress, with or without containers. *Built; part of the next release.*
 2. **It runs.** An image with WordPress, the plugin, the theme and the PDF tools; a Compose file
    with a database and a worker for background jobs; settings for the address, the folders with books
    and hosts on a private network. The first start leaves out WordPress's sample content, closes what

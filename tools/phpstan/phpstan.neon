@@ -40,6 +40,10 @@ parameters:
 		- ../../free-library/includes/class-free-library-public-equivalents.php
 		- ../../free-library/includes/equivalents-v1/class-public-equivalents-v1.php
 		- ../../free-library/includes/class-free-library-settings.php
+		- ../../free-library/includes/class-free-library-start-page.php
+		- ../../free-library/includes/class-free-library-account-menu.php
+		- ../../theme/carlina-library-app/functions.php
+		- ../../theme/carlina-library-app/patterns/not-found.php
 		- ../../free-library/free-library.php
 		- ../../free-library/includes/class-free-library-bp-integration.php
 		- ../../free-library/includes/free-library-permissions.php

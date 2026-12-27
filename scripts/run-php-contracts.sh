@@ -43,6 +43,7 @@ php_tests=(
   tests/reading-apps.test.php
   tests/activity-boundary-regression.php
   tests/transaction-state.test.php
+  tests/account-menu.test.php
   tests/upgrade-lock-exclusivity.test.php
   tests/course-resource-copy.test.php
   tests/course-resource-copy-processing.test.php
@@ -392,6 +393,8 @@ php_tests=(
   tests/user-workspace-regression.php
   tests/wp-cli-synopsis-contract.test.php
   tests/wp-cli-exit-status-contract.test.php
+  tests/upgrade-command.test.php
+  tests/start-page-redirect.test.php
   tests/google-drive-client-guard.test.php
   tests/google-drive-client-http-timeout.test.php
   tests/google-drive-provider-hardening.test.php

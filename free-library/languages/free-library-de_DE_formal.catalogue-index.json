@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "de_DE_formal",
-  "po_sha256": "00f1a692e33f08e6ff912762c0752fc553bae5fd6e2a08984b16bffae1ef54f7",
+  "po_sha256": "bc8136373db4dea37558d90008b87157e15a055184b7ff1db9cc36a68055b54c",
   "nplurals": 2,
   "entries": [
     {
@@ -5409,6 +5409,19 @@
       ],
       "flags": [],
       "msgstr": "Nur für Mitglieder",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1a43820a81",
+      "msgctxt": null,
+      "msgid": "Profile and password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Profil und Passwort",
       "msgstr_plural": null
     },
     {
@@ -15369,6 +15382,19 @@
       ],
       "flags": [],
       "msgstr": "Entdecken Sie verknüpfte Übersetzungen und Ausgaben.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4961614551",
+      "msgctxt": null,
+      "msgid": "Log out",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Abmelden",
       "msgstr_plural": null
     },
     {
@@ -26228,6 +26254,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7db2089705",
+      "msgctxt": null,
+      "msgid": "People",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Personen",
+      "msgstr_plural": null
+    },
+    {
       "id": "7dd1f73be7",
       "msgctxt": null,
       "msgid": "Log in to save books",
@@ -36011,6 +36050,19 @@
       ],
       "flags": [],
       "msgstr": "Die Autoren wurden zusammengeführt, aber die abschließende Verarbeitung konnte nicht bestätigt werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "af80440d4a",
+      "msgctxt": null,
+      "msgid": "WordPress administration",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "WordPress-Verwaltung",
       "msgstr_plural": null
     },
     {
@@ -46490,6 +46542,23 @@
       ],
       "flags": [],
       "msgstr": "Zurück zu den Anweisungen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e5c4eee85e",
+      "msgctxt": null,
+      "msgid": "Account: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name of the person who is logged in."
+      ],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Konto: %s",
       "msgstr_plural": null
     },
     {

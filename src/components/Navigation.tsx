@@ -1,3 +1,4 @@
+import AccountMenu from './AccountMenu';
 import AppearanceControl from './appearance/AppearanceControl';
 import AppearanceSurface from './appearance/AppearanceSurface';
 import { catalogueReturnPath } from '../utils/catalogueNavigation';
@@ -105,6 +106,7 @@ const Navigation = ({ embedded = false }: { embedded?: boolean }) => {
                     ))}
                 </nav>
                 <AppearanceControl />
+                <AccountMenu />
             </div>
         </AppearanceSurface>
     );

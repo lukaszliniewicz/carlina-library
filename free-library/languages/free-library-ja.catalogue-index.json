@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "ja",
-  "po_sha256": "a5192279cf1eb69f3ca3af6c0dfe30a19a083ea861d899dce74360cccdf27be9",
+  "po_sha256": "c0ed7143b252eae40046fab50f68c3018c9fe86702d54fccf5ffad2ceb2c490a",
   "nplurals": 1,
   "entries": [
     {
@@ -5404,6 +5404,19 @@
       ],
       "flags": [],
       "msgstr": "会員限定",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1a43820a81",
+      "msgctxt": null,
+      "msgid": "Profile and password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "プロフィールとパスワード",
       "msgstr_plural": null
     },
     {
@@ -15351,6 +15364,19 @@
       ],
       "flags": [],
       "msgstr": "関連する翻訳と版を探せます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4961614551",
+      "msgctxt": null,
+      "msgid": "Log out",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ログアウト",
       "msgstr_plural": null
     },
     {
@@ -26190,6 +26216,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7db2089705",
+      "msgctxt": null,
+      "msgid": "People",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ユーザー",
+      "msgstr_plural": null
+    },
+    {
       "id": "7dd1f73be7",
       "msgctxt": null,
       "msgid": "Log in to save books",
@@ -35962,6 +36001,19 @@
       ],
       "flags": [],
       "msgstr": "著者は統合されましたが、最終処理を確認できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "af80440d4a",
+      "msgctxt": null,
+      "msgid": "WordPress administration",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "WordPress の管理画面",
       "msgstr_plural": null
     },
     {
@@ -46427,6 +46479,23 @@
       ],
       "flags": [],
       "msgstr": "指示に戻る",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e5c4eee85e",
+      "msgctxt": null,
+      "msgid": "Account: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name of the person who is logged in."
+      ],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "アカウント: %s",
       "msgstr_plural": null
     },
     {
