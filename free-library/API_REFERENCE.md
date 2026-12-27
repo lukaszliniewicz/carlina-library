@@ -981,7 +981,7 @@ Folders the library reads: on its own server, on a Nextcloud or another WebDAV s
 | `POST`              | `/source-proposals/merge`           | Source managers                                       |
 | `POST`              | `/source-proposals/{uuid}/split`    | Source managers                                       |
 | `GET`               | `/source-proposals/{uuid}/cover`    | Source managers                                       |
-| `GET`               | `/source-proposals/{uuid}/pages/{n}` | Source managers                                       |
+| `GET`               | `/source-proposals/{uuid}/pages/{page}` | Source managers                                       |
 | `GET, POST`         | `/source-checks`                    | Source managers                                       |
 | `GET`               | `/source-checks/{run}`              | Source managers                                       |
 | `POST`              | `/source-checks/{run}/claim`        | Source managers                                       |

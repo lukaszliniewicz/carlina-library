@@ -104,7 +104,13 @@ class Server {
         if (method === 'GET') {
             const counts = { checked: 9, changed: 3, unsure: 1, waiting: 0 };
             const state = standing.length ? 'done' : 'undone';
-            const run = { run: uuid(900), date: '2026-12-27T08:00:00Z', by: 'Ada', counts };
+            const run = {
+                run: uuid(900),
+                date: '2026-12-27T08:00:00Z',
+                by: 'Ada',
+                source: null,
+                counts,
+            };
             return { data: { runs: [{ ...run, state }] } };
         }
         const now = standing.slice(0, 2);
@@ -1015,7 +1021,7 @@ test('a row tells what an agent corrected, what stood there, and what it could n
     expect(first!.textContent).toContain(
         'An agent corrected: year (was 2011), authors (was A, B), publisher (was empty)',
     );
-    expect(first!.textContent).toContain('title page');
+    expect(first!.textContent).toContain('According to: title page');
     expect(first!.textContent).toContain('An agent could not settle: two editions');
     expect(first!.textContent).toContain('Harper');
     expect(second!.textContent).not.toContain('agent');

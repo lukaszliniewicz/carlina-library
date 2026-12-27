@@ -74,13 +74,18 @@ export function CheckRuns({ client, source, disabled, mayLeave, onUndone }: Prop
     );
     useEffect(() => void read(), [read]);
 
-    const undo = async ({ run }: CheckRun) => {
+    const undo = async ({ run, source: only }: CheckRun) => {
         if (!(await mayLeave())) return;
         const sure = await confirm({
-            message: __(
-                'Take back what the agent corrected in this check? What people have corrected since stays, and so do works that were added.',
-                'free-library',
-            ),
+            message: only
+                ? __(
+                      'Take back what the agent corrected in this check? What people have corrected since stays, and so do works that were added.',
+                      'free-library',
+                  )
+                : __(
+                      'Take back what the agent corrected in this check, in every source? What people have corrected since stays, and so do works that were added.',
+                      'free-library',
+                  ),
             confirmLabel: __('Take back', 'free-library'),
         });
         if (!sure) return;

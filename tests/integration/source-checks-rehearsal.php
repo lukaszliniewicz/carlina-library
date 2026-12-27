@@ -186,6 +186,8 @@ $wpdb->query( "UPDATE {$works} SET out_until = '2000-01-01 00:00:00' WHERE state
 $done = checks_ok( 'POST', "/source-checks/{$run}/submit", $answers( $late, array( 'series' => 'Late' ) ) );
 checks_assert( 10 === $done['changed'] && 0 === $done['remaining'], 'late and not handed out is accepted' );
 checks_assert( 'done' === checks_ok( 'GET', "/source-checks/{$run}" )['state'], 'the run is done' );
+checks_assert( array( $run ) === array_column( checks_ok( 'GET', '/source-checks', array( 'source' => $source ) )['runs'], 'run' ), 'a run over every source is listed with each source' );
+checks_assert( array() === checks_ok( 'GET', '/source-checks', array( 'source' => '30000000-0000-4000-8000-000000000000' ) )['runs'], 'and with no other' );
 checks_assert( 29 === checks_ok( 'GET', '/source-proposals', array( 'filter' => 'by_agent' ) )['total'] + 0 || 30 === checks_ok( 'GET', '/source-proposals', array( 'filter' => 'by_agent' ) )['total'], 'the filter shows the corrected works' );
 
 // Undo takes back what still stands.

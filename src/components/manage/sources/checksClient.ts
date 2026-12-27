@@ -7,6 +7,8 @@ export interface CheckRun {
     date: string;
     /** Whose agent it was. */
     by: string;
+    /** Null for a check of every source. */
+    source: string | null;
     counts: { checked: number; changed: number; unsure: number; waiting: number };
 }
 
@@ -28,6 +30,7 @@ const isRun = (value: unknown): value is CheckRun => {
         typeof value.state === 'string' &&
         typeof value.date === 'string' &&
         typeof value.by === 'string' &&
+        (value.source === null || typeof value.source === 'string') &&
         COUNTS.every((name) => typeof counts[name] === 'number')
     );
 };

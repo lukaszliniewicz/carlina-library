@@ -308,7 +308,7 @@ final class Free_Library_Source_Checks {
 	}
 
 	/**
-	 * The last twenty runs of everybody.
+	 * The last twenty runs of everybody. A run over every source is one of each source it has works of.
 	 *
 	 * @param int         $actor  Who asks.
 	 * @param string|null $source Source uuid, or null for every run.
@@ -320,8 +320,8 @@ final class Free_Library_Source_Checks {
 			return $tables['reason_code'] ?? null ? $tables : self::failure( 'invalid_request' );
 		}
 		$rows = $this->rows(
-			"SELECT n.run_key, n.owner_user_id, n.source_uuid, n.filter, n.state, n.created_at, SUM(CASE WHEN k.state IN ( 'right', 'changed', 'unsure', 'undone' ) THEN 1 ELSE 0 END) AS checked, SUM(CASE WHEN k.state IN ( 'changed', 'undone' ) THEN 1 ELSE 0 END) AS changed, SUM(CASE WHEN INSTR(k.answer, '\"unsure\":') > 0 THEN 1 ELSE 0 END) AS unsure, SUM(CASE WHEN k.state IN ( 'waiting', 'out' ) THEN 1 ELSE 0 END) AS waiting FROM {$tables['runs']} n LEFT JOIN {$tables['works']} k ON k.run_id = n.id WHERE " . ( null === $source ? '1 = %d' : 'n.source_uuid = %s' ) . ' GROUP BY n.id ORDER BY n.id DESC LIMIT 20',
-			array( $source ?? 1 )
+			"SELECT n.run_key, n.owner_user_id, n.source_uuid, n.filter, n.state, n.created_at, SUM(CASE WHEN k.state IN ( 'right', 'changed', 'unsure', 'undone' ) THEN 1 ELSE 0 END) AS checked, SUM(CASE WHEN k.state IN ( 'changed', 'undone' ) THEN 1 ELSE 0 END) AS changed, SUM(CASE WHEN INSTR(k.answer, '\"unsure\":') > 0 THEN 1 ELSE 0 END) AS unsure, SUM(CASE WHEN k.state IN ( 'waiting', 'out' ) THEN 1 ELSE 0 END) AS waiting FROM {$tables['runs']} n LEFT JOIN {$tables['works']} k ON k.run_id = n.id WHERE " . ( null === $source ? '1 = %d' : "( n.source_uuid = %s OR ( n.source_uuid IS NULL AND EXISTS (SELECT 1 FROM {$tables['works']} w INNER JOIN {$tables['proposals']} p ON p.proposal_uuid = w.proposal_uuid INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE w.run_id = n.id AND s.source_uuid = %s ) ) )" ) . ' GROUP BY n.id ORDER BY n.id DESC LIMIT 20',
+			null === $source ? array( 1 ) : array( $source, $source )
 		);
 		if ( null === $rows ) {
 			return Free_Library_Source_Check_Format::unavailable();

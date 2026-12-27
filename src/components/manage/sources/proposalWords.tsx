@@ -20,7 +20,7 @@ export const filterLabel = (filter: ReviewFilter): string =>
         in_library: __('Perhaps in the Library', 'free-library'),
         copies: __('Copies', 'free-library'),
         check: __('Worth a look', 'free-library'),
-        by_agent: __('Checked by an agent', 'free-library'),
+        by_agent: __('Findings of an agent', 'free-library'),
         skipped: __('Skipped', 'free-library'),
         added: __('Added', 'free-library'),
     })[filter];
@@ -220,7 +220,8 @@ function draftLine({ state, item }: Draft): ReactNode {
 /** What an agent corrected and what it could not settle, a line for each. */
 function checkedLines({ was, why, unsure }: Checked): { key: string; line: ReactNode }[] {
     const changes = Object.entries(was).map(([field, before]) => {
-        const value = Array.isArray(before) ? before.join(', ') : before;
+        const text = Array.isArray(before) ? before.join(', ') : before;
+        const value = field === 'language' && text ? getItemLanguageLabel(text) : text;
         return value
             ? sprintf(
                   /* translators: 1: a detail such as "year", 2: what it was before. */
@@ -246,8 +247,8 @@ function checkedLines({ was, why, unsure }: Checked): { key: string; line: React
                         changes.join(', '),
                     )}
                     {why && (
-                        <span dir="auto" className="block fl-text-muted">
-                            {why}
+                        <span className="block fl-text-muted">
+                            {__('According to:', 'free-library')} <span dir="auto">{why}</span>
                         </span>
                     )}
                 </>
