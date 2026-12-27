@@ -107,6 +107,9 @@ $advance = static function (): void {
 	upgrade_command_assert( ! isset( $GLOBALS['options']['free_library_upgrade_retry_after'] ), 'The back-off must be cleared first.' );
 	$GLOBALS['options']['free_library_version'] = FREE_LIBRARY_VERSION;
 };
+$overtaken = static function (): void {
+	$GLOBALS['options']['free_library_version'] = '1.8.0';
+};
 $behind  = array(
 	'free_library_version'             => '1.7.194',
 	'free_library_upgrade_retry_after' => '9999999999',
@@ -114,9 +117,11 @@ $behind  = array(
 
 upgrade_command_case( array( 'free_library_version' => FREE_LIBRARY_VERSION ), $nothing, 'current', 'success', FREE_LIBRARY_VERSION, 0 );
 upgrade_command_case( array( 'free_library_version' => '1.8.0' ), $nothing, 'newer', 'error', 'newer than', 0 );
-upgrade_command_case( array( 'free_library_version' => '1.6.9' ), $nothing, 'controlled', 'error', 'localization-migration apply --yes', 1 );
-upgrade_command_case( array(), $nothing, 'unrecorded', 'error', 'activate it again', 0 );
+upgrade_command_case( array( 'free_library_version' => '1.6.9' ), $nothing, 'controlled', 'error', '`verify`', 1 );
+upgrade_command_case( array( 'free_library_version' => FREE_LIBRARY_VERSION, 'free_library_localization_migration_pending' => 'yes' ), $nothing, 'unverified', 'error', 'localization-migration verify', 0 );
+upgrade_command_case( array(), $nothing, 'unrecorded', 'error', 'does not restore it', 0 );
 upgrade_command_case( $behind, $advance, 'upgraded', 'success', 'from 1.7.194 to ' . FREE_LIBRARY_VERSION, 1 );
+upgrade_command_case( $behind, $overtaken, 'newer', 'error', 'at version 1.8.0', 1 );
 upgrade_command_case( $behind, $nothing, 'failed', 'error', 'PHP error log', 1 );
 upgrade_command_case( $behind + array( 'free_library_upgrade_lock' => '1' ), $nothing, 'busy', 'error', 'Another process', 1 );
 

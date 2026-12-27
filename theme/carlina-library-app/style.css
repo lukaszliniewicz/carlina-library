@@ -46,6 +46,7 @@ Tags: full-site-editing, block-patterns, translation-ready
     color-scheme: dark;
 }
 /* The Library's e-ink display is black on white whatever the mode. */
+:root[data-free-library-initial-display='eink'],
 :root:has([data-free-library-display='eink']) {
     --app-page: #fff;
     --app-text: #111;

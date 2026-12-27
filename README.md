@@ -137,6 +137,7 @@ Set it to `false` to use Imagick only.
 2. If you want to check the download, run `sha256sum -c SHA256SUMS.txt`, or
    verify its build provenance with
    `gh attestation verify free-library.zip --repo lukaszliniewicz/carlina-library`
+   (the same for `carlina-library-app.zip`, if you use it)
    ([details](docs/RELEASING.md)).
 3. In WordPress, go to **Plugins > Add New > Upload Plugin**, choose the ZIP,
    then **Install Now** and **Activate**.

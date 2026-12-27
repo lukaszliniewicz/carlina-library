@@ -24,6 +24,7 @@ const phpSources = async (directory) => {
 
 const runtimePhpSources = async () => [
     ...(await phpSources(new URL('free-library/includes/', root))),
+    ...(await phpSources(new URL('theme/', root))),
     {
         path: 'free-library/free-library.php',
         source: await readFile(new URL('free-library/free-library.php', root), 'utf8'),
@@ -150,7 +151,7 @@ test('the PHP CI lane audits dependencies and runs bounded PHPStan', async () =>
     const fileSection = (config, section) => {
         const block =
             config.match(new RegExp(`^\\t${section}:\\n((?:\\t\\t- .*\\n)+)`, 'm'))?.[1] ?? '';
-        return [...block.matchAll(/\.\.\/\.\.\/(free-library\/[^\s]+)/g)].map(([, path]) => path);
+        return [...block.matchAll(/\.\.\/\.\.\/((?:free-library|theme)\/[^\s]+)/g)].map(([, path]) => path);
     };
     const normalPaths = fileSection(phpstanConfig, 'paths');
     const strictPaths = fileSection(phpstanStrictConfig, 'paths');

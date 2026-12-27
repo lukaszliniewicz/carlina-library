@@ -208,6 +208,7 @@ parameters:
 		- ../../free-library/includes/class-free-library-jobs-cli.php
 		- ../../free-library/includes/class-free-library-account-menu.php
 		- ../../theme/carlina-library-app/functions.php
+		- ../../theme/carlina-library-app/patterns/not-found.php
 		- ../../free-library/includes/services/class-free-library-translation-retirement.php
 		- ../../free-library/includes/services/class-free-library-translation-review-access.php
 		- ../../free-library/includes/services/class-free-library-translation-review-queue.php

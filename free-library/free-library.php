@@ -1716,7 +1716,8 @@ class Free_Library {
 			return 'unrecorded';
 		}
 		if ( version_compare( $stored_version, FREE_LIBRARY_VERSION, '=' ) ) {
-			return 'current';
+			// Verifying the controlled migration records the version first and clears this last.
+			return 'yes' === get_option( 'free_library_localization_migration_pending' ) ? 'unverified' : 'current';
 		}
 		if ( version_compare( $stored_version, FREE_LIBRARY_VERSION, '>' ) ) {
 			return 'newer';
@@ -1735,8 +1736,13 @@ class Free_Library {
 		wp_cache_delete( $upgrade_lock, 'options' );
 		wp_cache_delete( 'alloptions', 'options' );
 		wp_cache_delete( 'notoptions', 'options' );
-		if ( version_compare( (string) get_option( 'free_library_version', '' ), FREE_LIBRARY_VERSION, '>=' ) ) {
+		$now = (string) get_option( 'free_library_version', '' );
+		if ( version_compare( $now, FREE_LIBRARY_VERSION, '=' ) ) {
 			return 'upgraded';
+		}
+		// The other process may run a newer plugin than this one.
+		if ( version_compare( $now, FREE_LIBRARY_VERSION, '>' ) ) {
+			return 'newer';
 		}
 		return false === get_option( $upgrade_lock ) ? 'failed' : 'busy';
 	}

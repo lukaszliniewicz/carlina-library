@@ -96,20 +96,20 @@ msgstr ""
 msgid "%1$s commented on your item \"%2$s\""
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:148
+#: free-library/includes/class-free-library-cli.php:151
 msgid "The YouTube conversion plan could not be safely created."
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:984
+#: free-library/includes/class-free-library-cli.php:987
 msgid "The catalogue export could not be completed safely."
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:1016
+#: free-library/includes/class-free-library-cli.php:1019
 msgid "Only an administrator may export the catalogue."
 msgstr ""
 
 #. translators: %s: size of the written export file, for example "12 KB".
-#: free-library/includes/class-free-library-cli.php:1090
+#: free-library/includes/class-free-library-cli.php:1093
 #, php-format
 msgid "Catalogue export written to the private output file (%s)."
 msgstr ""

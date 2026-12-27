@@ -53,6 +53,7 @@ To check that the ZIP was built by the release workflow in this repository:
 
 ```sh
 gh attestation verify free-library.zip --repo lukaszliniewicz/carlina-library
+gh attestation verify carlina-library-app.zip --repo lukaszliniewicz/carlina-library
 ```
 
 The attestation proves where the file was built; the checksum proves it is the
