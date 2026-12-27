@@ -285,6 +285,18 @@ share_same( 'resting', $fresh()->state( $made['link'] ), 'It rests again.' );
 $wpdb->db->exec( 'UPDATE wp_free_library_items SET author_id = 2 WHERE id = 10' );
 share_same( true, $fresh()->opens_item( $row( 10 ), $token ), 'The right is back, and so is the link.' );
 
+// Made as the day turns: what was tomorrow a moment ago is still the last day.
+$turning = 0;
+$at_once = new Free_Library_Share_Links(
+	static function () use ( &$turning ): int {
+		// The first look is a second before midnight in Auckland, all others a second after.
+		return gmmktime( 10, 59, 59, 3, 1, 2026 ) + ( 0 === $turning++ ? 0 : 2 );
+	}
+);
+$late    = $at_once->create( Share_World::AUTHOR, 'item', 10, '', '2026-03-02' );
+share_same( '2026-03-02 10:59:59', $late['link']->ends_at, 'It has the end that was chosen.' );
+$wpdb->query( "DELETE FROM wp_free_library_share_links WHERE id = {$late['link']->id}" );
+
 // Its day passes.
 $links = $fresh();
 $now   = gmmktime( 10, 59, 59, 3, 3, 2026 );

@@ -109,6 +109,20 @@ test('an answer for another page or filter that comes late is left aside', async
     expect(text()).not.toContain('Reader 1');
 });
 
+test('ending a link while another filter is chosen leaves the new list', async () => {
+    let ended: (value: unknown) => void = () => undefined;
+    client.all.mockImplementation(async (_page, onlyOpen) =>
+        all(onlyOpen ? [link(1)] : [link(2, { name: 'Ended', state: 'ended' })]),
+    );
+    client.end.mockReturnValue(new Promise((resolve) => (ended = resolve)) as never);
+    await render();
+    await press('End the link: Reader 1, Work 1');
+    await act(async () => document.querySelector<HTMLInputElement>('[type="checkbox"]')!.click());
+    await act(async () => ended({}));
+    expect(client.all).toHaveBeenLastCalledWith(1, false);
+    expect(text()).toContain('Ended');
+});
+
 test('a link that could not be ended is said so beside the list', async () => {
     client.all.mockResolvedValue(all([link(1)]));
     client.end.mockRejectedValue(new Error('down'));

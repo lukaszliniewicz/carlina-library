@@ -63,7 +63,12 @@ export default function LinksManager({ client = shareLinksClient }: { client?: S
             setError(__('The links could not be read just now.', 'free-library'));
         }
     }, [client, page, onlyOpen]);
-    useEffect(() => void read(), [read]);
+    // Ending a link reads what is chosen by then, which may be another page than before.
+    const newest = useRef(read);
+    useEffect(() => {
+        newest.current = read;
+        void read();
+    }, [read]);
 
     const end = async (link: ShareLink) => {
         const sure = await confirm({
@@ -84,9 +89,9 @@ export default function LinksManager({ client = shareLinksClient }: { client?: S
         try {
             await client.end(link.id);
             setSaid(__('The link has ended.', 'free-library'));
-            await read();
+            await newest.current();
         } catch {
-            await read();
+            await newest.current();
             setError(__('The link could not be ended. Try again in a moment.', 'free-library'));
         }
         setBusy(false);

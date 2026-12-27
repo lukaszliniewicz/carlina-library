@@ -361,9 +361,14 @@ final class Free_Library_Share_Links {
 		if ( ! in_array( $type, self::TYPES, true ) || $id < 1 ) {
 			return self::error( 'invalid' );
 		}
-		$wrong = $this->wrong_entry( $name, $ends_on );
+		$wrong = $this->wrong_entry( $name, null );
 		if ( null !== $wrong ) {
 			return $wrong;
+		}
+		// Reckoned once: at midnight the same day may be too early a moment later.
+		$ends_at = null === $ends_on ? null : $this->end_of_day( $ends_on );
+		if ( null !== $ends_on && null === $ends_at ) {
+			return self::error( 'invalid_day' );
 		}
 		$available = true;
 		$object    = $this->object( $type, $id, $available );
@@ -384,7 +389,7 @@ final class Free_Library_Share_Links {
 			'name'        => self::clean_name( $name ),
 			'created_by'  => $actor,
 			'created_at'  => $this->now(),
-			'ends_at'     => null === $ends_on ? null : $this->end_of_day( $ends_on ),
+			'ends_at'     => $ends_at,
 		);
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One new row of the plugin's own table.
 		if ( 1 !== $wpdb->insert( $this->table(), $row ) ) {

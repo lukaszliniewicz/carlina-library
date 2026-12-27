@@ -144,7 +144,22 @@ test('a work with too many parts for one answer brings them page by page', async
     );
     mockRead.mockImplementation(async ({ path }) => {
         if (path.includes('/outline'))
-            return { rows: [], total: 0, page: 1, per_page: 50, total_pages: 0 };
+            return {
+                schema: 'free-library.item-outline.v1',
+                parent_id: 1,
+                items: [
+                    {
+                        id: 5,
+                        title: 'The first part',
+                        slug: 'part-5',
+                        type_name: 'Unit',
+                        type_slug: 'unit',
+                        kind: 'structure',
+                        hierarchy_included: false,
+                    },
+                ],
+                next_cursor: null,
+            };
         if (path.includes('hierarchy=omit'))
             return {
                 ...itemFixture({ title: 'A series', slug: 'a-series' }),
@@ -159,9 +174,10 @@ test('a work with too many parts for one answer brings them page by page', async
     await flush();
     expect(document.querySelector('h1')?.textContent).toBe('A series');
     expect(text()).toContain('Contents');
-    expect(mockRead).toHaveBeenCalledWith(
-        expect.objectContaining({ path: expect.stringContaining('outline') }),
+    const part = [...document.querySelectorAll('a')].find((each) =>
+        each.textContent?.includes('The first part'),
     );
+    expect(part?.getAttribute('href')).toBe('/books/shared/item/part-5#share_token=fl_series');
 });
 
 test('more of a long collection is asked for once at a time', async () => {
