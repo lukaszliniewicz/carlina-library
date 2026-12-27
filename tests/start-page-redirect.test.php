@@ -24,7 +24,6 @@ function add_filter( $hook, $callback, $priority = 10, $arguments = 1 ) {
 	$GLOBALS['hooks'][] = array( $hook, $callback, $priority, $arguments );
 }
 
-
 function current_theme_supports( $feature ) {
 	return 'carlina-library-start-page' === $feature && $GLOBALS['site']['support'];
 }
