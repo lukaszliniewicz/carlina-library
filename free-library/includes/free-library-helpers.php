@@ -66,6 +66,22 @@ require_once __DIR__ . '/free-library-public-cache.php';
 
 require_once __DIR__ . '/free-library-activity-presentation.php';
 
+require_once __DIR__ . '/core/class-free-library-share-link-token.php';
+
+if ( ! function_exists( 'free_library_request_has_link_token' ) ) {
+	/**
+	 * Whether this request brought a link token in its header.
+	 *
+	 * @param mixed $request A REST request; left out for the HTTP request itself.
+	 */
+	function free_library_request_has_link_token( $request = null ): bool {
+		$value = $request instanceof WP_REST_Request
+			? $request->get_header( Free_Library_Share_Link_Token::HEADER )
+			: ( isset( $_SERVER['HTTP_X_FREE_LIBRARY_SHARE_TOKEN'] ) ? wp_unslash( $_SERVER['HTTP_X_FREE_LIBRARY_SHARE_TOKEN'] ) : null ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only its shape is read.
+		return is_string( $value ) && Free_Library_Share_Link_Token::is_link( trim( $value ) );
+	}
+}
+
 if ( ! function_exists( 'free_library_get_request_share_token' ) ) {
 	/**
 	 * Read a bearer token from a REST header, retaining query/body parameters
@@ -82,8 +98,11 @@ if ( ! function_exists( 'free_library_get_request_share_token' ) ) {
 		}
 
 		$value = $request->get_header( $header );
+		if ( is_string( $value ) && Free_Library_Share_Link_Token::HEADER !== $header ) {
+			$value = free_library_without_link_token( $value );
+		}
 		if ( ! is_string( $value ) || '' === trim( $value ) ) {
-			$value = $request->get_param( $param );
+			$value = free_library_without_link_token( $request->get_param( $param ) );
 		}
 		if ( ! is_string( $value ) ) {
 			return '';

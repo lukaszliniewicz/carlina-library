@@ -26,6 +26,8 @@ if ( ! class_exists( 'Free_Library_Catalogue_Seed_Service' ) ) {
 	require_once dirname( __DIR__ ) . '/services/class-free-library-catalogue-seed-service.php';
 }
 
+require_once __DIR__ . '/class-free-library-share-link-token.php';
+
 /**
  * Integrate the current Library catalogue with the WordPress request lifecycle.
  */
@@ -33,7 +35,7 @@ class Free_Library_Router {
 	/**
 	 * Registered rewrite-rule version; a stored mismatch flushes once.
 	 */
-	const REWRITE_RULES_VERSION = 5;
+	const REWRITE_RULES_VERSION = 6;
 
 	/**
 	 * The prefix language of a served prefixed request: the listing, an item,
@@ -194,6 +196,7 @@ class Free_Library_Router {
 			$page_slug = get_post_field( 'post_name', $page_id );
 			if ( $page_slug ) {
 				add_rewrite_rule( self::opds_rule( $page_slug ), 'index.php?' . FREE_LIBRARY_PREFIX . '_opds=$matches[1]', 'top' );
+				add_rewrite_rule( self::shared_rule( $page_slug ), 'index.php?' . FREE_LIBRARY_PREFIX . '_shared=1', 'top' );
 				add_rewrite_rule( self::sync_rule( $page_slug ), 'index.php?' . FREE_LIBRARY_PREFIX . '_sync=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/item/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_item_slug=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/edit-item/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=edit-item', 'top' );
@@ -226,6 +229,15 @@ class Free_Library_Router {
 	 */
 	public static function opds_url(): ?string {
 		return self::app_url( 'opds' );
+	}
+
+	/**
+	 * Address of the page that links open.
+	 *
+	 * @return string|null As opds_url().
+	 */
+	public static function shared_url(): ?string {
+		return self::app_url( 'shared' );
 	}
 
 	/**
@@ -262,6 +274,16 @@ class Free_Library_Router {
 	 */
 	public static function opds_rule( string $page_slug ): string {
 		return '^' . $page_slug . '/opds(?:/(.*))?$';
+	}
+
+	/**
+	 * The rewrite rule for the page that links open, with what it shows below it.
+	 *
+	 * @param string $page_slug Catalogue page slug.
+	 * @return string
+	 */
+	public static function shared_rule( string $page_slug ): string {
+		return '^' . $page_slug . '/shared(?:/.*)?$';
 	}
 
 	/**
@@ -419,6 +441,7 @@ class Free_Library_Router {
 	public function add_query_vars( $vars ) {
 		$vars[] = FREE_LIBRARY_PREFIX . '_item_slug';
 		$vars[] = FREE_LIBRARY_PREFIX . '_opds';
+		$vars[] = FREE_LIBRARY_PREFIX . '_shared';
 		$vars[] = FREE_LIBRARY_PREFIX . '_sync';
 		$vars[] = FREE_LIBRARY_PREFIX . '_author_slug';
 		$vars[] = FREE_LIBRARY_PREFIX . '_collection_slug';
@@ -580,7 +603,7 @@ class Free_Library_Router {
 			global $wpdb, $free_library_current_entity;
 			$db_manager   = Free_Library_Database::instance();
 			$entity_found = false;
-			$share_token  = isset( $_GET['share_token'] ) ? sanitize_text_field( wp_unslash( $_GET['share_token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$share_token  = isset( $_GET['share_token'] ) ? (string) free_library_without_link_token( sanitize_text_field( wp_unslash( $_GET['share_token'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			if ( '' !== $content_language ) {
 				// A prefixed equivalent never forwards a share credential. The
 				// item below is re-proved and any denial is a 404, not a shell.
@@ -851,7 +874,7 @@ class Free_Library_Router {
 					$item_query_params['lang'] = '' !== $this->item_text_language ? $this->item_text_language : $this->content_language;
 				} else {
 					if ( isset( $_GET['share_token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-						$item_query_params['share_token'] = sanitize_text_field( wp_unslash( $_GET['share_token'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+						$item_query_params['share_token'] = free_library_without_link_token( sanitize_text_field( wp_unslash( $_GET['share_token'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 					}
 					if ( isset( $_GET['lang'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 						$item_query_params['lang'] = sanitize_text_field( wp_unslash( $_GET['lang'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -918,7 +941,7 @@ class Free_Library_Router {
 				$collection_request = new WP_REST_Request( 'GET', '/free-library/v1/collections/slug/' . $entity_data['slug'] );
 				$collection_request->set_url_params( array( 'slug' => $entity_data['slug'] ) );
 				if ( isset( $_GET['share_token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-					$collection_request->set_query_params( array( 'share_token' => sanitize_text_field( wp_unslash( $_GET['share_token'] ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+					$collection_request->set_query_params( array( 'share_token' => free_library_without_link_token( sanitize_text_field( wp_unslash( $_GET['share_token'] ) ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				}
 				$response = ( new Free_Library_REST_Collections_Controller() )->get_collection_by_slug( $collection_request );
 				if ( ! is_wp_error( $response ) ) {

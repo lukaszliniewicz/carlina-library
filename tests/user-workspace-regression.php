@@ -821,12 +821,9 @@ user_workspace_assert( 0 === $GLOBALS['wpdb']->get_results_calls, 'user-workspac
 $GLOBALS['user_workspace_current_user'] = 8;
 $response = $controller->get_user_bookmarks( new User_Workspace_Request( array( 'id' => 8 ) ) );
 user_workspace_assert( $response instanceof WP_REST_Response && 200 === $response->status, 'user-workspace-owner-reads-own-default-private-bookmarks' );
-Free_Library_Sharing_Token::$tokens = array( 'owner-private-token' );
 $owner_settings = $controller->get_settings( new User_Workspace_Request( array() ) );
-user_workspace_assert( $owner_settings instanceof WP_REST_Response && 'private' === $owner_settings->data['profile_visibility'] && 'owner-private-token' === $owner_settings->data['profile_sharing_token'], 'the owner read of a default-private list creates its sharing token' );
-user_workspace_assert( 'owner-private-token' === ( $GLOBALS['user_workspace_meta'][8]['_free_library_profile_sharing_token'] ?? '' ), 'the created sharing token is persisted once' );
-$owner_settings_again = $controller->get_settings( new User_Workspace_Request( array() ) );
-user_workspace_assert( 'owner-private-token' === $owner_settings_again->data['profile_sharing_token'] && 1 === count( $GLOBALS['user_workspace_meta_updates'] ), 'a repeated owner read reuses the stored sharing token without another write' );
+user_workspace_assert( $owner_settings instanceof WP_REST_Response && 'private' === $owner_settings->data['profile_visibility'] && '' === $owner_settings->data['profile_sharing_token'], 'the owner read of a default-private list creates no sharing token' );
+user_workspace_assert( ! isset( $GLOBALS['user_workspace_meta'][8]['_free_library_profile_sharing_token'] ) && array() === $GLOBALS['user_workspace_meta_updates'], 'reading the settings writes nothing' );
 $GLOBALS['user_workspace_current_user'] = 0;
 $GLOBALS['user_workspace_logged_in'] = false;
 $response = $controller->get_user_bookmarks( new User_Workspace_Request( array( 'id' => 8 ) ) );
@@ -1016,19 +1013,6 @@ foreach ( array( 'sql', 'duplicate', 'unknown_visibility', 'structured_token' ) 
 	);
 }
 
-foreach ( array( new RuntimeException( 'Private token generation failure.' ), false, null ) as $token_failure ) {
-	user_workspace_reset();
-	$GLOBALS['user_workspace_meta'][7]  = array(
-		'_free_library_profile_visibility' => 'public',
-		'_free_library_bookmarks'          => array( 11 ),
-	);
-	$profile_preimage                   = $GLOBALS['user_workspace_meta'];
-	Free_Library_Sharing_Token::$tokens = array( $token_failure );
-	$response                           = $controller->update_settings( new User_Workspace_Request( array( 'profile_visibility' => 'private' ) ) );
-	user_workspace_assert( user_workspace_error_is( $response, 'profile_unavailable', 503 ), 'Profile token generation failure returns the finite unavailable result.' );
-	user_workspace_assert( $profile_preimage === $GLOBALS['user_workspace_meta'] && array() === $GLOBALS['user_workspace_meta_updates'] && array() === $GLOBALS['user_workspace_meta_deletes'], 'Profile generation refusal preserves raw metadata and performs no visibility or token writes.' );
-}
-
 user_workspace_reset();
 $response = $controller->update_settings( new User_Workspace_Request( array( 'profile_visibility' => 'friends' ) ) );
 user_workspace_assert( user_workspace_error_is( $response, 'bad_request', 400 ), 'user-workspace-rejects-unknown-profile-visibility' );
@@ -1036,10 +1020,10 @@ user_workspace_assert( array() === $GLOBALS['user_workspace_meta_updates'] && ar
 
 $response = $controller->update_settings( new User_Workspace_Request( array( 'profile_visibility' => 'private' ) ) );
 user_workspace_assert( $response instanceof WP_REST_Response && 'private' === $response->data['profile_visibility'], 'user-workspace-accepts-private-profile-visibility' );
-user_workspace_assert( str_repeat( 't', 32 ) === $response->data['profile_sharing_token'], 'user-workspace-private-profile-generates-a-server-side-token' );
+user_workspace_assert( '' === $response->data['profile_sharing_token'] && ! isset( $GLOBALS['user_workspace_meta'][7]['_free_library_profile_sharing_token'] ), 'user-workspace-private-profile-makes-no-secret-link' );
 $response = $controller->update_settings( new User_Workspace_Request( array( 'profile_visibility' => 'public' ) ) );
 user_workspace_assert( $response instanceof WP_REST_Response && 'public' === $response->data['profile_visibility'], 'user-workspace-accepts-public-profile-visibility' );
-user_workspace_assert( '' === $response->data['profile_sharing_token'] && array() !== $GLOBALS['user_workspace_meta_deletes'], 'user-workspace-public-profile-revokes-the-private-token' );
+user_workspace_assert( '' === $response->data['profile_sharing_token'] && array() !== $GLOBALS['user_workspace_meta_deletes'], 'user-workspace-public-profile-revokes-an-earlier-token' );
 
 foreach ( array(
     'owned-ready',

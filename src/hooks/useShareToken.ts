@@ -4,8 +4,33 @@ const retainedTokens = new Map<string, string>();
 
 const currentPath = () => (typeof window === 'undefined' ? '' : window.location.pathname);
 
+/** The page that links open keeps its token in the address, so that it can be reloaded and bookmarked. */
+export const onSharedPage = (): boolean =>
+    typeof window !== 'undefined' && window.freeLibrarySettings?.shared === true;
+
+let sharedToken = '';
+
+/** `#fl_…` as the link has it, or `#share_token=fl_…` as the pages below it do. */
+const readSharedToken = (): string => {
+    const hash = window.location.hash.slice(1);
+    const token = hash.startsWith('fl_') ? hash : new URLSearchParams(hash).get('share_token');
+    if (token) sharedToken = token;
+    return sharedToken;
+};
+
+/** Put the token back where a page has set an address without it. */
+export const keepSharedToken = () => {
+    if (!onSharedPage() || !sharedToken || window.location.hash) return;
+    window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${window.location.search}#share_token=${sharedToken}`,
+    );
+};
+
 const readTokenFromLocation = () => {
     if (typeof window === 'undefined') return '';
+    if (onSharedPage()) return readSharedToken();
 
     const queryToken = new URLSearchParams(window.location.search).get('share_token') || '';
     const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
@@ -17,7 +42,7 @@ const readTokenFromLocation = () => {
 };
 
 const scrubTokenFromLocation = () => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || onSharedPage()) return;
 
     const url = new URL(window.location.href);
     let changed = url.searchParams.has('share_token');

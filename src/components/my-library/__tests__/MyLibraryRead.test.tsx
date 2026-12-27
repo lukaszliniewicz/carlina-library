@@ -2412,44 +2412,33 @@ test('profile visibility rolls back with a notice when the save fails', async ()
     );
 });
 
-test('profile visibility applies the sharing token returned by the save', async () => {
+test('only a private profile offers links to its bookmark list', async () => {
     let visibility: 'public' | 'private' = 'public';
-    let token = '';
     fetchMock.mockImplementation(async ({ path, method, data }) => {
         if (path === 'users/me/settings') {
-            if (method === 'POST') {
-                const next = (data as { profile_visibility: 'public' | 'private' })
+            if (method === 'POST')
+                visibility = (data as { profile_visibility: 'public' | 'private' })
                     .profile_visibility;
-                if (visibility === 'private' && next === 'public') token = '';
-                if (visibility === 'public' && next === 'private') token = 'fresh-profile-token';
-                if (visibility === 'private' && next === 'private') token = 'same';
-                visibility = next;
-            }
-            return { profile_visibility: visibility, profile_sharing_token: token };
+            return { profile_visibility: visibility, profile_sharing_token: '' };
         }
+        if (String(path).startsWith('share-links'))
+            return { links: [], earlier: false, may_create: true, visible: null };
         return healthy(String(path));
     });
     const view = mount(undefined, '/?view=settings');
     await flush();
-    const publicRadio = view.host.querySelector<HTMLInputElement>('#library-profile-public')!;
-    const privateRadio = view.host.querySelector<HTMLInputElement>('#library-profile-private')!;
-    expect(publicRadio.checked).toBe(true);
-    expect(view.host.querySelector('input[aria-label="Private Access Link"]')).toBeNull();
-    act(() => privateRadio.click());
+    expect(view.host.textContent).not.toContain('Links for people without an account');
+    act(() => view.host.querySelector<HTMLInputElement>('#library-profile-private')!.click());
     await flush();
-    expect(
-        view.host.querySelector<HTMLInputElement>('input[aria-label="Private Access Link"]')?.value,
-    ).toContain('fresh-profile-token');
+    expect(view.host.textContent).toContain('Links for people without an account');
     expect(fetchMock).toHaveBeenCalledWith(
         expect.objectContaining({
-            path: 'users/me/settings',
-            method: 'POST',
-            data: { profile_visibility: 'private' },
+            path: expect.stringMatching(/^share-links\?type=list&id=\d+$/),
         }),
     );
-    act(() => publicRadio.click());
+    act(() => view.host.querySelector<HTMLInputElement>('#library-profile-public')!.click());
     await flush();
-    expect(view.host.querySelector('input[aria-label="Private Access Link"]')).toBeNull();
+    expect(view.host.textContent).not.toContain('Links for people without an account');
 });
 
 test('notes export includes highlights with note text and excludes highlights without one', async () => {

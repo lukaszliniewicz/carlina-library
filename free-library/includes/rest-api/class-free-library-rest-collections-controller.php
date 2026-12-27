@@ -740,7 +740,8 @@ class Free_Library_REST_Collections_Controller {
 		$data['parent_id']     = (int) ( $collection->parent_id ?? 0 );
 		$data['display_mode']  = $collection->display_mode ?? 'items';
 		$data['visibility']    = $collection->visibility ?? 'public';
-		$data['sharing_token'] = $collection->sharing_token ?? '';
+		// A secret link is read by the sharing route only.
+		unset( $data['sharing_token'] );
 		$data['bp_group_id']   = (int) ( $collection->bp_group_id ?? 0 );
 		$data['can_manage']    = free_library_user_can_manage_collection( $collection );
 		$data['can_share']     = free_library_user_can_share_collection( $collection );
@@ -748,9 +749,6 @@ class Free_Library_REST_Collections_Controller {
 			'manage' => $data['can_manage'],
 			'share'  => $data['can_share'],
 		);
-		if ( ! $data['can_share'] ) {
-			unset( $data['sharing_token'] );
-		}
 		$term_id = (int) ( $collection->term_id ?? 0 );
 		if ( $term_id > 0 && isset( $terms[ $term_id ] ) ) {
 			$data['type'] = $terms[ $term_id ];
@@ -982,7 +980,7 @@ class Free_Library_REST_Collections_Controller {
 		$data['parent_id']     = (int) $collection->parent_id;
 		$data['display_mode']  = $collection->display_mode;
 		$data['visibility']    = $collection->visibility;
-		$data['sharing_token'] = $collection->sharing_token;
+		unset( $data['sharing_token'] );
 		$data['bp_group_id']   = (int) $collection->bp_group_id;
 		$data['can_manage']    = free_library_user_can_manage_collection( $collection );
 		$data['can_share']     = free_library_user_can_share_collection( $collection );
@@ -990,9 +988,6 @@ class Free_Library_REST_Collections_Controller {
 			'manage' => $data['can_manage'],
 			'share'  => $data['can_share'],
 		);
-		if ( ! $data['can_share'] ) {
-			unset( $data['sharing_token'] );
-		}
 
 		if ( ! empty( $data['term_id'] ) ) {
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The terms table identifier is fixed by Free_Library_Database and the term ID is prepared.
@@ -1123,9 +1118,7 @@ class Free_Library_REST_Collections_Controller {
 					$sub_data['description'] = wp_kses_post( stripslashes( $sub_data['description'] ) );
 					$sub_data['bp_group_id'] = (int) $sub->bp_group_id;
 					$sub_data['permalink']   = free_library_get_collection_permalink( $sub->slug );
-					if ( ! free_library_user_can_share_collection( $sub ) ) {
-						unset( $sub_data['sharing_token'] );
-					}
+					unset( $sub_data['sharing_token'] );
 					$sub_token_matches = '' !== $share_token
 						&& ! empty( $sub->sharing_token )
 						&& hash_equals( (string) $sub->sharing_token, $share_token );
@@ -1562,11 +1555,6 @@ class Free_Library_REST_Collections_Controller {
 				}
 			}
 		}
-		try {
-			$sharing_token = 'private' === $visibility ? Free_Library_Sharing_Token::generate() : null;
-		} catch ( Throwable $error ) {
-			return new WP_Error( 'db_error', __( 'The collection could not be created.', 'free-library' ), array( 'status' => 500 ) );
-		}
 		$actor_id = get_current_user_id();
 		$result   = Free_Library_Collection_Record_Service::create(
 			array(
@@ -1577,7 +1565,8 @@ class Free_Library_REST_Collections_Controller {
 				'bp_group_id'   => $identifiers['bp_group_id'],
 				'display_mode'  => isset( $params['display_mode'] ) && in_array( $params['display_mode'], array( 'items', 'subcollections' ), true ) ? $params['display_mode'] : 'items',
 				'visibility'    => $visibility,
-				'sharing_token' => $sharing_token,
+				// No link is made that nobody asked for.
+				'sharing_token' => null,
 			),
 			$actor_id
 		);

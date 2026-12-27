@@ -88,6 +88,7 @@ class Free_Library_REST_API {
 			'Free_Library_REST_Source_Proposals_Controller',
 			'Free_Library_REST_Source_Checks_Controller',
 			'Free_Library_REST_Source_Links_Controller',
+			'Free_Library_REST_Share_Links_Controller',
 			'Free_Library_REST_Stored_Files_Controller',
 			'Free_Library_REST_Doctor_Controller',
 			'Free_Library_REST_Editions_Controller',

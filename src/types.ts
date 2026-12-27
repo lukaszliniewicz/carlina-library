@@ -91,6 +91,8 @@ export interface FreeLibrarySettings {
     settings_url?: string;
     setup_css_url?: string;
     management_entry?: boolean;
+    /** The page that a link opens for somebody without an account. */
+    shared?: boolean;
     settings_notice?: Record<string, unknown>;
     locale?: string;
     localeContext?: LocaleContext | null;

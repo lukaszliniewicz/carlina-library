@@ -15,6 +15,7 @@ require_once __DIR__ . '/mcp/class-free-library-mcp-connect-adapter.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-oauth-projection.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-tool-result.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-source-tools.php';
+require_once __DIR__ . '/mcp/class-free-library-mcp-share-tools.php';
 require_once __DIR__ . '/services/class-free-library-contributions.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-authority.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-service.php';
@@ -603,6 +604,7 @@ class Free_Library_MCP_Server {
 				'annotations'  => $this->get_annotations( 'Generate a collection embed shortcode', true, false, true, false ),
 			),
 			...Free_Library_MCP_Source_Tools::definitions( $this->get_mutation_tool_meta() ),
+			Free_Library_MCP_Share_Tools::definition( $this->get_mutation_tool_meta() ),
 			array(
 				'name'         => 'library_toc',
 				'title'        => 'Read or edit a version table of contents',
@@ -999,8 +1001,8 @@ class Free_Library_MCP_Server {
 		$prior_sharing    = $this->allow_sharing_credentials;
 		$prior_upload     = $this->delegated_upload;
 		$prior_data_only  = $this->data_only_tool_result;
-		// The translation and source tools return one compact data-only text part.
-		$this->data_only_tool_result = in_array( $params['name'], array( 'library_translation_runs', 'library_translation_review' ), true ) || Free_Library_MCP_Source_Tools::handles( $params['name'] );
+		// The translation, source and share tools return one compact data-only text part.
+		$this->data_only_tool_result = in_array( $params['name'], array( 'library_translation_runs', 'library_translation_review' ), true ) || Free_Library_MCP_Source_Tools::handles( $params['name'] ) || Free_Library_MCP_Share_Tools::handles( $params['name'] );
 		try {
 			$dry_run_check = $this->validate_dry_run_argument( $params['name'], $arguments );
 			if ( is_wp_error( $dry_run_check ) ) {
@@ -1876,6 +1878,8 @@ class Free_Library_MCP_Server {
 			case Free_Library_MCP_Source_Tools::REVIEW:
 			case Free_Library_MCP_Source_Tools::CHECKS:
 				return Free_Library_MCP_Source_Tools::resolve( $tool, $arguments, '/' . $this->namespace );
+			case Free_Library_MCP_Share_Tools::LINKS:
+				return Free_Library_MCP_Share_Tools::resolve( $arguments, '/' . $this->namespace );
 			default:
 				return $this->invalid_arguments( 'Unsupported tool.' );
 		}

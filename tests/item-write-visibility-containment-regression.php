@@ -3137,26 +3137,14 @@ foreach ( array( 'peer-rotated-token', null ) as $peer_token ) {
 }
 
 $GLOBALS['editorial_writer_authorized'] = true;
-foreach ( array( new RuntimeException( 'Private token generation failure.' ), false, null ) as $token_failure ) {
-	visibility_reset_primary_write_case();
-	Free_Library_Sharing_Token::$tokens = array( $token_failure );
-	$private_create_failure             = $writer->create_item(
-		array(
-			'title'      => 'Private create entropy refusal',
-			'visibility' => 'private',
-		)
-	);
-	visibility_containment_assert( visibility_item_save_failed( $private_create_failure ) && array( 'status' => 500 ) === $private_create_failure->get_error_data(), 'Private creation token failure returns the established finite persistence error.' );
-	visibility_containment_assert( 1 === $GLOBALS['visibility_token_calls'] && null === $GLOBALS['wpdb']->item && 0 === $GLOBALS['wpdb']->insert_calls && array() === $GLOBALS['wpdb']->item_insert_payloads && array() === $GLOBALS['wpdb']->updates && array() === $GLOBALS['wpdb']->relationship_mutations && array() === $GLOBALS['wpdb']->ownership_controls && array() === $GLOBALS['visibility_local_calls'] && 0 === $GLOBALS['visibility_cache_bumps'], 'Private creation entropy refusal precedes primary writes, transactions and media/cache effects.' );
-}
 visibility_reset_primary_write_case();
 $private_create_token = $writer->create_item(
 	array(
-		'title'      => 'Private create default token',
+		'title'      => 'Private create without a link',
 		'visibility' => 'private',
 	)
 );
-visibility_containment_assert( 501 === $private_create_token && 1 === $GLOBALS['visibility_token_calls'] && str_repeat( 'x', 32 ) === $GLOBALS['wpdb']->item->sharing_token, 'Private creation retains one generated 32-character base64url default token.' );
+visibility_containment_assert( 501 === $private_create_token && 0 === $GLOBALS['visibility_token_calls'] && null === $GLOBALS['wpdb']->item->sharing_token, 'A new private item gets no secret link that nobody asked for.' );
 
 visibility_reset_primary_write_case();
 $private_create_raw_option = $writer->create_item(
@@ -3166,7 +3154,7 @@ $private_create_raw_option = $writer->create_item(
 		'allow_secret_links' => false,
 	)
 );
-visibility_containment_assert( 501 === $private_create_raw_option && 1 === $GLOBALS['visibility_token_calls'] && str_repeat( 'x', 32 ) === $GLOBALS['wpdb']->item->sharing_token, 'A raw allow_secret_links field cannot suppress the default private link without the trusted server argument.' );
+visibility_containment_assert( 501 === $private_create_raw_option && 0 === $GLOBALS['visibility_token_calls'] && null === $GLOBALS['wpdb']->item->sharing_token, 'A raw allow_secret_links field changes nothing: no link is made either way.' );
 
 visibility_reset_primary_write_case();
 $private_create_no_link = $writer->create_item(

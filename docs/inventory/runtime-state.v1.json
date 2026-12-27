@@ -1701,6 +1701,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Share_Links_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php",
+          "anchor": "Free_Library_REST_Share_Links_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Source_Links_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -2046,6 +2059,19 @@
         "source": {
           "path": "free-library/includes/services/class-free-library-opds-cover.php",
           "anchor": "Free_Library_OPDS_Cover::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "parse_request",
+        "target": null,
+        "callback": "Free_Library_Shared_Page::parse_request",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-shared-page.php",
+          "anchor": "Free_Library_Shared_Page::register_hooks"
         }
       },
       {
@@ -4092,6 +4118,16 @@
         "anchor": "Free_Library_Database"
       },
       "ownership": "What names each stored file, found by the look and rebuilt with it."
+    },
+    {
+      "key": "share_links",
+      "suffix": "free_library_share_links",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "What names each stored file, found by the look and rebuilt with it."
     }
   ],
   "options": {
@@ -5176,6 +5212,11 @@
             "class": "Free_Library_REST_Source_Checks_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
             "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Share_Links_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php",
+            "anchor": "Free_Library_REST_Share_Links_Controller::register_routes"
           },
           {
             "class": "Free_Library_REST_Source_Links_Controller",
@@ -7532,6 +7573,61 @@
           }
         },
         {
+          "route_template": "/share-links",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "list_links",
+          "permission_callback": "member_permissions_check",
+          "controller": "Free_Library_REST_Share_Links_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php",
+            "anchor": "Free_Library_REST_Share_Links_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/share-links",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "create_link",
+          "permission_callback": "member_permissions_check",
+          "controller": "Free_Library_REST_Share_Links_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php",
+            "anchor": "Free_Library_REST_Share_Links_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/share-links/earlier",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "end_earlier",
+          "permission_callback": "member_permissions_check",
+          "controller": "Free_Library_REST_Share_Links_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php",
+            "anchor": "Free_Library_REST_Share_Links_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/share-links/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "end_link",
+          "permission_callback": "member_permissions_check",
+          "controller": "Free_Library_REST_Share_Links_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php",
+            "anchor": "Free_Library_REST_Share_Links_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/shared",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "shared",
+          "permission_callback": "__return_true",
+          "controller": "Free_Library_REST_Share_Links_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php",
+            "anchor": "Free_Library_REST_Share_Links_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/source-links",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_links",
@@ -7898,6 +7994,10 @@
       {
         "class": "Free_Library_REST_Source_Checks_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Share_Links_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php"
       },
       {
         "class": "Free_Library_REST_Source_Links_Controller",
@@ -14534,8 +14634,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 40,
-        "table_mapping_count": 41,
+        "literal_create_table_count": 41,
+        "table_mapping_count": 42,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14577,7 +14677,8 @@
           "app_positions",
           "document_fingerprints",
           "stored_files",
-          "stored_file_uses"
+          "stored_file_uses",
+          "share_links"
         ],
         "literal_ddl_tables": [
           "items",
@@ -14619,7 +14720,8 @@
           "app_positions",
           "document_fingerprints",
           "stored_files",
-          "stored_file_uses"
+          "stored_file_uses",
+          "share_links"
         ],
         "omitted_mapping_keys": [],
         "automatic": true,

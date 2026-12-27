@@ -1239,7 +1239,7 @@ item_read_editable_canonical_media_assert(
 		&& true === ( $root_response_with_aliases['is_unlisted'] ?? null )
 		&& false === ( $root_response_with_aliases['lms_mode'] ?? null )
 		&& 'private' === ( $root_response_with_aliases['visibility'] ?? null )
-		&& 'private-image-token' === ( $root_response_with_aliases['sharing_token'] ?? null )
+		&& '' === ( $root_response_with_aliases['sharing_token'] ?? null )
 		&& 17 === ( $root_response_with_aliases['authors_full'][0]['id'] ?? null )
 		&& 'editor' === ( $root_response_with_aliases['authors_full'][0]['role'] ?? null )
 		&& true === ( $root_response_with_aliases['authors_full'][0]['is_editor'] ?? null )

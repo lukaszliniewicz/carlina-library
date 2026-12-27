@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import apiFetch from '@wordpress/api-fetch';
 import { loadWorkspaceSnapshot } from '../workspaceRead';
+import { readWorkspaceProfileSettings } from '../workspaceRecords';
 import { collectionFixture } from '../collectionTestFixture';
 import { itemFixture } from '../itemTestFixture';
 
@@ -59,6 +60,16 @@ beforeEach(() => {
 const flush = async () => {
     for (let turn = 0; turn < 8; turn++) await Promise.resolve();
 };
+
+test('a profile answer without an earlier token, or with an empty one, is read', () => {
+    for (const earlier of [undefined, ''])
+        expect(
+            readWorkspaceProfileSettings({
+                profile_visibility: 'private',
+                profile_sharing_token: earlier,
+            }).profile_sharing_token,
+        ).toBe('');
+});
 
 describe('workspace snapshot reads', () => {
     test('preserves canonical nullable notes, orphan reading identities and database collection IDs', async () => {

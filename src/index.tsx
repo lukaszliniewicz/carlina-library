@@ -10,6 +10,7 @@ import CatalogueLayout from './components/layout/CatalogueLayout';
 import AppearanceSurface from './components/appearance/AppearanceSurface';
 import { __, sprintf } from '@wordpress/i18n';
 import { primaryButtonClass, secondaryButtonClass } from './components/ui/buttonStyles';
+import { ListenView, ReaderView } from './components/readingViews';
 
 // Lazy Load Components
 const LibraryLayout = lazy(() => import('./components/layout/LibraryLayout'));
@@ -22,8 +23,7 @@ const AuthorsList = lazy(() => import('./components/AuthorsList'));
 const CollectionView = lazy(() => import('./components/CollectionView'));
 const Manage = lazy(() => import('./components/Manage'));
 const MyLibrary = lazy(() => import('./components/MyLibrary'));
-const ReaderView = lazy(() => import('./components/reader/ReaderView'));
-const ListenView = lazy(() => import('./components/listen/ListenView'));
+const SharedPage = lazy(() => import('./components/sharing/SharedPage'));
 const EmbedItem = lazy(() => import('./components/EmbedItem'));
 const EmbedCollection = lazy(() => import('./components/EmbedCollection'));
 
@@ -51,7 +51,14 @@ if (settings) {
     scheduleBookCacheSweep(settings.user_id);
     // A sign-out link on this page clears the kept books before it navigates.
     installBookCacheSignOutCleanup();
-    apiFetch.use(apiFetch.createNonceMiddleware(settings.rest_nonce));
+    // A visitor's page has none: with an empty one WordPress would refuse every request.
+    if (settings.rest_nonce) apiFetch.use(apiFetch.createNonceMiddleware(settings.rest_nonce));
+    else
+        apiFetch.use((options, next) => {
+            const headers = { ...options.headers };
+            if (!headers['X-WP-Nonce']) delete headers['X-WP-Nonce'];
+            return next({ ...options, headers });
+        });
 
     // Fix for relative paths vs absolute REST URL
     apiFetch.use((options, next) => {
@@ -628,6 +635,23 @@ const App = ({
 
     const myLibraryUserId =
         initialState?.route === 'my-library' ? initialState.params?.user_id : undefined;
+
+    if (settings?.shared) {
+        return (
+            <div className="free-library-react-app free-library-app font-sans fl-text-text fl-bg-surface free-library-app-scope">
+                <BrowserRouter basename={basename}>
+                    <InitialViewReady />
+                    <ErrorBoundary>
+                        <Suspense
+                            fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}
+                        >
+                            <SharedPage />
+                        </Suspense>
+                    </ErrorBoundary>
+                </BrowserRouter>
+            </div>
+        );
+    }
 
     if (settings?.management_entry) {
         return (

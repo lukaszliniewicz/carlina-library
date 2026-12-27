@@ -362,4 +362,46 @@ foreach ( array(
 $GLOBALS['mcp_test_manage_sources'] = true;
 $GLOBALS['mcp_test_rest_fixture']   = null;
 
+// The share tool: each action uses its route, a preview only reads, and the address is answered once.
+$GLOBALS['mcp_test_rest_fixtures'] = array();
+$GLOBALS['mcp_test_rest_fixture']  = array(
+	'link'       => array( 'id' => MCP_WORK ),
+	'token'      => 'fl_secret-token',
+	'url'        => 'https://library.invalid/shared#fl_secret-token',
+	'may_create' => true,
+	'earlier'    => true,
+);
+foreach (
+	array(
+		array( array( 'action' => 'list' ), 'GET', '/share-links', array(), null ),
+		array( array( 'action' => 'list', 'type' => 'item', 'id' => 7 ), 'GET', '/share-links', array( 'type' => 'item', 'id' => 7 ), null ),
+		array( array( 'action' => 'create', 'type' => 'item', 'id' => 7, 'ends_on' => null ), 'POST', '/share-links', array(), array( 'type' => 'item', 'id' => 7, 'ends_on' => null ) ),
+		array( array( 'action' => 'end', 'link' => '01234567-89ab-cdef-0123-456789abcdef' ), 'DELETE', '/share-links/01234567-89ab-cdef-0123-456789abcdef', array(), null ),
+		array( array( 'action' => 'end_earlier', 'type' => 'list', 'id' => 7 ), 'DELETE', '/share-links/earlier', array( 'type' => 'list', 'id' => 7 ), null ),
+	) as list( $arguments, $method, $path, $query, $body )
+) {
+	$call    = $source_call( 'library_share_links', $arguments );
+	$request = $call['requests'][0] ?? null;
+	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ), 'share ' . $arguments['action'] . ' dispatches once: ' . $call['text'] );
+	mcp_assert( $method === $request->get_method() && '/free-library/v1' . $path === $request->get_route() && $query === $request->query_params && $body === $request->get_json_params(), 'share ' . $arguments['action'] . ' sends what its route takes: ' . $request->get_method() . ' ' . $request->get_route() );
+	mcp_assert( ( 'create' === $arguments['action'] ) === str_contains( $call['text'], 'fl_secret-token' ), 'Only create answers the address: ' . $call['text'] );
+}
+foreach ( array( array( 'action' => 'create', 'type' => 'item', 'id' => 7 ), array( 'action' => 'end_earlier', 'type' => 'item', 'id' => 7 ) ) as $arguments ) {
+	$call = $source_call( 'library_share_links', $arguments + array( 'dry_run' => true ) );
+	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && ! str_contains( $call['text'], 'fl_secret' ), 'A preview of ' . $arguments['action'] . ' only reads: ' . $call['text'] );
+}
+foreach (
+	array(
+		array( array( 'action' => 'create', 'type' => 'item' ), 'needs id' ),
+		array( array( 'action' => 'create', 'type' => 'shelf', 'id' => 1 ), 'type is not an accepted value' ),
+		array( array( 'action' => 'list', 'type' => 'item' ), 'needs type and id together' ),
+		array( array( 'action' => 'end', 'link' => '../users' ), 'link is not an accepted value' ),
+		array( array( 'action' => 'list', 'token' => 'x' ), 'does not take: token' ),
+	) as list( $arguments, $expected )
+) {
+	$call = $source_call( 'library_share_links', $arguments );
+	mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && str_contains( (string) ( $call['reply']['message'] ?? '' ), $expected ), 'Refused with "' . $expected . '": ' . $call['text'] );
+}
+mcp_assert( array( 'library.read', 'library.sharing' ) === Free_Library_MCP_Operation_Manifest::definitions()['library_share_links.create']['base_scopes'], 'Lending needs the sharing grant.' );
+
 fwrite( STDOUT, "MCP source tools tests passed.\n" );

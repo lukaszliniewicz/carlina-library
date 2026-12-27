@@ -26,14 +26,15 @@ export function readWorkspaceProfileSettings(value: unknown): WorkspaceProfileSe
     if (
         !isWorkspaceRecord(value) ||
         (value.profile_visibility !== 'public' && value.profile_visibility !== 'private') ||
-        typeof value.profile_sharing_token !== 'string' ||
+        !optionalString(value.profile_sharing_token) ||
         !optionalString(value.library_page_url)
     ) {
         throw invalidResponse();
     }
     return {
         profile_visibility: value.profile_visibility,
-        profile_sharing_token: value.profile_sharing_token,
+        profile_sharing_token:
+            typeof value.profile_sharing_token === 'string' ? value.profile_sharing_token : '',
         ...(typeof value.library_page_url === 'string'
             ? { library_page_url: value.library_page_url }
             : {}),

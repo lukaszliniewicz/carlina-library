@@ -1,12 +1,11 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
-import { Copy, Facebook, Mail, Send, Share2 } from 'lucide-react';
+import { Facebook, Mail, Send, Share2 } from 'lucide-react';
 import Modal from '../Modal';
-import { dangerButtonClass, primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
+import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import UserAutocomplete from '../form/UserAutocomplete';
 import { useSettings } from '../../contexts/SettingsContext';
-import { ConfirmOptions, useNotifications } from '../../contexts/NotificationsContext';
 import { isWorkspaceRecord } from '../my-library/workspaceRecords';
 import {
     SharingDetails,
@@ -14,6 +13,7 @@ import {
     isSharingFollowupFailure,
 } from '../../services/sharingDetails';
 import { withShareTokenFragment } from '../../hooks/useShareToken';
+import { ShareLinks } from '../sharing/ShareLinks';
 import { itemPath, slugSegment } from '../../utils/itemPath';
 import { productName } from '../../utils/productName';
 import {
@@ -50,16 +50,6 @@ const readShareContentRevision = (
         : null;
 };
 
-const readCanIssueSecretLink = (
-    value: unknown,
-    entityType: 'item' | 'collection',
-): boolean | undefined =>
-    entityType === 'item' &&
-    isWorkspaceRecord(value) &&
-    typeof value.can_issue_secret_link === 'boolean'
-        ? value.can_issue_secret_link
-        : undefined;
-
 const ShareModal = ({
     isOpen,
     onClose,
@@ -76,7 +66,6 @@ const ShareModal = ({
     returnFocus,
 }: ShareModalProps) => {
     const settings = useSettings();
-    const { confirm } = useNotifications();
     // Credentials remain in memory; this identity is never returned or logged.
     const scope = useMemo(
         () => ({
@@ -114,14 +103,10 @@ const ShareModal = ({
         info: SharingDetails | null;
         error: string;
         revision: number | null;
-        canIssueSecretLink?: boolean | undefined;
     }>({ scope, info: null, error: '', revision: null });
     const sharingInfo = access.scope === scope ? access.info : null;
     const error = access.scope === scope ? access.error : '';
     const contentRevision = access.scope === scope ? access.revision : null;
-    const canIssueSecretLink =
-        entityType !== 'item' ||
-        (access.scope === scope ? access.canIssueSecretLink !== false : true);
     const setError = (message: string) => {
         if (committed.current === scope)
             setAccess({ scope, info: null, error: message, revision: null });
@@ -197,7 +182,6 @@ const ShareModal = ({
                         info,
                         error: '',
                         revision: readShareContentRevision(data, scope.entityType),
-                        canIssueSecretLink: readCanIssueSecretLink(data, scope.entityType),
                     });
             })
             .catch(() => {
@@ -248,24 +232,12 @@ const ShareModal = ({
                 ? pdfPageLabel
                 : readerTarget.label
             : '';
-    // Managers share this entity's own token, never an inherited collection
-    // token from the incoming URL. A missing or revoked token stays absent.
-    const availableToken = canManageAccess ? sharingInfo?.sharing_token || '' : existingToken;
-    const token = currentVisibility === 'public' ? '' : availableToken;
-    // A failed access-settings load must not masquerade as a newly granted private link.
-    const link =
-        targetLink && !(canManageAccess && currentVisibility !== 'public' && !token)
-            ? withShareTokenFragment(targetLink, token)
-            : '';
-    const canCreateItemLink =
-        entityType === 'item' &&
-        canIssueSecretLink &&
-        canManageAccess &&
-        currentVisibility === 'private' &&
-        sharingInfo !== null &&
-        !sharingInfo.sharing_token &&
-        !isLoading &&
-        Boolean(targetLink);
+    // Whoever opened this with a link that was not made for them passes on that same link.
+    // A manager's link is the plain address, and links that open it for others are made below.
+    // On the page of a link everything needs it, also what every member of the library can see.
+    const open = currentVisibility === 'public' && !settings.shared;
+    const token = canManageAccess || open ? '' : existingToken;
+    const link = targetLink ? withShareTokenFragment(targetLink, token) : '';
 
     const messageParts = {
         excerpt: includeExcerpt ? readerTarget?.excerpt : '',
@@ -283,17 +255,11 @@ const ShareModal = ({
         setCopyStatus('');
     };
 
-    type SharingPayload =
-        | { user_ids: number[] }
-        | { rotate_token: true }
-        | { revoke_token: true }
-        | { create_token: true }
-        | { visibility: 'public' | 'private' };
+    type SharingPayload = { user_ids: number[] } | { visibility: 'public' | 'private' };
     const mutate = async (
         method: 'POST' | 'DELETE' | 'PUT' | 'PATCH',
         data?: SharingPayload,
         userId?: number,
-        confirmation?: ConfirmOptions,
     ): Promise<SharingDetails | undefined> => {
         if (
             committed.current !== scope ||
@@ -303,24 +269,19 @@ const ShareModal = ({
             ((method === 'PUT' || method === 'PATCH') && !scope.canChangeVisibility) ||
             (method === 'PUT' && entityType !== 'collection') ||
             (method === 'PATCH' && entityType !== 'item') ||
-            (entityType === 'item' &&
-                !canIssueSecretLink &&
-                Boolean(data && ('create_token' in data || 'rotate_token' in data))) ||
             !sharingInfo ||
             error ||
             pending.current
         )
             return undefined;
         const expectedRevision = contentRevision;
-        // Reserve synchronously, including time spent waiting for confirmation.
+        // Reserve synchronously.
         const operation = { readDeferred: false };
         pending.current = operation;
         setIsSaving(true);
         setInvitationStatus('');
         clearCopyStatus();
         try {
-            if (confirmation && !(await confirm(confirmation))) return undefined;
-            if (committed.current !== scope || pending.current !== operation) return undefined;
             if (method === 'DELETE' && (!Number.isSafeInteger(userId) || (userId ?? 0) <= 0))
                 return undefined;
             let requestData: unknown = data;
@@ -375,7 +336,6 @@ const ShareModal = ({
                 info,
                 error: '',
                 revision: readShareContentRevision(result, entityType),
-                canIssueSecretLink: readCanIssueSecretLink(result, entityType),
             });
             return info;
         } catch (failure) {
@@ -397,7 +357,7 @@ const ShareModal = ({
             if (pending.current === operation) {
                 pending.current = null;
                 if (committed.current !== null) setIsSaving(false);
-                // Read only after an in-flight mutation or confirmation settles.
+                // Read only after an in-flight mutation settles.
                 if (operation.readDeferred && committed.current?.isOpen)
                     setReload((value) => value + 1);
             }
@@ -417,54 +377,6 @@ const ShareModal = ({
         }
     };
     const copy = () => copyValue(link);
-    const createAndCopyItemLink = async () => {
-        if (!canCreateItemLink || isSaving) return;
-        clearCopyStatus();
-        const result = await mutate('POST', { create_token: true });
-        if (!result) return;
-        if (!result.sharing_token) {
-            setError(__('Could not create the link. Please try again.', 'free-library'));
-            return;
-        }
-        await copyValue(withShareTokenFragment(targetLink, result.sharing_token));
-    };
-    const rotateSecretLink = async () => {
-        if (!canManageAccess || isSaving || !canIssueSecretLink) return;
-        const hasToken = Boolean(sharingInfo?.sharing_token);
-        if (entityType === 'item' && !hasToken) return;
-        await mutate('POST', { rotate_token: true }, undefined, {
-            title: hasToken
-                ? __('Rotate secret link?', 'free-library')
-                : __('Create secret link?', 'free-library'),
-            message: hasToken
-                ? __(
-                      'The current secret link will stop working and a new one will be created. Continue?',
-                      'free-library',
-                  )
-                : __(
-                      'Create a secret link for this private collection? Anyone with the link can open it.',
-                      'free-library',
-                  ),
-            confirmLabel: hasToken
-                ? __('Rotate link', 'free-library')
-                : __('Create link', 'free-library'),
-            cancelLabel: __('Cancel', 'free-library'),
-            destructive: hasToken,
-        });
-    };
-    const revokeSecretLink = async () => {
-        if (!canManageAccess || isSaving) return;
-        await mutate('POST', { revoke_token: true }, undefined, {
-            title: __('Revoke secret link?', 'free-library'),
-            message: __(
-                'The secret link will stop working. People you invited below keep their access.',
-                'free-library',
-            ),
-            confirmLabel: __('Revoke link', 'free-library'),
-            cancelLabel: __('Cancel', 'free-library'),
-            destructive: true,
-        });
-    };
     const copyMessage = () => copyValue(message, __('Message and link copied!', 'free-library'));
     const nativeShare = async () => {
         if (committed.current !== scope || !scope.isOpen) return;
@@ -622,25 +534,21 @@ const ShareModal = ({
                         <button
                             type="button"
                             className={`${primaryButtonClass} flex-shrink-0`}
-                            disabled={isSaving || (!link && !canCreateItemLink)}
-                            onClick={canCreateItemLink ? createAndCopyItemLink : copy}
+                            disabled={isSaving || !link}
+                            onClick={copy}
                         >
-                            {canCreateItemLink
-                                ? isSaving
-                                    ? __('Creating link…', 'free-library')
-                                    : __('Create and copy link', 'free-library')
-                                : __('Copy link', 'free-library')}
+                            {__('Copy link', 'free-library')}
                         </button>
                     </div>
                     <p className="mt-2 text-xs leading-relaxed fl-text-muted">
-                        {canCreateItemLink
+                        {token
                             ? __(
-                                  'Create a link to let anyone who has it open this private item. Its collections keep their own access settings.',
+                                  'Anyone with this link can access the whole resource. Only send it to people you want to give access to.',
                                   'free-library',
                               )
-                            : token
+                            : currentVisibility === 'private' && canManageAccess
                               ? __(
-                                    'Anyone with this link can access the whole resource. Only send it to people you want to give access to.',
+                                    'This opens for you and the people you invited. For anybody else, make a link below.',
                                     'free-library',
                                 )
                               : __(
@@ -849,6 +757,11 @@ const ShareModal = ({
                         </button>
                     </div>
                 )}
+                {isOpen && canManageAccess && settings.is_logged_in === true && (
+                    <div className="border-t fl-border-border pt-3">
+                        <ShareLinks type={entityType} id={entityId} />
+                    </div>
+                )}
                 {canManageAccess && (
                     <details
                         open={manageOpen}
@@ -894,129 +807,6 @@ const ShareModal = ({
                                                         : __('Make private', 'free-library')}
                                                 </button>
                                             </div>
-                                        )}
-                                    {currentVisibility === 'private' &&
-                                        (entityType === 'collection' ||
-                                            Boolean(sharingInfo?.sharing_token) ||
-                                            !canIssueSecretLink) && (
-                                            <section aria-label={__('Secret link', 'free-library')}>
-                                                <h2 className="mb-2 text-sm font-semibold">
-                                                    {__('Secret link', 'free-library')}
-                                                </h2>
-                                                {entityType === 'item' &&
-                                                !canIssueSecretLink &&
-                                                !sharingInfo?.sharing_token ? (
-                                                    <p className="text-xs leading-relaxed fl-text-muted">
-                                                        {__(
-                                                            'Only editors can create a secret link for an item in a group collection.',
-                                                            'free-library',
-                                                        )}
-                                                    </p>
-                                                ) : (
-                                                    <>
-                                                        <p className="mb-3 text-xs leading-relaxed fl-text-muted">
-                                                            {entityType === 'collection'
-                                                                ? __(
-                                                                      'The secret link opens this collection and the direct items in it that are owned by the collection owner. It does not open private subcollections, group or course items, or items owned by other people. Each subcollection needs its own link. Revoking the link disables the link only; people invited below keep their access.',
-                                                                      'free-library',
-                                                                  )
-                                                                : __(
-                                                                      'This link opens this item independently of its collections. Revoking it does not revoke collection links or access granted to invited people.',
-                                                                      'free-library',
-                                                                  )}
-                                                        </p>
-                                                        {sharingInfo?.sharing_token ? (
-                                                            <>
-                                                                <div className="flex items-center gap-2">
-                                                                    <input
-                                                                        aria-label={__(
-                                                                            'Secret link',
-                                                                            'free-library',
-                                                                        )}
-                                                                        value={link}
-                                                                        readOnly
-                                                                        onFocus={(event) =>
-                                                                            event.target.select()
-                                                                        }
-                                                                        className="h-11 min-w-0 flex-1 rounded border fl-border-control-border fl-bg-surface px-3 text-sm"
-                                                                    />
-                                                                    <button
-                                                                        type="button"
-                                                                        className={`${secondaryButtonClass} w-11 flex-shrink-0 justify-center px-0`}
-                                                                        aria-label={__(
-                                                                            'Copy secret link',
-                                                                            'free-library',
-                                                                        )}
-                                                                        title={__(
-                                                                            'Copy secret link',
-                                                                            'free-library',
-                                                                        )}
-                                                                        disabled={!link || isSaving}
-                                                                        onClick={copy}
-                                                                    >
-                                                                        <Copy
-                                                                            size={18}
-                                                                            aria-hidden="true"
-                                                                        />
-                                                                    </button>
-                                                                </div>
-                                                                <div className="mt-2 flex flex-wrap gap-2">
-                                                                    {canIssueSecretLink && (
-                                                                        <button
-                                                                            type="button"
-                                                                            disabled={isSaving}
-                                                                            onClick={
-                                                                                rotateSecretLink
-                                                                            }
-                                                                            className={
-                                                                                secondaryButtonClass
-                                                                            }
-                                                                        >
-                                                                            {__(
-                                                                                'Rotate secret link',
-                                                                                'free-library',
-                                                                            )}
-                                                                        </button>
-                                                                    )}
-                                                                    <button
-                                                                        type="button"
-                                                                        disabled={isSaving}
-                                                                        onClick={revokeSecretLink}
-                                                                        className={
-                                                                            dangerButtonClass
-                                                                        }
-                                                                    >
-                                                                        {__(
-                                                                            'Revoke secret link',
-                                                                            'free-library',
-                                                                        )}
-                                                                    </button>
-                                                                </div>
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <p className="mb-2 text-xs leading-relaxed fl-text-muted">
-                                                                    {__(
-                                                                        'No secret link yet. Create one to share this private collection with anyone who has the link.',
-                                                                        'free-library',
-                                                                    )}
-                                                                </p>
-                                                                <button
-                                                                    type="button"
-                                                                    disabled={isSaving}
-                                                                    onClick={rotateSecretLink}
-                                                                    className={secondaryButtonClass}
-                                                                >
-                                                                    {__(
-                                                                        'Create secret link',
-                                                                        'free-library',
-                                                                    )}
-                                                                </button>
-                                                            </>
-                                                        )}
-                                                    </>
-                                                )}
-                                            </section>
                                         )}
                                     {currentVisibility === 'private' && (
                                         <section aria-label={__('Invite people', 'free-library')}>

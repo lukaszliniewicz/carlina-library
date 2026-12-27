@@ -8876,46 +8876,6 @@ msgstr "Die Zugriffsänderung konnte nicht bestätigt werden. Aktualisieren Sie 
 msgid "Select the link above and copy it manually."
 msgstr "Wählen Sie den Link oben und kopieren Sie ihn manuell."
 
-#: src/components/modals/ShareModal.tsx:345
-msgid "Could not create the link. Please try again."
-msgstr "Der Link konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
-
-#: src/components/modals/ShareModal.tsx:356
-msgid "Rotate secret link?"
-msgstr "Geheimen Link erneuern?"
-
-#: src/components/modals/ShareModal.tsx:357
-msgid "Create secret link?"
-msgstr "Geheimen Link erstellen?"
-
-#: src/components/modals/ShareModal.tsx:359
-msgid "The current secret link will stop working and a new one will be created. Continue?"
-msgstr "Der aktuelle geheime Link funktioniert nicht mehr und ein neuer wird erstellt. Fortfahren?"
-
-#: src/components/modals/ShareModal.tsx:363
-msgid "Create a secret link for this private collection? Anyone with the link can open it."
-msgstr "Einen geheimen Link für diese private Sammlung erstellen? Jeder mit dem Link kann sie öffnen."
-
-#: src/components/modals/ShareModal.tsx:368
-msgid "Rotate link"
-msgstr "Link erneuern"
-
-#: src/components/modals/ShareModal.tsx:369
-msgid "Create link"
-msgstr "Link erstellen"
-
-#: src/components/modals/ShareModal.tsx:377
-msgid "Revoke secret link?"
-msgstr "Geheimen Link zurückziehen?"
-
-#: src/components/modals/ShareModal.tsx:378
-msgid "The secret link will stop working. People you invited below keep their access."
-msgstr "Der geheime Link funktioniert nicht mehr. Personen, die Sie unten eingeladen haben, behalten ihren Zugriff."
-
-#: src/components/modals/ShareModal.tsx:382
-msgid "Revoke link"
-msgstr "Link zurückziehen"
-
 #: src/components/modals/ShareModal.tsx:387
 msgid "Message and link copied!"
 msgstr "Nachricht und Link kopiert!"
@@ -8955,18 +8915,6 @@ msgstr "Link wird vorbereitet…"
 #: src/components/modals/ShareModal.tsx:536
 msgid "Link unavailable"
 msgstr "Link nicht verfügbar"
-
-#: src/components/modals/ShareModal.tsx:548
-msgid "Creating link…"
-msgstr "Link wird erstellt…"
-
-#: src/components/modals/ShareModal.tsx:549
-msgid "Create and copy link"
-msgstr "Link erstellen und kopieren"
-
-#: src/components/modals/ShareModal.tsx:555
-msgid "Create a link to let anyone who has it open this private item. Its collections keep their own access settings."
-msgstr "Erstellen Sie einen Link, mit dem jeder, der ihn hat, diesen privaten Eintrag öffnen kann. Seine Sammlungen behalten ihre eigenen Zugriffseinstellungen."
 
 #: src/components/modals/ShareModal.tsx:560
 msgid "Anyone with this link can access the whole resource. Only send it to people you want to give access to."
@@ -9059,38 +9007,6 @@ msgstr "Öffentlich machen"
 #: src/components/modals/ShareModal.tsx:805
 msgid "Make private"
 msgstr "Privat machen"
-
-#: src/components/modals/ShareModal.tsx:812 src/components/modals/ShareModal.tsx:814 src/components/modals/ShareModal.tsx:831
-msgid "Secret link"
-msgstr "Geheimer Link"
-
-#: src/components/modals/ShareModal.tsx:818
-msgid "The secret link opens this collection and the direct items in it that are owned by the collection owner. It does not open private subcollections, group or course items, or items owned by other people. Each subcollection needs its own link. Revoking the link disables the link only; people invited below keep their access."
-msgstr "Der geheime Link öffnet diese Sammlung und die direkten Einträge darin, die dem Eigentümer der Sammlung gehören. Er öffnet keine privaten Untersammlungen, Gruppen- oder Kurseinträge oder Einträge anderer Personen. Jede Untersammlung benötigt ihren eigenen Link. Das Zurückziehen des Links deaktiviert nur den Link; Personen, die Sie unten eingeladen haben, behalten ihren Zugriff."
-
-#: src/components/modals/ShareModal.tsx:822
-msgid "This link opens this item independently of its collections. Revoking it does not revoke collection links or access granted to invited people."
-msgstr "Dieser Link öffnet diesen Eintrag unabhängig von seinen Sammlungen. Das Zurückziehen beendet keine Sammlungslinks oder den Zugriff für eingeladene Personen."
-
-#: src/components/modals/ShareModal.tsx:845 src/components/modals/ShareModal.tsx:849
-msgid "Copy secret link"
-msgstr "Geheimen Link kopieren"
-
-#: src/components/modals/ShareModal.tsx:869
-msgid "Rotate secret link"
-msgstr "Geheimen Link erneuern"
-
-#: src/components/modals/ShareModal.tsx:880
-msgid "Revoke secret link"
-msgstr "Geheimen Link zurückziehen"
-
-#: src/components/modals/ShareModal.tsx:890
-msgid "No secret link yet. Create one to share this private collection with anyone who has the link."
-msgstr "Noch kein geheimer Link. Erstellen Sie einen, um diese private Sammlung mit allen zu teilen, die den Link haben."
-
-#: src/components/modals/ShareModal.tsx:901
-msgid "Create secret link"
-msgstr "Geheimen Link erstellen"
 
 #: src/components/modals/ShareModal.tsx:911 src/components/modals/ShareModal.tsx:913
 msgid "Invite people"
@@ -9667,15 +9583,6 @@ msgstr "Private Profilsichtbarkeit"
 #: src/components/my-library/SettingsTab.tsx:74
 msgid "Only you can view your library dashboard."
 msgstr "Nur Sie können Ihre Bibliotheksübersicht sehen."
-
-#: src/components/my-library/SettingsTab.tsx:88
-#: src/components/my-library/SettingsTab.tsx:92
-msgid "Private Access Link"
-msgstr "Link für privaten Zugriff"
-
-#: src/components/my-library/SettingsTab.tsx:127
-msgid "Use this link to share your private profile with trusted colleagues."
-msgstr "Verwenden Sie diesen Link, um Ihr privates Profil mit vertrauenswürdigen Kolleginnen und Kollegen zu teilen."
 
 #: src/components/Navigation.tsx:54
 msgid "Add Item"
@@ -15366,7 +15273,6 @@ msgid "Library email preferences"
 msgstr "E-Mail-Einstellungen der Bibliothek"
 
 #: free-library/includes/core/class-free-library-sharing-service.php:1114
-#: src/components/modals/ShareModal.tsx:905
 msgid "Only editors can create a secret link for an item in a group collection."
 msgstr "Nur Redakteure können einen geheimen Link für einen Eintrag in einer Gruppensammlung erstellen."
 
@@ -22922,4 +22828,335 @@ msgstr[1] ""
 
 #: src/components/manage/sources/CheckRuns.tsx:113
 msgid "Not everything could be taken back. Try again."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:118
+#: free-library/includes/core/class-free-library-privacy-service.php:172
+#: free-library/includes/core/class-free-library-privacy-service.php:764
+msgid "Free Library share links"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:746
+msgid "Number"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:748
+msgid "Ends at"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:749
+msgid "Ended at"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-shared-page.php:74
+msgid "Enable JavaScript to open this link."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-share-links-controller.php:110
+msgid "You do not have permission to share links."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-share-links.php:823
+msgid "Choose a last day from tomorrow to ten years ahead."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-share-links.php:824
+msgid "You do not have permission to make a link to this."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-share-links.php:825
+msgid "This link or what it names does not exist."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-share-links.php:826
+msgid "Links need a published page for the catalogue and readable addresses (Settings > Permalinks)."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-share-links.php:827
+msgid "This link does not open anything any more. Ask the person who sent it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-share-links.php:828
+msgid "The links could not be read or changed just now. Try again in a moment."
+msgstr ""
+
+#: src/components/Manage.tsx:88 src/components/manage/LinksManager.tsx:93
+msgid "Links"
+msgstr ""
+
+#. translators: %s: title.
+#: src/components/manage/LinksManager.tsx:19
+#, js-format
+msgid "Collection: %s"
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/manage/LinksManager.tsx:22
+#: src/components/sharing/SharedPage.tsx:103
+#, js-format
+msgid "Bookmarks of %s"
+msgstr ""
+
+#. translators: %d: number of links.
+#: src/components/manage/LinksManager.tsx:30
+#, js-format
+msgid "%d earlier link still opens something. It has no name and no end; you can end it where the book, collection or list is shared."
+msgid_plural "%d earlier links still open something. They have no name and no end; you can end each where the book, collection or list is shared."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/LinksManager.tsx:57
+msgid "The links could not be read just now."
+msgstr ""
+
+#. translators: 1: what the link is called, for example "For Anna", 2: title.
+#: src/components/manage/LinksManager.tsx:66
+#, js-format
+msgid "End the link “%1$s” to “%2$s”? Whoever has it cannot open anything with it any more."
+msgstr ""
+
+#: src/components/manage/LinksManager.tsx:73
+#: src/components/sharing/ShareLinks.tsx:128
+#: src/components/sharing/ShareLinks.tsx:142
+msgid "End it"
+msgstr ""
+
+#: src/components/manage/LinksManager.tsx:80
+#: src/components/sharing/ShareLinks.tsx:133
+msgid "The link has ended."
+msgstr ""
+
+#: src/components/manage/LinksManager.tsx:82
+msgid "The link could not be ended. Try again in a moment."
+msgstr ""
+
+#: src/components/manage/LinksManager.tsx:96
+msgid "Who can open a book, a collection or a list of bookmarks without an account. New links are made where the book is shared."
+msgstr ""
+
+#: src/components/manage/LinksManager.tsx:119
+msgid "Show the links that ended, too"
+msgstr ""
+
+#: src/components/manage/LinksManager.tsx:133
+msgid "Loading links…"
+msgstr ""
+
+#: src/components/manage/LinksManager.tsx:137
+msgid "No link is open."
+msgstr ""
+
+#: src/components/manage/LinksManager.tsx:138
+msgid "There are no links yet."
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/manage/LinksManager.tsx:162
+#: src/components/sharing/ShareLinks.tsx:164
+#, js-format
+msgid "made by %s"
+msgstr ""
+
+#. translators: 1: what the link is called, 2: title.
+#: src/components/manage/LinksManager.tsx:177
+#, js-format
+msgid "End the link: %1$s, %2$s"
+msgstr ""
+
+#: src/components/manage/LinksManager.tsx:182
+#: src/components/sharing/ShareLinks.tsx:181
+#: src/components/sharing/ShareLinks.tsx:235
+msgid "End"
+msgstr ""
+
+#: src/components/modals/ShareModal.tsx:550
+msgid "This opens for you and the people you invited. For anybody else, make a link below."
+msgstr ""
+
+#: src/components/sharing/linkWords.ts:7
+msgid "Without a name"
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/sharing/linkWords.ts:13
+#, js-format
+msgid "ended on %s"
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/sharing/linkWords.ts:16
+#, js-format
+msgid "ran out on %s"
+msgstr ""
+
+#: src/components/sharing/linkWords.ts:18
+msgid "rests: whoever made it may not share this any more"
+msgstr ""
+
+#: src/components/sharing/linkWords.ts:21
+#, js-format
+msgid "until %s"
+msgstr ""
+
+#: src/components/sharing/linkWords.ts:22
+msgid "without an end"
+msgstr ""
+
+#: src/components/sharing/linkWords.ts:28
+#, js-format
+msgid "last opened on %s"
+msgstr ""
+
+#: src/components/sharing/linkWords.ts:29
+msgid "not opened yet"
+msgstr ""
+
+#: src/components/sharing/NewAddress.tsx:24
+msgid "Could not copy. The link is selected, so you can copy it yourself."
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/sharing/SharedPage.tsx:34
+#, js-format
+msgid "You can open this until %s."
+msgstr ""
+
+#: src/components/sharing/SharedPage.tsx:65
+msgid "This link does not open anything any more"
+msgstr ""
+
+#: src/components/sharing/SharedPage.tsx:67
+msgid "Ask the person who sent it to you for a new one."
+msgstr ""
+
+#: src/components/sharing/SharedPage.tsx:74
+msgid "That did not work"
+msgstr ""
+
+#: src/components/sharing/SharedPage.tsx:76
+msgid "The link could not be opened just now."
+msgstr ""
+
+#: src/components/sharing/SharedPage.tsx:137
+msgid "The rest could not be loaded just now. Try again."
+msgstr ""
+
+#: src/components/sharing/SharedPage.tsx:154
+msgid "This link is not complete"
+msgstr ""
+
+#: src/components/sharing/SharedPage.tsx:156
+msgid "Its last part is missing, the one after the # sign. Open the whole link, as it was sent to you."
+msgstr ""
+
+#: src/components/sharing/SharedPage.tsx:203
+msgid "There is nothing here"
+msgstr ""
+
+#: src/components/sharing/SharedPage.tsx:205
+msgid "Open what was shared with you"
+msgstr ""
+
+#: src/components/sharing/SharedWork.tsx:46
+msgid "This work could not be opened with your link."
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:25
+msgid "Whoever has a link can read what is in this collection without an account, until the link ends. Each person can have a link of their own."
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:30
+msgid "Whoever has a link can see your bookmarks without an account, until the link ends. Each person can have a link of their own."
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:34
+msgid "Whoever has a link can read this without an account, until the link ends. Each person can have a link of their own."
+msgstr ""
+
+#. translators: %s: what the link is called, for example "For Anna".
+#: src/components/sharing/ShareLinks.tsx:122
+#, js-format
+msgid "End the link “%s”? Whoever has it cannot open anything with it any more."
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:138
+msgid "End the earlier link? It is the same for everybody who was sent it, and nobody can open anything with it any more."
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:147
+msgid "The earlier link has ended."
+msgstr ""
+
+#. translators: %s: what the link is called.
+#: src/components/sharing/ShareLinks.tsx:177
+#, js-format
+msgid "End the link: %s"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:190
+msgid "Links for people without an account"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:195
+msgid "What lies at another address, such as a video, stays open there."
+msgstr ""
+
+#. translators: 1: number of works a link shows, 2: number of all works.
+#: src/components/sharing/ShareLinks.tsx:201
+#, js-format
+msgid "A link of yours shows %1$d of %2$d: only what you may pass on."
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:222
+msgid "Earlier link"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:225
+msgid "one for everybody, without an end"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:233
+msgid "End the earlier link"
+msgstr ""
+
+#. translators: %s: what the link is called, for example "For Anna".
+#: src/components/sharing/ShareLinks.tsx:248
+#, js-format
+msgid "The link “%s”. Copy it now: it is not shown again."
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:254
+msgid "Your link. Copy it now: it is not shown again."
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:271
+msgid "Who is it for?"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:278
+msgid "For example Anna"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:287
+msgid "Last day"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:308
+msgid "Without an end"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:313
+msgid "Make the link"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:337
+msgid "New link"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:349
+msgid "Hide the links that ended"
+msgstr ""
+
+#: src/components/sharing/ShareLinks.tsx:350
+msgid "Show the links that ended"
 msgstr ""

@@ -74,6 +74,7 @@ jobs:
                     tests/integration/run-migration-rehearsal.sh \
                     tests/integration/run-remote-sources-rehearsal.sh \
                     tests/integration/run-source-checks-rehearsal.sh \
+                    tests/integration/run-share-links-rehearsal.sh \
                     tests/integration/run-production-fixture-sanitizer.sh \
                     tests/integration/run-packaged-installation-matrix.sh \
                     tests/integration/run-editorial-command-rehearsal.sh \

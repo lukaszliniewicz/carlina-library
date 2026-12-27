@@ -91,6 +91,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-capability-adoption-plan.php
 		- ../../free-library/includes/core/class-free-library-policy-observability.php
 		- ../../free-library/includes/core/class-free-library-share-notification-store.php
+		- ../../free-library/includes/core/class-free-library-shared-page.php
 		- ../../free-library/includes/core/class-free-library-share-notification-access.php
 		- ../../free-library/includes/core/class-free-library-share-notification-queue.php
 		- ../../free-library/includes/core/class-free-library-share-notification-presentation.php
@@ -376,6 +377,10 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-source-check-edits.php
 		- ../../free-library/includes/services/class-free-library-source-checks.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php
+		- ../../free-library/includes/core/class-free-library-share-link-token.php
+		- ../../free-library/includes/services/class-free-library-share-links.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-share-links-controller.php
+		- ../../free-library/includes/mcp/class-free-library-mcp-share-tools.php
 		- ../../free-library/includes/core/class-free-library-source-work-payload.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-handler-registry.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-store.php

@@ -39,6 +39,8 @@ import { updateCollectionMetadata } from '../../../src/services/collectionMetada
 import { requestCommentWrite } from '../../../src/services/commentRequest';
 import { libraryRestTransport } from '../../../src/utils/libraryRestTransport';
 
+// The dialog's own requests are the subject here; the list of links asks for itself.
+jest.mock('../../../src/components/sharing/ShareLinks', () => ({ ShareLinks: () => null }));
 jest.mock('@wordpress/api-fetch', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('../../../src/components/Modal', () => ({
     __esModule: true,

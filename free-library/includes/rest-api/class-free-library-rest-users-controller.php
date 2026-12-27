@@ -199,15 +199,8 @@ class Free_Library_REST_Users_Controller {
 		if ( is_wp_error( $profile ) ) {
 			return $profile;
 		}
-		// A default-private list has no stored token yet; the owner's own read
-		// creates it so the setting can still issue a share link.
-		if ( $user_id > 0 && 'private' === $profile['profile_visibility'] && '' === $profile['profile_sharing_token'] ) {
-			$token = $this->ensure_private_sharing_token( $user_id );
-			if ( is_wp_error( $token ) ) {
-				return $token;
-			}
-			$profile['profile_sharing_token'] = $token;
-		}
+		// The field stays for its readers; a secret link is never read with the settings.
+		$profile['profile_sharing_token'] = '';
 		return new WP_REST_Response( $profile, 200 );
 	}
 
@@ -226,12 +219,6 @@ class Free_Library_REST_Users_Controller {
 			if ( ! in_array( $visibility, array( 'public', 'private' ), true ) ) {
 				return new WP_Error( 'bad_request', __( 'Invalid profile visibility.', 'free-library' ), array( 'status' => 400 ) );
 			}
-			if ( 'private' === $visibility ) {
-				$token = $this->ensure_private_sharing_token( $user_id );
-				if ( is_wp_error( $token ) ) {
-					return $token;
-				}
-			}
 			update_user_meta( $user_id, '_free_library_profile_visibility', $visibility );
 			if ( 'public' === $visibility ) {
 				delete_user_meta( $user_id, '_free_library_profile_sharing_token' );
@@ -248,26 +235,6 @@ class Free_Library_REST_Users_Controller {
 	 */
 	public function check_logged_in(): bool {
 		return is_user_logged_in();
-	}
-
-	/**
-	 * Return the owner's private-list sharing token, creating it when absent.
-	 *
-	 * @param int $user_id Owner principal.
-	 * @return string|WP_Error Current token or finite unavailable failure.
-	 */
-	private function ensure_private_sharing_token( int $user_id ): string|WP_Error {
-		$token = get_user_meta( $user_id, '_free_library_profile_sharing_token', true );
-		if ( is_string( $token ) && '' !== $token && ! is_serialized( $token ) ) {
-			return $token;
-		}
-		try {
-			$token = Free_Library_Sharing_Token::generate();
-		} catch ( Throwable $error ) {
-			return $this->profile_unavailable();
-		}
-		update_user_meta( $user_id, '_free_library_profile_sharing_token', $token );
-		return $token;
 	}
 
 	/**

@@ -36,6 +36,8 @@ require_once dirname( __DIR__ ) . '/core/class-free-library-item-row-projection.
 require_once dirname( __DIR__ ) . '/core/class-free-library-item-outline-cursor.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-author-response-projection.php';
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-share-link-token.php';
+
 /**
  * Build policy-checked public reads and caller-authorized edit projections.
  */
@@ -1327,8 +1329,8 @@ class Free_Library_Item_Read_Service {
 			// Preserve request-local sharing authority when preparing file,
 			// reader and cover links. Listing the right IDs alone is not
 			// sufficient: enrichment must use the same credential as access.
-			$item_token        = sanitize_text_field( $params['share_token'] ?? '' );
-			$collection_token  = sanitize_text_field( $params['collection_share_token'] ?? '' );
+			$item_token        = (string) free_library_without_link_token( sanitize_text_field( $params['share_token'] ?? '' ) );
+			$collection_token  = (string) free_library_without_link_token( sanitize_text_field( $params['collection_share_token'] ?? '' ) );
 			$share_token       = '' !== $item_token ? $item_token : $collection_token;
 			$item_share_tokens = array();
 			if ( '' !== $item_token && '' !== $collection_token && $item_token !== $collection_token ) {
@@ -1794,6 +1796,45 @@ class Free_Library_Item_Read_Service {
 			}
 		}
 		return $normalized;
+	}
+
+	/**
+	 * Read the items a share link was found to open, in the order asked for, as
+	 * the catalogue list would, each with the link's own file and cover addresses.
+	 *
+	 * The caller has decided that the link opens every one of them.
+	 *
+	 * @param list<int> $ids                Items the link opens.
+	 * @param string    $share_token        The link's token.
+	 * @param string    $requested_language Presentation selector passed to localization.
+	 * @return list<array<string,mixed>>|WP_Error
+	 */
+	public function get_shared_items( array $ids, string $share_token, string $requested_language = '' ) {
+		global $wpdb;
+		if ( ! $ids ) {
+			return array();
+		}
+		$items_table = Free_Library_Database::instance()->get_table_name( 'items' );
+		$rows        = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM %i WHERE status = 'publish' AND id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')',
+				array_merge( array( $items_table ), $ids )
+			)
+		);
+		if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+			return $this->catalogue_unavailable();
+		}
+		$by_id = array();
+		foreach ( $rows as $row ) {
+			$by_id[ (int) $row->id ] = $row;
+		}
+		$items = array();
+		foreach ( $ids as $id ) {
+			if ( isset( $by_id[ $id ] ) ) {
+				$items[] = $by_id[ $id ];
+			}
+		}
+		return $items ? $this->enrich_items( $items, array_map( static fn( object $item ): int => (int) $item->id, $items ), $share_token, $requested_language, array(), false, null, false ) : array();
 	}
 
 	/**
@@ -2613,6 +2654,7 @@ class Free_Library_Item_Read_Service {
 				// The parent read carried this token; resolve the private cover with it.
 				$ref_obj->thumbnail_image['src'] = free_library_get_item_cover_url( $ref_obj, 'thumbnail', $share_token );
 			}
+			unset( $ref_obj->sharing_token );
 			$ref_obj->thumbnail_url              = $ref_obj->thumbnail_image['src'] ?? $this->get_thumbnail_url( $ref_obj );
 			$ref_obj->title                      = stripslashes( $ref['title'] );
 			$grouped[ $ref['parent_item_id'] ][] = $ref_obj;
@@ -3851,7 +3893,9 @@ class Free_Library_Item_Read_Service {
 		$data['parent_title']  = $parent_info ? $parent_info['title'] : null;
 		$data['parent_slug']   = $parent_info ? $parent_info['slug'] : null;
 		$data['visibility']    = $item->visibility;
-		$data['sharing_token'] = $item->sharing_token;
+		// A secret link is read where it is managed, never with the item.
+		// The field stays for its readers; a secret link is read by the sharing route only.
+		$data['sharing_token'] = '';
 
 		// Cast Booleans to ensure JSON response has true/false instead of "1"/"0".
 		$data['is_recommendation'] = ! empty( $data['is_recommendation'] );
@@ -4003,6 +4047,10 @@ class Free_Library_Item_Read_Service {
 			? $this->format_public_submitter( (int) ( $data['author_id'] ?? 0 ) )
 			: null;
 		$data              = Free_Library_Recommendations::project( $data, $item );
+		// Somebody who came by a share link and is not logged in reads no member's name.
+		if ( ! empty( $data['submitter'] ) && Free_Library_Share_Link_Token::is_link( $share_token ) && ! is_user_logged_in() ) {
+			$data['submitter'] = null;
+		}
 
 		// 7. Structure (Strict Separation)
 		$data['structure']  = array();
@@ -5365,6 +5413,7 @@ class Free_Library_Item_Read_Service {
 				}
 			}
 
+			unset( $child_obj->sharing_token );
 			$results[] = $child_obj;
 		}
 

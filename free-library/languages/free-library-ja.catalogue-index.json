@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "ja",
-  "po_sha256": "87fa9b4a55be1f149d644ff83354863d1977175b8401e34bccc9e1277e8fb126",
+  "po_sha256": "ecc1983517e9d938ade5ad5a931973b477d8e6444b881988dc93af851e285a7b",
   "nplurals": 1,
   "entries": [
     {
@@ -1129,19 +1129,6 @@
       ]
     },
     {
-      "id": "04df65fc86",
-      "msgctxt": null,
-      "msgid": "No secret link yet. Create one to share this private collection with anyone who has the link.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクはまだありません。この非公開コレクションを、リンクを持つ誰でも開けるようにするには、シークレットリンクを作成してください。",
-      "msgstr_plural": null
-    },
-    {
       "id": "04e81ff0ea",
       "msgctxt": "translation review",
       "msgid": "Play",
@@ -2055,19 +2042,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "099e57f5f5",
-      "msgctxt": null,
-      "msgid": "Private Access Link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "非公開アクセスリンク",
-      "msgstr_plural": null
-    },
-    {
       "id": "09aad33617",
       "msgctxt": null,
       "msgid": "Choose the language for this resource.",
@@ -2078,19 +2052,6 @@
       ],
       "flags": [],
       "msgstr": "このリソースの言語を選択してください。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "09ea495869",
-      "msgctxt": null,
-      "msgid": "Rotate link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "リンクを再発行",
       "msgstr_plural": null
     },
     {
@@ -5068,19 +5029,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "18ddf44ff1",
-      "msgctxt": null,
-      "msgid": "Secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンク",
-      "msgstr_plural": null
-    },
-    {
       "id": "18eeddede1",
       "msgctxt": null,
       "msgid": "This item needs an explicit legacy YouTube conversion before its media can be changed.",
@@ -6348,19 +6296,6 @@
       ],
       "flags": [],
       "msgstr": "ストリーミングするファイルバージョン。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "1ee19d5365",
-      "msgctxt": null,
-      "msgid": "Revoke secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクを無効にしますか？",
       "msgstr_plural": null
     },
     {
@@ -7709,19 +7644,6 @@
       ],
       "flags": [],
       "msgstr": "公開するものはありません。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "26756b8c8a",
-      "msgctxt": null,
-      "msgid": "Creating link…",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "リンクを作成中…",
       "msgstr_plural": null
     },
     {
@@ -13569,19 +13491,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "40e25cfe27",
-      "msgctxt": null,
-      "msgid": "Create secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクを作成しますか？",
-      "msgstr_plural": null
-    },
-    {
       "id": "411c71c2c4",
       "msgctxt": null,
       "msgid": "Group collections were removed, but the catalogue refresh is incomplete.",
@@ -13945,19 +13854,6 @@
       ],
       "flags": [],
       "msgstr": "プロフィール設定を保存できませんでした。もう一度お試しください。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "42ba10827f",
-      "msgctxt": null,
-      "msgid": "Create a link to let anyone who has it open this private item. Its collections keep their own access settings.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "この非公開アイテムを、リンクを持つ誰でも開けるようにするリンクを作成します。そのコレクションは独自のアクセス設定を維持します。",
       "msgstr_plural": null
     },
     {
@@ -18098,19 +17994,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "575a7f03f6",
-      "msgctxt": null,
-      "msgid": "The current secret link will stop working and a new one will be created. Continue?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "現在のシークレットリンクは使えなくなり、新しいリンクが作成されます。続行しますか？",
-      "msgstr_plural": null
-    },
-    {
       "id": "576dadd5d7",
       "msgctxt": null,
       "msgid": "Reopen item",
@@ -18174,19 +18057,6 @@
       ],
       "flags": [],
       "msgstr": "設定リクエストに無効な値が含まれています。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "579ee703bd",
-      "msgctxt": null,
-      "msgid": "This link opens this item independently of its collections. Revoking it does not revoke collection links or access granted to invited people.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "このリンクは、コレクションとは独立してこのアイテムを開きます。無効化しても、コレクションのリンクや招待した人に付与したアクセスは無効になりません。",
       "msgstr_plural": null
     },
     {
@@ -20089,19 +19959,6 @@
       ],
       "flags": [],
       "msgstr": "ライブラリのサイドバーのサイズを変更",
-      "msgstr_plural": null
-    },
-    {
-      "id": "610fd42ed4",
-      "msgctxt": null,
-      "msgid": "Create secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクを作成",
       "msgstr_plural": null
     },
     {
@@ -24825,19 +24682,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "775712bf56",
-      "msgctxt": null,
-      "msgid": "Revoke secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクを無効化",
-      "msgstr_plural": null
-    },
-    {
       "id": "7757a5bd14",
       "msgctxt": null,
       "msgid": "File is not readable.",
@@ -25242,19 +25086,6 @@
       ],
       "flags": [],
       "msgstr": "カタログに戻る",
-      "msgstr_plural": null
-    },
-    {
-      "id": "798fcf6f67",
-      "msgctxt": null,
-      "msgid": "The secret link will stop working. People you invited below keep their access.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクは使えなくなります。以下で招待した人のアクセスは維持されます。",
       "msgstr_plural": null
     },
     {
@@ -28216,19 +28047,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "88b54491cc",
-      "msgctxt": null,
-      "msgid": "Copy secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクをコピー",
-      "msgstr_plural": null
-    },
-    {
       "id": "88bc60b6c0",
       "msgctxt": null,
       "msgid": "your Library item",
@@ -30383,19 +30201,6 @@
       ],
       "flags": [],
       "msgstr": "会場",
-      "msgstr_plural": null
-    },
-    {
-      "id": "93b782efd2",
-      "msgctxt": null,
-      "msgid": "Create and copy link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "リンクを作成してコピー",
       "msgstr_plural": null
     },
     {
@@ -33428,19 +33233,6 @@
       ],
       "flags": [],
       "msgstr": "Fキーで切り替えます。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "a376ed4385",
-      "msgctxt": null,
-      "msgid": "Rotate secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクを再発行しますか？",
       "msgstr_plural": null
     },
     {
@@ -36692,19 +36484,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b2b00a2719",
-      "msgctxt": null,
-      "msgid": "Create a secret link for this private collection? Anyone with the link can open it.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "この非公開コレクションのシークレットリンクを作成しますか？リンクを知っている人は誰でも開けます。",
-      "msgstr_plural": null
-    },
-    {
       "id": "b2d6682d30",
       "msgctxt": null,
       "msgid": "Google Drive is not configured for original-file storage.",
@@ -37962,8 +37741,7 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/core/class-free-library-sharing-service.php",
-        "src/components/modals/ShareModal.tsx"
+        "free-library/includes/core/class-free-library-sharing-service.php"
       ],
       "flags": [],
       "msgstr": "グループコレクション内のアイテムのシークレットリンクを作成できるのは、編集者のみです。",
@@ -39753,19 +39531,6 @@
       ],
       "flags": [],
       "msgstr": "そのような提案はありません。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "c380371a9e",
-      "msgctxt": null,
-      "msgid": "Could not create the link. Please try again.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "リンクを作成できませんでした。もう一度お試しください。",
       "msgstr_plural": null
     },
     {
@@ -44084,19 +43849,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "d85bc1e345",
-      "msgctxt": null,
-      "msgid": "Use this link to share your private profile with trusted colleagues.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "信頼できる同僚と非公開プロフィールを共有するには、このリンクを使用してください。",
-      "msgstr_plural": null
-    },
-    {
       "id": "d86be117af",
       "msgctxt": null,
       "msgid": "The catalogue export could not be completed safely.",
@@ -44456,19 +44208,6 @@
       ],
       "flags": [],
       "msgstr": "このアイテムを編集する権限がありません。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "da371ee1e1",
-      "msgctxt": null,
-      "msgid": "Revoke link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "リンクを無効化",
       "msgstr_plural": null
     },
     {
@@ -46609,19 +46348,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "e6b850cff6",
-      "msgctxt": null,
-      "msgid": "Create link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "リンクを作成",
-      "msgstr_plural": null
-    },
-    {
       "id": "e6beaa2d43",
       "msgctxt": null,
       "msgid": "Field Mapping",
@@ -47221,19 +46947,6 @@
       ],
       "flags": [],
       "msgstr": "目次があると、読者はこの号の記事とその執筆者を見つけられます。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "e931d27b5f",
-      "msgctxt": null,
-      "msgid": "The secret link opens this collection and the direct items in it that are owned by the collection owner. It does not open private subcollections, group or course items, or items owned by other people. Each subcollection needs its own link. Revoking the link disables the link only; people invited below keep their access.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクは、このコレクションと、その中でコレクションの所有者が所有する直接のアイテムを開きます。非公開のサブコレクション、グループやコースのアイテム、他の人が所有するアイテムは開きません。サブコレクションごとに独自のリンクが必要です。リンクを無効化するとリンクのみが無効になり、以下で招待した人のアクセスは維持されます。",
       "msgstr_plural": null
     },
     {
@@ -49134,19 +48847,6 @@
       ],
       "flags": [],
       "msgstr": "この翻訳は個人が書きました。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "f2c6fbd070",
-      "msgctxt": null,
-      "msgid": "Rotate secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "シークレットリンクを再発行",
       "msgstr_plural": null
     },
     {

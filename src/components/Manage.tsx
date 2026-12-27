@@ -21,6 +21,7 @@ import { primaryButtonClass } from './ui/buttonStyles';
 
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
+const LinksManager = lazy(() => import('./manage/LinksManager'));
 const SourcesManager = lazy(() => import('./manage/SourcesManager'));
 const FilesManager = lazy(() => import('./manage/FilesManager'));
 const LibraryDoctor = lazy(() => import('./manage/LibraryDoctor'));
@@ -84,6 +85,7 @@ const Manage = () => {
               // For editors, as the server has it: somebody who only changes settings is refused there.
               ...(isEditorOrAdmin
                   ? [
+                        { id: 'links', label: __('Links', 'free-library'), icon: 'admin-links' },
                         {
                             id: 'doctor',
                             label: __('Library Doctor', 'free-library'),
@@ -284,6 +286,12 @@ const Manage = () => {
                 {selectedTab === 'collections' && <CollectionManager />}
 
                 {selectedTab === 'filters' && <QuickFiltersManager />}
+
+                {selectedTab === 'links' && (
+                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                        <LinksManager />
+                    </Suspense>
+                )}
 
                 {selectedTab === 'doctor' && (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>

@@ -19,7 +19,8 @@ const budgets = {
     // Since the next release the lazy chunks are hashed by content ([contenthash]), so the entry is the same in every
     // folder (measured 118,868 raw / 39,978 gzip).
     // The browser title follows an item into another language: needed on every route (measured 120,175 / 40,342).
-    'index.js': { raw: 122_000, gzip: 41_000 },
+    // The page of a link, chosen before anything else is loaded (measured 122,636 / 41,001).
+    'index.js': { raw: 124_000, gzip: 41_500 },
     // TR-31a: the vendored review.css, imported through src/index.css for the
     // Translations screens. Measured at this change: 269,087 raw / 34,510 gzip.
     // 1.7.176: +2.6 KB raw / 0.9 KB gzip for the reader's E-ink rules and docked layout.
@@ -69,7 +70,9 @@ const budgets = {
     // their texts; measured 5,430,849 raw / 1,490,674 gzip.
     // Listening: the player, a lazy chunk of its own (42 KB), and Listen on the item page and in My Library;
     // measured 5,491,061 raw / 1,509,703 gzip.
-    total: { raw: 5_546_000, gzip: 1_525_000 },
+    // Links for people without an account: their page with the parts of the item page it shows, and the list of
+    // links in Manage, all in lazy chunks; measured 5,617,335 raw / 1,547,746 gzip.
+    total: { raw: 5_674_000, gzip: 1_563_000 },
 };
 
 const measured = (path) => {

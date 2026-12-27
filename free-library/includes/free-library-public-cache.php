@@ -62,6 +62,11 @@ if ( ! function_exists( 'free_library_public_cache_enabled' ) ) {
 			return false;
 		}
 
+		// A request with a share link may be answered with what the link alone opens.
+		if ( function_exists( 'free_library_request_has_link_token' ) && free_library_request_has_link_token() ) {
+			return false;
+		}
+
 		return free_library_public_cache_ttl() > 0;
 	}
 }

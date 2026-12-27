@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "hi_IN",
-  "po_sha256": "2af5148d533d026d487dbe8251e31bd135e8f40af55c3b5f2d2270541f17193d",
+  "po_sha256": "8abf8bebdc979ab250f6897806de332c1b7098c3c6c35df00c0046a01ab6db89",
   "nplurals": 2,
   "entries": [
     {
@@ -1130,19 +1130,6 @@
       ]
     },
     {
-      "id": "04df65fc86",
-      "msgctxt": null,
-      "msgid": "No secret link yet. Create one to share this private collection with anyone who has the link.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "अभी कोई गुप्त लिंक नहीं। इस निजी संग्रह को लिंक रखने वाले किसी भी व्यक्ति के साथ साझा करने के लिए एक बनाएँ।",
-      "msgstr_plural": null
-    },
-    {
       "id": "04e81ff0ea",
       "msgctxt": "translation review",
       "msgid": "Play",
@@ -2057,19 +2044,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "099e57f5f5",
-      "msgctxt": null,
-      "msgid": "Private Access Link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "निजी पहुँच लिंक",
-      "msgstr_plural": null
-    },
-    {
       "id": "09aad33617",
       "msgctxt": null,
       "msgid": "Choose the language for this resource.",
@@ -2080,19 +2054,6 @@
       ],
       "flags": [],
       "msgstr": "इस संसाधन की भाषा चुनें।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "09ea495869",
-      "msgctxt": null,
-      "msgid": "Rotate link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "लिंक बदलें",
       "msgstr_plural": null
     },
     {
@@ -5073,19 +5034,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "18ddf44ff1",
-      "msgctxt": null,
-      "msgid": "Secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "गुप्त लिंक",
-      "msgstr_plural": null
-    },
-    {
       "id": "18eeddede1",
       "msgctxt": null,
       "msgid": "This item needs an explicit legacy YouTube conversion before its media can be changed.",
@@ -6353,19 +6301,6 @@
       ],
       "flags": [],
       "msgstr": "स्ट्रीम करने के लिए फ़ाइल संस्करण।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "1ee19d5365",
-      "msgctxt": null,
-      "msgid": "Revoke secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "गुप्त लिंक अमान्य करें?",
       "msgstr_plural": null
     },
     {
@@ -7716,19 +7651,6 @@
       ],
       "flags": [],
       "msgstr": "प्रकाशित करने के लिए कुछ नहीं है।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "26756b8c8a",
-      "msgctxt": null,
-      "msgid": "Creating link…",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "लिंक बनाया जा रहा है…",
       "msgstr_plural": null
     },
     {
@@ -13584,19 +13506,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "40e25cfe27",
-      "msgctxt": null,
-      "msgid": "Create secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "गुप्त लिंक बनाएँ?",
-      "msgstr_plural": null
-    },
-    {
       "id": "411c71c2c4",
       "msgctxt": null,
       "msgid": "Group collections were removed, but the catalogue refresh is incomplete.",
@@ -13961,19 +13870,6 @@
       ],
       "flags": [],
       "msgstr": "आपकी प्रोफ़ाइल सेटिंग सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "42ba10827f",
-      "msgctxt": null,
-      "msgid": "Create a link to let anyone who has it open this private item. Its collections keep their own access settings.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "ऐसा लिंक बनाएँ जिससे लिंक रखने वाला कोई भी यह निजी आइटम खोल सके। इसके संग्रह अपनी-अपनी पहुँच सेटिंग्स बनाए रखते हैं।",
       "msgstr_plural": null
     },
     {
@@ -18121,19 +18017,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "575a7f03f6",
-      "msgctxt": null,
-      "msgid": "The current secret link will stop working and a new one will be created. Continue?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "वर्तमान गुप्त लिंक काम करना बंद कर देगा और नया बनाया जाएगा। जारी रखें?",
-      "msgstr_plural": null
-    },
-    {
       "id": "576dadd5d7",
       "msgctxt": null,
       "msgid": "Reopen item",
@@ -18197,19 +18080,6 @@
       ],
       "flags": [],
       "msgstr": "सेटिंग्स अनुरोध में अमान्य मान है।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "579ee703bd",
-      "msgctxt": null,
-      "msgid": "This link opens this item independently of its collections. Revoking it does not revoke collection links or access granted to invited people.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "यह लिंक इस आइटम को उसके संग्रहों से स्वतंत्र रूप से खोलता है। इसे अमान्य करने से संग्रह लिंक या आमंत्रित लोगों को दी गई पहुँच अमान्य नहीं होती।",
       "msgstr_plural": null
     },
     {
@@ -20116,19 +19986,6 @@
       ],
       "flags": [],
       "msgstr": "लाइब्रेरी साइडबार का आकार बदलें",
-      "msgstr_plural": null
-    },
-    {
-      "id": "610fd42ed4",
-      "msgctxt": null,
-      "msgid": "Create secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "गुप्त लिंक बनाएँ",
       "msgstr_plural": null
     },
     {
@@ -24861,19 +24718,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "775712bf56",
-      "msgctxt": null,
-      "msgid": "Revoke secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "गुप्त लिंक अमान्य करें",
-      "msgstr_plural": null
-    },
-    {
       "id": "7757a5bd14",
       "msgctxt": null,
       "msgid": "File is not readable.",
@@ -25279,19 +25123,6 @@
       ],
       "flags": [],
       "msgstr": "कैटलॉग पर वापस जाएँ",
-      "msgstr_plural": null
-    },
-    {
-      "id": "798fcf6f67",
-      "msgctxt": null,
-      "msgid": "The secret link will stop working. People you invited below keep their access.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "गुप्त लिंक काम करना बंद कर देगा। नीचे आमंत्रित लोगों की पहुँच बनी रहेगी।",
       "msgstr_plural": null
     },
     {
@@ -28255,19 +28086,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "88b54491cc",
-      "msgctxt": null,
-      "msgid": "Copy secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "गुप्त लिंक कॉपी करें",
-      "msgstr_plural": null
-    },
-    {
       "id": "88bc60b6c0",
       "msgctxt": null,
       "msgid": "your Library item",
@@ -30423,19 +30241,6 @@
       ],
       "flags": [],
       "msgstr": "स्थान",
-      "msgstr_plural": null
-    },
-    {
-      "id": "93b782efd2",
-      "msgctxt": null,
-      "msgid": "Create and copy link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "लिंक बनाकर कॉपी करें",
       "msgstr_plural": null
     },
     {
@@ -33473,19 +33278,6 @@
       ],
       "flags": [],
       "msgstr": "टॉगल करने के लिए F दबाएँ।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "a376ed4385",
-      "msgctxt": null,
-      "msgid": "Rotate secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "गुप्त लिंक बदलें?",
       "msgstr_plural": null
     },
     {
@@ -36741,19 +36533,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b2b00a2719",
-      "msgctxt": null,
-      "msgid": "Create a secret link for this private collection? Anyone with the link can open it.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "इस निजी संग्रह के लिए गुप्त लिंक बनाएँ? लिंक वाला कोई भी इसे खोल सकता है।",
-      "msgstr_plural": null
-    },
-    {
       "id": "b2d6682d30",
       "msgctxt": null,
       "msgid": "Google Drive is not configured for original-file storage.",
@@ -38013,8 +37792,7 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/core/class-free-library-sharing-service.php",
-        "src/components/modals/ShareModal.tsx"
+        "free-library/includes/core/class-free-library-sharing-service.php"
       ],
       "flags": [],
       "msgstr": "समूह संग्रह के आइटम के लिए गुप्त लिंक केवल संपादक बना सकते हैं।",
@@ -39806,19 +39584,6 @@
       ],
       "flags": [],
       "msgstr": "ऐसा कोई सुझाव नहीं है।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "c380371a9e",
-      "msgctxt": null,
-      "msgid": "Could not create the link. Please try again.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "लिंक नहीं बनाया जा सका। कृपया फिर से प्रयास करें।",
       "msgstr_plural": null
     },
     {
@@ -44147,19 +43912,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "d85bc1e345",
-      "msgctxt": null,
-      "msgid": "Use this link to share your private profile with trusted colleagues.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "अपनी निजी प्रोफ़ाइल विश्वसनीय सहयोगियों के साथ साझा करने के लिए यह लिंक उपयोग करें।",
-      "msgstr_plural": null
-    },
-    {
       "id": "d86be117af",
       "msgctxt": null,
       "msgid": "The catalogue export could not be completed safely.",
@@ -44519,19 +44271,6 @@
       ],
       "flags": [],
       "msgstr": "इस आइटम को संपादित करने की अनुमति आपके पास नहीं है।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "da371ee1e1",
-      "msgctxt": null,
-      "msgid": "Revoke link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "लिंक अमान्य करें",
       "msgstr_plural": null
     },
     {
@@ -46673,19 +46412,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "e6b850cff6",
-      "msgctxt": null,
-      "msgid": "Create link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "लिंक बनाएँ",
-      "msgstr_plural": null
-    },
-    {
       "id": "e6beaa2d43",
       "msgctxt": null,
       "msgid": "Field Mapping",
@@ -47286,19 +47012,6 @@
       ],
       "flags": [],
       "msgstr": "विषय-सूची होने पर पाठक इस अंक के लेख और उन्हें लिखने वाले लोग खोज सकते हैं।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "e931d27b5f",
-      "msgctxt": null,
-      "msgid": "The secret link opens this collection and the direct items in it that are owned by the collection owner. It does not open private subcollections, group or course items, or items owned by other people. Each subcollection needs its own link. Revoking the link disables the link only; people invited below keep their access.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "यह गुप्त लिंक इस संग्रह और उसमें सीधे शामिल उन आइटम को खोलता है जिनका स्वामी संग्रह का स्वामी है। यह निजी उप-संग्रह, समूह या कोर्स के आइटम, या अन्य लोगों के स्वामित्व वाले आइटम नहीं खोलता। प्रत्येक उप-संग्रह के लिए अपना लिंक आवश्यक है। लिंक अमान्य करने से केवल लिंक बंद होता है; नीचे आमंत्रित लोगों की पहुँच बनी रहती है।",
       "msgstr_plural": null
     },
     {
@@ -49203,19 +48916,6 @@
       ],
       "flags": [],
       "msgstr": "यह अनुवाद किसी व्यक्ति ने लिखा है।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "f2c6fbd070",
-      "msgctxt": null,
-      "msgid": "Rotate secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "गुप्त लिंक बदलें",
       "msgstr_plural": null
     },
     {
