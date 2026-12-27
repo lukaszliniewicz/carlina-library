@@ -402,6 +402,31 @@ proposal_store_same( array( 'title' ), $run['works'][0]['settled'], 'the packet 
 $sent = ok( $world->checks->submit( 7, $run['run'], $run['token'], array( array( 'id' => $run['works'][0]['id'], 'set' => array( 'title' => 'One' ) ) ) ), 'the agent insists' );
 proposal_store_same( array( null, 0, 1 ), array( $title(), $sent['changed'], $sent['left_as_edited'] ), 'in vain' );
 
+// Not even when the run it had answered was undone in between.
+ok( $world->checks->undo( 7, $run['run'] ), 'undo the last run' );
+list( $world, $set, $title, $uuid ) = $chain();
+$run                                = $set( 'One' );
+$world->person( 'One', array( 'title' => null ) );
+ok( $world->checks->undo( 7, $run ), 'undo' );
+proposal_store_same( 0, $world->review->list( 'by_agent' )['total'], 'nothing of the agent stands' );
+$run = ok( $world->checks->start( 7, null, 'to_review', true ), 'check once more' );
+proposal_store_same( array( 'title' ), $run['works'][0]['settled'], 'it is still the person\'s' );
+$sent = ok( $world->checks->submit( 7, $run['run'], $run['token'], array( array( 'id' => $uuid, 'set' => array( 'title' => 'One' ) ) ) ), 'the agent insists' );
+proposal_store_same( array( null, 0, 1 ), array( $title(), $sent['changed'], $sent['left_as_edited'] ), 'in vain' );
+
+// An earlier doubt that cannot be settled holds the answer up, and sending it again settles it.
+foreach ( array( 'fail_read' => 'INSTR(answer', 'fail_write' => 'SET answer = ' ) as $kind => $place ) {
+	list( $world, , , $uuid ) = $chain();
+	$run                      = ok( $world->checks->start( 7, null, 'to_review', true ), 'start' );
+	ok( $world->checks->submit( 7, $run['run'], $run['token'], array( array( 'id' => $uuid, 'unsure' => 'Whose is it?' ) ) ), 'a doubt' );
+	$run                                 = ok( $world->checks->start( 7, null, 'to_review', true ), 'start again' );
+	$world->review->world->db->{ $kind } = $place;
+	refused( 'transient_failure', $world->checks->submit( 7, $run['run'], $run['token'], all_right( $run ) ), "{$kind}: the doubt cannot be settled" );
+	ok( $world->checks->submit( 7, $run['run'], $run['token'], all_right( $run ) ), 'and again' );
+	ok( $world->checks->undo( 7, $run['run'] ), 'undo' );
+	proposal_store_same( 0, $world->review->list( 'by_agent' )['total'], 'the doubt does not come back' );
+}
+
 // A call that stopped after its edit is answered anew: the edit stays the agent's, with what stood before it.
 foreach ( array( 'right' => array( 'ok' => true ), 'another' => array( 'set' => array( 'title' => 'Two' ) ) ) as $what => $second ) {
 	list( $world, $set, $title, $uuid ) = $chain();

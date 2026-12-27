@@ -134,7 +134,7 @@ final class Free_Library_Source_Check_Edits {
 	/**
 	 * What answers that were not undone set and still stands, and what the agent
 	 * last said it was unsure of. `theirs` are the fields that a person decided after
-	 * an agent had, also by taking its value away.
+	 * an agent had, also by taking its value away, and also when its run was undone.
 	 *
 	 * @param array<string,string>              $tables Table names.
 	 * @param array<string,array<string,mixed>> $edits  Edits by proposal uuid.
@@ -145,7 +145,7 @@ final class Free_Library_Source_Check_Edits {
 		$marks = array();
 		foreach ( array_chunk( array_keys( $edits ), 500 ) as $uuids ) {
 			$rows     = $this->rows(
-				"SELECT k.id, k.proposal_uuid, k.state, k.answer, n.state AS run_state FROM {$tables['works']} k INNER JOIN {$tables['runs']} n ON n.id = k.run_id WHERE k.proposal_uuid IN ( " . self::list_of( $uuids, '%s' ) . " ) AND k.answer IS NOT NULL AND k.state <> 'undone' ORDER BY k.updated_at DESC, k.id DESC",
+				"SELECT k.id, k.proposal_uuid, k.state, k.answer, n.state AS run_state FROM {$tables['works']} k INNER JOIN {$tables['runs']} n ON n.id = k.run_id WHERE k.proposal_uuid IN ( " . self::list_of( $uuids, '%s' ) . " ) AND k.answer IS NOT NULL ORDER BY k.updated_at DESC, k.id DESC",
 				array_map( 'strval', $uuids )
 			);
 			if ( null === $rows ) {
@@ -164,6 +164,10 @@ final class Free_Library_Source_Check_Edits {
 				$theirs           = array_map( 'strval', (array) ( $answer['theirs'] ?? array() ) );
 
 				$marks[ $uuid ]['theirs'] = array_values( array_unique( array_merge( $marks[ $uuid ]['theirs'], $theirs ) ) );
+				if ( 'undone' === $row['state'] ) {
+					// Of an answer that was taken back only the person's part goes on.
+					continue;
+				}
 				foreach ( (array) ( $answer['set'] ?? array() ) as $field => $value ) {
 					if ( ! isset( $marks[ $uuid ]['fields'][ $field ] ) && ! in_array( $field, $theirs, true ) && array_key_exists( $field, $edits[ $uuid ] ) && $edits[ $uuid ][ $field ] === $value ) {
 						$marks[ $uuid ]['fields'][ $field ] = array(
@@ -288,7 +292,9 @@ final class Free_Library_Source_Check_Edits {
 					return Free_Library_Source_Check_Format::unavailable();
 				}
 			}
-			$this->drop_older_doubts( $tables, $uuid, $id );
+			if ( ! $this->drop_older_doubts( $tables, $uuid, $id ) ) {
+				return Free_Library_Source_Check_Format::unavailable();
+			}
 			return $this->finish( $tables, $id, $state, $record );
 		}
 		return Free_Library_Source_Check_Format::unavailable();
@@ -300,8 +306,9 @@ final class Free_Library_Source_Check_Edits {
 	 * @param array<string,string> $tables Table names.
 	 * @param string               $uuid   Proposal.
 	 * @param int                  $id     Work of the new answer.
+	 * @return bool Whether it is noted.
 	 */
-	private function drop_older_doubts( array $tables, string $uuid, int $id ): void {
+	private function drop_older_doubts( array $tables, string $uuid, int $id ): bool {
 		$older = $this->rows(
 			"SELECT id, answer FROM {$tables['works']} WHERE proposal_uuid = %s AND id <> %d AND INSTR(answer, '\"unsure\":') > 0",
 			array( $uuid, $id )
@@ -310,8 +317,11 @@ final class Free_Library_Source_Check_Edits {
 			$answer                = (array) json_decode( (string) $work['answer'], true );
 			$answer['was_unsure'] = (string) ( $answer['unsure'] ?? '' );
 			unset( $answer['unsure'] );
-			$this->save_answer( $tables, (int) $work['id'], $answer );
+			if ( ! $this->save_answer( $tables, (int) $work['id'], $answer ) ) {
+				return false;
+			}
 		}
+		return null !== $older;
 	}
 
 	/**

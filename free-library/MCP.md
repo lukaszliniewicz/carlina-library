@@ -408,7 +408,9 @@ The usual order is:
    in. Ask `connection` every few seconds until it is connected. A login, an app
    password or the keys of a bucket are refused: they are typed in the Library.
 3. `folders`, then `add`, then `scan`, and `overview` until the source is idle.
-4. `library_source_review`: `list`, then `correct` and `add`, `overview` until
+4. `library_source_checks`: `start`, and `submit` until nothing remains. It has to
+   come before `add`: works that were added are not checked any more.
+5. `library_source_review`: `list`, then `correct` and `add`, `overview` until
    idle, and `list` with `filter: added`. Tell the person what is ready, and
    `publish` only when they ask for it.
 
