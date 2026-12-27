@@ -1,0 +1,379 @@
+#!/usr/bin/env bash
+# Everything the image can do. `library help` lists it.
+set -Eeuo pipefail
+
+SITE=/srv/library
+KEPT=/var/lib/library
+KEYS="$KEPT/keys.php"
+OWNER_CODE="$KEPT/owner-code"
+UPDATES="$KEPT/before-updates"
+UNFINISHED="$UPDATES/unfinished"
+ROUND=/tmp/library-round
+TURN="$KEPT/turn"
+MAKING="$KEPT/making"
+UPLOADS="$SITE/wp-content/uploads"
+RESTORING="$KEPT/restoring"
+ADDRESS="${LIBRARY_ADDRESS:-http://localhost:8080}"
+ADDRESS="${ADDRESS%/}"
+export HOME=/tmp
+
+say() { printf 'library: %s\n' "$*" >&2; }
+die() { say "$*"; exit 1; }
+
+setting() { # NAME fallback, or what the file NAME_FILE says
+	local file="${1}_FILE"
+	if [ -n "${!file:-}" ]; then cat -- "${!file}"; else printf '%s' "${!1:-$2}"; fi
+}
+
+wp() { php -d memory_limit=512M -d display_errors=stderr /usr/local/bin/wp --path="$SITE" --no-color "$@"; }
+
+DB_NAME="$(setting LIBRARY_DB_NAME library)"
+
+# mariadb or mariadb-dump, without the password among the arguments.
+database() {
+	local program="$1" option status=0
+	shift
+	option="$(mktemp)"
+	printf '[client]\nhost="%s"\nuser="%s"\npassword="%s"\n' \
+		"$(setting LIBRARY_DB_HOST database)" "$(setting LIBRARY_DB_USER library)" "$(setting LIBRARY_DB_PASSWORD '')" >"$option"
+	"$program" --defaults-extra-file="$option" "$@" || status=$?
+	rm -f -- "${option:?}"
+	return "$status"
+}
+query() { database mariadb --batch --skip-column-names "$DB_NAME" -e "$1"; }
+stored() { query "SELECT option_value FROM wp_options WHERE option_name = '$1'"; }
+
+wait_for_database() {
+	local tries=0
+	until query 'SELECT 1' >/dev/null 2>&1; do
+		tries=$((tries + 1))
+		if [ "$tries" -ge 90 ]; then
+			query 'SELECT 1' >/dev/null || true
+			die 'The database does not answer. Are LIBRARY_DB_HOST and LIBRARY_DB_PASSWORD right?'
+		fi
+		sleep 2
+	done
+}
+
+# Waits for the worker's round and keeps it from the next one. The worker is in another container, but on the same files.
+alone() {
+	exec 9>"$TURN"
+	flock --wait 900 9 || die 'The worker has been busy for a quarter of an hour. Stop it and try again: docker compose stop worker'
+}
+not_alone() { exec 9>&-; }
+
+has_data() { [ -n "$(query "SHOW TABLES LIKE 'wp\\_options'")" ]; }
+
+# What is in this image, for example "1.7.195 with WordPress 7.2".
+program() {
+	printf '%s with WordPress %s' \
+		"$(sed -n "s/^define( 'FREE_LIBRARY_VERSION', '\(.*\)' );/\1/p" "$SITE/wp-content/plugins/free-library/free-library.php")" \
+		"$(sed -n "s/^\$wp_version = '\(.*\)';/\1/p" "$SITE/wp-includes/version.php")"
+}
+
+make_keys() {
+	if [ -s "$KEYS" ]; then return 0; fi
+	if has_data && [ "${LIBRARY_NEW_KEYS:-}" != yes ]; then
+		die "The library's keys are gone ($KEYS), but its database is here. Restore a backup. Or set LIBRARY_NEW_KEYS=yes for one start: everybody has to log in again, and passwords for other servers have to be entered again."
+	fi
+	(
+		umask 077
+		# shellcheck disable=SC2016 # The dollars are PHP's.
+		php -r '
+			echo "<?php\n// Made at the first start. Without this file the stored passwords for other servers cannot be read.\n";
+			foreach ( array( "AUTH_KEY", "SECURE_AUTH_KEY", "LOGGED_IN_KEY", "NONCE_KEY", "AUTH_SALT", "SECURE_AUTH_SALT", "LOGGED_IN_SALT", "NONCE_SALT" ) as $name ) {
+				printf( "define( \"%s\", \"%s\" );\n", $name, base64_encode( random_bytes( 48 ) ) );
+			}
+			printf( "define( \"CARLINA_LIBRARY_SECRETS_KEY\", \"%s\" );\n", base64_encode( random_bytes( 32 ) ) );
+		' >"$KEYS.new"
+	)
+	mv -- "$KEYS.new" "$KEYS"
+}
+
+library_page() {
+	local id
+	id="$(query "SELECT ID FROM wp_posts WHERE post_type = 'page' AND post_name = 'library' AND post_status = 'publish' LIMIT 1")"
+	printf '%s' "${id:-0}"
+}
+
+# Whether the tables are what an interrupted first start left: the file names this database, and nobody has an account.
+unfinished_start() { # place
+	[ "$(cat "$MAKING" 2>/dev/null)" = "$1" ] || return 1
+	[ -z "$(query "SHOW TABLES LIKE 'wp\\_users'")" ] || [ "$(query "SELECT COUNT(*) FROM wp_users WHERE user_login <> 'library-setup'")" = 0 ]
+}
+
+first_start() {
+	local samples place
+	place="$(setting LIBRARY_DB_HOST database)/$DB_NAME"
+	if [ -n "$(query "SHOW TABLES LIKE 'wp\\_%'")" ]; then
+		unfinished_start "$place" || die 'This database holds a WordPress that was not made by this image. It was left as it is. Give the library a database of its own.'
+		say 'The first start was interrupted and begins again.'
+		drop_tables | database mariadb "$DB_NAME"
+	fi
+	say 'First start: making the library.'
+	printf '%s' "$place" >"$MAKING"
+	# WordPress wants an administrator. Nobody knows this password, and the owner replaces the account.
+	wp core install --url="$ADDRESS" --title="${LIBRARY_NAME:-Library}" --admin_user=library-setup \
+		--admin_password="$(head -c 32 /dev/urandom | base64)" --admin_email=setup@library.invalid --skip-email --quiet
+	samples="$(wp post list --post_type=post,page --post_status=any --post__not_in="$(library_page)" --format=ids)"
+	# shellcheck disable=SC2086 # One argument for each number.
+	[ -z "$samples" ] || wp post delete $samples --force --quiet
+	wp option update blog_public 0 --quiet
+	wp option update default_comment_status closed --quiet
+	wp option update default_ping_status closed --quiet
+	wp option update show_avatars 0 --quiet
+	wp option update permalink_structure '/%postname%/' --quiet
+	[ -z "${LIBRARY_LANGUAGE:-}" ] || wp option update WPLANG "$LIBRARY_LANGUAGE" --quiet
+	[ -z "${TZ:-}" ] || wp option update timezone_string "$TZ" --quiet
+	# The plugin comes before its page: a site that has the page already counts as an old one.
+	wp plugin is-active free-library || wp plugin activate free-library --quiet
+	wp theme activate carlina-library-app --quiet
+	# Closed until the setup asks who may see it. The plugin's own default is public.
+	wp option update free_library_catalogue_visibility members_only --quiet
+	wp option update free_library_access_visibility members_only --quiet
+	[ "$(library_page)" != 0 ] || wp post create --post_type=page --post_status=publish --post_title=Library --post_name=library --post_content='[free_library]' --quiet
+	wp free-library source-schema apply --yes --quiet >/dev/null
+	wp rewrite flush --quiet
+	wp option update library_site_program "$(program)" --quiet
+	rm -f -- "${MAKING:?}"
+}
+
+update() {
+	local from="$1" copy=''
+	say "Updating from $from to $(program)."
+	alone
+	mkdir -p "$UPDATES"
+	# After a failed attempt the copy from before the first one counts, not one of what the attempt left.
+	if [ "$(sed -n 1p "$UNFINISHED" 2>/dev/null)" = "$from" ]; then copy="$(sed -n 2p "$UNFINISHED")"; fi
+	if [ ! -s "$UPDATES/$copy" ] || [ -z "$copy" ]; then
+		copy="$(date -u +%Y%m%dT%H%M%SZ)-${from%% *}.sql.gz"
+		dump_database "$UPDATES/$copy"
+		printf '%s\n%s\n' "$from" "$copy" >"$UNFINISHED"
+	fi
+	say "The database as it was is kept as $copy."
+	wp core update-db --quiet
+	wp free-library upgrade || die "The update did not finish, and the library stays closed. To go back, use the version ${from%% *} of the image and run: library before-update $copy"
+	wp rewrite flush --quiet
+	wp option update library_site_program "$(program)" --quiet
+	rm -f -- "${UNFINISHED:?}"
+	# The last three are enough.
+	find "$UPDATES" -name '*.sql.gz' | sort | head -n -3 | xargs -r -d '\n' rm -f --
+	not_alone
+}
+
+dump_database() { # file
+	# A dump that broke off lacks its last line.
+	if ! (umask 077 && database mariadb-dump --single-transaction --quick --skip-lock-tables --default-character-set=utf8mb4 --no-tablespaces "$DB_NAME" | gzip >"$1.part") \
+		|| ! gzip -dc "$1.part" | tail -n 1 | grep -q '^-- Dump completed'; then
+		rm -f -- "${1:?}.part"
+		die 'The database could not be copied.'
+	fi
+	mv -- "$1.part" "$1"
+}
+
+drop_tables() { # as SQL, for the library's own tables
+	printf 'SET FOREIGN_KEY_CHECKS = 0;\n'
+	query "SELECT CONCAT('DROP TABLE IF EXISTS \`', table_name, '\`;') FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE 'wp\\_%'"
+}
+
+load_database() { # file
+	{
+		drop_tables
+		gzip -dc "$1"
+	} | database mariadb --default-character-set=utf8mb4 "$DB_NAME"
+}
+
+not_newer() { # version of the data
+	local ours
+	ours="$(program)"
+	if [ "$(printf '%s\n%s\n' "$1" "${ours%% *}" | sort -V | tail -n 1)" != "${ours%% *}" ]; then
+		die "This is from version $1, newer than this one (${ours%% *}). Use that version of the image or a later one."
+	fi
+}
+
+tell_owner() {
+	if [ -n "$(stored library_site_has_owner)" ]; then
+		rm -f -- "${OWNER_CODE:?}"
+		return 0
+	fi
+	[ -s "$OWNER_CODE" ] || (umask 077 && php -r 'echo bin2hex( random_bytes( 16 ) );' >"$OWNER_CODE")
+	say '----------------------------------------------------------------'
+	say 'This library has no owner yet. Open this address to become it:'
+	say "$ADDRESS/?owner=$(cat "$OWNER_CODE")"
+	say '----------------------------------------------------------------'
+}
+
+start() {
+	local before=''
+	wait_for_database
+	[ ! -e "$RESTORING" ] || die 'A restore did not finish. Run it again; until then the library stays closed.'
+	# What a backup or a restore left that was cut off.
+	rm -rf -- "${UPLOADS:?}"/.backup.* "${KEPT:?}"/backup.* "${KEPT:?}"/restore.*
+	make_keys
+	if has_data; then before="$(stored library_site_program)"; fi
+	if [ -z "$before" ]; then
+		first_start
+	elif [ "$before" != "$(program)" ]; then
+		update "$before"
+	fi
+	# WordPress keeps its address in the database too; the setting decides.
+	if [ "$(stored home)" != "$ADDRESS" ]; then
+		query "UPDATE wp_options SET option_value = '${ADDRESS//[\'\\]/}' WHERE option_name IN ('home', 'siteurl')"
+	fi
+	tell_owner
+	say "Ready: $(program), $ADDRESS"
+	exec apache2-foreground
+}
+
+# Runs what is due every minute, and long jobs in between.
+work() {
+	local report pause
+	# The image stops with Apache's signal, WINCH.
+	trap 'exit 0' TERM INT WINCH
+	wait_for_database
+	say 'Worker: waiting for the library to be ready.'
+	exec 9>"$TURN"
+	while true; do
+		# `library working` looks at this.
+		touch "$ROUND"
+		pause=5
+		if flock --nonblock 9; then
+			# Another version was installed, or this worker is the old one: leave the jobs alone.
+			if [ "$(stored library_site_program 2>/dev/null || true)" = "$(program)" ]; then
+				if report="$(wp cron event run --due-now --quiet >/dev/null && wp free-library jobs work --seconds=45 --quiet)"; then
+					case "$report" in *'"claimed":0,'*) ;; *) say "Worker: $report" ;; esac
+				else
+					say "Worker: a job reported an error; trying again in a minute. $report"
+				fi
+				pause=15
+			fi
+			flock --unlock 9
+		fi
+		sleep "$pause" &
+		wait $!
+	done
+}
+
+# Links to every file, so that one which is deleted meanwhile is kept.
+link_files() { # from to
+	local try
+	for try in 1 2 3; do
+		if find "$1" -mindepth 1 -maxdepth 1 ! -name '.backup.*' -exec cp --archive --link --update=none --target-directory="$2" -- {} +; then return 0; fi
+		say "A file went away while attempt $try looked at it."
+	done
+	die 'The files could not be collected for the backup.'
+}
+
+# One archive with the database, the keys and the files, on standard output.
+backup() {
+	[ ! -t 1 ] || die 'Send the backup to a file: docker compose exec -T library library backup > library.tar'
+	wait_for_database
+	has_data || die 'There is no library to back up.'
+	WORK="$(mktemp -d "$KEPT/backup.XXXXXX")"
+	trap 'rm -rf -- "${WORK:?}"' EXIT
+	# Links do not reach from one volume to the other.
+	LINKS="$(mktemp -d "$UPLOADS/.backup.XXXXXX")"
+	trap 'rm -rf -- "${WORK:?}" "${LINKS:?}"' EXIT
+	mkdir -p "$KEPT/private" "$WORK/library/private" "$WORK/last/library" "$LINKS/uploads"
+	# Before and after the database is copied: whatever it names is one of the two.
+	link_files "$KEPT/private" "$WORK/library/private"
+	link_files "$UPLOADS" "$LINKS/uploads"
+	dump_database "$WORK/library/database.sql.gz"
+	link_files "$KEPT/private" "$WORK/library/private"
+	link_files "$UPLOADS" "$LINKS/uploads"
+	cp -p -- "$KEYS" "$WORK/library/keys.php"
+	printf 'format 1\nprogram %s\naddress %s\nmade %s\n' "$(program)" "$ADDRESS" "$(date -u +%FT%TZ)" >"$WORK/library/about.txt"
+	(cd "$WORK/library" && sha256sum database.sql.gz keys.php >sums.txt)
+	# An archive that was cut off can look whole to tar. This stands at its very end.
+	touch "$WORK/last/library/complete"
+	# Status 1 says that a file changed while it was read.
+	tar --create --file=- --transform='s,^uploads,library/uploads,' \
+		--directory="$WORK" library --directory="$LINKS" uploads \
+		--directory="$WORK/last" library/complete || [ $? -eq 1 ]
+	say 'The backup is complete.'
+}
+
+# Puts a backup in place of what is here, read from standard input.
+restore() {
+	local from theirs
+	[ ! -t 0 ] || die 'Give the backup: docker compose run --rm -T library restore < library.tar'
+	wait_for_database
+	if has_data && [ -n "$(stored library_site_has_owner)" ] && [ "${1:-}" != --replace ]; then
+		die 'There is a library here already. To put the backup in its place: restore --replace'
+	fi
+	WORK="$(mktemp -d "$KEPT/restore.XXXXXX")"
+	trap 'rm -rf -- "${WORK:?}"' EXIT
+	tar --extract --file=- --directory="$WORK" --no-same-owner
+	from="$WORK/library"
+	grep -qx 'format 1' "$from/about.txt" 2>/dev/null || die 'This is not a backup of a library, or a newer kind than this version knows.'
+	[ -e "$from/complete" ] || die 'The end of the backup is missing. Nothing was changed.'
+	(cd "$from" && sha256sum --check --status sums.txt) || die 'The backup is damaged. Nothing was changed.'
+	theirs="$(sed -n 's/^program //p' "$from/about.txt")"
+	not_newer "${theirs%% *}"
+	say "Restoring the library of $(sed -n 's/^made //p' "$from/about.txt"), version $theirs."
+	alone
+	touch "$RESTORING"
+	load_database "$from/database.sql.gz"
+	find "$UPLOADS" -mindepth 1 -delete
+	cp -a -- "$from/uploads/." "$UPLOADS/"
+	rm -rf -- "${KEPT:?}/private"
+	mv -- "$from/private" "$KEPT/private"
+	mv -- "$from/keys.php" "$KEYS"
+	rm -f -- "${OWNER_CODE:?}" "${UNFINISHED:?}" "${MAKING:?}" "${RESTORING:?}"
+	say 'Restored. Start the library: docker compose up -d'
+}
+
+# Lists the copies made before updates, or puts one back.
+before_update() {
+	local version
+	if [ -z "${1:-}" ]; then
+		find "$UPDATES" -name '*.sql.gz' -printf '%f\n' 2>/dev/null | sort
+		return 0
+	fi
+	[[ "$1" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9.]+\.sql\.gz$ && -s "$UPDATES/$1" ]] || die "There is no copy named $1."
+	version="${1#*-}"
+	not_newer "${version%.sql.gz}"
+	wait_for_database
+	alone
+	touch "$RESTORING"
+	load_database "$UPDATES/$1"
+	rm -f -- "${UNFINISHED:?}" "${RESTORING:?}"
+	say "The database is as it was before the update. Start the library: docker compose up -d"
+}
+
+case "${1:-help}" in
+	start | work | backup | restore)
+		task="$1"
+		shift
+		"$task" "$@"
+		;;
+	before-update)
+		shift
+		before_update "$@"
+		;;
+	healthy) curl -fsS -o /dev/null --max-time 8 'http://127.0.0.1/?library-health=1' ;;
+	# The worker began a round a short while ago. A round with much to do takes minutes.
+	working) [ -n "$(find "$ROUND" -mmin -20 2>/dev/null)" ] ;;
+	password)
+		[ -n "${2:-}" ] || die 'Whose? library password <user name>'
+		wp user update "$2" --prompt=user_pass --skip-email
+		;;
+	wp)
+		shift
+		wp "$@"
+		;;
+	help)
+		cat <<-'HELP'
+			start              prepare the library, or update it, and serve it
+			work               run the background jobs
+			backup             write database, keys and files as one archive to standard output
+			restore [--replace]
+			                   read such an archive from standard input
+			before-update [copy]
+			                   list the copies made before updates, or put one back
+			password <name>    give somebody a new password
+			wp <command>       WordPress's command line
+		HELP
+		;;
+	*) exec "$@" ;;
+esac

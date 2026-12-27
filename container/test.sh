@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# Uses a built image the way its owner would: first start, first owner, closed
+# doors, a folder of books, an update, a backup, and that backup on another server.
+#
+#   container/test.sh <image> <folder with a few EPUBs>
+set -Eeuo pipefail
+
+IMAGE="${1:?Which image?}"
+BOOKS="$(realpath -- "${2:?Which folder of books?}")"
+HERE="$(dirname -- "$(realpath -- "$0")")"
+WORK="$(mktemp -d)"
+PASSWORD='only-for-this-test'
+FAILED=0
+
+one() { compose library-test 8146 "$@"; }
+two() { compose library-test-two 8147 "$@"; }
+compose() { # project port arguments
+	local project="$1" port="$2"
+	shift 2
+	LIBRARY_IMAGE="${RUN_IMAGE:-$IMAGE}" LIBRARY_ADDRESS="http://localhost:$port" LIBRARY_LISTEN="127.0.0.1:$port" \
+		LIBRARY_DB_PASSWORD="$project" LIBRARY_BOOKS="$BOOKS" LIBRARY_LANGUAGE=en_GB \
+		docker compose --env-file /dev/null --project-name "$project" --file "$HERE/compose.yaml" "$@"
+}
+# shellcheck disable=SC2329 # The trap calls it.
+finish() {
+	if [ "$FAILED" != 0 ]; then
+		one logs --tail 40 library worker || true
+		two logs --tail 40 library worker || true
+	fi
+	one down --volumes --timeout 5 >/dev/null 2>&1 || true
+	two down --volumes --timeout 5 >/dev/null 2>&1 || true
+	docker image rm "$IMAGE-next" >/dev/null 2>&1 || true
+	rm -rf -- "${WORK:?}"
+}
+trap finish EXIT
+
+is() { # what expected found
+	if [ "$2" = "$3" ]; then echo "ok    $1"; else
+		echo "FAIL  $1: expected '$2', found '$3'"
+		FAILED=1
+	fi
+}
+status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+api() { # port method path [json]
+	curl -sS -u "owner:$APP" -X "$2" -H 'Content-Type: application/json' ${4:+--data "$4"} "http://localhost:$1/wp-json$3"
+}
+until_is() { # what expected command...
+	local what="$1" expected="$2" found='' tries=0
+	shift 2
+	while [ "$tries" -lt 60 ]; do
+		found="$("$@" 2>/dev/null || true)"
+		[ "$found" != "$expected" ] || break
+		tries=$((tries + 1))
+		sleep 2
+	done
+	is "$what" "$expected" "$found"
+}
+
+echo '-- First start'
+docker build --quiet --tag "$IMAGE-next" - >/dev/null <<-NEXT &
+	FROM $IMAGE
+	USER root
+	RUN sed -i -e "s/^define( 'FREE_LIBRARY_VERSION', '.*' );/define( 'FREE_LIBRARY_VERSION', '99.0.0' );/" -e 's/^ \* Version:.*/ * Version: 99.0.0/' /srv/library/wp-content/plugins/free-library/free-library.php
+	USER www-data
+NEXT
+two up --detach --quiet-pull database 2>/dev/null &
+one up --detach --wait --quiet-pull 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+wait
+U=http://localhost:8146
+for path in / /library/ /wp-login.php /wp-json/; do is "nobody gets in before there is an owner: $path" 503 "$(status "$U$path")"; done
+for path in /xmlrpc.php /wp-cron.php /wp-admin/install.php /wp-config.php /readme.html /wp-links-opml.php; do is "closed for good: $path" 403 "$(status "$U$path")"; done
+
+echo '-- The owner'
+code="$(one logs --no-log-prefix library 2>&1 | sed -n 's/^library: .*?owner=//p' | tail -n 1)"
+claim() { curl -s -o /dev/null -w '%{http_code}' --data-urlencode "owner=$1" --data-urlencode login=owner --data-urlencode email=owner@example.org --data-urlencode "password=$PASSWORD" "$U/"; }
+is 'a wrong code is refused' 503 "$(claim wrong)"
+is 'the code in the log makes the owner' 302 "$(claim "$code")"
+is 'the owner is the only account' owner "$(one exec -T library library wp user list --field=user_login)"
+APP="$(one exec -T library library wp user application-password create owner test --porcelain)"
+is 'a visitor is sent to the login' 302 "$(status "$U/library/")"
+is 'and learns nothing about people' 401 "$(status "$U/wp-json/wp/v2/users")"
+is 'nor from the feed' 302 "$(status "$U/feed/")"
+api 8146 POST /free-library/v1/items '{"title":"A hidden book","status":"publish"}' >/dev/null
+is 'nor about a book, before the setup asks who may see them' 0 "$(curl -s "$U/wp-json/free-library/v1/items/1" | grep -c 'A hidden book')"
+answer() { curl -s --data-urlencode "log=$1" --data-urlencode pwd=wrong "$U/wp-login.php" | sed -n '/id="login_error"/,/<\/div>/p'; }
+is 'the login does not tell who exists' "$(answer nobody)" "$(answer owner)"
+is 'the owner may use both' 200 "$(status -u "owner:$APP" "$U/wp-json/wp/v2/users")"
+
+echo '-- Sealed'
+for path in /srv/library/x.php /srv/library/wp-content/plugins/x.php /books/x.epub; do
+	is "not writable: ${path%/*}" 1 "$(one exec -T library sh -c "touch $path 2>/dev/null; echo \$?")"
+done
+one exec -T library sh -c 'echo "<?php echo 1;" > wp-content/uploads/x.php'
+is 'an uploaded script does not run' 403 "$(status "$U/wp-content/uploads/x.php")"
+
+echo '-- A folder of books'
+source="$(api 8146 POST /free-library/v1/sources '{"alias":"books","folder":"","label":"Books"}')"
+source="$(jq -r .source_id <<<"$source")"
+api 8146 POST "/free-library/v1/sources/$source/scan" '{}' >/dev/null
+books="$(find "$BOOKS" -name '*.epub' | wc -l)"
+found() { api "$1" GET "/free-library/v1/source-proposals?source_id=$source" | jq .total; }
+until_is 'the worker finds every book' "$books" found 8146
+curl -sS -u "owner:$APP" -H 'Content-Disposition: attachment; filename="kept.png"' -H 'Content-Type: image/png' \
+	--data-binary "@$HERE/../theme/carlina-library-app/assets/icon-192.png" "$U/wp-json/wp/v2/media" >"$WORK/media.json"
+picture="$(jq -r .source_url "$WORK/media.json")"
+is 'an upload can be seen' 200 "$(status "$picture")"
+
+echo '-- An update'
+RUN_IMAGE="$IMAGE-next" one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'the new version runs' 99.0.0 "$(one exec -T library library wp option get free_library_version)"
+is 'the database before it is kept' 1 "$(one exec -T library sh -c 'ls /var/lib/library/before-updates | wc -l')"
+is 'the books are still there' "$books" "$(found 8146)"
+copy="$(one exec -T library library before-update)"
+one stop --timeout 5 library worker 2>/dev/null
+RUN_IMAGE='' one run --rm -T library before-update "$copy" 2>/dev/null
+RUN_IMAGE='' one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'the old version can come back' no "$([ "$(one exec -T library library wp option get free_library_version)" = 99.0.0 ] && echo yes || echo no)"
+is 'with its books' "$books" "$(found 8146)"
+RUN_IMAGE="$IMAGE-next" one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+
+echo '-- A first start that broke off, on another server'
+others() { two exec -T database mariadb -ulibrary -plibrary-test-two library --skip-column-names -e "$1"; }
+others "CREATE TABLE wp_users (user_login VARCHAR(60)); INSERT INTO wp_users VALUES ('somebody')"
+two run --rm -T --entrypoint sh library -c 'printf database/library >/var/lib/library/making' 2>/dev/null
+is 'the WordPress of somebody else is left alone' 1 "$(two run --rm -T library start 2>&1 | grep -c 'not made by this image')"
+others 'DELETE FROM wp_users'
+two up --detach --wait library 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'what the first start left is made again' library-setup "$(others 'SELECT user_login FROM wp_users')"
+two stop --timeout 5 library 2>/dev/null
+
+echo '-- A backup, on that server'
+# shellcheck disable=SC2016 # The dollars are the container's.
+one exec -T library sh -c 'mkdir wp-content/uploads/many && cd wp-content/uploads/many && for n in $(seq 400); do head -c 50000 /dev/zero >"$n"; done'
+RUN_IMAGE="$IMAGE-next" one exec -T library library backup >"$WORK/library.tar" 2>/dev/null &
+until one exec -T library sh -c 'ls -d wp-content/uploads/.backup.*' >/dev/null 2>&1; do kill -0 $! || break; done
+one exec -T library rm -r wp-content/uploads/many
+wait $!
+is 'files that are deleted meanwhile are in it' 400 "$(tar --list --file="$WORK/library.tar" | grep -c '^library/uploads/many/[0-9]')"
+is 'it leaves nothing behind' '' "$(one exec -T library sh -c 'ls -d wp-content/uploads/.backup.* /var/lib/library/backup.* 2>/dev/null')"
+keys="$(one exec -T library sha256sum /var/lib/library/keys.php)"
+two run --rm -T library restore <"$WORK/library.tar" >"$WORK/older.log" 2>&1 && is 'an older version refuses it' refused accepted
+is 'an older version refuses it' 1 "$(grep -c 'newer than this one' "$WORK/older.log")"
+export RUN_IMAGE="$IMAGE-next"
+# Cut where tar does not notice: before the last entry.
+cut="$(tar --list --block-number --file="$WORK/library.tar" | sed -n 's/^block \([0-9]*\): library\/complete$/\1/p')"
+is 'a backup without its end is refused' 1 "$(head -c "$((cut * 512))" "$WORK/library.tar" | two run --rm -T library restore 2>&1 | grep -c 'The end of the backup is missing')"
+two run --rm -T library restore <"$WORK/library.tar" 2>"$WORK/restore.log" || { FAILED=1; cat "$WORK/restore.log"; exit 1; }
+two up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'the keys came along' "$keys" "$(two exec -T library sha256sum /var/lib/library/keys.php)"
+is 'the owner can log in at the new address' owner "$(api 8147 GET /wp/v2/users/me | jq -r .slug)"
+is 'the picture is there' 200 "$(status "${picture/8146/8147}")"
+is 'the books are there' "$books" "$(found 8147)"
+is 'a full library is not overwritten by mistake' 1 "$(two run --rm -T library restore <"$WORK/library.tar" 2>&1 | grep -c 'restore --replace')"
+
+[ "$FAILED" = 0 ] && echo 'The image does what it should.'
+exit "$FAILED"

@@ -105,6 +105,18 @@
             "classification": "public"
         },
         {
+            "id": "container-document",
+            "match": "docs/CONTAINER.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "container-settings-example",
+            "match": "container/env.example",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
             "id": "releasing-documents",
             "match": "docs/RELEASING.md",
             "match_type": "exact",

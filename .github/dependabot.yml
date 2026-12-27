@@ -53,3 +53,11 @@ updates:
               update-types:
                   - minor
                   - patch
+
+    # The base image of container/. A new WordPress arrives here first and is
+    # tried by the container workflow.
+    - package-ecosystem: docker
+      directory: /container
+      schedule:
+          interval: weekly
+      open-pull-requests-limit: 2

@@ -349,6 +349,32 @@ test('the Node aggregate retains every focused Node contract script', () => {
     assert.match(packageJson.scripts.test, /npm run test:php-contracts/);
 });
 
+test('the container workflow only reads, is pinned, and tries the image that it built', async () => {
+    const container = await readFile(join(root, '.github/workflows/container.yml'), 'utf8');
+
+    assert.match(container, /^permissions:\s*\n\s+contents: read$/m);
+    assert.doesNotMatch(container, /pull_request_target|secrets\.|write/);
+    for (const [, action] of container.matchAll(/^\s*uses: (\S+)/gm)) {
+        assert.match(action, /@[0-9a-f]{40}$/);
+    }
+    assert.match(
+        container,
+        /docker build --tag carlina-library:test --build-context packages=dist/,
+    );
+    assert.match(container, /container\/test\.sh carlina-library:test playground\/demo/);
+});
+
+test('the image pins its base and keeps the program out of the volume it inherits', async () => {
+    const dockerfile = await readFile(join(root, 'container/Dockerfile'), 'utf8');
+    const kept = /^VOLUME (\[.*\])$/m.exec(dockerfile);
+
+    assert.match(dockerfile, /^FROM wordpress:\S+@sha256:[0-9a-f]{64} AS base$/m);
+    // The base image declares /var/www/html a volume; a program there would survive every update.
+    assert.match(dockerfile, /mv \/usr\/src\/wordpress \/srv\/library/);
+    assert.doesNotMatch(dockerfile, /^(?:COPY|RUN).*\/var\/www\/html/m);
+    assert.deepEqual(JSON.parse(kept[1]), ['/srv/library/wp-content/uploads', '/var/lib/library']);
+});
+
 test('the release rehearsal workflow is label-gated, pinned and named after the gate steps', async () => {
     const rehearsals = await readFile(join(root, '.github/workflows/rehearsals.yml'), 'utf8');
 

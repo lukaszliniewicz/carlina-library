@@ -65,6 +65,8 @@ jobs:
                   test "$(shellcheck --version | sed -n 's/^version: //p')" = "${SHELLCHECK_VERSION}"
                   test "$(actionlint -version | sed -n '1p')" = "${ACTIONLINT_VERSION}"
                   shellcheck --external-sources \
+                    container/bin/library \
+                    container/test.sh \
                     scripts/build-release-archive.sh \
                     scripts/release-gate.sh \
                     scripts/run-php-contracts.sh \
