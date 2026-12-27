@@ -105,6 +105,19 @@ answer() { curl -s --data-urlencode "log=$1" --data-urlencode pwd=wrong "$U/wp-l
 is 'the login does not tell who exists' "$(answer nobody)" "$(answer owner)"
 is 'the owner may use both' 200 "$(status -u "owner:$APP" "$U/wp-json/wp/v2/users")"
 
+echo '-- A link for somebody without an account'
+# shellcheck disable=SC2016 # The dollar is the container's.
+one exec -T library sh -c 'library wp option update free_library_page_id "$(library wp post list --post_type=page --name=library --field=ID)" && library wp rewrite flush' >/dev/null
+link="$(api 8146 POST /free-library/v1/share-links '{"type":"item","id":1,"name":"A friend"}')"
+token="X-Free-Library-Share-Token: $(jq -r .token <<<"$link")"
+shared() { curl -s -H "$token" "$U/wp-json/free-library/v1/shared"; }
+is 'has a page that is open' 200 "$(status "$(jq -r '.url | split("#")[0]' <<<"$link")")"
+is 'shows its book' 'A hidden book' "$(shared | jq -r .title)"
+is 'and nothing else of the library' 0 "$(curl -s -H "$token" "$U/wp-json/free-library/v1/items" | jq length)"
+is 'which stays shut' 302 "$(status -H "$token" "$U/library/")"
+api 8146 DELETE "/free-library/v1/share-links/$(jq -r .link.id <<<"$link")" >/dev/null
+is 'until it is ended' share_link_closed "$(shared | jq -r .code)"
+
 echo '-- Sealed'
 for path in /srv/library/x.php /srv/library/wp-content/plugins/x.php /books/x.epub; do
 	is "not writable: ${path%/*}" 1 "$(one exec -T library sh -c "touch $path 2>/dev/null; echo \$?")"

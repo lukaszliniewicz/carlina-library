@@ -12,6 +12,8 @@ require_once __DIR__ . '/core/class-free-library-collection-preview.php';
 require_once __DIR__ . '/services/class-free-library-collection-preview-read-service.php';
 require_once __DIR__ . '/services/class-free-library-catalogue-seed-service.php';
 
+require_once __DIR__ . '/core/class-free-library-share-link-token.php';
+
 /** Render Library roots while retaining caller-owned read authority. */
 class Free_Library_Shortcode {
 
@@ -360,7 +362,7 @@ class Free_Library_Shortcode {
 		$view        = in_array( $atts['view'], array( 'default', 'compact' ), true ) ? $atts['view'] : 'default';
 		$width       = '90vw' === $atts['width'] ? '90vw' : 'content';
 		$show_header = rest_sanitize_boolean( $atts['show_header'] );
-		$share_token = sanitize_text_field( $atts['share_token'] );
+		$share_token = (string) free_library_without_link_token( sanitize_text_field( $atts['share_token'] ) );
 
 		$library_page_id = (int) get_option( 'free_library_page_id', 0 );
 		$library_url     = $library_page_id > 0 ? get_permalink( $library_page_id ) : '';
@@ -422,7 +424,7 @@ class Free_Library_Shortcode {
 		if ( ! $item_id ) {
 			return '';
 		}
-		$share_token = sanitize_text_field( $atts['share_token'] );
+		$share_token = (string) free_library_without_link_token( sanitize_text_field( $atts['share_token'] ) );
 		return '<div ' . $this->root_attributes(
 			'free-library-embedded-item free-library-app-scope',
 			array(

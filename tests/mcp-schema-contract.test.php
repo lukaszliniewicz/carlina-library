@@ -21,7 +21,8 @@ foreach ( $raw_tools as $raw_tool ) {
 // Raised for what a contents entry is and where else the same work stands.
 // Raised for the statement of an item's rights, and for taking in and publishing an edition made by machine.
 // Raised for the two tools for sources and the review list.
-mcp_assert( $raw_input_total < 77000, 'The published input schemas should stay below 77 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
+// Raised for the tool for share links.
+mcp_assert( $raw_input_total < 79000, 'The published input schemas should stay below 79 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
 
 $raw_upload = array_column( $raw_tools, null, 'name' )['library_upload']['inputSchema'];
 $raw_update = array_column( $raw_tools, null, 'name' )['library_update']['inputSchema'];
@@ -108,6 +109,6 @@ foreach ( $invalid_extra_calls as $index => $invalid_call ) {
 	mcp_assert( true === $invalid_result['isError'] && 'free_library_mcp_invalid_arguments' === $invalid_result['structuredContent']['data']['code'], 'Unused top-level arguments should be rejected with invalid_arguments for ' . $invalid_call[0] . '.' );
 }
 
-mcp_assert( 13 === count( Free_Library_MCP_Operation_Manifest::file_commands() ) && 14 === count( Free_Library_MCP_Operation_Manifest::file_actions() ) && 11 === count( Free_Library_MCP_Operation_Manifest::preview_targets() ), 'File-command and preview-target lists should come from the single manifest constants.' );
+mcp_assert( 13 === count( Free_Library_MCP_Operation_Manifest::file_commands() ) && 14 === count( Free_Library_MCP_Operation_Manifest::file_actions() ) && 12 === count( Free_Library_MCP_Operation_Manifest::preview_targets() ), 'File-command and preview-target lists should come from the single manifest constants.' );
 
 fwrite( STDOUT, "MCP schema contract tests passed.\n" );

@@ -113,6 +113,7 @@ class Free_Library_Database {
 			'document_fingerprints'     => $wpdb->prefix . 'free_library_document_fingerprints',
 			'stored_files'              => $wpdb->prefix . 'free_library_stored_files',
 			'stored_file_uses'          => $wpdb->prefix . 'free_library_stored_file_uses',
+			'share_links'               => $wpdb->prefix . 'free_library_share_links',
 		);
 		return isset( $tables[ $name ] ) ? $tables[ $name ] : null;
 	}
@@ -708,6 +709,7 @@ class Free_Library_Database {
 		dbDelta( $sql_translation_batches );
 
 		$this->create_source_check_tables( $charset_collate );
+		$this->create_share_links_table( $charset_collate );
 
 		// One row per unit of one item's field: the run's finest state. State
 		// is pending, leased or problem until the unit ends, then the ending.
@@ -1063,6 +1065,44 @@ class Free_Library_Database {
             UNIQUE KEY file_use (file_id, owner_type, owner_id, version_id, role)
         ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_uses );
+	}
+
+	/**
+	 * Share links: what each one names, the hash of its token and its days. Times are UTC.
+	 *
+	 * @param string $charset_collate WordPress database charset and collation suffix.
+	 * @return void
+	 */
+	private function create_share_links_table( string $charset_collate ): void {
+		$table           = $this->get_table_name( 'share_links' );
+		$sql_share_links = "CREATE TABLE $table (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            link_uuid CHAR(36) NOT NULL,
+            object_type VARCHAR(16) NOT NULL,
+            object_id BIGINT(20) UNSIGNED NOT NULL,
+            token_hash CHAR(64) NOT NULL,
+            name VARCHAR(120) NOT NULL DEFAULT '',
+            created_by BIGINT(20) UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL,
+            ends_at DATETIME DEFAULT NULL,
+            ended_at DATETIME DEFAULT NULL,
+            ended_by BIGINT(20) UNSIGNED DEFAULT NULL,
+            last_used_at DATETIME DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY link_uuid (link_uuid),
+            UNIQUE KEY token_hash (token_hash),
+            KEY object_link (object_type, object_id),
+            KEY maker (created_by, id)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_share_links );
+	}
+
+	/** Whether the table of share links is there, for the upgrade to ask. */
+	public function share_links_table_exists(): bool {
+		global $wpdb;
+		$table = (string) $this->get_table_name( 'share_links' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One upgrade probe.
+		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 	}
 
 	/**

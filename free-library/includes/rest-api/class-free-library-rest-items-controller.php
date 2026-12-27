@@ -49,6 +49,8 @@ if ( ! class_exists( 'Free_Library_Origins', false ) ) {
 	require_once dirname( __DIR__ ) . '/services/class-free-library-origins.php';
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-share-link-token.php';
+
 /**
  * REST API Items Controller.
  */
@@ -462,7 +464,7 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 	 * @param array<int|string,mixed> $items List item rows.
 	 * @return array<int|string,mixed> Projected list rows.
 	 */
-	private function project_list_items( array $items ): array {
+	public function project_list_items( array $items ): array {
 		$projected = array();
 		foreach ( $items as $index => $item ) {
 			if ( ! is_array( $item ) ) {
@@ -768,6 +770,12 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 		}
 		if ( '' !== $collection_share_token ) {
 			$params['collection_share_token'] = $collection_share_token;
+		}
+		// A share link opens nothing in a list, a search or a count.
+		foreach ( array( 'share_token', 'collection_share_token' ) as $key ) {
+			if ( isset( $params[ $key ] ) ) {
+				$params[ $key ] = free_library_without_link_token( $params[ $key ] );
+			}
 		}
 		return $params;
 	}

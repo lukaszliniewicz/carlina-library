@@ -9,8 +9,15 @@ jest.mock('../../Modal', () => ({
     __esModule: true,
     default: ({ isOpen, children }: any) => (isOpen ? <div>{children}</div> : null),
 }));
+jest.mock('../../sharing/ShareLinks', () => ({
+    ShareLinks: ({ type, id }: { type: string; id: number }) => (
+        <div data-testid="share-links">{`${type}/${id}`}</div>
+    ),
+}));
+let mockShared = false;
 jest.mock('../../../contexts/SettingsContext', () => ({
     useSettings: () => ({
+        shared: mockShared,
         library_page_url: 'https://library.example/books/',
         is_logged_in: true,
         user_id: 1,
@@ -45,6 +52,7 @@ const button = (label: string) =>
         (element) => element.textContent === label,
     )!;
 beforeEach(() => {
+    mockShared = false;
     document.body.innerHTML = '<div id="test-root"></div>';
     root = createRoot(document.getElementById('test-root')!);
     fetchMock.mockReset();
@@ -79,7 +87,7 @@ describe('share links and access separation', () => {
             'https://library.example/books/collection/%e6%9c%ac',
         );
     });
-    test('owner private reader link grants the item with a separate page starting point', async () => {
+    test('a manager copies the plain address and makes links for others below it', async () => {
         fetchMock.mockResolvedValue({
             visibility: 'private',
             sharing_token: 'secret',
@@ -88,24 +96,16 @@ describe('share links and access separation', () => {
         await render({
             visibility: 'private',
             canManageAccess: true,
+            existingToken: 'received-token',
             readerTarget: { path: 'reader/43?reader_page=9', label: 'Page 9' },
         });
         await act(async () => button('Copy link').click());
         expect(clipboard).toHaveBeenLastCalledWith(
-            'https://library.example/books/reader/43?reader_page=9#share_token=secret',
+            'https://library.example/books/reader/43?reader_page=9',
         );
-        expect(document.body.textContent).toContain('whole resource');
-        await act(async () =>
-            (document.querySelector('input[type="checkbox"]') as HTMLInputElement).click(),
-        );
-        await act(async () => button('Copy link').click());
-        expect(clipboard).toHaveBeenLastCalledWith(
-            'https://library.example/books/item/a-book#share_token=secret',
-        );
-        const telegram = new URL(document.querySelector('a[href*="t.me"]')!.getAttribute('href')!);
-        expect(telegram.searchParams.get('url')).toBe(
-            'https://library.example/books/item/a-book#share_token=secret',
-        );
+        expect(document.querySelector('[data-testid="share-links"]')?.textContent).toBe('item/12');
+        expect(document.body.textContent).toContain('make a link below');
+        expect(document.body.innerHTML).not.toMatch(/secret|received-token/);
     });
     test('recipient can forward an existing token without requesting management authority', async () => {
         await render({ visibility: 'private', existingToken: 'received-token' });
@@ -115,39 +115,35 @@ describe('share links and access separation', () => {
         );
         expect(fetchMock).not.toHaveBeenCalled();
     });
+    test('on the page of a link every address keeps it, also of what members can see', async () => {
+        mockShared = true;
+        await render({ visibility: 'public', existingToken: 'received-token' });
+        await act(async () => button('Copy link').click());
+        expect(clipboard).toHaveBeenCalledWith(
+            'https://library.example/books/item/a-book#share_token=received-token',
+        );
+    });
     test('restricted user without a token copies only the existing-access URL', async () => {
         await render({ visibility: 'private' });
         await act(async () => button('Copy link').click());
         expect(clipboard).toHaveBeenCalledWith('https://library.example/books/item/a-book');
         expect(document.body.textContent).toContain('does not change');
+        expect(document.body.textContent).not.toContain('make a link below');
+        expect(document.querySelector('[data-testid="share-links"]')).toBeNull();
         expect(fetchMock).not.toHaveBeenCalled();
     });
-    test('failed owner lookup exposes an error, never an apparent private access link', async () => {
+    test('failed owner lookup exposes an error and offers only the plain address', async () => {
         fetchMock.mockRejectedValue(new Error('unavailable'));
         await render({ visibility: 'private', canManageAccess: true });
         expect(document.querySelector('[role="alert"]')?.textContent).toContain('Could not load');
-        expect(button('Copy link').disabled).toBe(true);
-        expect(document.querySelector('a[href*="intent/tweet"]')).toBeNull();
+        await act(async () => button('Copy link').click());
+        expect(clipboard).toHaveBeenLastCalledWith('https://library.example/books/item/a-book');
     });
     test('clipboard failure gives manual-copy guidance', async () => {
         clipboard.mockRejectedValue(new Error('blocked'));
         await render();
         await act(async () => button('Copy link').click());
         expect(document.querySelector('[role="status"]')?.textContent).toContain('manually');
-    });
-    test('item sharing hides create controls when the recipient cannot issue a link', async () => {
-        fetchMock.mockResolvedValueOnce({
-            visibility: 'private',
-            sharing_token: null,
-            shared_users: [],
-            can_issue_secret_link: false,
-        } as never);
-        await render({ visibility: 'private', canManageAccess: true });
-        expect(button('Create and copy link')).toBeUndefined();
-        expect(button('Create secret link')).toBeUndefined();
-        expect(document.body.textContent).toContain(
-            'Only editors can create a secret link for an item in a group collection.',
-        );
     });
     test('each invited user remove action names that user', async () => {
         fetchMock.mockResolvedValueOnce({

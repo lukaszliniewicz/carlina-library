@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "hu_HU",
-  "po_sha256": "e15aa89f5cafa80623d60aa93a55ff0b237fcf87820858e3a853b4c41a7b0cab",
+  "po_sha256": "776dcd2d54dcb4e52e0145fcbd7d2e005fca8b50ee075c1e60fe123a3dd96a35",
   "nplurals": 2,
   "entries": [
     {
@@ -1130,19 +1130,6 @@
       ]
     },
     {
-      "id": "04df65fc86",
-      "msgctxt": null,
-      "msgid": "No secret link yet. Create one to share this private collection with anyone who has the link.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Még nincs titkos hivatkozás. Hozzon létre egyet, hogy ezt a privát gyűjteményt megoszthassa bárkivel, aki rendelkezik a hivatkozással.",
-      "msgstr_plural": null
-    },
-    {
       "id": "04e81ff0ea",
       "msgctxt": "translation review",
       "msgid": "Play",
@@ -2057,19 +2044,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "099e57f5f5",
-      "msgctxt": null,
-      "msgid": "Private Access Link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Privát hozzáférési hivatkozás",
-      "msgstr_plural": null
-    },
-    {
       "id": "09aad33617",
       "msgctxt": null,
       "msgid": "Choose the language for this resource.",
@@ -2080,19 +2054,6 @@
       ],
       "flags": [],
       "msgstr": "Válassza ki az anyag nyelvét.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "09ea495869",
-      "msgctxt": null,
-      "msgid": "Rotate link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Hivatkozás lecserélése",
       "msgstr_plural": null
     },
     {
@@ -5073,19 +5034,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "18ddf44ff1",
-      "msgctxt": null,
-      "msgid": "Secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Titkos hivatkozás",
-      "msgstr_plural": null
-    },
-    {
       "id": "18eeddede1",
       "msgctxt": null,
       "msgid": "This item needs an explicit legacy YouTube conversion before its media can be changed.",
@@ -6353,19 +6301,6 @@
       ],
       "flags": [],
       "msgstr": "A streamelendő fájlverzió.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "1ee19d5365",
-      "msgctxt": null,
-      "msgid": "Revoke secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Visszavonja a titkos hivatkozást?",
       "msgstr_plural": null
     },
     {
@@ -7716,19 +7651,6 @@
       ],
       "flags": [],
       "msgstr": "Nincs mit közzétenni.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "26756b8c8a",
-      "msgctxt": null,
-      "msgid": "Creating link…",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Hivatkozás létrehozása…",
       "msgstr_plural": null
     },
     {
@@ -13584,19 +13506,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "40e25cfe27",
-      "msgctxt": null,
-      "msgid": "Create secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Létrehozza a titkos hivatkozást?",
-      "msgstr_plural": null
-    },
-    {
       "id": "411c71c2c4",
       "msgctxt": null,
       "msgid": "Group collections were removed, but the catalogue refresh is incomplete.",
@@ -13961,19 +13870,6 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült menteni a profilbeállítást. Kérjük, próbálja újra.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "42ba10827f",
-      "msgctxt": null,
-      "msgid": "Create a link to let anyone who has it open this private item. Its collections keep their own access settings.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Hozzon létre hivatkozást, hogy bárki, aki rendelkezik vele, megnyithassa ezt a privát elemet. A gyűjteményei saját hozzáférési beállításaikat tartják meg.",
       "msgstr_plural": null
     },
     {
@@ -18121,19 +18017,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "575a7f03f6",
-      "msgctxt": null,
-      "msgid": "The current secret link will stop working and a new one will be created. Continue?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "A jelenlegi titkos hivatkozás működése megszűnik, és új jön létre. Folytatja?",
-      "msgstr_plural": null
-    },
-    {
       "id": "576dadd5d7",
       "msgctxt": null,
       "msgid": "Reopen item",
@@ -18197,19 +18080,6 @@
       ],
       "flags": [],
       "msgstr": "A beállításkérés érvénytelen értéket tartalmaz.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "579ee703bd",
-      "msgctxt": null,
-      "msgid": "This link opens this item independently of its collections. Revoking it does not revoke collection links or access granted to invited people.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Ez a hivatkozás a gyűjteményeitől függetlenül nyitja meg az elemet. Visszavonása nem vonja vissza a gyűjteményhivatkozásokat és a meghívott személyek hozzáférését.",
       "msgstr_plural": null
     },
     {
@@ -20116,19 +19986,6 @@
       ],
       "flags": [],
       "msgstr": "A Könyvtár oldalsávjának átméretezése",
-      "msgstr_plural": null
-    },
-    {
-      "id": "610fd42ed4",
-      "msgctxt": null,
-      "msgid": "Create secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Titkos hivatkozás létrehozása",
       "msgstr_plural": null
     },
     {
@@ -24861,19 +24718,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "775712bf56",
-      "msgctxt": null,
-      "msgid": "Revoke secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Titkos hivatkozás visszavonása",
-      "msgstr_plural": null
-    },
-    {
       "id": "7757a5bd14",
       "msgctxt": null,
       "msgid": "File is not readable.",
@@ -25279,19 +25123,6 @@
       ],
       "flags": [],
       "msgstr": "Vissza a katalógushoz",
-      "msgstr_plural": null
-    },
-    {
-      "id": "798fcf6f67",
-      "msgctxt": null,
-      "msgid": "The secret link will stop working. People you invited below keep their access.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "A titkos hivatkozás működése megszűnik. Az alább meghívott személyek megtartják hozzáférésüket.",
       "msgstr_plural": null
     },
     {
@@ -28255,19 +28086,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "88b54491cc",
-      "msgctxt": null,
-      "msgid": "Copy secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Titkos hivatkozás másolása",
-      "msgstr_plural": null
-    },
-    {
       "id": "88bc60b6c0",
       "msgctxt": null,
       "msgid": "your Library item",
@@ -30423,19 +30241,6 @@
       ],
       "flags": [],
       "msgstr": "Helyszín",
-      "msgstr_plural": null
-    },
-    {
-      "id": "93b782efd2",
-      "msgctxt": null,
-      "msgid": "Create and copy link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Hivatkozás létrehozása és másolása",
       "msgstr_plural": null
     },
     {
@@ -33473,19 +33278,6 @@
       ],
       "flags": [],
       "msgstr": "Az F billentyűvel válthat.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "a376ed4385",
-      "msgctxt": null,
-      "msgid": "Rotate secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Lecseréli a titkos hivatkozást?",
       "msgstr_plural": null
     },
     {
@@ -36741,19 +36533,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b2b00a2719",
-      "msgctxt": null,
-      "msgid": "Create a secret link for this private collection? Anyone with the link can open it.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Létrehoz titkos hivatkozást ehhez a privát gyűjteményhez? A hivatkozás birtokában bárki megnyithatja.",
-      "msgstr_plural": null
-    },
-    {
       "id": "b2d6682d30",
       "msgctxt": null,
       "msgid": "Google Drive is not configured for original-file storage.",
@@ -38013,8 +37792,7 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/core/class-free-library-sharing-service.php",
-        "src/components/modals/ShareModal.tsx"
+        "free-library/includes/core/class-free-library-sharing-service.php"
       ],
       "flags": [],
       "msgstr": "Csoportgyűjtemény eleméhez csak szerkesztők hozhatnak létre titkos hivatkozást.",
@@ -39806,19 +39584,6 @@
       ],
       "flags": [],
       "msgstr": "Ilyen javaslat nincs.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "c380371a9e",
-      "msgctxt": null,
-      "msgid": "Could not create the link. Please try again.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Nem sikerült létrehozni a hivatkozást. Kérjük, próbálja újra.",
       "msgstr_plural": null
     },
     {
@@ -44147,19 +43912,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "d85bc1e345",
-      "msgctxt": null,
-      "msgid": "Use this link to share your private profile with trusted colleagues.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Ezzel a hivatkozással oszthatja meg privát profilját megbízható kollégáival.",
-      "msgstr_plural": null
-    },
-    {
       "id": "d86be117af",
       "msgctxt": null,
       "msgid": "The catalogue export could not be completed safely.",
@@ -44519,19 +44271,6 @@
       ],
       "flags": [],
       "msgstr": "Nincs jogosultsága az elem szerkesztéséhez.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "da371ee1e1",
-      "msgctxt": null,
-      "msgid": "Revoke link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Hivatkozás visszavonása",
       "msgstr_plural": null
     },
     {
@@ -46673,19 +46412,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "e6b850cff6",
-      "msgctxt": null,
-      "msgid": "Create link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Hivatkozás létrehozása",
-      "msgstr_plural": null
-    },
-    {
       "id": "e6beaa2d43",
       "msgctxt": null,
       "msgid": "Field Mapping",
@@ -47286,19 +47012,6 @@
       ],
       "flags": [],
       "msgstr": "A tartalomjegyzék segítségével az olvasók megtalálják a szám cikkeit és azok szerzőit.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "e931d27b5f",
-      "msgctxt": null,
-      "msgid": "The secret link opens this collection and the direct items in it that are owned by the collection owner. It does not open private subcollections, group or course items, or items owned by other people. Each subcollection needs its own link. Revoking the link disables the link only; people invited below keep their access.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "A titkos hivatkozás megnyitja ezt a gyűjteményt és a benne lévő közvetlen elemeket, amelyek a gyűjtemény tulajdonosának tulajdonában vannak. Nem nyitja meg a privát algyűjteményeket, a csoport- vagy kurzuselemeket, sem a mások tulajdonában lévő elemeket. Minden algyűjteményhez saját hivatkozás kell. A hivatkozás visszavonása csak a hivatkozást tiltja le; az alább meghívott személyek megtartják hozzáférésüket.",
       "msgstr_plural": null
     },
     {
@@ -49203,19 +48916,6 @@
       ],
       "flags": [],
       "msgstr": "Egy személy írta ezt a fordítást.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "f2c6fbd070",
-      "msgctxt": null,
-      "msgid": "Rotate secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Titkos hivatkozás lecserélése",
       "msgstr_plural": null
     },
     {

@@ -2753,6 +2753,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
 
                         {activeTab === 'settings' && isOwner && profileSettings && (
                             <SettingsTab
+                                userId={settings.user_id}
                                 profileSettings={profileSettings}
                                 isSavingProfileVisibility={isSavingProfileVisibility}
                                 onSaveVisibility={(value) => void saveProfileVisibility(value)}

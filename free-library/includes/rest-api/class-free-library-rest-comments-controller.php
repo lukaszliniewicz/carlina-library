@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-share-link-token.php';
+
 if ( ! class_exists( 'Free_Library_Comment_Events_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-comment-events-adapter.php';
 }
@@ -1036,10 +1038,13 @@ class Free_Library_REST_Comments_Controller {
 		}
 
 		$share_token = free_library_get_request_share_token( $request );
+		// Comments carry members' names: a share link does not show them, and a
+		// visitor who brings one is answered as if the item were hidden.
 		if (
-			! class_exists( 'Free_Library_Policy_Service', false )
+			( Free_Library_Share_Link_Token::is_link( $share_token ) && ! is_user_logged_in() )
+			|| ! class_exists( 'Free_Library_Policy_Service', false )
 			|| ! function_exists( 'free_library_can_user_access_item' )
-			|| ! Free_Library_Policy_Service::decide_item_metadata_view( $item, $share_token )['allowed']
+			|| ! Free_Library_Policy_Service::decide_item_metadata_view( $item, Free_Library_Share_Link_Token::is_link( $share_token ) ? '' : $share_token )['allowed']
 		) {
 			return new WP_Error(
 				'rest_not_found',

@@ -1007,7 +1007,7 @@ class Free_Library_Item_Write_Service {
 	 *
 	 * @param mixed $data Raw item input.
 	 * @param mixed $internal_context Existing internal operation context.
-	 * @param bool  $allow_secret_links Whether this root creation may issue its default link.
+	 * @param bool  $allow_secret_links Policy of the root; no link is made at creation.
 	 * @return int|WP_Error
 	 */
 	public function create_item( $data, $internal_context = null, bool $allow_secret_links = true ) {
@@ -2447,16 +2447,6 @@ class Free_Library_Item_Write_Service {
 			return $publication_guard;
 		}
 
-		$sharing_token = null;
-		if ( $allow_secret_links && ! $item_pdf_cover_context && 'private' === $visibility && ! $existing_item ) {
-			// Existing links belong to sharing; only permitted creation issues a default.
-			try {
-				$sharing_token = Free_Library_Sharing_Token::generate();
-			} catch ( Throwable $error ) {
-				return $this->item_persistence_failure();
-			}
-		}
-
 		$item_data_raw = $this->stage_attachment_cover_input( $item_data_raw, $existing_item );
 		if ( is_wp_error( $item_data_raw ) ) {
 			return $item_data_raw;
@@ -2558,7 +2548,7 @@ class Free_Library_Item_Write_Service {
 		);
 		if ( ! $existing_item || ! $allow_secret_links ) {
 			// Policy hardening may revoke; ordinary updates never replay a stale token.
-			$data['sharing_token'] = $sharing_token;
+			$data['sharing_token'] = null;
 		}
 		if (
 			! $item_pdf_cover_context
@@ -5012,6 +5002,9 @@ class Free_Library_Item_Write_Service {
 				$cache_invalidation_failed = true;
 			}
 			$failed_activity_item_ids = array();
+			if ( class_exists( 'Free_Library_Share_Links', false ) ) {
+				Free_Library_Share_Links::delete_of_objects( 'item', $deleted_item_ids );
+			}
 			foreach ( $deleted_item_ids as $deleted_item_id ) {
 				try {
 					$activity_removed = Free_Library_Item_Activity_Adapter::remove_deleted_item_activity(

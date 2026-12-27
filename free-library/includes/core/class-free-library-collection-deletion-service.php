@@ -26,7 +26,11 @@ final class Free_Library_Collection_Deletion_Service {
 	 * @return array{id:int}|WP_Error
 	 */
 	public static function delete( int $collection_id, int $actor_id ): array|WP_Error {
-		return ( new self() )->delete_record( $collection_id, $actor_id );
+		$result = ( new self() )->delete_record( $collection_id, $actor_id );
+		if ( is_array( $result ) && class_exists( 'Free_Library_Share_Links', false ) ) {
+			Free_Library_Share_Links::delete_of_objects( 'collection', array( $collection_id ) );
+		}
+		return $result;
 	}
 
 	/**

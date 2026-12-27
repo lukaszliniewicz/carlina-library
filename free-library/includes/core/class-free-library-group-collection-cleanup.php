@@ -53,7 +53,13 @@ final class Free_Library_Group_Collection_Cleanup {
 			}
 			$committed = self::db( $db, 'query', array( 'COMMIT AND NO CHAIN NO RELEASE' ) );
 			$idle      = self::transaction_state( $db );
-			return in_array( $committed, array( 0, 1 ), true ) && false === $idle && self::owns_session( $db, $token ) ? $result : self::abort( $db, self::unavailable( true ), $token );
+			if ( ! in_array( $committed, array( 0, 1 ), true ) || false !== $idle || ! self::owns_session( $db, $token ) ) {
+				return self::abort( $db, self::unavailable( true ), $token );
+			}
+			if ( class_exists( 'Free_Library_Share_Links', false ) ) {
+				Free_Library_Share_Links::delete_of_objects( 'collection', $result['collection_ids'] );
+			}
+			return $result;
 		} catch ( Throwable $error ) {
 			return self::abort( $db, self::unavailable(), $token );
 		}

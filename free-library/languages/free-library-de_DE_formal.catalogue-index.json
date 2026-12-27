@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "de_DE_formal",
-  "po_sha256": "59abc71eb4622421fdc95f59fc5f4f11abf54db34f7ae8d3e5a7bf924078552d",
+  "po_sha256": "36bf52bc0958486c5ff28377389a477a56c3a29c3080e7057f1bef6b3ebba4e8",
   "nplurals": 2,
   "entries": [
     {
@@ -1130,19 +1130,6 @@
       ]
     },
     {
-      "id": "04df65fc86",
-      "msgctxt": null,
-      "msgid": "No secret link yet. Create one to share this private collection with anyone who has the link.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Noch kein geheimer Link. Erstellen Sie einen, um diese private Sammlung mit allen zu teilen, die den Link haben.",
-      "msgstr_plural": null
-    },
-    {
       "id": "04e81ff0ea",
       "msgctxt": "translation review",
       "msgid": "Play",
@@ -2057,19 +2044,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "099e57f5f5",
-      "msgctxt": null,
-      "msgid": "Private Access Link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Link für privaten Zugriff",
-      "msgstr_plural": null
-    },
-    {
       "id": "09aad33617",
       "msgctxt": null,
       "msgid": "Choose the language for this resource.",
@@ -2080,19 +2054,6 @@
       ],
       "flags": [],
       "msgstr": "Wählen Sie die Sprache für diese Ressource.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "09ea495869",
-      "msgctxt": null,
-      "msgid": "Rotate link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Link erneuern",
       "msgstr_plural": null
     },
     {
@@ -5073,19 +5034,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "18ddf44ff1",
-      "msgctxt": null,
-      "msgid": "Secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Geheimer Link",
-      "msgstr_plural": null
-    },
-    {
       "id": "18eeddede1",
       "msgctxt": null,
       "msgid": "This item needs an explicit legacy YouTube conversion before its media can be changed.",
@@ -6353,19 +6301,6 @@
       ],
       "flags": [],
       "msgstr": "Die zu streamende Dateiversion.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "1ee19d5365",
-      "msgctxt": null,
-      "msgid": "Revoke secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Geheimen Link zurückziehen?",
       "msgstr_plural": null
     },
     {
@@ -7716,19 +7651,6 @@
       ],
       "flags": [],
       "msgstr": "Es gibt nichts zu veröffentlichen.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "26756b8c8a",
-      "msgctxt": null,
-      "msgid": "Creating link…",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Link wird erstellt…",
       "msgstr_plural": null
     },
     {
@@ -13584,19 +13506,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "40e25cfe27",
-      "msgctxt": null,
-      "msgid": "Create secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Geheimen Link erstellen?",
-      "msgstr_plural": null
-    },
-    {
       "id": "411c71c2c4",
       "msgctxt": null,
       "msgid": "Group collections were removed, but the catalogue refresh is incomplete.",
@@ -13961,19 +13870,6 @@
       ],
       "flags": [],
       "msgstr": "Ihre Profileinstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "42ba10827f",
-      "msgctxt": null,
-      "msgid": "Create a link to let anyone who has it open this private item. Its collections keep their own access settings.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Erstellen Sie einen Link, mit dem jeder, der ihn hat, diesen privaten Eintrag öffnen kann. Seine Sammlungen behalten ihre eigenen Zugriffseinstellungen.",
       "msgstr_plural": null
     },
     {
@@ -18121,19 +18017,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "575a7f03f6",
-      "msgctxt": null,
-      "msgid": "The current secret link will stop working and a new one will be created. Continue?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Der aktuelle geheime Link funktioniert nicht mehr und ein neuer wird erstellt. Fortfahren?",
-      "msgstr_plural": null
-    },
-    {
       "id": "576dadd5d7",
       "msgctxt": null,
       "msgid": "Reopen item",
@@ -18197,19 +18080,6 @@
       ],
       "flags": [],
       "msgstr": "Die Einstellungsanfrage enthält einen ungültigen Wert.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "579ee703bd",
-      "msgctxt": null,
-      "msgid": "This link opens this item independently of its collections. Revoking it does not revoke collection links or access granted to invited people.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Dieser Link öffnet diesen Eintrag unabhängig von seinen Sammlungen. Das Zurückziehen beendet keine Sammlungslinks oder den Zugriff für eingeladene Personen.",
       "msgstr_plural": null
     },
     {
@@ -20116,19 +19986,6 @@
       ],
       "flags": [],
       "msgstr": "Seitenleiste der Bibliothek anpassen",
-      "msgstr_plural": null
-    },
-    {
-      "id": "610fd42ed4",
-      "msgctxt": null,
-      "msgid": "Create secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Geheimen Link erstellen",
       "msgstr_plural": null
     },
     {
@@ -24861,19 +24718,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "775712bf56",
-      "msgctxt": null,
-      "msgid": "Revoke secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Geheimen Link zurückziehen",
-      "msgstr_plural": null
-    },
-    {
       "id": "7757a5bd14",
       "msgctxt": null,
       "msgid": "File is not readable.",
@@ -25279,19 +25123,6 @@
       ],
       "flags": [],
       "msgstr": "Zurück zum Katalog",
-      "msgstr_plural": null
-    },
-    {
-      "id": "798fcf6f67",
-      "msgctxt": null,
-      "msgid": "The secret link will stop working. People you invited below keep their access.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Der geheime Link funktioniert nicht mehr. Personen, die Sie unten eingeladen haben, behalten ihren Zugriff.",
       "msgstr_plural": null
     },
     {
@@ -28255,19 +28086,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "88b54491cc",
-      "msgctxt": null,
-      "msgid": "Copy secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Geheimen Link kopieren",
-      "msgstr_plural": null
-    },
-    {
       "id": "88bc60b6c0",
       "msgctxt": null,
       "msgid": "your Library item",
@@ -30423,19 +30241,6 @@
       ],
       "flags": [],
       "msgstr": "Ort",
-      "msgstr_plural": null
-    },
-    {
-      "id": "93b782efd2",
-      "msgctxt": null,
-      "msgid": "Create and copy link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Link erstellen und kopieren",
       "msgstr_plural": null
     },
     {
@@ -33473,19 +33278,6 @@
       ],
       "flags": [],
       "msgstr": "Drücken Sie F zum Umschalten.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "a376ed4385",
-      "msgctxt": null,
-      "msgid": "Rotate secret link?",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Geheimen Link erneuern?",
       "msgstr_plural": null
     },
     {
@@ -36741,19 +36533,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b2b00a2719",
-      "msgctxt": null,
-      "msgid": "Create a secret link for this private collection? Anyone with the link can open it.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Einen geheimen Link für diese private Sammlung erstellen? Jeder mit dem Link kann sie öffnen.",
-      "msgstr_plural": null
-    },
-    {
       "id": "b2d6682d30",
       "msgctxt": null,
       "msgid": "Google Drive is not configured for original-file storage.",
@@ -38013,8 +37792,7 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/core/class-free-library-sharing-service.php",
-        "src/components/modals/ShareModal.tsx"
+        "free-library/includes/core/class-free-library-sharing-service.php"
       ],
       "flags": [],
       "msgstr": "Nur Redakteure können einen geheimen Link für einen Eintrag in einer Gruppensammlung erstellen.",
@@ -39806,19 +39584,6 @@
       ],
       "flags": [],
       "msgstr": "Einen solchen Vorschlag gibt es nicht.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "c380371a9e",
-      "msgctxt": null,
-      "msgid": "Could not create the link. Please try again.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Der Link konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
       "msgstr_plural": null
     },
     {
@@ -44147,19 +43912,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "d85bc1e345",
-      "msgctxt": null,
-      "msgid": "Use this link to share your private profile with trusted colleagues.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Verwenden Sie diesen Link, um Ihr privates Profil mit vertrauenswürdigen Kolleginnen und Kollegen zu teilen.",
-      "msgstr_plural": null
-    },
-    {
       "id": "d86be117af",
       "msgctxt": null,
       "msgid": "The catalogue export could not be completed safely.",
@@ -44519,19 +44271,6 @@
       ],
       "flags": [],
       "msgstr": "Sie haben keine Berechtigung, diesen Eintrag zu bearbeiten.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "da371ee1e1",
-      "msgctxt": null,
-      "msgid": "Revoke link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Link zurückziehen",
       "msgstr_plural": null
     },
     {
@@ -46673,19 +46412,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "e6b850cff6",
-      "msgctxt": null,
-      "msgid": "Create link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Link erstellen",
-      "msgstr_plural": null
-    },
-    {
       "id": "e6beaa2d43",
       "msgctxt": null,
       "msgid": "Field Mapping",
@@ -47286,19 +47012,6 @@
       ],
       "flags": [],
       "msgstr": "Mit einem Inhaltsverzeichnis finden Leserinnen und Leser die Artikel dieser Ausgabe und die Menschen, die sie geschrieben haben.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "e931d27b5f",
-      "msgctxt": null,
-      "msgid": "The secret link opens this collection and the direct items in it that are owned by the collection owner. It does not open private subcollections, group or course items, or items owned by other people. Each subcollection needs its own link. Revoking the link disables the link only; people invited below keep their access.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Der geheime Link öffnet diese Sammlung und die direkten Einträge darin, die dem Eigentümer der Sammlung gehören. Er öffnet keine privaten Untersammlungen, Gruppen- oder Kurseinträge oder Einträge anderer Personen. Jede Untersammlung benötigt ihren eigenen Link. Das Zurückziehen des Links deaktiviert nur den Link; Personen, die Sie unten eingeladen haben, behalten ihren Zugriff.",
       "msgstr_plural": null
     },
     {
@@ -49203,19 +48916,6 @@
       ],
       "flags": [],
       "msgstr": "Eine Person hat diese Übersetzung geschrieben.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "f2c6fbd070",
-      "msgctxt": null,
-      "msgid": "Rotate secret link",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/modals/ShareModal.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Geheimen Link erneuern",
       "msgstr_plural": null
     },
     {

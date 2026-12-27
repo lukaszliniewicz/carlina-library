@@ -330,7 +330,8 @@ Items and Collections support granular visibility controls to allow for private 
     - `private`: Hidden from the main catalogue and search. Only accessible by the owner, explicitly shared users, or via a secret link.
 - **Access Methods**:
     - **Ownership**: `author_id` identifies the WordPress-user owner. Ownership remains subject to current workflow and delegated-source authority.
-    - **Secret Links**: Send `X-Free-Library-Share-Token`; the `share_token` query parameter is also accepted. Exact private-item tokens can permit content access. Public-item membership restrictions and delegated LMS authority still apply. Collection-token inheritance is limited to eligible top-level private items, not nested children.
+    - **Share links**: a link of its own for one published item, a collection or a bookmark list, with a last day, that can be ended (see [Share links](#share-links)). Its token starts `fl_` and is read from the `X-Free-Library-Share-Token` header only.
+    - **Earlier secret links**: Send `X-Free-Library-Share-Token`; the `share_token` query parameter is also accepted. They are made only on request through the `/share` routes, and ordinary reads do not carry them. Exact private-item tokens can permit content access. Public-item membership restrictions and delegated LMS authority still apply. Collection-token inheritance is limited to eligible top-level private items, not nested children.
     - **User Sharing**: Specific users can be granted view access via the sharing endpoints, which stores relationships in the `shared_access` table.
 - **Profile Privacy**: Users can set their entire Library Profile to `private` via `/users/me/settings`. When private, their bookmarks and contributions are only visible to themselves or via a profile-level `share_token`.
 
@@ -1038,6 +1039,25 @@ Folders the library reads: on its own server, on a Nextcloud or another WebDAV s
 - An item keeps the versions of a removed source. Reading or downloading one answers `404` `library_file_missing`. Attaching a file of the same format to the item gives it to that version, which keeps its place in the item and the readers' notes; taking the work back removes the link again and keeps the version.
 - `POST /source-links/accept` takes `{ rows: [{ id, revision }] }` (1 to 200) and accepts the changed content of those files as last read. It answers `{ done, failed: [{ id, reason }] }` with `reason` `changed_since`, `not_yours` (no right to edit the item), `not_read_yet`, `gone` or `unavailable` (try again). After a `503` none is known to have been accepted; read the list again.
 - `POST /source-links/copy` takes `{ version_id }` and copies that file into the Library, also for a draft nobody has edited. One request reads for at most 15 seconds; storing a finished copy, in Google Drive above all, can take longer. It answers `{ state, reason, content_revision, version }` with `state` `copied`, `copying` (ask again) or `failed` (with `reason`, a sentence); `version` is the version as `GET /items/{id}?context=edit` gives it, `null` until `copied`. `409` `source_not_linked` for a file that is not read from a source, `source_being_removed` while the source is being removed.
+
+### Share links
+
+A share link lends one published item with its parts, a collection or a bookmark list to someone without an account. It opens reading, listening, covers and downloads of what it names, whatever the item's visibility and access level, and nothing else: no lists, search, comments or related items. A link works while it has not ended, its last day has not passed and its maker may still make it. Editors and administrators may lend any item; others only a private item whose secret link they may issue. A collection is lent by those who manage it (a group's collection by editors), a bookmark list by its owner. A course's own material is never lent.
+
+| Methods        | Path                  | Who may call it                                     |
+| -------------- | --------------------- | --------------------------------------------------- |
+| `GET, POST`    | `/share-links`        | Approved members, for what they may share           |
+| `DELETE`       | `/share-links/{uuid}` | Maker, editors, or whoever may share the object     |
+| `DELETE`       | `/share-links/earlier` | Whoever may share the object                       |
+| `GET`          | `/shared`             | Anybody who holds a link, in the header             |
+
+All answers are `private, no-store`, and so is every answer to a request whose header holds a link token.
+
+- `GET /share-links?type=item|collection|list&id=` answers `{ links, earlier, may_create, visible }`: `earlier` says whether an older link without end is kept, and `visible` (`{ shown, of }`, collections and lists) how many published members a link of the caller would show. Without `type` and `id` it answers `{ links, total, page, per_page, earlier }`, newest first, 50 a page: a member's own links; editors and administrators get all, with `earlier` counting older links. `state=open` leaves the others out.
+- A link is `{ id, type, object_id, title, name, by, by_name, mine, created_at, ends_at, last_day, ended_at, last_used_at, state }`, times in UTC, `last_day` in the site's time zone, and `state` one of `open`, `ended`, `over` (past its day) or `resting` (what it opens is not published, or its maker may not make it now).
+- `POST /share-links` takes `{ type, id, name?, ends_on? }`. `ends_on` is the last day, `YYYY-MM-DD` in the site's time zone, from tomorrow to ten years ahead; left out it is a month from today, and `null` never ends. It answers 201 with `{ link, token, url }`, or `409` `share_link_no_page` where the library has no published catalogue page or no readable addresses, because a link would have nothing to open. The token is stored only as a hash and is never answered again.
+- `DELETE /share-links/{uuid}` ends a link at once and answers `{ link }`; ending an ended link is not an error. `DELETE /share-links/earlier?type=&id=` removes the older link and answers `{ ended }`.
+- `GET /shared` answers `{ type, ends_at, last_day, title, description, item, items, total }`: `item` as `GET /items/{id}?hierarchy=omit` answers this visitor, or `items` as list cards, 200 a `page`. Every link that opens nothing answers `404` `share_link_closed`.
 
 ### Stored files
 
@@ -1990,14 +2010,14 @@ cannot be proved. The former toggle route is retired.
 
 Retrieve the current user's profile privacy settings.
 
-- **Returns:** `{ "profile_visibility": "public" | "private", "profile_sharing_token": "..." }`
+- **Returns:** `{ "profile_visibility": "public" | "private", "profile_sharing_token": "" }`. The token is always empty: a bookmark list is lent with a [share link](#share-links).
 
 ### `POST /users/me/settings`
 
 Update profile visibility.
 
 - **Payload:** `{ "profile_visibility": "private" }`
-- **Action:** If set to `private`, a profile sharing token is generated if one doesn't exist. If set to `public`, the token is revoked.
+- **Action:** `public` removes a sharing token from before share links. `private` makes none; one that exists goes on working with `GET /users/{id}/bookmarks` until it is ended.
 - **Validation:** Only `public` and `private` are accepted.
 
 ## 6.7 Submission Moderation (`/moderation`)

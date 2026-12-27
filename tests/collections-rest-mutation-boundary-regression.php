@@ -672,23 +672,21 @@ foreach ( array(
 	cm_error( $controller->create_collection( new WP_REST_Request( 'POST', '/collections', $input ) ), 400, $case );
 	cm_assert( array() === Free_Library_Collection_Record_Service::$calls && 0 === $controller->hydrate_calls && 0 === $GLOBALS['collection_mutation_cache_bumps'], 'Invalid normalization stops before owner and follow-ups.' );
 }
-foreach ( array( new RuntimeException( 'Private token generation failure.' ), false, null ) as $token_failure ) {
-	[$db, $controller]                  = cm_reset();
-	Free_Library_Sharing_Token::$tokens = array( $token_failure );
-	$result                             = $controller->create_collection(
-		new WP_REST_Request(
-			'POST',
-			'/collections',
-			array(
-				'title'      => 'Entropy refusal',
-				'visibility' => 'private',
-			)
+// A new private collection gets no secret link that nobody asked for.
+[$db, $controller]                  = cm_reset();
+Free_Library_Sharing_Token::$tokens = array( new RuntimeException( 'No token may be generated.' ) );
+$controller->create_collection(
+	new WP_REST_Request(
+		'POST',
+		'/collections',
+		array(
+			'title'      => 'No link',
+			'visibility' => 'private',
 		)
-	);
-	cm_error( $result, 500, 'Private collection token generation refusal' );
-	cm_assert( 'db_error' === $result->get_error_code() && array( 'status' => 500 ) === $result->get_error_data(), 'Generation failure returns only the finite error without a committed or uncertain receipt.' );
-	cm_assert( array() === Free_Library_Collection_Record_Service::$calls && array() === $db->queries && array() === $db->writes && 0 === $controller->hydrate_calls && 0 === $GLOBALS['collection_mutation_cache_bumps'], 'Generation refusal precedes the record owner and all controller write follow-ups.' );
-}
+	)
+);
+cm_assert( 1 === count( Free_Library_Collection_Record_Service::$calls ) && 1 === count( Free_Library_Sharing_Token::$tokens ), 'Creation reaches the record owner without generating a token.' );
+cm_assert( false !== strpos( var_export( Free_Library_Collection_Record_Service::$calls, true ), "'sharing_token' => NULL" ), 'The new record carries no token.' );
 foreach ( array( 403, 500, 503 ) as $owner_status ) {
 	[$db, $controller]                                = cm_reset();
 	$owner_error                                      = new WP_Error( 'owner_failure', 'Finite owner refusal.', array( 'status' => $owner_status ) );
@@ -736,7 +734,7 @@ cm_assert(
 				'bp_group_id'   => 31,
 				'display_mode'  => 'subcollections',
 				'visibility'    => 'private',
-				'sharing_token' => str_repeat( 'g', 32 ),
+				'sharing_token' => null,
 			),
 			1,
 		),

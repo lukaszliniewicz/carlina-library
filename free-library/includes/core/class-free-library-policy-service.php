@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-free-library-share-link-token.php';
+
 // The service is bootstrapped before the broad helper module in production.
 // Keep its direct-load contract narrow for CLI regressions and integrations
 // that use the canonical operation methods without loading those helpers.
@@ -738,6 +740,20 @@ final class Free_Library_Policy_Service {
 			if ( '' === $token ) {
 				return $principal;
 			}
+			if ( Free_Library_Share_Link_Token::is_link( $token ) ) {
+				$available = true;
+				$links     = self::share_links();
+				$link      = $links->link( $token, $available );
+				if ( $available && null !== $link && $links->opens_item( (object) (array) $item, $token, $available ) ) {
+					$revision = self::media_share_revision( 'link', (int) $link->id, (string) $link->token_hash );
+					return null === $revision ? null : array(
+						'kind'     => 'share_link',
+						'link_id'  => (int) $link->id,
+						'revision' => $revision,
+					);
+				}
+				return $available ? $principal : null;
+			}
 			$item_id = self::positive_id( self::item_value( $item, 'id', 0 ) );
 			$stored  = self::item_value( $item, 'sharing_token', '' );
 			if ( 'private' === self::item_value( $item, 'visibility', 'public' ) && ! empty( $token ) && is_string( $stored ) && ! empty( $stored ) && hash_equals( $stored, $token ) ) {
@@ -856,6 +872,21 @@ final class Free_Library_Policy_Service {
 				if ( array( 'kind' ) !== array_keys( $context ) ) {
 					return self::denied_media_capability( $item, $principal_id, $operation, $legacy_type );
 				}
+			} elseif ( 'share_link' === $context['kind'] ) {
+				$keys = array( 'kind', 'link_id', 'revision' );
+				if ( count( $keys ) !== count( $context ) || array_diff( $keys, array_keys( $context ) ) || ! is_int( $context['link_id'] ) || ! is_string( $context['revision'] ) ) {
+					return self::denied_media_capability( $item, $principal_id, $operation, $legacy_type );
+				}
+				// The link is read anew: ending it ends every address signed for it.
+				$available = true;
+				$links     = self::share_links();
+				$link      = $links->by_id( $context['link_id'], $available );
+				$revision  = null === $link ? null : self::media_share_revision( 'link', (int) $link->id, (string) $link->token_hash );
+				$token     = new Free_Library_Share_Link_Grant( $context['link_id'] );
+				if ( null === $revision || ! hash_equals( $revision, $context['revision'] ) || ! $links->opens_item( (object) (array) $item, $token, $available ) ) {
+					return self::denied_media_capability( $item, $principal_id, $operation, $legacy_type );
+				}
+				$selected_principal = 0;
 			} else {
 				$keys = 'item_link' === $context['kind'] ? array( 'kind', 'revision' ) : array( 'kind', 'collection_id', 'revision' );
 				if ( ! in_array( $context['kind'], array( 'item_link', 'collection_link' ), true ) || count( $keys ) !== count( $context ) || array_diff( $keys, array_keys( $context ) ) || ! is_string( $context['revision'] ?? null ) || 1 !== preg_match( '/^[a-f0-9]{64}$/D', $context['revision'] ) ) {
@@ -921,9 +952,9 @@ final class Free_Library_Policy_Service {
 	/**
 	 * Bind a link revision to its exact live stored token without retaining it.
 	 *
-	 * @param 'item'|'collection' $kind Fixed link domain.
+	 * @param 'item'|'collection'|'link' $kind Fixed link domain.
 	 * @param int                 $id Canonical link entity.
-	 * @param string              $token Exact stored secret.
+	 * @param string              $token Exact stored secret, or a share link's token hash.
 	 * @return string|null
 	 */
 	private static function media_share_revision( string $kind, int $id, string $token ): ?string {
@@ -1261,6 +1292,19 @@ final class Free_Library_Policy_Service {
 			return true;
 		}
 
+		// A share link lends the one item it names, whatever its visibility and
+		// the library's settings; the links decide which item that is. A link
+		// token means nothing to anything below.
+		if ( Free_Library_Share_Link_Token::is_credential( $share_token ) ) {
+			if ( in_array( $type, array( 'view', 'download' ), true ) && self::share_links()->opens_item( $item_obj, $share_token, $available ) ) {
+				return true;
+			}
+			if ( ! $available ) {
+				return false;
+			}
+			$share_token = '';
+		}
+
 		$access_level = $item_obj->access_level ?? 'default';
 		$visibility   = $item_obj->visibility ?? 'public';
 		$item_token   = $item_obj->sharing_token ?? '';
@@ -1381,6 +1425,14 @@ final class Free_Library_Policy_Service {
 
 		return false;
 	}
+	/** The share links of this request, loaded only when a link token is presented. */
+	private static function share_links(): Free_Library_Share_Links {
+		if ( ! class_exists( 'Free_Library_Share_Links', false ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-share-links.php';
+		}
+		return Free_Library_Share_Links::instance();
+	}
+
 	/**
 	 * Authorize a private item through a collection secret link.
 	 *

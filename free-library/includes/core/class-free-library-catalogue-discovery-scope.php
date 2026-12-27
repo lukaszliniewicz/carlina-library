@@ -12,6 +12,8 @@ if ( ! class_exists( 'Free_Library_Group_Adapter' ) ) {
 	require_once __DIR__ . '/class-free-library-group-adapter.php';
 }
 
+require_once __DIR__ . '/class-free-library-share-link-token.php';
+
 /**
  * Internal mutable state kept outside the opaque scope object.
  *
@@ -464,8 +466,8 @@ final class Free_Library_Catalogue_Discovery_Scope {
 
 		if ( ! $state->editor ) {
 			$current_user_id         = $state->has_member_access ? get_current_user_id() : 0;
-			$share_token             = isset( $params['share_token'] ) ? sanitize_text_field( $params['share_token'] ) : '';
-			$collection_share_token  = isset( $params['collection_share_token'] ) ? sanitize_text_field( $params['collection_share_token'] ) : '';
+			$share_token             = isset( $params['share_token'] ) ? (string) free_library_without_link_token( sanitize_text_field( $params['share_token'] ) ) : '';
+			$collection_share_token  = isset( $params['collection_share_token'] ) ? (string) free_library_without_link_token( sanitize_text_field( $params['collection_share_token'] ) ) : '';
 			$collection_id_for_token = isset( $params['collection_id'] ) ? (int) $params['collection_id'] : 0;
 			$db_manager              = Free_Library_Database::instance();
 			$shared_access_table     = $db_manager->get_table_name( 'shared_access' );

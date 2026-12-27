@@ -146,7 +146,7 @@ module.exports.optimization = {
         cacheGroups: {
             ...sharingSplitChunks.cacheGroups,
             librarySharingUI: {
-                test: /[\\/]src[\\/]components[\\/](?:modals[\\/]ShareModal|reader[\\/](?:readerShareLinks|locatorUtils))\.tsx?$/,
+                test: /[\\/]src[\\/]components[\\/](?:modals[\\/]ShareModal|sharing[\\/](?:ShareLinks|NewAddress|linkWords|shareLinksClient)|reader[\\/](?:readerShareLinks|locatorUtils))\.tsx?$/,
                 chunks: 'async',
                 name: 'library-sharing',
                 minChunks: 2,

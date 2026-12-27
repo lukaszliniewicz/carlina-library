@@ -10,6 +10,7 @@
         "free-library/includes/rest-api/class-free-library-rest-downloads-controller.php": 1,
         "free-library/includes/rest-api/class-free-library-rest-items-controller.php": 3,
         "free-library/includes/rest-api/class-free-library-rest-searches-controller.php": 4,
+        "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php": 1,
         "free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php": 1,
         "free-library/includes/rest-api/class-free-library-rest-uploads-controller.php": 3,
         "free-library/includes/services/class-free-library-author-service.php": 2,
@@ -18,6 +19,7 @@
         "free-library/includes/services/class-free-library-item-read-service.php": 44,
         "free-library/includes/services/class-free-library-item-write-service.php": 7,
         "free-library/includes/services/class-free-library-network-search-provider.php": 1,
+        "free-library/includes/services/class-free-library-share-links.php": 1,
         "free-library/includes/services/class-free-library-version-toc-service.php": 3
     }
 }

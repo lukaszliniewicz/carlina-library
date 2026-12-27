@@ -69,8 +69,9 @@ resolves at home, or over a VPN, is enough, and it is the safer choice.
 
 Unless the setup makes the catalogue public, visitors see a login page and
 nothing else, not even the library's name. Reading apps log in with passwords of
-their own. Links that share a book with somebody who has no account do not work
-in a closed library yet.
+their own. To lend a book, a collection or your bookmarks to somebody without an
+account, make a link under "Share": it opens that and nothing else, until its
+last day or until you end it. All links are listed under Manage, Links.
 
 Books are behind the login. Covers and other pictures are not: whoever knows the
 exact address of one can fetch it without logging in, and a cover's address

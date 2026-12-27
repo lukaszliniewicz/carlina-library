@@ -1,21 +1,20 @@
 import { __ } from '@wordpress/i18n';
-import { withShareTokenFragment } from '../../hooks/useShareToken';
-import { useNotifications } from '../../contexts/NotificationsContext';
-import { primaryButtonClass } from '../ui/buttonStyles';
+import { ShareLinks } from '../sharing/ShareLinks';
 import type { WorkspaceProfileSettings } from './workspaceRecords';
 
 interface SettingsTabProps {
+    userId: number;
     profileSettings: WorkspaceProfileSettings;
     isSavingProfileVisibility: boolean;
     onSaveVisibility: (value: 'public' | 'private') => void;
 }
 
 export default function SettingsTab({
+    userId,
     profileSettings,
     isSavingProfileVisibility,
     onSaveVisibility,
 }: SettingsTabProps) {
-    const { notify } = useNotifications();
     return (
         <div className="max-w-2xl fl-bg-surface p-6 rounded-lg border fl-border-border shadow-sm space-y-6">
             <h3 className="text-lg font-bold fl-text-text border-b pb-2">
@@ -81,56 +80,9 @@ export default function SettingsTab({
                     </div>
                 </div>
 
-                {profileSettings.profile_visibility === 'private' &&
-                    profileSettings.profile_sharing_token && (
-                        <div className="p-4 fl-bg-selection rounded border fl-border-border space-y-2">
-                            <span className="block text-xs font-bold fl-text-link uppercase">
-                                {__('Private Access Link', 'free-library')}
-                            </span>
-                            <div className="flex gap-2">
-                                <input
-                                    aria-label={__('Private Access Link', 'free-library')}
-                                    type="text"
-                                    readOnly
-                                    value={withShareTokenFragment(
-                                        `${window.location.origin}${window.location.pathname}`,
-                                        profileSettings.profile_sharing_token,
-                                    )}
-                                    className="flex-grow p-2 text-xs font-mono fl-bg-surface border rounded"
-                                />
-                                <button
-                                    onClick={async () => {
-                                        try {
-                                            await navigator.clipboard.writeText(
-                                                withShareTokenFragment(
-                                                    `${window.location.origin}${window.location.pathname}`,
-                                                    profileSettings.profile_sharing_token,
-                                                ),
-                                            );
-                                            notify(__('Copied!', 'free-library'), 'success');
-                                        } catch {
-                                            notify(
-                                                __(
-                                                    'Could not copy to the clipboard.',
-                                                    'free-library',
-                                                ),
-                                                'error',
-                                            );
-                                        }
-                                    }}
-                                    className={primaryButtonClass}
-                                >
-                                    {__('Copy', 'free-library')}
-                                </button>
-                            </div>
-                            <p className="text-[10px] fl-text-link italic">
-                                {__(
-                                    'Use this link to share your private profile with trusted colleagues.',
-                                    'free-library',
-                                )}
-                            </p>
-                        </div>
-                    )}
+                {profileSettings.profile_visibility === 'private' && userId > 0 && (
+                    <ShareLinks type="list" id={userId} />
+                )}
             </div>
         </div>
     );
