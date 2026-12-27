@@ -544,6 +544,26 @@ can declare with `add_theme_support()`:
 Without these declarations nothing changes, so a site with a header of its own never shows two
 menus. The theme is not part of the plugin ZIP; `npm run zip:theme` packs it from the commit.
 
+### The container
+
+`container/` makes an image of WordPress, the plugin and that theme, which runs as web server
+and as worker beside a MariaDB ([guide](docs/CONTAINER.md)). The plugin does not know about it.
+
+- **The program is in `/srv/library`** and belongs to root; the web server runs as `www-data`
+  and can write only to the uploads and to `/var/lib/library` (keys, private files, the
+  database as it was before an update). It is not in `/var/www/html`, because the base image
+  declares that as a volume and Compose hands such a volume on to the next container: an
+  update would keep running the old program.
+- **`container/bin/library`** is the image's one command: `start`, `work`, `backup`,
+  `restore`. `start` makes the library the first time. When the program in the image differs
+  from the one in the database it copies the database first, then updates. The worker leaves
+  the jobs alone while the two differ.
+- **`container/mu-plugins/library-site.php`** is what such a site needs beyond plugin and
+  theme: the first owner, who comes in with a code from the log; closed doors for visitors
+  unless the setup made the catalogue public; no calls to WordPress.org.
+- **`container/test.sh`** uses a built image as an owner would. The container workflow runs it
+  when `container/` or `theme/` changes.
+
 ## Open source
 
 The licence is GPL-2.0-or-later. Notices are generated from the lock files and checked. Public

@@ -319,6 +319,7 @@ settings, a theme and a start script ([ADR-0211](docs/adr/0211-a-library-of-its-
    a private library does not need, makes the keys and switches sources on; a code from the log makes
    the first visitor the owner. Backup and restore are part of it, and a written way to update. Tried
    on the maintainer's own server beside a Nextcloud, which is also the acceptance of step 1.
+   *Built ([guide](docs/CONTAINER.md)); the trial on that server comes next.*
 3. **The first five minutes.** For a library of one's own, two questions and one button; a login
    page that belongs to the Library; the setup as a command; on ordinary sites a notice after
    activation that leads to it, and the catalogue as the site's front page.

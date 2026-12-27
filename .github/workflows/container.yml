@@ -1,0 +1,63 @@
+name: Container
+
+# Builds the image of container/ and uses it the way its owner would. It runs
+# when the image, the theme or this file changes; the plugin has its own checks.
+on:
+    pull_request:
+        paths:
+            - 'container/**'
+            - 'theme/**'
+            - '.github/workflows/container.yml'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: container-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    image:
+        name: Container image
+        runs-on: ubuntu-24.04
+        timeout-minutes: 30
+
+        steps:
+            - name: Check out source
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Set up Node
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: '24.18.0'
+                  package-manager-cache: false
+
+            - name: Set up PHP
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+              with:
+                  php-version: '8.2'
+                  extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo
+                  tools: composer:2.10.2
+                  coverage: none
+
+            - name: Install locked Node dependencies
+              run: npm ci
+
+            - name: Install locked PHP runtime dependencies
+              run: composer --working-dir=free-library install --no-dev --no-interaction --no-progress --prefer-dist --no-plugins
+
+            # The committed build is what the release builds; the quality workflow checks that.
+            - name: Pack the plugin and the theme
+              run: |
+                  set -Eeuo pipefail
+                  bash scripts/build-release-archive.sh dist/free-library.zip
+                  npm run zip:theme
+
+            - name: Build the image
+              run: docker build --tag carlina-library:test --build-context packages=dist container
+
+            - name: Use the image as its owner would
+              run: container/test.sh carlina-library:test playground/demo

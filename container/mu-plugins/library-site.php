@@ -1,0 +1,259 @@
+<?php
+/**
+ * Plugin Name: Library site
+ * Description: What a site that runs from the Carlina Library image needs beyond the plugin and the theme: its first owner, closed doors, and no calls to WordPress.org.
+ *
+ * @package Carlina_Library_Container
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const LIBRARY_SITE_OWNER_CODE = '/var/lib/library/owner-code';
+
+/** Whether somebody has taken over the library with the code from the log. */
+function library_site_has_owner(): bool {
+	return (bool) get_option( 'library_site_has_owner' );
+}
+
+/**
+ * Whether visitors who are not logged in may see the catalogue.
+ *
+ * Never before the setup is finished: until then the audience is WordPress's
+ * and the plugin's default, which nobody chose.
+ */
+function library_site_is_public(): bool {
+	return class_exists( 'Free_Library_Installation_Context' )
+		&& ! Free_Library_Installation_Context::is_setup_offered()
+		&& 'public' === get_option( 'free_library_catalogue_visibility', 'public' );
+}
+
+/** Answer the health check, and keep everybody out until there is an owner. */
+function library_site_front_door(): void {
+	if ( wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		return;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only says that the site runs.
+	if ( isset( $_GET['library-health'] ) ) {
+		nocache_headers();
+		header( 'Content-Type: text/plain' );
+		echo 'ok';
+		exit;
+	}
+	if ( ! library_site_has_owner() ) {
+		library_site_owner_page();
+		exit;
+	}
+}
+add_action( 'init', 'library_site_front_door', 0 );
+
+/** Show the form that makes the first owner, and take what it sends. */
+function library_site_owner_page(): void {
+	// phpcs:disable WordPress.Security.NonceVerification -- The code from the log is stronger than a nonce, and nobody is logged in.
+	$text   = static fn( string $name ): string => isset( $_REQUEST[ $name ] ) && is_string( $_REQUEST[ $name ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $name ] ) ) : '';
+	$code   = $text( 'owner' );
+	$known  = is_readable( LIBRARY_SITE_OWNER_CODE ) ? trim( (string) file_get_contents( LIBRARY_SITE_OWNER_CODE ) ) : '';
+	$valid  = '' !== $known && hash_equals( $known, $code );
+	$errors = array();
+	if ( $valid && 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		$password = isset( $_POST['password'] ) && is_string( $_POST['password'] ) ? wp_unslash( $_POST['password'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- A password is kept as it was typed.
+		$result   = library_site_make_owner( sanitize_user( $text( 'login' ), true ), sanitize_email( $text( 'email' ) ), $password );
+		if ( ! is_wp_error( $result ) ) {
+			wp_set_auth_cookie( $result, true );
+			wp_safe_redirect( home_url( '/?free_library_manage=1&tab=settings&section=setup' ) );
+			return;
+		}
+		$errors = $result->get_error_messages();
+	}
+	// phpcs:enable WordPress.Security.NonceVerification
+	nocache_headers();
+	status_header( $valid ? 200 : 503 );
+	header( 'Content-Type: text/html; charset=utf-8' );
+	header( 'Referrer-Policy: no-referrer' );
+	$styles = array( includes_url( 'css/buttons.min.css' ), admin_url( 'css/forms.min.css' ), admin_url( 'css/login.min.css' ), get_theme_file_uri( 'assets/login.css' ) );
+	?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Library</title>
+	<?php foreach ( $styles as $style ) : ?>
+<link rel="stylesheet" href="<?php echo esc_url( $style ); ?>"><?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- A page before there is a site. ?>
+	<?php endforeach; ?>
+</head>
+<body class="login wp-core-ui">
+<div id="login">
+	<?php if ( ! $valid ) : ?>
+	<h1><a href="<?php echo esc_url( home_url( '/' ) ); ?>">This library has no owner yet</a></h1>
+	<div class="message">
+		<p>To become its owner, open the address that the log shows. This command shows the log:</p>
+		<p><code>docker compose logs library</code></p>
+	</div>
+	<?php else : ?>
+	<h1><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Become the owner of this library</a></h1>
+		<?php foreach ( $errors as $message ) : ?>
+	<div class="notice notice-error" role="alert"><p><?php echo esc_html( $message ); ?></p></div>
+	<?php endforeach; ?>
+	<form method="post" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+		<input type="hidden" name="owner" value="<?php echo esc_attr( $code ); ?>">
+		<p><label for="login_name">User name</label>
+		<input class="input" id="login_name" name="login" type="text" autocomplete="username" autocapitalize="off" required value="<?php echo esc_attr( $text( 'login' ) ); ?>"></p>
+		<p><label for="email">E-mail address</label>
+		<input class="input" id="email" name="email" type="email" autocomplete="email" required value="<?php echo esc_attr( $text( 'email' ) ); ?>"></p>
+		<p><label for="password">Password, at least 12 characters</label>
+		<input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="12" required></p>
+		<p class="submit"><button class="button button-primary button-large">Continue to the setup</button></p>
+	</form>
+	<?php endif; ?>
+</div>
+</body>
+</html>
+	<?php
+}
+
+/**
+ * Make the owner and remove the account that WordPress's installation wanted.
+ *
+ * @param string $login    User name.
+ * @param string $email    E-mail address.
+ * @param string $password Password as it was typed.
+ * @return int|WP_Error User id of the owner.
+ */
+function library_site_make_owner( string $login, string $email, string $password ) {
+	if ( '' === $login || 'library-setup' === $login ) {
+		return new WP_Error( 'login', 'Choose a user name of plain letters and digits.' );
+	}
+	if ( ! is_email( $email ) ) {
+		return new WP_Error( 'email', 'This is not an e-mail address.' );
+	}
+	if ( mb_strlen( $password ) < 12 ) {
+		return new WP_Error( 'password', 'The password is too short.' );
+	}
+	// Of two requests at once, only one adds the option.
+	if ( ! add_option( 'library_site_has_owner', time(), '', true ) ) {
+		return new WP_Error( 'owner', 'This library has an owner already.' );
+	}
+	$owner = wp_insert_user(
+		array(
+			'user_login'   => $login,
+			'user_email'   => $email,
+			'user_pass'    => $password,
+			'display_name' => $login,
+			'role'         => 'administrator',
+		)
+	);
+	if ( is_wp_error( $owner ) ) {
+		delete_option( 'library_site_has_owner' );
+		return $owner;
+	}
+	$setup = get_user_by( 'login', 'library-setup' );
+	if ( $setup instanceof WP_User ) {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $setup->ID, $owner );
+	}
+	update_option( 'admin_email', $email );
+	wp_delete_file( LIBRARY_SITE_OWNER_CODE );
+	return $owner;
+}
+
+/*
+ * Closed doors. A library that is not public shows visitors the login page and
+ * nothing else. Reading apps bring a password of their own and are answered
+ * before this (`parse_request`).
+ */
+add_action(
+	'template_redirect',
+	static function (): void {
+		if ( is_user_logged_in() || is_robots() || is_favicon() ) {
+			return;
+		}
+		if ( ! library_site_is_public() ) {
+			nocache_headers();
+			auth_redirect();
+		}
+		if ( is_author() ) {
+			// WordPress would answer /?author=1 with the person's user name.
+			wp_safe_redirect( home_url( '/' ) );
+			exit;
+		}
+	},
+	-10
+);
+
+// The login page of a closed library does not say whose it is.
+add_action(
+	'login_init',
+	static function (): void {
+		if ( ! is_user_logged_in() && ! library_site_is_public() ) {
+			add_filter( 'pre_option_blogname', static fn(): string => 'Library' );
+		}
+	}
+);
+
+/**
+ * Leave WordPress's own REST addresses to people who are logged in.
+ *
+ * The Library's addresses decide for themselves, by its audience and by keys.
+ *
+ * @param mixed $result Result of the authentication so far.
+ * @return mixed
+ */
+function library_site_guard_rest( $result ) {
+	// For a visitor WordPress has answered `true` here: nothing was wrong with the login, since there was none.
+	if ( is_wp_error( $result ) || is_user_logged_in() ) {
+		return $result;
+	}
+	$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
+	return str_starts_with( $route, '/free-library/' ) ? $result : new WP_Error( 'rest_not_logged_in', 'Please log in.', array( 'status' => 401 ) );
+}
+add_filter( 'rest_authentication_errors', 'library_site_guard_rest', 1000 );
+
+add_filter( 'xmlrpc_enabled', '__return_false' );
+add_filter( 'wp_sitemaps_add_provider', static fn( $provider, $name ) => 'users' === $name ? false : $provider, 10, 2 );
+remove_action( 'wp_head', 'rsd_link' );
+remove_action( 'wp_head', 'wp_generator' );
+
+/*
+ * Nothing leaves this machine that the owner did not connect. Updates come as a
+ * new image, so WordPress has nothing to ask WordPress.org.
+ */
+add_filter(
+	'pre_http_request',
+	static function ( $response, $arguments, $url ) {
+		$host = strtolower( (string) wp_parse_url( (string) $url, PHP_URL_HOST ) );
+		return 'wordpress.org' === $host || str_ends_with( $host, '.wordpress.org' )
+			? new WP_Error( 'library_site_offline', 'This site does not call WordPress.org.' )
+			: $response;
+	},
+	10,
+	3
+);
+foreach ( array( 'update_core', 'update_plugins', 'update_themes' ) as $library_site_transient ) {
+	add_filter(
+		"pre_site_transient_{$library_site_transient}",
+		static fn(): object => (object) array(
+			'last_checked'    => time(),
+			'version_checked' => get_bloginfo( 'version' ),
+			'updates'         => array(),
+			'response'        => array(),
+			'no_update'       => array(),
+			'translations'    => array(),
+			'checked'         => array(),
+		)
+	);
+}
+unset( $library_site_transient );
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+remove_action( 'admin_print_styles', 'print_emoji_styles' );
+add_filter( 'emoji_svg_url', '__return_false' );
+add_action(
+	'wp_dashboard_setup',
+	static function (): void {
+		remove_meta_box( 'dashboard_primary', 'dashboard', 'side' );
+	}
+);

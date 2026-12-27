@@ -1,0 +1,65 @@
+# A library of your own: docker compose up -d
+# The settings are in .env (copy .env.example); docs/CONTAINER.md explains them.
+name: carlina-library
+
+services:
+    library:
+        image: ${LIBRARY_IMAGE:-ghcr.io/lukaszliniewicz/carlina-library:latest}
+        restart: unless-stopped
+        depends_on:
+            database:
+                condition: service_healthy
+        environment: &settings
+            LIBRARY_ADDRESS: ${LIBRARY_ADDRESS:?Set LIBRARY_ADDRESS in .env}
+            LIBRARY_DB_PASSWORD: ${LIBRARY_DB_PASSWORD:?Set LIBRARY_DB_PASSWORD in .env}
+            LIBRARY_PRIVATE_HOSTS: ${LIBRARY_PRIVATE_HOSTS:-}
+            LIBRARY_LANGUAGE: ${LIBRARY_LANGUAGE:-}
+            LIBRARY_NEW_KEYS: ${LIBRARY_NEW_KEYS:-}
+            TZ: ${TZ:-UTC}
+        ports:
+            - '${LIBRARY_LISTEN:-127.0.0.1:8080}:80'
+        volumes: &files
+            - files:/var/lib/library
+            - uploads:/srv/library/wp-content/uploads
+            - ${LIBRARY_BOOKS:-./books}:/books:ro
+        security_opt: &locked
+            - no-new-privileges:true
+
+    worker:
+        image: ${LIBRARY_IMAGE:-ghcr.io/lukaszliniewicz/carlina-library:latest}
+        command: work
+        restart: unless-stopped
+        depends_on:
+            library:
+                condition: service_healthy
+        environment: *settings
+        volumes: *files
+        security_opt: *locked
+        healthcheck:
+            disable: true
+        stop_grace_period: 60s
+
+    database:
+        image: mariadb:11.8
+        restart: unless-stopped
+        environment:
+            MARIADB_DATABASE: library
+            MARIADB_USER: library
+            MARIADB_PASSWORD: ${LIBRARY_DB_PASSWORD:?Set LIBRARY_DB_PASSWORD in .env}
+            MARIADB_RANDOM_ROOT_PASSWORD: '1'
+            MARIADB_AUTO_UPGRADE: '1'
+            TZ: ${TZ:-UTC}
+        volumes:
+            - database:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+            interval: 5s
+            timeout: 5s
+            start_period: 120s
+            retries: 12
+        stop_grace_period: 60s
+
+volumes:
+    database:
+    files:
+    uploads:
