@@ -924,8 +924,10 @@ test('drafts are published after a question that says who will find them', async
     await tick(`fl-tick-${uuid(2)}`);
     await tick(`fl-tick-${uuid(3)}`);
     await press('Publish');
-    expect(mockConfirm.mock.calls[0]![0].message).toBe(
-        'Publish 2 works? Everybody who logs in can then find them in the catalogue.',
+    expect(mockConfirm).toHaveBeenCalledWith(
+        expect.objectContaining({
+            message: 'Publish 2 works? Everybody who logs in can then find them in the catalogue.',
+        }),
     );
     // The one that is published already is not sent.
     expect(sent()[0]!.data).toEqual({
@@ -949,8 +951,11 @@ test('every draft of a list is published, and nothing without a yes', async () =
     mockConfirm.mockResolvedValueOnce(false);
     await press('Publish');
     expect(sent()).toHaveLength(0);
-    expect(mockConfirm.mock.calls[0]![0].message).toBe(
-        'Publish every draft in this list? Everybody can then find them in the catalogue.',
+    expect(mockConfirm).toHaveBeenCalledWith(
+        expect.objectContaining({
+            message:
+                'Publish every draft in this list? Everybody can then find them in the catalogue.',
+        }),
     );
     await press('Publish');
     expect(sent()[0]!.data).toMatchObject({ action: 'publish', all: { filter: 'added' } });
