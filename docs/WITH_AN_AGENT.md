@@ -39,7 +39,9 @@ sed "s|^LIBRARY_DB_PASSWORD=.*|LIBRARY_DB_PASSWORD=$(openssl rand -hex 24)|" env
 
 Set the address, the folder with the books if there is one, and
 `LIBRARY_PRIVATE_HOSTS` if the Nextcloud has an address in the person's own
-network. Then `docker compose up -d --wait`.
+network. If a browser there only trusts it because of a certificate they
+installed, `LIBRARY_AUTHORITY` names that certificate. Then
+`docker compose up -d --wait`.
 
 ## 2. The person becomes the owner
 
