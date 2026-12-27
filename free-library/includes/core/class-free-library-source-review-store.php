@@ -44,6 +44,7 @@ final class Free_Library_Source_Review_Store {
 	const MAX_SEARCH_LENGTH     = 200;
 	const SEARCH_CHUNK          = 500;
 	const DECIDE_SECONDS        = 10;
+	const PUBLISH_PATIENCE      = 30;
 	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added' );
 	const ACTIONS               = array( 'skip', 'ignore', 'restore', 'accept', 'attach', 'take_back', 'publish' );
 	/** Actions that lead to items, and so ask for the right to create them. */
@@ -395,7 +396,8 @@ final class Free_Library_Source_Review_Store {
 	 * After DECIDE_SECONDS it answers `more`, but only once it has published
 	 * something, so that works which cannot be published never hold up the
 	 * rest. Each such request tries them again, so those of `all` are told only
-	 * by the answer that reaches the end of the list.
+	 * by the answer that reaches the end of the list. When works are busy, each
+	 * takes a while to fail: after PUBLISH_PATIENCE it stops trying.
 	 *
 	 * @param array<string,string>     $tables    Table names.
 	 * @param array<array-key,mixed>|null $selection The `all` of the request, or null for named rows.
@@ -408,18 +410,22 @@ final class Free_Library_Source_Review_Store {
 		$done   = 0;
 		$failed = array();
 		$more   = false;
+		$start  = call_user_func( $this->seconds );
 		if ( null === $selection ) {
 			$eligible = self::eligible( $tables, 'publish' );
 			$uuids    = array_map( 'strval', array_keys( $revisions ) );
 			$rows     = $this->rows(
-				"SELECT p.proposal_uuid, p.revision, {$item}, CASE WHEN {$eligible} THEN 1 ELSE 0 END AS eligible FROM {$tables['proposals']} p WHERE p.proposal_uuid IN ( " . self::placeholders( $uuids ) . ' ) ORDER BY p.id ASC',
+				"SELECT p.id, p.proposal_uuid, p.revision, {$item}, CASE WHEN {$eligible} THEN 1 ELSE 0 END AS eligible FROM {$tables['proposals']} p WHERE p.proposal_uuid IN ( " . self::placeholders( $uuids ) . ' ) ORDER BY p.id ASC',
 				$uuids
 			);
 			if ( null === $rows ) {
 				return self::failure( 'transient_failure', 'unavailable' );
 			}
 			foreach ( $rows as $row ) {
-				if ( '1' === (string) $row['eligible'] && (int) $row['revision'] === $revisions[ $row['proposal_uuid'] ] && $this->published( $actor, (int) $row['item_id'] ) ) {
+				if ( call_user_func( $this->seconds ) >= $start + self::PUBLISH_PATIENCE ) {
+					break;
+				}
+				if ( '1' === (string) $row['eligible'] && (int) $row['revision'] === $revisions[ $row['proposal_uuid'] ] && $this->published( $tables, $actor, $row ) ) {
 					++$done;
 					unset( $revisions[ $row['proposal_uuid'] ] );
 				}
@@ -430,8 +436,7 @@ final class Free_Library_Source_Review_Store {
 		if ( isset( $selected['failure'] ) ) {
 			return $selected['failure'];
 		}
-		$deadline = call_user_func( $this->seconds ) + self::DECIDE_SECONDS;
-		$after    = 0;
+		$after = 0;
 		do {
 			$rows = $this->rows(
 				"SELECT p.id, p.proposal_uuid, p.payload, {$item} FROM {$tables['proposals']} p WHERE {$selected['where']} AND p.id > %d ORDER BY p.id ASC LIMIT %d",
@@ -449,11 +454,15 @@ final class Free_Library_Source_Review_Store {
 				if ( ! self::has_words( (string) $row['payload'], $selected['words'] ) ) {
 					continue;
 				}
-				if ( $done > 0 && call_user_func( $this->seconds ) >= $deadline ) {
+				$passed = call_user_func( $this->seconds ) - $start;
+				if ( $done > 0 && $passed >= self::DECIDE_SECONDS ) {
 					$more = true;
 					break 2;
 				}
-				if ( $this->published( $actor, (int) $row['item_id'] ) ) {
+				if ( $passed >= self::PUBLISH_PATIENCE ) {
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
+				if ( $this->published( $tables, $actor, $row ) ) {
 					++$done;
 				} else {
 					$failed[] = (string) $row['proposal_uuid'];
@@ -466,12 +475,19 @@ final class Free_Library_Source_Review_Store {
 	/**
 	 * Publish one item. Whatever goes wrong with it stays with it.
 	 *
-	 * @param int $actor   Who publishes.
-	 * @param int $item_id Item.
+	 * Somebody may have taken the work back since its row was read.
+	 *
+	 * @param array<string,string>  $tables Table names.
+	 * @param int                   $actor  Who publishes.
+	 * @param array<string,?string> $row    Proposal with `id` and `item_id`.
 	 */
-	private function published( int $actor, int $item_id ): bool {
+	private function published( array $tables, int $actor, array $row ): bool {
+		$still = $this->rows( "SELECT p.id FROM {$tables['proposals']} p WHERE p.id = %d AND " . self::eligible( $tables, 'publish' ), array( (int) $row['id'] ) );
+		if ( array() === (array) $still ) {
+			return false;
+		}
 		try {
-			return true === call_user_func( $this->publish, $actor, $item_id );
+			return true === call_user_func( $this->publish, $actor, (int) $row['item_id'] );
 		} catch ( Throwable $exception ) {
 			return false;
 		}

@@ -102,6 +102,8 @@ final class Draft_Writer {
 	/** Data of each published item, and what a publication answers instead, by item. */
 	public array $published       = array();
 	public array $publish_answers = array();
+	/** What the writer answers although it saved. */
+	public ?WP_Error $after_save = null;
 	/** Whether the next creation ends the transaction it is in. */
 	public bool $ends_transaction = false;
 
@@ -175,7 +177,7 @@ final class Draft_Writer {
 		proposal_store_same( $revision, $data['expected_revision'], 'a draft is saved at the revision it has' );
 		$this->published[ $id ] = $data;
 		$this->db->exec( "UPDATE wp_free_library_items SET status = '{$data['status']}', content_revision = content_revision + 1 WHERE id = {$id}" );
-		return $id;
+		return $this->after_save ?? $id;
 	}
 }
 
@@ -1152,7 +1154,7 @@ proposal_store_same( 'forbidden', $world->review->decide( 'publish', array( $row
 list( $world, $items )  = $added( array( 'A', 'B', 'C', 'D', 'E' ) );
 $world->forbidden       = array( $items['A'], $items['B'] );
 $up_to                  = $world->review->list()['up_to_id'];
-$world->review->tick    = 20.0;
+$world->review->tick    = 9.0;
 foreach ( array( array( 'ok', 1, 0, true ), array( 'ok', 1, 0, true ), array( 'ok', 1, 2, false ), array( 'ok', 0, 2, false ) ) as $call => $expected ) {
 	proposal_store_same( $expected, $answer( $world->review->decide_all( 'publish', 'added', $up_to ) ), "call {$call}" );
 }
@@ -1160,6 +1162,38 @@ proposal_store_same( array( 'draft', 'draft', 'publish', 'publish', 'publish' ),
 $world->review->tick = 0.0;
 $world->forbidden    = array();
 proposal_store_same( array( 'ok', 1, 0, false ), $answer( $world->review->decide_all( 'publish', 'added', $up_to, '1.epub' ) ), 'a search narrows what is meant' );
+
+// Works that are slow to fail do not keep a request for minutes.
+list( $world, $items ) = $added( array( 'A', 'B', 'C' ) );
+$world->forbidden      = array_values( $items );
+$up_to                 = $world->review->list()['up_to_id'];
+$rows                  = array_map( static fn( string $title ): array => $world->review->row( $title, 'added' ), array_keys( $items ) );
+$world->review->tick   = 16.0;
+$result                = $world->review->decide_all( 'publish', 'added', $up_to );
+proposal_store_same( array( 'unavailable', 'transient_failure' ), array( $result['state'], $result['reason_code'] ), 'all of them: try again later' );
+$world->forbidden = array();
+proposal_store_same( array( 'ok', 1, 2, false ), $answer( $world->review->decide( 'publish', $rows ) ), 'named ones: those there was no time for are counted' );
+
+// Somebody takes a work back while others are being published.
+list( $world, $items )    = $added( array( 'First', 'Second', 'Third' ) );
+$save                     = $world->review->publisher;
+$world->review->publisher = static function ( int $actor, int $item ) use ( $world, $items, $save ): bool {
+	$saved = $save( $actor, $item );
+	if ( $item === $items['First'] ) {
+		$world->take_back( 'Second' );
+	}
+	return $saved;
+};
+proposal_store_same( array( 'ok', 2, 1, false ), $answer( $publish( $world ) ), 'it is not published' );
+proposal_store_same( array( 'publish', 'draft', 'publish' ), $statuses( $world ), 'and stays a draft for the job to remove' );
+
+// The writer reports a step after the save that failed: the work is published all the same.
+list( $world, $items ) = $added( array( 'Saved' ) );
+$world->review->publisher = static function ( int $actor, int $item ) use ( $world ): bool {
+	$world->writer->after_save = new WP_Error( 'item_cache_invalidation_failed', '', array( 'status' => 500 ) );
+	return $world->drafts->publish( $actor, $item );
+};
+proposal_store_same( array( 'ok', 1, 0, false ), $answer( $publish( $world ) ), 'and counted as published' );
 
 // Nothing of a source that is being removed is published.
 list( $world, $items ) = $added( array( 'Stays' ) );

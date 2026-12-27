@@ -121,7 +121,12 @@ final class Free_Library_Source_Draft_Service {
 					$data[ $key ] = wp_slash( $item[ $key ] );
 				}
 			}
-			return ! is_wp_error( $this->ports['writer']->update_item( $item_id, $data ) );
+			if ( ! is_wp_error( $this->ports['writer']->update_item( $item_id, $data ) ) ) {
+				return true;
+			}
+			// The writer also reports what went wrong after the save.
+			$item = $this->ports['store']->item( $item_id );
+			return is_array( $item ) && 'publish' === $item['status'];
 		} finally {
 			$release();
 		}
