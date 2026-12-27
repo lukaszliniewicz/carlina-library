@@ -267,6 +267,17 @@ add_filter(
 	10,
 	3
 );
+// WordPress trusts its own list of certificate authorities. The start script makes one with the owner's authority in it.
+add_filter(
+	'http_request_args',
+	static function ( array $arguments ): array {
+		$list = '/var/lib/library/authorities.crt';
+		if ( is_file( $list ) && ABSPATH . WPINC . '/certificates/ca-bundle.crt' === ( $arguments['sslcertificates'] ?? '' ) ) {
+			$arguments['sslcertificates'] = $list;
+		}
+		return $arguments;
+	}
+);
 foreach ( array( 'update_core', 'update_plugins', 'update_themes' ) as $library_site_transient ) {
 	add_filter(
 		"pre_site_transient_{$library_site_transient}",

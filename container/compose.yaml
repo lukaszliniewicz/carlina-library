@@ -22,6 +22,7 @@ services:
             - files:/var/lib/library
             - uploads:/srv/library/wp-content/uploads
             - ${LIBRARY_BOOKS:-./books}:/books:ro
+            - ${LIBRARY_AUTHORITY:-/dev/null}:/etc/library-authority.crt:ro
         security_opt: &locked
             - no-new-privileges:true
 

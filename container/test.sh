@@ -18,7 +18,7 @@ compose() { # project port arguments
 	local project="$1" port="$2"
 	shift 2
 	LIBRARY_IMAGE="${RUN_IMAGE:-$IMAGE}" LIBRARY_ADDRESS="http://localhost:$port" LIBRARY_LISTEN="127.0.0.1:$port" \
-		LIBRARY_DB_PASSWORD="$project" LIBRARY_BOOKS="$BOOKS" LIBRARY_LANGUAGE=en_GB \
+		LIBRARY_DB_PASSWORD="$project" LIBRARY_BOOKS="$BOOKS" LIBRARY_LANGUAGE=en_GB LIBRARY_AUTHORITY="$WORK/authority.crt" \
 		docker compose --env-file /dev/null --project-name "$project" --file "$HERE/compose.yaml" "$@"
 }
 # shellcheck disable=SC2329 # The trap calls it.
@@ -54,6 +54,23 @@ until_is() { # what expected command...
 		sleep 2
 	done
 	is "$what" "$expected" "$found"
+}
+
+# A server at home whose certificate only its owner knows. It answers inside the container.
+for name in authority stranger; do
+	openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=$name" -addext 'subjectAltName=DNS:localhost' \
+		-keyout "$WORK/$name.key" -out "$WORK/$name.crt" 2>/dev/null
+	chmod 644 "$WORK/$name.key"
+	chcon -t container_file_t "$WORK/$name.crt" 2>/dev/null || true
+done
+chmod 755 "$WORK"
+answers() { # name of the certificate
+	tar --create --file=- --directory="$WORK" "$1.key" "$1.crt" | one exec -T library tar --extract --file=- --directory=/tmp
+	one exec -T --detach library timeout 30 openssl s_server -quiet -www -accept 4433 -key "/tmp/$1.key" -cert "/tmp/$1.crt"
+	sleep 2
+	# shellcheck disable=SC2016 # The dollar is PHP's.
+	one exec -T library library wp eval '$a = wp_remote_get( "https://localhost:4433/" ); echo is_wp_error( $a ) ? "refused" : "trusted";'
+	one exec -T library pkill -f 's_server' || true
 }
 
 echo '-- First start'
@@ -92,6 +109,10 @@ for path in /srv/library/x.php /srv/library/wp-content/plugins/x.php /books/x.ep
 done
 one exec -T library sh -c 'echo "<?php echo 1;" > wp-content/uploads/x.php'
 is 'an uploaded script does not run' 403 "$(status "$U/wp-content/uploads/x.php")"
+
+echo '-- An authority of its own'
+is 'a server with a certificate of the owner is trusted' trusted "$(answers authority)"
+is 'and one with any other is not' refused "$(answers stranger)"
 
 echo '-- A folder of books'
 source="$(api 8146 POST /free-library/v1/sources '{"alias":"books","folder":"","label":"Books"}')"

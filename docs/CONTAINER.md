@@ -42,9 +42,12 @@ There are three ways, and they can be combined.
   readable for everybody (`chmod -R a+rX`), or for the user with the number 33.
   On systems with SELinux, Fedora for example, the folder also needs the label
   that lets containers read it: `chcon -Rt container_file_t <folder>`.
+  Docker makes an empty folder where it finds none, so look for a misspelt name
+  if the library says that the folder is not reachable.
 - **A Nextcloud, or S3 storage.** Connect it under Sources. A server with an
   address in your own network has to be named in `LIBRARY_PRIVATE_HOSTS` first.
-  It still needs HTTPS and a certificate that the container trusts.
+  It still needs HTTPS. If its certificate comes from an authority of your own,
+  name the certificate of that authority in `LIBRARY_AUTHORITY`.
 - **Uploads**, one at a time or many.
 
 ## A name and HTTPS
