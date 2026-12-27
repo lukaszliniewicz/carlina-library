@@ -44,11 +44,11 @@ final class Free_Library_Source_Review_Store {
 	const MAX_SEARCH_LENGTH     = 200;
 	const SEARCH_CHUNK          = 500;
 	const DECIDE_SECONDS        = 10;
-	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added' );
+	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added', 'by_agent' );
 	const ACTIONS               = array( 'skip', 'ignore', 'restore', 'accept', 'attach', 'take_back', 'publish' );
 	/** Actions that lead to items, and so ask for the right to create them. */
 	const ITEM_ACTIONS = array( 'accept', 'attach', 'take_back' );
-	const EDITABLE     = array( 'title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type' );
+	const EDITABLE     = array( 'title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'series_index' );
 
 	/**
 	 * Seconds counter that limits one call of decide().
@@ -503,7 +503,7 @@ final class Free_Library_Source_Review_Store {
 		if ( isset( $source['failure'] ) ) {
 			return $source;
 		}
-		$filters  = self::filters();
+		$filters  = $this->filters( $tables );
 		$eligible = self::eligible( $tables, $action );
 		// An item that exists is only doubled by naming the row.
 		$eligible               .= 'accept' === $action ? " AND p.proposal_kind <> 'known_work'" : '';
@@ -752,7 +752,7 @@ final class Free_Library_Source_Review_Store {
 	 * @return array{counts:array<string,int>,rows:array<int,RawRecord>}|null
 	 */
 	private function plain_page( array $tables, array $source, string $filter, int $offset, int $per_page ): ?array {
-		$filters = self::filters();
+		$filters = $this->filters( $tables );
 		$sums    = array();
 		foreach ( $filters as $name => $condition ) {
 			$sums[] = "COALESCE(SUM(CASE WHEN {$condition} THEN 1 ELSE 0 END), 0) AS f_{$name}";
@@ -792,7 +792,7 @@ final class Free_Library_Source_Review_Store {
 	 */
 	private function search_page( array $tables, array $source, array $words, string $filter, int $offset, int $per_page ): ?array {
 		$flags = '';
-		foreach ( self::filters() as $name => $condition ) {
+		foreach ( $this->filters( $tables ) as $name => $condition ) {
 			$flags .= ", CASE WHEN {$condition} THEN 1 ELSE 0 END AS f_{$name}";
 		}
 		list( $like, $patterns ) = self::like( $words );
@@ -893,11 +893,36 @@ final class Free_Library_Source_Review_Store {
 	}
 
 	/**
+	 * The condition on a proposal p of one filter of open works that a check run takes.
+	 *
+	 * @param string $filter to_review, check or all_open.
+	 */
+	public static function open_condition( string $filter ): string {
+		return self::static_filters()[ $filter ];
+	}
+
+	/**
 	 * The condition of each filter on a proposal p.
+	 *
+	 * `by_agent` is what a check run left for a person: a correction that still
+	 * stands, or a doubt. It is empty until the upgrade has made the run tables.
+	 *
+	 * @param array<string,string> $tables Table names.
+	 * @return array<string,string>
+	 */
+	private function filters( array $tables ): array {
+		$by_agent = $this->table_there( $tables['check_works'] )
+			? "p.proposal_state = 'open' AND EXISTS (SELECT 1 FROM {$tables['check_works']} k INNER JOIN {$tables['check_runs']} n ON n.id = k.run_id WHERE k.proposal_uuid = p.proposal_uuid AND n.state <> 'undone' AND ( ( k.state = 'changed' AND INSTR( k.answer, '\"over\":true' ) = 0 ) OR INSTR( k.answer, '\"unsure\":' ) > 0 ))"
+			: '1 = 0';
+		return self::static_filters() + array( 'by_agent' => $by_agent );
+	}
+
+	/**
+	 * The filters that only proposals decide.
 	 *
 	 * @return array<string,string>
 	 */
-	private static function filters(): array {
+	private static function static_filters(): array {
 		$open = "p.proposal_state = 'open'";
 		return array(
 			'to_review'  => "{$open} AND p.proposal_kind IN ( 'new_work', 'new_version' )",
@@ -1071,7 +1096,7 @@ final class Free_Library_Source_Review_Store {
 	 * @param mixed $edits Raw edits.
 	 * @return array<string,mixed>|string Values as the payload keeps fields, a null to take an edit back; or why they are refused.
 	 */
-	private static function clean_edits( $edits ) {
+	public static function clean_edits( $edits ) {
 		if ( ! is_array( $edits ) || array() === $edits || array_diff( array_keys( $edits ), self::EDITABLE ) ) {
 			return 'invalid_request';
 		}
@@ -1099,12 +1124,15 @@ final class Free_Library_Source_Review_Store {
 			$text = self::line(
 				$value,
 				array(
-					'title'     => 500,
-					'published' => 32,
-					'language'  => 35,
-					'isbn'      => 64,
-					'doi'       => 512,
-					'item_type' => 64,
+					'title'        => 500,
+					'published'    => 32,
+					'language'     => 35,
+					'isbn'         => 64,
+					'doi'          => 512,
+					'item_type'    => 64,
+					'publisher'    => 500,
+					'series'       => 500,
+					'series_index' => 32,
 				)[ $key ]
 			);
 			if ( null === $text || ( 'title' === $key && '' === $text ) ) {
@@ -1158,6 +1186,8 @@ final class Free_Library_Source_Review_Store {
 			'ignores'      => $this->table_prefix . 'source_ignores',
 			'reservations' => $this->table_prefix . 'source_apply_reservations',
 			'items'        => $this->table_prefix . 'items',
+			'check_runs'   => $this->table_prefix . 'check_runs',
+			'check_works'  => $this->table_prefix . 'check_works',
 		);
 	}
 

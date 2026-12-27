@@ -63,6 +63,7 @@ final class Free_Library_MCP_Operation_Manifest {
 	const SOURCE_READS = array(
 		'library_sources'       => array( 'overview', 'connection', 'folders', 'copying', 'removal' ),
 		'library_source_review' => array( 'list' ),
+		'library_source_checks' => array( 'status', 'runs', 'picture' ),
 	);
 
 	/** Translation-review actions that are already side-effect-free reads. */
@@ -80,6 +81,7 @@ final class Free_Library_MCP_Operation_Manifest {
 		'library_translation_review',
 		'library_sources',
 		'library_source_review',
+		'library_source_checks',
 	);
 
 	/** Native tools whose calls can mutate state and accept dry-run previews. */
@@ -94,6 +96,7 @@ final class Free_Library_MCP_Operation_Manifest {
 		'library_translation_review',
 		'library_sources',
 		'library_source_review',
+		'library_source_checks',
 	);
 
 	/**
@@ -175,6 +178,7 @@ final class Free_Library_MCP_Operation_Manifest {
 			'library_shortcode',
 			'library_sources',
 			'library_source_review',
+			'library_source_checks',
 			'library_toc',
 			'library_translation_runs',
 			'library_translation_review',
@@ -398,6 +402,7 @@ final class Free_Library_MCP_Operation_Manifest {
 			'library_translation_review' => array( 'summary', 'items', 'item', 'save', 'publish', 'check', 'withdraw', 'discard', 'history', 'version', 'confirm', 'accept', 'return', 'restore', 'suggestions', 'decide_suggestion' ),
 			'library_sources'            => array( 'overview', 'setup', 'connect', 'connection', 'disconnect', 'folders', 'add', 'reconnect', 'scan', 'pause', 'resume', 'cancel', 'schedule', 'lookups', 'confirm_absent', 'copying', 'copy', 'stop_copying', 'removal', 'remove' ),
 			'library_source_review'      => array( 'list', 'correct', 'merge', 'split', 'skip', 'ignore', 'restore', 'add', 'take_back', 'publish', 'attach' ),
+			'library_source_checks'      => array( 'start', 'claim', 'submit', 'release', 'status', 'runs', 'undo', 'picture' ),
 			'library_private_pdf_import' => array( 'preflight', 'stage', 'process', 'finalize', 'status' ),
 		);
 	}
@@ -584,7 +589,7 @@ final class Free_Library_MCP_Operation_Manifest {
 	 * @return string|null Selector key or null for an unsupported family.
 	 */
 	private static function selector_key( string $tool ): ?string {
-		if ( in_array( $tool, array( 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_sources', 'library_source_review', 'library_private_pdf_import', 'library_upload' ), true ) ) {
+		if ( in_array( $tool, array( 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_sources', 'library_source_review', 'library_source_checks', 'library_private_pdf_import', 'library_upload' ), true ) ) {
 			return 'action';
 		}
 

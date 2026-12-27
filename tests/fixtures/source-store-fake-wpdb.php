@@ -96,6 +96,9 @@ final class Source_Store_Fake_WPDB {
 		$this->db->enableExceptions( true );
 		// LIKE as the site's collation reads it: neither case nor accents count.
 		$this->db->createFunction( 'like', array( self::class, 'like' ), 3 );
+		// The named lock of MariaDB, which one process always gets.
+		$this->db->createFunction( 'GET_LOCK', static fn(): int => 1, 2 );
+		$this->db->createFunction( 'RELEASE_LOCK', static fn(): int => 1, 1 );
 		$this->db->exec(
 			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER, lookups INTEGER NOT NULL DEFAULT 0, source_type TEXT NOT NULL DEFAULT \'local_mount\', enabled INTEGER NOT NULL DEFAULT 1, readiness_state TEXT NOT NULL DEFAULT \'ready\', readiness_code TEXT, configuration_ref TEXT, revision INTEGER NOT NULL DEFAULT 1, updated_by INTEGER, updated_at TEXT, label TEXT NOT NULL DEFAULT \'\');
 			CREATE TABLE wp_free_library_source_configurations (source_uuid TEXT, configuration_ref TEXT, configuration_generation INTEGER, payload TEXT);
@@ -105,6 +108,8 @@ final class Source_Store_Fake_WPDB {
 			CREATE TABLE wp_free_library_source_object_analyses (id INTEGER PRIMARY KEY AUTOINCREMENT, source_object_id INTEGER UNIQUE, source_id INTEGER, observation_revision INTEGER, analyser_version INTEGER, state TEXT, reason_code TEXT, attempts INTEGER, scan_id INTEGER, format TEXT, size_bytes INTEGER, sample_fingerprint TEXT, full_hash TEXT, metadata TEXT, metadata_fingerprint TEXT, folder_fingerprint TEXT NOT NULL, needs_grouping INTEGER NOT NULL DEFAULT 1, created_at TEXT, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_proposals (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_uuid TEXT UNIQUE, source_id INTEGER, proposal_kind TEXT, proposal_state TEXT, revision INTEGER, payload TEXT, payload_fingerprint TEXT, first_scan_id INTEGER, last_scan_id INTEGER, decided_by INTEGER, decided_at TEXT, created_at TEXT, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_proposal_objects (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_id INTEGER, source_object_id INTEGER, object_role TEXT, created_at TEXT, UNIQUE (proposal_id, source_object_id));
+			CREATE TABLE wp_free_library_check_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, run_key TEXT UNIQUE, owner_user_id INTEGER, source_uuid TEXT, filter TEXT, state TEXT, created_at TEXT, updated_at TEXT);
+			CREATE TABLE wp_free_library_check_works (id INTEGER PRIMARY KEY AUTOINCREMENT, run_id INTEGER, proposal_uuid TEXT, state TEXT, token_hash TEXT, out_until TEXT, answer TEXT, updated_at TEXT, UNIQUE (run_id, proposal_uuid));
 			CREATE TABLE wp_free_library_source_ignores (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER, locator_fingerprint TEXT, actor_id INTEGER, created_at TEXT, UNIQUE (source_id, locator_fingerprint));
 			CREATE TABLE wp_free_library_source_apply_reservations (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_id INTEGER UNIQUE, proposal_revision INTEGER, creation_key TEXT UNIQUE, reservation_state TEXT, item_id INTEGER, progress TEXT, actor_id INTEGER, revision INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_links (id INTEGER PRIMARY KEY AUTOINCREMENT, item_version_id INTEGER UNIQUE, source_object_id INTEGER, link_state TEXT);

@@ -163,6 +163,22 @@ trait Free_Library_Source_Store {
 	}
 
 	/**
+	 * Whether a table that the plugin's upgrade adds can be read yet.
+	 *
+	 * @param string $table Full table name.
+	 */
+	private function table_there( string $table ): bool {
+		// Until the upgrade has run, a missing table is an answer and no error to log.
+		$before = method_exists( $this->wpdb, 'suppress_errors' ) ? $this->wpdb->suppress_errors( true ) : null;
+		$found  = null !== $this->rows( "SELECT id FROM {$table} WHERE id = %d", array( 0 ) );
+		if ( null !== $before ) {
+			$this->wpdb->suppress_errors( $before );
+		}
+		$this->clear_error();
+		return $found;
+	}
+
+	/**
 	 * Compare key sets independently of their input order.
 	 *
 	 * @param array<array-key,mixed>  $value Raw value to validate.

@@ -196,6 +196,7 @@ php_tests=(
   tests/source-proposal-store.test.php
   tests/source-review-store.test.php
   tests/source-proposals-rest.test.php
+  tests/source-checks.test.php
   tests/source-page-excerpt.test.php
   tests/source-apply-job-handler.test.php
   tests/source-draft-service.test.php

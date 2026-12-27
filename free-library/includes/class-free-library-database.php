@@ -88,6 +88,8 @@ class Free_Library_Database {
 			'item_localization_suggestions' => $wpdb->prefix . 'free_library_item_localization_suggestions',
 			'translation_runs'          => $wpdb->prefix . 'free_library_translation_runs',
 			'translation_batches'       => $wpdb->prefix . 'free_library_translation_batches',
+			'check_runs'         => $wpdb->prefix . 'free_library_check_runs',
+			'check_works'        => $wpdb->prefix . 'free_library_check_works',
 			'translation_run_units'     => $wpdb->prefix . 'free_library_translation_run_units',
 			'youtube_caption_bindings'  => $wpdb->prefix . 'free_library_youtube_caption_bindings',
 			'youtube_caption_sagas'     => $wpdb->prefix . 'free_library_youtube_caption_sagas',
@@ -705,6 +707,8 @@ class Free_Library_Database {
         ) $charset_collate;";
 		dbDelta( $sql_translation_batches );
 
+		$this->create_source_check_tables( $charset_collate );
+
 		// One row per unit of one item's field: the run's finest state. State
 		// is pending, leased or problem until the unit ends, then the ending.
 		$table_translation_run_units = $this->get_table_name( 'translation_run_units' );
@@ -1059,6 +1063,47 @@ class Free_Library_Database {
             UNIQUE KEY file_use (file_id, owner_type, owner_id, version_id, role)
         ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_uses );
+	}
+
+	/**
+	 * The runs in which an agent checks what scans found, and their works. Times are UTC.
+	 *
+	 * @param string $charset_collate WordPress database charset and collation suffix.
+	 * @return void
+	 */
+	private function create_source_check_tables( string $charset_collate ): void {
+		$table_runs = $this->get_table_name( 'check_runs' );
+		$sql_runs   = "CREATE TABLE $table_runs (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            run_key CHAR(36) NOT NULL,
+            owner_user_id BIGINT(20) UNSIGNED NOT NULL,
+            source_uuid CHAR(36) DEFAULT NULL,
+            filter VARCHAR(16) NOT NULL,
+            state VARCHAR(16) NOT NULL DEFAULT 'open',
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY run_key (run_key),
+            KEY owner_state (owner_user_id, state)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_runs );
+
+		$table_works = $this->get_table_name( 'check_works' );
+		$sql_works   = "CREATE TABLE $table_works (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            run_id BIGINT(20) UNSIGNED NOT NULL,
+            proposal_uuid CHAR(36) NOT NULL,
+            state VARCHAR(16) NOT NULL DEFAULT 'waiting',
+            token_hash CHAR(64) DEFAULT NULL,
+            out_until DATETIME DEFAULT NULL,
+            answer LONGTEXT DEFAULT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY run_proposal (run_id, proposal_uuid),
+            KEY run_state (run_id, state, id),
+            KEY proposal (proposal_uuid, id)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_works );
 	}
 
 	/**

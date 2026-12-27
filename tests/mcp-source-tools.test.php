@@ -109,6 +109,34 @@ foreach ( array( 'library_sources', 'library_source_review' ) as $tool ) {
 	}
 }
 
+// The check tool: each action uses its route.
+$run_answers = array( array( 'id' => MCP_WORK, 'ok' => true ) );
+foreach (
+	array(
+		array( array( 'action' => 'start', 'filter' => 'check', 'size' => 5 ), 'POST', '/source-checks', array(), array( 'filter' => 'check', 'size' => 5 ) ),
+		array( array( 'action' => 'claim', 'run' => MCP_WORK ), 'POST', '/source-checks/' . MCP_WORK . '/claim', array(), null ),
+		array( array( 'action' => 'submit', 'run' => MCP_WORK, 'token' => 't', 'answers' => $run_answers ), 'POST', '/source-checks/' . MCP_WORK . '/submit', array(), array( 'token' => 't', 'answers' => $run_answers ) ),
+		array( array( 'action' => 'release', 'run' => MCP_WORK, 'token' => 't' ), 'POST', '/source-checks/' . MCP_WORK . '/release', array(), array( 'token' => 't' ) ),
+		array( array( 'action' => 'status', 'run' => MCP_WORK ), 'GET', '/source-checks/' . MCP_WORK, array(), null ),
+		array( array( 'action' => 'runs' ), 'GET', '/source-checks', array(), null ),
+		array( array( 'action' => 'undo', 'run' => MCP_WORK ), 'POST', '/source-checks/' . MCP_WORK . '/undo', array(), null ),
+		array( array( 'action' => 'picture', 'id' => MCP_WORK, 'page' => 3 ), 'GET', '/source-proposals/' . MCP_WORK . '/pages/3', array(), null ),
+	) as list( $arguments, $method, $path, $query, $body )
+) {
+	$call    = $source_call( 'library_source_checks', $arguments );
+	$request = $call['requests'][0] ?? null;
+	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ), 'checks ' . $arguments['action'] . ' dispatches once: ' . $call['text'] );
+	mcp_assert( $method === $request->get_method() && '/free-library/v1' . $path === $request->get_route() && $query === $request->query_params && $body === $request->get_json_params(), 'checks ' . $arguments['action'] . ' sends what its route takes: ' . $request->get_method() . ' ' . $request->get_route() . ' ' . json_encode( $request->get_json_params() ) );
+}
+$image = Free_Library_MCP_Source_Tools::image( "\x89PNG\r\n" );
+mcp_assert( array( 'image', 'image/png' ) === array( $image['content'][0]['type'], $image['content'][0]['mimeType'] ) && "\x89PNG\r\n" === base64_decode( $image['content'][0]['data'] ), 'A page is answered as an image.' );
+$call = $source_call( 'library_source_checks', array( 'action' => 'claim', 'run' => MCP_WORK, 'source' => MCP_SOURCE ) );
+mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && str_contains( (string) $call['reply']['message'], 'does not take: source' ), 'An unknown argument of checks is refused: ' . $call['text'] );
+foreach ( array( array( 'action' => 'start' ), array( 'action' => 'undo', 'run' => MCP_WORK ) ) as $arguments ) {
+	$call = $source_call( 'library_source_checks', $arguments + array( 'dry_run' => true ) );
+	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method(), 'A preview of ' . $arguments['action'] . ' only reads: ' . $call['text'] );
+}
+
 // Unknown, missing and wrong arguments are refused by name, before anything is dispatched.
 $refusals = array(
 	array( 'library_sources', array( 'action' => 'scan' ), 'needs source' ),
@@ -127,7 +155,7 @@ $refusals = array(
 	array( 'library_source_review', array( 'action' => 'skip', 'rows' => array( array( 'id' => MCP_WORK ) ) ), 'needs revision' ),
 	array( 'library_source_review', array( 'action' => 'skip', 'rows' => array() ), 'rows is not an accepted value' ),
 	array( 'library_source_review', array( 'action' => 'attach', 'all' => $all, 'item_id' => 1 ), 'needs rows' ),
-	array( 'library_source_review', array( 'action' => 'correct', 'id' => MCP_WORK, 'revision' => 1, 'edits' => array( 'publisher' => 'x' ) ), 'edits does not take: publisher' ),
+	array( 'library_source_review', array( 'action' => 'correct', 'id' => MCP_WORK, 'revision' => 1, 'edits' => array( 'edition' => 'x' ) ), 'edits does not take: edition' ),
 );
 foreach ( $refusals as list( $tool, $arguments, $expected ) ) {
 	$call = $source_call( $tool, $arguments );

@@ -240,7 +240,12 @@ final class Free_Library_Source_Removal_Store {
 		$own     = static function ( string $table ): string {
 			return "SELECT id FROM {$table} WHERE source_id = %d LIMIT %d";
 		};
-		$kinds   = array(
+		// The works and runs of check runs, where the upgrade has made their tables.
+		$checks = $this->table_there( $tables['check_works'] ) ? array(
+			'check_works' => "SELECT c.id FROM {$tables['check_works']} c INNER JOIN {$tables['proposals']} o ON o.proposal_uuid = c.proposal_uuid WHERE o.source_id = %d LIMIT %d",
+			'check_runs'  => "SELECT c.id FROM {$tables['check_runs']} c INNER JOIN {$tables['sources']} o ON o.source_uuid = c.source_uuid WHERE o.id = %d LIMIT %d",
+		) : array();
+		$kinds  = $checks + array(
 			'events'       => $through( $tables['events'], 'link_id', $tables['links'] ),
 			'links'        => $own( $tables['links'] ),
 			'members'      => $through( $tables['members'], 'proposal_id', $tables['proposals'] ),
@@ -406,6 +411,8 @@ final class Free_Library_Source_Removal_Store {
 			'events'         => 'source_link_events',
 			'items'          => 'items',
 			'versions'       => 'item_versions',
+			'check_runs'     => 'check_runs',
+			'check_works'    => 'check_works',
 		);
 		return array_map( fn( string $name ): string => $this->table_prefix . $name, $names );
 	}

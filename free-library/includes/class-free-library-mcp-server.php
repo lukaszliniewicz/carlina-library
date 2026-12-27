@@ -1874,6 +1874,7 @@ class Free_Library_MCP_Server {
 				return $this->resolve_translation_review_operation( $arguments );
 			case Free_Library_MCP_Source_Tools::SOURCES:
 			case Free_Library_MCP_Source_Tools::REVIEW:
+			case Free_Library_MCP_Source_Tools::CHECKS:
 				return Free_Library_MCP_Source_Tools::resolve( $tool, $arguments, '/' . $this->namespace );
 			default:
 				return $this->invalid_arguments( 'Unsupported tool.' );
@@ -5033,6 +5034,9 @@ class Free_Library_MCP_Server {
 	private function run_data_only_operation( array $operation ): array {
 		$raw  = $this->dispatch_rest_operation( $operation, false, true );
 		$data = $raw['data'];
+		if ( (int) $raw['status'] < 400 && ! empty( $operation['picture'] ) && is_string( $data ) ) {
+			return Free_Library_MCP_Source_Tools::image( $data );
+		}
 		if ( (int) $raw['status'] < 400 && isset( $operation['answer'] ) ) {
 			$data = call_user_func( $operation['answer'], $data );
 		}

@@ -274,6 +274,30 @@ $second                       = '22222222-2222-4222-8222-222222222222';
 $registry->sources[ $second ] = $registry->sources[ COVER_SOURCE ];
 cover_same( $none, $service->read( array( 'source_id' => $second ) + $of( $image ) ), 'a file of another source' );
 
+// Pages of a work: its PDF drawn by Poppler, else its cover as page 1.
+$paged = static fn( string $uuid, string $format, ?array $cover ): array => array(
+	'source_id' => COVER_SOURCE,
+	'payload'   => array(
+		'cover' => $cover,
+		'files' => array(
+			array(
+				'object_uuid' => $uuid,
+				'format'      => $format,
+			),
+		),
+	),
+);
+$only  = $file( 'paged.epub', $epub( $png ) );
+cover_same( array( 'image/png', 'none', 'none' ), array( $service->page( $paged( $only, 'epub', array( 'embedded_in' => $only ) ), 1 )['mime'], $service->page( $paged( $only, 'epub', array( 'embedded_in' => $only ) ), 2 )['state'], $service->page( $paged( $only, 'epub', null ), 9 )['state'] ), 'an EPUB has its cover as page 1' );
+if ( is_executable( '/usr/bin/pdftoppm' ) ) {
+	$pdf = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 300]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
+	require_once $includes . 'services/class-free-library-poppler-pdf-renderer.php';
+	$drawn = $paged( $file( 'paged.pdf', $pdf ), 'pdf', null );
+	$read  = $service->page( $drawn, 1 );
+	cover_same( array( 'ok', 'image/jpeg', 800, 1200 ), array( $read['state'], $read['mime'] ?? null, $read['width'] ?? null, $read['height'] ?? null ), 'a page of a PDF, its longer side 1,200 pixels' );
+	cover_same( 'none', $service->page( $drawn, 2 )['state'], 'a page it does not have' );
+}
+
 // A folder that does not answer.
 $mount = $root . '/away';
 cover_same( array( 'state' => 'unavailable' ), $service->read( $of( $image ) ), 'a root that is away' );

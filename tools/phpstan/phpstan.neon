@@ -372,6 +372,10 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-proposal-store.php
 		- ../../free-library/includes/core/class-free-library-source-review-store.php
 		- ../../free-library/includes/core/class-free-library-source-page-excerpt.php
+		- ../../free-library/includes/services/class-free-library-source-check-format.php
+		- ../../free-library/includes/services/class-free-library-source-check-edits.php
+		- ../../free-library/includes/services/class-free-library-source-checks.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php
 		- ../../free-library/includes/core/class-free-library-source-work-payload.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-handler-registry.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-store.php

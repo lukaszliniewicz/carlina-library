@@ -384,6 +384,37 @@ final class Free_Library_Source_Composition {
 	}
 
 	/**
+	 * Compose check runs when the database port is present.
+	 *
+	 * @return Free_Library_Source_Checks|null
+	 */
+	public static function checks(): ?Free_Library_Source_Checks {
+		global $wpdb;
+		$review = self::review_store();
+		if ( null === $review ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Checks', false ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-source-checks.php';
+		}
+		return new Free_Library_Source_Checks(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			},
+			$review,
+			static function ( array $source_ids ): array {
+				return ( new Free_Library_Source_Service() )->places( $source_ids );
+			},
+			static function ( int $user_id ): string {
+				$user = get_userdata( $user_id );
+				return $user ? (string) $user->display_name : '';
+			}
+		);
+	}
+
+	/**
 	 * Compose the reader of proposed covers when the database port is present.
 	 *
 	 * @return Free_Library_Source_Cover_Service|null
@@ -917,6 +948,7 @@ final class Free_Library_Source_Composition {
 				),
 				'matcher'   => new Free_Library_Catalogue_Work_Matcher( $wpdb, $wpdb->prefix ),
 				'covers'    => self::cover_service(),
+				'checks'    => self::checks(),
 				'may'       => static function ( int $actor ): bool {
 					return free_library_user_can_manage_sources( $actor ) && Free_Library_Source_Review_Store::may_create_items( $actor );
 				},

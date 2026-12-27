@@ -628,7 +628,7 @@ foreach ( $tools as $tool_definition ) {
 }
 mcp_assert( ! isset( $tools_by_name['library_maintenance'] ), 'The retired maintenance tool is absent from the advertised tools.' );
 mcp_assert( ! in_array( 'encryption_queue', $tools_by_name['library_list']['inputSchema']['properties']['resource']['enum'], true ) && ! in_array( 'og_image_queue', $tools_by_name['library_list']['inputSchema']['properties']['resource']['enum'], true ), 'Listing omits the retired encryption and OG image queues.' );
-mcp_assert( $tool_names === array( 'library_create', 'library_delete', 'library_ensure', 'library_get', 'library_shortcode', 'library_sources', 'library_source_review', 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_list', 'library_preview', 'library_private_pdf_import', 'library_search', 'library_update', 'library_upload' ), 'Tool order should be deterministic.' );
+mcp_assert( $tool_names === array( 'library_create', 'library_delete', 'library_ensure', 'library_get', 'library_shortcode', 'library_sources', 'library_source_review', 'library_source_checks', 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_list', 'library_preview', 'library_private_pdf_import', 'library_search', 'library_update', 'library_upload' ), 'Tool order should be deterministic.' );
 foreach ( $tools as $tool ) {
     mcp_assert( isset( $tool['inputSchema']['type'] ) && 'object' === $tool['inputSchema']['type'], 'Every MCP tool inputSchema must declare top-level type=object for SDK compatibility: ' . $tool['name'] );
 }

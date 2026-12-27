@@ -86,6 +86,11 @@ final class Free_Library_Source_Cover_Service {
 		$this->covers          = $covers ?? new Free_Library_Source_Cover_Store( $table_prefix );
 	}
 
+	/** Most pages of a PDF that are drawn for a check run. */
+	const PICTURE_PAGES = 8;
+	/** Longest side of such a picture. */
+	const PICTURE_SIDE = 1200;
+
 	/**
 	 * Read the cover of one proposal.
 	 *
@@ -100,6 +105,58 @@ final class Free_Library_Source_Cover_Service {
 		if ( ! is_string( $uuid ) ) {
 			return array( 'state' => 'none' );
 		}
+		$object = $this->observed( $proposal['source_id'], $uuid );
+		if ( isset( $object['state'] ) ) {
+			return $object;
+		}
+		if ( ! $embedded && (int) $object['size_bytes'] > self::MAX_BYTES ) {
+			return array( 'state' => 'none' );
+		}
+		return $this->from_folder( $proposal['source_id'], $object, $embedded );
+	}
+
+	/**
+	 * A page of the work's PDF as a picture. A work without a PDF has its cover
+	 * as page one.
+	 *
+	 * Unlike a cover, a page is drawn from a file on another server too, fetched
+	 * within the limit a scan uses.
+	 *
+	 * @param array<string,mixed> $proposal A row of the review store.
+	 * @param int                 $page     Page, from 1 to PICTURE_PAGES.
+	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|array{state:'none'|'unavailable'}
+	 */
+	public function page( array $proposal, int $page ): array {
+		$none = array( 'state' => 'none' );
+		if ( $page < 1 || $page > self::PICTURE_PAGES ) {
+			return $none;
+		}
+		foreach ( $proposal['payload']['files'] as $file ) {
+			if ( 'pdf' !== $file['format'] ) {
+				continue;
+			}
+			$object = $this->observed( $proposal['source_id'], (string) $file['object_uuid'] );
+			if ( isset( $object['state'] ) ) {
+				return $object;
+			}
+			$read = $this->configured( $proposal['source_id'], (string) $object['locator_ref'] );
+			return isset( $read['state'] ) ? $read : $this->from_file(
+				$read,
+				$object,
+				static fn( string $path ): ?array => Free_Library_Source_Cover_Store::describe( Free_Library_Poppler_PDF_Renderer::picture( $path, $page, self::PICTURE_SIDE ) )
+			);
+		}
+		return 1 === $page ? $this->read( $proposal ) : $none;
+	}
+
+	/**
+	 * The observed object of a file, when it is one that may be read.
+	 *
+	 * @param string $source_id Source uuid of the proposal.
+	 * @param string $uuid      File.
+	 * @return array<string,mixed> The object with what analysis found of it, or a `state` that refuses.
+	 */
+	private function observed( string $source_id, string $uuid ): array {
 		// phpcs:disable WordPress.DB.PreparedSQL -- Table names are internal; the value is prepared.
 		$object = $this->wpdb->get_row(
 			$this->wpdb->prepare(
@@ -112,10 +169,41 @@ final class Free_Library_Source_Cover_Service {
 		if ( ! is_array( $object ) ) {
 			return array( 'state' => '' === (string) $this->wpdb->last_error ? 'none' : 'unavailable' );
 		}
-		if ( 'available' !== $object['observation_state'] || $object['source_uuid'] !== $proposal['source_id'] || null === $object['size_bytes'] || null === $object['etag_fingerprint'] || ( ! $embedded && (int) $object['size_bytes'] > self::MAX_BYTES ) ) {
+		return 'available' !== $object['observation_state'] || $object['source_uuid'] !== $source_id || null === $object['size_bytes'] || null === $object['etag_fingerprint']
+			? array( 'state' => 'none' )
+			: $object;
+	}
+
+	/**
+	 * The settings of a source, when the file lies in its folder.
+	 *
+	 * @param string $source_id Source uuid.
+	 * @param string $locator   Path of the file within the source.
+	 * @return array<string,mixed> `source` and `configuration`, or a `state` that refuses.
+	 */
+	private function configured( string $source_id, string $locator ): array {
+		try {
+			$read = $this->source_registry->read_configuration(
+				array(
+					'schema_version' => 1,
+					'source_id'      => $source_id,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			return array( 'state' => 'unavailable' );
+		}
+		if ( 'ok' !== ( $read['state'] ?? null ) ) {
+			return array( 'state' => 'source_not_found' === ( $read['reason_code'] ?? null ) ? 'none' : 'unavailable' );
+		}
+		$folder = $read['configuration']['folder'] ?? null;
+		// A file seen under an earlier configuration may lie outside the folder. A paused source is still read: pausing stops scans only.
+		if ( null !== $folder && ( ! is_string( $folder ) || 0 !== strpos( $locator, $folder . '/' ) ) ) {
 			return array( 'state' => 'none' );
 		}
-		return $this->from_folder( $proposal['source_id'], $object, $embedded );
+		return array(
+			'source'        => $read['source'],
+			'configuration' => $read['configuration'],
+		);
 	}
 
 	/**
@@ -127,38 +215,47 @@ final class Free_Library_Source_Cover_Service {
 	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|array{state:'none'|'unavailable'}
 	 */
 	private function from_folder( string $source_id, array $object, bool $embedded ): array {
-		$locator     = (string) $object['locator_ref'];
+		$page = $embedded && 'pdf' === $object['format'];
+		$read = $this->configured( $source_id, (string) $object['locator_ref'] );
+		if ( isset( $read['state'] ) ) {
+			return $read;
+		}
+		$kept = $embedded && null !== $object['full_hash'] ? $this->covers->read( (string) $object['full_hash'] ) : null;
+		if ( null !== $kept ) {
+			return $kept;
+		}
+		// A PDF on another server is not fetched to draw its page each time, nor is a file that is just being read again.
+		if ( $embedded && 'epub' !== $object['format'] && 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
+			return array( 'state' => 'none' );
+		}
+		$image = $this->from_file(
+			$read,
+			$object,
+			fn( string $path ): ?array => $page ? Free_Library_Source_Cover_Store::describe( $this->covers->page( $path ) ) : self::image( $path, $embedded )
+		);
+		if ( 'ok' === $image['state'] && $page && null !== $object['full_hash'] ) {
+			$this->covers->keep( (string) $object['full_hash'], $image['bytes'] );
+		}
+		return $image;
+	}
+
+	/**
+	 * Open the source, prove the file and make an image of it.
+	 *
+	 * @param array<string,mixed> $read   Settings of the source.
+	 * @param array<string,mixed> $object Observed object.
+	 * @param callable            $make   Takes the native path and returns an image, or null.
+	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|array{state:'none'|'unavailable'}
+	 */
+	private function from_file( array $read, array $object, callable $make ): array {
 		$size        = (int) $object['size_bytes'];
 		$fingerprint = (string) $object['etag_fingerprint'];
-		$page        = $embedded && 'pdf' === $object['format'];
 		$none        = array( 'state' => 'none' );
 		$unavailable = array( 'state' => 'unavailable' );
 		try {
-			$read = $this->source_registry->read_configuration(
-				array(
-					'schema_version' => 1,
-					'source_id'      => $source_id,
-				)
-			);
-			if ( 'ok' !== ( $read['state'] ?? null ) ) {
-				return 'source_not_found' === ( $read['reason_code'] ?? null ) ? $none : $unavailable;
-			}
-			$folder = $read['configuration']['folder'] ?? null;
-			// A file seen under an earlier configuration may lie outside the folder. A paused source is still read: pausing stops scans only.
-			if ( null !== $folder && ( ! is_string( $folder ) || 0 !== strpos( $locator, $folder . '/' ) ) ) {
-				return $none;
-			}
-			$kept = $embedded && null !== $object['full_hash'] ? $this->covers->read( (string) $object['full_hash'] ) : null;
-			if ( null !== $kept ) {
-				return $kept;
-			}
-			// A PDF on another server is not fetched to draw its page each time, nor is a file that is just being read again.
-			if ( $embedded && 'epub' !== $object['format'] && 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
-				return $none;
-			}
 			$opened = $this->opener->open( $read['source'], $read['configuration'] );
 			if ( ! isset( $opened['files'] ) ) {
-				// Another kind of source, or settings that make no sense, has no cover to show ever.
+				// Another kind of source, or settings that make no sense, has no image to show ever.
 				return in_array( $opened['refusal'] ?? null, array( 'unsupported_source_type', 'invalid_configuration' ), true ) ? $none : $unavailable;
 			}
 			$files = $opened['files'];
@@ -166,7 +263,7 @@ final class Free_Library_Source_Cover_Service {
 				return $unavailable;
 			}
 			// No full hash: the list asks for many covers at once, and books are large.
-			$file = $files->read( $locator, $size, $fingerprint, false );
+			$file = $files->read( (string) $object['locator_ref'], $size, $fingerprint, false );
 			try {
 				if ( 'ok' !== $file['state'] ) {
 					return in_array( $file['state'], array( 'read_failed', 'unreachable' ), true ) ? $unavailable : $none;
@@ -175,15 +272,9 @@ final class Free_Library_Source_Cover_Service {
 				if ( null === $file['path'] ) {
 					return $none;
 				}
-				$image = $page ? Free_Library_Source_Cover_Store::describe( $this->covers->page( $file['path'] ) ) : self::image( $file['path'], $embedded );
+				$image = $make( $file['path'] );
 				// The file was opened again by name, after the proven read.
-				if ( null === $image || ! $files->unchanged( $size, $fingerprint ) ) {
-					return $none;
-				}
-				if ( $page && null !== $object['full_hash'] ) {
-					$this->covers->keep( (string) $object['full_hash'], $image['bytes'] );
-				}
-				return $image;
+				return null === $image || ! $files->unchanged( $size, $fingerprint ) ? $none : $image;
 			} finally {
 				$files->release();
 			}
