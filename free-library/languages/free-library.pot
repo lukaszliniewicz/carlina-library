@@ -429,8 +429,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-document-resource-service.php:145
 #: free-library/includes/services/class-free-library-edition-service.php:1177
 #: free-library/includes/services/class-free-library-item-command-service.php:650
-#: free-library/includes/services/class-free-library-item-read-service.php:3263
-#: free-library/includes/services/class-free-library-item-read-service.php:3338
+#: free-library/includes/services/class-free-library-item-read-service.php:3276
+#: free-library/includes/services/class-free-library-item-read-service.php:3351
 msgid "You do not have permission to edit this item."
 msgstr ""
 
@@ -895,7 +895,7 @@ msgstr ""
 #: src/components/item-view/DownloadSection.tsx:154
 #: src/components/item-view/ItemReadPanel.tsx:295
 #: src/components/item-view/ListenAction.tsx:63
-#: src/components/sharing/SharedWork.tsx:89
+#: src/components/sharing/SharedWork.tsx:97
 msgid "Listen"
 msgstr ""
 
@@ -1294,8 +1294,8 @@ msgstr ""
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/files/WhereFilesGo.tsx:141
 #: src/components/manage/LibrarySettings.tsx:934
-#: src/components/sharing/SharedPage.tsx:86
-#: src/components/sharing/SharedWork.tsx:41
+#: src/components/sharing/SharedPage.tsx:89
+#: src/components/sharing/SharedWork.tsx:49
 #: src/components/toc/contributions/EntryKinds.tsx:90
 #: src/index.tsx:647
 #: src/index.tsx:733
@@ -1727,19 +1727,19 @@ msgstr ""
 msgid "by"
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:454
+#: free-library/includes/free-library-helpers.php:449
 msgid "PDF cover generation requires Imagick or a usable Poppler installation on the server."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:457
+#: free-library/includes/free-library-helpers.php:452
 msgid "The PDF file could not be found."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:565
+#: free-library/includes/free-library-helpers.php:560
 msgid "Could not generate any preview images."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:576
+#: free-library/includes/free-library-helpers.php:571
 msgid "Could not generate PDF preview images."
 msgstr ""
 
@@ -2639,7 +2639,7 @@ msgid "Order saved."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:558
-#: free-library/includes/services/class-free-library-item-read-service.php:1766
+#: free-library/includes/services/class-free-library-item-read-service.php:1779
 msgid "Catalogue facets are temporarily unavailable."
 msgstr ""
 
@@ -2723,7 +2723,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:1599
 #: free-library/includes/services/class-free-library-document-resource-service.php:122
 #: free-library/includes/services/class-free-library-document-resource-service.php:1530
-#: free-library/includes/services/class-free-library-item-read-service.php:2183
+#: free-library/includes/services/class-free-library-item-read-service.php:2196
 msgid "The item could not be loaded."
 msgstr ""
 
@@ -2820,7 +2820,7 @@ msgid "Token for secret link access."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2771
-#: free-library/includes/services/class-free-library-item-read-service.php:1238
+#: free-library/includes/services/class-free-library-item-read-service.php:1251
 msgid "The selected hierarchy projection is invalid."
 msgstr ""
 
@@ -2847,11 +2847,11 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3051
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:390
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1005
-#: free-library/includes/services/class-free-library-item-read-service.php:2187
-#: free-library/includes/services/class-free-library-item-read-service.php:2194
-#: free-library/includes/services/class-free-library-item-read-service.php:2203
-#: free-library/includes/services/class-free-library-item-read-service.php:2210
-#: free-library/includes/services/class-free-library-item-read-service.php:2852
+#: free-library/includes/services/class-free-library-item-read-service.php:2200
+#: free-library/includes/services/class-free-library-item-read-service.php:2207
+#: free-library/includes/services/class-free-library-item-read-service.php:2216
+#: free-library/includes/services/class-free-library-item-read-service.php:2223
+#: free-library/includes/services/class-free-library-item-read-service.php:2865
 #: free-library/includes/services/class-free-library-localization-service.php:270
 #: free-library/includes/services/class-free-library-localization-service.php:467
 #: free-library/includes/services/class-free-library-localization-service.php:781
@@ -2936,8 +2936,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1008
 #: free-library/includes/services/class-free-library-bibliography-service.php:132
 #: free-library/includes/services/class-free-library-document-resource-service.php:139
-#: free-library/includes/services/class-free-library-item-read-service.php:2196
-#: free-library/includes/services/class-free-library-item-read-service.php:2212
+#: free-library/includes/services/class-free-library-item-read-service.php:2209
+#: free-library/includes/services/class-free-library-item-read-service.php:2225
 msgid "You do not have permission to view this item."
 msgstr ""
 
@@ -3350,7 +3350,7 @@ msgid "You do not have permission to share links."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:305
-#: free-library/includes/services/class-free-library-share-links.php:822
+#: free-library/includes/services/class-free-library-share-links.php:864
 msgid "The request is incomplete or a value in it is not valid."
 msgstr ""
 
@@ -5201,13 +5201,13 @@ msgstr ""
 msgid "The response exceeds the catalogue size limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2241
-#: free-library/includes/services/class-free-library-item-read-service.php:2266
-#: free-library/includes/services/class-free-library-item-read-service.php:2290
+#: free-library/includes/services/class-free-library-item-read-service.php:2254
+#: free-library/includes/services/class-free-library-item-read-service.php:2279
+#: free-library/includes/services/class-free-library-item-read-service.php:2303
 msgid "The item collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2846
+#: free-library/includes/services/class-free-library-item-read-service.php:2859
 msgid "The item could not be loaded for editing."
 msgstr ""
 
@@ -6915,27 +6915,27 @@ msgstr ""
 msgid "Settings are temporarily unavailable. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-share-links.php:823
+#: free-library/includes/services/class-free-library-share-links.php:865
 msgid "Choose a last day from tomorrow to ten years ahead."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-share-links.php:824
+#: free-library/includes/services/class-free-library-share-links.php:866
 msgid "You do not have permission to make a link to this."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-share-links.php:825
+#: free-library/includes/services/class-free-library-share-links.php:867
 msgid "This link or what it names does not exist."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-share-links.php:826
+#: free-library/includes/services/class-free-library-share-links.php:868
 msgid "Links need a published page for the catalogue and readable addresses (Settings > Permalinks)."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-share-links.php:827
+#: free-library/includes/services/class-free-library-share-links.php:869
 msgid "This link does not open anything any more. Ask the person who sent it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-share-links.php:828
+#: free-library/includes/services/class-free-library-share-links.php:870
 msgid "The links could not be read or changed just now. Try again in a moment."
 msgstr ""
 
@@ -8006,7 +8006,7 @@ msgstr ""
 #: src/components/manage/files/WhereFilesGo.tsx:137
 #: src/components/manage/FilesManager.tsx:307
 #: src/components/manage/LibraryDoctor.tsx:133
-#: src/components/manage/LinksManager.tsx:129
+#: src/components/manage/LinksManager.tsx:136
 #: src/components/manage/sources/ChooseFolder.tsx:241
 #: src/components/manage/sources/CopyFiles.tsx:216
 #: src/components/manage/sources/LinkedFiles.tsx:252
@@ -8026,8 +8026,8 @@ msgstr ""
 #: src/components/reader/ReaderUnavailable.tsx:57
 #: src/components/reader/useReaderAnnotationActions.ts:381
 #: src/components/reader/useReaderAnnotationActions.ts:416
-#: src/components/sharing/SharedPage.tsx:82
-#: src/components/sharing/SharedWork.tsx:49
+#: src/components/sharing/SharedPage.tsx:85
+#: src/components/sharing/SharedWork.tsx:57
 #: src/components/toc/ItemTableOfContents.tsx:174
 #: src/components/translation/SourceVersionSelect.tsx:147
 #: src/components/translation/TranslationBibliographyPanel.tsx:632
@@ -8129,7 +8129,7 @@ msgstr ""
 #. translators: 1: current pending page, 2: total pages.
 #. translators: 1: current page number, 2: total number of pages.
 #: src/components/AuthorsList.tsx:190
-#: src/components/manage/LinksManager.tsx:201
+#: src/components/manage/LinksManager.tsx:208
 #: src/components/manage/ModerationQueue.tsx:222
 #: src/components/modals/ArticleSearchModal.tsx:226
 #: src/components/modals/BookSearchModal.tsx:327
@@ -8139,7 +8139,7 @@ msgstr ""
 
 #: src/components/AuthorsList.tsx:202
 #: src/components/editions/WaitingEditions.tsx:210
-#: src/components/manage/LinksManager.tsx:197
+#: src/components/manage/LinksManager.tsx:204
 #: src/components/manage/ModerationQueue.tsx:217
 #: src/components/manage/sources/Pages.tsx:23
 #: src/components/reader/BookSearch.tsx:289
@@ -8150,7 +8150,7 @@ msgstr ""
 #: src/components/Browse.tsx:884
 #: src/components/editions/WaitingEditions.tsx:224
 #: src/components/ItemForm.tsx:1104
-#: src/components/manage/LinksManager.tsx:211
+#: src/components/manage/LinksManager.tsx:218
 #: src/components/manage/ModerationQueue.tsx:235
 #: src/components/manage/sources/Pages.tsx:36
 #: src/components/modals/ArticleSearchModal.tsx:237
@@ -8455,7 +8455,7 @@ msgid "Some items could not be loaded."
 msgstr ""
 
 #: src/components/CollectionView.tsx:377
-#: src/components/sharing/SharedPage.tsx:131
+#: src/components/sharing/SharedPage.tsx:135
 msgid "Show more"
 msgstr ""
 
@@ -11443,7 +11443,7 @@ msgstr ""
 #: src/components/manage/sources/CopyFiles.tsx:238
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
-#: src/components/sharing/SharedWork.tsx:67
+#: src/components/sharing/SharedWork.tsx:75
 #: src/setup/wizard/GuidedSetup.tsx:510
 msgid "Back"
 msgstr ""
@@ -11498,7 +11498,7 @@ msgstr ""
 #: src/components/ItemView.tsx:270
 #: src/components/reader/ReaderView.tsx:1674
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:55
-#: src/components/sharing/SharedWork.tsx:102
+#: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
 msgstr ""
 
@@ -11721,7 +11721,7 @@ msgid "Quick Filters"
 msgstr ""
 
 #: src/components/Manage.tsx:88
-#: src/components/manage/LinksManager.tsx:93
+#: src/components/manage/LinksManager.tsx:100
 msgid "Links"
 msgstr ""
 
@@ -13834,7 +13834,7 @@ msgstr ""
 
 #. translators: %s: name of a person.
 #: src/components/manage/LinksManager.tsx:22
-#: src/components/sharing/SharedPage.tsx:102
+#: src/components/sharing/SharedPage.tsx:105
 #, js-format
 msgid "Bookmarks of %s"
 msgstr ""
@@ -13847,65 +13847,65 @@ msgid_plural "%d earlier links still open something. They have no name and no en
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/LinksManager.tsx:57
+#: src/components/manage/LinksManager.tsx:63
 msgid "The links could not be read just now."
 msgstr ""
 
 #. translators: 1: what the link is called, for example "For Anna", 2: title.
-#: src/components/manage/LinksManager.tsx:66
+#: src/components/manage/LinksManager.tsx:72
 #, js-format
 msgid "End the link “%1$s” to “%2$s”? Whoever has it cannot open anything with it any more."
 msgstr ""
 
-#: src/components/manage/LinksManager.tsx:73
+#: src/components/manage/LinksManager.tsx:79
 #: src/components/sharing/ShareLinks.tsx:128
 #: src/components/sharing/ShareLinks.tsx:142
 msgid "End it"
 msgstr ""
 
-#: src/components/manage/LinksManager.tsx:80
+#: src/components/manage/LinksManager.tsx:86
 #: src/components/sharing/ShareLinks.tsx:133
 msgid "The link has ended."
 msgstr ""
 
-#: src/components/manage/LinksManager.tsx:82
+#: src/components/manage/LinksManager.tsx:90
 msgid "The link could not be ended. Try again in a moment."
 msgstr ""
 
-#: src/components/manage/LinksManager.tsx:96
+#: src/components/manage/LinksManager.tsx:103
 msgid "Who can open a book, a collection or a list of bookmarks without an account. New links are made where the book is shared."
 msgstr ""
 
-#: src/components/manage/LinksManager.tsx:119
+#: src/components/manage/LinksManager.tsx:126
 msgid "Show the links that ended, too"
 msgstr ""
 
-#: src/components/manage/LinksManager.tsx:133
+#: src/components/manage/LinksManager.tsx:140
 msgid "Loading links…"
 msgstr ""
 
-#: src/components/manage/LinksManager.tsx:137
+#: src/components/manage/LinksManager.tsx:144
 msgid "No link is open."
 msgstr ""
 
-#: src/components/manage/LinksManager.tsx:138
+#: src/components/manage/LinksManager.tsx:145
 msgid "There are no links yet."
 msgstr ""
 
 #. translators: %s: name of a person.
-#: src/components/manage/LinksManager.tsx:162
+#: src/components/manage/LinksManager.tsx:169
 #: src/components/sharing/ShareLinks.tsx:164
 #, js-format
 msgid "made by %s"
 msgstr ""
 
 #. translators: 1: what the link is called, 2: title.
-#: src/components/manage/LinksManager.tsx:177
+#: src/components/manage/LinksManager.tsx:184
 #, js-format
 msgid "End the link: %1$s, %2$s"
 msgstr ""
 
-#: src/components/manage/LinksManager.tsx:182
+#: src/components/manage/LinksManager.tsx:189
 #: src/components/sharing/ShareLinks.tsx:181
 #: src/components/sharing/ShareLinks.tsx:235
 msgid "End"
@@ -18808,7 +18808,7 @@ msgstr ""
 #. translators: %d: number of works that credit a person.
 #. translators: %d: number of works.
 #: src/components/modals/merge/MergeChanges.tsx:97
-#: src/components/sharing/SharedPage.tsx:116
+#: src/components/sharing/SharedPage.tsx:119
 #, js-format
 msgid "%d work"
 msgid_plural "%d works"
@@ -21462,24 +21462,24 @@ msgid "ran out on %s"
 msgstr ""
 
 #: src/components/sharing/linkWords.ts:18
-msgid "rests: whoever made it may not share this any more"
+msgid "rests: this is not published, or whoever made the link may not share it any more"
 msgstr ""
 
-#: src/components/sharing/linkWords.ts:21
+#: src/components/sharing/linkWords.ts:24
 #, js-format
 msgid "until %s"
 msgstr ""
 
-#: src/components/sharing/linkWords.ts:22
+#: src/components/sharing/linkWords.ts:25
 msgid "without an end"
 msgstr ""
 
-#: src/components/sharing/linkWords.ts:28
+#: src/components/sharing/linkWords.ts:31
 #, js-format
 msgid "last opened on %s"
 msgstr ""
 
-#: src/components/sharing/linkWords.ts:29
+#: src/components/sharing/linkWords.ts:32
 msgid "not opened yet"
 msgstr ""
 
@@ -21493,43 +21493,43 @@ msgstr ""
 msgid "You can open this until %s."
 msgstr ""
 
-#: src/components/sharing/SharedPage.tsx:64
+#: src/components/sharing/SharedPage.tsx:67
 msgid "This link does not open anything any more"
 msgstr ""
 
-#: src/components/sharing/SharedPage.tsx:66
+#: src/components/sharing/SharedPage.tsx:69
 msgid "Ask the person who sent it to you for a new one."
 msgstr ""
 
-#: src/components/sharing/SharedPage.tsx:73
+#: src/components/sharing/SharedPage.tsx:76
 msgid "That did not work"
 msgstr ""
 
-#: src/components/sharing/SharedPage.tsx:75
+#: src/components/sharing/SharedPage.tsx:78
 msgid "The link could not be opened just now."
 msgstr ""
 
-#: src/components/sharing/SharedPage.tsx:136
+#: src/components/sharing/SharedPage.tsx:140
 msgid "The rest could not be loaded just now. Try again."
 msgstr ""
 
-#: src/components/sharing/SharedPage.tsx:153
+#: src/components/sharing/SharedPage.tsx:157
 msgid "This link is not complete"
 msgstr ""
 
-#: src/components/sharing/SharedPage.tsx:155
+#: src/components/sharing/SharedPage.tsx:159
 msgid "Its last part is missing, the one after the # sign. Open the whole link, as it was sent to you."
 msgstr ""
 
-#: src/components/sharing/SharedPage.tsx:202
+#: src/components/sharing/SharedPage.tsx:206
 msgid "There is nothing here"
 msgstr ""
 
-#: src/components/sharing/SharedPage.tsx:204
+#: src/components/sharing/SharedPage.tsx:208
 msgid "Open what was shared with you"
 msgstr ""
 
-#: src/components/sharing/SharedWork.tsx:46
+#: src/components/sharing/SharedWork.tsx:54
 msgid "This work could not be opened with your link."
 msgstr ""
 

@@ -170,6 +170,10 @@ $makers = array( 'private' => $author, 'members' => $editor, 'draft' => $editor,
 $good   = array();
 $ended  = array();
 $past   = array();
+// A draft gets none; links made while it was published stay with it.
+list( $status, $data ) = share_call( $editor, 'POST', '/share-links', array( 'type' => 'item', 'id' => $targets['draft']['id'] ) );
+share_assert( 403 === $status && 'share_link_forbidden' === $data['code'], 'a draft is not lent: ' . wp_json_encode( $data ) );
+$wpdb->update( $items, array( 'status' => 'publish' ), array( 'id' => $targets['draft']['id'] ) );
 foreach ( $targets as $name => $target ) {
 	$on           = 'part' === $name ? $targets['private']['id'] : $target['id'];
 	$good[ $name ]  = share_make( $makers[ $name ], 'item', $on )[0];
@@ -180,6 +184,7 @@ foreach ( $targets as $name => $target ) {
 	$wpdb->update( $table, array( 'ends_at' => '2020-01-01 00:00:00' ), array( 'link_uuid' => $past[ $name ][1] ) );
 	$past[ $name ] = $past[ $name ][0];
 }
+$wpdb->update( $items, array( 'status' => 'draft' ), array( 'id' => $targets['draft']['id'] ) );
 $other_objects = share_make( $author, 'item', $another['id'] )[0];
 
 /** A collection with its members. */
@@ -279,6 +284,17 @@ share_row( 'a maker who lost the right', $targets, $good, array() );
 $wpdb->query( $wpdb->prepare( "UPDATE {$items} SET author_id = %d WHERE author_id = %d", $author, $other ) );
 ( new WP_User( $editor ) )->set_role( 'editor' );
 echo "Table asked.\n";
+
+// In a closed library a cover that is kept from strangers comes with the link, also of a work that is not private.
+update_option( 'free_library_catalogue_visibility', 'members_only' );
+$wpdb->update( $items, array( 'thumbnail_path' => 'protected-local://share/cover.png' ), array( 'id' => $targets['members']['id'] ) );
+$item = (array) share_http( share_url( "/items/{$targets['members']['id']}" ), $good['members'] )['data'];
+foreach ( array( 'thumbnail_url', 'cover_url' ) as $field ) {
+	if ( ! str_contains( (string) ( $item[ $field ] ?? '' ), 'media_cap=' ) ) {
+		$wrong[] = "{$field} of a protected cover: " . wp_json_encode( $item[ $field ] ?? null );
+	}
+}
+delete_option( 'free_library_catalogue_visibility' );
 
 // Signed media addresses work without the header while the link is open, and stop at once.
 list( $token, $uuid ) = share_make( $author, 'item', $targets['private']['id'] );

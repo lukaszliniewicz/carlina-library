@@ -23138,10 +23138,6 @@ msgstr ""
 msgid "ran out on %s"
 msgstr ""
 
-#: src/components/sharing/linkWords.ts:18
-msgid "rests: whoever made it may not share this any more"
-msgstr ""
-
 #: src/components/sharing/linkWords.ts:21
 #, js-format
 msgid "until %s"
@@ -23308,4 +23304,8 @@ msgstr ""
 
 #: src/components/sharing/ShareLinks.tsx:350
 msgid "Show the links that ended"
+msgstr ""
+
+#: src/components/sharing/linkWords.ts:18
+msgid "rests: this is not published, or whoever made the link may not share it any more"
 msgstr ""
