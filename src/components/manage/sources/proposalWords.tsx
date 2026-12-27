@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { __, _n, sprintf, _x } from '@wordpress/i18n';
 import { getItemLanguageLabel } from '../../item-view/languagePresentation';
 import type {
+    Checked,
     Draft,
     ItemRef,
     Match,
@@ -19,6 +20,7 @@ export const filterLabel = (filter: ReviewFilter): string =>
         in_library: __('Perhaps in the Library', 'free-library'),
         copies: __('Copies', 'free-library'),
         check: __('Worth a look', 'free-library'),
+        by_agent: __('Checked by an agent', 'free-library'),
         skipped: __('Skipped', 'free-library'),
         added: __('Added', 'free-library'),
     })[filter];
@@ -215,6 +217,55 @@ function draftLine({ state, item }: Draft): ReactNode {
     );
 }
 
+/** What an agent corrected and what it could not settle, a line for each. */
+function checkedLines({ was, why, unsure }: Checked): { key: string; line: ReactNode }[] {
+    const changes = Object.entries(was).map(([field, before]) => {
+        const value = Array.isArray(before) ? before.join(', ') : before;
+        return value
+            ? sprintf(
+                  /* translators: 1: a detail such as "year", 2: what it was before. */
+                  _x('%1$s (was %2$s)', 'corrected detail of a book', 'free-library'),
+                  detailName(field),
+                  value,
+              )
+            : sprintf(
+                  /* translators: %s: a detail such as "year". */
+                  _x('%s (was empty)', 'corrected detail of a book', 'free-library'),
+                  detailName(field),
+              );
+    });
+    const lines: { key: string; line: ReactNode }[] = [];
+    if (changes.length)
+        lines.push({
+            key: 'agent',
+            line: (
+                <>
+                    {sprintf(
+                        /* translators: %s: corrected details, such as "year (was 2004), publisher (was empty)". */
+                        __('An agent corrected: %s', 'free-library'),
+                        changes.join(', '),
+                    )}
+                    {why && (
+                        <span dir="auto" className="block fl-text-muted">
+                            {why}
+                        </span>
+                    )}
+                </>
+            ),
+        });
+    if (unsure)
+        lines.push({
+            key: 'agent unsure',
+            line: (
+                <>
+                    {__('An agent could not settle:', 'free-library')}{' '}
+                    <span dir="auto">{unsure}</span>
+                </>
+            ),
+        });
+    return lines;
+}
+
 /** What a person should know before deciding, one line each. */
 export function remarks(
     row: Proposal,
@@ -285,6 +336,7 @@ export function remarks(
                 row.looked_up.map(detailName).join(', '),
             ),
         });
+    if (row.checked) lines.push(...checkedLines(row.checked));
     const hasEditor = row.contributors.some((person) => person.role === 'editor');
     if (!row.authors.length && !hasEditor && !row.edited.includes('authors'))
         lines.push({ key: 'authors', line: __('No author found', 'free-library') });

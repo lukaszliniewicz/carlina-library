@@ -8,6 +8,9 @@ spare.
 If you have a WordPress site already, install the plugin there instead (see the
 [README](../README.md)).
 
+An assistant can do all of this for you, up to the checked details of your books:
+see [Setting up a library with an agent](WITH_AN_AGENT.md).
+
 > The image is not published yet. Until then, build it from the sources as
 > described under [Building the image](#building-the-image).
 

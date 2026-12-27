@@ -25,6 +25,9 @@ interface Draft {
     isbn: string;
     doi: string;
     item_type: string;
+    publisher: string;
+    series: string;
+    series_index: string;
 }
 
 const draftOf = (row: Proposal): Draft => ({
@@ -35,6 +38,9 @@ const draftOf = (row: Proposal): Draft => ({
     isbn: row.isbn ?? '',
     doi: row.doi ?? '',
     item_type: row.item_type ?? '',
+    publisher: row.publisher ?? '',
+    series: row.series ?? '',
+    series_index: row.series_index ?? '',
 });
 
 const names = (lines: string): string[] =>
@@ -43,12 +49,23 @@ const names = (lines: string): string[] =>
         .map((line) => line.trim())
         .filter(Boolean);
 
+/** The details that are one line of text. */
+const LINES = [
+    'title',
+    'published',
+    'language',
+    'isbn',
+    'doi',
+    'publisher',
+    'series',
+    'series_index',
+] as const;
+
 /** Only what the person changed, so that later scans can still improve the rest. */
 function changes(row: Proposal, draft: Draft): ProposalEdits {
     const before = draftOf(row);
     const edits: ProposalEdits = {};
-    for (const key of ['title', 'published', 'language', 'isbn', 'doi'] as const)
-        if (draft[key].trim() !== before[key]) edits[key] = draft[key].trim();
+    for (const key of LINES) if (draft[key].trim() !== before[key]) edits[key] = draft[key].trim();
     if (draft.item_type !== before.item_type)
         edits.item_type = draft.item_type as ProposalFields['item_type'] | '';
     if (names(draft.authors).join('\n') !== before.authors) edits.authors = names(draft.authors);
@@ -155,8 +172,11 @@ export function ProposalEdit({ row: given, saving, error, onSave, onClose, onDir
                 {(
                     [
                         ['published', __('Year or date', 'free-library')],
+                        ['publisher', __('Publisher', 'free-library')],
                         ['isbn', __('ISBN', 'free-library')],
                         ['doi', __('DOI', 'free-library')],
+                        ['series', __('Series', 'free-library')],
+                        ['series_index', __('Number in the series', 'free-library')],
                     ] as const
                 ).map(([field, label]) => (
                     <div key={field}>
@@ -166,7 +186,7 @@ export function ProposalEdit({ row: given, saving, error, onSave, onClose, onDir
                         <input
                             id={id(field)}
                             type="text"
-                            maxLength={191}
+                            maxLength={field === 'series_index' ? 32 : 191}
                             className={inputClass}
                             value={draft[field]}
                             onChange={set(field)}

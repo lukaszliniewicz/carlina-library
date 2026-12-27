@@ -194,13 +194,13 @@ option.
 
 ### Optional connections
 
-| Connection            | What it adds                                               | How to switch it on                                                                                                                         |
-| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| BuddyPress            | Group libraries, activity and member directories           | Install BuddyPress; the Library notices it                                                                                                  |
-| Google Drive          | Keeping files and covers in Drive                          | Add a Google OAuth client in **Settings**, then connect the Drive account                                                                   |
-| YouTube               | Uploading and playing videos, with captions                | Add YouTube OAuth credentials in **Settings**, then connect the account                                                                     |
-| Google Books          | Book details for cataloguing                               | Add a Google Books API key; without one, Open Library is used                                                                               |
-| An AI assistant (MCP) | Searching, cataloguing and organising through an assistant | Create an Application Password for the assistant's user and point the MCP client at `https://your-site.example/wp-json/free-library/v1/mcp` |
+| Connection            | What it adds                                                                                                 | How to switch it on                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| BuddyPress            | Group libraries, activity and member directories                                                             | Install BuddyPress; the Library notices it                                                                                                  |
+| Google Drive          | Keeping files and covers in Drive                                                                            | Add a Google OAuth client in **Settings**, then connect the Drive account                                                                   |
+| YouTube               | Uploading and playing videos, with captions                                                                  | Add YouTube OAuth credentials in **Settings**, then connect the account                                                                     |
+| Google Books          | Book details for cataloguing                                                                                 | Add a Google Books API key; without one, Open Library is used                                                                               |
+| An AI assistant (MCP) | Searching, cataloguing and organising through an assistant, and [taking in a library](docs/WITH_AN_AGENT.md) | Create an Application Password for the assistant's user and point the MCP client at `https://your-site.example/wp-json/free-library/v1/mcp` |
 
 [External services](docs/EXTERNAL_SERVICES.md) lists every outside service the
 plugin can contact, what it sends and how to turn it off.

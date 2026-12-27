@@ -12,6 +12,7 @@ import FilterChip from '../../ui/FilterChip';
 import { LoadingStatus } from '../../ui/LoadingStatus';
 import SearchField from '../../ui/SearchField';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
+import { CheckRuns } from './CheckRuns';
 import { Pages } from './Pages';
 import { ProposalEdit } from './ProposalEdit';
 import { ProposalRow } from './ProposalRow';
@@ -342,6 +343,11 @@ export function ReviewList({
         ? filter !== 'copies' && filter !== 'in_library'
         : chosen.some((row) => row.kind !== 'duplicate_file');
 
+    // The works of a list have no copies, and most libraries have no agent.
+    const offered = (each: ReviewPlace['filter']) =>
+        !(each === 'copies' && imported) &&
+        !(each === 'by_agent' && filter !== 'by_agent' && !list?.counts.by_agent);
+
     const action = (name: ProposalAction, text: string, className: string) => (
         <button
             type="button"
@@ -373,7 +379,7 @@ export function ReviewList({
                     aria-label={__('Show', 'free-library')}
                     className="flex flex-wrap gap-2"
                 >
-                    {REVIEW_FILTERS.filter((each) => !imported || each !== 'copies').map((each) => (
+                    {REVIEW_FILTERS.filter(offered).map((each) => (
                         <FilterChip
                             key={each}
                             pressed={filter === each}
@@ -435,6 +441,17 @@ export function ReviewList({
                         {__('Try again', 'free-library')}
                     </button>
                 </p>
+            )}
+            {filter === 'by_agent' && (
+                <CheckRuns
+                    client={client.checks}
+                    source={source}
+                    disabled={busy}
+                    onUndone={(sentence) => {
+                        tell(sentence);
+                        setAttempt((value) => value + 1);
+                    }}
+                />
             )}
             {!list && !error && <LoadingStatus label={__('Loading works…', 'free-library')} />}
             {list && !error && !rows.length && !beyond && (
@@ -531,6 +548,21 @@ export function ReviewList({
                                                     'accept',
                                                     answer.done,
                                                     answer.changed_count,
+                                                );
+                                            })
+                                        }
+                                        onUncheck={() =>
+                                            void work(async () => {
+                                                const fields = Object.keys(row.checked?.was ?? {});
+                                                await client.edit(
+                                                    row,
+                                                    Object.fromEntries(
+                                                        fields.map((field) => [field, null]),
+                                                    ),
+                                                );
+                                                return __(
+                                                    'The details are as they were.',
+                                                    'free-library',
                                                 );
                                             })
                                         }

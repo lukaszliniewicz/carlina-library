@@ -1,0 +1,144 @@
+/** What an agent checked in this source, and the way back. */
+import { useCallback, useEffect, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { useNotifications } from '../../../contexts/NotificationsContext';
+import { secondaryButtonClass } from '../../ui/buttonStyles';
+import type { CheckRun, ChecksClient } from './checksClient';
+import { count, errorSentence, moment } from './sourceWords';
+
+/** What came of one check, such as "120 checked, 85 corrected, 12 not settled". */
+function outcome({ state, counts }: CheckRun): string {
+    if (state === 'undone') return __('Taken back.', 'free-library');
+    const parts = [
+        /* translators: %s: number of works. */
+        sprintf(__('%s checked', 'free-library'), count(counts.checked)),
+        /* translators: %s: number of works. */
+        sprintf(__('%s corrected', 'free-library'), count(counts.changed)),
+    ];
+    if (counts.unsure)
+        /* translators: %s: number of works. */
+        parts.push(sprintf(__('%s not settled', 'free-library'), count(counts.unsure)));
+    if (counts.waiting)
+        /* translators: %s: number of works. */
+        parts.push(sprintf(__('%s still to check', 'free-library'), count(counts.waiting)));
+    return parts.join(', ');
+}
+
+function undoneSentence(undone: number, kept: number): string {
+    const sentence = sprintf(
+        /* translators: %s: number of works. */
+        _n(
+            'The details of %s work are as they were.',
+            'The details of %s works are as they were.',
+            undone,
+            'free-library',
+        ),
+        count(undone),
+    );
+    if (!kept) return sentence;
+    return `${sentence} ${sprintf(
+        /* translators: %s: number of works. */
+        _n(
+            '%s is in the Library already and stays as it is.',
+            '%s are in the Library already and stay as they are.',
+            kept,
+            'free-library',
+        ),
+        count(kept),
+    )}`;
+}
+
+interface Props {
+    client: ChecksClient;
+    source: string;
+    disabled: boolean;
+    /** Called with a sentence once the works have changed. */
+    onUndone: (sentence: string) => void;
+}
+
+export function CheckRuns({ client, source, disabled, onUndone }: Props) {
+    const { confirm } = useNotifications();
+    const [runs, setRuns] = useState<CheckRun[]>([]);
+    const [error, setError] = useState('');
+    const [working, setWorking] = useState(false);
+
+    const read = useCallback(
+        () =>
+            client.runs(source).then(
+                (answer) => setRuns(answer.runs),
+                (reason: unknown) => setError(errorSentence(reason)),
+            ),
+        [client, source],
+    );
+    useEffect(() => void read(), [read]);
+
+    const undo = async ({ run }: CheckRun) => {
+        const sure = await confirm({
+            message: __(
+                'Take back what the agent corrected in this check? What people have corrected since stays, and so do works that were added.',
+                'free-library',
+            ),
+            confirmLabel: __('Take back', 'free-library'),
+        });
+        if (!sure) return;
+        setWorking(true);
+        setError('');
+        let undone = 0;
+        try {
+            let answer = await client.undo(run);
+            undone += answer.undone;
+            // An answer that took nothing back would repeat itself for ever.
+            while (answer.more && answer.undone > 0) {
+                answer = await client.undo(run);
+                undone += answer.undone;
+            }
+            onUndone(undoneSentence(undone, answer.kept));
+        } catch (reason) {
+            setError(errorSentence(reason));
+        }
+        await read();
+        setWorking(false);
+    };
+
+    if (!runs.length && !error) return null;
+    return (
+        <section aria-labelledby="fl-check-runs" className="mt-6">
+            <h3 id="fl-check-runs" className="m-0 text-base font-bold fl-text-text">
+                {__('Checks by an agent', 'free-library')}
+            </h3>
+            <ul className="m-0 mt-2 list-none space-y-2 p-0">
+                {runs.map((run) => (
+                    <li
+                        key={run.run}
+                        className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm fl-text-text"
+                    >
+                        <span className="min-w-0 break-words">
+                            {sprintf(
+                                /* translators: 1: date and time, 2: name of a person. */
+                                __('%1$s, for %2$s:', 'free-library'),
+                                moment(run.created_at),
+                                run.by,
+                            )}{' '}
+                            {outcome(run)}
+                        </span>
+                        {run.state !== 'undone' && run.counts.changed > 0 && (
+                            <button
+                                type="button"
+                                className={secondaryButtonClass}
+                                disabled={disabled || working}
+                                onClick={() => void undo(run)}
+                            >
+                                {__('Take back', 'free-library')}
+                            </button>
+                        )}
+                    </li>
+                ))}
+            </ul>
+            {error && (
+                <p role="alert" className="m-0 mt-2 text-sm fl-text-danger">
+                    {error}
+                </p>
+            )}
+        </section>
+    );
+}

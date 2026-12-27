@@ -7,6 +7,7 @@ export const REVIEW_FILTERS = [
     'in_library',
     'copies',
     'check',
+    'by_agent',
     'skipped',
     'added',
 ] as const;

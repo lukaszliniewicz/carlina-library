@@ -246,7 +246,7 @@ be changed; a save that sends these keys back ignores them.
 - `name` is the name the file came with, as it was; for details from a list, the name of the list's file.
 - `by` is `null` when nobody is known; its `name` is empty when the account is gone.
 - `size`, `content_hash` (`sha256:` or `xxh128:`), `drive`, `folder`, `modified`, `fields`, `lookups` and `stored_hash` appear only when known.
-  `fields` says for each detail where it came from (`file_name`, `opf`, `pdf_info`, `catalogue`, `lookup` or `entered`).
+  `fields` says for each detail where it came from (`file_name`, `opf`, `pdf_info`, `catalogue`, `lookup`, `agent` or `entered`).
 
 In editable item reads, a version with `source_type` `source_object` also has
 `file_state`: `there`, `gone` (the file is missing or its source was removed) or

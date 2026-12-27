@@ -111,6 +111,12 @@
             "classification": "public"
         },
         {
+            "id": "agent-setup-document",
+            "match": "docs/WITH_AN_AGENT.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
             "id": "container-settings-example",
             "match": "container/env.example",
             "match_type": "exact",
