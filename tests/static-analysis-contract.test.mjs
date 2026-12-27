@@ -151,7 +151,9 @@ test('the PHP CI lane audits dependencies and runs bounded PHPStan', async () =>
     const fileSection = (config, section) => {
         const block =
             config.match(new RegExp(`^\\t${section}:\\n((?:\\t\\t- .*\\n)+)`, 'm'))?.[1] ?? '';
-        return [...block.matchAll(/\.\.\/\.\.\/((?:free-library|theme)\/[^\s]+)/g)].map(([, path]) => path);
+        return [...block.matchAll(/\.\.\/\.\.\/((?:free-library|theme)\/[^\s]+)/g)].map(
+            ([, path]) => path,
+        );
     };
     const normalPaths = fileSection(phpstanConfig, 'paths');
     const strictPaths = fileSection(phpstanStrictConfig, 'paths');
