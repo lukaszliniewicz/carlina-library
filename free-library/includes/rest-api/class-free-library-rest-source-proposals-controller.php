@@ -598,13 +598,14 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	 * Where the draft of an accepted work stands.
 	 *
 	 * @param array<string,mixed> $row Stored row.
-	 * @return array{state:string,item:array<string,mixed>|null}|null Null unless the work was accepted.
+	 * @return array{state:string,item:array<string,mixed>|null,attached:bool}|null Null unless the work was accepted.
 	 */
 	private function draft( array $row ): ?array {
 		if ( 'accepted' === $row['state'] ) {
 			return array(
-				'state' => 'creating',
-				'item'  => null,
+				'state'    => 'creating',
+				'item'     => null,
+				'attached' => false,
 			);
 		}
 		if ( 'applied' !== $row['state'] || null === $row['reservation'] ) {
@@ -614,8 +615,10 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		$seen    = $item_id ? $this->seen_to_edit( $item_id ) : null;
 		$state   = 'withdrawing' === $row['reservation']['state'] ? 'taking_back' : 'made';
 		return array(
-			'state' => null === $seen ? 'gone' : $state,
-			'item'  => $seen,
+			'state'    => null === $seen ? 'gone' : $state,
+			'item'     => $seen,
+			// The item was there before, and only got the files.
+			'attached' => isset( $row['reservation']['progress']['target_item_id'] ),
 		);
 	}
 

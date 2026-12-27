@@ -932,8 +932,8 @@ final class Free_Library_Source_Composition {
 						}
 					}
 				},
-				'lock_item' => static function ( int $item_id ): ?callable {
-					if ( true !== Free_Library_Media_Storage_Migration::acquire_item_storage_lock( $item_id ) ) {
+				'lock_item' => static function ( int $item_id, int $wait = 5 ): ?callable {
+					if ( true !== Free_Library_Media_Storage_Migration::acquire_item_storage_lock( $item_id, $wait ) ) {
 						return null;
 					}
 					return static function () use ( $item_id ): void {

@@ -36,7 +36,7 @@ interrupted, and the person has to be able to undo a run that went wrong.
    the job again, because the runner sets aside a job queued for an earlier configuration.
 8. **Publishing added drafts needs no job.** `publish` saves each draft through the item write service, in the request
    and in time slices, with the person's right to publish and edit that item, and posts nothing to activity. A work
-   that cannot be published is counted and stays a draft; a published one is not deleted by taking it back.
+   that cannot be published is counted and stays a draft, and a draft that only got files from here is not published; a published one is not deleted by taking it back.
 
 ## Consequences
 

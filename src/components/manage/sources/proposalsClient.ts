@@ -16,6 +16,8 @@ export interface Draft {
         | { item_id: number; title: string; status: string; url: string; edit_url: string }
         | { hidden: true }
         | null;
+    /** The item was there before, and only got the files. */
+    attached: boolean;
 }
 
 export interface ProposalFile {

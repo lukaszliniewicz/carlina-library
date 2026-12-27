@@ -44,7 +44,6 @@ final class Free_Library_Source_Review_Store {
 	const MAX_SEARCH_LENGTH     = 200;
 	const SEARCH_CHUNK          = 500;
 	const DECIDE_SECONDS        = 10;
-	const PUBLISH_PATIENCE      = 30;
 	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added' );
 	const ACTIONS               = array( 'skip', 'ignore', 'restore', 'accept', 'attach', 'take_back', 'publish' );
 	/** Actions that lead to items, and so ask for the right to create them. */
@@ -396,8 +395,7 @@ final class Free_Library_Source_Review_Store {
 	 * After DECIDE_SECONDS it answers `more`, but only once it has published
 	 * something, so that works which cannot be published never hold up the
 	 * rest. Each such request tries them again, so those of `all` are told only
-	 * by the answer that reaches the end of the list. When works are busy, each
-	 * takes a while to fail: after PUBLISH_PATIENCE it stops trying.
+	 * by the answer that reaches the end of the list.
 	 *
 	 * @param array<string,string>     $tables    Table names.
 	 * @param array<array-key,mixed>|null $selection The `all` of the request, or null for named rows.
@@ -410,7 +408,6 @@ final class Free_Library_Source_Review_Store {
 		$done   = 0;
 		$failed = array();
 		$more   = false;
-		$start  = call_user_func( $this->seconds );
 		if ( null === $selection ) {
 			$eligible = self::eligible( $tables, 'publish' );
 			$uuids    = array_map( 'strval', array_keys( $revisions ) );
@@ -422,9 +419,6 @@ final class Free_Library_Source_Review_Store {
 				return self::failure( 'transient_failure', 'unavailable' );
 			}
 			foreach ( $rows as $row ) {
-				if ( call_user_func( $this->seconds ) >= $start + self::PUBLISH_PATIENCE ) {
-					break;
-				}
 				if ( '1' === (string) $row['eligible'] && (int) $row['revision'] === $revisions[ $row['proposal_uuid'] ] && $this->published( $tables, $actor, $row ) ) {
 					++$done;
 					unset( $revisions[ $row['proposal_uuid'] ] );
@@ -436,7 +430,8 @@ final class Free_Library_Source_Review_Store {
 		if ( isset( $selected['failure'] ) ) {
 			return $selected['failure'];
 		}
-		$after = 0;
+		$deadline = call_user_func( $this->seconds ) + self::DECIDE_SECONDS;
+		$after    = 0;
 		do {
 			$rows = $this->rows(
 				"SELECT p.id, p.proposal_uuid, p.payload, {$item} FROM {$tables['proposals']} p WHERE {$selected['where']} AND p.id > %d ORDER BY p.id ASC LIMIT %d",
@@ -454,13 +449,9 @@ final class Free_Library_Source_Review_Store {
 				if ( ! self::has_words( (string) $row['payload'], $selected['words'] ) ) {
 					continue;
 				}
-				$passed = call_user_func( $this->seconds ) - $start;
-				if ( $done > 0 && $passed >= self::DECIDE_SECONDS ) {
+				if ( $done > 0 && call_user_func( $this->seconds ) >= $deadline ) {
 					$more = true;
 					break 2;
-				}
-				if ( $passed >= self::PUBLISH_PATIENCE ) {
-					return self::failure( 'transient_failure', 'unavailable' );
 				}
 				if ( $this->published( $tables, $actor, $row ) ) {
 					++$done;
@@ -475,14 +466,18 @@ final class Free_Library_Source_Review_Store {
 	/**
 	 * Publish one item. Whatever goes wrong with it stays with it.
 	 *
-	 * Somebody may have taken the work back since its row was read.
+	 * Somebody may have taken the work back since its row was read. A cover still
+	 * to come would be lost to the save, so its draft waits for it.
 	 *
 	 * @param array<string,string>  $tables Table names.
 	 * @param int                   $actor  Who publishes.
 	 * @param array<string,?string> $row    Proposal with `id` and `item_id`.
 	 */
 	private function published( array $tables, int $actor, array $row ): bool {
-		$still = $this->rows( "SELECT p.id FROM {$tables['proposals']} p WHERE p.id = %d AND " . self::eligible( $tables, 'publish' ), array( (int) $row['id'] ) );
+		$still = $this->rows(
+			"SELECT p.id FROM {$tables['proposals']} p INNER JOIN {$tables['reservations']} c ON c.proposal_id = p.id WHERE p.id = %d AND INSTR( c.progress, '\"cover\":\"pending\"' ) = 0 AND " . self::eligible( $tables, 'publish' ),
+			array( (int) $row['id'] )
+		);
 		if ( array() === (array) $still ) {
 			return false;
 		}
@@ -933,8 +928,8 @@ final class Free_Library_Source_Review_Store {
 			'attach'    => "p.proposal_state = 'open' AND p.proposal_kind IN ( 'new_work', 'known_work' ) AND {$scanned}",
 			// One being taken back is not taken again.
 			'take_back' => "p.proposal_state = 'applied' AND EXISTS (SELECT 1 FROM {$tables['reservations']} w WHERE w.proposal_id = p.id AND w.reservation_state = 'applied')",
-			// A cover still to come would be lost to the save, so its draft waits for it.
-			'publish'   => "p.proposal_state = 'applied' AND EXISTS (SELECT 1 FROM {$tables['reservations']} w INNER JOIN {$tables['items']} i ON i.id = w.item_id WHERE w.proposal_id = p.id AND w.reservation_state = 'applied' AND INSTR( w.progress, '\"cover\":\"pending\"' ) = 0 AND i.status = 'draft')",
+			// A draft that somebody else began and that only got files from here is not this list's to publish.
+			'publish'   => "p.proposal_state = 'applied' AND EXISTS (SELECT 1 FROM {$tables['reservations']} w INNER JOIN {$tables['items']} i ON i.id = w.item_id WHERE w.proposal_id = p.id AND w.reservation_state = 'applied' AND INSTR( w.progress, '\"target_item_id\"' ) = 0 AND i.status = 'draft')",
 		);
 		// Nothing is decided about the works of a source that is being removed.
 		return $rules[ $action ] . " AND NOT EXISTS (SELECT 1 FROM {$tables['sources']} q WHERE q.id = p.source_id AND q.readiness_state = 'quarantined')";

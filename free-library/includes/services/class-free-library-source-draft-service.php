@@ -100,7 +100,8 @@ final class Free_Library_Source_Draft_Service {
 	 * @return bool False when it is no draft, may not be edited by this person, is busy, or the save was refused.
 	 */
 	public function publish( int $actor, int $item_id ): bool {
-		$release = call_user_func( $this->ports['lock_item'], $item_id );
+		// Many are waiting: one that is busy is left for the next time.
+		$release = call_user_func( $this->ports['lock_item'], $item_id, 0 );
 		if ( null === $release ) {
 			return false;
 		}

@@ -196,6 +196,7 @@ const keptSentence = (reason: string): string =>
 /** Whether the work has arrived and waits to be published. */
 export const isDraft = ({ draft }: Proposal): boolean =>
     draft?.state === 'made' &&
+    !draft.attached &&
     !!draft.item &&
     'status' in draft.item &&
     draft.item.status === 'draft';
@@ -346,15 +347,27 @@ export function doneSentence(action: ProposalAction, done: number, changed: numb
     }[action]();
     const first = done || !changed ? sprintf(said, number) : '';
     if (!changed) return first;
-    const left = sprintf(
-        /* translators: %s: number of works. */
-        _n(
-            '%s had changed in the meantime and was left as it is.',
-            '%s had changed in the meantime and were left as they are.',
-            changed,
-            'free-library',
-        ),
-        count(changed),
-    );
+    const left =
+        action === 'publish'
+            ? sprintf(
+                  /* translators: %s: number of works. */
+                  _n(
+                      '%s work could not be published now and was left as it is.',
+                      '%s works could not be published now and were left as they are.',
+                      changed,
+                      'free-library',
+                  ),
+                  count(changed),
+              )
+            : sprintf(
+                  /* translators: %s: number of works. */
+                  _n(
+                      '%s had changed in the meantime and was left as it is.',
+                      '%s had changed in the meantime and were left as they are.',
+                      changed,
+                      'free-library',
+                  ),
+                  count(changed),
+              );
     return first ? `${first} ${left}` : left;
 }

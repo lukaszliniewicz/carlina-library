@@ -22611,3 +22611,9 @@ msgstr ""
 #: src/components/manage/sources/ReviewList.tsx:333
 msgid "Everybody who logs in can then find them in the catalogue."
 msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:353
+#, js-format
+msgid "%s work could not be published now and was left as it is."
+msgid_plural "%s works could not be published now and were left as they are."
+msgstr[0] ""

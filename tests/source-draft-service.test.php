@@ -218,6 +218,8 @@ final class Draft_World {
 	public array $cover    = array( 'state' => 'ok', 'bytes' => 'image' );
 	public ?string $staged = 'temp/u7-abcdefabcdef-epub-cover.jpg';
 	public int $releases   = 0;
+	/** Seconds each lock was waited for. */
+	public array $waits    = array();
 	/** Whether somebody else holds the lock of the item. */
 	public bool $busy = false;
 	/** A real cover reader, in place of the answers above. */
@@ -276,8 +278,11 @@ final class Draft_World {
 				'discard'   => function ( array $paths ): void {
 					$this->discarded[] = $paths;
 				},
-				'lock_item' => fn( int $item ): ?callable => $this->busy ? null : function (): void {
-					++$this->releases;
+				'lock_item' => function ( int $item, int $wait = 5 ): ?callable {
+					$this->waits[] = $wait;
+					return $this->busy ? null : function (): void {
+						++$this->releases;
+					};
 				},
 				'announce'  => true,
 			)
@@ -1147,14 +1152,14 @@ foreach ( $rows as $title => $row ) {
 }
 // All of them finds only what can be published, and tells what then could not be.
 $result = $publish( $world );
-proposal_store_same( array( 'ok', 2, 3, false ), $answer( $result ), 'the busy one and the one named at an old revision now; those refused, broken or forbidden are counted' );
+proposal_store_same( array( 'ok', 2, 4, false ), $answer( $result ), 'the busy one and the one named at an old revision now; those refused, broken, forbidden or without their cover are counted' );
 proposal_store_same( 'forbidden', $world->review->decide( 'publish', array( $rows['Refused'] ), 5 )['reason_code'], 'a reader publishes nothing' );
 
 // All of them, in slices of the time there is: what cannot be published never holds up the rest.
 list( $world, $items )  = $added( array( 'A', 'B', 'C', 'D', 'E' ) );
 $world->forbidden       = array( $items['A'], $items['B'] );
 $up_to                  = $world->review->list()['up_to_id'];
-$world->review->tick    = 9.0;
+$world->review->tick    = 20.0;
 foreach ( array( array( 'ok', 1, 0, true ), array( 'ok', 1, 0, true ), array( 'ok', 1, 2, false ), array( 'ok', 0, 2, false ) ) as $call => $expected ) {
 	proposal_store_same( $expected, $answer( $world->review->decide_all( 'publish', 'added', $up_to ) ), "call {$call}" );
 }
@@ -1163,16 +1168,16 @@ $world->review->tick = 0.0;
 $world->forbidden    = array();
 proposal_store_same( array( 'ok', 1, 0, false ), $answer( $world->review->decide_all( 'publish', 'added', $up_to, '1.epub' ) ), 'a search narrows what is meant' );
 
-// Works that are slow to fail do not keep a request for minutes.
-list( $world, $items ) = $added( array( 'A', 'B', 'C' ) );
-$world->forbidden      = array_values( $items );
-$up_to                 = $world->review->list()['up_to_id'];
-$rows                  = array_map( static fn( string $title ): array => $world->review->row( $title, 'added' ), array_keys( $items ) );
-$world->review->tick   = 16.0;
-$result                = $world->review->decide_all( 'publish', 'added', $up_to );
-proposal_store_same( array( 'unavailable', 'transient_failure' ), array( $result['state'], $result['reason_code'] ), 'all of them: try again later' );
-$world->forbidden = array();
-proposal_store_same( array( 'ok', 1, 2, false ), $answer( $world->review->decide( 'publish', $rows ) ), 'named ones: those there was no time for are counted' );
+// A draft that was there before and only got files is not published with the others, a cover that is still being made counts.
+list( $world, $items ) = $added( array( 'Made', 'Attached', 'Cover' ) );
+$row                   = $world->review->row( 'Attached', 'added' );
+$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET progress = '{\"target_item_id\":{$items['Attached']}}' WHERE item_id = {$items['Attached']}" );
+$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET progress = '{\"cover\":\"pending\"}' WHERE item_id = {$items['Cover']}" );
+$world->waits          = array();
+proposal_store_same( array( 'ok', 0, 1, false ), $answer( $world->review->decide( 'publish', array( $row ) ) ), 'not by name' );
+proposal_store_same( array( 'ok', 1, 1, false ), $answer( $publish( $world ) ), 'nor with all; the one without its cover is told' );
+proposal_store_same( array( 'publish', 'draft', 'draft' ), $statuses( $world ), 'only the draft made here is published' );
+proposal_store_same( array( 0 ), array_unique( $world->waits ), 'nobody waits for an item that is busy' );
 
 // Somebody takes a work back while others are being published.
 list( $world, $items )    = $added( array( 'First', 'Second', 'Third' ) );

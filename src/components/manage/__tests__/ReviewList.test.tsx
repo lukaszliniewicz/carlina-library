@@ -114,11 +114,14 @@ class Server {
     private decide(action: string, each: Proposal) {
         each.revision += 1;
         if (action === 'accept' || action === 'attach') {
-            Object.assign(each, { state: 'accepted', draft: { state: 'creating', item: null } });
+            Object.assign(each, {
+                state: 'accepted',
+                draft: { state: 'creating', item: null, attached: false },
+            });
             return;
         }
         if (action === 'take_back') {
-            each.draft = { state: 'taking_back', item: null };
+            each.draft = { state: 'taking_back', item: null, attached: false };
             return;
         }
         each.state = action === 'restore' ? 'open' : 'deferred';
@@ -751,6 +754,9 @@ test('a decision is told in numbers', () => {
     expect(doneSentence('restore', 1, 0)).toBe('1 work put back.');
     expect(doneSentence('skip', 1200, 0)).toBe('1,200 works skipped.');
     expect(doneSentence('skip', 0, 0)).toBe('0 works skipped.');
+    expect(doneSentence('publish', 2, 1)).toBe(
+        '2 works are in the catalogue now. 1 work could not be published now and was left as it is.',
+    );
 });
 
 const made = (number: number, changes: Record<string, unknown> = {}) => ({
@@ -763,6 +769,7 @@ const made = (number: number, changes: Record<string, unknown> = {}) => ({
         edit_url: `/edit/${number}`,
         ...changes,
     },
+    attached: false,
 });
 
 test('works are added as drafts, and looked at again until they have arrived', async () => {
@@ -881,10 +888,10 @@ test('what was added can be taken back, after a question', async () => {
     const server = new Server([
         work(1, { state: 'applied', draft: made(7, { status: 'publish' }) }),
         work(2, { state: 'applied', draft: made(8), returned: 'touched' }),
-        work(3, { state: 'applied', draft: { state: 'gone', item: null } }),
+        work(3, { state: 'applied', draft: { state: 'gone', item: null, attached: false } }),
         work(4, {
             state: 'applied',
-            draft: { state: 'made', item: { hidden: true } },
+            draft: { state: 'made', item: { hidden: true }, attached: false },
             returned: 'failed',
         }),
         work(5, { returned: 'files_changed' }),
@@ -916,9 +923,12 @@ test('drafts are published after a question that says who will find them', async
         work(1, { state: 'applied', draft: made(7, { status: 'publish' }) }),
         work(2, { state: 'applied', draft: made(8) }),
         work(3, { state: 'applied', draft: made(9) }),
+        // Somebody's own draft that only got files from here.
+        work(4, { state: 'applied', draft: { ...made(10), attached: true } }),
     ]);
     await show(server, `&review=${SOURCE}&filter=added`);
     await tick(`fl-tick-${uuid(1)}`);
+    await tick(`fl-tick-${uuid(4)}`);
     expect(host.textContent).toContain('Take back');
     expect(host.textContent).not.toContain('Publish');
     await tick(`fl-tick-${uuid(2)}`);
@@ -929,7 +939,7 @@ test('drafts are published after a question that says who will find them', async
             message: 'Publish 2 works? Everybody who logs in can then find them in the catalogue.',
         }),
     );
-    // The one that is published already is not sent.
+    // The one that is published already and the one that was there before are not sent.
     expect(sent()[0]!.data).toEqual({
         action: 'publish',
         rows: [
