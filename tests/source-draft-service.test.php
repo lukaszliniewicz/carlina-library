@@ -1358,6 +1358,7 @@ proposal_store_same( array( 'failed', 1, 2 ), array( $removal->store->mark( REMO
 $world->db->fail_after = -1;
 proposal_store_same( array(), $removal->store->next_source(), 'nothing is marked' );
 proposal_store_same( 'ok', $removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR ), 'the source is marked' );
+$world->db->exec( 'INSERT INTO wp_free_library_check_works (run_id, proposal_uuid, state) SELECT 1, proposal_uuid, \'changed\' FROM wp_free_library_source_proposals WHERE source_id = 1' );
 proposal_store_same( array( 1, 1, 1 ), array( $removal->rows( 'catalogue_sources', "id = 1 AND enabled = 0 AND readiness_state = 'quarantined' AND configuration_generation = 2 AND updated_by = " . DRAFT_ACTOR ), $removal->rows( 'source_configurations', "configuration_ref = 'config_one' AND configuration_generation = 2" ), $removal->rows( 'source_secrets' ) ), 'a new generation, its configuration with it, and no password' );
 proposal_store_same( array(), $world->store->pending( REMOVED_SOURCE, array(), 10 ), 'the apply job finds nothing to do for it' );
 proposal_store_same( array( 'skipped', 4 ), array( $world->run( $removal->work['Accepted'] )['state'], count( $world->writer->created ) ), 'and no draft is made of its works' );
@@ -1373,7 +1374,7 @@ proposal_store_assert( 1 < $removal->job(), 'the work takes more than one slice'
 proposal_store_same( array( $removal->item['Published'], $removal->item['Edited'], $removal->item['Hidden'] ), array_map( 'intval', $world->column( 'SELECT id FROM wp_free_library_items ORDER BY id' ) ), 'only the unedited draft goes' );
 proposal_store_same( array( $removal->item['Untouched'] ), $world->writer->deleted, 'by taking it back' );
 proposal_store_same( 3, $removal->rows( 'item_versions' ), 'the items that stay keep their versions' );
-foreach ( array( 'source_links', 'source_link_events', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_objects', 'source_scan_sessions', 'source_scan_entries' ) as $table ) {
+foreach ( array( 'check_works', 'source_links', 'source_link_events', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_objects', 'source_scan_sessions', 'source_scan_entries' ) as $table ) {
 	proposal_store_same( 0, $removal->rows( $table ), "nothing is left in {$table}" );
 }
 foreach ( array( 'catalogue_sources', 'source_configurations', 'source_secrets', 'durable_jobs', 'source_folders', 'source_ignores', 'source_object_analyses' ) as $table ) {

@@ -114,7 +114,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | | |
 | --- | --- |
 | Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)). Its second part, importing a list of books from a CSV, RIS or BibTeX file into the same review, is in 1.7.190 ([ADR-0194](docs/adr/0194-catalogue-files.md)). New in 1.7.192: removing a source ([ADR-0195](docs/adr/0195-removing-a-source.md)), a daily clearing of temporary previews that nothing uses, and all of step 3, storage and files. New in 1.7.193: every new upload is private, except in a library that visitors may read and whose server allows no protected folder ([ADR-0202](docs/adr/0202-uploads-are-private.md)), and all of step 4, catalogue depth: papers and chapters in the search with a page for the people they name ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md)), a record of where each file came from ([ADR-0204](docs/adr/0204-a-record-of-where-a-file-came-from.md)), Library Doctor ([ADR-0205](docs/adr/0205-library-doctor.md)), new issues of periodicals ([ADR-0206](docs/adr/0206-new-issues.md)), looking after people ([ADR-0207](docs/adr/0207-look-before-a-merge.md)), and what a contents entry is and where else the same work is printed ([ADR-0208](docs/adr/0208-what-an-entry-is.md)). New in 1.7.194: e-books and audiobooks that a program made come back, wait until somebody has looked at them, and are published with a stated right ([ADR-0209](docs/adr/0209-editions-made-by-machine.md)); recordings open in a player ([ADR-0210](docs/adr/0210-listening.md)) |
-| Next | The first two parts of step 6, a library of its own; trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library |
+| Next | Tools with which an agent takes in a library and checks what was found ([ADR-0212](docs/adr/0212-agents-take-in-a-library.md)), then step 7, sharing; trying step 3 with a real Google Drive and a commercial S3 provider; step 1's acceptance on the maintainer's own library |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | In use for sources since step 1: the source tables, the scan stores and the job runner. They are set up only when an administrator confirms it. The code that the journeys did not use is removed; its tables stay ([ADR-0196](docs/adr/0196-retire-the-unused-import-machinery.md)). |
@@ -131,8 +131,8 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 and moving files between places ([ADR-0197](docs/adr/0197-stored-files.md) to [ADR-0201](docs/adr/0201-moving-stored-files.md)) | Released in 1.7.192 |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md) to [ADR-0208](docs/adr/0208-what-an-entry-is.md)) | Released in 1.7.193 |
 | 5. Derived editions through agents | EPUBs made from scans and audiobooks attached safely, with lineage and a player; a translated book is an item of its own | Released in 1.7.194: the way back, waiting, publishing and the player ([ADR-0209](docs/adr/0209-editions-made-by-machine.md), [ADR-0210](docs/adr/0210-listening.md)) |
-| 6. A library of its own | One thing to start, a browser, and a library, with WordPress as the back end: a container image, a Compose file, a small theme and an account menu; books in a folder or on a Nextcloud, read where they are | Next: its first two parts, tried on the maintainer's own server |
-| 7. Sharing | Hashed and expiring links, invitations, moderation settings | After the first two parts of step 6 |
+| 6. A library of its own | One thing to start, a browser, and a library, with WordPress as the back end: a container image, a Compose file, a small theme and an account menu; books in a folder or on a Nextcloud, read where they are | Parts 1 and 2 built, on trial on the maintainer's own server |
+| 7. Sharing | Hashed and expiring links, invitations, moderation settings | Next, after the agent tools of step 6 |
 | 8. Agents | MCP on WordPress abilities, if the trial succeeds | Later |
 | 9. WordPress.org | A listing in the plugin directory | Later, after step 7 |
 
@@ -330,7 +330,14 @@ settings, a theme and a start script ([ADR-0211](docs/adr/0211-a-library-of-its-
    other pictures of a closed library go behind the login too, without losing them in reading apps;
    until then whoever knows the exact address of one can fetch it.
 
-Step 7 comes between parts 2 and 3 and brings the settings for a mail server, which invitations need.
+Between parts 2 and 3 comes a wish of its own: an assistant should be able to do all of this for a
+person, from installing to checked details. So everything the Sources screens do became a tool, and an
+agent can check what a scan found against the first pages of each file, in packets that the server
+hands out ([ADR-0212](docs/adr/0212-agents-take-in-a-library.md), [guide](docs/WITH_AN_AGENT.md)).
+Left for later: the same check for works that are already in the catalogue, and the setup itself as a
+tool, which comes with part 3.
+
+Step 7 comes after that, before part 3, and brings the settings for a mail server, which invitations need.
 
 Left out on purpose: a desktop program without containers, a single binary, SQLite (the plugin
 relies on MySQL's locks), packages for each app store, and several libraries in one installation.

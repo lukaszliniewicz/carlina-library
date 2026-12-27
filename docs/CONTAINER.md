@@ -8,6 +8,9 @@ spare.
 If you have a WordPress site already, install the plugin there instead (see the
 [README](../README.md)).
 
+An assistant can do all of this for you, up to the checked details of your books:
+see [Setting up a library with an agent](WITH_AN_AGENT.md).
+
 > The image is not published yet. Until then, build it from the sources as
 > described under [Building the image](#building-the-image).
 
@@ -39,9 +42,14 @@ There are three ways, and they can be combined.
   readable for everybody (`chmod -R a+rX`), or for the user with the number 33.
   On systems with SELinux, Fedora for example, the folder also needs the label
   that lets containers read it: `chcon -Rt container_file_t <folder>`.
+  Docker makes an empty folder where it finds none, so look for a misspelt name
+  if the library says that the folder is not reachable.
 - **A Nextcloud, or S3 storage.** Connect it under Sources. A server with an
   address in your own network has to be named in `LIBRARY_PRIVATE_HOSTS` first.
-  It still needs HTTPS and a certificate that the container trusts.
+  It still needs HTTPS. If its certificate comes from an authority of your own,
+  name the certificate of that authority in `LIBRARY_AUTHORITY`. The library
+  then trusts it for every server it talks to, as a computer does where such a
+  certificate is installed.
 - **Uploads**, one at a time or many.
 
 ## A name and HTTPS

@@ -1688,6 +1688,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Source_Checks_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+          "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Source_Links_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -3831,6 +3844,24 @@
       }
     },
     {
+      "key": "check_runs",
+      "suffix": "free_library_check_runs",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      }
+    },
+    {
+      "key": "check_works",
+      "suffix": "free_library_check_works",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      }
+    },
+    {
       "key": "translation_run_units",
       "suffix": "free_library_translation_run_units",
       "status": "database_service_created",
@@ -5140,6 +5171,11 @@
             "class": "Free_Library_REST_Source_Proposals_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
             "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Source_Checks_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
           },
           {
             "class": "Free_Library_REST_Source_Links_Controller",
@@ -7397,6 +7433,105 @@
           }
         },
         {
+          "route_template": "/source-proposals/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/pages/(?P<page>[1-8])",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_page",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Proposals_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+            "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-checks",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "list_runs",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Checks_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-checks",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "start",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Checks_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-checks/preview",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "preview",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Checks_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-checks/(?P<run>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "status",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Checks_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-checks/(?P<run>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/claim",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "claim",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Checks_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-checks/(?P<run>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/submit",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "submit",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Checks_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-checks/(?P<run>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/release",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "release",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Checks_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-checks/(?P<run>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/undo",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "undo",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Checks_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/source-links",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_links",
@@ -7759,6 +7894,10 @@
       {
         "class": "Free_Library_REST_Source_Proposals_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Source_Checks_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php"
       },
       {
         "class": "Free_Library_REST_Source_Links_Controller",
@@ -14395,8 +14534,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 38,
-        "table_mapping_count": 39,
+        "literal_create_table_count": 40,
+        "table_mapping_count": 41,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14418,6 +14557,8 @@
           "item_localization_suggestions",
           "translation_runs",
           "translation_batches",
+          "check_runs",
+          "check_works",
           "translation_run_units",
           "youtube_caption_bindings",
           "youtube_caption_sagas",
@@ -14465,6 +14606,8 @@
           "item_localization_suggestions",
           "translation_runs",
           "translation_batches",
+          "check_runs",
+          "check_works",
           "translation_run_units",
           "youtube_caption_bindings",
           "youtube_caption_sagas",

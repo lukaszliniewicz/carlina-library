@@ -41,6 +41,9 @@ final class WP_REST_Response {
 	public function get_data(): mixed {
 		return $this->data;
 	}
+	public function get_headers(): array {
+		return $this->headers;
+	}
 }
 final class WP_REST_Request implements ArrayAccess {
 	public function __construct( private string $route, private array $params, private string $method = 'GET' ) {}
@@ -274,6 +277,30 @@ $second                       = '22222222-2222-4222-8222-222222222222';
 $registry->sources[ $second ] = $registry->sources[ COVER_SOURCE ];
 cover_same( $none, $service->read( array( 'source_id' => $second ) + $of( $image ) ), 'a file of another source' );
 
+// Pages of a work: its PDF drawn by Poppler, else its cover as page 1.
+$paged = static fn( string $uuid, string $format, ?array $cover ): array => array(
+	'source_id' => COVER_SOURCE,
+	'payload'   => array(
+		'cover' => $cover,
+		'files' => array(
+			array(
+				'object_uuid' => $uuid,
+				'format'      => $format,
+			),
+		),
+	),
+);
+$only  = $file( 'paged.epub', $epub( $png ) );
+cover_same( array( 'image/png', 'none', 'none' ), array( $service->page( $paged( $only, 'epub', array( 'embedded_in' => $only ) ), 1 )['mime'], $service->page( $paged( $only, 'epub', array( 'embedded_in' => $only ) ), 2 )['state'], $service->page( $paged( $only, 'epub', null ), 9 )['state'] ), 'an EPUB has its cover as page 1' );
+if ( is_executable( '/usr/bin/pdftoppm' ) ) {
+	$pdf = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 300]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
+	require_once $includes . 'services/class-free-library-poppler-pdf-renderer.php';
+	$drawn = $paged( $file( 'paged.pdf', $pdf ), 'pdf', null );
+	$read  = $service->page( $drawn, 1 );
+	cover_same( array( 'ok', 'image/jpeg', 800, 1200 ), array( $read['state'], $read['mime'] ?? null, $read['width'] ?? null, $read['height'] ?? null ), 'a page of a PDF, its longer side 1,200 pixels' );
+	cover_same( 'none', $service->page( $drawn, 2 )['state'], 'a page it does not have' );
+}
+
 // A folder that does not answer.
 $mount = $root . '/away';
 cover_same( array( 'state' => 'unavailable' ), $service->read( $of( $image ) ), 'a root that is away' );
@@ -354,6 +381,16 @@ cover_same( $headers, $response->headers, 'its headers, which the no-store filte
 cover_same( array( array( 'Cache-Control' => 'private, max-age=86400' ), array( 'Expires' ) ), array( $server->headers, $server->removed ), 'WordPress no-cache headers are replaced' );
 list( , $served, $body ) = $get( 'HEAD' );
 cover_same( array( true, '' ), array( $served, $body ), 'no body for HEAD' );
+
+// A page of a book is kept nowhere.
+$review->row = $paged( $only, 'epub', array( 'embedded_in' => $only ) );
+$page_route = '/free-library/v1/source-proposals/' . $uuid . '/pages/1';
+$page       = new WP_REST_Request( $page_route, array( 'uuid' => $uuid, 'page' => '1' ) );
+$response   = $GLOBALS['filters']['rest_post_dispatch']( $controller->get_page( $page ), null, $page );
+$server     = new WP_REST_Server();
+ob_start();
+$served = $GLOBALS['filters']['rest_pre_serve_request']( false, $response, $page, $server );
+cover_same( array( 200, true, $png, 'private, no-store', 'private, no-store' ), array( $response->status, $served, ob_get_clean(), $response->headers['Cache-Control'], $server->headers['Cache-Control'] ), 'a page of a book stays in no cache' );
 
 $review->row               = $of( $file( 'large.png', str_pad( $png, 204800, "\0" ) ) );
 list( $response, $served ) = $get();

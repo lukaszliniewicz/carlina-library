@@ -161,7 +161,13 @@ test('groups the details of an item by the place they were read from', () => {
         route: 'source',
         place: 'Books',
         name: '',
-        fields: { title: 'opf', authors: 'opf', published: 'lookup', tags: 'entered' },
+        fields: {
+            title: 'opf',
+            authors: 'opf',
+            published: 'lookup',
+            tags: 'entered',
+            language: 'agent',
+        },
         lookups: [{ provider: 'Open Library', at: '2026-12-24T12:00:00Z' }],
     });
     act(() => root.render(<DetailsOriginNote origin={origin} />));
@@ -170,6 +176,7 @@ test('groups the details of an item by the place they were read from', () => {
         'The description beside the file (OPF)': 'title and authors',
         'A library catalogue on the web': 'year (Open Library, December 24, 2026)',
         'Entered by hand': 'tags',
+        'An agent, from the first pages': 'language',
     });
 });
 

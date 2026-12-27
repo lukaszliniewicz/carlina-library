@@ -1,0 +1,365 @@
+<?php
+/**
+ * The MCP tools for sources and the review list: routing, refusals, short answers and authority.
+ *
+ * @package FreeLibraryTests
+ */
+
+require __DIR__ . '/mcp-server.test.php';
+
+const MCP_SOURCE = '11111111-2222-3333-4444-555555555555';
+const MCP_WORK   = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+const MCP_LINK   = '0123456789abcdef0123456789abcdef';
+
+/** One tools/call, with the requests it dispatched. */
+$source_call = static function ( string $tool, array $arguments ) use ( $server ): array {
+	$GLOBALS['mcp_test_internal_requests'] = array();
+	$result                                = $server->handle_post(
+		mcp_request(
+			array(
+				'jsonrpc' => '2.0',
+				'id'      => 'source',
+				'method'  => 'tools/call',
+				'params'  => array(
+					'name'      => $tool,
+					'arguments' => $arguments,
+				),
+			)
+		)
+	)->get_data()['result'];
+	return array(
+		'result'   => $result,
+		'text'     => (string) $result['content'][0]['text'],
+		'reply'    => json_decode( (string) $result['content'][0]['text'], true ),
+		'requests' => $GLOBALS['mcp_test_internal_requests'],
+	);
+};
+
+$rows = array(
+	array(
+		'id'       => MCP_WORK,
+		'revision' => 3,
+	),
+);
+$pair = array_merge( $rows, $rows );
+$all  = array(
+	'filter'   => 'to_review',
+	'up_to_id' => '90',
+);
+
+$GLOBALS['mcp_test_rest_fixtures'] = array();
+$GLOBALS['mcp_test_rest_status']   = 200;
+$GLOBALS['mcp_test_rest_fixture']  = array( 'ok' => true );
+
+// Tool, arguments, method, path, query, body.
+$routes = array(
+	array( 'library_sources', array( 'action' => 'overview' ), 'GET', '/sources', array(), null ),
+	array( 'library_sources', array( 'action' => 'setup', 'confirm' => true ), 'POST', '/sources/setup', array(), array( 'confirm' => true ) ),
+	array( 'library_sources', array( 'action' => 'connect', 'url' => 'https://cloud.example' ), 'POST', '/sources/connections', array(), array( 'url' => 'https://cloud.example' ) ),
+	array( 'library_sources', array( 'action' => 'connection', 'connection' => MCP_LINK ), 'GET', '/sources/connections/' . MCP_LINK, array(), null ),
+	array( 'library_sources', array( 'action' => 'disconnect', 'connection' => MCP_LINK ), 'DELETE', '/sources/connections/' . MCP_LINK, array(), null ),
+	array( 'library_sources', array( 'action' => 'folders', 'alias' => 'books', 'folder' => 'a/b' ), 'GET', '/sources/folders', array( 'alias' => 'books', 'folder' => 'a/b' ), null ),
+	array( 'library_sources', array( 'action' => 'folders', 'connection' => MCP_LINK ), 'GET', '/sources/connections/' . MCP_LINK . '/folders', array(), null ),
+	array( 'library_sources', array( 'action' => 'add', 'alias' => 'books', 'label' => 'Books' ), 'POST', '/sources', array(), array( 'alias' => 'books', 'label' => 'Books' ) ),
+	array( 'library_sources', array( 'action' => 'add', 'connection' => MCP_LINK, 'folder' => 'x', 'label' => 'Books' ), 'POST', '/sources', array(), array( 'connection' => MCP_LINK, 'folder' => 'x', 'label' => 'Books' ) ),
+	array( 'library_sources', array( 'action' => 'reconnect', 'source' => MCP_SOURCE, 'connection' => MCP_LINK ), 'POST', '/sources/' . MCP_SOURCE . '/reconnect', array(), array( 'connection' => MCP_LINK ) ),
+	array( 'library_sources', array( 'action' => 'schedule', 'source' => MCP_SOURCE, 'every' => 'daily' ), 'POST', '/sources/' . MCP_SOURCE . '/schedule', array(), array( 'every' => 'daily' ) ),
+	array( 'library_sources', array( 'action' => 'lookups', 'source' => MCP_SOURCE, 'enabled' => false ), 'POST', '/sources/' . MCP_SOURCE . '/lookups', array(), array( 'enabled' => false ) ),
+	array( 'library_sources', array( 'action' => 'confirm_absent', 'source' => MCP_SOURCE, 'scan_ref' => 'ref' ), 'POST', '/sources/' . MCP_SOURCE . '/confirm-absent', array(), array( 'scan_ref' => 'ref' ) ),
+	array( 'library_sources', array( 'action' => 'copying', 'source' => MCP_SOURCE ), 'GET', '/sources/' . MCP_SOURCE . '/copying', array(), null ),
+	array( 'library_sources', array( 'action' => 'copy', 'source' => MCP_SOURCE ), 'POST', '/sources/' . MCP_SOURCE . '/copying', array(), null ),
+	array( 'library_sources', array( 'action' => 'stop_copying', 'source' => MCP_SOURCE ), 'DELETE', '/sources/' . MCP_SOURCE . '/copying', array(), null ),
+	array( 'library_sources', array( 'action' => 'removal', 'source' => MCP_SOURCE ), 'GET', '/sources/' . MCP_SOURCE . '/removal', array(), null ),
+	array( 'library_sources', array( 'action' => 'remove', 'source' => MCP_SOURCE, 'stay' => 0 ), 'DELETE', '/sources/' . MCP_SOURCE, array(), array( 'stay' => 0 ) ),
+	array( 'library_source_review', array( 'action' => 'list' ), 'GET', '/source-proposals', array( 'per_page' => 25 ), null ),
+	array( 'library_source_review', array( 'action' => 'list', 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'page' => 2, 'per_page' => 100 ), 'GET', '/source-proposals', array( 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'page' => 2, 'per_page' => 100 ), null ),
+	array( 'library_source_review', array( 'action' => 'correct', 'id' => MCP_WORK, 'revision' => 3, 'edits' => array( 'title' => 'T', 'authors' => array( 'A' ), 'published' => null ) ), 'POST', '/source-proposals/' . MCP_WORK, array(), array( 'revision' => 3, 'edits' => array( 'title' => 'T', 'authors' => array( 'A' ), 'published' => null ) ) ),
+	array( 'library_source_review', array( 'action' => 'merge', 'rows' => $pair ), 'POST', '/source-proposals/merge', array(), array( 'rows' => $pair ) ),
+	array( 'library_source_review', array( 'action' => 'split', 'id' => MCP_WORK, 'revision' => 3 ), 'POST', '/source-proposals/' . MCP_WORK . '/split', array(), array( 'revision' => 3 ) ),
+	array( 'library_source_review', array( 'action' => 'attach', 'rows' => $rows, 'item_id' => 7 ), 'POST', '/source-proposals/decide', array(), array( 'action' => 'attach', 'rows' => $rows, 'item_id' => 7 ) ),
+	array( 'library_source_review', array( 'action' => 'publish', 'all' => array( 'filter' => 'added', 'up_to_id' => 90 ) ), 'POST', '/source-proposals/decide', array(), array( 'action' => 'publish', 'all' => array( 'filter' => 'added', 'up_to_id' => '90' ) ) ),
+);
+foreach ( array( 'scan', 'pause', 'resume', 'cancel' ) as $plain ) {
+	$routes[] = array( 'library_sources', array( 'action' => $plain, 'source' => MCP_SOURCE ), 'POST', '/sources/' . MCP_SOURCE . '/' . $plain, array(), null );
+}
+foreach ( array( 'skip', 'ignore', 'restore', 'add', 'take_back', 'publish' ) as $decision ) {
+	$sent     = 'add' === $decision ? 'accept' : $decision;
+	$routes[] = array( 'library_source_review', array( 'action' => $decision, 'rows' => $rows ), 'POST', '/source-proposals/decide', array(), array( 'action' => $sent, 'rows' => $rows ) );
+}
+
+$covered = array();
+foreach ( $routes as list( $tool, $arguments, $method, $path, $query, $body ) ) {
+	$name    = $tool . ' ' . $arguments['action'];
+	$call    = $source_call( $tool, $arguments );
+	$request = $call['requests'][0] ?? null;
+	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ), $name . ' dispatches once: ' . $call['text'] );
+	mcp_assert( ! isset( $call['result']['structuredContent'] ) && 1 === count( $call['result']['content'] ), $name . ' answers with one data-only text part.' );
+	mcp_assert( $method === $request->get_method() && '/free-library/v1' . $path === $request->get_route(), $name . ' uses ' . $method . ' ' . $path . ', not ' . $request->get_method() . ' ' . $request->get_route() );
+	mcp_assert( $query === $request->query_params && $body === $request->get_json_params(), $name . ' sends the query and body of the contract.' );
+	$covered[ $tool ][ $arguments['action'] ] = true;
+}
+foreach ( array( 'library_sources', 'library_source_review' ) as $tool ) {
+	$listed = $tools_by_name[ $tool ]['inputSchema']['properties']['action']['enum'];
+	mcp_assert( array() === array_diff( $listed, array_keys( $covered[ $tool ] ) ), 'Every action of ' . $tool . ' is routed above.' );
+	mcp_assert( strlen( $tools_by_name[ $tool ]['description'] ) <= 1100, $tool . ' has a short description: ' . strlen( $tools_by_name[ $tool ]['description'] ) );
+	foreach ( $listed as $action ) {
+		$definition = Free_Library_MCP_Operation_Manifest::definitions()[ $tool . '.' . $action ] ?? null;
+		$read       = in_array( $action, Free_Library_MCP_Operation_Manifest::SOURCE_READS[ $tool ], true );
+		mcp_assert( null !== $definition && ( $read ? array( 'library.read' ) : array( 'library.content.write', 'library.read' ) ) === $definition['base_scopes'], $tool . ' ' . $action . ' has the scopes of a ' . ( $read ? 'read.' : 'change.' ) );
+	}
+}
+
+// The check tool: each action uses its route.
+$run_answers = array( array( 'id' => MCP_WORK, 'ok' => true ) );
+foreach (
+	array(
+		array( array( 'action' => 'start', 'filter' => 'check', 'size' => 5 ), 'POST', '/source-checks', array(), array( 'filter' => 'check', 'size' => 5 ) ),
+		array( array( 'action' => 'claim', 'run' => MCP_WORK ), 'POST', '/source-checks/' . MCP_WORK . '/claim', array(), null ),
+		array( array( 'action' => 'submit', 'run' => MCP_WORK, 'token' => 't', 'answers' => $run_answers ), 'POST', '/source-checks/' . MCP_WORK . '/submit', array(), array( 'token' => 't', 'answers' => $run_answers ) ),
+		array( array( 'action' => 'release', 'run' => MCP_WORK, 'token' => 't' ), 'POST', '/source-checks/' . MCP_WORK . '/release', array(), array( 'token' => 't' ) ),
+		array( array( 'action' => 'status', 'run' => MCP_WORK ), 'GET', '/source-checks/' . MCP_WORK, array(), null ),
+		array( array( 'action' => 'runs' ), 'GET', '/source-checks', array(), null ),
+		array( array( 'action' => 'undo', 'run' => MCP_WORK ), 'POST', '/source-checks/' . MCP_WORK . '/undo', array(), null ),
+		array( array( 'action' => 'picture', 'id' => MCP_WORK, 'page' => 3 ), 'GET', '/source-proposals/' . MCP_WORK . '/pages/3', array(), null ),
+	) as list( $arguments, $method, $path, $query, $body )
+) {
+	$call    = $source_call( 'library_source_checks', $arguments );
+	$request = $call['requests'][0] ?? null;
+	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ), 'checks ' . $arguments['action'] . ' dispatches once: ' . $call['text'] );
+	mcp_assert( $method === $request->get_method() && '/free-library/v1' . $path === $request->get_route() && $query === $request->query_params && $body === $request->get_json_params(), 'checks ' . $arguments['action'] . ' sends what its route takes: ' . $request->get_method() . ' ' . $request->get_route() . ' ' . json_encode( $request->get_json_params() ) );
+}
+$image = Free_Library_MCP_Source_Tools::image( "\x89PNG\r\n" );
+mcp_assert( array( 'image', 'image/png' ) === array( $image['content'][0]['type'], $image['content'][0]['mimeType'] ) && "\x89PNG\r\n" === base64_decode( $image['content'][0]['data'] ), 'A page is answered as an image.' );
+$call = $source_call( 'library_source_checks', array( 'action' => 'claim', 'run' => MCP_WORK, 'source' => MCP_SOURCE ) );
+mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && str_contains( (string) $call['reply']['message'], 'does not take: source' ), 'An unknown argument of checks is refused: ' . $call['text'] );
+foreach ( array( array( 'action' => 'start' ), array( 'action' => 'undo', 'run' => MCP_WORK ) ) as $arguments ) {
+	$call = $source_call( 'library_source_checks', $arguments + array( 'dry_run' => true ) );
+	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method(), 'A preview of ' . $arguments['action'] . ' only reads: ' . $call['text'] );
+}
+
+// Unknown, missing and wrong arguments are refused by name, before anything is dispatched.
+$refusals = array(
+	array( 'library_sources', array( 'action' => 'scan' ), 'needs source' ),
+	array( 'library_sources', array( 'action' => 'add', 'label' => 'x' ), 'needs alias or connection' ),
+	array( 'library_sources', array( 'action' => 'folders', 'alias' => 'a', 'connection' => MCP_LINK ), 'not both' ),
+	array( 'library_sources', array( 'action' => 'scan', 'source' => MCP_SOURCE, 'label' => 'x' ), 'library_sources scan does not take: label' ),
+	array( 'library_sources', array( 'action' => 'scan', 'source' => '../../users' ), 'source is not an accepted value' ),
+	array( 'library_sources', array( 'action' => 'lookups', 'source' => MCP_SOURCE, 'enabled' => 'yes' ), 'enabled must be of type boolean' ),
+	array( 'library_sources', array( 'action' => 'nonsense' ), 'Unknown MCP tool selector' ),
+	array( 'library_sources', array(), 'This tool needs `action`' ),
+	array( 'library_sources', array( 'action' => 'overview', 'dry_run' => true ), 'cannot be previewed' ),
+	array( 'library_source_review', array( 'action' => 'list', 'per_page' => 101 ), 'per_page is not an accepted value' ),
+	array( 'library_source_review', array( 'action' => 'skip' ), 'needs rows or all' ),
+	array( 'library_source_review', array( 'action' => 'skip', 'rows' => $rows, 'all' => $all ), 'not both' ),
+	array( 'library_source_review', array( 'action' => 'skip', 'all' => $all + array( 'source_id' => MCP_SOURCE ) ), 'all does not take: source_id' ),
+	array( 'library_source_review', array( 'action' => 'skip', 'all' => array( 'filter' => 'to_review' ) ), 'all needs up_to_id' ),
+	array( 'library_source_review', array( 'action' => 'skip', 'rows' => array( array( 'id' => MCP_WORK ) ) ), 'needs revision' ),
+	array( 'library_source_review', array( 'action' => 'skip', 'rows' => array() ), 'rows is not an accepted value' ),
+	array( 'library_source_review', array( 'action' => 'attach', 'all' => $all, 'item_id' => 1 ), 'needs rows' ),
+	array( 'library_source_review', array( 'action' => 'correct', 'id' => MCP_WORK, 'revision' => 1, 'edits' => array( 'edition' => 'x' ) ), 'edits does not take: edition' ),
+);
+foreach ( $refusals as list( $tool, $arguments, $expected ) ) {
+	$call = $source_call( $tool, $arguments );
+	mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && str_contains( (string) ( $call['reply']['message'] ?? '' ), $expected ), 'Refused with "' . $expected . '": ' . $call['text'] );
+}
+
+// Credentials are refused and never repeated.
+$typed = 'Passwords and keys are typed in the Library (Manage > Sources), never given to an agent.';
+foreach ( array( 'login', 'password', 'bucket', 'access_key', 'secret', 'region' ) as $credential ) {
+	foreach ( array( false, true ) as $dry_run ) {
+		$call = $source_call( 'library_sources', array( 'action' => 'connect', 'url' => 'https://cloud.example', $credential => 'hunter2-value', 'dry_run' => $dry_run ) );
+		mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && $typed === $call['reply']['message'] && ! str_contains( $call['text'], 'hunter2' ), $credential . ' is refused before dispatch and not repeated.' );
+	}
+}
+$call = $source_call( 'library_sources', array( 'action' => 'connect', 'url' => 'https://ada:hunter2@cloud.example' ) );
+mcp_assert( array() === $call['requests'] && $typed === $call['reply']['message'] && ! str_contains( $call['text'], 'hunter2' ), 'A password inside the address is refused too.' );
+
+// Empty values are left out, the counts stay, and nothing secret passes.
+$GLOBALS['mcp_test_rest_fixture'] = array(
+	'setup'         => 'ready',
+	'sources'       => array(
+		array(
+			'source_id'     => MCP_SOURCE,
+			'enabled'       => false,
+			'last_scan'     => null,
+			'label'         => '',
+			'roots'         => array(),
+			'password'      => 'leak-1',
+			'poll_token'    => 'leak-2',
+			'poll_endpoint' => 'leak-3',
+			'access_key'    => 'leak-4',
+			'secret'        => 'leak-5',
+			'secrets_key'   => 'leak-6',
+			'path'          => '/srv/leak-7',
+			'app_password'  => 'leak-8',
+			'counts'        => array(),
+			'reachable'     => false,
+		),
+	),
+	'roots'         => array(
+		array(
+			'alias' => 'books',
+			'ready' => false,
+		),
+	),
+	'app_password'  => 'withdrawn',
+	'done'          => 0,
+	'more'          => false,
+	'total'         => 0,
+);
+$call                             = $source_call( 'library_sources', array( 'action' => 'overview' ) );
+mcp_assert( ! str_contains( $call['text'], 'leak-' ), 'No answer carries a password, token, key or server path: ' . $call['text'] );
+mcp_assert(
+	array(
+		'setup'         => 'ready',
+		'sources'       => array(
+			array(
+				'source_id' => MCP_SOURCE,
+				'enabled'   => false,
+				'counts'    => array(),
+				'reachable' => false,
+			),
+		),
+		'roots'         => array(
+			array(
+				'alias' => 'books',
+				'ready' => false,
+			),
+		),
+		'app_password'  => 'withdrawn',
+		'done'          => 0,
+		'more'          => false,
+		'total'         => 0,
+	) === $call['reply'],
+	'Empty values are left out, but no false about a source: ' . $call['text']
+);
+mcp_assert(
+	array(
+		'done'           => 2,
+		'more'           => false,
+		'moved_on'       => array( 'a' ),
+		'moved_on_count' => 1,
+	) === Free_Library_MCP_Source_Tools::compact_rows(
+		array(
+			'done'          => 2,
+			'changed'       => array( array( 'id' => 'a' ) ),
+			'changed_count' => 1,
+			'more'          => false,
+		)
+	),
+	'A decision names the works that somebody changed meanwhile.'
+);
+
+// Errors of a route keep its code and message only.
+$GLOBALS['mcp_test_rest_fixtures'] = array(
+	array(
+		'status' => 403,
+		'body'   => array(
+			'code'    => 'rest_forbidden',
+			'message' => 'Only an administrator may add or connect sources.',
+			'data'    => array(
+				'status' => 403,
+				'path'   => '/srv/leak',
+			),
+		),
+	),
+);
+foreach ( array(
+	array( 'action' => 'connect', 'url' => 'https://cloud.example' ),
+	array( 'action' => 'add', 'alias' => 'books', 'label' => 'Books' ),
+	array( 'action' => 'folders', 'alias' => 'books' ),
+	array( 'action' => 'setup', 'confirm' => true ),
+	array( 'action' => 'remove', 'source' => MCP_SOURCE, 'stay' => 0 ),
+) as $admin_only ) {
+	$fixtures                          = array(
+		'status' => 403,
+		'body'   => array(
+			'code'    => 'rest_forbidden',
+			'message' => 'Only an administrator may add or connect sources.',
+			'data'    => array( 'path' => '/srv/leak' ),
+		),
+	);
+	$GLOBALS['mcp_test_rest_fixtures'] = array( $fixtures );
+	$call                              = $source_call( 'library_sources', $admin_only );
+	mcp_assert(
+		true === $call['result']['isError'] && array(
+			'error'   => 'rest_forbidden',
+			'message' => 'Only an administrator may add or connect sources.',
+			'status'  => 403,
+		) === $call['reply'],
+		'An editor gets the refusal of the route for ' . $admin_only['action'] . ': ' . $call['text']
+	);
+}
+$GLOBALS['mcp_test_rest_fixtures'] = array();
+
+// Rows of the review list carry what a decision needs.
+$GLOBALS['mcp_test_rest_fixture'] = array(
+	'total'    => 1,
+	'up_to_id' => '90',
+	'counts'   => array( 'to_review' => 1, 'added' => 0 ),
+	'rows'     => array(
+		array(
+			'id'           => MCP_WORK,
+			'revision'     => 3,
+			'source'       => array( 'id' => MCP_SOURCE, 'label' => 'Books' ),
+			'title'        => 'Walden',
+			'file_title'   => 'walden',
+			'contributors' => array( 'x' ),
+			'cover'        => true,
+			'ignored'      => false,
+			'files'        => array(
+				array( 'name' => 'walden.epub', 'format' => 'epub', 'size_bytes' => 9, 'problem' => null ),
+				array( 'name' => 'walden.pdf', 'format' => 'pdf', 'size_bytes' => 9, 'problem' => 'unreadable' ),
+			),
+		),
+	),
+);
+$call                             = $source_call( 'library_source_review', array( 'action' => 'list' ) );
+mcp_assert(
+	array(
+		'total'    => 1,
+		'up_to_id' => '90',
+		'counts'   => array( 'to_review' => 1, 'added' => 0 ),
+		'rows'     => array(
+			array(
+				'id'       => MCP_WORK,
+				'revision' => 3,
+				'source'   => 'Books',
+				'title'    => 'Walden',
+				'files'    => array( 'walden.epub (epub)', 'walden.pdf (pdf): unreadable' ),
+			),
+		),
+	) === $call['reply'],
+	'A row is shortened: ' . $call['text']
+);
+
+// dry_run: the resolved request, or the read that answers the question.
+$call = $source_call( 'library_sources', array( 'action' => 'scan', 'source' => MCP_SOURCE, 'dry_run' => true ) );
+mcp_assert( array() === $call['requests'] && true === $call['reply']['dry_run'] && '/free-library/v1/sources/' . MCP_SOURCE . '/scan' === $call['reply']['request']['path'], 'A dry run resolves without executing: ' . $call['text'] );
+$call = $source_call( 'library_preview', array( 'tool' => 'library_source_review', 'arguments' => array( 'action' => 'skip', 'rows' => $rows ) ) );
+mcp_assert( array() === $call['requests'] && str_contains( $call['text'], 'source-proposals' ), 'library_preview resolves a decision too.' );
+$GLOBALS['mcp_test_rest_fixture'] = array( 'waiting' => 2, 'drafts' => 0, 'published' => 1, 'others' => 0 );
+$call                             = $source_call( 'library_sources', array( 'action' => 'remove', 'source' => MCP_SOURCE, 'stay' => 0, 'dry_run' => true ) );
+mcp_assert( 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && '/free-library/v1/sources/' . MCP_SOURCE . '/removal' === $call['requests'][0]->get_route() && 1 === $call['reply']['published'], 'A dry run of remove answers with removal: ' . $call['text'] );
+$GLOBALS['mcp_test_rest_fixture'] = array( 'total' => 14, 'rows' => array() );
+$call                             = $source_call( 'library_source_review', array( 'action' => 'publish', 'all' => array( 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'up_to_id' => '90' ), 'dry_run' => true ) );
+mcp_assert( array( 'would_consider' => 14 ) === $call['reply'] && 'GET' === $call['requests'][0]->get_method() && array( 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'up_to_id' => '90', 'per_page' => 1 ) === $call['requests'][0]->query_params, 'A dry run of a decision on all counts what the decision would take: ' . $call['text'] );
+$GLOBALS['mcp_test_rest_fixture'] = array( 'works' => 3, 'resumed' => false );
+$call                             = $source_call( 'library_source_checks', array( 'action' => 'start', 'source' => MCP_SOURCE, 'again' => true, 'size' => 5, 'dry_run' => true ) );
+mcp_assert( array( 'would_consider' => 3, 'resumed' => false ) === $call['reply'] && 'GET' === $call['requests'][0]->get_method() && '/free-library/v1/source-checks/preview' === $call['requests'][0]->get_route() && array( 'source' => MCP_SOURCE, 'again' => true ) === $call['requests'][0]->query_params, 'A dry run of start counts what a run would take: ' . $call['text'] );
+
+// Without the authority to manage sources the tools are neither listed nor callable.
+$GLOBALS['mcp_test_manage_sources'] = false;
+mcp_assert( array() === array_intersect( array( 'library_sources', 'library_source_review' ), array_column( $server->get_tools(), 'name' ) ), 'The tools are not listed without the authority.' );
+foreach ( array(
+	array( 'library_sources', array( 'action' => 'overview' ) ),
+	array( 'library_source_review', array( 'action' => 'list' ) ),
+	array( 'library_preview', array( 'tool' => 'library_sources', 'arguments' => array( 'action' => 'scan', 'source' => MCP_SOURCE ) ) ),
+) as list( $tool, $arguments ) ) {
+	$call = $source_call( $tool, $arguments );
+	mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && str_contains( $call['text'], 'sources_forbidden' ), $tool . ' is refused without the authority: ' . $call['text'] );
+}
+$GLOBALS['mcp_test_manage_sources'] = true;
+$GLOBALS['mcp_test_rest_fixture']   = null;
+
+fwrite( STDOUT, "MCP source tools tests passed.\n" );

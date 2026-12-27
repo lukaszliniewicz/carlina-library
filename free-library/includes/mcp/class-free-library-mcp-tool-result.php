@@ -263,16 +263,36 @@ final class Free_Library_MCP_Tool_Result {
 					false
 				);
 			}
-			$data     = array(
-				'error'   => 'free_library_mcp_response_too_large',
-				'message' => 'The result is too large for one MCP response. Request a smaller page or batch.',
-				'status'  => 413,
-			);
-			$json     = wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-			$result   = self::data_only_encoded_result( $json, true );
+			$result = self::data_only_encoded_result( self::too_large(), true );
 		}
 
 		return $result;
+	}
+
+	/**
+	 * A result that is not text, unless it is larger than an answer may be.
+	 *
+	 * @param array<array-key,mixed> $result Candidate CallToolResult.
+	 * @return array<array-key,mixed> The same, or a bounded error object.
+	 */
+	public static function bounded( array $result ): array {
+		return self::encoded_result_size( $result ) <= (int) apply_filters( 'free_library_mcp_max_response_bytes', 524288 ) ? $result : self::data_only_encoded_result( self::too_large(), true );
+	}
+
+	/**
+	 * What a data-only answer says that would have been too large.
+	 *
+	 * @return string|false
+	 */
+	private static function too_large() {
+		return wp_json_encode(
+			array(
+				'error'   => 'free_library_mcp_response_too_large',
+				'message' => 'The result is too large for one MCP response. Request a smaller page or batch.',
+				'status'  => 413,
+			),
+			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+		);
 	}
 
 	/**

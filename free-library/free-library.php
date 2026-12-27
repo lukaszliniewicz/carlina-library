@@ -376,6 +376,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-issues-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-sources-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-proposals-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-checks-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-links-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-stored-files-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-doctor-controller.php';
@@ -1686,6 +1687,13 @@ class Free_Library {
 			if ( ! Free_Library_Author_Identifiers::exists() || ! Free_Library_Author_Addresses::exists() ) {
 				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
 				error_log( 'Free Library upgrade: the tables of people are incomplete; retrying after a short backoff.' );
+				return;
+			}
+			// An agent's checks of what scans found are kept there.
+			$checks = Free_Library_Source_Composition::checks();
+			if ( null === $checks || ! $checks->tables_exist() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the tables of check runs are missing; retrying after a short backoff.' );
 				return;
 			}
 			// Files that are there already are looked up in the background, also

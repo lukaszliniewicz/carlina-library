@@ -13,6 +13,7 @@ TURN="$KEPT/turn"
 MAKING="$KEPT/making"
 UPLOADS="$SITE/wp-content/uploads"
 RESTORING="$KEPT/restoring"
+AUTHORITY=/etc/library-authority.crt
 ADDRESS="${LIBRARY_ADDRESS:-http://localhost:8080}"
 ADDRESS="${ADDRESS%/}"
 export HOME=/tmp
@@ -203,8 +204,21 @@ tell_owner() {
 	say '----------------------------------------------------------------'
 }
 
+# The authorities whose certificates the site trusts: WordPress's own list, and the owner's.
+trust() {
+	local list="$KEPT/authorities.crt"
+	if [ ! -s "$AUTHORITY" ]; then
+		rm -f -- "$list"
+		return 0
+	fi
+	grep -qs 'BEGIN CERTIFICATE' "$AUTHORITY" || die 'LIBRARY_AUTHORITY has to name a certificate in the PEM form.'
+	cat -- "$SITE/wp-includes/certificates/ca-bundle.crt" "$AUTHORITY" >"$list.new"
+	mv -- "$list.new" "$list"
+}
+
 start() {
 	local before=''
+	trust
 	wait_for_database
 	[ ! -e "$RESTORING" ] || die 'A restore did not finish. Run it again; until then the library stays closed.'
 	# What a backup or a restore left that was cut off.

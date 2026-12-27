@@ -635,6 +635,7 @@ belongs in this document or the plan.
 | Vocabulary, policy decisions, capabilities | 0003, 0004, 0008 |
 | Setup, presets and adoption | 0010, 0011, 0013 to 0018, 0020, 0021, 0023 |
 | Packaged distribution and shell theme | 0019, 0211 |
+| Agents: taking in a library, checking what was found | 0212 |
 | Public documentation projection | 0024 |
 | Source, storage and delivery boundaries; WebDAV identity and egress | 0007, 0012 |
 | Import machinery: contracts, configuration, jobs | 0025 to 0030 |

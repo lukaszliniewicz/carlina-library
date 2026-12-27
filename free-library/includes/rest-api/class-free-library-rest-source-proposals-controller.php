@@ -28,6 +28,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	const COVER_WIDTH = 160;
 	/** Largest original sent when the server cannot resize. */
 	const MAX_ORIGINAL_COVER_BYTES = 204800;
+	/** Largest drawn page sent as it is. */
+	const MAX_PAGE_BYTES = 368640;
 	/** How long the browser keeps a cover. */
 	const COVER_CACHE = 'private, max-age=86400';
 
@@ -54,7 +56,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	/**
 	 * Initialize the configured namespace.
 	 *
-	 * @param array<string,object> $ports Keys: service, review_store, proposal_store, matcher, covers and lookup_store.
+	 * @param array<string,object> $ports Keys: service, review_store, proposal_store, matcher, covers, lookup_store and checks.
 	 */
 	public function __construct( array $ports = array() ) {
 		$this->namespace = Free_Library_REST_API::instance()->get_namespace();
@@ -138,6 +140,17 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				),
 			)
 		);
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/pages/(?P<page>[1-8])',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_page' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
 		add_filter( 'rest_pre_serve_request', array( $this, 'serve_cover' ), 10, 4 );
 
 		// Refusals too must stay out of every cache, and they pass no callback.
@@ -177,7 +190,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		if ( $served || ! $result instanceof WP_REST_Response || ! $this->is_cover( $result, $request ) ) {
 			return $served;
 		}
-		$server->send_header( 'Cache-Control', self::COVER_CACHE );
+		$server->send_header( 'Cache-Control', $result->get_headers()['Cache-Control'] );
 		$server->remove_header( 'Expires' );
 		if ( 'HEAD' !== $request->get_method() ) {
 			echo $result->get_data(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Image bytes under an image content type and nosniff.
@@ -186,13 +199,13 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Whether an answer carries a cover.
+	 * Whether an answer carries a cover or a page.
 	 *
 	 * @param WP_REST_Response $response REST response.
 	 * @param WP_REST_Request  $request  Current request.
 	 */
 	private function is_cover( $response, $request ): bool {
-		$route = '~^/' . preg_quote( $this->namespace . '/' . $this->rest_base, '~' ) . '/[0-9a-f-]{36}/cover$~D';
+		$route = '~^/' . preg_quote( $this->namespace . '/' . $this->rest_base, '~' ) . '/[0-9a-f-]{36}/(?:cover|pages/[1-8])$~D';
 		return 200 === $response->get_status() && is_string( $response->get_data() ) && 1 === preg_match( $route, $request->get_route() );
 	}
 
@@ -216,6 +229,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'search'         => $request->get_param( 'search' ) ?? '',
 				'page'           => self::number( $request->get_param( 'page' ) ?? 1 ),
 				'per_page'       => self::number( $request->get_param( 'per_page' ) ?? 50 ),
+				'up_to_id'       => $request->get_param( 'up_to_id' ),
 			)
 		);
 		if ( 'ok' !== $result['state'] ) {
@@ -241,6 +255,27 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_cover( $request ) {
+		return $this->picture( $request, null );
+	}
+
+	/**
+	 * A page of one proposed work's PDF as a picture, or its cover as page one.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_page( $request ) {
+		return $this->picture( $request, (int) $request['page'] );
+	}
+
+	/**
+	 * Answer with the image bytes of a work.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @param int|null        $page    Page, or null for the small cover.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function picture( $request, ?int $page ) {
 		$not_ready = $this->not_ready();
 		if ( null !== $not_ready ) {
 			return $not_ready;
@@ -254,19 +289,35 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		if ( 'ok' !== $found['state'] ) {
 			return $this->refusal( $found );
 		}
-		$cover = $this->covers()->read( $found['rows'][0] );
-		if ( 'unavailable' === $cover['state'] ) {
+		$image = null === $page ? $this->covers()->read( $found['rows'][0] ) : $this->covers()->page( $found['rows'][0], $page );
+		if ( 'unavailable' === $image['state'] ) {
 			return $this->refusal( array( 'reason_code' => 'transient_failure' ) );
 		}
-		$small = 'ok' === $cover['state'] ? self::small_cover( $cover ) : null;
+		$small = null;
+		if ( 'ok' === $image['state'] ) {
+			// A drawn page is no larger than asked for; a cover kept by a file may be.
+			$small = null === $page
+				? self::small_image( $image, self::COVER_WIDTH, self::MAX_ORIGINAL_COVER_BYTES )
+				: ( max( $image['width'], $image['height'] ) <= Free_Library_Source_Cover_Service::PICTURE_SIDE && strlen( $image['bytes'] ) <= self::MAX_PAGE_BYTES
+					? array(
+						'bytes' => $image['bytes'],
+						'mime'  => $image['mime'],
+					)
+					: self::small_image( $image, Free_Library_Source_Cover_Service::PICTURE_SIDE, self::MAX_ORIGINAL_COVER_BYTES ) );
+		}
 		if ( null === $small ) {
-			return new WP_Error( 'source_no_cover', __( 'This work has no cover to show.', 'free-library' ), array( 'status' => 404 ) );
+			return new WP_Error(
+				null === $page ? 'source_no_cover' : 'source_no_page',
+				null === $page ? __( 'This work has no cover to show.', 'free-library' ) : __( 'There is no such page to show.', 'free-library' ),
+				array( 'status' => 404 )
+			);
 		}
 		$response = new WP_REST_Response( $small['bytes'], 200 );
 		$response->header( 'Content-Type', $small['mime'] );
 		$response->header( 'Content-Length', (string) strlen( $small['bytes'] ) );
 		$response->header( 'X-Content-Type-Options', 'nosniff' );
-		$response->header( 'Cache-Control', self::COVER_CACHE );
+		// The text of a book stays nowhere, a small cover for a day.
+		$response->header( 'Cache-Control', null === $page ? self::COVER_CACHE : 'private, no-store' );
 		return $response;
 	}
 
@@ -279,7 +330,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	public function decide( $request ) {
 		$rows = $request->get_param( 'rows' );
 		$all  = $request->get_param( 'all' );
-		if ( ( null === $rows ) === ( null === $all ) || ( null !== $all && ! is_array( $all ) ) ) {
+		// A key that is not known might be a misspelt limit, and then this would decide about everything.
+		if ( ( null === $rows ) === ( null === $all ) || ( null !== $all && ( ! is_array( $all ) || array_diff( array_keys( $all ), array( 'source', 'filter', 'search', 'up_to_id' ) ) ) ) ) {
 			return $this->refusal( array( 'reason_code' => 'invalid_request' ) );
 		}
 		$not_ready = $this->not_ready();
@@ -346,7 +398,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		if ( null !== $not_ready ) {
 			return $not_ready;
 		}
-		$result = $this->review_store()->edit(
+		$edit   = fn(): array => $this->review_store()->edit(
 			array(
 				'schema_version' => 1,
 				'proposal_id'    => (string) $request['uuid'],
@@ -355,6 +407,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'actor'          => (int) get_current_user_id(),
 			)
 		);
+		$checks = $this->checks();
+		$result = null === $checks ? $edit() : $checks->by_person( (string) $request['uuid'], array_keys( (array) $request->get_param( 'edits' ) ), $edit );
 		if ( 'ok' !== $result['state'] ) {
 			return $this->refusal( $result );
 		}
@@ -518,6 +572,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			$sources[] = $row['original']['source_id'] ?? $row['source_id'];
 		}
 		$places = $this->service()->places( $sources );
+		$agents = $this->checks()?->made_by_agent( $stored ) ?? array();
 		$rows   = array();
 		foreach ( $stored as $index => $row ) {
 			$payload = $row['payload'];
@@ -568,6 +623,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				// Only the work of a catalogue file has a record number.
 				'imported'             => isset( $payload['record'] ),
 				'edited'               => array_keys( $edits ),
+				// What an agent's check left for a person: the values before its corrections, or its doubt.
+				'checked'              => isset( $agents[ $row['proposal_id'] ] ) ? array_diff_key( $agents[ $row['proposal_id'] ], array( 'fields' => true ) ) : null,
 				// Which values an online lookup gave, so that the screen can say so.
 				'looked_up'            => array_values( array_diff( array_keys( $payload['origins'] ?? array(), 'lookup', true ), array_keys( $edits ) ) ),
 				'files'                => array_map(
@@ -654,14 +711,16 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Bring a cover down to the width of the list, as WebP where the server
-	 * writes it. A server that cannot resize sends a small original.
+	 * Bring an image down to a width, as WebP where the server writes it. A
+	 * server that cannot resize sends a small original.
 	 *
-	 * @param array<string,mixed> $cover Cover as the cover service reads it.
+	 * @param array<string,mixed> $cover   Image as the cover service reads it.
+	 * @param int                 $width   Widest sent.
+	 * @param int                 $largest Largest original sent as it is.
 	 * @return array{bytes:string,mime:string}|null Null when there is nothing small enough to send.
 	 */
-	private static function small_cover( array $cover ): ?array {
-		$original = strlen( $cover['bytes'] ) < self::MAX_ORIGINAL_COVER_BYTES ? array(
+	private static function small_image( array $cover, int $width, int $largest ): ?array {
+		$original = strlen( $cover['bytes'] ) < $largest ? array(
 			'bytes' => $cover['bytes'],
 			'mime'  => $cover['mime'],
 		) : null;
@@ -680,7 +739,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				return $original;
 			}
 			$editor = wp_get_image_editor( $source, array( 'mime_type' => $cover['mime'] ) );
-			if ( is_wp_error( $editor ) || ( $cover['width'] > self::COVER_WIDTH && is_wp_error( $editor->resize( self::COVER_WIDTH, null ) ) ) ) {
+			if ( is_wp_error( $editor ) || ( $cover['width'] > $width && is_wp_error( $editor->resize( $width, null ) ) ) ) {
 				return $original;
 			}
 			$mime  = $editor->supports_mime_type( 'image/webp' ) ? 'image/webp' : 'image/jpeg';
@@ -834,6 +893,14 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		$this->ports['lookup_store'] ??= Free_Library_Source_Composition::lookup_store();
 		$store                         = $this->ports['lookup_store'];
 		return null === $store ? null : array( $store, 'enrich' );
+	}
+
+	/** Check runs, or null where there is no database to keep them. */
+	private function checks(): ?object {
+		if ( ! array_key_exists( 'checks', $this->ports ) ) {
+			$this->ports['checks'] = Free_Library_Source_Composition::checks();
+		}
+		return $this->ports['checks'];
 	}
 
 	/** The reader of proposed covers. */

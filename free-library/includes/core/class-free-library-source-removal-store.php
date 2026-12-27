@@ -214,6 +214,11 @@ final class Free_Library_Source_Removal_Store {
 			return null === $row;
 		}
 		$proposal = (int) $row['proposal_id'];
+		// What agents answered about it is found by its uuid, so it goes first.
+		// Before the upgrade has made its table there is nothing to delete.
+		if ( null === $this->write( "DELETE FROM {$tables['check_works']} WHERE proposal_uuid = (SELECT proposal_uuid FROM {$tables['proposals']} WHERE id = %d)", array( $proposal ) ) && $this->table_there( $tables['check_works'] ) ) {
+			return false;
+		}
 		return null !== $this->write( "DELETE FROM {$tables['members']} WHERE proposal_id = %d", array( $proposal ) )
 			&& null !== $this->write( "DELETE FROM {$tables['reservations']} WHERE id = %d", array( $reservation_id ) )
 			&& null !== $this->write( "DELETE FROM {$tables['proposals']} WHERE id = %d", array( $proposal ) );
@@ -241,6 +246,8 @@ final class Free_Library_Source_Removal_Store {
 			return "SELECT id FROM {$table} WHERE source_id = %d LIMIT %d";
 		};
 		$kinds   = array(
+			'check_works'  => "SELECT c.id FROM {$tables['check_works']} c INNER JOIN {$tables['proposals']} o ON o.proposal_uuid = c.proposal_uuid WHERE o.source_id = %d LIMIT %d",
+			'check_runs'   => "SELECT c.id FROM {$tables['check_runs']} c INNER JOIN {$tables['sources']} o ON o.source_uuid = c.source_uuid WHERE o.id = %d LIMIT %d",
 			'events'       => $through( $tables['events'], 'link_id', $tables['links'] ),
 			'links'        => $own( $tables['links'] ),
 			'members'      => $through( $tables['members'], 'proposal_id', $tables['proposals'] ),
@@ -256,6 +263,10 @@ final class Free_Library_Source_Removal_Store {
 		);
 		foreach ( $kinds as $kind => $select ) {
 			$rows = $this->rows( $select, array( $source_id, $limit ) );
+			// The tables of check runs are there once the upgrade has made them.
+			if ( null === $rows && in_array( $kind, array( 'check_works', 'check_runs' ), true ) && ! $this->table_there( $tables[ $kind ] ) ) {
+				continue;
+			}
 			if ( null === $rows ) {
 				return null;
 			}
@@ -406,6 +417,8 @@ final class Free_Library_Source_Removal_Store {
 			'events'         => 'source_link_events',
 			'items'          => 'items',
 			'versions'       => 'item_versions',
+			'check_runs'     => 'check_runs',
+			'check_works'    => 'check_works',
 		);
 		return array_map( fn( string $name ): string => $this->table_prefix . $name, $names );
 	}

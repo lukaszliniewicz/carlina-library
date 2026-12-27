@@ -1,5 +1,6 @@
 /** The routes for what the scans propose: works that a person takes, skips or corrects. */
 import { libraryRestUrl } from '../../../utils/libraryRestTransport';
+import { createChecksClient } from './checksClient';
 import type { ReviewFilter, ReviewPlace } from './reviewPlace';
 import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
 
@@ -37,6 +38,21 @@ export interface ProposalFields {
     isbn: string | null;
     doi: string | null;
     item_type: 'book' | 'article' | null;
+    publisher: string | null;
+    series: string | null;
+    series_index: string | null;
+}
+
+/** What an agent did about a work that still stands. */
+export interface Checked {
+    /** The details it corrected, with what stood there before: empty for nothing. */
+    was: Partial<Record<keyof ProposalFields, string | string[]>>;
+    /** The edits that bring that back: null where no correction stood before. */
+    back: ProposalEdits;
+    /** What the correction rests on, such as "title page", in the agent's words. */
+    why: string;
+    /** What it could not settle, in its words. */
+    unsure: string;
 }
 
 export interface Contributor {
@@ -61,16 +77,14 @@ export interface Proposal extends ProposalFields {
     file_title: string;
     /** From a list of books: a work without files. */
     imported: boolean;
-    publisher: string | null;
     place: string | null;
     edition: string | null;
-    series: string | null;
-    series_index: string | null;
     container: string | null;
     volume: string | null;
     issue: string | null;
     pages: string | null;
     edited: (keyof ProposalFields)[];
+    checked: Checked | null;
     files: ProposalFile[];
     cover: boolean;
     needs_check: boolean;
@@ -142,6 +156,7 @@ const seen = (rows: Proposal[]) => rows.map(({ id, revision }) => ({ id, revisio
 export function createProposalsClient(settings: SessionSettings) {
     const send = createSend(settings);
     return {
+        checks: createChecksClient(settings),
         /** The address of a work's cover. An image cannot send a header, so the nonce is in it. */
         coverUrl: ({ id, revision }: Proposal) => {
             const query = new URLSearchParams({

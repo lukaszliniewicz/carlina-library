@@ -18,6 +18,7 @@ foreach (
 		'Free_Library_EPUB_Extractor'            => dirname( __DIR__ ) . '/services/class-free-library-epub-extractor.php',
 		'Free_Library_Person_Name'               => __DIR__ . '/class-free-library-person-name.php',
 		'Free_Library_Source_Page_Text'          => __DIR__ . '/class-free-library-source-page-text.php',
+		'Free_Library_Source_Page_Excerpt'       => __DIR__ . '/class-free-library-source-page-excerpt.php',
 		'Free_Library_Title_Text'                => __DIR__ . '/class-free-library-title-text.php',
 	) as $free_library_class => $free_library_file
 ) {
@@ -144,6 +145,7 @@ final class Free_Library_Source_File_Metadata {
 		$metadata  = self::from_package( $extracted['metadata'], 'epub' );
 		$has_cover = in_array( 'cover_storage_unavailable', array_column( $extracted['warnings'], 'code' ), true );
 		$metadata  = self::put( $metadata, 'has_cover', $has_cover, 'epub' );
+		$metadata  = self::excerpt( $metadata, Free_Library_EPUB_Extractor::read_text( $path ) );
 		return self::result( 'analysed', null, self::bounded( $metadata ) );
 	}
 
@@ -325,8 +327,25 @@ final class Free_Library_Source_File_Metadata {
 			$metadata = self::put( $metadata, 'doi', $found['doi'][0] ?? '', 'pdf_text' );
 			$metadata = self::put( $metadata, 'language', Free_Library_Source_Page_Text::language( $page_text ), 'pdf_text' );
 			$metadata = self::put( $metadata, 'published', Free_Library_Source_Page_Text::year( $page_text, (int) gmdate( 'Y' ) + 1 ), 'pdf_text' );
+			$metadata = self::excerpt( $metadata, $page_text );
 		}
 		return self::result( 'analysed', null, self::bounded( $metadata ) );
+	}
+
+	/**
+	 * Keep the excerpt of the first pages that a check run reads. It has no
+	 * origin, as nothing is filled in from it.
+	 *
+	 * @param array<string,mixed> $metadata Metadata so far.
+	 * @param string              $text     Text of the first pages.
+	 * @return array<string,mixed>
+	 */
+	private static function excerpt( array $metadata, string $text ): array {
+		$pages = Free_Library_Source_Page_Excerpt::of( $text );
+		if ( '' !== $pages ) {
+			$metadata['pages'] = $pages;
+		}
+		return $metadata;
 	}
 
 	/**
@@ -530,7 +549,7 @@ final class Free_Library_Source_File_Metadata {
 	 * @return array<string,mixed>
 	 */
 	private static function bounded( array $metadata ): array {
-		foreach ( array( 'identifiers', 'tags', 'description', 'contributors', 'authors' ) as $field ) {
+		foreach ( array( 'pages', 'identifiers', 'tags', 'description', 'contributors', 'authors' ) as $field ) {
 			if ( 'accepted' === Free_Library_Source_Canonical_JSON::encode( $metadata )['state'] ) {
 				break;
 			}

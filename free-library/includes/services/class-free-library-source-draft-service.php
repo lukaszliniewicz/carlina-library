@@ -511,9 +511,22 @@ final class Free_Library_Source_Draft_Service {
 		$edits   = $payload['edits'] ?? array();
 		$fields  = array_merge( $payload['fields'], $edits );
 		$origins = array();
+		$agents  = array();
+		if ( $edits && isset( $this->ports['checks'] ) ) {
+			$uuid   = (string) $work['proposal']['uuid'];
+			$made   = $this->ports['checks']->made_by_agent(
+				array(
+					array(
+						'proposal_id' => $uuid,
+						'payload'     => $payload,
+					),
+				)
+			);
+			$agents = $made[ $uuid ]['fields'] ?? array();
+		}
 		foreach ( $fields as $field => $value ) {
 			if ( '' !== $value && null !== $value && array() !== $value ) {
-				$origins[ $field ] = array_key_exists( $field, $edits ) ? 'entered' : (string) ( $payload['origins'][ $field ] ?? '' );
+				$origins[ $field ] = array_key_exists( $field, $edits ) ? ( in_array( $field, $agents, true ) ? 'agent' : 'entered' ) : (string) ( $payload['origins'][ $field ] ?? '' );
 			}
 		}
 		$facts  = array( 'fields' => array_filter( $origins ) );

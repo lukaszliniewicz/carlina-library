@@ -196,6 +196,8 @@ php_tests=(
   tests/source-proposal-store.test.php
   tests/source-review-store.test.php
   tests/source-proposals-rest.test.php
+  tests/source-checks.test.php
+  tests/source-page-excerpt.test.php
   tests/source-apply-job-handler.test.php
   tests/source-draft-service.test.php
   tests/source-cover.test.php
@@ -303,6 +305,7 @@ php_tests=(
   tests/mcp-server.test.php
   tests/mcp-compact-content.test.php
   tests/mcp-schema-contract.test.php
+  tests/mcp-source-tools.test.php
   tests/mcp-translation-forwarding.test.php
   tests/mcp-actor-resolution.test.php
   tests/mcp-rate-limit.test.php

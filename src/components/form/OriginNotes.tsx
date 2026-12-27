@@ -98,6 +98,7 @@ const wellspring = (origin: string): string =>
         catalogue: __('The list', 'free-library'),
         lookup: __('A library catalogue on the web', 'free-library'),
         entered: __('Entered by hand', 'free-library'),
+        agent: __('An agent, from the first pages', 'free-library'),
     })[origin] ?? origin;
 
 /** The details of an item, together with the others from the same place. */

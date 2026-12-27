@@ -131,6 +131,8 @@ require_once dirname( __DIR__ ) . '/free-library/includes/free-library-permissio
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-policy-service.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-review-store.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-catalogue-work-matcher.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-source-checks.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-source-links-controller.php';
 
@@ -232,11 +234,13 @@ $enricher = new class() {
 		return $works;
 	}
 };
+$review_store = null;
+$checks       = null;
 ( new Free_Library_REST_Source_Proposals_Controller(
 	array(
 		'lookup_store'   => $enricher,
 		'service'        => $service,
-		'review_store'   => new Free_Library_Source_Review_Store(
+		'review_store'   => $review_store = new Free_Library_Source_Review_Store(
 			$db,
 			'wp_',
 			$verify,
@@ -252,8 +256,10 @@ $enricher = new class() {
 		),
 		'proposal_store' => new Free_Library_Source_Proposal_Store( $db, 'wp_', $verify ),
 		'matcher'        => $matcher,
+		'checks'         => $checks = new Free_Library_Source_Checks( $db, 'wp_', $verify, $review_store, static fn( array $ids ): array => $service->places( $ids ), static fn(): string => 'Ann', static fn(): bool => true ),
 	)
 ) )->register_routes();
+$proposals_private = $GLOBALS['filters']['rest_post_dispatch'];
 
 /** Dispatch one request as WordPress does, refusals included. */
 $answers = array();
@@ -261,7 +267,8 @@ $call    = static function ( string $actor, string $method, string $path, array 
 	$GLOBALS['actor'] = $actor;
 	$route            = '/free-library/v1' . $path;
 	foreach ( $GLOBALS['routes'] as $pattern => $definitions ) {
-		if ( 1 !== preg_match( '~^' . $pattern . '$~', $route, $matches ) || $definitions[0]['methods'] !== $method ) {
+		$definitions = array_values( array_filter( $definitions, static fn( array $definition ): bool => $definition['methods'] === $method ) );
+		if ( 1 !== preg_match( '~^' . $pattern . '$~', $route, $matches ) || ! $definitions ) {
 			continue;
 		}
 		$request = new WP_REST_Request( $route, $params + array_filter( $matches, 'is_string', ARRAY_FILTER_USE_KEY ) );
@@ -281,11 +288,11 @@ $call    = static function ( string $actor, string $method, string $path, array 
 };
 
 $unknown = '123e4567-e89b-42d3-a456-999999999999';
-foreach ( array( array( 'GET', '/source-proposals' ), array( 'POST', '/source-proposals/decide' ), array( 'POST', '/source-proposals/merge' ), array( 'POST', "/source-proposals/{$unknown}" ), array( 'POST', "/source-proposals/{$unknown}/split" ), array( 'GET', "/source-proposals/{$unknown}/cover" ) ) as list( $method, $path ) ) {
+foreach ( array( array( 'GET', '/source-proposals' ), array( 'POST', '/source-proposals/decide' ), array( 'POST', '/source-proposals/merge' ), array( 'POST', "/source-proposals/{$unknown}" ), array( 'POST', "/source-proposals/{$unknown}/split" ), array( 'GET', "/source-proposals/{$unknown}/cover" ), array( 'GET', "/source-proposals/{$unknown}/pages/1" ) ) as list( $method, $path ) ) {
 	proposal_store_same( 401, $call( 'signed_out', $method, $path )->status, "signed out: {$method} {$path}" );
 	proposal_store_same( 403, $call( 'reader', $method, $path )->status, "a reader: {$method} {$path}" );
 }
-proposal_store_same( 6, count( $GLOBALS['routes'] ), 'six route templates' );
+proposal_store_same( 7, count( $GLOBALS['routes'] ), 'seven route templates' );
 
 // Below the controller, the plugin's own rule decides who may change a proposal.
 $direct = static function ( int $actor ) use ( $db, $verify, $unknown, $matcher ): array {
@@ -313,7 +320,7 @@ $page     = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter'
 proposal_store_same( 200, $page->status, 'the list is read' );
 proposal_store_same( array( 'total', 'rows', 'counts', 'up_to_id' ), array_keys( $page->data ), 'its shape' );
 $rows = $by_title( $page->data['rows'] );
-proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder', 'title', 'title_from_file_name', 'file_title', 'authors', 'contributors', 'tags', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'series_index', 'container', 'volume', 'issue', 'pages', 'edition', 'place', 'imported', 'edited', 'looked_up', 'files', 'cover', 'matches', 'version_of', 'copy_of', 'needs_check', 'ignored', 'draft', 'returned' ), array_keys( $rows['Scanned Notes'] ), 'the shape of a row' );
+proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder', 'title', 'title_from_file_name', 'file_title', 'authors', 'contributors', 'tags', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'series_index', 'container', 'volume', 'issue', 'pages', 'edition', 'place', 'imported', 'edited', 'checked', 'looked_up', 'files', 'cover', 'matches', 'version_of', 'copy_of', 'needs_check', 'ignored', 'draft', 'returned' ), array_keys( $rows['Scanned Notes'] ), 'the shape of a row' );
 proposal_store_same( array( array( 'hidden' => true, 'reason' => 'isbn' ) ), $rows['Scanned Notes']['matches'], 'an item the person may not see is only hidden' );
 proposal_store_same( array( array( 'item_id' => 8802, 'title' => 'Open Book', 'url' => 'https://example.test/item/open-book', 'reason' => 'title' ) ), $rows['Open Book']['matches'], 'an item the person may see is named' );
 proposal_store_same( array( 'id' => '11111111-1111-4111-8111-111111111111', 'label' => 'Books' ), $rows['Open Book']['source'], 'the source' );
@@ -370,7 +377,7 @@ $skipped = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' 
 proposal_store_same( array( 'deferred', true ), array( $skipped->data['rows'][0]['state'], $skipped->data['rows'][0]['ignored'] ), 'an ignored row says so' );
 $all = $call( 'source_manager', 'POST', '/source-proposals/decide', array( 'action' => 'restore', 'all' => array( 'source' => '', 'filter' => 'skipped', 'search' => 'open', 'up_to_id' => $skipped->data['up_to_id'] ) ) );
 proposal_store_same( 1, $all->data['done'], 'decide by filter' );
-foreach ( array( array( 'action' => 'skip' ), array( 'action' => 'skip', 'all' => 'x' ), array( 'action' => 'skip', 'rows' => 'x' ), array( 'action' => 'skip', 'rows' => array( 1 ) ) ) as $bad ) {
+foreach ( array( array( 'action' => 'skip' ), array( 'action' => 'skip', 'all' => 'x' ), array( 'action' => 'skip', 'rows' => 'x' ), array( 'action' => 'skip', 'rows' => array( 1 ) ), array( 'action' => 'skip', 'all' => array( 'source_id' => $unknown, 'filter' => 'to_review', 'search' => '', 'up_to_id' => $skipped->data['up_to_id'] ) ) ) as $bad ) {
 	proposal_store_same( 400, $call( 'source_manager', 'POST', '/source-proposals/decide', $bad )->status, 'refused: ' . json_encode( $bad ) );
 }
 foreach ( array( array( 'page' => '0' ), array( 'per_page' => '101' ), array( 'filter' => 'none' ), array( 'search' => array( 'x' ) ) ) as $bad ) {
@@ -707,5 +714,34 @@ proposal_store_same(
 );
 $ready = false;
 proposal_store_same( 'source_not_ready', $call( 'source_manager', 'GET', '/source-links' )->data['code'], 'no links without tables' );
+
+// The routes of check runs, and what a row of the list says of them.
+$ready = true;
+// The fake keeps one callback to a hook, and each controller marks only its own routes.
+( new Free_Library_REST_Source_Checks_Controller(
+	array(
+		'service' => $service,
+		'checks'  => $checks,
+	)
+) )->register_routes();
+$checks_private                          = $GLOBALS['filters']['rest_post_dispatch'];
+$GLOBALS['filters']['rest_post_dispatch'] = static fn( $response, $server, $request ) => $checks_private( $proposals_private( $response, $server, $request ), $server, $request );
+$started = $call( 'source_manager', 'POST', '/source-checks', array( 'filter' => 'all_open', 'size' => 1 ) );
+proposal_store_same( 200, $started->status, 'a run is started' );
+$work = $started->data['works'][0]['id'];
+$sent = $call( 'source_manager', 'POST', "/source-checks/{$started->data['run']}/submit", array( 'token' => $started->data['token'], 'answers' => array( array( 'id' => $work, 'set' => array( 'series' => 'Checked' ), 'why' => 'title page' ) ), 'next' => false ) );
+proposal_store_same( array( 200, 1 ), array( $sent->status, $sent->data['changed'] ), 'and answered' );
+$rows = array_column( $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'by_agent' ) )->data['rows'], null, 'id' );
+proposal_store_same( array( 'was' => array( 'series' => '' ), 'back' => array( 'series' => null ), 'why' => 'title page', 'unsure' => '' ), $rows[ $work ]['checked'] ?? null, 'the row says what was before and why' );
+proposal_store_same( 'Checked', $rows[ $work ]['series'], 'with the corrected value' );
+$refusal = $call( 'source_manager', 'POST', "/source-checks/{$started->data['run']}/submit", array( 'token' => 'x', 'answers' => array( array( 'id' => $work, 'ok' => true ) ) ) );
+proposal_store_same( array( 409, 'source_stale_token' ), array( $refusal->status, $refusal->data['code'] ), 'a token that holds nothing' );
+proposal_store_same( 400, $call( 'source_manager', 'POST', '/source-checks', array( 'size' => '5' ) )->status, 'a size is a number' );
+proposal_store_same( 1, count( $call( 'source_manager', 'GET', '/source-checks' )->data['runs'] ), 'the runs are listed' );
+$with = $call( 'source_manager', 'GET', '/source-checks/preview', array( 'filter' => 'all_open', 'again' => 'true' ) );
+proposal_store_same( array( 200, true ), array( $with->status, $with->data['resumed'] ), 'what a run would take' );
+proposal_store_same( 400, $call( 'source_manager', 'GET', '/source-checks/preview', array( 'filter' => 'added' ) )->status, 'of the filters a run has' );
+proposal_store_same( 403, $call( 'reader', 'GET', '/source-checks' )->status, 'not to a reader' );
+proposal_store_same( 1, $call( 'source_manager', 'POST', "/source-checks/{$started->data['run']}/undo" )->data['undone'], 'and taken back' );
 
 fwrite( STDOUT, "PASS: source proposals REST routes\n" );

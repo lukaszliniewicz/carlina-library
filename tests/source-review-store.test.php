@@ -58,7 +58,7 @@ $review->file( 11, 'shelf/later.epub', 'Later Story' );
 $review->scan();
 proposal_store_same( 'ok', $review->decide( 'skip', array( $review->row( 'Later Story' ) ) )['state'], 'one is skipped' );
 $counts = $review->list()['counts'];
-proposal_store_same( array( 'to_review' => 8, 'in_library' => 1, 'copies' => 1, 'check' => 2, 'skipped' => 1, 'all_open' => 10, 'added' => 0 ), $counts, 'the counts of the filters' );
+proposal_store_same( array( 'to_review' => 8, 'in_library' => 1, 'copies' => 1, 'check' => 2, 'skipped' => 1, 'all_open' => 10, 'added' => 0, 'by_agent' => 0 ), $counts, 'the counts of the filters' );
 foreach ( array( '', 'story', 'shelf', 'ann held' ) as $search ) {
 	$counted = $review->list( 'all_open', $search )['counts'];
 	foreach ( Free_Library_Source_Review_Store::FILTERS as $filter ) {
@@ -109,7 +109,7 @@ $review = new Review_World();
 $review->file( 1, 'books/a.epub', 'Draft Title' );
 $review->scan();
 $row = $review->row( 'Draft Title' );
-foreach ( array( array( 'title' => '' ), array( 'title' => str_repeat( 'a', 501 ) ), array( 'authors' => 'Ann' ), array( 'authors' => array( '' ) ), array( 'item_type' => 'report' ), array( 'publisher' => 'x' ), array() ) as $refused ) {
+foreach ( array( array( 'title' => '' ), array( 'title' => str_repeat( 'a', 501 ) ), array( 'authors' => 'Ann' ), array( 'authors' => array( '' ) ), array( 'item_type' => 'report' ), array( 'edition' => 'x' ), array() ) as $refused ) {
 	proposal_store_same( 'invalid_request', $review->edit( $row, $refused )['reason_code'], 'refused: ' . json_encode( $refused ) );
 }
 proposal_store_same( 'invalid_isbn', $review->edit( $row, array( 'isbn' => '9780000000001' ) )['reason_code'], 'a wrong ISBN is named' );

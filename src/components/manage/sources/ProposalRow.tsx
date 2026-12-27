@@ -17,14 +17,25 @@ interface Props {
     onTick: (row: Proposal) => void;
     onEdit: (row: Proposal) => void;
     onSplit: (row: Proposal) => void;
+    /** Go back to what stood there before an agent corrected it. */
+    onUncheck: (row: Proposal) => void;
     onAttach: (row: Proposal, itemId: number) => void;
 }
 
 const linkClass =
     'inline-flex min-h-[44px] items-center text-sm font-bold fl-text-link disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0';
 
+/** A publisher or a series that somebody entered for a scanned work. */
+const filing = (row: Proposal) => ({
+    publisher: row.edited.includes('publisher') ? row.publisher : null,
+    ...(row.edited.includes('series') || row.edited.includes('series_index')
+        ? { series: row.series, series_index: row.series_index }
+        : {}),
+});
+
 export function ProposalRow(props: Props) {
     const { row, coverUrl, ticked, locked, working, onTick, onEdit, onSplit, onAttach } = props;
+    const { onUncheck } = props;
     const [failedCover, setFailedCover] = useState('');
     const credit = creditLine(row);
     const named = (label: string) =>
@@ -123,7 +134,9 @@ export function ProposalRow(props: Props) {
                 {/* A scanned work shows its files, and of the rest only what its draft will be filed under. */}
                 <WorkDetails
                     work={{
-                        ...(row.imported ? { ...row, isbn: null, doi: null } : { tags: row.tags }),
+                        ...(row.imported
+                            ? { ...row, isbn: null, doi: null }
+                            : { ...filing(row), tags: row.tags }),
                         credits: otherCredits(row),
                     }}
                 />
@@ -144,6 +157,19 @@ export function ProposalRow(props: Props) {
                         >
                             {__('Edit', 'free-library')}
                         </button>
+                        {row.checked && Object.keys(row.checked.was).length > 0 && (
+                            <button
+                                type="button"
+                                className={linkClass}
+                                aria-label={named(
+                                    __('Take back what the agent corrected', 'free-library'),
+                                )}
+                                disabled={working}
+                                onClick={() => onUncheck(row)}
+                            >
+                                {__('Take back what the agent corrected', 'free-library')}
+                            </button>
+                        )}
                         {row.files.length > 1 && row.kind !== 'new_version' && (
                             <button
                                 type="button"

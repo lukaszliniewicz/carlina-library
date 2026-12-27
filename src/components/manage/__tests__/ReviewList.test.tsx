@@ -74,6 +74,7 @@ const work = (number: number, changes: Partial<Proposal> = {}): Proposal => ({
     doi: null,
     item_type: null,
     edited: [],
+    checked: null,
     files: [{ name: `work-${number}.epub`, format: 'epub', size_bytes: 1_240_000, problem: null }],
     cover: false,
     needs_check: false,
@@ -96,6 +97,40 @@ class Server {
     constructor(works: Proposal[]) {
         this.works = works;
     }
+    private undone = 0;
+    /** Whether taking a check back fails after its first request. */
+    stuck = false;
+    /** What one request about taking a check back gets through. */
+    private checks(method: string): { status?: number; data: unknown } {
+        const standing = this.works.filter((each) => each.checked);
+        if (method === 'GET') {
+            const counts = {
+                checked: 9,
+                changed: 3,
+                unsure: 1,
+                waiting: 0,
+                to_undo: standing.length,
+            };
+            const state = standing.length && !this.undone ? 'done' : 'undone';
+            const run = {
+                run: uuid(900),
+                date: '2026-12-27T08:00:00Z',
+                by: 'Ada',
+                source: null,
+                counts,
+            };
+            return { data: { runs: [{ ...run, state }] } };
+        }
+        if (this.stuck && this.undone)
+            return { status: 503, data: { code: 'unavailable', message: 'Not just now.' } };
+        const now = standing.slice(0, 2);
+        for (const each of now) each.checked = null;
+        this.undone += now.length;
+        const more = standing.length > now.length;
+        const left = standing.length - now.length;
+        const done = { undone: this.undone, left_added: 1, left_as_edited: 0 };
+        return { data: { ...done, to_undo: left, more } };
+    }
     private under(filter: string, search: string) {
         const words = search.toLowerCase().split(' ').filter(Boolean);
         return this.works.filter((each) => {
@@ -105,6 +140,7 @@ class Server {
                 in_library: open && each.kind === 'known_work',
                 copies: open && each.kind === 'duplicate_file',
                 check: open && each.needs_check,
+                by_agent: open && each.checked !== null,
                 skipped: each.state === 'deferred',
                 added: each.draft !== null,
             };
@@ -129,12 +165,13 @@ class Server {
     }
     answer = ({ method, path, data }: Call): { status?: number; data: unknown } => {
         if (path === 'sources') return { data: sourcesAnswer(this) };
+        if (path.startsWith('source-checks')) return this.checks(method);
         if (method === 'GET') {
             const query = new URLSearchParams(path.split('?')[1]);
             const search = query.get('search') ?? '';
             const found = this.under(query.get('filter')!, search);
             const start = (Number(query.get('page')) - 1) * 50;
-            const names = ['to_review', 'in_library', 'copies', 'check', 'skipped', 'added'];
+            const names = 'to_review in_library copies check by_agent skipped added'.split(' ');
             return {
                 data: {
                     total: found.length,
@@ -174,9 +211,11 @@ class Server {
         if (row && path.endsWith(row.id)) {
             if (data.revision !== row.revision)
                 return { status: 409, data: { code: 'changed', message: 'It has changed.' } };
-            Object.assign(row, data.edits, {
+            const edits = Object.entries(data.edits).filter(([, value]) => value !== null);
+            Object.assign(row, Object.fromEntries(edits), {
                 revision: row.revision + 1,
-                edited: Object.keys(data.edits),
+                edited: edits.map(([name]) => name),
+                checked: null,
             });
             return { data: { rows: [copy(row)] } };
         }
@@ -970,4 +1009,135 @@ test('every draft of a list is published, and nothing without a yes', async () =
     await press('Publish');
     expect(sent()[0]!.data).toMatchObject({ action: 'publish', all: { filter: 'added' } });
     mockSettings.catalogue_visibility = 'members_only';
+});
+
+const checked = (was: NonNullable<Proposal['checked']>['was'], unsure = '') => ({
+    checked: {
+        was,
+        back: Object.fromEntries(Object.keys(was).map((name) => [name, null])),
+        why: Object.keys(was).length ? 'title page' : '',
+        unsure,
+    },
+    edited: Object.keys(was) as Proposal['edited'],
+});
+
+test('a row tells what an agent corrected, what stood there, and what it could not settle', async () => {
+    const server = new Server([
+        work(1, {
+            published: '1974',
+            publisher: 'Harper',
+            ...checked({ published: '2011', authors: ['A', 'B'], publisher: '' }, 'two editions'),
+        }),
+        work(2),
+    ]);
+    await show(server);
+    const [first, second] = [...host.querySelectorAll('li')].filter((each) =>
+        each.querySelector('h3'),
+    );
+    expect(first!.textContent).toContain(
+        'An agent corrected: year (was 2011), authors (was A, B), publisher (was empty)',
+    );
+    expect(first!.textContent).toContain('According to: title page');
+    expect(first!.textContent).toContain('An agent could not settle: two editions');
+    expect(first!.textContent).toContain('Harper');
+    expect(second!.textContent).not.toContain('agent');
+
+    await press('Take back what the agent corrected: Work 1');
+    expect(sent().at(-1)).toMatchObject({
+        path: `source-proposals/${uuid(1)}`,
+        data: { revision: 1, edits: { published: null, authors: null, publisher: null } },
+    });
+    expect(said()).toBe('The details are as they were.');
+});
+
+test('taking one work back brings the correction that stood there before', async () => {
+    const one = work(1, { language: 'de', ...checked({ language: 'pl' }) });
+    one.checked!.back = { language: 'pl' };
+    await show(new Server([one]));
+    await press('Take back what the agent corrected: Work 1');
+    expect(sent().at(-1)!.data.edits).toEqual({ language: 'pl' });
+});
+
+test('a check that is taken back in part says so and can be taken back further', async () => {
+    const server = new Server([1, 2, 3].map((number) => work(number, checked({ title: 'Old' }))));
+    server.stuck = true;
+    await show(server, `&review=${SOURCE}&filter=by_agent`);
+    // The row that is being corrected is one of them: its old text must not be saved over the new.
+    await press('Edit: Work 1');
+    await press('Take back');
+    expect(host.textContent).toContain('Not just now.');
+    expect(host.textContent).toContain('Taken back in part, 1 work is left.');
+    expect(host.querySelector(`#fl-work-${uuid(1)}-title`)).toBeNull();
+    // The two that were taken back have left the list.
+    expect(titles()).toHaveLength(1);
+
+    server.stuck = false;
+    await press('Take back');
+    expect(host.textContent).toContain('Taken back.');
+    expect(host.textContent).not.toContain('Not just now.');
+});
+
+test('what an agent checked has a list of its own, and a whole check can be taken back', async () => {
+    const server = new Server([1, 2, 3].map((number) => work(number, checked({ title: 'Old' }))));
+    await show(server, `&review=${SOURCE}&filter=by_agent`);
+    expect(titles()).toHaveLength(3);
+    expect(host.querySelector('#fl-check-runs')!.parentElement!.textContent).toMatch(
+        /, for Ada: 9 checked, 3 corrected, 1 not settled/,
+    );
+    mockConfirm.mockResolvedValueOnce(false);
+    await press('Take back');
+    expect(sent()).toHaveLength(0);
+
+    // Corrections that somebody is typing are not thrown away unasked.
+    await press('Edit: Work 1');
+    await type(host.querySelector<HTMLInputElement>(`#fl-work-${uuid(1)}-title`)!, 'Typing');
+    mockConfirm.mockClear().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    await press('Take back');
+    expect(mockConfirm.mock.calls[1]).toEqual([
+        expect.objectContaining({ message: 'Leave without saving your corrections?' }),
+    ]);
+    expect(sent()).toHaveLength(0);
+
+    await press('Take back');
+    expect(sent().map(({ path }) => path)).toEqual(
+        Array(2).fill(`source-checks/${uuid(900)}/undo`),
+    );
+    expect(said()).toBe(
+        'The details of 3 works are as they were. 1 is in the Library already and stays as it is.',
+    );
+    expect(titles()).toEqual([]);
+    expect(host.textContent).toContain('Taken back.');
+});
+
+test('without an agent nothing speaks of one', async () => {
+    await show(new Server([work(1)]));
+    expect(host.textContent).not.toContain('agent');
+    expect(mockCalls.some(({ path }) => path.startsWith('source-checks'))).toBe(false);
+});
+
+test('publisher and series can be corrected', async () => {
+    const server = new Server([work(1, { publisher: 'Harpr' })]);
+    await show(server);
+    await press('Edit: Work 1');
+    const field = (name: string) =>
+        host.querySelector<HTMLInputElement>(`#fl-work-${uuid(1)}-${name}`)!;
+    await type(field('publisher'), 'Harper');
+    await type(field('series'), 'Hainish Cycle');
+    await type(field('series_index'), '6');
+    await press('Save');
+    expect(sent().at(-1)!.data.edits).toEqual({
+        publisher: 'Harper',
+        series: 'Hainish Cycle',
+        series_index: '6',
+    });
+    expect(host.textContent).toContain('Hainish Cycle, 6');
+});
+
+test('a corrected number shows the series it belongs to', async () => {
+    await show(
+        new Server([
+            work(1, { series: 'Hainish Cycle', series_index: '4', edited: ['series_index'] }),
+        ]),
+    );
+    expect(host.textContent).toContain('Hainish Cycle, 4');
 });

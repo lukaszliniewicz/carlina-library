@@ -150,6 +150,29 @@ final class Free_Library_Poppler_PDF_Renderer {
 	}
 
 	/**
+	 * Draw one page of a local PDF no larger than a square of the given side.
+	 *
+	 * @param string $pdf_path Local PDF path.
+	 * @param int    $page     One-based page.
+	 * @param int    $side     Longest side in pixels.
+	 * @return string|null JPEG bytes, or null when the page is not there or cannot be drawn.
+	 */
+	public static function picture( string $pdf_path, int $page, int $side ): ?string {
+		$tools = self::native_runtime_available() ? self::discover_tools( self::DEFAULT_TIMEOUT_MS ) : null;
+		$real  = null === $tools ? false : realpath( $pdf_path );
+		if ( ! is_string( $real ) || $page < 1 || $side < 1 ) {
+			return null;
+		}
+		$result = Free_Library_Bounded_Native_Command::run(
+			array( $tools['pdftoppm'], '-f', (string) $page, '-l', (string) $page, '-singlefile', '-cropbox', '-scale-to', (string) $side, '-jpeg', '-jpegopt', 'quality=75', $real ),
+			self::DEFAULT_TIMEOUT_MS,
+			self::MAX_STDERR_BYTES,
+			self::MAX_STDOUT_BYTES
+		);
+		return null === $result || 0 !== $result['exit_code'] || "\xFF\xD8" !== substr( $result['stdout'], 0, 2 ) ? null : $result['stdout'];
+	}
+
+	/**
 	 * Return the number of admitted pages.
 	 *
 	 * @return int Admitted page count.
