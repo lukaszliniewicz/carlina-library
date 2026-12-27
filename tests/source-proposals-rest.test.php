@@ -370,7 +370,7 @@ $skipped = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' 
 proposal_store_same( array( 'deferred', true ), array( $skipped->data['rows'][0]['state'], $skipped->data['rows'][0]['ignored'] ), 'an ignored row says so' );
 $all = $call( 'source_manager', 'POST', '/source-proposals/decide', array( 'action' => 'restore', 'all' => array( 'source' => '', 'filter' => 'skipped', 'search' => 'open', 'up_to_id' => $skipped->data['up_to_id'] ) ) );
 proposal_store_same( 1, $all->data['done'], 'decide by filter' );
-foreach ( array( array( 'action' => 'skip' ), array( 'action' => 'skip', 'all' => 'x' ), array( 'action' => 'skip', 'rows' => 'x' ), array( 'action' => 'skip', 'rows' => array( 1 ) ) ) as $bad ) {
+foreach ( array( array( 'action' => 'skip' ), array( 'action' => 'skip', 'all' => 'x' ), array( 'action' => 'skip', 'rows' => 'x' ), array( 'action' => 'skip', 'rows' => array( 1 ) ), array( 'action' => 'skip', 'all' => array( 'source_id' => $unknown, 'filter' => 'to_review', 'search' => '', 'up_to_id' => $skipped->data['up_to_id'] ) ) ) as $bad ) {
 	proposal_store_same( 400, $call( 'source_manager', 'POST', '/source-proposals/decide', $bad )->status, 'refused: ' . json_encode( $bad ) );
 }
 foreach ( array( array( 'page' => '0' ), array( 'per_page' => '101' ), array( 'filter' => 'none' ), array( 'search' => array( 'x' ) ) ) as $bad ) {

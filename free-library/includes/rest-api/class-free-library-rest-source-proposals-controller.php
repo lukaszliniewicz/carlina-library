@@ -279,7 +279,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	public function decide( $request ) {
 		$rows = $request->get_param( 'rows' );
 		$all  = $request->get_param( 'all' );
-		if ( ( null === $rows ) === ( null === $all ) || ( null !== $all && ! is_array( $all ) ) ) {
+		// A key that is not known might be a misspelt limit, and then this would decide about everything.
+		if ( ( null === $rows ) === ( null === $all ) || ( null !== $all && ( ! is_array( $all ) || array_diff( array_keys( $all ), array( 'source', 'filter', 'search', 'up_to_id' ) ) ) ) ) {
 			return $this->refusal( array( 'reason_code' => 'invalid_request' ) );
 		}
 		$not_ready = $this->not_ready();

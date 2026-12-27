@@ -164,13 +164,13 @@ $GLOBALS['mcp_test_rest_fixture'] = array(
 			'path'          => '/srv/leak-7',
 			'app_password'  => 'leak-8',
 			'counts'        => array(),
+			'reachable'     => false,
 		),
 	),
 	'app_password'  => 'withdrawn',
 	'done'          => 0,
 	'more'          => false,
 	'total'         => 0,
-	'changed_count' => 0,
 );
 $call                             = $source_call( 'library_sources', array( 'action' => 'overview' ) );
 mcp_assert( ! str_contains( $call['text'], 'leak-' ), 'No answer carries a password, token, key or server path: ' . $call['text'] );
@@ -180,16 +180,33 @@ mcp_assert(
 		'sources'       => array(
 			array(
 				'source_id' => MCP_SOURCE,
+				'enabled'   => false,
 				'counts'    => array(),
+				'reachable' => false,
 			),
 		),
 		'app_password'  => 'withdrawn',
 		'done'          => 0,
 		'more'          => false,
 		'total'         => 0,
-		'changed_count' => 0,
 	) === $call['reply'],
-	'Empty values are left out except the counted ones: ' . $call['text']
+	'Empty values are left out except the counted ones and whether a source answers: ' . $call['text']
+);
+mcp_assert(
+	array(
+		'done'           => 2,
+		'more'           => false,
+		'moved_on'       => array( 'a' ),
+		'moved_on_count' => 1,
+	) === Free_Library_MCP_Source_Tools::compact_rows(
+		array(
+			'done'          => 2,
+			'changed'       => array( array( 'id' => 'a' ) ),
+			'changed_count' => 1,
+			'more'          => false,
+		)
+	),
+	'A decision names the works that somebody changed meanwhile.'
 );
 
 // Errors of a route keep its code and message only.
