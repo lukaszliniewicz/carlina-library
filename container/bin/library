@@ -7,6 +7,8 @@ KEPT=/var/lib/library
 KEYS="$KEPT/keys.php"
 OWNER_CODE="$KEPT/owner-code"
 UPDATES="$KEPT/before-updates"
+UNFINISHED="$UPDATES/unfinished"
+RESTORING="$KEPT/restoring"
 ADDRESS="${LIBRARY_ADDRESS:-http://localhost:8080}"
 ADDRESS="${ADDRESS%/}"
 export HOME=/tmp
@@ -108,6 +110,9 @@ first_start() {
 	# The plugin comes before its page: a site that has the page already counts as an old one.
 	wp plugin is-active free-library || wp plugin activate free-library --quiet
 	wp theme activate carlina-library-app --quiet
+	# Closed until the setup asks who may see it. The plugin's own default is public.
+	wp option update free_library_catalogue_visibility members_only --quiet
+	wp option update free_library_access_visibility members_only --quiet
 	[ "$(library_page)" != 0 ] || wp post create --post_type=page --post_status=publish --post_title=Library --post_name=library --post_content='[free_library]' --quiet
 	wp free-library source-schema apply --yes --quiet >/dev/null
 	wp rewrite flush --quiet
@@ -116,28 +121,50 @@ first_start() {
 }
 
 update() {
-	local from="$1" copy
+	local from="$1" copy=''
 	say "Updating from $from to $(program)."
 	mkdir -p "$UPDATES"
-	copy="$UPDATES/$(date -u +%Y%m%dT%H%M%SZ)-${from%% *}.sql.gz"
-	dump_database "$copy"
-	say "The database as it was is kept in $copy."
+	# After a failed attempt the copy from before the first one counts, not one of what the attempt left.
+	if [ -s "$UNFINISHED" ]; then copy="$(cat "$UNFINISHED")"; fi
+	if [ ! -s "$UPDATES/$copy" ] || [ -z "$copy" ]; then
+		copy="$(date -u +%Y%m%dT%H%M%SZ)-${from%% *}.sql.gz"
+		dump_database "$UPDATES/$copy"
+		printf '%s' "$copy" >"$UNFINISHED"
+	fi
+	say "The database as it was is kept as $copy."
 	wp core update-db --quiet
-	wp free-library upgrade || die "The update did not finish. The library stays closed. The database as it was: $copy"
+	wp free-library upgrade || die "The update did not finish, and the library stays closed. To go back, use the version ${from%% *} of the image and run: library before-update $copy"
 	wp rewrite flush --quiet
 	wp option update library_site_program "$(program)" --quiet
+	rm -f -- "${UNFINISHED:?}"
 	# The last three are enough.
 	find "$UPDATES" -name '*.sql.gz' | sort | head -n -3 | xargs -r -d '\n' rm -f --
 }
 
 dump_database() { # file
-	(umask 077 && database mariadb-dump --single-transaction --quick --skip-lock-tables --default-character-set=utf8mb4 --no-tablespaces "$DB_NAME" | gzip >"$1.part")
 	# A dump that broke off lacks its last line.
-	if ! gzip -dc "$1.part" | tail -n 1 | grep -q '^-- Dump completed'; then
+	if ! (umask 077 && database mariadb-dump --single-transaction --quick --skip-lock-tables --default-character-set=utf8mb4 --no-tablespaces "$DB_NAME" | gzip >"$1.part") \
+		|| ! gzip -dc "$1.part" | tail -n 1 | grep -q '^-- Dump completed'; then
 		rm -f -- "${1:?}.part"
 		die 'The database could not be copied.'
 	fi
 	mv -- "$1.part" "$1"
+}
+
+load_database() { # file
+	{
+		printf 'SET FOREIGN_KEY_CHECKS = 0;\n'
+		query "SELECT CONCAT('DROP TABLE IF EXISTS \`', table_name, '\`;') FROM information_schema.tables WHERE table_schema = DATABASE()"
+		gzip -dc "$1"
+	} | database mariadb --default-character-set=utf8mb4 "$DB_NAME"
+}
+
+not_newer() { # version of the data
+	local ours
+	ours="$(program)"
+	if [ "$(printf '%s\n%s\n' "$1" "${ours%% *}" | sort -V | tail -n 1)" != "${ours%% *}" ]; then
+		die "This is from version $1, newer than this one (${ours%% *}). Use that version of the image or a later one."
+	fi
 }
 
 tell_owner() {
@@ -155,6 +182,7 @@ tell_owner() {
 start() {
 	local before=''
 	wait_for_database
+	[ ! -e "$RESTORING" ] || die 'A restore did not finish. Run it again; until then the library stays closed.'
 	make_keys
 	if has_data; then before="$(stored library_site_program)"; fi
 	if [ -z "$before" ]; then
@@ -202,23 +230,26 @@ backup() {
 	has_data || die 'There is no library to back up.'
 	WORK="$(mktemp -d "$KEPT/backup.XXXXXX")"
 	trap 'rm -rf -- "${WORK:?}"' EXIT
-	mkdir "$WORK/library"
+	mkdir -p "$WORK/library" "$WORK/last/library"
 	# The database first: a file that is added meanwhile is one too many, never one too few.
 	dump_database "$WORK/library/database.sql.gz"
 	cp -p -- "$KEYS" "$WORK/library/keys.php"
 	mkdir -p "$KEPT/private"
 	printf 'format 1\nprogram %s\naddress %s\nmade %s\n' "$(program)" "$ADDRESS" "$(date -u +%FT%TZ)" >"$WORK/library/about.txt"
 	(cd "$WORK/library" && sha256sum database.sql.gz keys.php >sums.txt)
+	# An archive that was cut off can look whole to tar. This stands at its very end.
+	touch "$WORK/last/library/complete"
 	# Status 1 says that a file changed while it was read.
 	tar --create --file=- \
 		--transform='s,^private,library/private,' --transform='s,^uploads,library/uploads,' \
-		--directory="$WORK" library --directory="$KEPT" private --directory="$SITE/wp-content" uploads || [ $? -eq 1 ]
+		--directory="$WORK" library --directory="$KEPT" private --directory="$SITE/wp-content" uploads \
+		--directory="$WORK/last" library/complete || [ $? -eq 1 ]
 	say 'The backup is complete.'
 }
 
 # Puts a backup in place of what is here, read from standard input.
 restore() {
-	local from theirs ours
+	local from theirs
 	[ ! -t 0 ] || die 'Give the backup: docker compose run --rm -T library restore < library.tar'
 	wait_for_database
 	if has_data && [ -n "$(stored library_site_has_owner)" ] && [ "${1:-}" != --replace ]; then
@@ -229,25 +260,37 @@ restore() {
 	tar --extract --file=- --directory="$WORK" --no-same-owner
 	from="$WORK/library"
 	grep -qx 'format 1' "$from/about.txt" 2>/dev/null || die 'This is not a backup of a library, or a newer kind than this version knows.'
-	(cd "$from" && sha256sum --check --status sums.txt) || die 'The backup is damaged.'
+	[ -e "$from/complete" ] || die 'The end of the backup is missing. Nothing was changed.'
+	(cd "$from" && sha256sum --check --status sums.txt) || die 'The backup is damaged. Nothing was changed.'
 	theirs="$(sed -n 's/^program //p' "$from/about.txt")"
-	ours="$(program)"
-	if [ "$(printf '%s\n%s\n' "${theirs%% *}" "${ours%% *}" | sort -V | tail -n 1)" != "${ours%% *}" ]; then
-		die "The backup is from version ${theirs%% *}, newer than this one (${ours%% *}). Use that version of the image or a later one."
-	fi
+	not_newer "${theirs%% *}"
 	say "Restoring the library of $(sed -n 's/^made //p' "$from/about.txt"), version $theirs."
-	{
-		printf 'SET FOREIGN_KEY_CHECKS = 0;\n'
-		query "SELECT CONCAT('DROP TABLE IF EXISTS \`', table_name, '\`;') FROM information_schema.tables WHERE table_schema = DATABASE()"
-		gzip -dc "$from/database.sql.gz"
-	} | database mariadb --default-character-set=utf8mb4 "$DB_NAME"
+	touch "$RESTORING"
+	load_database "$from/database.sql.gz"
 	find "$SITE/wp-content/uploads" -mindepth 1 -delete
 	cp -a -- "$from/uploads/." "$SITE/wp-content/uploads/"
 	rm -rf -- "${KEPT:?}/private"
 	mv -- "$from/private" "$KEPT/private"
 	mv -- "$from/keys.php" "$KEYS"
-	rm -f -- "${OWNER_CODE:?}"
+	rm -f -- "${OWNER_CODE:?}" "${UNFINISHED:?}" "${RESTORING:?}"
 	say 'Restored. Start the library: docker compose up -d'
+}
+
+# Lists the copies made before updates, or puts one back.
+before_update() {
+	local version
+	if [ -z "${1:-}" ]; then
+		find "$UPDATES" -name '*.sql.gz' -printf '%f\n' 2>/dev/null | sort
+		return 0
+	fi
+	[[ "$1" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9.]+\.sql\.gz$ && -s "$UPDATES/$1" ]] || die "There is no copy named $1."
+	version="${1#*-}"
+	not_newer "${version%.sql.gz}"
+	wait_for_database
+	touch "$RESTORING"
+	load_database "$UPDATES/$1"
+	rm -f -- "${UNFINISHED:?}" "${RESTORING:?}"
+	say "The database is as it was before the update. Start the library: docker compose up -d"
 }
 
 case "${1:-help}" in
@@ -255,6 +298,10 @@ case "${1:-help}" in
 		task="$1"
 		shift
 		"$task" "$@"
+		;;
+	before-update)
+		shift
+		before_update "$@"
 		;;
 	healthy) curl -fsS -o /dev/null --max-time 8 'http://127.0.0.1/?library-health=1' ;;
 	password)
@@ -272,6 +319,8 @@ case "${1:-help}" in
 			backup             write database, keys and files as one archive to standard output
 			restore [--replace]
 			                   read such an archive from standard input
+			before-update [copy]
+			                   list the copies made before updates, or put one back
 			password <name>    give somebody a new password
 			wp <command>       WordPress's command line
 		HELP

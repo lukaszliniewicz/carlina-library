@@ -68,7 +68,7 @@ one up --detach --wait --quiet-pull 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/u
 wait
 U=http://localhost:8146
 for path in / /library/ /wp-login.php /wp-json/; do is "nobody gets in before there is an owner: $path" 503 "$(status "$U$path")"; done
-for path in /xmlrpc.php /wp-cron.php /wp-admin/install.php /wp-config.php /readme.html; do is "closed for good: $path" 403 "$(status "$U$path")"; done
+for path in /xmlrpc.php /wp-cron.php /wp-admin/install.php /wp-config.php /readme.html /wp-links-opml.php; do is "closed for good: $path" 403 "$(status "$U$path")"; done
 
 echo '-- The owner'
 code="$(one logs --no-log-prefix library 2>&1 | sed -n 's/^library: .*?owner=//p' | tail -n 1)"
@@ -80,6 +80,10 @@ APP="$(one exec -T library library wp user application-password create owner tes
 is 'a visitor is sent to the login' 302 "$(status "$U/library/")"
 is 'and learns nothing about people' 401 "$(status "$U/wp-json/wp/v2/users")"
 is 'nor from the feed' 302 "$(status "$U/feed/")"
+api 8146 POST /free-library/v1/items '{"title":"A hidden book","status":"publish"}' >/dev/null
+is 'nor about a book, before the setup asks who may see them' 0 "$(curl -s "$U/wp-json/free-library/v1/items/1" | grep -c 'A hidden book')"
+answer() { curl -s --data-urlencode "log=$1" --data-urlencode pwd=wrong "$U/wp-login.php" | sed -n '/id="login_error"/,/<\/div>/p'; }
+is 'the login does not tell who exists' "$(answer nobody)" "$(answer owner)"
 is 'the owner may use both' 200 "$(status -u "owner:$APP" "$U/wp-json/wp/v2/users")"
 
 echo '-- Sealed'
@@ -106,6 +110,13 @@ RUN_IMAGE="$IMAGE-next" one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; c
 is 'the new version runs' 99.0.0 "$(one exec -T library library wp option get free_library_version)"
 is 'the database before it is kept' 1 "$(one exec -T library sh -c 'ls /var/lib/library/before-updates | wc -l')"
 is 'the books are still there' "$books" "$(found 8146)"
+copy="$(one exec -T library library before-update)"
+one stop --timeout 5 library worker 2>/dev/null
+RUN_IMAGE='' one run --rm -T library before-update "$copy" 2>/dev/null
+RUN_IMAGE='' one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'the old version can come back' no "$([ "$(one exec -T library library wp option get free_library_version)" = 99.0.0 ] && echo yes || echo no)"
+is 'with its books' "$books" "$(found 8146)"
+RUN_IMAGE="$IMAGE-next" one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 
 echo '-- A backup, on another server'
 RUN_IMAGE="$IMAGE-next" one exec -T library library backup >"$WORK/library.tar" 2>/dev/null
@@ -113,6 +124,9 @@ keys="$(one exec -T library sha256sum /var/lib/library/keys.php)"
 two run --rm -T library restore <"$WORK/library.tar" >"$WORK/older.log" 2>&1 && is 'an older version refuses it' refused accepted
 is 'an older version refuses it' 1 "$(grep -c 'newer than this one' "$WORK/older.log")"
 export RUN_IMAGE="$IMAGE-next"
+# Cut where tar does not notice: before the last entry.
+cut="$(tar --list --block-number --file="$WORK/library.tar" | sed -n 's/^block \([0-9]*\): library\/complete$/\1/p')"
+is 'a backup without its end is refused' 1 "$(head -c "$((cut * 512))" "$WORK/library.tar" | two run --rm -T library restore 2>&1 | grep -c 'The end of the backup is missing')"
 two run --rm -T library restore <"$WORK/library.tar" 2>"$WORK/restore.log" || { FAILED=1; cat "$WORK/restore.log"; exit 1; }
 two up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 is 'the keys came along' "$keys" "$(two exec -T library sha256sum /var/lib/library/keys.php)"

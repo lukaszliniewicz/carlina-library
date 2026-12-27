@@ -73,11 +73,21 @@ docker compose pull
 docker compose up -d
 ```
 
-The library copies its database before it changes anything and keeps the last
-three copies in the `files` volume, under `before-updates`. If an update fails,
-the library stays closed and the log says why. WordPress, the plugin and the
-theme cannot be changed from inside. Plugins of your own are not possible here;
-use an ordinary WordPress for that.
+The library copies its database before it changes anything, keeps the last
+three copies, and stays closed if an update fails; the log says why. To go back,
+name the version you had in `LIBRARY_IMAGE` in `.env`, then:
+
+```bash
+docker compose stop library worker
+docker compose run --rm library before-update          # lists the copies
+docker compose run --rm library before-update <copy>
+docker compose up -d
+```
+
+What was added to the catalogue after that copy is gone then; files stay.
+
+WordPress, the plugin and the theme cannot be changed from inside. Plugins of
+your own are not possible here; use an ordinary WordPress for that.
 
 ## Backups
 
@@ -85,8 +95,11 @@ One command writes everything that cannot be made again (the database, the keys
 and all files that were uploaded) into one archive:
 
 ```bash
-docker compose exec -T library library backup > library.tar
+docker compose exec -T library library backup > "library-$(date +%F).tar"
 ```
+
+Give each backup a name of its own, as here: writing over the last good one
+leaves nothing if the new one breaks off.
 
 The archive opens the whole library, so keep it as safe as the library itself.
 Books in your own folder or on your Nextcloud are not in it.
@@ -95,11 +108,13 @@ To bring it back, on this computer or another one, with the same version or a
 newer one:
 
 ```bash
-docker compose run --rm -T library restore < library.tar
+docker compose stop library worker
+docker compose run --rm -T library restore < library-2027-01-31.tar
 docker compose up -d
 ```
 
-If there is a library already, `restore --replace` puts the backup in its place.
+A backup whose end is missing is refused before anything changes. If there is a
+library already, `restore --replace` puts the backup in its place.
 The address may be a different one.
 
 ## When something is wrong

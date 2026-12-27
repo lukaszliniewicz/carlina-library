@@ -132,8 +132,12 @@ function library_site_make_owner( string $login, string $email, string $password
 	if ( mb_strlen( $password ) < 12 ) {
 		return new WP_Error( 'password', 'The password is too short.' );
 	}
-	// Of two requests at once, only one adds the option.
-	if ( ! add_option( 'library_site_has_owner', time(), '', true ) ) {
+	// Of two requests at once, only one inserts the row. add_option() would let both pass.
+	global $wpdb;
+	$claimed = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES ('library_site_has_owner', %s, 'on')", (string) time() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- See above; the cache is emptied below.
+	wp_cache_delete( 'alloptions', 'options' );
+	wp_cache_delete( 'notoptions', 'options' );
+	if ( 1 !== $claimed ) {
 		return new WP_Error( 'owner', 'This library has an owner already.' );
 	}
 	$owner = wp_insert_user(
@@ -192,6 +196,33 @@ add_action(
 		}
 	}
 );
+
+/*
+ * The login page does not tell which accounts exist. Nor is there a mail server
+ * yet to send a forgotten password with: `library password <name>` sets a new one.
+ */
+add_filter(
+	'wp_login_errors',
+	static function ( WP_Error $errors ): WP_Error {
+		$telling = array( 'invalid_username', 'invalid_email', 'incorrect_password' );
+		if ( array_intersect( $telling, $errors->get_error_codes() ) ) {
+			array_map( array( $errors, 'remove' ), $telling );
+			$errors->add( 'library_site_login', __( '<strong>Error:</strong> Invalid username, email address or incorrect password.' ) ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress's own sentence, translated.
+		}
+		return $errors;
+	}
+);
+add_filter( 'lost_password_html_link', '__return_empty_string' );
+foreach ( array( 'lostpassword', 'retrievepassword' ) as $library_site_form ) {
+	add_action(
+		"login_form_{$library_site_form}",
+		static function (): void {
+			wp_safe_redirect( wp_login_url() );
+			exit;
+		}
+	);
+}
+unset( $library_site_form );
 
 /**
  * Leave WordPress's own REST addresses to people who are logged in.
