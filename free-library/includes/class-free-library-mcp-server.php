@@ -631,7 +631,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_list',
 				'title'        => 'List library records',
-				'description'  => 'List items, authors, collections, taxonomies, terms, comments, reading data, digest entries, bookmarks, or shared records. resource=editions lists editions made by machine that wait to be published, for editors. Use params for filters and pagination.',
+				'description'  => 'List items, authors, collections, taxonomies, terms, comments, reading data, digest entries, bookmarks, or shared records. resource=editions lists editions made by machine that wait to be published, for editors. Items are the published ones unless params.status asks for others, such as draft. Use params for filters and pagination.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_list_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'List library records', true, false, true, false ),

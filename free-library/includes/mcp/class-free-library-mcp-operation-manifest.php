@@ -266,7 +266,7 @@ final class Free_Library_MCP_Operation_Manifest {
 
 		$selector_key = self::selector_key( $tool );
 		if ( null === $selector_key || ! isset( $arguments[ $selector_key ] ) || ! is_string( $arguments[ $selector_key ] ) ) {
-			throw new InvalidArgumentException( 'MCP tool selector is malformed.' );
+			throw new InvalidArgumentException( null === $selector_key ? 'MCP tool selector is malformed.' : "{$tool} needs `{$selector_key}`, a text; its values are in the tool's schema." );
 		}
 
 		$selector = $arguments[ $selector_key ];

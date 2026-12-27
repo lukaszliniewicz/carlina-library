@@ -146,6 +146,7 @@ $refusals = array(
 	array( 'library_sources', array( 'action' => 'scan', 'source' => '../../users' ), 'source is not an accepted value' ),
 	array( 'library_sources', array( 'action' => 'lookups', 'source' => MCP_SOURCE, 'enabled' => 'yes' ), 'enabled must be of type boolean' ),
 	array( 'library_sources', array( 'action' => 'nonsense' ), 'Unknown MCP tool selector' ),
+	array( 'library_sources', array(), 'library_sources needs `action`' ),
 	array( 'library_sources', array( 'action' => 'overview', 'dry_run' => true ), 'cannot be previewed' ),
 	array( 'library_source_review', array( 'action' => 'list', 'per_page' => 101 ), 'per_page is not an accepted value' ),
 	array( 'library_source_review', array( 'action' => 'skip' ), 'needs rows or all' ),

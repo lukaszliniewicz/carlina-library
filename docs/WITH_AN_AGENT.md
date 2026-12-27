@@ -18,7 +18,7 @@ does it by hand.
 
 Ask the person, in one go, for what you cannot find out:
 
-- where the library may keep its files, and which port or name it should have;
+- which port or name the library should have;
 - where the books are: a folder on that computer, a Nextcloud (its address), or
   S3 storage;
 - whether the library is only for them, for a group, or public. A closed library
@@ -38,11 +38,19 @@ umask 077
 sed "s|^LIBRARY_DB_PASSWORD=.*|LIBRARY_DB_PASSWORD=$(openssl rand -hex 24)|" env.example > .env
 ```
 
-Set the address, the folder with the books if there is one, and
-`LIBRARY_PRIVATE_HOSTS` if the Nextcloud has an address in the person's own
-network. If a browser there only trusts it because of a certificate they
-installed, `LIBRARY_AUTHORITY` names that certificate. Then
-`docker compose up -d --wait`.
+Then set, in the same file:
+
+- the address. Another port than 8080 goes into two lines, `LIBRARY_ADDRESS` and
+  `LIBRARY_LISTEN`, and into every address below;
+- `LIBRARY_BOOKS`, the folder with the books, if there is one;
+- `LIBRARY_PRIVATE_HOSTS`, if the Nextcloud has an address in the person's own
+  network, and `LIBRARY_AUTHORITY`, if a browser there only trusts it because of
+  a certificate they installed: the file of that certificate.
+
+Start it with `docker compose up -d --wait`.
+
+The library keeps its own files in Docker volumes. Tell the person that a backup
+is one command, and where they find it (CONTAINER.md, Backups).
 
 ## 2. The person becomes the owner
 
@@ -124,7 +132,9 @@ again while the answer says `more`. Wait until `overview` shows that nothing is
 running, then `list` with the filter `added`.
 
 Tell the person how many works there are, how many you corrected, what you could
-not settle, and what you left out. Publish when they say so.
+not settle, and what you left out. `runs` of `library_source_checks` has the
+numbers, and each row of `added` has under `checked` what was changed and what is
+open. Publish when they say so.
 
 For later, `schedule` scans a source daily or weekly by itself. New books then
 wait in the review list.
