@@ -368,6 +368,17 @@ final class Free_Library_Source_Composition {
 			$wpdb->prefix,
 			static function (): array {
 				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			},
+			null,
+			null,
+			null,
+			null,
+			null,
+			// Composed when the first draft is published.
+			static function ( int $actor, int $item_id ): bool {
+				static $drafts = null;
+				$drafts      ??= self::draft_service( self::apply_store() );
+				return $drafts->publish( $actor, $item_id );
 			}
 		);
 	}

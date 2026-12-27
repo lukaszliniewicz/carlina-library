@@ -91,6 +91,43 @@ final class Free_Library_Source_Draft_Service {
 	}
 
 	/**
+	 * Publish the draft item of an added work, as a save in its editor would:
+	 * through the item write service, under the item's lock and at the revision
+	 * read there. It tells nobody.
+	 *
+	 * @param int $actor   Who publishes, the current user.
+	 * @param int $item_id Item.
+	 * @return bool False when it is no draft, may not be edited by this person, is busy, or the save was refused.
+	 */
+	public function publish( int $actor, int $item_id ): bool {
+		$release = call_user_func( $this->ports['lock_item'], $item_id );
+		if ( null === $release ) {
+			return false;
+		}
+		try {
+			$item = $this->ports['store']->item( $item_id );
+			if ( ! is_array( $item ) || 'draft' !== $item['status'] || true !== call_user_func( $this->ports['may_edit'], $actor, $item_id ) ) {
+				return false;
+			}
+			$data = array(
+				'status'            => 'publish',
+				// A draft of this job asks to be posted to activity when it is published: hundreds at once must not.
+				'post_to_activity'  => 0,
+				'expected_revision' => (int) $item['content_revision'],
+			);
+			// The writer unslashes what it keeps, stored texts included.
+			foreach ( array( 'title', 'description', 'submission_reason' ) as $key ) {
+				if ( is_string( $item[ $key ] ?? null ) ) {
+					$data[ $key ] = wp_slash( $item[ $key ] );
+				}
+			}
+			return ! is_wp_error( $this->ports['writer']->update_item( $item_id, $data ) );
+		} finally {
+			$release();
+		}
+	}
+
+	/**
 	 * Try one work, as the person who decided.
 	 *
 	 * @param array<string,mixed> $work Work.

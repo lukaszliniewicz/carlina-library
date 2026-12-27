@@ -271,7 +271,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Skip, ignore, restore, accept, attach or take back.
+	 * Skip, ignore, restore, accept, attach, take back or publish.
 	 *
 	 * @param WP_REST_Request $request Current request.
 	 * @return WP_REST_Response|WP_Error
