@@ -116,6 +116,8 @@ final class Free_Library_Database {
 /** A wpdb double backed by SQLite. */
 final class Share_Fake_WPDB {
 	public string $last_error = '';
+	/** What another request does just before a change of this one. */
+	public ?Closure $before_update = null;
 	public string $usermeta   = 'wp_usermeta';
 	public bool $fail         = false;
 	public SQLite3 $db;
@@ -169,6 +171,9 @@ final class Share_Fake_WPDB {
 		if ( $this->fail ) {
 			return false;
 		}
+		if ( $this->before_update && str_starts_with( $sql, 'UPDATE' ) ) {
+			( $this->before_update )();
+		}
 		$this->db->exec( $sql );
 		return $this->db->changes();
 	}
@@ -211,6 +216,9 @@ $links = $fresh();
 
 // Days are days of the site, from tomorrow to ten years ahead.
 share_same( '2026-04-02', $links->default_day(), 'A month from today, today being the site\'s.' );
+$now = gmmktime( 0, 0, 0, 1, 31, 2026 );
+share_same( '2026-02-28', $links->default_day(), 'After 31 January, the last day of February.' );
+$now = gmmktime( 11, 30, 0, 3, 1, 2026 );
 foreach ( array( '2026-03-02', '2026-03-01', '2036-03-03', '2026-02-30', 'next week', '2026-3-4' ) as $day ) {
 	share_code( $links->create( Share_World::AUTHOR, 'item', 10, '', $day ), 'invalid_day', "{$day} is not a last day." );
 }
@@ -236,6 +244,7 @@ share_assert( is_array( $links->create( Share_World::EDITOR, 'item', 11, '', nul
 share_code( $links->create( Share_World::OTHER, 'item', 10, '', null ), 'not_found', 'Somebody else learns nothing.' );
 share_code( $links->create( Share_World::AUTHOR, 'item', 15, '', null ), 'forbidden', 'A course\'s material is never lent.' );
 share_code( $links->create( Share_World::EDITOR, 'item', 15, '', null ), 'forbidden', 'Not even by an editor.' );
+share_code( $links->create( Share_World::EDITOR, 'item', 12, '', null ), 'forbidden', 'A draft is lent when it is published.' );
 share_code( $links->create( Share_World::GONE, 'item', 10, '', null ), 'not_found', 'An account that is gone lends nothing.' );
 share_code( $links->create( Share_World::EDITOR, 'list', Share_World::AUTHOR, '', null ), 'forbidden', 'A list is lent by its owner only.' );
 share_code( $links->create( Share_World::OTHER, 'list', Share_World::AUTHOR, '', null ), 'not_found', 'A list of another is not there.' );
@@ -259,6 +268,7 @@ $list = $links->create( Share_World::AUTHOR, 'list', Share_World::AUTHOR, '', nu
 share_same( true, $fresh()->opens_item( $row( 10 ), $list ), 'A bookmarked book of the owner.' );
 share_same( false, $fresh()->opens_item( $row( 14 ), $list ), 'A bookmarked book the owner cannot lend.' );
 share_same( false, $fresh()->opens_item( $row( 12 ), $list ), 'A bookmarked draft.' );
+share_same( array( 10 ), $fresh()->opened_members( $fresh()->link( $list ) ), 'What the list shows is what it opens.' );
 Share_World::$bookmarks[ Share_World::AUTHOR ] = array();
 share_same( false, $fresh()->opens_item( $row( 10 ), $list ), 'A removed bookmark closes at once.' );
 share_same( array( 10, 11, 14 ), array_values( array_map( static fn( object $member ): int => (int) $member->id, array_reverse( $fresh()->members( 'collection', 20 ) ) ) ), 'Members are the published ones.' );
@@ -313,6 +323,10 @@ share_same( 5, $links->all( Share_World::EDITOR, 1 )['total'], 'Editors see ever
 
 // The earlier link.
 share_same( false, is_bool( $links->end_earlier( Share_World::OTHER, 'item', 10 ) ), 'Another member cannot remove it.' );
+$wpdb->before_update = static fn() => $wpdb->db->exec( "UPDATE wp_free_library_items SET sharing_token = 'made-anew' WHERE id = 10" );
+$links->end_earlier( Share_World::AUTHOR, 'item', 10 );
+$wpdb->before_update = null;
+share_same( true, $links->of_object( Share_World::AUTHOR, 'item', 10 )['earlier'], 'One that was made anew meanwhile stays.' );
 share_same( true, $links->end_earlier( Share_World::AUTHOR, 'item', 10 ), 'The author removes it.' );
 share_same( false, $links->end_earlier( Share_World::AUTHOR, 'item', 10 ), 'There is none left.' );
 

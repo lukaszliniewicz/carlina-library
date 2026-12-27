@@ -20,6 +20,7 @@ const link = (changes: Partial<ShareLink> = {}): ShareLink => ({
     mine: true,
     created_at: '2026-12-01T10:00:00Z',
     ends_at: null,
+    last_day: null,
     ended_at: null,
     last_used_at: null,
     state: 'open',

@@ -7,18 +7,21 @@ export const linkName = ({ name }: ShareLink): string =>
     name || __('Without a name', 'free-library');
 
 /** Until when it opens, or why it does not. */
-export function endSentence({ state, ends_at: endsAt, ended_at: endedAt }: ShareLink): string {
+export function endSentence({ state, last_day: lastDay, ended_at: endedAt }: ShareLink): string {
     if (state === 'ended')
         /* translators: %s: date. */
         return sprintf(__('ended on %s', 'free-library'), formatDate(endedAt));
     if (state === 'over')
         /* translators: %s: date. */
-        return sprintf(__('ran out on %s', 'free-library'), formatDate(endsAt));
+        return sprintf(__('ran out on %s', 'free-library'), formatDate(lastDay));
     if (state === 'resting')
-        return __('rests: whoever made it may not share this any more', 'free-library');
-    return endsAt
+        return __(
+            'rests: this is not published, or whoever made the link may not share it any more',
+            'free-library',
+        );
+    return lastDay
         ? /* translators: %s: date. */
-          sprintf(__('until %s', 'free-library'), formatDate(endsAt))
+          sprintf(__('until %s', 'free-library'), formatDate(lastDay))
         : __('without an end', 'free-library');
 }
 

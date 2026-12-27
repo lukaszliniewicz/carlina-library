@@ -213,7 +213,7 @@ final class Free_Library_Share_Links {
 			return false;
 		}
 		if ( 'item' === $type ) {
-			return $this->may_share( $object, $actor, $available );
+			return 'publish' === ( $object->status ?? null ) && $this->may_share( $object, $actor, $available );
 		}
 		return free_library_user_can_manage_collection( $object, $actor )
 			&& ( (int) ( $object->bp_group_id ?? 0 ) < 1 || free_library_is_editor_or_admin( $actor ) );
@@ -305,6 +305,48 @@ final class Free_Library_Share_Links {
 	}
 
 	/**
+	 * The members that an open link to a collection or a bookmark list opens.
+	 * Being members, they are named by it.
+	 *
+	 * @param object $link      Row of an open link.
+	 * @param bool   $available False when the database could not say.
+	 * @return list<int>
+	 */
+	public function opened_members( object $link, bool &$available = true ): array {
+		$opened = array();
+		foreach ( $this->members( (string) $link->object_type, (int) $link->object_id, $available ) as $member ) {
+			$answered = true;
+			if ( $this->may_share( $member, (int) $link->created_by, $answered ) ) {
+				$opened[] = (int) $member->id;
+			}
+			$available = $available && $answered;
+		}
+		return $opened;
+	}
+
+	/**
+	 * What is wrong with the name or the last day of a link to be made, or null.
+	 *
+	 * @param string      $name    Whom it is for; may be empty.
+	 * @param string|null $ends_on Last day, `YYYY-MM-DD` in the site's time zone; null for no end.
+	 */
+	public function wrong_entry( string $name, ?string $ends_on ): ?WP_Error {
+		if ( mb_strlen( self::clean_name( $name ) ) > self::NAME_LIMIT ) {
+			return self::error( 'invalid' );
+		}
+		return null !== $ends_on && null === $this->end_of_day( $ends_on ) ? self::error( 'invalid_day' ) : null;
+	}
+
+	/**
+	 * A name as it is kept: plain, on one line.
+	 *
+	 * @param string $name Name.
+	 */
+	private static function clean_name( string $name ): string {
+		return trim( (string) preg_replace( '/\s+/u', ' ', sanitize_text_field( $name ) ) );
+	}
+
+	/**
 	 * Make a link. The token is answered here and never again.
 	 *
 	 * @param int         $actor   Maker.
@@ -316,16 +358,12 @@ final class Free_Library_Share_Links {
 	 */
 	public function create( int $actor, string $type, int $id, string $name, ?string $ends_on ) {
 		global $wpdb;
-		$name    = trim( (string) preg_replace( '/\s+/u', ' ', sanitize_text_field( $name ) ) );
-		$ends_at = null;
-		if ( ! in_array( $type, self::TYPES, true ) || $id < 1 || mb_strlen( $name ) > self::NAME_LIMIT ) {
+		if ( ! in_array( $type, self::TYPES, true ) || $id < 1 ) {
 			return self::error( 'invalid' );
 		}
-		if ( null !== $ends_on ) {
-			$ends_at = $this->end_of_day( $ends_on );
-			if ( null === $ends_at ) {
-				return self::error( 'invalid_day' );
-			}
+		$wrong = $this->wrong_entry( $name, $ends_on );
+		if ( null !== $wrong ) {
+			return $wrong;
 		}
 		$available = true;
 		$object    = $this->object( $type, $id, $available );
@@ -343,10 +381,10 @@ final class Free_Library_Share_Links {
 			'object_type' => $type,
 			'object_id'   => $id,
 			'token_hash'  => hash( 'sha256', $token ),
-			'name'        => $name,
+			'name'        => self::clean_name( $name ),
 			'created_by'  => $actor,
 			'created_at'  => $this->now(),
-			'ends_at'     => $ends_at,
+			'ends_at'     => null === $ends_on ? null : $this->end_of_day( $ends_on ),
 		);
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One new row of the plugin's own table.
 		if ( 1 !== $wpdb->insert( $this->table(), $row ) ) {
@@ -559,12 +597,13 @@ final class Free_Library_Share_Links {
 		if ( 'list' === $type ) {
 			return delete_user_meta( $id, '_free_library_profile_sharing_token' ) ? true : self::error( 'unavailable' );
 		}
+		// One that was made anew in the meantime is not the one that was to go.
 		$table = self::database()->get_table_name( 'item' === $type ? 'items' : 'collections' );
 		$sql   = 'item' === $type
-			? 'UPDATE %i SET sharing_token = NULL, date_modified = %s, content_revision = content_revision + 1 WHERE id = %d'
-			: 'UPDATE %i SET sharing_token = NULL, date_modified = %s WHERE id = %d';
+			? 'UPDATE %i SET sharing_token = NULL, date_modified = %s, content_revision = content_revision + 1 WHERE id = %d AND sharing_token = %s'
+			: 'UPDATE %i SET sharing_token = NULL, date_modified = %s WHERE id = %d AND sharing_token = %s';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One of two fixed statements; the watched table write moves the public cache generation.
-		return false === $wpdb->query( $wpdb->prepare( $sql, $table, current_time( 'mysql' ), $id ) ) ? self::error( 'unavailable' ) : true;
+		return false === $wpdb->query( $wpdb->prepare( $sql, $table, current_time( 'mysql' ), $id, (string) ( $object->sharing_token ?? '' ) ) ) ? self::error( 'unavailable' ) : true;
 	}
 
 	/**
@@ -588,15 +627,16 @@ final class Free_Library_Share_Links {
 	/**
 	 * Name what a link is to: the item's or collection's title, or whose list it is.
 	 *
-	 * @param object $row Row of the link.
+	 * @param object $row       Row of the link.
+	 * @param bool   $available False when the database could not say.
 	 */
-	public function title( object $row ): string {
+	public function title( object $row, bool &$available = true ): string {
+		$available = true;
 		if ( 'list' === $row->object_type ) {
 			$owner = get_userdata( (int) $row->object_id );
 			return is_object( $owner ) ? (string) $owner->display_name : '';
 		}
-		$available = true;
-		$object    = $this->object( (string) $row->object_type, (int) $row->object_id, $available );
+		$object = $this->object( (string) $row->object_type, (int) $row->object_id, $available );
 		return null === $object ? '' : wp_strip_all_tags( html_entity_decode( stripslashes( (string) $object->title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 
@@ -776,7 +816,9 @@ final class Free_Library_Share_Links {
 
 	/** The day a link ends when none is chosen: a month from today, in the site's time zone. */
 	public function default_day(): string {
-		return ( new DateTimeImmutable( '@' . ( $this->clock )() ) )->setTimezone( wp_timezone() )->modify( '+1 month' )->format( 'Y-m-d' );
+		$today = ( new DateTimeImmutable( '@' . ( $this->clock )() ) )->setTimezone( wp_timezone() );
+		// A month after 31 January is the last day of February.
+		return min( $today->modify( '+1 month' )->format( 'Y-m-d' ), $today->modify( 'last day of next month' )->format( 'Y-m-d' ) );
 	}
 
 	/** Now, as the table keeps it. */

@@ -13,9 +13,11 @@ export interface ShareLink {
     mine: boolean;
     created_at: string;
     ends_at: string | null;
+    /** The day of the site on which it ends. */
+    last_day: string | null;
     ended_at: string | null;
     last_used_at: string | null;
-    /** `over`: past its day. `resting`: whoever made it may not share this any more. */
+    /** `over`: past its day. `resting`: what it opens is not published, or whoever made it may not share it any more. */
     state: 'open' | 'ended' | 'over' | 'resting';
 }
 

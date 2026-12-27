@@ -97,18 +97,13 @@ if ( ! function_exists( 'free_library_get_request_share_token' ) ) {
 			return '';
 		}
 
-		$value = $request->get_header( $header );
-		if ( is_string( $value ) && Free_Library_Share_Link_Token::HEADER !== $header ) {
-			$value = free_library_without_link_token( $value );
+		// Cleaned before its shape is judged: cleaning may turn something else into a link token.
+		$clean = static fn( $value ): string => is_string( $value ) ? sanitize_text_field( wp_unslash( $value ) ) : '';
+		$value = $clean( $request->get_header( $header ) );
+		if ( Free_Library_Share_Link_Token::HEADER !== $header ) {
+			$value = (string) free_library_without_link_token( $value );
 		}
-		if ( ! is_string( $value ) || '' === trim( $value ) ) {
-			$value = free_library_without_link_token( $request->get_param( $param ) );
-		}
-		if ( ! is_string( $value ) ) {
-			return '';
-		}
-
-		return sanitize_text_field( wp_unslash( $value ) );
+		return '' !== $value ? $value : (string) free_library_without_link_token( $clean( $request->get_param( $param ) ) );
 	}
 }
 

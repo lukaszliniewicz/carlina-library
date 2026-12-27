@@ -19,6 +19,7 @@ const link = (number: number, changes: Partial<ShareLink> = {}): ShareLink => ({
     mine: true,
     created_at: '2026-12-01T10:00:00Z',
     ends_at: null,
+    last_day: null,
     ended_at: null,
     last_used_at: null,
     state: 'open',
@@ -94,4 +95,33 @@ test('a failure to read can be tried again', async () => {
     await press('Try again');
     expect(document.querySelector('[role="alert"]')).toBeNull();
     expect(text()).toContain('No link is open.');
+});
+
+test('an answer for another page or filter that comes late is left aside', async () => {
+    let late: (value: AllLinks) => void = () => undefined;
+    client.all
+        .mockReturnValueOnce(new Promise((resolve) => (late = resolve)))
+        .mockResolvedValue(all([link(2, { name: 'Ended', state: 'ended' })]));
+    await render();
+    await act(async () => document.querySelector<HTMLInputElement>('[type="checkbox"]')!.click());
+    await act(async () => late(all([link(1)])));
+    expect(text()).toContain('Ended');
+    expect(text()).not.toContain('Reader 1');
+});
+
+test('a link that could not be ended is said so beside the list', async () => {
+    client.all.mockResolvedValue(all([link(1)]));
+    client.end.mockRejectedValue(new Error('down'));
+    await render();
+    await press('End the link: Reader 1, Work 1');
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain('could not be ended');
+    expect(text()).toContain('Reader 1');
+});
+
+test('the last day is the one that was chosen, wherever it is read', async () => {
+    client.all.mockResolvedValue(
+        all([link(1, { ends_at: '2026-12-31T10:59:59Z', last_day: '2026-12-31' })]),
+    );
+    await render();
+    expect(text()).toContain('until December 31, 2026');
 });

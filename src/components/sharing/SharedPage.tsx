@@ -41,8 +41,10 @@ function SharedHome({ token }: { token: string }) {
     const [read, setRead] = useState<{ token: string; pages: Shared[] } | null>(null);
     const [failed, setFailed] = useState<'closed' | 'later' | ''>('');
     const [attempt, setAttempt] = useState(0);
+    const [more, setMore] = useState(false);
     const load = useCallback(
         async (page: number) => {
+            setMore(page > 1);
             try {
                 const answer = await readShared(token, page);
                 setRead((before) => ({
@@ -54,6 +56,7 @@ function SharedHome({ token }: { token: string }) {
                 const code = (reason as { code?: unknown } | null)?.code;
                 setFailed(code === 'share_link_closed' ? 'closed' : 'later');
             }
+            setMore(false);
         },
         [token],
     );
@@ -89,7 +92,7 @@ function SharedHome({ token }: { token: string }) {
         return (
             <>
                 <SharedWork slug={first.item.slug} />
-                <Until day={first.ends_at} />
+                <Until day={first.last_day} />
             </>
         );
     const works = read.pages.flatMap(({ items }) => items);
@@ -126,6 +129,7 @@ function SharedHome({ token }: { token: string }) {
                 <button
                     type="button"
                     className={`${secondaryButtonClass} mt-5`}
+                    disabled={more}
                     onClick={() => void load(read.pages.length + 1)}
                 >
                     {__('Show more', 'free-library')}
@@ -136,7 +140,7 @@ function SharedHome({ token }: { token: string }) {
                     {__('The rest could not be loaded just now. Try again.', 'free-library')}
                 </p>
             )}
-            <Until day={first.ends_at} />
+            <Until day={first.last_day} />
         </div>
     );
 }

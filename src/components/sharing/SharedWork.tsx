@@ -9,6 +9,7 @@ import { LoadingStatus } from '../ui/LoadingStatus';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import DownloadSection from '../item-view/DownloadSection';
 import { ItemCover, ItemHeader } from '../item-view/HeroSection';
+import ItemOutline from '../item-view/ItemOutline';
 import ItemReadPanel from '../item-view/ItemReadPanel';
 import { readItemActionFiles } from '../item-view/itemActionFiles';
 import { readItemDetailFields } from '../item-view/itemDetailFields';
@@ -28,16 +29,23 @@ export function SharedWork({ slug: only, back }: Props) {
     const { slug = only } = useParams();
     const token = useShareToken();
     const session = useMemo(() => readEditorSession(settings), [settings]);
-    const { item, status, headerPresentation, coverPresentation, structurePresentation, retry } =
-        useItemDetailRead({
-            slug,
-            preloaded: null,
-            localizationEnabled: false,
-            requestedLanguage: '',
-            shareToken: token,
-            session,
-            restUrl: settings.rest_url,
-        });
+    const {
+        item,
+        status,
+        headerPresentation,
+        coverPresentation,
+        structurePresentation,
+        outlineRequest,
+        retry,
+    } = useItemDetailRead({
+        slug,
+        preloaded: null,
+        localizationEnabled: false,
+        requestedLanguage: '',
+        shareToken: token,
+        session,
+        restUrl: settings.rest_url,
+    });
     if (status === 'loading') return <LoadingStatus label={__('Loading…', 'free-library')} />;
     if (!item || !headerPresentation || !coverPresentation)
         return (
@@ -96,12 +104,22 @@ export function SharedWork({ slug: only, back }: Props) {
                         />
                     )}
                     <DownloadSection item={item} exclude={offered} />
-                    {structurePresentation && structurePresentation.nodes.length > 0 && (
+                    {(outlineRequest || (structurePresentation?.nodes.length ?? 0) > 0) && (
                         <section className="mt-8">
                             <h2 className="mb-3 text-xl font-bold fl-text-text">
                                 {__('Contents', 'free-library')}
                             </h2>
-                            <StructureRenderer model={structurePresentation} shareToken={token} />
+                            {/* A work with too many parts for one answer brings them page by page. */}
+                            {outlineRequest ? (
+                                <ItemOutline request={outlineRequest} />
+                            ) : (
+                                structurePresentation && (
+                                    <StructureRenderer
+                                        model={structurePresentation}
+                                        shareToken={token}
+                                    />
+                                )
+                            )}
                         </section>
                     )}
                 </div>

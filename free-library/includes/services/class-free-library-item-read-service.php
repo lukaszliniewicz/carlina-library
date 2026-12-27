@@ -1174,6 +1174,19 @@ class Free_Library_Item_Read_Service {
 	}
 
 	/**
+	 * Whether a cover has to be asked for with the reader's token: always for a
+	 * private work, otherwise when it is not to be had without.
+	 *
+	 * @param object                       $item        Item row.
+	 * @param array<array-key,mixed>|null $image       Thumbnail data read without a token.
+	 * @param mixed                        $share_token Token of the reader.
+	 */
+	private function cover_needs_token( object $item, ?array $image, $share_token ): bool {
+		return ! empty( $item->thumbnail_path )
+			&& ( 'private' === ( $item->visibility ?? '' ) || ( '' !== (string) $share_token && empty( $image['src'] ) ) );
+	}
+
+	/**
 	 * Whether a raw search selector carries at least one non-empty term.
 	 *
 	 * @param mixed $value Scalar or list of raw terms.
@@ -2650,8 +2663,8 @@ class Free_Library_Item_Read_Service {
 			$ref_obj                             = (object) $ref;
 			$ref_obj->permalink                  = free_library_get_item_permalink( $ref['slug'] );
 			$ref_obj->thumbnail_image            = $this->thumbnail_image_data( $ref_obj );
-			if ( 'private' === ( $ref_obj->visibility ?? '' ) && ! empty( $ref_obj->thumbnail_path ) ) {
-				// The parent read carried this token; resolve the private cover with it.
+			if ( $this->cover_needs_token( $ref_obj, $ref_obj->thumbnail_image, $share_token ) ) {
+				// The parent read carried this token; resolve the cover with it.
 				$ref_obj->thumbnail_image['src'] = free_library_get_item_cover_url( $ref_obj, 'thumbnail', $share_token );
 			}
 			unset( $ref_obj->sharing_token );
@@ -4077,7 +4090,7 @@ class Free_Library_Item_Read_Service {
 			? free_library_get_item_public_url( $data )
 			: $data['library_permalink'];
 		$data['thumbnail_image']   = $this->thumbnail_image_data( $item, 'medium', '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px' );
-		if ( 'private' === $item->visibility && ! empty( $item->thumbnail_path ) ) {
+		if ( $this->cover_needs_token( $item, $data['thumbnail_image'], $share_token ) ) {
 			$data['thumbnail_image']['src'] = free_library_get_item_cover_url( $item, 'thumbnail', $share_token );
 		}
 		$data['thumbnail_url'] = $data['thumbnail_image']['src'] ?? $this->get_thumbnail_url( $item );
@@ -4085,6 +4098,9 @@ class Free_Library_Item_Read_Service {
 			$data['cover_url'] = free_library_get_item_cover_url( $item, ! empty( $item->og_image_path ) ? 'og' : 'thumbnail', $share_token );
 		} else {
 			$data['cover_url'] = $this->get_cover_url( $item );
+			if ( ! $data['cover_url'] && '' !== (string) $share_token ) {
+				$data['cover_url'] = free_library_get_item_cover_url( $item, ! empty( $item->og_image_path ) ? 'og' : 'thumbnail', $share_token );
+			}
 		}
 
 		// One-release compatibility fields are derived only from a valid ready
@@ -5342,8 +5358,8 @@ class Free_Library_Item_Read_Service {
 
 			$child_obj->permalink       = free_library_get_item_permalink( $child['slug'] );
 			$child_obj->thumbnail_image = $this->thumbnail_image_data( $child_obj );
-			if ( 'private' === ( $child_obj->visibility ?? '' ) && ! empty( $child_obj->thumbnail_path ) ) {
-				// The share token admitted this row; resolve its private cover with it.
+			if ( $this->cover_needs_token( $child_obj, $child_obj->thumbnail_image, $share_token ) ) {
+				// The share token admitted this row; resolve its cover with it.
 				$child_obj->thumbnail_image['src'] = free_library_get_item_cover_url( $child_obj, 'thumbnail', $share_token );
 			}
 			$child_obj->thumbnail_url = $child_obj->thumbnail_image['src'] ?? $this->get_thumbnail_url( $child_obj );

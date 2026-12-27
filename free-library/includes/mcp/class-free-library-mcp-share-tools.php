@@ -186,8 +186,11 @@ final class Free_Library_MCP_Share_Tools {
 				'path'   => $base . '/share-links',
 				'params' => array( 'state' => 'open' ),
 				'data'   => array(),
-				'answer' => static function () use ( $uuid ): array {
+				'answer' => static function () use ( $uuid ) {
 					$row = Free_Library_Share_Links::instance()->seen( get_current_user_id(), $uuid );
+					if ( is_wp_error( $row ) && 'share_link_unavailable' === $row->get_error_code() ) {
+						return $row;
+					}
 					return array(
 						'would_end' => ! is_wp_error( $row ) && null === $row->ended_at,
 						'found'     => ! is_wp_error( $row ),
@@ -203,8 +206,16 @@ final class Free_Library_MCP_Share_Tools {
 				'id'   => $arguments['id'],
 			),
 			'data'   => array(),
-			'answer' => static function ( $data ) use ( $action ): array {
+			'answer' => static function ( $data ) use ( $action, $arguments ) {
 				$data = (array) $data;
+				if ( 'create' === $action ) {
+					$wrong = null === Free_Library_Shared_Page::url()
+						? Free_Library_Share_Links::error( 'no_page' )
+						: Free_Library_Share_Links::instance()->wrong_entry( (string) ( $arguments['name'] ?? '' ), $arguments['ends_on'] ?? null );
+					if ( null !== $wrong ) {
+						return $wrong;
+					}
+				}
 				return 'create' === $action
 					? array(
 						'would_create' => (bool) ( $data['may_create'] ?? false ),

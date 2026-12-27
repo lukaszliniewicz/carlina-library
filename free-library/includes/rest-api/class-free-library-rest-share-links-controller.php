@@ -152,7 +152,17 @@ class Free_Library_REST_Share_Links_Controller extends WP_REST_Controller {
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-		$result['links'] = array_map( fn( object $row ): array => $this->present( $row, $actor ), $result['links'] );
+		$available = true;
+		$shown     = array();
+		foreach ( $result['links'] as $row ) {
+			$answered  = true;
+			$shown[]   = $this->present( $row, $actor, $answered );
+			$available = $available && $answered;
+		}
+		if ( ! $available ) {
+			return Free_Library_Share_Links::error( 'unavailable' );
+		}
+		$result['links'] = $shown;
 		return new WP_REST_Response( $result, 200 );
 	}
 
@@ -250,8 +260,9 @@ class Free_Library_REST_Share_Links_Controller extends WP_REST_Controller {
 		$links->used( $link );
 		return new WP_REST_Response(
 			array(
-				'type'    => (string) $link->object_type,
-				'ends_at' => self::time( $link->ends_at ),
+				'type'     => (string) $link->object_type,
+				'ends_at'  => self::time( $link->ends_at ),
+				'last_day' => self::day( $link->ends_at ),
 			) + $answer,
 			200
 		);
@@ -268,9 +279,8 @@ class Free_Library_REST_Share_Links_Controller extends WP_REST_Controller {
 	private function shared_item( object $link, string $token, string $language ) {
 		$read = new WP_REST_Request( 'GET', '/' . $this->namespace . '/items/' . (int) $link->object_id );
 		$read->set_header( Free_Library_Share_Link_Token::HEADER, $token );
-		if ( '' !== $language ) {
-			$read->set_query_params( array( 'lang' => $language ) );
-		}
+		// Its page reads the parts by itself, also those of a work with too many for one answer.
+		$read->set_query_params( array( 'hierarchy' => 'omit' ) + ( '' === $language ? array() : array( 'lang' => $language ) ) );
 		$response = rest_do_request( $read );
 		if ( $response->get_status() >= 500 ) {
 			return Free_Library_Share_Links::error( 'unavailable' );
@@ -300,16 +310,7 @@ class Free_Library_REST_Share_Links_Controller extends WP_REST_Controller {
 	private function shared_members( object $link, string $token, string $language, int $page ) {
 		$links     = Free_Library_Share_Links::instance();
 		$available = true;
-		$type      = (string) $link->object_type;
-		$members   = $links->members( $type, (int) $link->object_id, $available );
-		$opened    = array();
-		foreach ( $members as $member ) {
-			$answered = true;
-			if ( $links->opens_row( $link, $member, $answered ) ) {
-				$opened[] = (int) $member->id;
-			}
-			$available = $available && $answered;
-		}
+		$opened    = $links->opened_members( $link, $available );
 		if ( ! $available ) {
 			return Free_Library_Share_Links::error( 'unavailable' );
 		}
@@ -317,13 +318,15 @@ class Free_Library_REST_Share_Links_Controller extends WP_REST_Controller {
 		if ( is_wp_error( $items ) ) {
 			return $items;
 		}
-		$description = '';
-		if ( 'collection' === $type ) {
-			$collection  = $links->object( $type, (int) $link->object_id, $available );
-			$description = null === $collection ? '' : wp_kses_post( stripslashes( (string) $collection->description ) );
+		$collection = $links->object( (string) $link->object_type, (int) $link->object_id, $available );
+		$named      = true;
+		$title      = $links->title( $link, $named );
+		if ( ! $available || ! $named ) {
+			return Free_Library_Share_Links::error( 'unavailable' );
 		}
+		$description = 'collection' !== $link->object_type || null === $collection ? '' : wp_kses_post( stripslashes( (string) $collection->description ) );
 		return array(
-			'title'       => $links->title( $link ),
+			'title'       => $title,
 			'description' => $description,
 			'item'        => null,
 			'items'       => ( new Free_Library_REST_Items_Controller() )->project_list_items( $items ),
@@ -334,28 +337,45 @@ class Free_Library_REST_Share_Links_Controller extends WP_REST_Controller {
 	/**
 	 * One link as the routes answer it. The token is never part of it.
 	 *
-	 * @param object $row   Row of the link.
-	 * @param int    $actor Caller.
+	 * @param object $row       Row of the link.
+	 * @param int    $actor     Caller.
+	 * @param bool   $available False when the database could not say what it is to, or its state.
 	 * @return array<string,mixed>
 	 */
-	private function present( object $row, int $actor ): array {
-		$links = Free_Library_Share_Links::instance();
-		$maker = get_userdata( (int) $row->created_by );
+	private function present( object $row, int $actor, bool &$available = true ): array {
+		$links     = Free_Library_Share_Links::instance();
+		$maker     = get_userdata( (int) $row->created_by );
+		$named     = true;
+		$title     = $links->title( $row, $named );
+		$state     = $links->state( $row, $available );
+		$available = $available && $named;
 		return array(
 			'id'           => (string) $row->link_uuid,
 			'type'         => (string) $row->object_type,
 			'object_id'    => (int) $row->object_id,
-			'title'        => $links->title( $row ),
+			'title'        => $title,
 			'name'         => (string) $row->name,
 			'by'           => (int) $row->created_by,
 			'by_name'      => is_object( $maker ) ? (string) $maker->display_name : '',
 			'mine'         => (int) $row->created_by === $actor,
 			'created_at'   => self::time( $row->created_at ),
 			'ends_at'      => self::time( $row->ends_at ),
+			'last_day'     => self::day( $row->ends_at ),
 			'ended_at'     => self::time( $row->ended_at ),
 			'last_used_at' => self::time( $row->last_used_at ),
-			'state'        => $links->state( $row ),
+			'state'        => $state,
 		);
+	}
+
+	/**
+	 * The day of the site on which a stored UTC time falls, or null.
+	 *
+	 * @param mixed $stored `Y-m-d H:i:s` or null.
+	 */
+	private static function day( $stored ): ?string {
+		return is_string( $stored ) && '' !== $stored
+			? ( new DateTimeImmutable( $stored, new DateTimeZone( 'UTC' ) ) )->setTimezone( wp_timezone() )->format( 'Y-m-d' )
+			: null;
 	}
 
 	/**

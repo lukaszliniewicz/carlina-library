@@ -386,9 +386,45 @@ foreach (
 	mcp_assert( $method === $request->get_method() && '/free-library/v1' . $path === $request->get_route() && $query === $request->query_params && $body === $request->get_json_params(), 'share ' . $arguments['action'] . ' sends what its route takes: ' . $request->get_method() . ' ' . $request->get_route() );
 	mcp_assert( ( 'create' === $arguments['action'] ) === str_contains( $call['text'], 'fl_secret-token' ), 'Only create answers the address: ' . $call['text'] );
 }
+/** Stands in for the page of the links. */
+final class Free_Library_Shared_Page {
+	public static ?string $url = 'https://library.invalid/shared/';
+	public static function url(): ?string {
+		return self::$url;
+	}
+}
+/** Stands in for the store of the links. */
+final class Free_Library_Share_Links {
+	public static string $seen = 'open';
+	public static function instance(): self {
+		return new self();
+	}
+	public static function error( string $code ): WP_Error {
+		return new WP_Error( 'share_link_' . $code, 'Refused.', array( 'status' => 'unavailable' === $code ? 503 : 409 ) );
+	}
+	public function wrong_entry( string $name, ?string $ends_on ): ?WP_Error {
+		return 'never' === $ends_on ? self::error( 'invalid_day' ) : null;
+	}
+	public function seen( int $actor, string $uuid ) {
+		return 'open' === self::$seen ? (object) array( 'ended_at' => null ) : self::error( self::$seen );
+	}
+}
 foreach ( array( array( 'action' => 'create', 'type' => 'item', 'id' => 7 ), array( 'action' => 'end_earlier', 'type' => 'item', 'id' => 7 ) ) as $arguments ) {
 	$call = $source_call( 'library_share_links', $arguments + array( 'dry_run' => true ) );
 	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && ! str_contains( $call['text'], 'fl_secret' ), 'A preview of ' . $arguments['action'] . ' only reads: ' . $call['text'] );
+}
+// A preview says no where the change would, and does not take a failed read for an absent link.
+$preview = array( 'action' => 'create', 'type' => 'item', 'id' => 7, 'dry_run' => true );
+$call    = $source_call( 'library_share_links', $preview + array( 'ends_on' => 'never' ) );
+mcp_assert( true === $call['result']['isError'] && str_contains( $call['text'], 'share_link_invalid_day' ), 'A last day that is refused: ' . $call['text'] );
+Free_Library_Shared_Page::$url = null;
+$call                          = $source_call( 'library_share_links', $preview );
+mcp_assert( true === $call['result']['isError'] && str_contains( $call['text'], 'share_link_no_page' ), 'A library without a page for links: ' . $call['text'] );
+Free_Library_Shared_Page::$url = 'https://library.invalid/shared/';
+foreach ( array( 'open' => '"would_end":true', 'not_found' => '"found":false', 'unavailable' => 'share_link_unavailable' ) as $seen => $expected ) {
+	Free_Library_Share_Links::$seen = $seen;
+	$call                           = $source_call( 'library_share_links', array( 'action' => 'end', 'link' => '01234567-89ab-cdef-0123-456789abcdef', 'dry_run' => true ) );
+	mcp_assert( ( 'unavailable' === $seen ) === $call['result']['isError'] && str_contains( $call['text'], $expected ), "Previewing the end of a link that is {$seen}: " . $call['text'] );
 }
 foreach (
 	array(

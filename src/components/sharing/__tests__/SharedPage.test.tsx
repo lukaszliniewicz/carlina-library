@@ -48,6 +48,7 @@ const flush = () =>
 const text = () => document.body.textContent;
 const answer = (changes: Record<string, unknown>) => ({
     ends_at: null,
+    last_day: null,
     description: '',
     item: null,
     items: null,
@@ -135,6 +136,59 @@ test('a row of a collection leads to the work, and the address keeps the token',
     expect(window.location.pathname).toBe('/books/shared/item/one-work');
     expect(window.location.hash).toBe('#share_token=fl_shelf');
     expect(document.querySelector('h1')?.textContent).toBe('One work');
+});
+
+test('a work with too many parts for one answer brings them page by page', async () => {
+    fetchMock.mockResolvedValue(
+        answer({ type: 'item', title: 'A series', item: { slug: 'a-series' } }),
+    );
+    mockRead.mockImplementation(async ({ path }) => {
+        if (path.includes('/outline'))
+            return { rows: [], total: 0, page: 1, per_page: 50, total_pages: 0 };
+        if (path.includes('hierarchy=omit'))
+            return {
+                ...itemFixture({ title: 'A series', slug: 'a-series' }),
+                hierarchy_included: false,
+            };
+        throw Object.assign(new Error('large'), {
+            code: 'catalogue_hierarchy_limit',
+            data: { status: 413 },
+        });
+    });
+    await open('#fl_series');
+    await flush();
+    expect(document.querySelector('h1')?.textContent).toBe('A series');
+    expect(text()).toContain('Contents');
+    expect(mockRead).toHaveBeenCalledWith(
+        expect.objectContaining({ path: expect.stringContaining('outline') }),
+    );
+});
+
+test('more of a long collection is asked for once at a time', async () => {
+    const page = (number: number) =>
+        answer({
+            type: 'collection',
+            title: 'A shelf',
+            items: [{ id: number, title: `Work ${number}`, slug: `work-${number}` }],
+            total: 600,
+        });
+    let second: (value: unknown) => void = () => undefined;
+    fetchMock
+        .mockResolvedValueOnce(page(1))
+        .mockReturnValueOnce(new Promise((resolve) => (second = resolve)))
+        .mockResolvedValueOnce(page(3));
+    await open('#fl_long');
+    await flush();
+    const more = () =>
+        [...document.querySelectorAll('button')].find((each) => each.textContent === 'Show more');
+    await act(async () => more()!.click());
+    await act(async () => more()!.click());
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await act(async () => second(page(2)));
+    await act(async () => more()!.click());
+    await flush();
+    expect(fetchMock.mock.calls.at(-1)?.[0].path).toBe('shared?page=3');
+    expect(more()).toBeUndefined();
 });
 
 test('a closed link says so, without another try', async () => {

@@ -1054,10 +1054,10 @@ A share link lends one published item with its parts, a collection or a bookmark
 All answers are `private, no-store`, and so is every answer to a request whose header holds a link token.
 
 - `GET /share-links?type=item|collection|list&id=` answers `{ links, earlier, may_create, visible }`: `earlier` says whether an older link without end is kept, and `visible` (`{ shown, of }`, collections and lists) how many published members a link of the caller would show. Without `type` and `id` it answers `{ links, total, page, per_page, earlier }`, newest first, 50 a page: a member's own links; editors and administrators get all, with `earlier` counting older links. `state=open` leaves the others out.
-- A link is `{ id, type, object_id, title, name, by, by_name, mine, created_at, ends_at, ended_at, last_used_at, state }`, times in UTC and `state` one of `open`, `ended`, `over` (past its day) or `resting` (its maker may not make it now).
+- A link is `{ id, type, object_id, title, name, by, by_name, mine, created_at, ends_at, last_day, ended_at, last_used_at, state }`, times in UTC, `last_day` in the site's time zone, and `state` one of `open`, `ended`, `over` (past its day) or `resting` (what it opens is not published, or its maker may not make it now).
 - `POST /share-links` takes `{ type, id, name?, ends_on? }`. `ends_on` is the last day, `YYYY-MM-DD` in the site's time zone, from tomorrow to ten years ahead; left out it is a month from today, and `null` never ends. It answers 201 with `{ link, token, url }`, or `409` `share_link_no_page` where the library has no published catalogue page or no readable addresses, because a link would have nothing to open. The token is stored only as a hash and is never answered again.
 - `DELETE /share-links/{uuid}` ends a link at once and answers `{ link }`; ending an ended link is not an error. `DELETE /share-links/earlier?type=&id=` removes the older link and answers `{ ended }`.
-- `GET /shared` answers `{ type, ends_at, title, description, item, items, total }`: `item` as `GET /items/{id}` answers this visitor, or `items` as list cards, 200 a `page`. Every link that opens nothing answers `404` `share_link_closed`.
+- `GET /shared` answers `{ type, ends_at, last_day, title, description, item, items, total }`: `item` as `GET /items/{id}?hierarchy=omit` answers this visitor, or `items` as list cards, 200 a `page`. Every link that opens nothing answers `404` `share_link_closed`.
 
 ### Stored files
 
@@ -2010,14 +2010,14 @@ cannot be proved. The former toggle route is retired.
 
 Retrieve the current user's profile privacy settings.
 
-- **Returns:** `{ "profile_visibility": "public" | "private", "profile_sharing_token": "..." }`
+- **Returns:** `{ "profile_visibility": "public" | "private", "profile_sharing_token": "" }`. The token is always empty: a bookmark list is lent with a [share link](#share-links).
 
 ### `POST /users/me/settings`
 
 Update profile visibility.
 
 - **Payload:** `{ "profile_visibility": "private" }`
-- **Action:** If set to `private`, a profile sharing token is generated if one doesn't exist. If set to `public`, the token is revoked.
+- **Action:** `public` removes a sharing token from before share links. `private` makes none; one that exists goes on working with `GET /users/{id}/bookmarks` until it is ended.
 - **Validation:** Only `public` and `private` are accepted.
 
 ## 6.7 Submission Moderation (`/moderation`)

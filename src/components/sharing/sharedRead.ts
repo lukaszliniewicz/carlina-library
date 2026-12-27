@@ -6,6 +6,8 @@ import type { SharedType } from './shareLinksClient';
 export interface Shared {
     type: SharedType;
     ends_at: string | null;
+    /** The day of the site on which it ends. */
+    last_day: string | null;
     title: string;
     description: string;
     /** For a link to one work. */

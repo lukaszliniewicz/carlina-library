@@ -1,5 +1,5 @@
 /** Every link that opens something for people without an account. */
-import { useCallback, useEffect, useState } from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import { quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
@@ -46,14 +46,20 @@ export default function LinksManager({ client = shareLinksClient }: { client?: S
     const [said, setSaid] = useState('');
     const [busy, setBusy] = useState(false);
 
+    const latest = useRef(0);
+
     const read = useCallback(async () => {
+        const mine = ++latest.current;
         try {
             const next = await client.all(page, onlyOpen);
+            // The filter or the page has changed since.
+            if (mine !== latest.current) return;
             // Ending the only link of the last page leaves that page empty.
             if (!next.links.length && page > 1) return setPage(page - 1);
             setAnswer(next);
             setError('');
         } catch {
+            if (mine !== latest.current) return;
             setError(__('The links could not be read just now.', 'free-library'));
         }
     }, [client, page, onlyOpen]);
@@ -78,10 +84,11 @@ export default function LinksManager({ client = shareLinksClient }: { client?: S
         try {
             await client.end(link.id);
             setSaid(__('The link has ended.', 'free-library'));
+            await read();
         } catch {
+            await read();
             setError(__('The link could not be ended. Try again in a moment.', 'free-library'));
         }
-        await read();
         setBusy(false);
     };
 
