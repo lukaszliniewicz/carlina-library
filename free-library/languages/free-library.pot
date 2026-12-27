@@ -15578,23 +15578,27 @@ msgid_plural "%s are in the Library already and stay as they are."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/CheckRuns.tsx:80
+#: src/components/manage/sources/CheckRuns.tsx:81
 msgid "Take back what the agent corrected in this check? What people have corrected since stays, and so do works that were added."
 msgstr ""
 
-#: src/components/manage/sources/CheckRuns.tsx:84
-#: src/components/manage/sources/CheckRuns.tsx:132
+#: src/components/manage/sources/CheckRuns.tsx:85
+msgid "Take back what the agent corrected in this check, in every source? What people have corrected since stays, and so do works that were added."
+msgstr ""
+
+#: src/components/manage/sources/CheckRuns.tsx:89
+#: src/components/manage/sources/CheckRuns.tsx:137
 #: src/components/manage/sources/ReviewList.tsx:318
 #: src/components/manage/sources/ReviewList.tsx:619
 msgid "Take back"
 msgstr ""
 
-#: src/components/manage/sources/CheckRuns.tsx:108
+#: src/components/manage/sources/CheckRuns.tsx:113
 msgid "Checks by an agent"
 msgstr ""
 
 #. translators: 1: date and time, 2: name of a person.
-#: src/components/manage/sources/CheckRuns.tsx:119
+#: src/components/manage/sources/CheckRuns.tsx:124
 #, js-format
 msgid "%1$s, for %2$s:"
 msgstr ""
@@ -16257,7 +16261,7 @@ msgid "Worth a look"
 msgstr ""
 
 #: src/components/manage/sources/proposalWords.tsx:23
-msgid "Checked by an agent"
+msgid "Findings of an agent"
 msgstr ""
 
 #: src/components/manage/sources/proposalWords.tsx:24
@@ -16458,69 +16462,73 @@ msgid "Draft:"
 msgstr ""
 
 #. translators: 1: a detail such as "year", 2: what it was before.
-#: src/components/manage/sources/proposalWords.tsx:227
+#: src/components/manage/sources/proposalWords.tsx:228
 #, js-format
 msgctxt "corrected detail of a book"
 msgid "%1$s (was %2$s)"
 msgstr ""
 
 #. translators: %s: a detail such as "year".
-#: src/components/manage/sources/proposalWords.tsx:233
+#: src/components/manage/sources/proposalWords.tsx:234
 #, js-format
 msgctxt "corrected detail of a book"
 msgid "%s (was empty)"
 msgstr ""
 
 #. translators: %s: corrected details, such as "year (was 2004), publisher (was empty)".
-#: src/components/manage/sources/proposalWords.tsx:245
+#: src/components/manage/sources/proposalWords.tsx:246
 #, js-format
 msgid "An agent corrected: %s"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:261
+#: src/components/manage/sources/proposalWords.tsx:251
+msgid "According to:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:262
 msgid "An agent could not settle:"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:287
+#: src/components/manage/sources/proposalWords.tsx:288
 msgid "Another file for"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:296
+#: src/components/manage/sources/proposalWords.tsx:297
 msgid "The same file belongs to"
 msgstr ""
 
 #. translators: 1: file name, 2: folder.
-#: src/components/manage/sources/proposalWords.tsx:306
+#: src/components/manage/sources/proposalWords.tsx:307
 #, js-format
 msgid "The same file as %1$s in %2$s"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:328
+#: src/components/manage/sources/proposalWords.tsx:329
 msgid "Title taken from the file name"
 msgstr ""
 
 #. translators: %s: list of details, such as "authors, year".
-#: src/components/manage/sources/proposalWords.tsx:335
+#: src/components/manage/sources/proposalWords.tsx:336
 #, js-format
 msgid "Looked up online: %s"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:342
+#: src/components/manage/sources/proposalWords.tsx:343
 msgid "No author found"
 msgstr ""
 
 #. translators: %s: file format such as PDF.
-#: src/components/manage/sources/proposalWords.tsx:349
+#: src/components/manage/sources/proposalWords.tsx:350
 #, js-format
 msgid "The %s could not be read in full"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:353
+#: src/components/manage/sources/proposalWords.tsx:354
 msgid "Always ignored"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:363
+#: src/components/manage/sources/proposalWords.tsx:364
 #, js-format
 msgid "%s work is being added as a draft. Look under Added to see it arrive, and publish it there."
 msgid_plural "%s works are being added as drafts. Look under Added to see them arrive, and publish them there."
@@ -16528,7 +16536,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:371
+#: src/components/manage/sources/proposalWords.tsx:372
 #, js-format
 msgid "%s work is in the catalogue now."
 msgid_plural "%s works are in the catalogue now."
@@ -16536,7 +16544,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:379
+#: src/components/manage/sources/proposalWords.tsx:380
 #, js-format
 msgid "%s work is being taken back."
 msgid_plural "%s works are being taken back."
@@ -16544,7 +16552,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:387
+#: src/components/manage/sources/proposalWords.tsx:388
 #, js-format
 msgid "%s work skipped."
 msgid_plural "%s works skipped."
@@ -16552,7 +16560,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:390
+#: src/components/manage/sources/proposalWords.tsx:391
 #, js-format
 msgid "%s work will be ignored from now on."
 msgid_plural "%s works will be ignored from now on."
@@ -16560,7 +16568,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:398
+#: src/components/manage/sources/proposalWords.tsx:399
 #, js-format
 msgid "%s work put back."
 msgid_plural "%s works put back."
@@ -16568,7 +16576,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:406
+#: src/components/manage/sources/proposalWords.tsx:407
 #, js-format
 msgid "%s work could not be published now and was left as it is."
 msgid_plural "%s works could not be published now and were left as they are."
@@ -16576,7 +16584,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:416
+#: src/components/manage/sources/proposalWords.tsx:417
 #, js-format
 msgid "%s had changed in the meantime and was left as it is."
 msgid_plural "%s had changed in the meantime and were left as they are."

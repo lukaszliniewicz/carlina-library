@@ -22872,10 +22872,6 @@ msgstr ""
 msgid "Take back what the agent corrected"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:23
-msgid "Checked by an agent"
-msgstr ""
-
 #. translators: 1: a detail such as "year", 2: what it was before.
 #: src/components/manage/sources/proposalWords.tsx:227
 #, js-format
@@ -22902,4 +22898,16 @@ msgstr ""
 
 #: src/components/manage/sources/ReviewList.tsx:564
 msgid "The details are as they were."
+msgstr ""
+
+#: src/components/manage/sources/CheckRuns.tsx:85
+msgid "Take back what the agent corrected in this check, in every source? What people have corrected since stays, and so do works that were added."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:23
+msgid "Findings of an agent"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:251
+msgid "According to:"
 msgstr ""
