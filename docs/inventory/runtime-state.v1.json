@@ -7466,6 +7466,17 @@
           }
         },
         {
+          "route_template": "/source-checks/preview",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "preview",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Checks_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
+            "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/source-checks/(?P<run>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
           "method": "WP_REST_Server::READABLE",
           "callback": "status",

@@ -2467,7 +2467,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:130
 #: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:186
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:528
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:813
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:816
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
 #: free-library/includes/services/class-free-library-doctor.php:168
 #: free-library/includes/services/class-free-library-edition-service.php:1160
@@ -3291,62 +3291,62 @@ msgstr ""
 msgid "You are not allowed to manage setup."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:276
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:305
 msgid "The request is incomplete or a value in it is not valid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:277
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:829
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:306
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:832
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:703
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1075
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:35
 msgid "You do not have permission to manage sources."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:278
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:307
 msgid "This run belongs to somebody else. Start your own."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:279
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:308
 msgid "This run or source does not exist."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:280
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:309
 msgid "There is nothing to check. Works that an earlier run answered are left out unless you ask for them again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:281
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:310
 msgid "These works were given back or handed out again. Claim works anew."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:282
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:311
 msgid "This run was undone."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:283
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:312
 msgid "Another check is being written. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:284
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:313
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:539
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:864
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:867
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1140
 msgid "The source tables are not ready. Set up sources first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:285
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:314
 msgid "The tables for check runs are missing. Open the administration or run wp free-library upgrade."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:287
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:316
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:525
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:809
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:812
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1007
 msgid "The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
 #. translators: 1: identifier of a work, 2: what is wrong with its answer.
-#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:290
+#: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:319
 #, php-format
 msgid "Nothing was written. The answer for %1$s %2$s."
 msgstr ""
@@ -3360,56 +3360,56 @@ msgid "This file is not read from a source."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:537
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:858
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:861
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1071
 msgid "This source is being removed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:310
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:311
 msgid "This work has no cover to show."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:310
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:311
 msgid "There is no such page to show."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:817
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:820
 msgid "This is not a valid ISBN. Check its digits."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:821
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:824
 msgid "This is not a valid DOI. It starts with 10. and has a slash."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:825
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:828
 msgid "This is too much text for one work. Shorten it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:833
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:836
 msgid "You do not have permission to create items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:837
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:840
 msgid "You do not have permission to add files to this item. Choose an item that you may edit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:841
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:844
 msgid "This is no longer in the list. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:846
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:849
 msgid "This changed while you were looking. Reload the page and try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:850
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:853
 msgid "The files of this folder are being read. Try again when the scan has finished."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:854
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:857
 msgid "These cannot be put together or separated. Put together works of one folder, separate a work with several files, and leave new versions as they are."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:861
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:864
 msgid "This is saved, but the list could not be read again. Reload the page."
 msgstr ""
 
@@ -8746,7 +8746,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:352
 #: src/components/ItemForm.tsx:1133
 #: src/components/manage/sources/ReviewList.tsx:337
-#: src/components/manage/sources/ReviewList.tsx:609
+#: src/components/manage/sources/ReviewList.tsx:608
 msgid "Publish"
 msgstr ""
 
@@ -12508,7 +12508,7 @@ msgid "Delete for good…"
 msgstr ""
 
 #: src/components/manage/files/ChooseFiles.tsx:116
-#: src/components/manage/sources/ReviewList.tsx:664
+#: src/components/manage/sources/ReviewList.tsx:663
 msgid "Clear"
 msgstr ""
 
@@ -15534,36 +15534,44 @@ msgid_plural "Published. %d passages were changed meanwhile and need your decisi
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/CheckRuns.tsx:11
+#. translators: %s: number of works.
+#: src/components/manage/sources/CheckRuns.tsx:14
+#, js-format
+msgid "Taken back in part, %s work is left."
+msgid_plural "Taken back in part, %s works are left."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/sources/CheckRuns.tsx:22
 msgid "Taken back."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/CheckRuns.tsx:14
+#: src/components/manage/sources/CheckRuns.tsx:25
 #, js-format
 msgid "%s checked"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/CheckRuns.tsx:16
+#: src/components/manage/sources/CheckRuns.tsx:27
 #, js-format
 msgid "%s corrected"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/CheckRuns.tsx:20
+#: src/components/manage/sources/CheckRuns.tsx:31
 #, js-format
 msgid "%s not settled"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/CheckRuns.tsx:23
+#: src/components/manage/sources/CheckRuns.tsx:34
 #, js-format
 msgid "%s still to check"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/CheckRuns.tsx:30
+#: src/components/manage/sources/CheckRuns.tsx:41
 #, js-format
 msgid "The details of %s work are as they were."
 msgid_plural "The details of %s works are as they were."
@@ -15571,34 +15579,38 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/CheckRuns.tsx:41
+#: src/components/manage/sources/CheckRuns.tsx:52
 #, js-format
 msgid "%s is in the Library already and stays as it is."
 msgid_plural "%s are in the Library already and stay as they are."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/CheckRuns.tsx:81
+#: src/components/manage/sources/CheckRuns.tsx:91
 msgid "Take back what the agent corrected in this check? What people have corrected since stays, and so do works that were added."
 msgstr ""
 
-#: src/components/manage/sources/CheckRuns.tsx:85
+#: src/components/manage/sources/CheckRuns.tsx:95
 msgid "Take back what the agent corrected in this check, in every source? What people have corrected since stays, and so do works that were added."
 msgstr ""
 
-#: src/components/manage/sources/CheckRuns.tsx:89
-#: src/components/manage/sources/CheckRuns.tsx:137
+#: src/components/manage/sources/CheckRuns.tsx:99
+#: src/components/manage/sources/CheckRuns.tsx:149
 #: src/components/manage/sources/ReviewList.tsx:318
-#: src/components/manage/sources/ReviewList.tsx:619
+#: src/components/manage/sources/ReviewList.tsx:618
 msgid "Take back"
 msgstr ""
 
 #: src/components/manage/sources/CheckRuns.tsx:113
+msgid "Not everything could be taken back. Try again."
+msgstr ""
+
+#: src/components/manage/sources/CheckRuns.tsx:125
 msgid "Checks by an agent"
 msgstr ""
 
 #. translators: 1: date and time, 2: name of a person.
-#: src/components/manage/sources/CheckRuns.tsx:124
+#: src/components/manage/sources/CheckRuns.tsx:136
 #, js-format
 msgid "%1$s, for %2$s:"
 msgstr ""
@@ -16783,24 +16795,24 @@ msgstr ""
 msgid "Title, author or file"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:457
+#: src/components/manage/sources/ReviewList.tsx:462
 msgid "Loading works…"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:461
+#: src/components/manage/sources/ReviewList.tsx:466
 msgid "Nothing here matches your search."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:463
+#: src/components/manage/sources/ReviewList.tsx:468
 msgid "Nothing left to review."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:464
+#: src/components/manage/sources/ReviewList.tsx:469
 msgid "Nothing here."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:488
+#: src/components/manage/sources/ReviewList.tsx:493
 #, js-format
 msgid "Select the %s work on this page"
 msgid_plural "Select the %s works on this page"
@@ -16808,52 +16820,52 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:506
+#: src/components/manage/sources/ReviewList.tsx:511
 #, js-format
 msgid "Select all %s in this list"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:564
+#: src/components/manage/sources/ReviewList.tsx:563
 msgid "The details are as they were."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:573
+#: src/components/manage/sources/ReviewList.tsx:572
 msgid "Each file is a work of its own now."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:590
+#: src/components/manage/sources/ReviewList.tsx:589
 msgid "Selected works"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:596
+#: src/components/manage/sources/ReviewList.tsx:595
 #, js-format
 msgid "%s selected"
 msgid_plural "%s selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ReviewList.tsx:601
+#: src/components/manage/sources/ReviewList.tsx:600
 msgid "Put back"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:631
+#: src/components/manage/sources/ReviewList.tsx:630
 msgid "Add as drafts"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:634
+#: src/components/manage/sources/ReviewList.tsx:633
 msgid "Skip"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:638
+#: src/components/manage/sources/ReviewList.tsx:637
 msgid "Always ignore"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:651
+#: src/components/manage/sources/ReviewList.tsx:650
 msgid "They are one work now."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:655
+#: src/components/manage/sources/ReviewList.tsx:654
 msgid "Put together"
 msgstr ""
 

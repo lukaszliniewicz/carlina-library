@@ -23058,3 +23058,16 @@ msgstr ""
 #: src/components/manage/sources/proposalWords.tsx:251
 msgid "According to:"
 msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/CheckRuns.tsx:14
+#, js-format
+msgid "Taken back in part, %s work is left."
+msgid_plural "Taken back in part, %s works are left."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/CheckRuns.tsx:113
+msgid "Not everything could be taken back. Try again."
+msgstr ""
