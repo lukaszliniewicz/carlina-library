@@ -199,7 +199,7 @@ msgid "Library Management"
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:180
-#: src/index.tsx:676
+#: src/index.tsx:677
 msgid "Loading Library Management…"
 msgstr ""
 
@@ -895,6 +895,7 @@ msgstr ""
 #: src/components/item-view/DownloadSection.tsx:154
 #: src/components/item-view/ItemReadPanel.tsx:295
 #: src/components/item-view/ListenAction.tsx:63
+#: src/components/sharing/SharedWork.tsx:89
 msgid "Listen"
 msgstr ""
 
@@ -1296,8 +1297,8 @@ msgstr ""
 #: src/components/sharing/SharedPage.tsx:86
 #: src/components/sharing/SharedWork.tsx:41
 #: src/components/toc/contributions/EntryKinds.tsx:90
-#: src/index.tsx:646
-#: src/index.tsx:732
+#: src/index.tsx:647
+#: src/index.tsx:733
 #: src/setup/SetupAssistant.tsx:352
 #: src/setup/wizard/GuidedSetup.tsx:264
 #: src/setup/wizard/GuidedSetup.tsx:302
@@ -11442,7 +11443,7 @@ msgstr ""
 #: src/components/manage/sources/CopyFiles.tsx:238
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
-#: src/components/sharing/SharedWork.tsx:66
+#: src/components/sharing/SharedWork.tsx:67
 #: src/setup/wizard/GuidedSetup.tsx:510
 msgid "Back"
 msgstr ""
@@ -11497,7 +11498,7 @@ msgstr ""
 #: src/components/ItemView.tsx:270
 #: src/components/reader/ReaderView.tsx:1674
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:55
-#: src/components/sharing/SharedWork.tsx:93
+#: src/components/sharing/SharedWork.tsx:102
 msgid "Contents"
 msgstr ""
 
@@ -21234,7 +21235,7 @@ msgid "Citation copied"
 msgstr ""
 
 #: src/components/reader/ReaderView.tsx:861
-#: src/index.tsx:197
+#: src/index.tsx:198
 msgid "Loading reader..."
 msgstr ""
 
@@ -21440,7 +21441,7 @@ msgid "Item"
 msgstr ""
 
 #: src/components/ScrollToTop.tsx:84
-#: src/index.tsx:326
+#: src/index.tsx:327
 msgid "Page not found"
 msgstr ""
 
@@ -22889,38 +22890,38 @@ msgstr ""
 msgid "The upload could not be confirmed. Check your files before trying again."
 msgstr ""
 
-#: src/index.tsx:117
+#: src/index.tsx:118
 msgid "Something went wrong."
 msgstr ""
 
-#: src/index.tsx:118
+#: src/index.tsx:119
 msgid "Please refresh the page or try a different view."
 msgstr ""
 
-#: src/index.tsx:120
+#: src/index.tsx:121
 msgid "Reload Library"
 msgstr ""
 
 #. translators: %s: Library name.
-#: src/index.tsx:151
+#: src/index.tsx:152
 #, js-format
 msgid "The catalogue page is not configured yet. Configure it in %s Settings to enable canonical sharing links."
 msgstr ""
 
-#: src/index.tsx:162
+#: src/index.tsx:163
 msgid "Open Settings"
 msgstr ""
 
-#: src/index.tsx:329
+#: src/index.tsx:330
 msgid "This Library address does not match an available view."
 msgstr ""
 
-#: src/index.tsx:335
-#: src/index.tsx:667
+#: src/index.tsx:336
+#: src/index.tsx:668
 msgid "Return to the Library"
 msgstr ""
 
-#: src/index.tsx:380
+#: src/index.tsx:381
 msgid "The Library could not be loaded. Reload this page to try again."
 msgstr ""
 
