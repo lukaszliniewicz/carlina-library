@@ -8746,7 +8746,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:352
 #: src/components/ItemForm.tsx:1133
 #: src/components/manage/sources/ReviewList.tsx:337
-#: src/components/manage/sources/ReviewList.tsx:608
+#: src/components/manage/sources/ReviewList.tsx:610
 msgid "Publish"
 msgstr ""
 
@@ -12508,7 +12508,7 @@ msgid "Delete for good…"
 msgstr ""
 
 #: src/components/manage/files/ChooseFiles.tsx:116
-#: src/components/manage/sources/ReviewList.tsx:663
+#: src/components/manage/sources/ReviewList.tsx:665
 msgid "Clear"
 msgstr ""
 
@@ -15586,31 +15586,31 @@ msgid_plural "%s are in the Library already and stay as they are."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/CheckRuns.tsx:91
+#: src/components/manage/sources/CheckRuns.tsx:92
 msgid "Take back what the agent corrected in this check? What people have corrected since stays, and so do works that were added."
 msgstr ""
 
-#: src/components/manage/sources/CheckRuns.tsx:95
+#: src/components/manage/sources/CheckRuns.tsx:96
 msgid "Take back what the agent corrected in this check, in every source? What people have corrected since stays, and so do works that were added."
 msgstr ""
 
-#: src/components/manage/sources/CheckRuns.tsx:99
-#: src/components/manage/sources/CheckRuns.tsx:149
+#: src/components/manage/sources/CheckRuns.tsx:100
+#: src/components/manage/sources/CheckRuns.tsx:150
 #: src/components/manage/sources/ReviewList.tsx:318
-#: src/components/manage/sources/ReviewList.tsx:618
+#: src/components/manage/sources/ReviewList.tsx:620
 msgid "Take back"
 msgstr ""
 
-#: src/components/manage/sources/CheckRuns.tsx:113
+#: src/components/manage/sources/CheckRuns.tsx:114
 msgid "Not everything could be taken back. Try again."
 msgstr ""
 
-#: src/components/manage/sources/CheckRuns.tsx:125
+#: src/components/manage/sources/CheckRuns.tsx:126
 msgid "Checks by an agent"
 msgstr ""
 
 #. translators: 1: date and time, 2: name of a person.
-#: src/components/manage/sources/CheckRuns.tsx:136
+#: src/components/manage/sources/CheckRuns.tsx:137
 #, js-format
 msgid "%1$s, for %2$s:"
 msgstr ""
@@ -16795,24 +16795,24 @@ msgstr ""
 msgid "Title, author or file"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:462
+#: src/components/manage/sources/ReviewList.tsx:464
 msgid "Loading works…"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:466
+#: src/components/manage/sources/ReviewList.tsx:468
 msgid "Nothing here matches your search."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:468
+#: src/components/manage/sources/ReviewList.tsx:470
 msgid "Nothing left to review."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:469
+#: src/components/manage/sources/ReviewList.tsx:471
 msgid "Nothing here."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:493
+#: src/components/manage/sources/ReviewList.tsx:495
 #, js-format
 msgid "Select the %s work on this page"
 msgid_plural "Select the %s works on this page"
@@ -16820,52 +16820,52 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:511
+#: src/components/manage/sources/ReviewList.tsx:513
 #, js-format
 msgid "Select all %s in this list"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:563
+#: src/components/manage/sources/ReviewList.tsx:565
 msgid "The details are as they were."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:572
+#: src/components/manage/sources/ReviewList.tsx:574
 msgid "Each file is a work of its own now."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:589
+#: src/components/manage/sources/ReviewList.tsx:591
 msgid "Selected works"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:595
+#: src/components/manage/sources/ReviewList.tsx:597
 #, js-format
 msgid "%s selected"
 msgid_plural "%s selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ReviewList.tsx:600
+#: src/components/manage/sources/ReviewList.tsx:602
 msgid "Put back"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:630
+#: src/components/manage/sources/ReviewList.tsx:632
 msgid "Add as drafts"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:633
+#: src/components/manage/sources/ReviewList.tsx:635
 msgid "Skip"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:637
+#: src/components/manage/sources/ReviewList.tsx:639
 msgid "Always ignore"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:650
+#: src/components/manage/sources/ReviewList.tsx:652
 msgid "They are one work now."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:654
+#: src/components/manage/sources/ReviewList.tsx:656
 msgid "Put together"
 msgstr ""
 
