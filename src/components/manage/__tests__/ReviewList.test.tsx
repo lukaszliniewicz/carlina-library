@@ -17,7 +17,11 @@ const SOURCE = '11111111-1111-4111-8111-111111111111';
 // The first test loads the whole screen, which takes a while on a busy machine.
 jest.setTimeout(30_000);
 
-const mockSettings = { rest_url: 'https://library.test/wp-json/fl/v1/', rest_nonce: 'nonce' };
+const mockSettings = {
+    rest_url: 'https://library.test/wp-json/fl/v1/',
+    rest_nonce: 'nonce',
+    catalogue_visibility: 'members_only',
+};
 const mockConfirm = jest.fn<(options: unknown) => Promise<boolean>>();
 const mockCalls: Call[] = [];
 type Answer = { status?: number; data: unknown };
@@ -768,7 +772,9 @@ test('works are added as drafts, and looked at again until they have arrived', a
     await press('Add as drafts');
     expect(sent()[0]!.data).toEqual({ action: 'accept', rows: [{ id: uuid(1), revision: 1 }] });
     expect(mockConfirm).not.toHaveBeenCalled();
-    expect(said()).toBe('1 work is being added. Look under Added to see it arrive.');
+    expect(said()).toBe(
+        '1 work is being added as a draft. Look under Added to see it arrive, and publish it there.',
+    );
     expect(titles()).toEqual(['Work 2']);
 
     jest.useFakeTimers();
@@ -839,7 +845,9 @@ test('adding everything asks first', async () => {
     mockConfirm.mockResolvedValue(true);
     await press('Add as drafts');
     expect(sent()[0]!.data.all).toMatchObject({ filter: 'to_review', up_to_id: '60' });
-    expect(said()).toBe('60 works are being added. Look under Added to see them arrive.');
+    expect(said()).toBe(
+        '60 works are being added as drafts. Look under Added to see them arrive, and publish them there.',
+    );
 });
 
 test('the files of a work go to an item it may belong to', async () => {
@@ -901,4 +909,50 @@ test('what was added can be taken back, after a question', async () => {
     expect(mockConfirm).toHaveBeenCalledTimes(1);
     expect(sent()[0]!.data.action).toBe('take_back');
     expect(said()).toBe('2 works are being taken back.');
+});
+
+test('drafts are published after a question that says who will find them', async () => {
+    const server = new Server([
+        work(1, { state: 'applied', draft: made(7, { status: 'publish' }) }),
+        work(2, { state: 'applied', draft: made(8) }),
+        work(3, { state: 'applied', draft: made(9) }),
+    ]);
+    await show(server, `&review=${SOURCE}&filter=added`);
+    await tick(`fl-tick-${uuid(1)}`);
+    expect(host.textContent).toContain('Take back');
+    expect(host.textContent).not.toContain('Publish');
+    await tick(`fl-tick-${uuid(2)}`);
+    await tick(`fl-tick-${uuid(3)}`);
+    await press('Publish');
+    expect(mockConfirm.mock.calls[0]![0].message).toBe(
+        'Publish 2 works? Everybody who logs in can then find them in the catalogue.',
+    );
+    // The one that is published already is not sent.
+    expect(sent()[0]!.data).toEqual({
+        action: 'publish',
+        rows: [
+            { id: uuid(2), revision: 1 },
+            { id: uuid(3), revision: 1 },
+        ],
+    });
+    expect(said()).toBe('2 works are in the catalogue now.');
+});
+
+test('every draft of a list is published, and nothing without a yes', async () => {
+    const works = Array.from({ length: 60 }, (_each, index) =>
+        work(index + 1, { state: 'applied', draft: made(index + 1) }),
+    );
+    mockSettings.catalogue_visibility = 'public';
+    await show(new Server(works), `&review=${SOURCE}&filter=added`);
+    await press('Select the 50 works on this page', 'label');
+    await press('Select all 60 in this list');
+    mockConfirm.mockResolvedValueOnce(false);
+    await press('Publish');
+    expect(sent()).toHaveLength(0);
+    expect(mockConfirm.mock.calls[0]![0].message).toBe(
+        'Publish every draft in this list? Everybody can then find them in the catalogue.',
+    );
+    await press('Publish');
+    expect(sent()[0]!.data).toMatchObject({ action: 'publish', all: { filter: 'added' } });
+    mockSettings.catalogue_visibility = 'members_only';
 });

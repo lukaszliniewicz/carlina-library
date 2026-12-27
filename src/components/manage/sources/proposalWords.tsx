@@ -193,6 +193,13 @@ const keptSentence = (reason: string): string =>
         'free-library',
     );
 
+/** Whether the work has arrived and waits to be published. */
+export const isDraft = ({ draft }: Proposal): boolean =>
+    draft?.state === 'made' &&
+    !!draft.item &&
+    'status' in draft.item &&
+    draft.item.status === 'draft';
+
 function draftLine({ state, item }: Draft): ReactNode {
     if (state === 'creating') return __('Being added…', 'free-library');
     if (state === 'taking_back') return __('Being taken back…', 'free-library');
@@ -301,8 +308,16 @@ export function doneSentence(action: ProposalAction, done: number, changed: numb
         accept: () =>
             /* translators: %s: number of works. */
             _n(
-                '%s work is being added. Look under Added to see it arrive.',
-                '%s works are being added. Look under Added to see them arrive.',
+                '%s work is being added as a draft. Look under Added to see it arrive, and publish it there.',
+                '%s works are being added as drafts. Look under Added to see them arrive, and publish them there.',
+                done,
+                'free-library',
+            ),
+        publish: () =>
+            /* translators: %s: number of works. */
+            _n(
+                '%s work is in the catalogue now.',
+                '%s works are in the catalogue now.',
                 done,
                 'free-library',
             ),

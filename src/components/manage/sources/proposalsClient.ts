@@ -89,7 +89,7 @@ export interface ProposalsPage {
     up_to_id: string;
 }
 
-export type ProposalAction = 'accept' | 'skip' | 'ignore' | 'restore' | 'take_back';
+export type ProposalAction = 'accept' | 'skip' | 'ignore' | 'restore' | 'take_back' | 'publish';
 /** An empty value says that there is none; null takes an earlier correction back. */
 export type ProposalEdits = Partial<{
     [Key in keyof ProposalFields]: ProposalFields[Key] | '' | null;
