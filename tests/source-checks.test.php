@@ -470,6 +470,9 @@ $first = ok( $twice->checks->submit( 7, $run['run'], $run['token'], all_right( $
 $again = ok( $twice->checks->submit( 7, $run['run'], $run['token'], all_right( $run ), true, 1 ), 'the answer was lost' );
 proposal_store_same( array( $first['next']['token'], $first['next']['works'] ), array( $again['next']['token'], $again['next']['works'] ), 'the same packet' );
 proposal_store_same( 1, $twice->count( "SELECT COUNT(*) FROM wp_free_library_check_works WHERE state = 'out'" ), 'and no other is out' );
+$twice->review->world->db->fail_read = 'o.object_uuid, a.metadata';
+$blind = ok( $twice->checks->submit( 7, $run['run'], $run['token'], all_right( $run ), true, 1 ), 'once more, and the packet cannot be read' );
+proposal_store_same( false, isset( $blind['next'] ), 'it does not come' );
 $next  = ok( $twice->checks->submit( 7, $run['run'], $first['next']['token'], all_right( $first['next'] ), true, 1 ), 'go on' );
 $late  = ok( $twice->checks->submit( 7, $run['run'], $run['token'], all_right( $run ), true, 1 ), 'the first call, very late' );
 proposal_store_assert( ! in_array( $late['next']['token'], array( $first['next']['token'], $next['next']['token'] ), true ), 'a token is never given to two packets' );
@@ -510,8 +513,15 @@ $run = ok( $look->checks->start( 7, null, 'all_open', false, 1 ), 'start' );
 proposal_store_same( $would()['works'], $run['total'] , 'as many as a run has' );
 $sent = ok( $look->checks->submit( 7, $run['run'], $run['token'], all_right( $run ), true, 1 ), 'one' );
 proposal_store_same( array( 'works' => 1, 'resumed' => true ), $would(), 'an open run goes on' );
+$left = $sent['next']['works'][0]['id'];
+$look->review->world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'accepted' WHERE proposal_uuid = '{$left}'" );
+proposal_store_same( 0, $would()['works'], 'without what is no longer open' );
+$look->review->world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'open' WHERE proposal_uuid = '{$left}'" );
 ok( $look->checks->submit( 7, $run['run'], $sent['next']['token'], all_right( $sent['next'] ), false ), 'two' );
 proposal_store_same( array( 0, 2 ), array( $would()['works'], $would( true )['works'] ), 'answered works only when asked for again' );
+$look->review->file( 4, 'root/4.epub', 'T4' );
+$look->review->scan();
+proposal_store_same( $look->id( 'T4' ), ok( $look->checks->start( 7, null, 'all_open', true, 1 ), 'all again' )['works'][0]['id'], 'what was in no run yet comes first' );
 refused( 'not_found', $look->checks->preview( 7, '99999999-9999-4999-8999-999999999999', 'all_open', false ), 'no such source' );
 refused( 'forbidden', $look->checks->preview( 5, null, 'all_open', false ), 'without the right' );
 

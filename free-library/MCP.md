@@ -435,7 +435,8 @@ corrections; no model runs on the server.
    next packet under `next`; `next: false` stops there. Sending the same call
    again changes nothing. When `remaining` is not 0 and there is no `next`,
    `claim` takes the next packet. A run has at most 5,000 works: `start` again
-   until it answers `source_nothing_to_check`.
+   until it answers `source_nothing_to_check`. With `again: true` each run goes
+   on where the last one ended, round and round.
 3. A packet is out for 30 minutes. `claim` takes another, `release` gives one
    back, and `picture` shows a page (1 to 8) of a work whose `picture` is true.
 4. `status` counts one run, `runs` lists the last 20 of everybody, and `undo`

@@ -189,7 +189,7 @@ $spine    = '';
 for ( $i = 1; $i <= 12; $i++ ) {
 	$body = array(
 		1  => '<style>p { color: red }</style><h1>The Glass Orchard</h1><p>by Ivo &amp; Ren</p>',
-		2  => '<script src="a.js"/><p>For Mira.</p><style type="text/css" /><p>Second page.</p>',
+		2  => '<script src="a.js"/><p>For Mira.</p><style type="text/css" /><p>Second page.</p><script data-note="/>">color</script>',
 		11 => '<p>An ordinary late chapter.</p>',
 		12 => '<p>Copyright © 2009 Invented Press</p>',
 	)[ $i ] ?? "<p>Chapter {$i}.</p>";

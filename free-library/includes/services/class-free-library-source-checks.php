@@ -133,7 +133,7 @@ final class Free_Library_Source_Checks {
 		list( $where, $args ) = self::selection( $tables, null === $folder['id'] ? null : (int) $folder['id'], $filter, $again );
 		$total = null === $found
 			? $this->row( "SELECT COUNT(*) AS n FROM {$tables['proposals']} p WHERE 1 = %d AND {$where}", array_merge( array( 1 ), $args ) )
-			: $this->row( "SELECT COUNT(*) AS n FROM {$tables['works']} WHERE run_id = %d AND state IN ( 'waiting', 'out' )", array( (int) $found['id'] ) );
+			: $this->row( "SELECT COUNT(*) AS n FROM {$tables['works']} k INNER JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE k.run_id = %d AND k.state IN ( 'waiting', 'out' ) AND p.proposal_state = 'open' AND s.readiness_state <> 'quarantined'", array( (int) $found['id'] ) );
 		return is_array( $total ) ? Free_Library_Source_Check_Format::success(
 			array(
 				'works'   => min( self::MAX_WORKS, (int) $total['n'] ),
@@ -512,8 +512,10 @@ final class Free_Library_Source_Checks {
 			return Free_Library_Source_Check_Format::unavailable();
 		}
 		list( $where, $args ) = self::selection( $tables, $source_id, $filter, $again );
+		// Asked for again, those come first that have not been in a run for longest, so that every run goes on where one ended.
+		$first = $again ? "( SELECT COALESCE( MAX( r.id ), 0 ) FROM {$tables['works']} r WHERE r.proposal_uuid = p.proposal_uuid ) ASC, " : '';
 		$taken = $this->write(
-			"INSERT INTO {$tables['works']} (run_id, proposal_uuid, state, updated_at) SELECT %d, p.proposal_uuid, 'waiting', %s FROM {$tables['proposals']} p WHERE {$where} ORDER BY p.id ASC LIMIT %d",
+			"INSERT INTO {$tables['works']} (run_id, proposal_uuid, state, updated_at) SELECT %d, p.proposal_uuid, 'waiting', %s FROM {$tables['proposals']} p WHERE {$where} ORDER BY {$first}p.id ASC LIMIT %d",
 			array_merge( array( (int) $run['id'], $now ), $args, array( self::MAX_WORKS ) )
 		);
 		if ( null === $taken || 0 === $taken ) {
@@ -579,7 +581,8 @@ final class Free_Library_Source_Checks {
 		if ( null === $held ) {
 			return Free_Library_Source_Check_Format::unavailable();
 		}
-		if ( $held && array( 'out' ) === array_values( array_unique( array_column( $held, 'state' ) ) ) ) {
+		$given = $held && array( 'out' ) === array_values( array_unique( array_column( $held, 'state' ) ) );
+		if ( $given ) {
 			$size  = 0;
 			$taken = array_column( $held, 'proposal_uuid', 'id' );
 			if ( null === $this->write( "UPDATE {$tables['works']} SET out_until = %s WHERE run_id = %d AND token_hash = %s", array( $until, $run_id, hash( 'sha256', $token ) ) ) ) {
@@ -636,8 +639,10 @@ final class Free_Library_Source_Checks {
 		$remaining = $this->remaining( $tables, $run_id );
 		$works     = null === $remaining || ! $taken ? array() : $this->packet( $tables, array_values( $taken ) );
 		if ( null === $remaining || null === $works ) {
-			// Nobody learns this token, so the works would be out for nobody until their time is up.
-			$this->write( "UPDATE {$tables['works']} SET state = 'waiting', token_hash = NULL, out_until = NULL WHERE run_id = %d AND state = 'out' AND token_hash = %s", array( $run_id, hash( 'sha256', $token ) ) );
+			// Nobody learns a new token, so the works would be out for nobody until their time is up.
+			if ( ! $given ) {
+				$this->write( "UPDATE {$tables['works']} SET state = 'waiting', token_hash = NULL, out_until = NULL WHERE run_id = %d AND state = 'out' AND token_hash = %s", array( $run_id, hash( 'sha256', $token ) ) );
+			}
 			return Free_Library_Source_Check_Format::unavailable();
 		}
 		if ( ! $taken ) {
