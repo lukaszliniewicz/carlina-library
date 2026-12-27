@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:635
+#: free-library/free-library.php:637
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:337
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:733
+#: free-library/free-library.php:735
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:734
+#: free-library/free-library.php:736
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:746
+#: free-library/free-library.php:748
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:766
+#: free-library/free-library.php:768
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:782
+#: free-library/free-library.php:784
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -96,20 +96,20 @@ msgstr ""
 msgid "%1$s commented on your item \"%2$s\""
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:109
+#: free-library/includes/class-free-library-cli.php:148
 msgid "The YouTube conversion plan could not be safely created."
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:945
+#: free-library/includes/class-free-library-cli.php:984
 msgid "The catalogue export could not be completed safely."
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:977
+#: free-library/includes/class-free-library-cli.php:1016
 msgid "Only an administrator may export the catalogue."
 msgstr ""
 
 #. translators: %s: size of the written export file, for example "12 KB".
-#: free-library/includes/class-free-library-cli.php:1051
+#: free-library/includes/class-free-library-cli.php:1090
 #, php-format
 msgid "Catalogue export written to the private output file (%s)."
 msgstr ""
