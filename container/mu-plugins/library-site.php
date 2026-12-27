@@ -147,7 +147,8 @@ function library_site_make_owner( string $login, string $email, string $password
 		array(
 			'user_login'   => $login,
 			'user_email'   => $email,
-			'user_pass'    => $password,
+			// WordPress's login compares what was typed with its quotes slashed, and never tells.
+			'user_pass'    => wp_slash( $password ),
 			'display_name' => $login,
 			'role'         => 'administrator',
 		)

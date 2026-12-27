@@ -9,7 +9,7 @@ IMAGE="${1:?Which image?}"
 BOOKS="$(realpath -- "${2:?Which folder of books?}")"
 HERE="$(dirname -- "$(realpath -- "$0")")"
 WORK="$(mktemp -d)"
-PASSWORD='only-for-this-test'
+PASSWORD='only for "this" test'"'"'s \sake'
 FAILED=0
 
 one() { compose library-test 8146 "$@"; }
@@ -92,6 +92,8 @@ code="$(one logs --no-log-prefix library 2>&1 | sed -n 's/^library: .*?owner=//p
 claim() { curl -s -o /dev/null -w '%{http_code}' --data-urlencode "owner=$1" --data-urlencode login=owner --data-urlencode email=owner@example.org --data-urlencode "password=$PASSWORD" "$U/"; }
 is 'a wrong code is refused' 503 "$(claim wrong)"
 is 'the code in the log makes the owner' 302 "$(claim "$code")"
+enters() { curl -s -o /dev/null -w '%{http_code}' --data-urlencode log=owner --data-urlencode "pwd=$1" "$U/wp-login.php"; }
+is 'who logs in with that password, quotes and all' 302 "$(enters "$PASSWORD")"
 is 'the owner is the only account' owner "$(one exec -T library library wp user list --field=user_login)"
 APP="$(one exec -T library library wp user application-password create owner test --porcelain)"
 is 'a visitor is sent to the login' 302 "$(status "$U/library/")"
