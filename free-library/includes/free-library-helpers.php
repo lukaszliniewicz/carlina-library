@@ -68,6 +68,18 @@ require_once __DIR__ . '/free-library-activity-presentation.php';
 
 require_once __DIR__ . '/core/class-free-library-share-link-token.php';
 
+if ( ! function_exists( 'free_library_clean_share_token' ) ) {
+	/**
+	 * A presented token as every check reads it. Cleaning comes before its shape is
+	 * judged, because it may turn something else into a link token.
+	 *
+	 * @param mixed $value Presented value.
+	 */
+	function free_library_clean_share_token( $value ): string {
+		return is_string( $value ) ? sanitize_text_field( wp_unslash( $value ) ) : '';
+	}
+}
+
 if ( ! function_exists( 'free_library_request_has_link_token' ) ) {
 	/**
 	 * Whether this request brought a link token in its header.
@@ -77,8 +89,8 @@ if ( ! function_exists( 'free_library_request_has_link_token' ) ) {
 	function free_library_request_has_link_token( $request = null ): bool {
 		$value = $request instanceof WP_REST_Request
 			? $request->get_header( Free_Library_Share_Link_Token::HEADER )
-			: ( isset( $_SERVER['HTTP_X_FREE_LIBRARY_SHARE_TOKEN'] ) ? wp_unslash( $_SERVER['HTTP_X_FREE_LIBRARY_SHARE_TOKEN'] ) : null ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only its shape is read.
-		return is_string( $value ) && Free_Library_Share_Link_Token::is_link( trim( $value ) );
+			: ( $_SERVER['HTTP_X_FREE_LIBRARY_SHARE_TOKEN'] ?? null ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Both happen in the next line.
+		return Free_Library_Share_Link_Token::is_link( free_library_clean_share_token( $value ) );
 	}
 }
 
@@ -97,13 +109,11 @@ if ( ! function_exists( 'free_library_get_request_share_token' ) ) {
 			return '';
 		}
 
-		// Cleaned before its shape is judged: cleaning may turn something else into a link token.
-		$clean = static fn( $value ): string => is_string( $value ) ? sanitize_text_field( wp_unslash( $value ) ) : '';
-		$value = $clean( $request->get_header( $header ) );
+		$value = free_library_clean_share_token( $request->get_header( $header ) );
 		if ( Free_Library_Share_Link_Token::HEADER !== $header ) {
 			$value = (string) free_library_without_link_token( $value );
 		}
-		return '' !== $value ? $value : (string) free_library_without_link_token( $clean( $request->get_param( $param ) ) );
+		return '' !== $value ? $value : (string) free_library_without_link_token( free_library_clean_share_token( $request->get_param( $param ) ) );
 	}
 }
 

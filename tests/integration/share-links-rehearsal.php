@@ -266,6 +266,9 @@ function share_row( string $case, array $targets, array $tokens, array $open ): 
 $all = static fn( string $token ): array => array_fill_keys( array( 'private', 'members', 'draft', 'part' ), $token );
 
 share_row( 'a good link', $targets, $good, array( 'private', 'members', 'part' ) );
+// What opens the work once it is cleaned is a link for the caches, too.
+$dressed = share_http( share_url( "/items/{$targets['private']['id']}" ), '<b>' . $good['private'] . '</b>' );
+share_assert( 200 === $dressed['status'] && str_contains( $dressed['headers']['cache-control'] ?? '', 'no-store' ), 'a token that has to be cleaned first is kept out of caches: ' . $dressed['status'] . ' ' . ( $dressed['headers']['cache-control'] ?? 'no header' ) );
 share_row( 'no token', $targets, array(), array() );
 share_row( 'an ended link', $targets, $ended, array() );
 share_row( 'a link past its day', $targets, $past, array() );

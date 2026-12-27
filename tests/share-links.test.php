@@ -295,7 +295,7 @@ $at_once = new Free_Library_Share_Links(
 );
 $late    = $at_once->create( Share_World::AUTHOR, 'item', 10, '', '2026-03-02' );
 share_same( '2026-03-02 10:59:59', $late['link']->ends_at, 'It has the end that was chosen.' );
-$wpdb->query( "DELETE FROM wp_free_library_share_links WHERE id = {$late['link']->id}" );
+$wpdb->query( $wpdb->prepare( 'DELETE FROM wp_free_library_share_links WHERE id = %d', $late['link']->id ) );
 
 // Its day passes.
 $links = $fresh();
