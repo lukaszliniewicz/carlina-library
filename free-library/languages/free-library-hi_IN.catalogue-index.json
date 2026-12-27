@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "hi_IN",
-  "po_sha256": "74c429fde19555c76b653c0e1bdfb619151a2c6bf1b101f4490a5ea790f46f92",
+  "po_sha256": "f508be24192c235d284a1110c3c1c26799116a4b73cc826ae15845a2f9582978",
   "nplurals": 2,
   "entries": [
     {
@@ -5409,6 +5409,19 @@
       ],
       "flags": [],
       "msgstr": "केवल सदस्य",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1a43820a81",
+      "msgctxt": null,
+      "msgid": "Profile and password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "प्रोफ़ाइल और पासवर्ड",
       "msgstr_plural": null
     },
     {
@@ -15369,6 +15382,19 @@
       ],
       "flags": [],
       "msgstr": "संबंधित अनुवाद और संस्करण देखें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4961614551",
+      "msgctxt": null,
+      "msgid": "Log out",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "लॉग आउट करें",
       "msgstr_plural": null
     },
     {
@@ -36014,6 +36040,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "af80440d4a",
+      "msgctxt": null,
+      "msgid": "WordPress administration",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "WordPress प्रशासन",
+      "msgstr_plural": null
+    },
+    {
       "id": "af876aee0c",
       "msgctxt": null,
       "msgid": "The request could not be confirmed. Your text is kept below. Reload and review the saved translation before trying again.",
@@ -46490,6 +46529,23 @@
       ],
       "flags": [],
       "msgstr": "निर्देशों पर वापस जाएँ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e5c4eee85e",
+      "msgctxt": null,
+      "msgid": "Account: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name of the person who is logged in."
+      ],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "खाता: %s",
       "msgstr_plural": null
     },
     {

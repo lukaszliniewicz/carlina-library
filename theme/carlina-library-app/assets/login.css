@@ -100,6 +100,16 @@
     align-items: center;
     min-height: 44px;
 }
+/* The browser's own box follows light and dark; WordPress draws a white one. */
+.login input[type='checkbox'] {
+    appearance: auto;
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--action);
+}
+.login input[type='checkbox']::before {
+    content: none;
+}
 .login .button-primary {
     min-height: 44px;
     padding: 0 1.25rem;

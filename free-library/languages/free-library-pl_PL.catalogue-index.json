@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "pl_PL",
-  "po_sha256": "fa743e76c5a15f2ce4398ed37821b5ddbb842f305185a3febb96bce7b0887b06",
+  "po_sha256": "d235863cb5389aaadb423a08fb47c66592cf1bdb71cca3281506afc998be4ede",
   "nplurals": 3,
   "entries": [
     {
@@ -5414,6 +5414,19 @@
       ],
       "flags": [],
       "msgstr": "Tylko dla członków",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1a43820a81",
+      "msgctxt": null,
+      "msgid": "Profile and password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Profil i hasło",
       "msgstr_plural": null
     },
     {
@@ -15387,6 +15400,19 @@
       ],
       "flags": [],
       "msgstr": "Poznaj powiązane tłumaczenia i wydania.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4961614551",
+      "msgctxt": null,
+      "msgid": "Log out",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyloguj się",
       "msgstr_plural": null
     },
     {
@@ -36063,6 +36089,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "af80440d4a",
+      "msgctxt": null,
+      "msgid": "WordPress administration",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Panel WordPressa",
+      "msgstr_plural": null
+    },
+    {
       "id": "af876aee0c",
       "msgctxt": null,
       "msgid": "The request could not be confirmed. Your text is kept below. Reload and review the saved translation before trying again.",
@@ -46553,6 +46592,23 @@
       ],
       "flags": [],
       "msgstr": "Wróć do instrukcji",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e5c4eee85e",
+      "msgctxt": null,
+      "msgid": "Account: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name of the person who is logged in."
+      ],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Konto: %s",
       "msgstr_plural": null
     },
     {

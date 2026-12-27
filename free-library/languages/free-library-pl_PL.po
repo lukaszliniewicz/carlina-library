@@ -22847,3 +22847,25 @@ msgstr "Czytane syntetycznym głosem na podstawie pliku %s. Może zawierać bł�
 #: src/editions/edition.ts:68
 msgid "Read by a synthetic voice. It may contain mistakes."
 msgstr "Czytane syntetycznym głosem. Może zawierać błędy."
+
+#. translators: %s: the name of the person who is logged in.
+#: src/components/AccountMenu.tsx:39
+#, js-format
+msgid "Account: %s"
+msgstr "Konto: %s"
+
+#: src/components/AccountMenu.tsx:46
+msgid "Profile and password"
+msgstr "Profil i hasło"
+
+#: src/components/AccountMenu.tsx:48
+msgid "People"
+msgstr ""
+
+#: src/components/AccountMenu.tsx:52
+msgid "WordPress administration"
+msgstr "Panel WordPressa"
+
+#: src/components/AccountMenu.tsx:54
+msgid "Log out"
+msgstr "Wyloguj się"

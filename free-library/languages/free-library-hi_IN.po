@@ -22705,3 +22705,25 @@ msgstr "%s से कृत्रिम आवाज़ में पढ़ा �
 #: src/editions/edition.ts:68
 msgid "Read by a synthetic voice. It may contain mistakes."
 msgstr "कृत्रिम आवाज़ में पढ़ा गया। इसमें गलतियाँ हो सकती हैं।"
+
+#. translators: %s: the name of the person who is logged in.
+#: src/components/AccountMenu.tsx:39
+#, js-format
+msgid "Account: %s"
+msgstr "खाता: %s"
+
+#: src/components/AccountMenu.tsx:46
+msgid "Profile and password"
+msgstr "प्रोफ़ाइल और पासवर्ड"
+
+#: src/components/AccountMenu.tsx:48
+msgid "People"
+msgstr ""
+
+#: src/components/AccountMenu.tsx:52
+msgid "WordPress administration"
+msgstr "WordPress प्रशासन"
+
+#: src/components/AccountMenu.tsx:54
+msgid "Log out"
+msgstr "लॉग आउट करें"

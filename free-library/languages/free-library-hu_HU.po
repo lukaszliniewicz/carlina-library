@@ -22705,3 +22705,25 @@ msgstr "Szintetikus hang olvassa fel a(z) %s-fájl alapján. Hibákat tartalmazh
 #: src/editions/edition.ts:68
 msgid "Read by a synthetic voice. It may contain mistakes."
 msgstr "Szintetikus hang olvassa fel. Hibákat tartalmazhat."
+
+#. translators: %s: the name of the person who is logged in.
+#: src/components/AccountMenu.tsx:39
+#, js-format
+msgid "Account: %s"
+msgstr "Fiók: %s"
+
+#: src/components/AccountMenu.tsx:46
+msgid "Profile and password"
+msgstr "Profil és jelszó"
+
+#: src/components/AccountMenu.tsx:48
+msgid "People"
+msgstr ""
+
+#: src/components/AccountMenu.tsx:52
+msgid "WordPress administration"
+msgstr "WordPress-adminisztráció"
+
+#: src/components/AccountMenu.tsx:54
+msgid "Log out"
+msgstr "Kijelentkezés"

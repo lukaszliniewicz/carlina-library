@@ -22705,3 +22705,25 @@ msgstr "Voorgelezen door een synthetische stem op basis van het %s-bestand. Er k
 #: src/editions/edition.ts:68
 msgid "Read by a synthetic voice. It may contain mistakes."
 msgstr "Voorgelezen door een synthetische stem. Er kunnen fouten in zitten."
+
+#. translators: %s: the name of the person who is logged in.
+#: src/components/AccountMenu.tsx:39
+#, js-format
+msgid "Account: %s"
+msgstr "Account: %s"
+
+#: src/components/AccountMenu.tsx:46
+msgid "Profile and password"
+msgstr "Profiel en wachtwoord"
+
+#: src/components/AccountMenu.tsx:48
+msgid "People"
+msgstr ""
+
+#: src/components/AccountMenu.tsx:52
+msgid "WordPress administration"
+msgstr "WordPress-beheer"
+
+#: src/components/AccountMenu.tsx:54
+msgid "Log out"
+msgstr "Uitloggen"
