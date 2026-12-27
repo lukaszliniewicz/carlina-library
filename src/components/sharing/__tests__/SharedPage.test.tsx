@@ -92,6 +92,32 @@ test('a link to one work shows it, read with the token', async () => {
     expect(window.location.hash).toBe('#fl_single');
 });
 
+test('a work with nothing but a recording can be listened to, and downloaded', async () => {
+    mockRead.mockResolvedValue({
+        ...itemFixture({ title: 'A talk', slug: 'a-talk' }),
+        assets: [
+            {
+                id: 51,
+                version_role: 'main',
+                source_type: 'local_file',
+                file_type: 'mp3',
+                original_filename: 'talk.mp3',
+                language_code: null,
+                url: '/delivery/51',
+            },
+        ],
+        capabilities: { read_content: true, download_content: true },
+    });
+    fetchMock.mockResolvedValue(
+        answer({ type: 'item', title: 'A talk', item: { slug: 'a-talk' } }),
+    );
+    await open('#fl_talk');
+    await flush();
+    const links = [...document.querySelectorAll('a')].map((each) => each.getAttribute('href'));
+    expect(links).toContain('/books/shared/listen/51#share_token=fl_talk');
+    expect(links).toContain('/delivery/51');
+});
+
 test('a row of a collection leads to the work, and the address keeps the token', async () => {
     fetchMock.mockResolvedValue(
         answer({

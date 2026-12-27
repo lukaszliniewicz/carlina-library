@@ -6,7 +6,7 @@ import { useSettings } from '../../contexts/SettingsContext';
 import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
 import { readEditorSession } from '../../utils/editorSession';
 import { LoadingStatus } from '../ui/LoadingStatus';
-import { secondaryButtonClass } from '../ui/buttonStyles';
+import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import DownloadSection from '../item-view/DownloadSection';
 import { ItemCover, ItemHeader } from '../item-view/HeroSection';
 import ItemReadPanel from '../item-view/ItemReadPanel';
@@ -55,7 +55,8 @@ export function SharedWork({ slug: only, back }: Props) {
     const { tiles } = selectReadCopies(files.readable, language);
     const offered = new Set(tiles.map(({ id }) => id));
     const recording = selectRecording(files.listenable, language);
-    if (recording) offered.add(recording.id);
+    // The panel is there for reading; without anything to read, listening has a button of its own.
+    if (recording && tiles.length > 0) offered.add(recording.id);
     const { description } = readItemDetailFields(item);
     const parent = structurePresentation?.parent;
     const up = back ?? (only ? undefined : parent && withShareTokenFragment(parent.target, token));
@@ -79,6 +80,14 @@ export function SharedWork({ slug: only, back }: Props) {
                             itemLanguage={language}
                             permalink=""
                         />
+                    )}
+                    {recording && tiles.length === 0 && (
+                        <Link
+                            to={withShareTokenFragment(`/listen/${recording.id}`, token)}
+                            className={`${primaryButtonClass} mt-6`}
+                        >
+                            {__('Listen', 'free-library')}
+                        </Link>
                     )}
                     {description && (
                         <div

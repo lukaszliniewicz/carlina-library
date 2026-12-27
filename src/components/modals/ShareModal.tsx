@@ -759,7 +759,7 @@ const ShareModal = ({
                 )}
                 {isOpen && canManageAccess && settings.is_logged_in === true && (
                     <div className="border-t fl-border-border pt-3">
-                        <ShareLinks type={entityType} id={entityId} />
+                        <ShareLinks key={settings.user_id} type={entityType} id={entityId} />
                     </div>
                 )}
                 {canManageAccess && (

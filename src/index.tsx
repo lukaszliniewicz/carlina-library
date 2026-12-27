@@ -47,8 +47,9 @@ import { currentShareToken, shareTokenHeaders } from './hooks/useShareToken';
 // --- Global API Configuration ---
 const settings = window.freeLibrarySettings;
 if (settings) {
-    // Books kept for another person, or for nobody signed in, go on every load.
-    scheduleBookCacheSweep(settings.user_id);
+    // Books kept for another person, or for nobody signed in, go on every load. The page of a link
+    // takes everybody for a visitor, so it does not know whose the kept books are.
+    if (!settings.shared) scheduleBookCacheSweep(settings.user_id);
     // A sign-out link on this page clears the kept books before it navigates.
     installBookCacheSignOutCleanup();
     // A visitor's page has none: with an empty one WordPress would refuse every request.
