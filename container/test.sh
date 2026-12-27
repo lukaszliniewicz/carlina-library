@@ -118,8 +118,25 @@ is 'the old version can come back' no "$([ "$(one exec -T library library wp opt
 is 'with its books' "$books" "$(found 8146)"
 RUN_IMAGE="$IMAGE-next" one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 
-echo '-- A backup, on another server'
-RUN_IMAGE="$IMAGE-next" one exec -T library library backup >"$WORK/library.tar" 2>/dev/null
+echo '-- A first start that broke off, on another server'
+others() { two exec -T database mariadb -ulibrary -plibrary-test-two library --skip-column-names -e "$1"; }
+others "CREATE TABLE wp_users (user_login VARCHAR(60)); INSERT INTO wp_users VALUES ('somebody')"
+two run --rm -T --entrypoint sh library -c 'printf database/library >/var/lib/library/making' 2>/dev/null
+is 'the WordPress of somebody else is left alone' 1 "$(two run --rm -T library start 2>&1 | grep -c 'not made by this image')"
+others 'DELETE FROM wp_users'
+two up --detach --wait library 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'what the first start left is made again' library-setup "$(others 'SELECT user_login FROM wp_users')"
+two stop --timeout 5 library 2>/dev/null
+
+echo '-- A backup, on that server'
+# shellcheck disable=SC2016 # The dollars are the container's.
+one exec -T library sh -c 'mkdir wp-content/uploads/many && cd wp-content/uploads/many && for n in $(seq 400); do head -c 50000 /dev/zero >"$n"; done'
+RUN_IMAGE="$IMAGE-next" one exec -T library library backup >"$WORK/library.tar" 2>/dev/null &
+until one exec -T library sh -c 'ls -d wp-content/uploads/.backup.*' >/dev/null 2>&1; do kill -0 $! || break; done
+one exec -T library rm -r wp-content/uploads/many
+wait $!
+is 'files that are deleted meanwhile are in it' 400 "$(tar --list --file="$WORK/library.tar" | grep -c '^library/uploads/many/[0-9]')"
+is 'it leaves nothing behind' '' "$(one exec -T library sh -c 'ls -d wp-content/uploads/.backup.* /var/lib/library/backup.* 2>/dev/null')"
 keys="$(one exec -T library sha256sum /var/lib/library/keys.php)"
 two run --rm -T library restore <"$WORK/library.tar" >"$WORK/older.log" 2>&1 && is 'an older version refuses it' refused accepted
 is 'an older version refuses it' 1 "$(grep -c 'newer than this one' "$WORK/older.log")"

@@ -9,6 +9,9 @@ OWNER_CODE="$KEPT/owner-code"
 UPDATES="$KEPT/before-updates"
 UNFINISHED="$UPDATES/unfinished"
 ROUND=/tmp/library-round
+TURN="$KEPT/turn"
+MAKING="$KEPT/making"
+UPLOADS="$SITE/wp-content/uploads"
 RESTORING="$KEPT/restoring"
 ADDRESS="${LIBRARY_ADDRESS:-http://localhost:8080}"
 ADDRESS="${ADDRESS%/}"
@@ -52,6 +55,13 @@ wait_for_database() {
 	done
 }
 
+# Waits for the worker's round and keeps it from the next one. The worker is in another container, but on the same files.
+alone() {
+	exec 9>"$TURN"
+	flock --wait 900 9 || die 'The worker has been busy for a quarter of an hour. Stop it and try again: docker compose stop worker'
+}
+not_alone() { exec 9>&-; }
+
 has_data() { [ -n "$(query "SHOW TABLES LIKE 'wp\\_options'")" ]; }
 
 # What is in this image, for example "1.7.195 with WordPress 7.2".
@@ -86,18 +96,25 @@ library_page() {
 	printf '%s' "${id:-0}"
 }
 
-# Each step can be repeated, so an interrupted first start goes on where it stopped.
+# Whether the tables are what an interrupted first start left: the file names this database, and nobody has an account.
+unfinished_start() { # place
+	[ "$(cat "$MAKING" 2>/dev/null)" = "$1" ] || return 1
+	[ -z "$(query "SHOW TABLES LIKE 'wp\\_users'")" ] || [ "$(query "SELECT COUNT(*) FROM wp_users WHERE user_login <> 'library-setup'")" = 0 ]
+}
+
 first_start() {
-	local samples
-	if ! has_data; then
-		say 'First start: making the library.'
-		# WordPress wants an administrator. Nobody knows this password, and the owner replaces the account.
-		wp core install --url="$ADDRESS" --title="${LIBRARY_NAME:-Library}" --admin_user=library-setup \
-			--admin_password="$(head -c 32 /dev/urandom | base64)" --admin_email=setup@library.invalid --skip-email --quiet
-		wp option add library_site_making 1 --quiet
-	elif [ -z "$(stored library_site_making)" ]; then
-		die 'This database holds a WordPress that was not made by this image. It was left as it is. Give the library a database of its own.'
+	local samples place
+	place="$(setting LIBRARY_DB_HOST database)/$DB_NAME"
+	if [ -n "$(query "SHOW TABLES LIKE 'wp\\_%'")" ]; then
+		unfinished_start "$place" || die 'This database holds a WordPress that was not made by this image. It was left as it is. Give the library a database of its own.'
+		say 'The first start was interrupted and begins again.'
+		drop_tables | database mariadb "$DB_NAME"
 	fi
+	say 'First start: making the library.'
+	printf '%s' "$place" >"$MAKING"
+	# WordPress wants an administrator. Nobody knows this password, and the owner replaces the account.
+	wp core install --url="$ADDRESS" --title="${LIBRARY_NAME:-Library}" --admin_user=library-setup \
+		--admin_password="$(head -c 32 /dev/urandom | base64)" --admin_email=setup@library.invalid --skip-email --quiet
 	samples="$(wp post list --post_type=post,page --post_status=any --post__not_in="$(library_page)" --format=ids)"
 	# shellcheck disable=SC2086 # One argument for each number.
 	[ -z "$samples" ] || wp post delete $samples --force --quiet
@@ -118,19 +135,20 @@ first_start() {
 	wp free-library source-schema apply --yes --quiet >/dev/null
 	wp rewrite flush --quiet
 	wp option update library_site_program "$(program)" --quiet
-	wp option delete library_site_making --quiet
+	rm -f -- "${MAKING:?}"
 }
 
 update() {
 	local from="$1" copy=''
 	say "Updating from $from to $(program)."
+	alone
 	mkdir -p "$UPDATES"
 	# After a failed attempt the copy from before the first one counts, not one of what the attempt left.
-	if [ -s "$UNFINISHED" ]; then copy="$(cat "$UNFINISHED")"; fi
+	if [ "$(sed -n 1p "$UNFINISHED" 2>/dev/null)" = "$from" ]; then copy="$(sed -n 2p "$UNFINISHED")"; fi
 	if [ ! -s "$UPDATES/$copy" ] || [ -z "$copy" ]; then
 		copy="$(date -u +%Y%m%dT%H%M%SZ)-${from%% *}.sql.gz"
 		dump_database "$UPDATES/$copy"
-		printf '%s' "$copy" >"$UNFINISHED"
+		printf '%s\n%s\n' "$from" "$copy" >"$UNFINISHED"
 	fi
 	say "The database as it was is kept as $copy."
 	wp core update-db --quiet
@@ -140,6 +158,7 @@ update() {
 	rm -f -- "${UNFINISHED:?}"
 	# The last three are enough.
 	find "$UPDATES" -name '*.sql.gz' | sort | head -n -3 | xargs -r -d '\n' rm -f --
+	not_alone
 }
 
 dump_database() { # file
@@ -152,10 +171,14 @@ dump_database() { # file
 	mv -- "$1.part" "$1"
 }
 
+drop_tables() { # as SQL, for the library's own tables
+	printf 'SET FOREIGN_KEY_CHECKS = 0;\n'
+	query "SELECT CONCAT('DROP TABLE IF EXISTS \`', table_name, '\`;') FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE 'wp\\_%'"
+}
+
 load_database() { # file
 	{
-		printf 'SET FOREIGN_KEY_CHECKS = 0;\n'
-		query "SELECT CONCAT('DROP TABLE IF EXISTS \`', table_name, '\`;') FROM information_schema.tables WHERE table_schema = DATABASE()"
+		drop_tables
 		gzip -dc "$1"
 	} | database mariadb --default-character-set=utf8mb4 "$DB_NAME"
 }
@@ -184,6 +207,8 @@ start() {
 	local before=''
 	wait_for_database
 	[ ! -e "$RESTORING" ] || die 'A restore did not finish. Run it again; until then the library stays closed.'
+	# What a backup or a restore left that was cut off.
+	rm -rf -- "${UPLOADS:?}"/.backup.* "${KEPT:?}"/backup.* "${KEPT:?}"/restore.*
 	make_keys
 	if has_data; then before="$(stored library_site_program)"; fi
 	if [ -z "$before" ]; then
@@ -202,28 +227,41 @@ start() {
 
 # Runs what is due every minute, and long jobs in between.
 work() {
-	local running report
+	local report pause
 	# The image stops with Apache's signal, WINCH.
 	trap 'exit 0' TERM INT WINCH
 	wait_for_database
 	say 'Worker: waiting for the library to be ready.'
+	exec 9>"$TURN"
 	while true; do
 		# `library working` looks at this.
 		touch "$ROUND"
-		running="$(stored library_site_program 2>/dev/null || true)"
-		# Another version is being installed, or this worker is the old one: leave the jobs alone.
-		if [ "$running" = "$(program)" ]; then
-			if report="$(wp cron event run --due-now --quiet >/dev/null && wp free-library jobs work --seconds=45 --quiet)"; then
-				case "$report" in *'"claimed":0,'*) ;; *) say "Worker: $report" ;; esac
-			else
-				say "Worker: a job reported an error; trying again in a minute. $report"
+		pause=5
+		if flock --nonblock 9; then
+			# Another version was installed, or this worker is the old one: leave the jobs alone.
+			if [ "$(stored library_site_program 2>/dev/null || true)" = "$(program)" ]; then
+				if report="$(wp cron event run --due-now --quiet >/dev/null && wp free-library jobs work --seconds=45 --quiet)"; then
+					case "$report" in *'"claimed":0,'*) ;; *) say "Worker: $report" ;; esac
+				else
+					say "Worker: a job reported an error; trying again in a minute. $report"
+				fi
+				pause=15
 			fi
-			sleep 15 &
-		else
-			sleep 5 &
+			flock --unlock 9
 		fi
+		sleep "$pause" &
 		wait $!
 	done
+}
+
+# Links to every file, so that one which is deleted meanwhile is kept.
+link_files() { # from to
+	local try
+	for try in 1 2 3; do
+		if find "$1" -mindepth 1 -maxdepth 1 ! -name '.backup.*' -exec cp --archive --link --update=none --target-directory="$2" -- {} +; then return 0; fi
+		say "A file went away while attempt $try looked at it."
+	done
+	die 'The files could not be collected for the backup.'
 }
 
 # One archive with the database, the keys and the files, on standard output.
@@ -233,19 +271,24 @@ backup() {
 	has_data || die 'There is no library to back up.'
 	WORK="$(mktemp -d "$KEPT/backup.XXXXXX")"
 	trap 'rm -rf -- "${WORK:?}"' EXIT
-	mkdir -p "$WORK/library" "$WORK/last/library"
-	# The database first: a file that is added meanwhile is one too many, never one too few.
+	# Links do not reach from one volume to the other.
+	LINKS="$(mktemp -d "$UPLOADS/.backup.XXXXXX")"
+	trap 'rm -rf -- "${WORK:?}" "${LINKS:?}"' EXIT
+	mkdir -p "$KEPT/private" "$WORK/library/private" "$WORK/last/library" "$LINKS/uploads"
+	# Before and after the database is copied: whatever it names is one of the two.
+	link_files "$KEPT/private" "$WORK/library/private"
+	link_files "$UPLOADS" "$LINKS/uploads"
 	dump_database "$WORK/library/database.sql.gz"
+	link_files "$KEPT/private" "$WORK/library/private"
+	link_files "$UPLOADS" "$LINKS/uploads"
 	cp -p -- "$KEYS" "$WORK/library/keys.php"
-	mkdir -p "$KEPT/private"
 	printf 'format 1\nprogram %s\naddress %s\nmade %s\n' "$(program)" "$ADDRESS" "$(date -u +%FT%TZ)" >"$WORK/library/about.txt"
 	(cd "$WORK/library" && sha256sum database.sql.gz keys.php >sums.txt)
 	# An archive that was cut off can look whole to tar. This stands at its very end.
 	touch "$WORK/last/library/complete"
 	# Status 1 says that a file changed while it was read.
-	tar --create --file=- \
-		--transform='s,^private,library/private,' --transform='s,^uploads,library/uploads,' \
-		--directory="$WORK" library --directory="$KEPT" private --directory="$SITE/wp-content" uploads \
+	tar --create --file=- --transform='s,^uploads,library/uploads,' \
+		--directory="$WORK" library --directory="$LINKS" uploads \
 		--directory="$WORK/last" library/complete || [ $? -eq 1 ]
 	say 'The backup is complete.'
 }
@@ -268,14 +311,15 @@ restore() {
 	theirs="$(sed -n 's/^program //p' "$from/about.txt")"
 	not_newer "${theirs%% *}"
 	say "Restoring the library of $(sed -n 's/^made //p' "$from/about.txt"), version $theirs."
+	alone
 	touch "$RESTORING"
 	load_database "$from/database.sql.gz"
-	find "$SITE/wp-content/uploads" -mindepth 1 -delete
-	cp -a -- "$from/uploads/." "$SITE/wp-content/uploads/"
+	find "$UPLOADS" -mindepth 1 -delete
+	cp -a -- "$from/uploads/." "$UPLOADS/"
 	rm -rf -- "${KEPT:?}/private"
 	mv -- "$from/private" "$KEPT/private"
 	mv -- "$from/keys.php" "$KEYS"
-	rm -f -- "${OWNER_CODE:?}" "${UNFINISHED:?}" "${RESTORING:?}"
+	rm -f -- "${OWNER_CODE:?}" "${UNFINISHED:?}" "${MAKING:?}" "${RESTORING:?}"
 	say 'Restored. Start the library: docker compose up -d'
 }
 
@@ -290,6 +334,7 @@ before_update() {
 	version="${1#*-}"
 	not_newer "${version%.sql.gz}"
 	wait_for_database
+	alone
 	touch "$RESTORING"
 	load_database "$UPDATES/$1"
 	rm -f -- "${UNFINISHED:?}" "${RESTORING:?}"

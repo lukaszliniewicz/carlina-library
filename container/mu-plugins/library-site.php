@@ -133,11 +133,14 @@ function library_site_make_owner( string $login, string $email, string $password
 		return new WP_Error( 'password', 'The password is too short.' );
 	}
 	// Of two requests at once, only one inserts the row. add_option() would let both pass.
+	// The transaction keeps a request that breaks off from leaving a library that has an owner nobody can log in as.
 	global $wpdb;
+	$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- WordPress has no function for it.
 	$claimed = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES ('library_site_has_owner', %s, 'on')", (string) time() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- See above; the cache is emptied below.
 	wp_cache_delete( 'alloptions', 'options' );
 	wp_cache_delete( 'notoptions', 'options' );
 	if ( 1 !== $claimed ) {
+		$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- As above.
 		return new WP_Error( 'owner', 'This library has an owner already.' );
 	}
 	$owner = wp_insert_user(
@@ -150,7 +153,8 @@ function library_site_make_owner( string $login, string $email, string $password
 		)
 	);
 	if ( is_wp_error( $owner ) ) {
-		delete_option( 'library_site_has_owner' );
+		$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- As above.
+		wp_cache_delete( 'alloptions', 'options' );
 		return $owner;
 	}
 	$setup = get_user_by( 'login', 'library-setup' );
@@ -159,6 +163,7 @@ function library_site_make_owner( string $login, string $email, string $password
 		wp_delete_user( $setup->ID, $owner );
 	}
 	update_option( 'admin_email', $email );
+	$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- As above.
 	wp_delete_file( LIBRARY_SITE_OWNER_CODE );
 	return $owner;
 }

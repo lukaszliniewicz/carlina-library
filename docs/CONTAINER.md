@@ -64,6 +64,10 @@ nothing else, not even the library's name. Reading apps log in with passwords of
 their own. Links that share a book with somebody who has no account do not work
 in a closed library yet.
 
+Books are behind the login. Covers and other pictures are not: whoever knows the
+exact address of one can fetch it without logging in, and a cover's address
+contains the title. Keep a library on your own network if that matters to you.
+
 ## Updates
 
 A new version is a new image:
@@ -95,7 +99,7 @@ One command writes everything that cannot be made again (the database, the keys
 and all files that were uploaded) into one archive:
 
 ```bash
-docker compose exec -T library library backup > "library-$(date +%F).tar"
+docker compose exec -T library library backup > "library-$(date +%F-%H%M).tar"
 ```
 
 Give each backup a name of its own, as here: writing over the last good one
@@ -109,7 +113,7 @@ newer one:
 
 ```bash
 docker compose stop library worker
-docker compose run --rm -T library restore < library-2027-01-31.tar
+docker compose run --rm -T library restore < library-2027-01-31-0915.tar
 docker compose up -d
 ```
 

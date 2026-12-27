@@ -16,7 +16,7 @@
 function library_setting( string $name, string $fallback = '' ): string {
 	$file = getenv( $name . '_FILE' );
 	if ( is_string( $file ) && '' !== $file ) {
-		return trim( (string) file_get_contents( $file ) );
+		return rtrim( (string) file_get_contents( $file ), "\n" ); // As the shell does in bin/library.
 	}
 	$value = getenv( $name );
 	return is_string( $value ) && '' !== $value ? $value : $fallback;
