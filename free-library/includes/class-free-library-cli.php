@@ -16,6 +16,45 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	 */
 	class Free_Library_CLI {
 		/**
+		 * Brings the plugin's tables up to the installed version.
+		 *
+		 * The same upgrade runs when somebody next opens wp-admin. Run this
+		 * after updating the plugin to do it at once. Safe to repeat.
+		 *
+		 * ## EXAMPLES
+		 *
+		 *     wp free-library upgrade
+		 *
+		 * @return void
+		 */
+		public function upgrade() {
+			$from    = (string) get_option( 'free_library_version', '' );
+			$outcome = Free_Library::instance()->upgrade_now();
+			switch ( $outcome ) {
+				case 'current':
+					WP_CLI::success( 'Nothing to do: the data is at version ' . FREE_LIBRARY_VERSION . '.' );
+					return;
+				case 'upgraded':
+					WP_CLI::success( 'Upgraded from ' . $from . ' to ' . FREE_LIBRARY_VERSION . '.' );
+					return;
+				case 'newer':
+					WP_CLI::error( 'The data is at version ' . $from . ', newer than the installed plugin (' . FREE_LIBRARY_VERSION . '). Install that version or a later one.' );
+					return;
+				case 'controlled':
+					WP_CLI::error( 'Version ' . $from . ' needs the controlled migration. Back up, then run `wp free-library localization-migration preflight` and `wp free-library localization-migration apply --yes`.' );
+					return;
+				case 'unrecorded':
+					WP_CLI::error( 'No installed version is recorded. Deactivate the plugin and activate it again.' );
+					return;
+				case 'busy':
+					WP_CLI::error( 'Another process is upgrading. Try again in a few minutes.' );
+					return;
+				default:
+					WP_CLI::error( 'The upgrade from ' . $from . ' did not complete. See the PHP error log.' );
+			}
+		}
+
+		/**
 		 * Runs the controlled localization/media migration lifecycle.
 		 *
 		 * ## OPTIONS

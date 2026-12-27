@@ -145,8 +145,11 @@ The plugin works with your existing theme and leaves it as it is.
 
 If the site is only a library, also install `carlina-library-app.zip` from the
 same release under **Appearance > Themes**. With this theme the Library fills
-the window, the site opens at the catalogue, and the bar gets a menu with your
-profile, the way into WordPress and **Log out**.
+the window, the start address and the login lead to the catalogue, and the bar
+gets a menu with your profile, the way into WordPress and **Log out**.
+
+After updating the plugin, `wp free-library upgrade` brings its tables up to date
+at once. Without it this happens when somebody next opens wp-admin.
 
 ### Setting it up
 

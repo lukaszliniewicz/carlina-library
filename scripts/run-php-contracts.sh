@@ -393,6 +393,8 @@ php_tests=(
   tests/user-workspace-regression.php
   tests/wp-cli-synopsis-contract.test.php
   tests/wp-cli-exit-status-contract.test.php
+  tests/upgrade-command.test.php
+  tests/start-page-redirect.test.php
   tests/google-drive-client-guard.test.php
   tests/google-drive-client-http-timeout.test.php
   tests/google-drive-provider-hardening.test.php

@@ -45,6 +45,7 @@ parameters:
 		- ../../free-library/includes/class-free-library-public-equivalents.php
 		- ../../free-library/includes/equivalents-v1/class-public-equivalents-v1.php
 		- ../../free-library/includes/class-free-library-settings.php
+		- ../../free-library/includes/class-free-library-start-page.php
 		- ../../free-library/free-library.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-uploads-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-downloads-controller.php

@@ -98,6 +98,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-policy-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/free-library-helpers.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-recommendations.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-settings.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-start-page.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-google-oauth-credentials.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-google-authorization.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-google-token-coordinator.php';
@@ -445,6 +446,7 @@ class Free_Library {
 		Free_Library_Copy_Into_Library::register_hooks();
 		Free_Library_Periodical_Cover_Collage::register_hooks();
 		Free_Library_Catalogue_Site_Text::register_hooks();
+		Free_Library_Start_Page::register_hooks();
 
 		// Activation/Deactivation.
 		register_activation_hook( __FILE__, array( $this, 'activate' ) );
@@ -1700,6 +1702,43 @@ class Free_Library {
 		} finally {
 			delete_option( $upgrade_lock );
 		}
+	}
+
+	/**
+	 * Run the pending upgrade now and say what came of it.
+	 *
+	 * @return string current, newer, controlled, unrecorded, upgraded, busy or failed.
+	 */
+	public function upgrade_now(): string {
+		$stored_version = (string) get_option( 'free_library_version', '' );
+		// Activation records the version; without one there is nothing to upgrade from.
+		if ( '' === $stored_version ) {
+			return 'unrecorded';
+		}
+		if ( version_compare( $stored_version, FREE_LIBRARY_VERSION, '=' ) ) {
+			return 'current';
+		}
+		if ( version_compare( $stored_version, FREE_LIBRARY_VERSION, '>' ) ) {
+			return 'newer';
+		}
+		if ( version_compare( $stored_version, '1.7.0', '<' ) ) {
+			// Only notes that the controlled migration is pending.
+			$this->upgrade_check();
+			return 'controlled';
+		}
+		// Somebody asked for it now, so an earlier failure's back-off does not apply.
+		delete_option( 'free_library_upgrade_retry_after' );
+		$this->upgrade_check();
+		$upgrade_lock = 'free_library_upgrade_lock';
+		// Another process may have written these since this one first read them.
+		wp_cache_delete( 'free_library_version', 'options' );
+		wp_cache_delete( $upgrade_lock, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		if ( version_compare( (string) get_option( 'free_library_version', '' ), FREE_LIBRARY_VERSION, '>=' ) ) {
+			return 'upgraded';
+		}
+		return false === get_option( $upgrade_lock ) ? 'failed' : 'busy';
 	}
 
 	/**
