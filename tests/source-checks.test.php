@@ -414,6 +414,17 @@ foreach ( array( 'right' => array( 'ok' => true ), 'another' => array( 'set' => 
 	proposal_store_same( null, $title(), 'to what the file says' );
 }
 
+// Nor does an answer that replaces an unfinished one forget what a person took away.
+list( $world, $set, $title, $uuid ) = $chain();
+$run                                = $set( 'One', "SET state = 'changed'" );
+$world->person( 'One', array( 'title' => null ) );
+$world->now = '2026-03-05 10:00:00';
+$packet     = ok( $world->checks->claim( 7, $run ), 'claimed again' );
+ok( $world->checks->submit( 7, $run, $packet['token'], all_right( $packet ) ), 'and answered: right' );
+$run = ok( $world->checks->start( 7, null, 'to_review', true ), 'check once more' );
+ok( $world->checks->submit( 7, $run['run'], $run['token'], array( array( 'id' => $uuid, 'set' => array( 'title' => 'One' ) ) ) ), 'the agent insists' );
+proposal_store_same( null, $title(), 'in vain' );
+
 // A run that is taken back lets go of what nobody answers any more, and says what is left to do.
 $world = new Checks_World();
 foreach ( array( 1, 2, 3 ) as $i ) {
@@ -428,6 +439,7 @@ $part        = ok( $world->checks->undo( 7, $run['run'] ), 'undo a part' );
 proposal_store_same( array( true, 1 ), array( $part['more'], $part['to_undo'] ), 'one is left' );
 $listed = ok( $world->checks->runs( 7 ), 'runs' )['runs'][0];
 proposal_store_same( array( 'undone', 1 ), array( $listed['state'], $listed['counts']['to_undo'] ), 'and the list says so' );
+proposal_store_same( 1, $world->review->list( 'by_agent' )['total'], 'the one whose correction stands is still among the agent\'s' );
 proposal_store_same( 3, count( ok( $world->checks->start( 8 ), 'somebody else starts' )['works'] ), 'with the work that was out, too' );
 $world->tick = 0;
 proposal_store_same( 0, ok( $world->checks->undo( 7, $run['run'] ), 'undo the rest' )['to_undo'], 'nothing is left' );

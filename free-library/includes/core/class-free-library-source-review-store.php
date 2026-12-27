@@ -924,7 +924,7 @@ final class Free_Library_Source_Review_Store {
 	 */
 	private function filters( array $tables ): array {
 		$by_agent = $this->table_there( $tables['check_works'] )
-			? "p.proposal_state = 'open' AND EXISTS (SELECT 1 FROM {$tables['check_works']} k INNER JOIN {$tables['check_runs']} n ON n.id = k.run_id WHERE k.proposal_uuid = p.proposal_uuid AND n.state <> 'undone' AND ( ( k.state = 'changed' AND INSTR( k.answer, '\"over\":true' ) = 0 ) OR INSTR( k.answer, '\"unsure\":' ) > 0 ))"
+			? "p.proposal_state = 'open' AND EXISTS (SELECT 1 FROM {$tables['check_works']} k INNER JOIN {$tables['check_runs']} n ON n.id = k.run_id WHERE k.proposal_uuid = p.proposal_uuid AND ( ( k.state = 'changed' AND INSTR( k.answer, '\"over\":true' ) = 0 ) OR ( n.state <> 'undone' AND INSTR( k.answer, '\"unsure\":' ) > 0 ) ))"
 			: '1 = 0';
 		return self::static_filters() + array( 'by_agent' => $by_agent );
 	}

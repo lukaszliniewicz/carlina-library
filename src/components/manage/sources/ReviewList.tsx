@@ -453,10 +453,12 @@ export function ReviewList({
                         setEditError('');
                         return true;
                     }}
-                    onUndone={(sentence) => {
-                        tell(sentence);
-                        setAttempt((value) => value + 1);
+                    onWorking={(now) => {
+                        setWorking(now);
+                        // Also after a failure: a part may have been taken back.
+                        if (!now) setAttempt((value) => value + 1);
                     }}
+                    onUndone={tell}
                 />
             )}
             {!list && !error && <LoadingStatus label={__('Loading works…', 'free-library')} />}

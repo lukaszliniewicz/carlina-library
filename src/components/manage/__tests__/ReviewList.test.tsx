@@ -1068,6 +1068,8 @@ test('a check that is taken back in part says so and can be taken back further',
     expect(host.textContent).toContain('Not just now.');
     expect(host.textContent).toContain('Taken back in part, 1 work is left.');
     expect(host.querySelector(`#fl-work-${uuid(1)}-title`)).toBeNull();
+    // The two that were taken back have left the list.
+    expect(titles()).toHaveLength(1);
 
     server.stuck = false;
     await press('Take back');

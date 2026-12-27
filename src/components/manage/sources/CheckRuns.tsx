@@ -65,15 +65,16 @@ interface Props {
     disabled: boolean;
     /** Whether corrections that are being typed may be given up. They are gone after a yes. */
     giveUp: () => Promise<boolean>;
-    /** Called with a sentence once the works have changed. */
+    /** Called with true when works begin to change, and with false when no more will. */
+    onWorking: (working: boolean) => void;
+    /** Called with what was taken back. */
     onUndone: (sentence: string) => void;
 }
 
-export function CheckRuns({ client, source, disabled, giveUp, onUndone }: Props) {
+export function CheckRuns({ client, source, disabled, giveUp, onWorking, onUndone }: Props) {
     const { confirm } = useNotifications();
     const [runs, setRuns] = useState<CheckRun[]>([]);
     const [error, setError] = useState('');
-    const [working, setWorking] = useState(false);
 
     const read = useCallback(
         () =>
@@ -99,7 +100,7 @@ export function CheckRuns({ client, source, disabled, giveUp, onUndone }: Props)
             confirmLabel: __('Take back', 'free-library'),
         });
         if (!sure || !(await giveUp())) return;
-        setWorking(true);
+        onWorking(true);
         setError('');
         try {
             let answer = await client.undo(run);
@@ -115,7 +116,7 @@ export function CheckRuns({ client, source, disabled, giveUp, onUndone }: Props)
             setError(errorSentence(reason));
         }
         await read();
-        setWorking(false);
+        onWorking(false);
     };
 
     if (!runs.length && !error) return null;
@@ -143,7 +144,7 @@ export function CheckRuns({ client, source, disabled, giveUp, onUndone }: Props)
                             <button
                                 type="button"
                                 className={secondaryButtonClass}
-                                disabled={disabled || working}
+                                disabled={disabled}
                                 onClick={() => void undo(run)}
                             >
                                 {__('Take back', 'free-library')}

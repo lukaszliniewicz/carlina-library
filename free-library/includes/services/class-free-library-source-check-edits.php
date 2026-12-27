@@ -117,7 +117,7 @@ final class Free_Library_Source_Check_Edits {
 		foreach ( $works ?? array() as $work ) {
 			$answer = (array) json_decode( (string) $work['answer'], true );
 			$set    = array_keys( (array) ( $answer['set'] ?? array() ) );
-			$theirs = array_values( array_intersect( $set, array_merge( (array) ( $answer['theirs'] ?? array() ), $fields ) ) );
+			$theirs = array_values( array_unique( array_merge( (array) ( $answer['theirs'] ?? array() ), array_intersect( $set, $fields ) ) ) );
 			if ( $theirs ) {
 				$answer['theirs'] = $theirs;
 				if ( ! array_diff( $set, $theirs ) ) {
@@ -268,6 +268,8 @@ final class Free_Library_Source_Check_Edits {
 					'why'    => $set ? ( $answer['why'] ?? $marks[ $uuid ]['why'] ?? '' ) : '',
 					'unsure' => $answer['unsure'] ?? '',
 					'kept'   => $kept,
+					// The answer that this one replaces may be the only one that knows them.
+					'theirs' => array_values( array_diff( $theirs, array_keys( $set ) ) ),
 				)
 			);
 			$state  = $set ? 'changed' : ( isset( $record['unsure'] ) ? 'unsure' : 'right' );
