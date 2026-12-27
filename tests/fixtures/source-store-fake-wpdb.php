@@ -28,6 +28,12 @@ final class Source_Store_Fake_WPDB {
 	 */
 	public $fail_write = '';
 	/**
+	 * Text of the next read to fail.
+	 *
+	 * @var string
+	 */
+	public $fail_read = '';
+	/**
 	 * Number of writes still to succeed before one fails, or -1 for none.
 	 *
 	 * @var int
@@ -292,6 +298,11 @@ final class Source_Store_Fake_WPDB {
 	 * @param string $query Token.
 	 */
 	private function select( string $query ): array {
+		if ( '' !== $this->fail_read && false !== strpos( $this->prepared[ $query ] ?? $query, $this->fail_read ) ) {
+			$this->fail_read  = '';
+			$this->last_error = 'read failed';
+			return array();
+		}
 		$sql    = preg_replace( "/^SHOW TABLES LIKE ('.*')$/", "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE $1 ESCAPE '\\'", $this->prepared[ $query ] ?? $query );
 		$result = $this->db->query( str_replace( ' FOR UPDATE', '', $sql ) );
 		$rows   = array();

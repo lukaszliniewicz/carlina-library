@@ -314,6 +314,55 @@ $back = ok( $stop->checks->undo( 7, $run['run'] ), 'undo at once' );
 proposal_store_same( array( 1, 0 ), array( $back['undone'], $back['left_as_edited'] ), 'counted' );
 proposal_store_assert( empty( $stop->payload( $stop->id( 'Alone' ) )['edits'] ), 'and taken back' );
 
+// Four answers in a row, one of which sets a value again: each goes back to the one it built on.
+$chain = static function (): array {
+	$world = new Checks_World();
+	$world->review->file( 1, 'root/a.epub', 'File' );
+	$world->review->scan();
+	$uuid = $world->id( 'File' );
+	$set  = static function ( string $title, string $stop = '' ) use ( $world, $uuid ): string {
+		$world->now                           = gmdate( 'Y-m-d H:i:s', strtotime( $world->now . ' UTC' ) + 60 );
+		$run                                  = ok( $world->checks->start( 7, null, 'to_review', true ), 'start' );
+		$world->review->world->db->fail_write = $stop;
+		$sent                                 = $world->checks->submit( 7, $run['run'], $run['token'], array( array( 'id' => $uuid, 'set' => array( 'title' => $title ) ) ) );
+		proposal_store_same( '' === $stop, 'ok' === $sent['state'], "set {$title}: " . $sent['reason_code'] );
+		return $run['run'];
+	};
+	return array( $world, $set, static fn(): ?string => $world->payload( $uuid )['edits']['title'] ?? null, $uuid );
+};
+list( $world, $set, $title ) = $chain();
+$runs                        = array( $set( 'One' ), $set( 'Two' ), $set( 'One' ), $set( 'Three' ) );
+ok( $world->checks->undo( 7, $runs[0] ), 'undo the first of four' );
+ok( $world->checks->undo( 7, $runs[3] ), 'undo the last' );
+proposal_store_same( 'One', $title(), 'the third had set the same as the first, and stands' );
+ok( $world->checks->undo( 7, $runs[2] ), 'undo the third' );
+ok( $world->checks->undo( 7, $runs[1] ), 'undo the second' );
+proposal_store_same( null, $title(), 'nothing is left' );
+
+// What stands cannot be read, or a later answer cannot be put right: nothing is undone, and the next call does it.
+foreach ( array( array( 'fail_read', 'n.state AS run_state' ), array( 'fail_read', 'AND id <> 1 AND answer IS NOT NULL' ), array( 'fail_write', 'SET answer = ' ) ) as list( $kind, $place ) ) {
+	list( $world, $set, $title )         = $chain();
+	$runs                                = array( $set( 'One' ), $set( 'Two' ) );
+	$world->review->world->db->{ $kind } = $place;
+	refused( 'transient_failure', $world->checks->undo( 7, $runs[0] ), "{$kind}: {$place}" );
+	proposal_store_same( 1, $world->count( "SELECT COUNT(*) FROM wp_free_library_check_works WHERE id = 1 AND state = 'changed'" ), 'the work is not called undone' );
+	ok( $world->checks->undo( 7, $runs[0] ), 'the next call' );
+	ok( $world->checks->undo( 7, $runs[1] ), 'and the later run' );
+	proposal_store_same( null, $title(), "nothing comes back: {$place}" );
+}
+
+// An answer whose last record failed counts like any other, for an earlier undo and for a person's edit.
+list( $world, $set, $title ) = $chain();
+$runs                        = array( $set( 'One' ), $set( 'Two', "SET state = 'changed'" ) );
+ok( $world->checks->undo( 7, $runs[0] ), 'undo the first' );
+ok( $world->checks->undo( 7, $runs[1] ), 'undo the unfinished one' );
+proposal_store_same( null, $title(), 'the first does not come back' );
+list( $world, $set, $title, $uuid ) = $chain();
+$run                                = $set( 'One', "SET state = 'changed'" );
+$world->checks->settle( $uuid, array( 'title' ) );
+$undone = ok( $world->checks->undo( 7, $run ), 'undo after a person agreed' );
+proposal_store_same( array( 'One', 0 ), array( $title(), $undone['undone'] ), 'what a person took for theirs stays' );
+
 // Whose a value is.
 $own = new Checks_World();
 $own->review->file( 1, 'root/a.epub', 'First' );

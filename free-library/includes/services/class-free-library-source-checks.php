@@ -369,7 +369,7 @@ final class Free_Library_Source_Checks {
 				$more     = false;
 				do {
 					$works = $this->rows(
-						"SELECT k.id, k.proposal_uuid, k.state, k.answer, k.updated_at FROM {$tables['works']} k INNER JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE k.run_id = %d AND ( k.state = 'changed' OR ( k.state IN ( 'out', 'waiting' ) AND k.answer IS NOT NULL ) ) AND p.proposal_state IN ( 'open', 'deferred' ) AND s.readiness_state <> 'quarantined' AND k.id > %d ORDER BY k.id ASC LIMIT 100",
+						"SELECT k.id, k.proposal_uuid, k.state, k.answer FROM {$tables['works']} k INNER JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE k.run_id = %d AND ( k.state = 'changed' OR ( k.state IN ( 'out', 'waiting' ) AND k.answer IS NOT NULL ) ) AND p.proposal_state IN ( 'open', 'deferred' ) AND s.readiness_state <> 'quarantined' AND k.id > %d ORDER BY k.id ASC LIMIT 100",
 						array( $run_id, $after )
 					);
 					if ( null === $works ) {
@@ -610,6 +610,9 @@ final class Free_Library_Source_Checks {
 			return null;
 		}
 		$marks  = $this->edits->marks( $tables, array_map( static fn( array $payload ): array => $payload['edits'] ?? array(), array_column( $read['rows'], 'payload', 'proposal_id' ) ) );
+		if ( null === $marks ) {
+			return null;
+		}
 		$places = call_user_func( $this->places, array_column( $read['rows'], 'source_id' ) );
 		$works  = array();
 		foreach ( $read['rows'] as $row ) {

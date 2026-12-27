@@ -28,6 +28,8 @@ final class Free_Library_Source_Check_Edits {
 	const SCHEMA_VERSION        = 1;
 	const SOURCE_SCHEMA_VERSION = 14;
 	const MAX_COUNT             = 9007199254740991;
+	/** Works with an answer that may stand, those among them that a call which stopped left unfinished. */
+	private const ANSWERED = "answer IS NOT NULL AND state <> 'undone'";
 
 	/** @var Free_Library_Source_Review_Store */
 	private $review;
@@ -77,7 +79,7 @@ final class Free_Library_Source_Check_Edits {
 			return array();
 		}
 		$payloads = array_column( $proposals, 'payload', 'proposal_id' );
-		$marks    = $this->marks( $tables, array_map( static fn( array $payload ): array => $payload['edits'] ?? array(), $payloads ) );
+		$marks    = $this->marks( $tables, array_map( static fn( array $payload ): array => $payload['edits'] ?? array(), $payloads ) ) ?? array();
 		$made     = array();
 		foreach ( $marks as $uuid => $mark ) {
 			if ( ! $mark['fields'] && '' === $mark['unsure'] ) {
@@ -110,7 +112,7 @@ final class Free_Library_Source_Check_Edits {
 		if ( ! $this->table_there( $tables['works'] ) ) {
 			return;
 		}
-		$works = $this->rows( "SELECT id, answer FROM {$tables['works']} WHERE proposal_uuid = %s AND state = 'changed'", array( $proposal_uuid ) );
+		$works = $this->rows( "SELECT id, answer FROM {$tables['works']} WHERE proposal_uuid = %s AND " . self::ANSWERED, array( $proposal_uuid ) );
 		foreach ( $works ?? array() as $work ) {
 			$answer = (array) json_decode( (string) $work['answer'], true );
 			$set    = array_keys( (array) ( $answer['set'] ?? array() ) );
@@ -131,17 +133,21 @@ final class Free_Library_Source_Check_Edits {
 	 *
 	 * @param array<string,string>              $tables Table names.
 	 * @param array<string,array<string,mixed>> $edits  Edits by proposal uuid.
-	 * @return array<string,array{fields:array<string,array{before:mixed,work:int}>,why:string,unsure:string}>
+	 * @return array<string,array{fields:array<string,array{before:mixed,work:int,after:int}>,why:string,unsure:string}>|null
+	 *         `after` is the work whose value an answer replaced, or 0. Null when the answers cannot be read.
 	 */
-	public function marks( array $tables, array $edits ): array {
+	public function marks( array $tables, array $edits ): ?array {
 		$marks = array();
 		foreach ( array_chunk( array_keys( $edits ), 500 ) as $uuids ) {
 			$rows     = $this->rows(
 				"SELECT k.id, k.proposal_uuid, k.state, k.answer, n.state AS run_state FROM {$tables['works']} k INNER JOIN {$tables['runs']} n ON n.id = k.run_id WHERE k.proposal_uuid IN ( " . self::list_of( $uuids, '%s' ) . " ) AND k.answer IS NOT NULL AND k.state <> 'undone' ORDER BY k.updated_at DESC, k.id DESC",
 				array_map( 'strval', $uuids )
 			);
+			if ( null === $rows ) {
+				return null;
+			}
 			$answered = array();
-			foreach ( $rows ?? array() as $row ) {
+			foreach ( $rows as $row ) {
 				$uuid             = (string) $row['proposal_uuid'];
 				$answer           = (array) json_decode( (string) $row['answer'], true );
 				$marks[ $uuid ] ??= array(
@@ -154,6 +160,7 @@ final class Free_Library_Source_Check_Edits {
 						$marks[ $uuid ]['fields'][ $field ] = array(
 							'before' => $answer['before'][ $field ] ?? null,
 							'work'   => (int) $row['id'],
+							'after'  => (int) ( $answer['after'][ $field ] ?? 0 ),
 						);
 						$marks[ $uuid ]['why']              = '' === $marks[ $uuid ]['why'] ? (string) ( $answer['why'] ?? '' ) : $marks[ $uuid ]['why'];
 					}
@@ -208,9 +215,14 @@ final class Free_Library_Source_Check_Edits {
 			}
 			$payload = $read['payload'];
 			$edits   = $payload['edits'] ?? array();
-			$mine    = $this->marks( $tables, array( $uuid => $edits ) )[ $uuid ]['fields'] ?? array();
-			$set     = array();
-			$before  = array();
+			$marks   = $this->marks( $tables, array( $uuid => $edits ) );
+			if ( null === $marks ) {
+				return Free_Library_Source_Check_Format::unavailable();
+			}
+			$mine   = $marks[ $uuid ]['fields'] ?? array();
+			$set    = array();
+			$before = array();
+			$after  = array();
 			$write   = array();
 			$kept    = false;
 			foreach ( $answer['set'] ?? array() as $field => $value ) {
@@ -219,11 +231,13 @@ final class Free_Library_Source_Check_Edits {
 					// Written by this answer before the call stopped.
 					$set[ $field ]    = $value;
 					$before[ $field ] = $mine[ $field ]['before'];
+					$after[ $field ]  = $mine[ $field ]['after'];
 				} elseif ( array_key_exists( $field, $edits ) && ! isset( $mine[ $field ] ) ) {
 					$kept = $kept || ! $same;
 				} elseif ( ! Free_Library_Source_Check_Format::same( $field, Free_Library_Source_Check_Format::value( $payload, $field ), $value ) ) {
 					$set[ $field ]    = $value;
 					$before[ $field ] = $edits[ $field ] ?? null;
+					$after[ $field ]  = $mine[ $field ]['work'] ?? 0;
 					$write[ $field ]  = Free_Library_Source_Check_Format::typed( $field, $value );
 				}
 			}
@@ -231,6 +245,7 @@ final class Free_Library_Source_Check_Edits {
 				array(
 					'set'    => $set,
 					'before' => $before,
+					'after'  => array_filter( $after ),
 					'why'    => $set ? ( $answer['why'] ?? '' ) : '',
 					'unsure' => $answer['unsure'] ?? '',
 					'kept'   => $kept,
@@ -289,12 +304,16 @@ final class Free_Library_Source_Check_Edits {
 	public function take_back( array $tables, int $actor, array $work ): ?array {
 		$uuid   = (string) $work['proposal_uuid'];
 		$record = (array) json_decode( (string) $work['answer'], true );
+		if ( ! $this->relink( $tables, $work, $record ) ) {
+			return Free_Library_Source_Check_Format::unavailable();
+		}
 		for ( $attempt = 0; $attempt < 2; ++$attempt ) {
-			$read = $this->read_proposal( $uuid );
-			if ( ! isset( $read['payload'] ) ) {
+			$read  = $this->read_proposal( $uuid );
+			$marks = isset( $read['payload'] ) ? $this->marks( $tables, array( $uuid => $read['payload']['edits'] ?? array() ) ) : null;
+			if ( ! isset( $read['payload'] ) || null === $marks ) {
 				return Free_Library_Source_Check_Format::unavailable();
 			}
-			$mine    = $this->marks( $tables, array( $uuid => $read['payload']['edits'] ?? array() ) )[ $uuid ]['fields'] ?? array();
+			$mine    = $marks[ $uuid ]['fields'] ?? array();
 			$restore = array();
 			$stayed  = array();
 			foreach ( array_keys( (array) ( $record['set'] ?? array() ) ) as $field ) {
@@ -314,7 +333,6 @@ final class Free_Library_Source_Check_Edits {
 					return Free_Library_Source_Check_Format::unavailable();
 				}
 			}
-			$this->relink( $tables, $work, $record, $stayed );
 			return $this->finish(
 				$tables,
 				(int) $work['id'],
@@ -331,32 +349,31 @@ final class Free_Library_Source_Check_Edits {
 	}
 
 	/**
-	 * A later run that went on from what is being undone would put it back when
-	 * it is undone itself. It gets what stood there before both.
+	 * An answer that went on from what is being undone would put it back when it
+	 * is undone itself. It gets what stood there before both.
 	 *
 	 * @param array<string,string> $tables Table names.
 	 * @param array<string,mixed>  $work   Work that is undone.
 	 * @param array<string,mixed>  $record Its answer.
-	 * @param list<string>         $fields Fields that a later answer replaced.
+	 * @return bool Whether every such answer is put right.
 	 */
-	private function relink( array $tables, array $work, array $record, array $fields ): void {
-		$later = $fields ? $this->rows(
-			"SELECT id, answer FROM {$tables['works']} WHERE proposal_uuid = %s AND state = 'changed' AND ( updated_at > %s OR ( updated_at = %s AND id > %d ) )",
-			array( (string) $work['proposal_uuid'], (string) $work['updated_at'], (string) $work['updated_at'], (int) $work['id'] )
-		) : array();
-		foreach ( $later ?? array() as $row ) {
+	private function relink( array $tables, array $work, array $record ): bool {
+		$others = $this->rows(
+			"SELECT id, answer FROM {$tables['works']} WHERE proposal_uuid = %s AND id <> %d AND " . self::ANSWERED,
+			array( (string) $work['proposal_uuid'], (int) $work['id'] )
+		);
+		foreach ( $others ?? array() as $row ) {
 			$answer = (array) json_decode( (string) $row['answer'], true );
-			$linked = false;
-			foreach ( $fields as $field ) {
-				if ( isset( $answer['before'][ $field ] ) && $answer['before'][ $field ] === $record['set'][ $field ] ) {
-					$answer['before'][ $field ] = $record['before'][ $field ] ?? null;
-					$linked                     = true;
-				}
+			$linked = array_keys( (array) ( $answer['after'] ?? array() ), (int) $work['id'], true );
+			foreach ( $linked as $field ) {
+				$answer['before'][ $field ] = $record['before'][ $field ] ?? null;
+				$answer['after'][ $field ]  = (int) ( $record['after'][ $field ] ?? 0 );
 			}
-			if ( $linked ) {
-				$this->save_answer( $tables, (int) $row['id'], $answer );
+			if ( $linked && ! $this->save_answer( $tables, (int) $row['id'], $answer ) ) {
+				return false;
 			}
 		}
+		return null !== $others;
 	}
 
 	/**
