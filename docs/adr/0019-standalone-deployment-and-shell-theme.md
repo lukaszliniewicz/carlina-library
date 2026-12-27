@@ -3,7 +3,8 @@
 **Status:** Accepted\
 **Date:** 2026-08-24\
 **Target:** Phases 2–4\
-**Clarifies:** ADR-0011, ADR-0012, ADR-0017, and ADR-0018
+**Clarifies:** ADR-0011, ADR-0012, ADR-0017, and ADR-0018\
+**Amended by:** ADR-0211
 
 ## Context
 
