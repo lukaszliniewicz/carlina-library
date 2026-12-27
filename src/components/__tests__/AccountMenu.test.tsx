@@ -85,7 +85,7 @@ test('the menu closes on Escape, a press elsewhere, and when focus moves on', ()
             ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
     expect(details().open).toBe(false);
-    expect(document.activeElement).toBe(host.querySelector('summary'));
+    expect(host.ownerDocument.activeElement).toBe(host.querySelector('summary'));
 
     details().open = true;
     act(

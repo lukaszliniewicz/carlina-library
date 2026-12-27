@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "de_DE_formal",
-  "po_sha256": "acbdb021713a67328b2ec4463e791af3fff6f41eb700af8013e5f4ec0288b65f",
+  "po_sha256": "bc8136373db4dea37558d90008b87157e15a055184b7ff1db9cc36a68055b54c",
   "nplurals": 2,
   "entries": [
     {
@@ -26251,6 +26251,19 @@
       ],
       "flags": [],
       "msgstr": "Das EPUB wurde aus dem Formular entfernt, aber seine temporäre Serverkopie konnte noch nicht bereinigt werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7db2089705",
+      "msgctxt": null,
+      "msgid": "People",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Personen",
       "msgstr_plural": null
     },
     {

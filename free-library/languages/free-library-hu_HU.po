@@ -22718,7 +22718,7 @@ msgstr "Profil és jelszó"
 
 #: src/components/AccountMenu.tsx:48
 msgid "People"
-msgstr ""
+msgstr "Személyek"
 
 #: src/components/AccountMenu.tsx:52
 msgid "WordPress administration"

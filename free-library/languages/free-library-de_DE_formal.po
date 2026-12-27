@@ -22718,7 +22718,7 @@ msgstr "Profil und Passwort"
 
 #: src/components/AccountMenu.tsx:48
 msgid "People"
-msgstr ""
+msgstr "Personen"
 
 #: src/components/AccountMenu.tsx:52
 msgid "WordPress administration"

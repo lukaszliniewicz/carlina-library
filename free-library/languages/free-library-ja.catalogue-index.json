@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "ja",
-  "po_sha256": "fbef4de921c21d23fd7aca5f7b2220cc970c38b496be6b6b462f9ce4652f1e9c",
+  "po_sha256": "c0ed7143b252eae40046fab50f68c3018c9fe86702d54fccf5ffad2ceb2c490a",
   "nplurals": 1,
   "entries": [
     {
@@ -26213,6 +26213,19 @@
       ],
       "flags": [],
       "msgstr": "EPUBはフォームから削除されましたが、サーバー上の一時コピーをまだクリーンアップできませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7db2089705",
+      "msgctxt": null,
+      "msgid": "People",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ユーザー",
       "msgstr_plural": null
     },
     {

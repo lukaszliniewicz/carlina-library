@@ -22860,7 +22860,7 @@ msgstr "Profil i hasło"
 
 #: src/components/AccountMenu.tsx:48
 msgid "People"
-msgstr ""
+msgstr "Osoby"
 
 #: src/components/AccountMenu.tsx:52
 msgid "WordPress administration"

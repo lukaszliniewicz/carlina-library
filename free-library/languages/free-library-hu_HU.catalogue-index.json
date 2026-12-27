@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "hu_HU",
-  "po_sha256": "f655f4831829dc2e46f2bc0e1fe59ed1f691624fad860a9ff538ded000b64264",
+  "po_sha256": "d17b64b2c93c7d156e40b373575cdc14e0293ef4c308122bb768b6304316e92d",
   "nplurals": 2,
   "entries": [
     {
@@ -26251,6 +26251,19 @@
       ],
       "flags": [],
       "msgstr": "Az EPUB-ot eltávolítottuk az űrlapról, de az ideiglenes kiszolgálói másolatát még nem sikerült megtisztítani.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7db2089705",
+      "msgctxt": null,
+      "msgid": "People",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AccountMenu.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Személyek",
       "msgstr_plural": null
     },
     {
