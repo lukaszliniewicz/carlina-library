@@ -143,6 +143,11 @@ Set it to `false` to use Imagick only.
 
 The plugin works with your existing theme and leaves it as it is.
 
+If the site is only a library, also install `carlina-library-app.zip` from the
+same release under **Appearance > Themes**. With this theme the Library fills
+the window, the site opens at the catalogue, and the bar gets a menu with your
+profile, the way into WordPress and **Log out**.
+
 ### Setting it up
 
 After activation, follow the plugin's **Set up** link in the list of plugins (or

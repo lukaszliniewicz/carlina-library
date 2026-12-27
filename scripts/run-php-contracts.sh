@@ -43,6 +43,7 @@ php_tests=(
   tests/reading-apps.test.php
   tests/activity-boundary-regression.php
   tests/transaction-state.test.php
+  tests/account-menu.test.php
   tests/upgrade-lock-exclusivity.test.php
   tests/course-resource-copy.test.php
   tests/course-resource-copy-processing.test.php

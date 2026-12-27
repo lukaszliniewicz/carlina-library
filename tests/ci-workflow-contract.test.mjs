@@ -287,12 +287,13 @@ test('the release workflow is guarded, pinned and publishes verified artifacts',
     }
 
     assert.match(releaseWorkflow, /does not match the plugin header version/);
-    assert.match(releaseWorkflow, /run: npm run zip/);
+    assert.match(releaseWorkflow, /run: npm run zip$/m);
+    assert.match(releaseWorkflow, /run: npm run zip:theme$/m);
     assert.match(releaseWorkflow, /composer --working-dir=free-library install[\s\S]*?--no-dev/);
     assert.match(releaseWorkflow, /format: cyclonedx-json/);
     assert.match(
         releaseWorkflow,
-        /sha256sum free-library\.zip free-library\.sbom\.cdx\.json > SHA256SUMS\.txt/,
+        /sha256sum free-library\.zip carlina-library-app\.zip free-library\.sbom\.cdx\.json > SHA256SUMS\.txt/,
     );
     assert.match(releaseWorkflow, /attest-build-provenance@/);
     assert.match(releaseWorkflow, /gh release create "\$RELEASE_TAG"/);

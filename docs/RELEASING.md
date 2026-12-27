@@ -18,6 +18,9 @@ release is cut by tagging the merged commit.
 A maintainer can also run the workflow by hand from the Actions tab, giving an
 existing tag.
 
+The theme has a version of its own, in `theme/carlina-library-app/style.css`.
+Raise it when the theme changes.
+
 ## What CI publishes
 
 The workflow runs `npm ci`, installs the locked Composer dependencies,
@@ -27,15 +30,16 @@ files to a GitHub release:
 | File                         | What it is                                                                    |
 | ---------------------------- | ----------------------------------------------------------------------------- |
 | `free-library.zip`           | The installable plugin archive built from a fresh checkout of the tag.        |
-| `SHA256SUMS.txt`             | SHA-256 checksums of the ZIP and the SBOM.                                    |
+| `carlina-library-app.zip`    | The theme for a site that is only a library, from the same tag.               |
+| `SHA256SUMS.txt`             | SHA-256 checksums of the ZIPs and the SBOM.                                   |
 | `free-library.sbom.cdx.json` | A CycloneDX software bill of materials for the npm and Composer dependencies. |
 
-The ZIP and the SBOM also carry a build-provenance attestation signed by the
+The ZIPs and the SBOM also carry a build-provenance attestation signed by the
 workflow.
 
 ## Verifying a download
 
-Download the three files from the release into one directory, then check the
+Download the files from the release into one directory, then check the
 checksums:
 
 ```sh

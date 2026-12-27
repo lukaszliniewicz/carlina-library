@@ -1,4 +1,6 @@
 import type { LibraryListItem } from '../utils/itemListRecords';
+import { getLoginUrl } from '../utils/libraryAccess';
+import AccountMenu from './AccountMenu';
 import AppearanceControl from './appearance/AppearanceControl';
 import CreateCollectionDialog, {
     type CollectionSeedBook,
@@ -2447,7 +2449,10 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     if (!isLoggedIn && !userId)
         return (
             <div className="p-8 text-center fl-bg-danger-surface fl-text-danger">
-                {__('Please log in.', 'free-library')}
+                {__('Please log in.', 'free-library')}{' '}
+                <a href={getLoginUrl(settings.login_url)} className="underline">
+                    {__('Log in', 'free-library')}
+                </a>
             </div>
         );
     if (isLoading) return <WorkspaceSkeleton label={__('Loading library...', 'free-library')} />;
@@ -2474,6 +2479,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
         >
             <div className="flex shrink-0 justify-end">
                 <AppearanceControl />
+                <AccountMenu />
             </div>
             {!isOwner && (
                 <div className="mb-6 flex flex-shrink-0 flex-col justify-between gap-3 border-b fl-border-border pb-6 md:flex-row md:items-center">

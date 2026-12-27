@@ -1,0 +1,144 @@
+/* The login page in the Library's colours, with the name of the library instead of WordPress's logo. */
+.login {
+    --page: #f8f9fa;
+    --card: #fff;
+    --text: #343a40;
+    --muted: #5f6872;
+    --line: #d4dae1;
+    --field: #788391;
+    --action: #246fbd;
+    --action-hover: #1a5494;
+    --on-action: #fff;
+    --focus: #1a5494;
+    color-scheme: light;
+    background: var(--page);
+    color: var(--text);
+    font-family:
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        'Noto Sans',
+        sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+    .login {
+        --page: #111820;
+        --card: #18222e;
+        --text: #edf2f7;
+        --muted: #b6c2cf;
+        --line: #3d4d60;
+        --field: #8394a8;
+        --action: #9ecbff;
+        --action-hover: #c4dfff;
+        --on-action: #10233a;
+        --focus: #9ecbff;
+        color-scheme: dark;
+    }
+}
+.login #login {
+    box-sizing: border-box;
+    width: min(24rem, 100%);
+    padding: clamp(2rem, 12vh, 7rem) 1rem 2rem;
+}
+.login h1 a {
+    width: auto;
+    height: auto;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    background: none;
+    color: var(--text);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-indent: 0;
+    overflow-wrap: anywhere;
+}
+.login h1 a:hover,
+.login h1 a:focus {
+    color: var(--text);
+    text-decoration: underline;
+}
+.login form {
+    margin-top: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--card);
+    box-shadow: none;
+    color: inherit;
+}
+.login label {
+    color: inherit;
+    font-size: 0.875rem;
+}
+.login form .input,
+.login input[type='text'],
+.login input[type='password'],
+.login input[type='email'] {
+    min-height: 44px;
+    border: 1px solid var(--field);
+    border-radius: 0.5rem;
+    background: var(--card);
+    color: var(--text);
+    font-size: 1rem;
+}
+.login input:focus,
+.login a:focus-visible,
+.login .button:focus-visible {
+    border-color: var(--focus);
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+.login .button.wp-hide-pw {
+    height: 44px;
+    color: var(--muted);
+}
+.login .forgetmenot {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}
+.login .button-primary {
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--action);
+    color: var(--on-action);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+.login .button-primary:hover,
+.login .button-primary:focus {
+    background: var(--action-hover);
+    color: var(--on-action);
+}
+.login #nav,
+.login #backtoblog {
+    padding: 0 0.25rem;
+}
+.login #nav a,
+.login #backtoblog a,
+.login .privacy-policy-page-link a {
+    color: var(--muted);
+}
+.login #nav a:hover,
+.login #backtoblog a:hover {
+    color: var(--text);
+}
+.login .message,
+.login .notice,
+.login .success {
+    border-radius: 0.5rem;
+    background: var(--card);
+    color: inherit;
+    box-shadow: none;
+}
+.login .language-switcher .button,
+.login .language-switcher select {
+    border-color: var(--field);
+    background: var(--card);
+    color: var(--text);
+}

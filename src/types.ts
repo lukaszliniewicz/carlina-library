@@ -55,6 +55,15 @@ interface FreeLibraryTranslationReviewSettings {
     time_zone: string;
 }
 
+/** The person's own links; an address they may not open is empty. */
+export interface FreeLibraryAccountMenu {
+    name: string;
+    profile_url: string;
+    people_url: string;
+    wordpress_url: string;
+    logout_url: string;
+}
+
 export interface FreeLibrarySettings {
     rest_url: string;
     rest_nonce: string;
@@ -92,6 +101,8 @@ export interface FreeLibrarySettings {
     access_visibility: 'public' | 'members_only';
     library_page_url: string;
     login_url: string;
+    /** Set when the theme asks the application for the person's own links (ADR-0211). */
+    account_menu?: FreeLibraryAccountMenu | null;
     gdrive_only_uploads: string; // '1' or ''
     /** Where the files of new uploads are stored. */
     upload_storage?: 'server' | 'google_drive' | 'bucket';
