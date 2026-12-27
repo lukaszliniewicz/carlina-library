@@ -8,6 +8,7 @@ KEYS="$KEPT/keys.php"
 OWNER_CODE="$KEPT/owner-code"
 UPDATES="$KEPT/before-updates"
 UNFINISHED="$UPDATES/unfinished"
+ROUND=/tmp/library-round
 RESTORING="$KEPT/restoring"
 ADDRESS="${LIBRARY_ADDRESS:-http://localhost:8080}"
 ADDRESS="${ADDRESS%/}"
@@ -207,6 +208,8 @@ work() {
 	wait_for_database
 	say 'Worker: waiting for the library to be ready.'
 	while true; do
+		# `library working` looks at this.
+		touch "$ROUND"
 		running="$(stored library_site_program 2>/dev/null || true)"
 		# Another version is being installed, or this worker is the old one: leave the jobs alone.
 		if [ "$running" = "$(program)" ]; then
@@ -304,6 +307,8 @@ case "${1:-help}" in
 		before_update "$@"
 		;;
 	healthy) curl -fsS -o /dev/null --max-time 8 'http://127.0.0.1/?library-health=1' ;;
+	# The worker began a round a short while ago. A round with much to do takes minutes.
+	working) [ -n "$(find "$ROUND" -mmin -20 2>/dev/null)" ] ;;
 	password)
 		[ -n "${2:-}" ] || die 'Whose? library password <user name>'
 		wp user update "$2" --prompt=user_pass --skip-email

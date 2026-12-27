@@ -36,7 +36,11 @@ services:
         volumes: *files
         security_opt: *locked
         healthcheck:
-            disable: true
+            test: ['CMD', 'library', 'working']
+            interval: 10s
+            timeout: 5s
+            start_period: 120s
+            retries: 3
         stop_grace_period: 60s
 
     database:
