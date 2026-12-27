@@ -1727,19 +1727,19 @@ msgstr ""
 msgid "by"
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:449
+#: free-library/includes/free-library-helpers.php:459
 msgid "PDF cover generation requires Imagick or a usable Poppler installation on the server."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:452
+#: free-library/includes/free-library-helpers.php:462
 msgid "The PDF file could not be found."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:560
+#: free-library/includes/free-library-helpers.php:570
 msgid "Could not generate any preview images."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:571
+#: free-library/includes/free-library-helpers.php:581
 msgid "Could not generate PDF preview images."
 msgstr ""
 
