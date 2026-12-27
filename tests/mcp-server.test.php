@@ -2098,6 +2098,28 @@ mcp_assert( array( 'id' => 1, 'title' => 'One', 'name' => 'ignored' ) === $wrapp
 mcp_assert( 2 === $wrapper_data['total'] && 'cursor-2' === $wrapper_data['next'], 'Compact collection projections should preserve wrapper scalars.' );
 
 $GLOBALS['mcp_test_rest_fixture'] = array(
+    'comments' => array( array( 'id' => 5, 'content' => 'Waiting', 'author_name' => 'ignored' ) ),
+    'total' => 1,
+);
+$queue_call = $server->handle_post( mcp_request( array(
+    'jsonrpc' => '2.0', 'id' => 'compact-queue', 'method' => 'tools/call',
+    'params' => array( 'name' => 'library_list', 'arguments' => array(
+        'resource' => 'comments', 'params' => array( 'status' => 'pending' ), 'response' => array( 'mode' => 'compact', 'fields' => array( 'id', 'content' ) ),
+    ) ),
+) ) );
+$queue_data = $queue_call->get_data()['result']['structuredContent']['data'];
+mcp_assert( array( array( 'id' => 5, 'content' => 'Waiting' ) ) === $queue_data['comments'] && 1 === $queue_data['total'], 'Chosen fields should apply to each waiting comment, and the total should stay.' );
+
+$server->handle_post( mcp_request( array(
+    'jsonrpc' => '2.0', 'id' => 'approve-one-id', 'method' => 'tools/call',
+    'params' => array( 'name' => 'library_update', 'arguments' => array(
+        'resource' => 'comment_approve', 'id' => 7, 'params' => array( 'id' => 8 ), 'data' => array( 'id' => 9 ),
+    ) ),
+) ) );
+$approve_request = $GLOBALS['mcp_test_last_internal_request'];
+mcp_assert( ! isset( $approve_request->query_params['id'] ) && ! str_contains( (string) ( $approve_request->body ?? '' ), '9' ), 'Only the id in the path should say which comment is approved.' );
+
+$GLOBALS['mcp_test_rest_fixture'] = array(
     array(
         'id' => 3,
         'slug' => 'three',
@@ -2413,6 +2435,8 @@ $operation_cases = array(
     array( 'library_update', array( 'resource' => 'item_highlight', 'id' => 42, 'data' => array( 'highlighted' => true ) ), '/free-library/v1/items/42/highlight', 'POST' ),
     array( 'library_update', array( 'resource' => 'highlight_settings', 'data' => array( 'limit' => 12 ) ), '/free-library/v1/highlights/settings', 'POST' ),
     array( 'library_update', array( 'resource' => 'moderation_approve', 'id' => 19, 'data' => array() ), '/free-library/v1/moderation/submissions/19/approve', 'POST' ),
+    array( 'library_list', array( 'resource' => 'comments', 'params' => array( 'status' => 'pending' ) ), '/free-library/v1/comments', 'GET' ),
+    array( 'library_update', array( 'resource' => 'comment_approve', 'id' => 7, 'data' => array() ), '/free-library/v1/comments/7/approve', 'POST' ),
     array( 'library_delete', array( 'resource' => 'term', 'taxonomy' => 'type', 'id' => 4 ), '/free-library/v1/taxonomies/type/terms/4', 'DELETE' ),
 	array( 'library_upload', array( 'action' => 'cleanup_previews', 'data' => $cleanup_preview_body ), '/free-library/v1/uploads/previews', 'DELETE' ),
     array( 'library_upload', array( 'action' => 'cancel_staged_file', 'data' => array( 'staged_file_id' => 73 ) ), '/free-library/v1/uploads/staged-file/73', 'DELETE' ),

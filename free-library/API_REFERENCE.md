@@ -750,6 +750,7 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | -------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------- |
 | `GET, POST`                | `/comments`                            | Anyone the item policy allows (GET); Signed-in users the item policy allows (POST) |
 | `POST, PUT, PATCH, DELETE` | `/comments/{id}`                       | The comment owner or an editor/administrator                                       |
+| `POST`                     | `/comments/{id}/approve`               | An editor/administrator                                                            |
 | `POST`                     | `/moderation/submissions/{id}/approve` | Editors or administrators                                                          |
 | `POST`                     | `/moderation/submissions/{id}/reject`  | Editors or administrators                                                          |
 
@@ -1985,11 +1986,48 @@ Return lightweight recently published items visible under the requester's curren
 
 ### `GET /comments?item_id={id}` and `POST /comments`
 
-Read or create an approved discussion entry for an item. Reads require the normal item `view` policy; creation additionally requires authentication. A reply parent must be approved, belong to the same item, and resolve through a bounded, non-circular thread.
+Read an item's discussion, or add to it. Reads require the normal item `view` policy; creation additionally requires authentication. A reply parent must be approved, belong to the same item, and resolve through a bounded, non-circular thread.
+
+The `comments` setting (`open`, `approval` or `off`, read and written through `/settings`) governs writing. Under `approval`, what somebody who is not an editor or administrator writes is stored and answered with `status: "pending"`; its author, editors and administrators see it, and it does not exist for anybody else. Changing an approved comment makes it wait again, and while it has replies others see it in its place as a removed one. Under `off`, `POST` and `PUT` answer `403 comments_off`; reading and deletion stay.
+
+### `GET /comments?status=pending&page={n}&per_page={n}`
+
+For editors and administrators: what waits for approval on items they may read, oldest first.
+
+```json
+{
+    "comments": [
+        {
+            "id": 11,
+            "item_id": 41,
+            "item_title": "Title",
+            "item_slug": "title",
+            "user_id": 7,
+            "author_name": "Name",
+            "content": "<p>Text</p>",
+            "type": "comment",
+            "rating": 0,
+            "parent_id": 0,
+            "date_created": "2026-01-05 12:00:00",
+            "date_formatted": "5 January 2026",
+            "changed": false
+        }
+    ],
+    "total": 1,
+    "page": 1,
+    "per_page": 20
+}
+```
+
+`changed` is true when the comment had been approved before.
+
+### `POST /comments/{id}/approve`
+
+For editors and administrators. Answers `{"id":11,"status":"approved"}`, also when the comment was approved already. Notices go out on the first approval only. A removed or unknown comment answers 404. Refusing one is `DELETE /comments/{id}`.
 
 ### `PUT /comments/{id}` and `DELETE /comments/{id}`
 
-Update or recursively delete a comment. The requester must be the comment owner or an editor/administrator and must still pass the underlying item's current `view` policy. Missing and unauthorized comments/items return non-enumerable errors, and callbacks repeat authorization before mutation.
+Update or delete a comment. The requester must be the comment owner or an editor/administrator and must still pass the underlying item's current `view` policy. Missing and unauthorized comments/items return non-enumerable errors, and callbacks repeat authorization before mutation. A deleted comment that has replies stays in the thread as removed.
 
 ## 6.6 User Profile & Settings (`/users`)
 

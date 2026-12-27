@@ -407,6 +407,7 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-item-order-service.php
 		- ../../free-library/includes/core/class-free-library-membership-adapter.php
 		- ../../free-library/includes/core/class-free-library-app-connection-store.php
+		- ../../free-library/includes/core/class-free-library-comment-policy.php
 		- ../../free-library/includes/core/class-free-library-app-access.php
 		- ../../free-library/includes/core/class-free-library-document-fingerprints.php
 		- ../../free-library/includes/core/class-free-library-stored-files-table.php

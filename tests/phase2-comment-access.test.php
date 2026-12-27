@@ -641,7 +641,7 @@ phase2_library_assert(
 );
 $prepared_comment_query = strtolower( $authorized_db->comment_queries[0] ?? '' );
 phase2_library_assert(
-	str_contains( $prepared_comment_query, "status in ('approved','removed')" )
+	str_contains( $prepared_comment_query, "status in ('approved','removed','pending','pending_again')" )
 		&& ! str_contains( $prepared_comment_query, 'status = ' )
 		&& str_contains( $prepared_comment_query, 'item_id = %d' )
 		&& str_contains( $prepared_comment_query, 'order by date_created asc' ),

@@ -1,13 +1,13 @@
 {
     "apply_ready": false,
-    "before_fingerprint": "c20b7d2f9c81dc4e8b47a0ebbda626c7f354e8a8e0e370d24bef1ae671835335",
+    "before_fingerprint": "1a9eaada9385c4ba97c49e7cd9615bbcc39773da3a3b1c42c8ffe74d4008a8d0",
     "command_version": 3,
     "confirmation_posture": "consumed",
     "expected_setup_revision": 0,
     "journal_revision": 12,
     "operation_id": "fl_adopt_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "operation_revision": 12,
-    "plan_fingerprint": "2e2390ad4c8b3fe270bfe33492d8aaab963dcfe711766b4b86f1e84592497c80",
+    "plan_fingerprint": "e9e53ea67225d9c54d37bc292d11e6477b9e448e9a8161c6ff16dd5b8a385f1d",
     "preset_id": "personal_vault",
     "reason_codes": [],
     "rollback": {
@@ -40,7 +40,7 @@
             "reason_codes": []
         }
     ],
-    "target_fingerprint": "ba65c1e32ef81b9ae81b48d58c95c1d8e8dd6c88296d57e80a1257667c911333",
+    "target_fingerprint": "2368d8ad3277e43b35ec5e8fe3907415b1d55e59de04a728eedd51ef73556677",
     "verification": {
         "reason_codes": [
             "option_write_unverified"

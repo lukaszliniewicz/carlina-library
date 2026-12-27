@@ -405,7 +405,7 @@ describe('comment save completion', () => {
         {},
         commentFixture({ item_id: 24 }),
         commentFixture({ user_id: 8 }),
-        commentFixture({ status: 'pending' }),
+        commentFixture({ status: 'removed' }),
     ])('holds an incomplete or foreign create acknowledgement: %j', async (response) => {
         fetchMock.mockResolvedValueOnce(response);
         await render();

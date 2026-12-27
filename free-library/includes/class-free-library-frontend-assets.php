@@ -213,6 +213,7 @@ final class Free_Library_Frontend_Assets {
 			'settings_notice'               => $management_entry ? Free_Library_Settings::instance()->consume_frontend_notice() : array(),
 			'user_id'                       => get_current_user_id(),
 			'catalogue_visibility'          => get_option( 'free_library_catalogue_visibility', 'public' ),
+			'comments'                      => Free_Library_Comment_Policy::mode(),
 			'access_visibility'             => get_option( 'free_library_access_visibility', 'public' ),
 			'reading_apps'                  => Free_Library_App_Access::enabled(),
 			'login_url'                     => wp_login_url(),

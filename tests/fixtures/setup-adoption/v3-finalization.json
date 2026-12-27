@@ -1,14 +1,14 @@
 {
     "role_applied_with_catalogue_page": {
         "apply_ready": false,
-        "before_fingerprint": "1eec60bff9e882d027cfe9a7ad97c5b4657ab3b20f22649bebc15986f6cc6d06",
+        "before_fingerprint": "c2d477a85b746ae55991d4eb1ea69a4146edeee54fbe2f4051e6f8a4576e29d8",
         "command_version": 3,
         "confirmation_posture": "consumed",
         "expected_setup_revision": 0,
         "journal_revision": 45,
         "operation_id": "fl_adopt_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "operation_revision": 45,
-        "plan_fingerprint": "ca7e2486d0aca70050460dce6a45b1c8ecd8caff4f63aee5bc3e2e7ea1ec5321",
+        "plan_fingerprint": "0a44bfdef0f82b991c2f21075a2772eafa83a38c67795184b89dbd90c51d36a3",
         "preset_id": "personal_vault",
         "reason_codes": [],
         "rollback": {
@@ -39,7 +39,7 @@
                 "reason_codes": []
             }
         ],
-        "target_fingerprint": "c3c12ffb44c405f8741a9f1bb5b5502fffa8c9c495b9915493dd461b6e3c5b9b",
+        "target_fingerprint": "f422f7a344cdd1e5db7f2453a35008e5fffbc7dade61874cd7c69a9b996b15dd",
         "verification": {
             "reason_codes": [
                 "no_changes_required"
@@ -123,14 +123,14 @@
     },
     "role_rolled_back_with_visibility_rollback": {
         "apply_ready": false,
-        "before_fingerprint": "1eec60bff9e882d027cfe9a7ad97c5b4657ab3b20f22649bebc15986f6cc6d06",
+        "before_fingerprint": "c2d477a85b746ae55991d4eb1ea69a4146edeee54fbe2f4051e6f8a4576e29d8",
         "command_version": 3,
         "confirmation_posture": "consumed",
         "expected_setup_revision": 0,
         "journal_revision": 80,
         "operation_id": "fl_adopt_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "operation_revision": 80,
-        "plan_fingerprint": "45dd52cee5425380f7c4fbfb59bc4afc0460515a42ac5ed5c3550e53e648906b",
+        "plan_fingerprint": "27ea54926d91ddd7d940c8f60e1b01716b5a2375a35a893c5cfd5a3aec09dfb3",
         "preset_id": "personal_vault",
         "reason_codes": [],
         "rollback": {
@@ -161,7 +161,7 @@
                 "reason_codes": []
             }
         ],
-        "target_fingerprint": "ba65c1e32ef81b9ae81b48d58c95c1d8e8dd6c88296d57e80a1257667c911333",
+        "target_fingerprint": "2368d8ad3277e43b35ec5e8fe3907415b1d55e59de04a728eedd51ef73556677",
         "verification": {
             "reason_codes": [],
             "status": "verified"

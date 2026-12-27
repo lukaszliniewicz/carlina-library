@@ -4439,6 +4439,17 @@
         "anchor": "free_library_localization_migration_ready"
       }
     },
+    "free_library_comments": {
+      "domain": "behavioral_configuration",
+      "type": "string",
+      "sensitivity": "behavioral",
+      "public_exposure": "public_runtime",
+      "legacy_default": "open",
+      "source": {
+        "path": "free-library/includes/core/class-free-library-comment-policy.php",
+        "anchor": "Free_Library_Comment_Policy::mode"
+      }
+    },
     "free_library_reading_apps_enabled": {
       "domain": "behavioral_configuration",
       "type": "boolean",
@@ -5255,7 +5266,7 @@
           "route_template": "/comments",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_comments",
-          "permission_callback": "check_item_read_permission",
+          "permission_callback": "check_list_permission",
           "controller": "Free_Library_REST_Comments_Controller",
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-comments-controller.php",
@@ -5289,6 +5300,17 @@
           "method": "WP_REST_Server::DELETABLE",
           "callback": "delete_comment",
           "permission_callback": "check_comment_permissions",
+          "controller": "Free_Library_REST_Comments_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-comments-controller.php",
+            "anchor": "Free_Library_REST_Comments_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/comments/(?P<id>[\\d]+)/approve",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "approve_comment",
+          "permission_callback": "check_approval_permission",
           "controller": "Free_Library_REST_Comments_Controller",
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-comments-controller.php",

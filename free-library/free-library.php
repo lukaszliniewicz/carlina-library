@@ -68,6 +68,7 @@ if ( file_exists( FREE_LIBRARY_PLUGIN_DIR . 'vendor/autoload.php' ) ) {
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-database.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-shortcode.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-account-menu.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-comment-policy.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-frontend-assets.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-media-capability.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-projection-classifier.php';

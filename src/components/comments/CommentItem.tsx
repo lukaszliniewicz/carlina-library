@@ -35,6 +35,8 @@ const CommentItem = ({
     const { notify, confirm } = useNotifications();
     const canManage =
         isLoggedIn && (comment.user_id === userId || settings.is_editor_or_admin === true);
+    const off = settings.comments === 'off';
+    const pending = comment.status === 'pending';
     const restUrl = settings.rest_url;
     const commentId = comment.id;
     const view = useMemo(
@@ -336,12 +338,22 @@ const CommentItem = ({
                                         <StarRating rating={comment.rating ?? 0} readOnly />
                                     )}
                                 </div>
+                                {pending && (
+                                    <p className="mb-2 text-sm fl-text-muted">
+                                        {comment.user_id === userId
+                                            ? __(
+                                                  'Only you and the editors can see this until an editor has approved it.',
+                                                  'free-library',
+                                              )
+                                            : __('Waits for approval.', 'free-library')}
+                                    </p>
+                                )}
                                 <div
                                     className="prose prose-sm max-w-none fl-text-text mb-2"
                                     dangerouslySetInnerHTML={{ __html: comment.content }}
                                 />
                                 <div className="flex gap-3 text-xs font-medium fl-text-muted">
-                                    {isLoggedIn && (
+                                    {isLoggedIn && !off && !pending && (
                                         <button
                                             type="button"
                                             onClick={() => openComposer('reply')}
@@ -353,14 +365,16 @@ const CommentItem = ({
                                     )}
                                     {canManage && (
                                         <>
-                                            <button
-                                                type="button"
-                                                onClick={() => openComposer('edit')}
-                                                disabled={actionsDisabled}
-                                                className="hover:fl-text-link hover:underline"
-                                            >
-                                                {__('Edit', 'free-library')}
-                                            </button>
+                                            {!off && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openComposer('edit')}
+                                                    disabled={actionsDisabled}
+                                                    className="hover:fl-text-link hover:underline"
+                                                >
+                                                    {__('Edit', 'free-library')}
+                                                </button>
+                                            )}
                                             <button
                                                 type="button"
                                                 onClick={() => void handleDelete()}

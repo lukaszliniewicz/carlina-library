@@ -496,6 +496,7 @@ final class Free_Library_MCP_Tool_Schemas {
 			'author', 'author_merge', 'collection', 'term', 'terms_bulk', 'comment', 'reading_progress', 'annotation',
 			'user_settings', 'moderation_approve', 'moderation_reject', 'item_patch', 'item_relations', 'item_activity',
 			'bibliography', 'item_highlight', 'highlight_settings', 'bookmark', 'collection_membership', 'quick_filters',
+			'comment_approve',
 		);
 		$defs      = array(
 			'params'       => self::get_open_params_schema(),
@@ -727,7 +728,7 @@ final class Free_Library_MCP_Tool_Schemas {
 				'required' => array( 'resource', 'taxonomy', 'data' ),
 			),
 			array(
-				'resource' => array( 'enum' => array( 'comment', 'annotation', 'moderation_approve', 'moderation_reject' ) ),
+				'resource' => array( 'enum' => array( 'comment', 'annotation', 'moderation_approve', 'moderation_reject', 'comment_approve' ) ),
 				'id'       => true,
 				'params'   => $params,
 				'data'     => $plain_data,

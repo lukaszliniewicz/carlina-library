@@ -77,6 +77,16 @@ final class Free_Library_Setup_Adoption_Service {
 		if ( is_wp_error( $visibility ) ) {
 			return $visibility;
 		}
+		// A library for one person needs no comments. Operations recorded before this carry neither key.
+		$exposure_target = $exposure['exposure_target'];
+		if ( 'personal_vault' === $validated['preset_id'] ) {
+			$comments = Free_Library_Setup_Adoption_Visibility::read_states( true );
+			if ( is_wp_error( $comments ) ) {
+				return $comments;
+			}
+			$visibility['comments']      = $comments['comments'];
+			$exposure_target['comments'] = 'off';
+		}
 
 		$actor_user_id = self::actor_user_id();
 		if ( is_wp_error( $actor_user_id ) ) {
@@ -93,7 +103,7 @@ final class Free_Library_Setup_Adoption_Service {
 			'setup'      => $setup_precondition,
 			'visibility' => $visibility,
 		);
-		$plan               = Free_Library_Setup_Adoption_Plan_Contract::build( $preconditions, $validated['preset_id'], $exposure['exposure_target'] );
+		$plan               = Free_Library_Setup_Adoption_Plan_Contract::build( $preconditions, $validated['preset_id'], $exposure_target );
 		if ( is_wp_error( $plan ) ) {
 			return self::error( 'free_library_setup_adoption_invalid_command', __( 'The setup adoption command is invalid.', 'free-library' ), 400 );
 		}
