@@ -8,6 +8,17 @@ import { count, errorSentence, moment } from './sourceWords';
 
 /** What came of one check, such as "120 checked, 85 corrected, 12 not settled". */
 function outcome({ state, counts }: CheckRun): string {
+    if (state === 'undone' && counts.to_undo)
+        return sprintf(
+            /* translators: %s: number of works. */
+            _n(
+                'Taken back in part, %s work is left.',
+                'Taken back in part, %s works are left.',
+                counts.to_undo,
+                'free-library',
+            ),
+            count(counts.to_undo),
+        );
     if (state === 'undone') return __('Taken back.', 'free-library');
     const parts: string[] = [
         /* translators: %s: number of works. */
@@ -52,13 +63,13 @@ interface Props {
     client: ChecksClient;
     source: string;
     disabled: boolean;
-    /** Whether corrections that are being typed may be given up. */
-    mayLeave: () => Promise<boolean>;
+    /** Whether corrections that are being typed may be given up. They are gone after a yes. */
+    giveUp: () => Promise<boolean>;
     /** Called with a sentence once the works have changed. */
     onUndone: (sentence: string) => void;
 }
 
-export function CheckRuns({ client, source, disabled, mayLeave, onUndone }: Props) {
+export function CheckRuns({ client, source, disabled, giveUp, onUndone }: Props) {
     const { confirm } = useNotifications();
     const [runs, setRuns] = useState<CheckRun[]>([]);
     const [error, setError] = useState('');
@@ -75,7 +86,6 @@ export function CheckRuns({ client, source, disabled, mayLeave, onUndone }: Prop
     useEffect(() => void read(), [read]);
 
     const undo = async ({ run, source: only }: CheckRun) => {
-        if (!(await mayLeave())) return;
         const sure = await confirm({
             message: only
                 ? __(
@@ -88,17 +98,19 @@ export function CheckRuns({ client, source, disabled, mayLeave, onUndone }: Prop
                   ),
             confirmLabel: __('Take back', 'free-library'),
         });
-        if (!sure) return;
+        if (!sure || !(await giveUp())) return;
         setWorking(true);
         setError('');
         try {
             let answer = await client.undo(run);
-            // The numbers are those of the whole check. One that stands still would be asked for ever.
-            for (let before = 0; answer.more && answer.undone > before;) {
-                before = answer.undone;
+            // One that stands still would be asked for ever; its button stays.
+            for (let before = Infinity; answer.more && answer.to_undo < before;) {
+                before = answer.to_undo;
                 answer = await client.undo(run);
             }
             onUndone(undoneSentence(answer.undone, answer.left_added));
+            if (answer.more)
+                setError(__('Not everything could be taken back. Try again.', 'free-library'));
         } catch (reason) {
             setError(errorSentence(reason));
         }
@@ -127,7 +139,7 @@ export function CheckRuns({ client, source, disabled, mayLeave, onUndone }: Prop
                             )}{' '}
                             {outcome(run)}
                         </span>
-                        {run.state !== 'undone' && run.counts.changed > 0 && (
+                        {run.counts.to_undo > 0 && (
                             <button
                                 type="button"
                                 className={secondaryButtonClass}

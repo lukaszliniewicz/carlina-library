@@ -74,6 +74,17 @@ class Free_Library_REST_Source_Checks_Controller extends WP_REST_Controller {
 		);
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/preview',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'preview' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/(?P<run>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})',
 			array(
 				array(
@@ -162,6 +173,24 @@ class Free_Library_REST_Source_Checks_Controller extends WP_REST_Controller {
 				(string) ( $request->get_param( 'filter' ) ?? 'to_review' ),
 				true === $request->get_param( 'again' ),
 				self::size( $request )
+			)
+		);
+	}
+
+	/**
+	 * How many works start() would hand out.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function preview( $request ) {
+		$source = (string) $request->get_param( 'source' );
+		return $this->answer(
+			fn( object $checks, int $actor ): array => $checks->preview(
+				$actor,
+				'' === $source ? null : $source,
+				(string) ( $request->get_param( 'filter' ) ?? 'to_review' ),
+				in_array( $request->get_param( 'again' ), array( true, 'true', '1' ), true )
 			)
 		);
 	}

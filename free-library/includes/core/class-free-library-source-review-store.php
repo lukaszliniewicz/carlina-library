@@ -127,13 +127,15 @@ final class Free_Library_Source_Review_Store {
 	 * One page of proposals in folder order, with the number under every filter.
 	 *
 	 * The request has exactly these keys: schema_version, source_id (uuid, or
-	 * null for every source), filter, search, page and per_page.
+	 * null for every source), filter, search, page and per_page. With up_to_id
+	 * besides, proposals that came after an earlier answer are left out.
 	 *
 	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
 	 * @return array<string,mixed> With `total`, `rows`, `counts` and `up_to_id`.
 	 */
 	public function list_page( array $request ): array {
-		if ( ! self::exact_keys( $request, array( 'schema_version', 'source_id', 'filter', 'search', 'page', 'per_page' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! self::valid_selection( $request ) || ! is_int( $request['page'] ) || $request['page'] < 1 || $request['page'] > 1000000 || ! is_int( $request['per_page'] ) || $request['per_page'] < 1 || $request['per_page'] > self::MAX_PAGE_SIZE ) {
+		$request += array( 'up_to_id' => null );
+		if ( ! self::exact_keys( $request, array( 'schema_version', 'source_id', 'filter', 'search', 'page', 'per_page', 'up_to_id' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! self::valid_selection( $request ) || ! is_int( $request['page'] ) || $request['page'] < 1 || $request['page'] > 1000000 || ! is_int( $request['per_page'] ) || $request['per_page'] < 1 || $request['per_page'] > self::MAX_PAGE_SIZE || ( null !== $request['up_to_id'] && ! self::valid_last_id( $request['up_to_id'] ) ) ) {
 			return self::failure( 'invalid_request' );
 		}
 		$tables = $this->ready_tables();
@@ -149,6 +151,7 @@ final class Free_Library_Source_Review_Store {
 		if ( null === $up_to ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
+		$up_to  = null === $request['up_to_id'] ? $up_to : min( $up_to, (int) $request['up_to_id'] );
 		$source = array( $source[0] . ' AND p.id <= %d', array_merge( $source[1], array( $up_to ) ) );
 		$offset = ( $request['page'] - 1 ) * $request['per_page'];
 		$words  = self::words( $request['search'] );
@@ -170,6 +173,15 @@ final class Free_Library_Source_Review_Store {
 				'up_to_id' => (string) $up_to,
 			)
 		);
+	}
+
+	/**
+	 * Whether a value is the `up_to_id` of an answer.
+	 *
+	 * @param mixed $id Raw value.
+	 */
+	private static function valid_last_id( $id ): bool {
+		return is_string( $id ) && 1 === preg_match( '/^(0|[1-9][0-9]{0,15})$/D', $id );
 	}
 
 	/**
@@ -312,7 +324,7 @@ final class Free_Library_Source_Review_Store {
 		}
 		$revisions = $all ? array() : self::row_revisions( $request['rows'] );
 		$selection = $all ? $request['all'] : null;
-		if ( null === $revisions || ( $all && ( ! is_array( $selection ) || ! self::exact_keys( $selection, array( 'source_id', 'filter', 'search', 'up_to_id' ) ) || ! self::valid_selection( $selection ) || ! is_string( $selection['up_to_id'] ) || 1 !== preg_match( '/^(0|[1-9][0-9]{0,15})$/D', $selection['up_to_id'] ) ) ) ) {
+		if ( null === $revisions || ( $all && ( ! is_array( $selection ) || ! self::exact_keys( $selection, array( 'source_id', 'filter', 'search', 'up_to_id' ) ) || ! self::valid_selection( $selection ) || ! self::valid_last_id( $selection['up_to_id'] ) ) ) ) {
 			return self::failure( 'invalid_request' );
 		}
 		$timestamp = $this->now();

@@ -41,15 +41,16 @@ TEXT;
 	 * @param string               $uuid     Proposal.
 	 * @param array<string,mixed>  $payload  Its payload.
 	 * @param array<string,mixed>  $agents   Fields whose correction by an agent stands.
+	 * @param list<string>         $theirs   Fields that a person decided after an agent had.
 	 * @param array<string,string> $excerpts Excerpts by file uuid.
 	 * @param string|null          $source   Folder of the source, or null when it cannot be told.
 	 * @return array<string,mixed>
 	 */
-	public static function work( string $uuid, array $payload, array $agents, array $excerpts, ?string $source ): array {
+	public static function work( string $uuid, array $payload, array $agents, array $theirs, array $excerpts, ?string $source ): array {
 		$edits   = $payload['edits'] ?? array();
 		$found   = array();
 		$from    = array();
-		$settled = array_values( array_diff( array_keys( $edits ), array_keys( $agents ) ) );
+		$settled = array_values( array_diff( array_unique( array_merge( array_keys( $edits ), $theirs ) ), array_keys( $agents ) ) );
 		foreach ( Free_Library_Source_Review_Store::EDITABLE as $field ) {
 			$value = self::shown( $field, self::value( $payload, $field ) );
 			if ( '' === $value || array() === $value ) {

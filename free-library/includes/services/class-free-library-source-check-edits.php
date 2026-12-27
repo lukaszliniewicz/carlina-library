@@ -69,9 +69,9 @@ final class Free_Library_Source_Check_Edits {
 	 * What an agent did to some proposals, for the review list.
 	 *
 	 * @param list<array<string,mixed>> $proposals Rows of the review store.
-	 * @return array<string,array{fields:list<string>,was:array<string,mixed>,why:string,unsure:string}> By proposal
-	 *         uuid, those where a correction stands or the agent was unsure. `was` is what taking the
-	 *         correction back would show.
+	 * @return array<string,array{fields:list<string>,was:array<string,mixed>,back:array<string,mixed>,why:string,unsure:string}>
+	 *         By proposal uuid, those where a correction stands or the agent was unsure. `was` is what taking
+	 *         the correction back would show, `back` the edits that do it.
 	 */
 	public function made_by_agent( array $proposals ): array {
 		$tables = self::tables( $this->table_prefix );
@@ -85,13 +85,16 @@ final class Free_Library_Source_Check_Edits {
 			if ( ! $mark['fields'] && '' === $mark['unsure'] ) {
 				continue;
 			}
-			$was = array();
+			$was  = array();
+			$back = array();
 			foreach ( $mark['fields'] as $field => $standing ) {
-				$was[ $field ] = Free_Library_Source_Check_Format::shown( $field, $standing['before'] ?? Free_Library_Source_Check_Format::file_value( $payloads[ $uuid ], $field ) );
+				$back[ $field ] = null === $standing['before'] ? null : Free_Library_Source_Check_Format::typed( $field, $standing['before'] );
+				$was[ $field ]  = Free_Library_Source_Check_Format::shown( $field, $standing['before'] ?? Free_Library_Source_Check_Format::file_value( $payloads[ $uuid ], $field ) );
 			}
 			$made[ $uuid ] = array(
 				'fields' => array_keys( $mark['fields'] ),
 				'was'    => $was,
+				'back'   => $back,
 				'why'    => $mark['why'],
 				'unsure' => $mark['unsure'],
 			);
@@ -106,12 +109,10 @@ final class Free_Library_Source_Check_Edits {
 	 *
 	 * @param string            $proposal_uuid Proposal.
 	 * @param array<int,string> $fields        Fields the person set or took back.
+	 * @return bool Whether it is noted.
 	 */
-	public function settle( string $proposal_uuid, array $fields ): void {
+	public function settle( string $proposal_uuid, array $fields ): bool {
 		$tables = self::tables( $this->table_prefix );
-		if ( ! $this->table_there( $tables['works'] ) ) {
-			return;
-		}
 		$works = $this->rows( "SELECT id, answer FROM {$tables['works']} WHERE proposal_uuid = %s AND " . self::ANSWERED, array( $proposal_uuid ) );
 		foreach ( $works ?? array() as $work ) {
 			$answer = (array) json_decode( (string) $work['answer'], true );
@@ -122,18 +123,22 @@ final class Free_Library_Source_Check_Edits {
 				if ( ! array_diff( $set, $theirs ) ) {
 					$answer['over'] = true;
 				}
-				$this->save_answer( $tables, (int) $work['id'], $answer );
+				if ( ! $this->save_answer( $tables, (int) $work['id'], $answer ) ) {
+					return false;
+				}
 			}
 		}
+		return null !== $works;
 	}
 
 	/**
 	 * What answers that were not undone set and still stands, and what the agent
-	 * last said it was unsure of.
+	 * last said it was unsure of. `theirs` are the fields that a person decided after
+	 * an agent had, also by taking its value away.
 	 *
 	 * @param array<string,string>              $tables Table names.
 	 * @param array<string,array<string,mixed>> $edits  Edits by proposal uuid.
-	 * @return array<string,array{fields:array<string,array{before:mixed,work:int,after:int}>,why:string,unsure:string}>|null
+	 * @return array<string,array{fields:array<string,array{before:mixed,work:int,after:int}>,theirs:list<string>,why:string,unsure:string}>|null
 	 *         `after` is the work whose value an answer replaced, or 0. Null when the answers cannot be read.
 	 */
 	public function marks( array $tables, array $edits ): ?array {
@@ -152,11 +157,15 @@ final class Free_Library_Source_Check_Edits {
 				$answer           = (array) json_decode( (string) $row['answer'], true );
 				$marks[ $uuid ] ??= array(
 					'fields' => array(),
+					'theirs' => array(),
 					'why'    => '',
 					'unsure' => '',
 				);
+				$theirs           = array_map( 'strval', (array) ( $answer['theirs'] ?? array() ) );
+
+				$marks[ $uuid ]['theirs'] = array_values( array_unique( array_merge( $marks[ $uuid ]['theirs'], $theirs ) ) );
 				foreach ( (array) ( $answer['set'] ?? array() ) as $field => $value ) {
-					if ( ! isset( $marks[ $uuid ]['fields'][ $field ] ) && ! in_array( $field, (array) ( $answer['theirs'] ?? array() ), true ) && array_key_exists( $field, $edits[ $uuid ] ) && $edits[ $uuid ][ $field ] === $value ) {
+					if ( ! isset( $marks[ $uuid ]['fields'][ $field ] ) && ! in_array( $field, $theirs, true ) && array_key_exists( $field, $edits[ $uuid ] ) && $edits[ $uuid ][ $field ] === $value ) {
 						$marks[ $uuid ]['fields'][ $field ] = array(
 							'before' => $answer['before'][ $field ] ?? null,
 							'work'   => (int) $row['id'],
@@ -220,6 +229,7 @@ final class Free_Library_Source_Check_Edits {
 				return Free_Library_Source_Check_Format::unavailable();
 			}
 			$mine   = $marks[ $uuid ]['fields'] ?? array();
+			$theirs = $marks[ $uuid ]['theirs'] ?? array();
 			$set    = array();
 			$before = array();
 			$after  = array();
@@ -232,13 +242,22 @@ final class Free_Library_Source_Check_Edits {
 					$set[ $field ]    = $value;
 					$before[ $field ] = $mine[ $field ]['before'];
 					$after[ $field ]  = $mine[ $field ]['after'];
-				} elseif ( array_key_exists( $field, $edits ) && ! isset( $mine[ $field ] ) ) {
+				} elseif ( ! isset( $mine[ $field ] ) && ( array_key_exists( $field, $edits ) || in_array( $field, $theirs, true ) ) ) {
 					$kept = $kept || ! $same;
 				} elseif ( ! Free_Library_Source_Check_Format::same( $field, Free_Library_Source_Check_Format::value( $payload, $field ), $value ) ) {
 					$set[ $field ]    = $value;
-					$before[ $field ] = $edits[ $field ] ?? null;
-					$after[ $field ]  = $mine[ $field ]['work'] ?? 0;
+					$again            = ( $mine[ $field ]['work'] ?? 0 ) === $id;
+					$before[ $field ] = $again ? $mine[ $field ]['before'] : $edits[ $field ] ?? null;
+					$after[ $field ]  = $again ? $mine[ $field ]['after'] : $mine[ $field ]['work'] ?? 0;
 					$write[ $field ]  = Free_Library_Source_Check_Format::typed( $field, $value );
+				}
+			}
+			foreach ( $mine as $field => $standing ) {
+				if ( $standing['work'] === $id && ! isset( $answer['set'][ $field ] ) ) {
+					// Written before the call stopped, and right in the eyes of this answer.
+					$set[ $field ]    = $edits[ $field ];
+					$before[ $field ] = $standing['before'];
+					$after[ $field ]  = $standing['after'];
 				}
 			}
 			$record = array_filter(
@@ -246,7 +265,7 @@ final class Free_Library_Source_Check_Edits {
 					'set'    => $set,
 					'before' => $before,
 					'after'  => array_filter( $after ),
-					'why'    => $set ? ( $answer['why'] ?? '' ) : '',
+					'why'    => $set ? ( $answer['why'] ?? $marks[ $uuid ]['why'] ?? '' ) : '',
 					'unsure' => $answer['unsure'] ?? '',
 					'kept'   => $kept,
 				)

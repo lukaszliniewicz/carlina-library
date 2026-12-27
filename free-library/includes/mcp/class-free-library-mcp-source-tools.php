@@ -249,6 +249,10 @@ final class Free_Library_MCP_Source_Tools {
 		if ( is_array( $row['source'] ?? null ) ) {
 			$row['source'] = $row['source']['label'] ?? null;
 		}
+		// The edits that go back are for the review page; undo does it for an agent.
+		if ( is_array( $row['checked'] ?? null ) ) {
+			unset( $row['checked']['back'] );
+		}
 		$row['files'] = array_map(
 			static function ( array $file ): string {
 				$problem = (string) ( $file['problem'] ?? '' );
@@ -457,19 +461,33 @@ final class Free_Library_MCP_Source_Tools {
 		if ( self::CHECKS === $tool && 'undo' === $action ) {
 			return self::operation( $tool, 'status', array( 'run' => $arguments['run'] ), $base );
 		}
-		$start = self::CHECKS === $tool && 'start' === $action;
-		if ( ! $start && ! isset( $arguments['all'] ) ) {
+		if ( self::CHECKS === $tool && 'start' === $action ) {
+			return array(
+				'method' => 'GET',
+				'path'   => $base . '/source-checks/preview',
+				'params' => array_diff_key(
+					$arguments,
+					array(
+						'action'  => true,
+						'dry_run' => true,
+						'size'    => true,
+					)
+				),
+				'data'   => array(),
+				'answer' => static fn( $data ): array => array(
+					'would_consider' => (int) ( $data['works'] ?? 0 ),
+					'resumed'        => (bool) ( $data['resumed'] ?? false ),
+				),
+			);
+		}
+		if ( ! isset( $arguments['all'] ) ) {
 			return null;
 		}
-		$selection = array_intersect_key(
-			(array) ( $start ? $arguments + array( 'filter' => 'to_review' ) : $arguments['all'] ),
-			array(
-				'source' => true,
-				'filter' => true,
-				'search' => true,
-			)
-		);
-		$read      = self::operation( self::REVIEW, 'list', $selection + array( 'per_page' => 1 ), $base );
+		$selection = (array) $arguments['all'];
+		if ( isset( $selection['up_to_id'] ) ) {
+			$selection['up_to_id'] = (string) $selection['up_to_id'];
+		}
+		$read = self::operation( self::REVIEW, 'list', $selection + array( 'per_page' => 1 ), $base );
 
 		$read['answer'] = static fn( $data ): array => array( 'would_consider' => (int) ( $data['total'] ?? 0 ) );
 		return $read;

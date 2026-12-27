@@ -5035,7 +5035,7 @@ class Free_Library_MCP_Server {
 		$raw  = $this->dispatch_rest_operation( $operation, false, true );
 		$data = $raw['data'];
 		if ( (int) $raw['status'] < 400 && ! empty( $operation['picture'] ) && is_string( $data ) ) {
-			return Free_Library_MCP_Source_Tools::image( $data );
+			return Free_Library_MCP_Tool_Result::bounded( Free_Library_MCP_Source_Tools::image( $data ) );
 		}
 		if ( (int) $raw['status'] < 400 && isset( $operation['answer'] ) ) {
 			$data = call_user_func( $operation['answer'], $data );

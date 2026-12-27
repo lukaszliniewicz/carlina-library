@@ -47,7 +47,9 @@ There are three ways, and they can be combined.
 - **A Nextcloud, or S3 storage.** Connect it under Sources. A server with an
   address in your own network has to be named in `LIBRARY_PRIVATE_HOSTS` first.
   It still needs HTTPS. If its certificate comes from an authority of your own,
-  name the certificate of that authority in `LIBRARY_AUTHORITY`.
+  name the certificate of that authority in `LIBRARY_AUTHORITY`. The library
+  then trusts it for every server it talks to, as a computer does where such a
+  certificate is installed.
 - **Uploads**, one at a time or many.
 
 ## A name and HTTPS

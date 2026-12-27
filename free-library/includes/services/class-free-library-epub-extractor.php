@@ -247,6 +247,7 @@ final class Free_Library_EPUB_Extractor {
 	 * @return string Empty when it is not UTF-8.
 	 */
 	private static function visible_text( string $markup ): string {
+		$markup = (string) preg_replace( '~<(?:head|script|style)\b[^>]*/>~i', ' ', $markup );
 		$markup = (string) preg_replace( '~<(head|script|style)\b.*?(?:</\1\s*>|$)~is', ' ', $markup );
 		$markup = (string) preg_replace( '~\s+~', ' ', $markup );
 		$markup = (string) preg_replace( '~<(?:br\b|/p\b|/div\b|/li\b|/h[1-6]\b|/tr\b)[^>]*>~i', "$0\n", $markup );

@@ -65,25 +65,39 @@ if ( isset( $argv[1] ) ) {
 	$payload = json_decode( $payload, true );
 	wp_set_current_user( 1 );
 	do_action( 'rest_api_init' );
-	time_sleep_until( (float) $start );
+	touch( "{$start}/ready-" . getmypid() );
+	for ( $waited = 0; ! is_file( "{$start}/go" ); $waited += 5 ) {
+		checks_assert( $waited < 60000, 'the others are ready within a minute' );
+		usleep( 5000 );
+		clearstatcache();
+	}
 	echo wp_json_encode( checks_call( 'POST', "/source-checks/{$payload['run']}/{$step}", $payload['body'] ) );
 	exit;
 }
 
 /** Run the same step in several processes at once. */
 function checks_race( string $step, array $payloads ): array {
-	$start     = microtime( true ) + 6;
+	// Everybody loads WordPress first, and nobody begins before the last is ready.
+	$start = sys_get_temp_dir() . '/checks-race-' . bin2hex( random_bytes( 6 ) );
+	checks_assert( mkdir( $start, 0700 ), 'a place to meet' );
 	$processes = array();
 	foreach ( $payloads as $payload ) {
-		$process = proc_open( array( PHP_BINARY, __FILE__, $step, (string) $start, wp_json_encode( $payload ) ), array( 1 => array( 'pipe', 'w' ) ), $pipes );
+		$process = proc_open( array( PHP_BINARY, __FILE__, $step, $start, wp_json_encode( $payload ) ), array( 1 => array( 'pipe', 'w' ) ), $pipes );
 		checks_assert( is_resource( $process ), 'a process starts' );
 		$processes[] = array( $process, $pipes[1] );
 	}
+	for ( $waited = 0; count( (array) glob( "{$start}/ready-*" ) ) < count( $processes ); $waited += 5 ) {
+		checks_assert( $waited < 60000, 'every process is ready within a minute' );
+		usleep( 5000 );
+	}
+	touch( "{$start}/go" );
 	$answers = array();
 	foreach ( $processes as list( $process, $pipe ) ) {
 		$answers[] = json_decode( (string) stream_get_contents( $pipe ), true );
 		checks_assert( 0 === proc_close( $process ), 'a process ends well' );
 	}
+	array_map( 'unlink', (array) glob( "{$start}/*" ) );
+	rmdir( $start );
 	return $answers;
 }
 
@@ -188,7 +202,7 @@ checks_assert( 10 === $done['changed'] && 0 === $done['remaining'], 'late and no
 checks_assert( 'done' === checks_ok( 'GET', "/source-checks/{$run}" )['state'], 'the run is done' );
 checks_assert( array( $run ) === array_column( checks_ok( 'GET', '/source-checks', array( 'source' => $source ) )['runs'], 'run' ), 'a run over every source is listed with each source' );
 checks_assert( array() === checks_ok( 'GET', '/source-checks', array( 'source' => '30000000-0000-4000-8000-000000000000' ) )['runs'], 'and with no other' );
-checks_assert( 29 === checks_ok( 'GET', '/source-proposals', array( 'filter' => 'by_agent' ) )['total'] + 0 || 30 === checks_ok( 'GET', '/source-proposals', array( 'filter' => 'by_agent' ) )['total'], 'the filter shows the corrected works' );
+checks_assert( 29 === checks_ok( 'GET', '/source-proposals', array( 'filter' => 'by_agent' ) )['total'], 'the filter shows the corrected works, and not the one only a person corrected' );
 
 // Undo takes back what still stands.
 $row = array_column( checks_ok( 'GET', '/source-proposals', array( 'per_page' => 100 ) )['rows'], null, 'id' )[ $late['works'][0]['id'] ];

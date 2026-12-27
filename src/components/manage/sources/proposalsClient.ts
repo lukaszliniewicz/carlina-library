@@ -47,6 +47,8 @@ export interface ProposalFields {
 export interface Checked {
     /** The details it corrected, with what stood there before: empty for nothing. */
     was: Partial<Record<keyof ProposalFields, string | string[]>>;
+    /** The edits that bring that back: null where no correction stood before. */
+    back: ProposalEdits;
     /** What the correction rests on, such as "title page", in the agent's words. */
     why: string;
     /** What it could not settle, in its words. */

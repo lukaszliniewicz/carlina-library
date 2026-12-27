@@ -343,7 +343,10 @@ $call                             = $source_call( 'library_sources', array( 'act
 mcp_assert( 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && '/free-library/v1/sources/' . MCP_SOURCE . '/removal' === $call['requests'][0]->get_route() && 1 === $call['reply']['published'], 'A dry run of remove answers with removal: ' . $call['text'] );
 $GLOBALS['mcp_test_rest_fixture'] = array( 'total' => 14, 'rows' => array() );
 $call                             = $source_call( 'library_source_review', array( 'action' => 'publish', 'all' => array( 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'up_to_id' => '90' ), 'dry_run' => true ) );
-mcp_assert( array( 'would_consider' => 14 ) === $call['reply'] && 'GET' === $call['requests'][0]->get_method() && array( 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'per_page' => 1 ) === $call['requests'][0]->query_params, 'A dry run of a decision on all counts: ' . $call['text'] );
+mcp_assert( array( 'would_consider' => 14 ) === $call['reply'] && 'GET' === $call['requests'][0]->get_method() && array( 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'up_to_id' => '90', 'per_page' => 1 ) === $call['requests'][0]->query_params, 'A dry run of a decision on all counts what the decision would take: ' . $call['text'] );
+$GLOBALS['mcp_test_rest_fixture'] = array( 'works' => 3, 'resumed' => false );
+$call                             = $source_call( 'library_source_checks', array( 'action' => 'start', 'source' => MCP_SOURCE, 'again' => true, 'size' => 5, 'dry_run' => true ) );
+mcp_assert( array( 'would_consider' => 3, 'resumed' => false ) === $call['reply'] && 'GET' === $call['requests'][0]->get_method() && '/free-library/v1/source-checks/preview' === $call['requests'][0]->get_route() && array( 'source' => MCP_SOURCE, 'again' => true ) === $call['requests'][0]->query_params, 'A dry run of start counts what a run would take: ' . $call['text'] );
 
 // Without the authority to manage sources the tools are neither listed nor callable.
 $GLOBALS['mcp_test_manage_sources'] = false;

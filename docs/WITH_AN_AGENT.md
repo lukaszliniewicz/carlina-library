@@ -109,7 +109,10 @@ catalogues.
 `library_source_checks` with `start` hands you the first works: what the scan
 found, where each value came from, the names of file and folder, and an excerpt
 of the first pages. Answer every one, `submit`, and you get the next. Go on until
-nothing is left. The instructions come with the first works.
+nothing is left. When an answer still counts `remaining` works but brings none,
+`claim` the next. A run takes up to 5,000 works; in a larger library `start`
+again with the same source and filter until there is nothing to check. The
+instructions come with the first works.
 
 - Answer from the pages, not from what you know about a book.
 - A scan without text can be looked at with `picture`.

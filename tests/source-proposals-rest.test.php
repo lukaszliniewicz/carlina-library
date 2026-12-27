@@ -732,12 +732,15 @@ $work = $started->data['works'][0]['id'];
 $sent = $call( 'source_manager', 'POST', "/source-checks/{$started->data['run']}/submit", array( 'token' => $started->data['token'], 'answers' => array( array( 'id' => $work, 'set' => array( 'series' => 'Checked' ), 'why' => 'title page' ) ), 'next' => false ) );
 proposal_store_same( array( 200, 1 ), array( $sent->status, $sent->data['changed'] ), 'and answered' );
 $rows = array_column( $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'by_agent' ) )->data['rows'], null, 'id' );
-proposal_store_same( array( 'was' => array( 'series' => '' ), 'why' => 'title page', 'unsure' => '' ), $rows[ $work ]['checked'] ?? null, 'the row says what was before and why' );
+proposal_store_same( array( 'was' => array( 'series' => '' ), 'back' => array( 'series' => null ), 'why' => 'title page', 'unsure' => '' ), $rows[ $work ]['checked'] ?? null, 'the row says what was before and why' );
 proposal_store_same( 'Checked', $rows[ $work ]['series'], 'with the corrected value' );
 $refusal = $call( 'source_manager', 'POST', "/source-checks/{$started->data['run']}/submit", array( 'token' => 'x', 'answers' => array( array( 'id' => $work, 'ok' => true ) ) ) );
 proposal_store_same( array( 409, 'source_stale_token' ), array( $refusal->status, $refusal->data['code'] ), 'a token that holds nothing' );
 proposal_store_same( 400, $call( 'source_manager', 'POST', '/source-checks', array( 'size' => '5' ) )->status, 'a size is a number' );
 proposal_store_same( 1, count( $call( 'source_manager', 'GET', '/source-checks' )->data['runs'] ), 'the runs are listed' );
+$with = $call( 'source_manager', 'GET', '/source-checks/preview', array( 'filter' => 'all_open', 'again' => 'true' ) );
+proposal_store_same( array( 200, true ), array( $with->status, $with->data['resumed'] ), 'what a run would take' );
+proposal_store_same( 400, $call( 'source_manager', 'GET', '/source-checks/preview', array( 'filter' => 'added' ) )->status, 'of the filters a run has' );
 proposal_store_same( 403, $call( 'reader', 'GET', '/source-checks' )->status, 'not to a reader' );
 proposal_store_same( 1, $call( 'source_manager', 'POST', "/source-checks/{$started->data['run']}/undo" )->data['undone'], 'and taken back' );
 

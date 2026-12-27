@@ -74,6 +74,12 @@ final class Checks_World {
 		);
 	}
 
+	/** A person's edit in the review list. */
+	public function person( string $title, array $edits ): array {
+		$row = $this->review->row( $title );
+		return $this->checks->by_person( $row['proposal_id'], array_keys( $edits ), fn(): array => $this->review->edit( $row, $edits ) );
+	}
+
 	public function count( string $sql ): int {
 		return (int) $this->review->world->column( $sql )[0];
 	}
@@ -223,12 +229,11 @@ proposal_store_same( 'agent', $next['works'][0]['from']['language'], 'an agent\'
 $later = ok( $world->checks->submit( 7, $next['run'], $next['token'], array( array( 'id' => $ids[0], 'set' => array( 'language' => 'de', 'title' => 'Mine' ) ) ), true, 1 ), 'a second correction' );
 proposal_store_same( array( 1, 1, 1 ), array( $later['changed'], $later['left_as_edited'], count( $later['next']['works'] ) ), 'the next packet comes with it' );
 $made = $world->checks->made_by_agent( $world->review->list()['rows'] );
-proposal_store_same( 'pl', $made[ $ids[0] ]['was']['language'], 'taking it back shows the earlier edit' );
+proposal_store_same( array( 'pl', 'pl', null ), array( $made[ $ids[0] ]['was']['language'], $made[ $ids[0] ]['back']['language'], $made[ $ids[0] ]['back']['series'] ), 'taking it back shows and sends the earlier edit, or none' );
 ok( $world->checks->release( 7, $next['run'], $later['next']['token'] ), 'release' );
 
 // A person overrides everything the agent did: the filter lets go.
-$world->review->edit( $world->review->row( 'Typed by hand' ), array( 'authors' => array( 'My Own' ), 'language' => 'fr', 'series' => 'Hills' ) );
-$world->checks->settle( $ids[0], array( 'authors', 'language', 'series' ) );
+$world->person( 'Typed by hand', array( 'authors' => array( 'My Own' ), 'language' => 'fr', 'series' => 'Hills' ) );
 proposal_store_assert( ! isset( $world->checks->made_by_agent( $world->review->list()['rows'] )[ $ids[0] ] ), 'no correction stands' );
 proposal_store_same( 1, $world->review->list( 'by_agent' )['total'], 'only the doubt is left' );
 
@@ -256,7 +261,7 @@ refused( 'nothing_to_check', $world->checks->start( 7, null, 'to_review' ), 'ans
 $list = ok( $world->checks->runs( 8 ), 'everybody sees the runs' )['runs'];
 $mine = array_values( array_filter( $list, static fn( array $row ): bool => $row['run'] === $run['run'] ) )[0];
 proposal_store_same( array( 'Person 7', 'done', '2026-03-01T10:00:00Z' ), array( $mine['by'], $mine['state'], $mine['date'] ), 'who, how and when' );
-proposal_store_same( array( 'checked' => 5, 'changed' => 1, 'unsure' => 1, 'waiting' => 0 ), $mine['counts'], 'its counts' );
+proposal_store_same( array( 'checked' => 5, 'changed' => 1, 'unsure' => 1, 'waiting' => 0, 'to_undo' => 1 ), $mine['counts'], 'its counts' );
 
 // A later answer settles an earlier doubt.
 proposal_store_same( 1, $world->review->list( 'by_agent' )['total'], 'the doubt still stands' );
@@ -285,7 +290,7 @@ $part       = ok( $undo->checks->undo( 8, $run['run'] ), 'undo' );
 proposal_store_same( array( 1, true ), array( $part['undone'], $part['more'] ), 'bounded in time' );
 $undo->tick = 0;
 $all        = ok( $undo->checks->undo( 8, $run['run'] ), 'go on' );
-proposal_store_same( array( 'run' => $run['run'], 'undone' => 2, 'left_as_edited' => 1, 'left_added' => 1, 'more' => false ), $all, 'the counts of undo' );
+proposal_store_same( array( 'run' => $run['run'], 'undone' => 2, 'left_as_edited' => 1, 'left_added' => 1, 'to_undo' => 0, 'more' => false ), $all, 'the counts of undo' );
 proposal_store_same( array( 'series' => 'Kept' ), $undo->payload( $undo->id( 'One' ) )['edits'], 'what the person changed stays' );
 proposal_store_same( array( 'publisher' => 'Earlier' ), $undo->payload( $undo->id( 'Two' ) )['edits'], 'the edit that stood before' );
 proposal_store_same( array( 'title' => 'Third' ), $undo->payload( $undo->id( 'Three' ) )['edits'], 'an added work is left' );
@@ -351,6 +356,20 @@ foreach ( array( array( 'fail_read', 'n.state AS run_state' ), array( 'fail_read
 	proposal_store_same( null, $title(), "nothing comes back: {$place}" );
 }
 
+// A packet that cannot be made gives its works back, at the start and after an answer.
+$world = new Checks_World();
+$world->review->file( 1, 'root/a.epub', 'File' );
+$world->review->file( 2, 'root/b.epub', 'Other' );
+$world->review->scan();
+$world->review->world->db->fail_read = 'o.object_uuid, a.metadata';
+refused( 'transient_failure', $world->checks->start( 7, null, 'to_review', false, 1 ), 'the first packet fails' );
+$run = ok( $world->checks->start( 7, null, 'to_review', false, 1 ), 'the next call' );
+proposal_store_same( 1, count( $run['works'] ), 'has the work' );
+$world->review->world->db->fail_read = 'o.object_uuid, a.metadata';
+$sent = ok( $world->checks->submit( 7, $run['run'], $run['token'], all_right( $run ), true, 1 ), 'the answer is written' );
+proposal_store_same( array( 1, false ), array( $sent['remaining'], isset( $sent['next'] ) ), 'without another packet' );
+proposal_store_same( 1, count( ok( $world->checks->claim( 7, $run['run'] ), 'claimed later' )['works'] ), 'which can be claimed at once' );
+
 // An answer whose last record failed counts like any other, for an earlier undo and for a person's edit.
 list( $world, $set, $title ) = $chain();
 $runs                        = array( $set( 'One' ), $set( 'Two', "SET state = 'changed'" ) );
@@ -359,9 +378,59 @@ ok( $world->checks->undo( 7, $runs[1] ), 'undo the unfinished one' );
 proposal_store_same( null, $title(), 'the first does not come back' );
 list( $world, $set, $title, $uuid ) = $chain();
 $run                                = $set( 'One', "SET state = 'changed'" );
-$world->checks->settle( $uuid, array( 'title' ) );
+$world->person( 'One', array( 'title' => 'One' ) );
 $undone = ok( $world->checks->undo( 7, $run ), 'undo after a person agreed' );
 proposal_store_same( array( 'One', 0 ), array( $title(), $undone['undone'] ), 'what a person took for theirs stays' );
+
+// What cannot be noted is not said to be saved, and saving again notes it.
+foreach ( array( 'fail_read' => 'SELECT id, answer FROM', 'fail_write' => 'SET answer = ' ) as $kind => $place ) {
+	list( $world, $set, $title )         = $chain();
+	$run                                 = $set( 'One' );
+	$world->review->world->db->{ $kind } = $place;
+	proposal_store_same( 'transient_failure', $world->person( 'One', array( 'title' => 'One' ) )['reason_code'], "{$kind}: a person agrees" );
+	proposal_store_same( 'ok', $world->person( 'One', array( 'title' => 'One' ) )['state'], 'and again' );
+	ok( $world->checks->undo( 7, $run ), 'undo' );
+	proposal_store_same( 'One', $title(), 'theirs stays' );
+}
+
+// What a person took away is not set again.
+list( $world, $set, $title ) = $chain();
+$set( 'One' );
+$world->person( 'One', array( 'title' => null ) );
+$run = ok( $world->checks->start( 7, null, 'to_review', true ), 'check once more' );
+proposal_store_same( array( 'title' ), $run['works'][0]['settled'], 'the packet says whose it is' );
+$sent = ok( $world->checks->submit( 7, $run['run'], $run['token'], array( array( 'id' => $run['works'][0]['id'], 'set' => array( 'title' => 'One' ) ) ) ), 'the agent insists' );
+proposal_store_same( array( null, 0, 1 ), array( $title(), $sent['changed'], $sent['left_as_edited'] ), 'in vain' );
+
+// A call that stopped after its edit is answered anew: the edit stays the agent's, with what stood before it.
+foreach ( array( 'right' => array( 'ok' => true ), 'another' => array( 'set' => array( 'title' => 'Two' ) ) ) as $what => $second ) {
+	list( $world, $set, $title, $uuid ) = $chain();
+	$run                                = $set( 'One', "SET state = 'changed'" );
+	$world->now                         = '2026-03-05 10:00:00';
+	$packet                             = ok( $world->checks->claim( 7, $run ), 'claimed again' );
+	ok( $world->checks->submit( 7, $run, $packet['token'], array( array( 'id' => $uuid ) + $second ) ), "and answered: {$what}" );
+	proposal_store_same( 'right' === $what ? 'One' : 'Two', $title(), 'what stands' );
+	proposal_store_same( 1, ok( $world->checks->undo( 7, $run ), 'undo' )['undone'], 'it is taken back' );
+	proposal_store_same( null, $title(), 'to what the file says' );
+}
+
+// A run that is taken back lets go of what nobody answers any more, and says what is left to do.
+$world = new Checks_World();
+foreach ( array( 1, 2, 3 ) as $i ) {
+	$world->review->file( $i, "root/{$i}.epub", "T{$i}" );
+}
+$world->review->scan();
+$run = ok( $world->checks->start( 7, null, 'to_review', false, 2 ), 'start' );
+$run = array( 'given' => $run ) + ok( $world->checks->submit( 7, $run['run'], $run['token'], array_map( static fn( array $work ): array => array( 'id' => $work['id'], 'set' => array( 'series' => 'S' ) ), $run['works'] ), true, 1 ), 'two answers, one more out' );
+proposal_store_same( 2, ok( $world->checks->runs( 7 ), 'runs' )['runs'][0]['counts']['to_undo'], 'two can be taken back' );
+$world->tick = 100;
+$part        = ok( $world->checks->undo( 7, $run['run'] ), 'undo a part' );
+proposal_store_same( array( true, 1 ), array( $part['more'], $part['to_undo'] ), 'one is left' );
+$listed = ok( $world->checks->runs( 7 ), 'runs' )['runs'][0];
+proposal_store_same( array( 'undone', 1 ), array( $listed['state'], $listed['counts']['to_undo'] ), 'and the list says so' );
+proposal_store_same( 3, count( ok( $world->checks->start( 8 ), 'somebody else starts' )['works'] ), 'with the work that was out, too' );
+$world->tick = 0;
+proposal_store_same( 0, ok( $world->checks->undo( 7, $run['run'] ), 'undo the rest' )['to_undo'], 'nothing is left' );
 
 // Whose a value is.
 $own = new Checks_World();
@@ -385,10 +454,8 @@ proposal_store_same( 'Third', $title(), 'what stood before it' );
 ok( $own->checks->undo( 7, $two ), 'undo the one between' );
 proposal_store_same( 'First', $title(), 'a run that was undone earlier does not come back' );
 $correct( 'Second', '2026-03-02 13:00:00' );
-$own->review->edit( $own->review->row( 'Second' ), array( 'title' => 'Mine' ) );
-$own->checks->settle( $uuid, array( 'title' ) );
-$own->review->edit( $own->review->row( 'Mine' ), array( 'title' => 'Second' ) );
-$own->checks->settle( $uuid, array( 'title' ) );
+$own->person( 'Second', array( 'title' => 'Mine' ) );
+$own->person( 'Mine', array( 'title' => 'Second' ) );
 $run = ok( $own->checks->start( 7, null, 'to_review', true ), 'start' );
 proposal_store_same( array( 'title' ), $run['works'][0]['settled'], 'what a person types again is theirs' );
 
@@ -426,8 +493,27 @@ $bare->review->world->db->db->exec( 'DROP TABLE wp_free_library_check_works; DRO
 refused( 'checks_not_ready', $bare->checks->start( 7 ), 'the tools say the tables are missing' );
 proposal_store_same( array(), $bare->checks->made_by_agent( $bare->review->list()['rows'] ), 'rows carry nothing' );
 proposal_store_same( 0, $bare->review->list( 'by_agent' )['total'], 'the filter is empty' );
-$bare->checks->settle( $bare->id( 'Alone' ), array( 'title' ) );
+proposal_store_same( 'ok', $bare->person( 'Alone', array( 'title' => 'Mine' ) )['state'], 'a person can edit' );
 proposal_store_assert( ! $bare->checks->tables_exist(), 'and the upgrade can tell' );
+
+// A preview counts what a run would take, without the works a catalogue file brought and those answered before.
+$look = new Checks_World();
+foreach ( array( 1, 2, 3 ) as $i ) {
+	$look->review->file( $i, "root/{$i}.epub", "T{$i}" );
+}
+$look->review->scan();
+$look->review->world->db->exec( "UPDATE wp_free_library_source_proposals SET first_scan_id = 0 WHERE proposal_uuid = '" . $look->id( 'T1' ) . "'" );
+$would = static fn( bool $again = false ): array => ok( $look->checks->preview( 7, null, 'all_open', $again ), 'preview' );
+proposal_store_same( array( 'works' => 2, 'resumed' => false ), $would(), 'what was scanned' );
+proposal_store_same( 0, $look->count( 'SELECT COUNT(*) FROM wp_free_library_check_runs' ), 'and nothing is started' );
+$run = ok( $look->checks->start( 7, null, 'all_open', false, 1 ), 'start' );
+proposal_store_same( $would()['works'], $run['total'] , 'as many as a run has' );
+$sent = ok( $look->checks->submit( 7, $run['run'], $run['token'], all_right( $run ), true, 1 ), 'one' );
+proposal_store_same( array( 'works' => 1, 'resumed' => true ), $would(), 'an open run goes on' );
+ok( $look->checks->submit( 7, $run['run'], $sent['next']['token'], all_right( $sent['next'] ), false ), 'two' );
+proposal_store_same( array( 0, 2 ), array( $would()['works'], $would( true )['works'] ), 'answered works only when asked for again' );
+refused( 'not_found', $look->checks->preview( 7, '99999999-9999-4999-8999-999999999999', 'all_open', false ), 'no such source' );
+refused( 'forbidden', $look->checks->preview( 5, null, 'all_open', false ), 'without the right' );
 
 // Two thousand works start in one call and are claimed in packets.
 $many = new Checks_World();

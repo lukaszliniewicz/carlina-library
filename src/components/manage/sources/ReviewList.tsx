@@ -447,7 +447,12 @@ export function ReviewList({
                     client={client.checks}
                     source={source}
                     disabled={busy}
-                    mayLeave={mayLeave}
+                    giveUp={async () => {
+                        if (!(await mayLeave())) return false;
+                        setEditing(null);
+                        setEditError('');
+                        return true;
+                    }}
                     onUndone={(sentence) => {
                         tell(sentence);
                         setAttempt((value) => value + 1);
@@ -554,13 +559,7 @@ export function ReviewList({
                                         }
                                         onUncheck={() =>
                                             void work(async () => {
-                                                const fields = Object.keys(row.checked?.was ?? {});
-                                                await client.edit(
-                                                    row,
-                                                    Object.fromEntries(
-                                                        fields.map((field) => [field, null]),
-                                                    ),
-                                                );
+                                                await client.edit(row, row.checked?.back ?? {});
                                                 return __(
                                                     'The details are as they were.',
                                                     'free-library',

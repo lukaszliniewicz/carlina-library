@@ -41,6 +41,8 @@ final class Free_Library_Source_Checks {
 	const UNDO_SECONDS = 10;
 	/** Seconds a caller waits for another to finish. */
 	const LOCK_SECONDS = 15;
+	/** A work with an answer that undo() has not gone through, and may. */
+	private const TO_UNDO = "( k.answer IS NOT NULL AND k.state IN ( 'changed', 'out', 'waiting' ) AND p.proposal_state IN ( 'open', 'deferred' ) AND s.readiness_state <> 'quarantined' )";
 
 
 	/**
@@ -104,6 +106,43 @@ final class Free_Library_Source_Checks {
 	}
 
 	/**
+	 * How many works start() would hand out, without starting anything.
+	 *
+	 * @param int         $actor  Who asks.
+	 * @param string|null $source Source uuid, or null for every source.
+	 * @param string      $filter One of FILTERS.
+	 * @param bool        $again  Take works that an earlier run has answered too.
+	 * @return array<string,mixed> With `works`, and `resumed` when an open run would go on.
+	 */
+	public function preview( int $actor, ?string $source, string $filter, bool $again ): array {
+		if ( ! in_array( $filter, self::FILTERS, true ) || ( null !== $source && ! self::valid_uuid( $source ) ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		$tables = $this->admitted( $actor );
+		if ( isset( $tables['reason_code'] ) ) {
+			return $tables;
+		}
+		$found  = $this->unfinished( $tables, $actor, $source, $filter );
+		$folder = null === $source ? array( 'id' => null ) : $this->row( "SELECT id FROM {$tables['sources']} WHERE source_uuid = %s LIMIT 1", array( $source ) );
+		if ( null === $folder ) {
+			return self::failure( 'not_found' );
+		}
+		if ( false === $found || false === $folder ) {
+			return Free_Library_Source_Check_Format::unavailable();
+		}
+		list( $where, $args ) = self::selection( $tables, null === $folder['id'] ? null : (int) $folder['id'], $filter, $again );
+		$total = null === $found
+			? $this->row( "SELECT COUNT(*) AS n FROM {$tables['proposals']} p WHERE 1 = %d AND {$where}", array_merge( array( 1 ), $args ) )
+			: $this->row( "SELECT COUNT(*) AS n FROM {$tables['works']} WHERE run_id = %d AND state IN ( 'waiting', 'out' )", array( (int) $found['id'] ) );
+		return is_array( $total ) ? Free_Library_Source_Check_Format::success(
+			array(
+				'works'   => min( self::MAX_WORKS, (int) $total['n'] ),
+				'resumed' => null !== $found,
+			)
+		) : Free_Library_Source_Check_Format::unavailable();
+	}
+
+	/**
 	 * Begin a run over the works of one filter, or go on with the person's open one,
 	 * and hand out the first packet.
 	 *
@@ -121,10 +160,7 @@ final class Free_Library_Source_Checks {
 		return $this->locked(
 			$actor,
 			function ( array $tables ) use ( $actor, $source, $filter, $again, $size ): array {
-				$found = $this->row(
-					"SELECT id, run_key FROM {$tables['runs']} WHERE owner_user_id = %d AND filter = %s AND state = 'open' AND COALESCE(source_uuid, '') = %s ORDER BY id DESC LIMIT 1",
-					array( $actor, $filter, (string) $source )
-				);
+				$found = $this->unfinished( $tables, $actor, $source, $filter );
 				if ( false === $found ) {
 					return Free_Library_Source_Check_Format::unavailable();
 				}
@@ -320,7 +356,7 @@ final class Free_Library_Source_Checks {
 			return $tables['reason_code'] ?? null ? $tables : self::failure( 'invalid_request' );
 		}
 		$rows = $this->rows(
-			"SELECT n.run_key, n.owner_user_id, n.source_uuid, n.filter, n.state, n.created_at, SUM(CASE WHEN k.state IN ( 'right', 'changed', 'unsure', 'undone' ) THEN 1 ELSE 0 END) AS checked, SUM(CASE WHEN k.state IN ( 'changed', 'undone' ) THEN 1 ELSE 0 END) AS changed, SUM(CASE WHEN INSTR(k.answer, '\"unsure\":') > 0 THEN 1 ELSE 0 END) AS unsure, SUM(CASE WHEN k.state IN ( 'waiting', 'out' ) THEN 1 ELSE 0 END) AS waiting FROM {$tables['runs']} n LEFT JOIN {$tables['works']} k ON k.run_id = n.id WHERE " . ( null === $source ? '1 = %d' : "( n.source_uuid = %s OR ( n.source_uuid IS NULL AND EXISTS (SELECT 1 FROM {$tables['works']} w INNER JOIN {$tables['proposals']} p ON p.proposal_uuid = w.proposal_uuid INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE w.run_id = n.id AND s.source_uuid = %s ) ) )" ) . ' GROUP BY n.id ORDER BY n.id DESC LIMIT 20',
+			"SELECT n.run_key, n.owner_user_id, n.source_uuid, n.filter, n.state, n.created_at, SUM(CASE WHEN k.state IN ( 'right', 'changed', 'unsure', 'undone' ) THEN 1 ELSE 0 END) AS checked, SUM(CASE WHEN k.state IN ( 'changed', 'undone' ) THEN 1 ELSE 0 END) AS changed, SUM(CASE WHEN INSTR(k.answer, '\"unsure\":') > 0 THEN 1 ELSE 0 END) AS unsure, SUM(CASE WHEN k.state IN ( 'waiting', 'out' ) THEN 1 ELSE 0 END) AS waiting, SUM(" . self::TO_UNDO . ") AS to_undo FROM {$tables['runs']} n LEFT JOIN {$tables['works']} k ON k.run_id = n.id LEFT JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid LEFT JOIN {$tables['sources']} s ON s.id = p.source_id WHERE " . ( null === $source ? '1 = %d' : "( n.source_uuid = %s OR ( n.source_uuid IS NULL AND EXISTS (SELECT 1 FROM {$tables['works']} w INNER JOIN {$tables['proposals']} o ON o.proposal_uuid = w.proposal_uuid INNER JOIN {$tables['sources']} q ON q.id = o.source_id WHERE w.run_id = n.id AND q.source_uuid = %s ) ) )" ) . ' GROUP BY n.id ORDER BY n.id DESC LIMIT 20',
 			null === $source ? array( 1 ) : array( $source, $source )
 		);
 		if ( null === $rows ) {
@@ -335,6 +371,7 @@ final class Free_Library_Source_Checks {
 							'changed' => (int) $row['changed'],
 							'unsure'  => (int) $row['unsure'],
 							'waiting' => (int) $row['waiting'],
+							'to_undo' => (int) $row['to_undo'],
 						),
 					),
 					$rows
@@ -363,13 +400,17 @@ final class Free_Library_Source_Checks {
 				if ( null === $this->write( "UPDATE {$tables['runs']} SET state = 'undone', updated_at = %s WHERE id = %d", array( (string) $this->now(), $run_id ) ) ) {
 					return Free_Library_Source_Check_Format::unavailable();
 				}
+				// Works that nobody answers any more are free for another run.
+				if ( null === $this->write( "UPDATE {$tables['works']} SET state = 'waiting', token_hash = NULL, out_until = NULL WHERE run_id = %d AND state = 'out' AND answer IS NULL", array( $run_id ) ) ) {
+					return Free_Library_Source_Check_Format::unavailable();
+				}
 				$deadline = call_user_func( $this->seconds ) + self::UNDO_SECONDS;
 				$handled  = 0;
 				$after    = 0;
 				$more     = false;
 				do {
 					$works = $this->rows(
-						"SELECT k.id, k.proposal_uuid, k.state, k.answer FROM {$tables['works']} k INNER JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE k.run_id = %d AND ( k.state = 'changed' OR ( k.state IN ( 'out', 'waiting' ) AND k.answer IS NOT NULL ) ) AND p.proposal_state IN ( 'open', 'deferred' ) AND s.readiness_state <> 'quarantined' AND k.id > %d ORDER BY k.id ASC LIMIT 100",
+						"SELECT k.id, k.proposal_uuid, k.state, k.answer FROM {$tables['works']} k INNER JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE k.run_id = %d AND " . self::TO_UNDO . ' AND k.id > %d ORDER BY k.id ASC LIMIT 100',
 						array( $run_id, $after )
 					);
 					if ( null === $works ) {
@@ -393,7 +434,7 @@ final class Free_Library_Source_Checks {
 					}
 				} while ( 100 === count( $works ) );
 				$counts = $this->row(
-					"SELECT SUM(CASE WHEN INSTR(k.answer, '\"restored\":true') > 0 THEN 1 ELSE 0 END) AS undone, SUM(CASE WHEN INSTR(k.answer, '\"stayed\":true') > 0 THEN 1 ELSE 0 END) AS left_as_edited, SUM(CASE WHEN k.state = 'changed' AND p.proposal_state IN ( 'accepted', 'applied' ) THEN 1 ELSE 0 END) AS left_added FROM {$tables['works']} k LEFT JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid WHERE k.run_id = %d",
+					"SELECT SUM(CASE WHEN INSTR(k.answer, '\"restored\":true') > 0 THEN 1 ELSE 0 END) AS undone, SUM(CASE WHEN INSTR(k.answer, '\"stayed\":true') > 0 THEN 1 ELSE 0 END) AS left_as_edited, SUM(CASE WHEN k.state = 'changed' AND p.proposal_state IN ( 'accepted', 'applied' ) THEN 1 ELSE 0 END) AS left_added, SUM(" . self::TO_UNDO . ") AS to_undo FROM {$tables['works']} k LEFT JOIN {$tables['proposals']} p ON p.proposal_uuid = k.proposal_uuid LEFT JOIN {$tables['sources']} s ON s.id = p.source_id WHERE k.run_id = %d",
 					array( $run_id )
 				);
 				return is_array( $counts ) ? Free_Library_Source_Check_Format::success( array( 'run' => $run ) + array_map( 'intval', $counts ) + array( 'more' => $more ) ) : Free_Library_Source_Check_Format::unavailable();
@@ -412,13 +453,24 @@ final class Free_Library_Source_Checks {
 	}
 
 	/**
-	 * After a person's edit: see Free_Library_Source_Check_Edits::settle().
+	 * A person's edit, while no answer is written and none taken back, so that both know whose a
+	 * value is. When it cannot be noted the edit answers a failure, and the same edit again notes it.
 	 *
 	 * @param string            $proposal_uuid Proposal.
-	 * @param array<int,string> $fields        Fields the person set or took back.
+	 * @param array<int,string> $fields        Fields the person sets or takes back.
+	 * @param callable          $edit          The edit, with the envelope of the review store.
+	 * @return array<string,mixed> Its envelope.
 	 */
-	public function settle( string $proposal_uuid, array $fields ): void {
-		$this->edits->settle( $proposal_uuid, $fields );
+	public function by_person( string $proposal_uuid, array $fields, callable $edit ): array {
+		if ( ! $this->tables_exist() ) {
+			return $edit();
+		}
+		return $this->alone(
+			function () use ( $proposal_uuid, $fields, $edit ): array {
+				$result = $edit();
+				return 'ok' !== $result['state'] || $this->edits->settle( $proposal_uuid, $fields ) ? $result : Free_Library_Source_Check_Format::unavailable();
+			}
+		);
 	}
 
 	/** Whether the upgrade has made the run tables. */
@@ -459,8 +511,46 @@ final class Free_Library_Source_Checks {
 		if ( ! is_array( $run ) ) {
 			return Free_Library_Source_Check_Format::unavailable();
 		}
+		list( $where, $args ) = self::selection( $tables, $source_id, $filter, $again );
+		$taken = $this->write(
+			"INSERT INTO {$tables['works']} (run_id, proposal_uuid, state, updated_at) SELECT %d, p.proposal_uuid, 'waiting', %s FROM {$tables['proposals']} p WHERE {$where} ORDER BY p.id ASC LIMIT %d",
+			array_merge( array( (int) $run['id'], $now ), $args, array( self::MAX_WORKS ) )
+		);
+		if ( null === $taken || 0 === $taken ) {
+			$this->write( "DELETE FROM {$tables['runs']} WHERE id = %d", array( (int) $run['id'] ) );
+			return null === $taken ? Free_Library_Source_Check_Format::unavailable() : self::failure( 'nothing_to_check' );
+		}
+		return $run;
+	}
+
+	/**
+	 * The open run that start() goes on with.
+	 *
+	 * @param array<string,string> $tables Table names.
+	 * @param int                  $actor  Who checks.
+	 * @param string|null          $source Source uuid.
+	 * @param string               $filter Filter.
+	 * @return array<string,mixed>|false|null False when it cannot be read.
+	 */
+	private function unfinished( array $tables, int $actor, ?string $source, string $filter ) {
+		return $this->row(
+			"SELECT id, run_key FROM {$tables['runs']} WHERE owner_user_id = %d AND filter = %s AND state = 'open' AND COALESCE(source_uuid, '') = %s ORDER BY id DESC LIMIT 1",
+			array( $actor, $filter, (string) $source )
+		);
+	}
+
+	/**
+	 * Which proposals `p` a new run takes.
+	 *
+	 * @param array<string,string> $tables    Table names.
+	 * @param int|null             $source_id Source, or null for every source.
+	 * @param string               $filter    Filter.
+	 * @param bool                 $again     Those that were answered before, too.
+	 * @return array{0:string,1:list<int>} Condition and its arguments.
+	 */
+	private static function selection( array $tables, ?int $source_id, string $filter, bool $again ): array {
+		$args  = array();
 		$where = Free_Library_Source_Review_Store::open_condition( $filter ) . " AND p.first_scan_id > 0 AND NOT EXISTS (SELECT 1 FROM {$tables['sources']} q WHERE q.id = p.source_id AND q.readiness_state = 'quarantined')";
-		$args  = array( (int) $run['id'], $now );
 		if ( null !== $source_id ) {
 			$where .= ' AND p.source_id = %d';
 			$args[] = $source_id;
@@ -468,16 +558,7 @@ final class Free_Library_Source_Checks {
 		if ( ! $again ) {
 			$where .= " AND NOT EXISTS (SELECT 1 FROM {$tables['works']} k INNER JOIN {$tables['runs']} n ON n.id = k.run_id WHERE k.proposal_uuid = p.proposal_uuid AND k.state IN ( 'right', 'changed', 'unsure' ) AND n.state <> 'undone')";
 		}
-		$args[] = self::MAX_WORKS;
-		$taken  = $this->write(
-			"INSERT INTO {$tables['works']} (run_id, proposal_uuid, state, updated_at) SELECT %d, p.proposal_uuid, 'waiting', %s FROM {$tables['proposals']} p WHERE {$where} ORDER BY p.id ASC LIMIT %d",
-			$args
-		);
-		if ( null === $taken || 0 === $taken ) {
-			$this->write( "DELETE FROM {$tables['runs']} WHERE id = %d", array( (int) $run['id'] ) );
-			return null === $taken ? Free_Library_Source_Check_Format::unavailable() : self::failure( 'nothing_to_check' );
-		}
-		return $run;
+		return array( $where, $args );
 	}
 
 	/**
@@ -553,7 +634,10 @@ final class Free_Library_Source_Checks {
 			}
 		}
 		$remaining = $this->remaining( $tables, $run_id );
-		if ( null === $remaining ) {
+		$works     = null === $remaining || ! $taken ? array() : $this->packet( $tables, array_values( $taken ) );
+		if ( null === $remaining || null === $works ) {
+			// Nobody learns this token, so the works would be out for nobody until their time is up.
+			$this->write( "UPDATE {$tables['works']} SET state = 'waiting', token_hash = NULL, out_until = NULL WHERE run_id = %d AND state = 'out' AND token_hash = %s", array( $run_id, hash( 'sha256', $token ) ) );
 			return Free_Library_Source_Check_Format::unavailable();
 		}
 		if ( ! $taken ) {
@@ -562,8 +646,7 @@ final class Free_Library_Source_Checks {
 				'works'     => array(),
 			);
 		}
-		$works = $this->packet( $tables, array_values( $taken ) );
-		return null === $works ? Free_Library_Source_Check_Format::unavailable() : array(
+		return array(
 			'token'     => $token,
 			'until'     => str_replace( ' ', 'T', $until ) . 'Z',
 			'remaining' => $remaining,
@@ -618,7 +701,7 @@ final class Free_Library_Source_Checks {
 		foreach ( $read['rows'] as $row ) {
 			$uuid    = $row['proposal_id'];
 			$payload = $row['payload'];
-			$works[] = Free_Library_Source_Check_Format::work( $uuid, $payload, $marks[ $uuid ]['fields'] ?? array(), $excerpts[ $uuid ] ?? array(), $places[ $row['source_id'] ]['folder'] ?? null );
+			$works[] = Free_Library_Source_Check_Format::work( $uuid, $payload, $marks[ $uuid ]['fields'] ?? array(), $marks[ $uuid ]['theirs'] ?? array(), $excerpts[ $uuid ] ?? array(), $places[ $row['source_id'] ]['folder'] ?? null );
 		}
 		return $works;
 	}
@@ -729,13 +812,23 @@ final class Free_Library_Source_Checks {
 		if ( isset( $tables['reason_code'] ) ) {
 			return $tables;
 		}
+		return $this->alone( static fn(): array => $operation( $tables ) );
+	}
+
+	/**
+	 * Run something while no other request changes runs or what they set.
+	 *
+	 * @param callable $operation Answers an envelope.
+	 * @return array<string,mixed>
+	 */
+	private function alone( callable $operation ): array {
 		$lock = 'free_library_checks_' . substr( md5( $this->table_prefix ), 0, 12 );
 		$held = $this->row( 'SELECT GET_LOCK(%s, %d) AS held', array( $lock, self::LOCK_SECONDS ) );
 		if ( ! is_array( $held ) || '1' !== (string) $held['held'] ) {
 			return self::failure( 'busy', 'unavailable' );
 		}
 		try {
-			return $operation( $tables );
+			return $operation();
 		} catch ( Throwable $exception ) {
 			return Free_Library_Source_Check_Format::unavailable();
 		} finally {

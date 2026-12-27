@@ -9,7 +9,14 @@ export interface CheckRun {
     by: string;
     /** Null for a check of every source. */
     source: string | null;
-    counts: { checked: number; changed: number; unsure: number; waiting: number };
+    counts: {
+        checked: number;
+        changed: number;
+        unsure: number;
+        waiting: number;
+        /** Works that taking it back would go through, also after it stopped halfway. */
+        to_undo: number;
+    };
 }
 
 interface Undone {
@@ -17,10 +24,12 @@ interface Undone {
     undone: number;
     /** Works that kept the changes, because they are in the Library already. */
     left_added: number;
+    /** Works still to go through. */
+    to_undo: number;
     more: boolean;
 }
 
-const COUNTS = ['checked', 'changed', 'unsure', 'waiting'];
+const COUNTS = ['checked', 'changed', 'unsure', 'waiting', 'to_undo'];
 
 const isRun = (value: unknown): value is CheckRun => {
     if (!isRecord(value) || !isRecord(value.counts)) return false;
@@ -42,6 +51,7 @@ const isUndone = (value: unknown): value is Undone =>
     isRecord(value) &&
     typeof value.undone === 'number' &&
     typeof value.left_added === 'number' &&
+    typeof value.to_undo === 'number' &&
     typeof value.more === 'boolean';
 
 export function createChecksClient(settings: SessionSettings) {

@@ -98,12 +98,20 @@ class Server {
         this.works = works;
     }
     private undone = 0;
+    /** Whether taking a check back fails after its first request. */
+    stuck = false;
     /** What one request about taking a check back gets through. */
-    private checks(method: string): { data: unknown } {
+    private checks(method: string): { status?: number; data: unknown } {
         const standing = this.works.filter((each) => each.checked);
         if (method === 'GET') {
-            const counts = { checked: 9, changed: 3, unsure: 1, waiting: 0 };
-            const state = standing.length ? 'done' : 'undone';
+            const counts = {
+                checked: 9,
+                changed: 3,
+                unsure: 1,
+                waiting: 0,
+                to_undo: standing.length,
+            };
+            const state = standing.length && !this.undone ? 'done' : 'undone';
             const run = {
                 run: uuid(900),
                 date: '2026-12-27T08:00:00Z',
@@ -113,11 +121,15 @@ class Server {
             };
             return { data: { runs: [{ ...run, state }] } };
         }
+        if (this.stuck && this.undone)
+            return { status: 503, data: { code: 'unavailable', message: 'Not just now.' } };
         const now = standing.slice(0, 2);
         for (const each of now) each.checked = null;
         this.undone += now.length;
         const more = standing.length > now.length;
-        return { data: { undone: this.undone, left_added: 1, left_as_edited: 0, more } };
+        const left = standing.length - now.length;
+        const done = { undone: this.undone, left_added: 1, left_as_edited: 0 };
+        return { data: { ...done, to_undo: left, more } };
     }
     private under(filter: string, search: string) {
         const words = search.toLowerCase().split(' ').filter(Boolean);
@@ -199,9 +211,8 @@ class Server {
         if (row && path.endsWith(row.id)) {
             if (data.revision !== row.revision)
                 return { status: 409, data: { code: 'changed', message: 'It has changed.' } };
-            const was = row.checked?.was ?? {};
             const edits = Object.entries(data.edits).filter(([, value]) => value !== null);
-            Object.assign(row, was, Object.fromEntries(edits), {
+            Object.assign(row, Object.fromEntries(edits), {
                 revision: row.revision + 1,
                 edited: edits.map(([name]) => name),
                 checked: null,
@@ -1001,7 +1012,12 @@ test('every draft of a list is published, and nothing without a yes', async () =
 });
 
 const checked = (was: NonNullable<Proposal['checked']>['was'], unsure = '') => ({
-    checked: { was, why: Object.keys(was).length ? 'title page' : '', unsure },
+    checked: {
+        was,
+        back: Object.fromEntries(Object.keys(was).map((name) => [name, null])),
+        why: Object.keys(was).length ? 'title page' : '',
+        unsure,
+    },
     edited: Object.keys(was) as Proposal['edited'],
 });
 
@@ -1034,6 +1050,31 @@ test('a row tells what an agent corrected, what stood there, and what it could n
     expect(said()).toBe('The details are as they were.');
 });
 
+test('taking one work back brings the correction that stood there before', async () => {
+    const one = work(1, { language: 'de', ...checked({ language: 'pl' }) });
+    one.checked!.back = { language: 'pl' };
+    await show(new Server([one]));
+    await press('Take back what the agent corrected: Work 1');
+    expect(sent().at(-1)!.data.edits).toEqual({ language: 'pl' });
+});
+
+test('a check that is taken back in part says so and can be taken back further', async () => {
+    const server = new Server([1, 2, 3].map((number) => work(number, checked({ title: 'Old' }))));
+    server.stuck = true;
+    await show(server, `&review=${SOURCE}&filter=by_agent`);
+    // The row that is being corrected is one of them: its old text must not be saved over the new.
+    await press('Edit: Work 1');
+    await press('Take back');
+    expect(host.textContent).toContain('Not just now.');
+    expect(host.textContent).toContain('Taken back in part, 1 work is left.');
+    expect(host.querySelector(`#fl-work-${uuid(1)}-title`)).toBeNull();
+
+    server.stuck = false;
+    await press('Take back');
+    expect(host.textContent).toContain('Taken back.');
+    expect(host.textContent).not.toContain('Not just now.');
+});
+
 test('what an agent checked has a list of its own, and a whole check can be taken back', async () => {
     const server = new Server([1, 2, 3].map((number) => work(number, checked({ title: 'Old' }))));
     await show(server, `&review=${SOURCE}&filter=by_agent`);
@@ -1048,10 +1089,10 @@ test('what an agent checked has a list of its own, and a whole check can be take
     // Corrections that somebody is typing are not thrown away unasked.
     await press('Edit: Work 1');
     await type(host.querySelector<HTMLInputElement>(`#fl-work-${uuid(1)}-title`)!, 'Typing');
-    mockConfirm.mockClear().mockResolvedValueOnce(false);
+    mockConfirm.mockClear().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
     await press('Take back');
-    expect(mockConfirm.mock.calls).toEqual([
-        [expect.objectContaining({ message: 'Leave without saving your corrections?' })],
+    expect(mockConfirm.mock.calls[1]).toEqual([
+        expect.objectContaining({ message: 'Leave without saving your corrections?' }),
     ]);
     expect(sent()).toHaveLength(0);
 
@@ -1088,4 +1129,13 @@ test('publisher and series can be corrected', async () => {
         series_index: '6',
     });
     expect(host.textContent).toContain('Hainish Cycle, 6');
+});
+
+test('a corrected number shows the series it belongs to', async () => {
+    await show(
+        new Server([
+            work(1, { series: 'Hainish Cycle', series_index: '4', edited: ['series_index'] }),
+        ]),
+    );
+    expect(host.textContent).toContain('Hainish Cycle, 4');
 });

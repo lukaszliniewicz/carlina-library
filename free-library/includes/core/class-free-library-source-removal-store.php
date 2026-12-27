@@ -214,6 +214,10 @@ final class Free_Library_Source_Removal_Store {
 			return null === $row;
 		}
 		$proposal = (int) $row['proposal_id'];
+		// What agents answered about it is found by its uuid, so it goes first.
+		if ( $this->table_there( $tables['check_works'] ) && null === $this->write( "DELETE FROM {$tables['check_works']} WHERE proposal_uuid = (SELECT proposal_uuid FROM {$tables['proposals']} WHERE id = %d)", array( $proposal ) ) ) {
+			return false;
+		}
 		return null !== $this->write( "DELETE FROM {$tables['members']} WHERE proposal_id = %d", array( $proposal ) )
 			&& null !== $this->write( "DELETE FROM {$tables['reservations']} WHERE id = %d", array( $reservation_id ) )
 			&& null !== $this->write( "DELETE FROM {$tables['proposals']} WHERE id = %d", array( $proposal ) );

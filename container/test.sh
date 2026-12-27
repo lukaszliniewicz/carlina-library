@@ -69,7 +69,7 @@ answers() { # name of the certificate
 	one exec -T --detach library timeout 30 openssl s_server -quiet -www -accept 4433 -key "/tmp/$1.key" -cert "/tmp/$1.crt"
 	sleep 2
 	# shellcheck disable=SC2016 # The dollar is PHP's.
-	one exec -T library library wp eval '$a = wp_remote_get( "https://localhost:4433/" ); echo is_wp_error( $a ) ? "refused" : "trusted";'
+	one exec -T library library wp eval '$a = wp_remote_get( "https://localhost:4433/" ); echo ! is_wp_error( $a ) ? "trusted" : ( false === strpos( $a->get_error_message(), "certificate" ) ? $a->get_error_message() : "refused" );'
 	one exec -T library pkill -f 's_server' || true
 }
 

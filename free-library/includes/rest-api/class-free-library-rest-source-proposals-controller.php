@@ -29,7 +29,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	/** Largest original sent when the server cannot resize. */
 	const MAX_ORIGINAL_COVER_BYTES = 204800;
 	/** Largest drawn page sent as it is. */
-	const MAX_PAGE_BYTES = 1048576;
+	const MAX_PAGE_BYTES = 368640;
 	/** How long the browser keeps a cover. */
 	const COVER_CACHE = 'private, max-age=86400';
 
@@ -190,7 +190,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		if ( $served || ! $result instanceof WP_REST_Response || ! $this->is_cover( $result, $request ) ) {
 			return $served;
 		}
-		$server->send_header( 'Cache-Control', self::COVER_CACHE );
+		$server->send_header( 'Cache-Control', $result->get_headers()['Cache-Control'] );
 		$server->remove_header( 'Expires' );
 		if ( 'HEAD' !== $request->get_method() ) {
 			echo $result->get_data(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Image bytes under an image content type and nosniff.
@@ -229,6 +229,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'search'         => $request->get_param( 'search' ) ?? '',
 				'page'           => self::number( $request->get_param( 'page' ) ?? 1 ),
 				'per_page'       => self::number( $request->get_param( 'per_page' ) ?? 50 ),
+				'up_to_id'       => $request->get_param( 'up_to_id' ),
 			)
 		);
 		if ( 'ok' !== $result['state'] ) {
@@ -315,7 +316,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		$response->header( 'Content-Type', $small['mime'] );
 		$response->header( 'Content-Length', (string) strlen( $small['bytes'] ) );
 		$response->header( 'X-Content-Type-Options', 'nosniff' );
-		$response->header( 'Cache-Control', self::COVER_CACHE );
+		// The text of a book stays nowhere, a small cover for a day.
+		$response->header( 'Cache-Control', null === $page ? self::COVER_CACHE : 'private, no-store' );
 		return $response;
 	}
 
@@ -396,7 +398,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		if ( null !== $not_ready ) {
 			return $not_ready;
 		}
-		$result = $this->review_store()->edit(
+		$edit   = fn(): array => $this->review_store()->edit(
 			array(
 				'schema_version' => 1,
 				'proposal_id'    => (string) $request['uuid'],
@@ -405,10 +407,11 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'actor'          => (int) get_current_user_id(),
 			)
 		);
+		$checks = $this->checks();
+		$result = null === $checks ? $edit() : $checks->by_person( (string) $request['uuid'], array_keys( (array) $request->get_param( 'edits' ) ), $edit );
 		if ( 'ok' !== $result['state'] ) {
 			return $this->refusal( $result );
 		}
-		$this->checks()?->settle( (string) $request['uuid'], array_keys( (array) $request->get_param( 'edits' ) ) );
 		return $this->answer_rows( $this->saved_rows( array( (string) $request['uuid'] ) ) );
 	}
 

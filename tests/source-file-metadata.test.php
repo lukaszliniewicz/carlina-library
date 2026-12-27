@@ -189,6 +189,7 @@ $spine    = '';
 for ( $i = 1; $i <= 12; $i++ ) {
 	$body = array(
 		1  => '<style>p { color: red }</style><h1>The Glass Orchard</h1><p>by Ivo &amp; Ren</p>',
+		2  => '<script src="a.js"/><p>For Mira.</p><style type="text/css" /><p>Second page.</p>',
 		11 => '<p>An ordinary late chapter.</p>',
 		12 => '<p>Copyright © 2009 Invented Press</p>',
 	)[ $i ] ?? "<p>Chapter {$i}.</p>";
@@ -202,6 +203,7 @@ $text = Free_Library_EPUB_Extractor::read_text( $book );
 unlink( $book );
 metadata_assert_same( true, str_contains( $text, 'The Glass Orchard' ) && str_contains( $text, 'Ivo & Ren' ) && str_contains( $text, 'Chapter 9.' ) && str_contains( $text, 'Invented Press' ), 'The first nine documents and the copyright page: ' . $text );
 metadata_assert_same( false, str_contains( $text, 'late chapter' ) || str_contains( $text, 'color' ) || str_contains( $text, '<' ), 'Nothing else, and no markup or styles.' );
+metadata_assert_same( true, str_contains( $text, 'For Mira.' ) && str_contains( $text, 'Second page.' ), 'An empty script or style ends where it stands.' );
 metadata_assert_same( '', Free_Library_EPUB_Extractor::read_text( __FILE__ ), 'What is no EPUB gives no text.' );
 
 // pdfinfo and pdftotext output as captured; these run without Poppler.

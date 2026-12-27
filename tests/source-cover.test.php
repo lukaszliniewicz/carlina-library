@@ -41,6 +41,9 @@ final class WP_REST_Response {
 	public function get_data(): mixed {
 		return $this->data;
 	}
+	public function get_headers(): array {
+		return $this->headers;
+	}
 }
 final class WP_REST_Request implements ArrayAccess {
 	public function __construct( private string $route, private array $params, private string $method = 'GET' ) {}
@@ -378,6 +381,16 @@ cover_same( $headers, $response->headers, 'its headers, which the no-store filte
 cover_same( array( array( 'Cache-Control' => 'private, max-age=86400' ), array( 'Expires' ) ), array( $server->headers, $server->removed ), 'WordPress no-cache headers are replaced' );
 list( , $served, $body ) = $get( 'HEAD' );
 cover_same( array( true, '' ), array( $served, $body ), 'no body for HEAD' );
+
+// A page of a book is kept nowhere.
+$review->row = $paged( $only, 'epub', array( 'embedded_in' => $only ) );
+$page_route = '/free-library/v1/source-proposals/' . $uuid . '/pages/1';
+$page       = new WP_REST_Request( $page_route, array( 'uuid' => $uuid, 'page' => '1' ) );
+$response   = $GLOBALS['filters']['rest_post_dispatch']( $controller->get_page( $page ), null, $page );
+$server     = new WP_REST_Server();
+ob_start();
+$served = $GLOBALS['filters']['rest_pre_serve_request']( false, $response, $page, $server );
+cover_same( array( 200, true, $png, 'private, no-store', 'private, no-store' ), array( $response->status, $served, ob_get_clean(), $response->headers['Cache-Control'], $server->headers['Cache-Control'] ), 'a page of a book stays in no cache' );
 
 $review->row               = $of( $file( 'large.png', str_pad( $png, 204800, "\0" ) ) );
 list( $response, $served ) = $get();

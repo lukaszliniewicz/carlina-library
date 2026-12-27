@@ -28,7 +28,7 @@ const linkClass =
 /** A publisher or a series that somebody entered for a scanned work. */
 const filing = (row: Proposal) => ({
     publisher: row.edited.includes('publisher') ? row.publisher : null,
-    ...(row.edited.includes('series')
+    ...(row.edited.includes('series') || row.edited.includes('series_index')
         ? { series: row.series, series_index: row.series_index }
         : {}),
 });
