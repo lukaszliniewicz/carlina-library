@@ -26,7 +26,8 @@ function plugin_start( string $wordpress, string $without = '' ): string {
 		try { require $argv[2]; } catch ( Exception $error ) { echo $error->getMessage(); }
 		if ( isset( $notices['admin_notices'], $notices['network_admin_notices'] ) ) { $notices['admin_notices'](); }
 		PHP;
-	return trim( strip_tags( (string) shell_exec( implode( ' ', array_map( 'escapeshellarg', array( PHP_BINARY, '-d', 'disable_functions=' . $without, '-r', $code, $wordpress, dirname( __DIR__ ) . '/free-library/free-library.php' ) ) ) ) ) );
+	// A cache of compiled code would remember the function from the case before.
+	return trim( strip_tags( (string) shell_exec( implode( ' ', array_map( 'escapeshellarg', array( PHP_BINARY, '-d', 'opcache.enable_cli=0', '-d', 'disable_functions=' . $without, '-r', $code, $wordpress, dirname( __DIR__ ) . '/free-library/free-library.php' ) ) ) ) ) );
 }
 foreach (
 	array(
