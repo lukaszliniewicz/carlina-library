@@ -40,6 +40,12 @@ export default function CatalogueIntro() {
         setEditing(false);
         setDirty(false);
     };
+    if (settings.hide_catalogue_intro)
+        return (
+            <h1 lang={textLang} className="sr-only">
+                {presentation?.catalogue_name ?? productName()}
+            </h1>
+        );
     return (
         <header className="max-w-3xl">
             <div className="flex items-start gap-3">

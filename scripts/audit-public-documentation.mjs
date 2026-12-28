@@ -10,6 +10,11 @@ const publicClassifications = new Set(['public', 'public_runtime_document', 'pub
 const policyId = 'DOCS-004';
 const referenceHosts = new Set([
     'react.dev',
+    'caddyserver.com',
+    'developers.cloudflare.com',
+    'tailscale.com',
+    // The name in the guide's example, which nobody has.
+    'your-tailnet.ts.net',
     'developer.wordpress.org',
     'developers.google.com',
     'dev.mysql.com',

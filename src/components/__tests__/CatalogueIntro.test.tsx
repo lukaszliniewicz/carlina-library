@@ -71,6 +71,24 @@ it('omits the language attribute when the copy is in the interface language', ()
     expect(mount.querySelector('p')?.hasAttribute('lang')).toBe(false);
 });
 
+it('leaves the room to the books when the introduction is switched off', () => {
+    mockSettings.presentation = {
+        catalogue_name: 'Biblioteka',
+        catalogue_summary: 'Zasoby biblioteki.',
+        display_language: 'pl',
+    };
+    mockSettings.hide_catalogue_intro = true;
+    try {
+        act(() => root.render(<CatalogueIntro />));
+        // The heading stays for screen readers.
+        expect(mount.querySelector('h1')?.className).toBe('sr-only');
+        expect(mount.querySelector('h1')?.getAttribute('lang')).toBe('pl');
+        expect(mount.textContent).toBe('Biblioteka');
+    } finally {
+        delete mockSettings.hide_catalogue_intro;
+    }
+});
+
 it('leaves stored copy from older bootstraps untouched', () => {
     mockSettings.presentation = {
         catalogue_name: 'Free Library',

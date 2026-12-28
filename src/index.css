@@ -80,7 +80,10 @@
             --free-library-theme-color-border,
             var(--iarf-color-border, var(--wp--preset--color--border, #d1d5db))
         );
-        --free-library-color-border-subtle: var(--free-library-theme-color-border-subtle, #e5e7eb);
+        --free-library-color-border-subtle: var(
+            --free-library-theme-color-border-subtle,
+            var(--iarf-appearance-border, #e5e7eb)
+        );
         --free-library-color-surface: var(
             --free-library-theme-color-surface,
             var(--iarf-color-surface, var(--wp--preset--color--white, #ffffff))
@@ -357,15 +360,15 @@
 
     /* Default / Secondary Button */
     .free-library-app-scope .button {
-        background-color: #fff;
-        color: #374151; /* Gray-700 */
-        border: 1px solid #e5e7eb; /* Very subtle border */
+        background-color: var(--iarf-appearance-surface, #fff);
+        color: var(--iarf-appearance-text, #374151);
+        border: 1px solid var(--iarf-appearance-border, #e5e7eb);
     }
 
     .free-library-app-scope .button:hover {
-        background-color: #f9fafb;
-        color: #111827;
-        border-color: #d1d5db;
+        background-color: var(--iarf-appearance-sunken, #f9fafb);
+        color: var(--iarf-appearance-text, #111827);
+        border-color: var(--iarf-appearance-control-border, #d1d5db);
         transform: translateY(-1px);
         box-shadow:
             0 4px 6px -1px rgba(0, 0, 0, 0.1),
@@ -374,8 +377,8 @@
 
     /* Primary Button */
     .free-library-app-scope .button-primary {
-        background-color: #2563eb; /* Blue-600 */
-        color: #ffffff !important;
+        background-color: var(--iarf-appearance-action, #2563eb);
+        color: var(--iarf-appearance-on-action, #ffffff) !important;
         border: 1px solid transparent;
     }
 
@@ -384,7 +387,7 @@
     }
 
     .free-library-app-scope .button-primary:hover {
-        background-color: #1d4ed8; /* Blue-700 */
+        background-color: var(--iarf-appearance-action-hover, #1d4ed8);
         box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
     }
 
@@ -444,7 +447,7 @@
     }
 
     .free-library-modal-content {
-        background-color: #ffffff;
+        background-color: var(--iarf-appearance-surface, #ffffff);
         border-radius: 0.75rem;
         box-shadow:
             0 20px 25px -5px rgba(0, 0, 0, 0.1),
@@ -513,7 +516,7 @@
         height: 2.75rem;
         align-items: center;
         justify-content: center;
-        color: #9ca3af;
+        color: var(--iarf-appearance-muted, #6b7280);
         cursor: pointer;
         font-size: 1.5rem;
         line-height: 1;
@@ -522,13 +525,13 @@
     }
 
     .free-library-modal-close:hover {
-        color: #111827;
+        color: var(--iarf-appearance-text, #111827);
     }
 
     .free-library-modal-content h4 {
         font-size: 1.25rem;
         font-weight: 700;
-        color: #111827;
+        color: var(--iarf-appearance-text, #111827);
         margin-top: 0;
         margin-bottom: 1rem;
         padding-right: 2rem; /* Make space for close button */
@@ -924,10 +927,10 @@
     width: 100%;
     margin-top: 0.4rem;
     padding: 0.625rem;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--iarf-appearance-control-border, #cbd5e1);
     border-radius: 0.5rem;
-    background: #fff;
-    color: #334155;
+    background: var(--iarf-appearance-surface, #fff);
+    color: var(--iarf-appearance-text, #334155);
     font: inherit;
     font-weight: 400;
 }

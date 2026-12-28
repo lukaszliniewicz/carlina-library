@@ -2509,7 +2509,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
 
                 <main
                     ref={listScroller}
-                    className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pb-4 pt-3 sm:rounded-lg sm:border sm:fl-bg-surface sm:pt-4 sm:shadow-sm"
+                    className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pb-4 pt-3 sm:rounded-lg sm:border fl-border-border sm:fl-bg-surface sm:pt-4 sm:shadow-sm"
                 >
                     {failedWorkspaceFamilies.length > 0 && (
                         <div

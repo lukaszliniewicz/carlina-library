@@ -42,7 +42,8 @@ everything also works without it: `docker compose up -d`, for example, and
 
 ## Your books
 
-There are three ways, and they can be combined.
+There are four ways, and they can be combined. Any number of folders and servers
+can be sources at the same time.
 
 - **A folder on this computer.** Set `LIBRARY_BOOKS` in `.env`, run
   `./library start` again and add the folder under Library Management >
@@ -52,6 +53,8 @@ There are three ways, and they can be combined.
   that lets containers read it: `chcon -Rt container_file_t <folder>`.
   Docker makes an empty folder where it finds none, so look for a misspelt name
   if the library says that the folder is not reachable.
+- **A network share**, from a NAS or another computer. See
+  [below](#network-shares).
 - **A Nextcloud, or S3 storage.** Connect it under Sources. A server with an
   address in your own network has to be named in `LIBRARY_PRIVATE_HOSTS` first.
   It still needs HTTPS. If its certificate comes from an authority of your own,
@@ -60,13 +63,57 @@ There are three ways, and they can be combined.
   certificate is installed.
 - **Uploads**, one at a time or many.
 
+### Network shares
+
+The library reads a share like any other folder, once the server has mounted it.
+Make one folder for everything the library may read, with a folder in it for each
+share:
+
+```bash
+sudo mkdir -p /media/library/nas
+```
+
+Mount the share there with a line in the system's file `fstab`. For Windows
+shares and most NAS devices (SMB, package `cifs-utils`):
+
+```
+//<nas>/books /media/library/nas cifs ro,soft,uid=33,credentials=<login file>,_netdev,nofail 0 0
+```
+
+The login file holds the lines `username=…` and `password=…`. Make it as root,
+readable for root alone (`chmod 600`), with no space in its path.
+
+For NFS (package `nfs-common` or `nfs-utils`):
+
+```
+<nas>:/books /media/library/nas nfs ro,soft,_netdev,nofail 0 0
+```
+
+On systems with SELinux add `context=system_u:object_r:container_file_t:s0` to
+the options. `sudo mount -a` mounts it at once. Then set in `.env`, and run
+`./library start` again:
+
+```bash
+LIBRARY_BOOKS=/media/library
+LIBRARY_SHARES=yes
+```
+
+The second line lets the library see a share that is mounted later, for example
+because the NAS wakes up after the server. Without it the library has to be
+started again each time. It works on Linux, and with a `compose.yaml` from
+1.7.197 or later: an update brings a new image, not a new `compose.yaml`, so
+fetch that file again if yours is older.
+
+Under Library Management > Sources, "Add a folder" then shows `nas` beside the
+other folders. While the share cannot be reached, its books stay in the catalogue
+but do not open, and a scan ends without a change.
+
 ## A name and HTTPS
 
-As it comes, the library answers only on the computer it runs on. To read from
-other devices, put a web server with a certificate in front (Caddy, nginx or
-Traefik) that passes requests to `127.0.0.1:8080`, and set
-`LIBRARY_ADDRESS=https://books.example.org`. Let it pass large files:
-in nginx, `client_max_body_size 1040m;` and `proxy_read_timeout 300s;`.
+As it comes, the library answers only on the computer it runs on.
+[Reaching your library from elsewhere](ACCESS.md) shows how to open it for your
+other devices, for people you know or for everybody, with Tailscale, a domain or
+Cloudflare Tunnel.
 
 Reading apps and agents need HTTPS. The one exception is `http://localhost`.
 

@@ -666,7 +666,10 @@ test('a library for one person is ready after two questions and one button', asy
     expect(site.calls).toEqual(['run']);
     expect(mockConfirm).not.toHaveBeenCalled();
     expect(title()).toBe('Mine is ready');
-    expect(buttons().map((each) => each.textContent)).toEqual(['Connect your Nextcloud']);
+    expect(buttons().map((each) => each.textContent)).toEqual([
+        'Connect your Nextcloud',
+        'Connect an assistant',
+    ]);
     expect(links()).toEqual(['Open the catalogue']);
     expect(finished).toHaveBeenCalledTimes(1);
     expect(window.sessionStorage.length).toBe(0);

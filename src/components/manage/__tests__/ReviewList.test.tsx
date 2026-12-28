@@ -546,6 +546,30 @@ test('all of them are decided in as many requests as it takes, without what came
     expect(titles()).toEqual(['Work 513']);
 });
 
+test('everything that was found can be added with one button, after a question', async () => {
+    const server = new Server(Array.from({ length: 512 }, (_each, index) => work(index + 1)));
+    await show(server);
+    mockConfirm.mockResolvedValueOnce(false);
+    await press('Add all 512 as drafts');
+    expect(sent()).toHaveLength(0);
+    mockConfirm.mockResolvedValueOnce(true);
+    await press('Add all 512 as drafts');
+    expect(mockConfirm).toHaveBeenLastCalledWith(
+        expect.objectContaining({ message: expect.stringContaining('Add 512 works as drafts?') }),
+    );
+    expect(sent()[0]?.data).toEqual({
+        action: 'accept',
+        all: { source: SOURCE, filter: 'to_review', search: '', up_to_id: '512' },
+    });
+});
+
+test('the button for all of them steps back while single works are chosen', async () => {
+    await show(new Server([work(1), work(2)]));
+    expect(host.textContent).toContain('Add all 2 as drafts');
+    await tick('fl-tick-page');
+    expect(host.textContent).not.toContain('Add all 2 as drafts');
+});
+
 test('what was done before a request failed is told with the failure', async () => {
     const server = new Server(Array.from({ length: 512 }, (_each, index) => work(index + 1)));
     await show(server);

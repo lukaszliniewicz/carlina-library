@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "ja",
-  "po_sha256": "868dae86e5f5b230eb1b670fff2c59201357015d252649568e313f1cb615c086",
+  "po_sha256": "facd6feb8f5618c63b77bd5d56851069c20fde625d781a865409d2a502e95746",
   "nplurals": 1,
   "entries": [
     {
@@ -18658,6 +18658,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "567bf1c8c8",
+      "msgctxt": null,
+      "msgid": "How to reach the library from elsewhere",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/ui/ReachNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ほかの場所からライブラリーに接続する方法",
+      "msgstr_plural": null
+    },
+    {
       "id": "567eb036cc",
       "msgctxt": null,
       "msgid": "Uploaded to Google Drive",
@@ -27326,6 +27339,23 @@
       ],
       "flags": [],
       "msgstr": "接続またはアカウントが変更されました。目次を読み込むにはライブラリを再読み込みしてください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7ddbdb2df0",
+      "msgctxt": null,
+      "msgid": "The library answers at %s, which opens on this computer only. Nobody else can use this address yet.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of the library, such as http://localhost:8080."
+      ],
+      "files": [
+        "src/components/ui/ReachNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "ライブラリーのアドレスは %s で、このコンピューターでしか開けません。ほかの人はまだこのアドレスを使えません。",
       "msgstr_plural": null
     },
     {

@@ -7,6 +7,7 @@ export interface LibrarySettingsValues {
     /** Missing where the site has its own way to take in members. */
     invitations_enabled?: boolean;
     reading_apps_enabled: boolean;
+    hide_catalogue_intro: boolean;
     localization_enabled: boolean;
     variant_player_enabled: boolean;
     video_stream_provider: string;

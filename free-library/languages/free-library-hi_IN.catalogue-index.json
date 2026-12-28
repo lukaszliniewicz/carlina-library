@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "hi_IN",
-  "po_sha256": "a56661f943bf70d4113150f494c5c7995e14f9efd6e2ef683af0b18b1549a3e4",
+  "po_sha256": "ac43c1ee926c4e98024e2fda6f14f432bbd9e1e65ae4197081cf34f8014de19f",
   "nplurals": 2,
   "entries": [
     {
@@ -18681,6 +18681,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "567bf1c8c8",
+      "msgctxt": null,
+      "msgid": "How to reach the library from elsewhere",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/ui/ReachNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "लाइब्रेरी तक कहीं और से कैसे पहुँचें",
+      "msgstr_plural": null
+    },
+    {
       "id": "567eb036cc",
       "msgctxt": null,
       "msgid": "Uploaded to Google Drive",
@@ -27364,6 +27377,23 @@
       ],
       "flags": [],
       "msgstr": "आपका कनेक्शन या खाता बदल गया है। सामग्री लोड करने के लिए लाइब्रेरी फिर से लोड करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7ddbdb2df0",
+      "msgctxt": null,
+      "msgid": "The library answers at %s, which opens on this computer only. Nobody else can use this address yet.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of the library, such as http://localhost:8080."
+      ],
+      "files": [
+        "src/components/ui/ReachNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "लाइब्रेरी %s पर मिलती है, जो केवल इसी कंप्यूटर पर खुलता है। अभी कोई और इस पते का उपयोग नहीं कर सकता।",
       "msgstr_plural": null
     },
     {

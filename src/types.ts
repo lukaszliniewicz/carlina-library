@@ -90,6 +90,8 @@ export interface FreeLibrarySettings {
     can_manage_files?: boolean;
     /** Members may connect reading apps (ADR-0192). */
     reading_apps?: boolean;
+    /** The catalogue starts with its search box, without heading and description. */
+    hide_catalogue_intro?: boolean;
     settings_url?: string;
     setup_css_url?: string;
     management_entry?: boolean;

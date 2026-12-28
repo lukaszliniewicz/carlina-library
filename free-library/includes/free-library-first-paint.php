@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * (`presentation`), in the page's language where it is translated, marked
  * with its own language where it is not, exactly as `CatalogueIntro` does.
  *
- * @return array{kind:string,title:string,summary:string,lang:string,manage:bool}
+ * @return array{kind:string,title:string,summary:string,lang:string,manage:bool,hidden:bool}
  */
 function free_library_first_paint_catalogue(): array {
 	$presentation = null;
@@ -42,6 +42,7 @@ function free_library_first_paint_catalogue(): array {
 		'summary' => $summary,
 		'lang'    => '' !== $display && '' !== $page && free_library_first_paint_primary_language( $display ) !== $page ? $display : '',
 		'manage'  => function_exists( 'current_user_can' ) && current_user_can( 'manage_options' ),
+		'hidden'  => function_exists( 'get_option' ) && (bool) get_option( 'free_library_hide_catalogue_intro', false ),
 	);
 }
 
@@ -317,6 +318,10 @@ function free_library_first_paint_lang_attribute( $tag ): string {
  */
 function free_library_render_first_paint_intro( array $content ): string {
 	$lang = free_library_first_paint_lang_attribute( $content['lang'] ?? '' );
+	if ( ! empty( $content['hidden'] ) ) {
+		// The page keeps its heading for screen readers; the books get the room.
+		return '<h1 class="screen-reader-text free-library-boot__hidden"' . $lang . '>' . esc_html( (string) ( $content['title'] ?? '' ) ) . '</h1>';
+	}
 	// A manager's edit button sits beside the heading and narrows it.
 	$tool = ! empty( $content['manage'] ) ? '<span class="free-library-boot__intro-tool" aria-hidden="true"></span>' : '';
 	return '<header class="free-library-boot__intro">'

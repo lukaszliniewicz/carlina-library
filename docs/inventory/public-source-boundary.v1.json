@@ -105,6 +105,12 @@
             "classification": "public"
         },
         {
+            "id": "access-document",
+            "match": "docs/ACCESS.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
             "id": "container-document",
             "match": "docs/CONTAINER.md",
             "match_type": "exact",

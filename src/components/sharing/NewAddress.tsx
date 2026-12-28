@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { primaryButtonClass } from '../ui/buttonStyles';
+import { ReachNote } from '../ui/ReachNote';
 
 export const inputClass =
     'min-h-[44px] w-full rounded border fl-border-control-border fl-bg-surface px-3 text-sm fl-text-text';
@@ -49,6 +50,7 @@ export function NewAddress({ label, url }: { label: string; url: string }) {
             <p role="status" className="m-0 mt-1 text-xs fl-text-muted">
                 {said}
             </p>
+            <ReachNote />
         </div>
     );
 }

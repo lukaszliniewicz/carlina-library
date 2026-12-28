@@ -206,7 +206,7 @@ export function ReviewList({
         }
     };
 
-    const decide = (action: ProposalAction, these: Proposal[] = chosen) =>
+    const decide = (action: ProposalAction, these: Proposal[] = chosen, all = everything) =>
         work(async () => {
             if (!list) return '';
             const finish = (done: number, changed: number) => {
@@ -214,7 +214,7 @@ export function ReviewList({
                 if (action === 'accept' || action === 'take_back') underway.current = sentence;
                 return sentence;
             };
-            if (!everything) {
+            if (!all) {
                 const answer = await client.decide(action, these);
                 return finish(answer.done, answer.changed_count);
             }
@@ -285,23 +285,24 @@ export function ReviewList({
         return () => setSaid((before) => (before === underway.current ? '' : before));
     }, [moving]);
 
-    const addAll = async () => {
+    const addThese = async (all = everything) => {
+        const many = all ? total : number;
         const sure =
-            !everything ||
+            !all ||
             (await confirm({
                 message: sprintf(
                     /* translators: %s: number of works. */
                     _n(
                         'Add %s work as a draft? Only people who look after the Library see it until it is published, and you can take it back.',
                         'Add %s works as drafts? Only people who look after the Library see them until they are published, and you can take them back.',
-                        number,
+                        many,
                         'free-library',
                     ),
-                    count(number),
+                    count(many),
                 ),
                 confirmLabel: __('Add them', 'free-library'),
             }));
-        if (sure) await decide('accept');
+        if (sure) await decide('accept', chosen, all);
     };
     const takeBack = async () => {
         const sure = await confirm({
@@ -515,6 +516,20 @@ export function ReviewList({
                                 )}
                             </button>
                         )}
+                        {filter === 'to_review' && number === 0 && total > 1 && (
+                            <button
+                                type="button"
+                                className={`${secondaryButtonClass} ms-auto`}
+                                disabled={busy}
+                                onClick={() => void addThese(true)}
+                            >
+                                {sprintf(
+                                    /* translators: %s: number of works, two or more. */
+                                    __('Add all %s as drafts', 'free-library'),
+                                    count(total),
+                                )}
+                            </button>
+                        )}
                     </div>
                     <ul
                         ref={holder}
@@ -627,7 +642,7 @@ export function ReviewList({
                                     type="button"
                                     className={primaryButtonClass}
                                     disabled={working}
-                                    onClick={() => void addAll()}
+                                    onClick={() => void addThese()}
                                 >
                                     {__('Add as drafts', 'free-library')}
                                 </button>

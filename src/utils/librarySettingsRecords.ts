@@ -47,6 +47,7 @@ function values(value: unknown): LibrarySettingsValues {
             ? {}
             : { invitations_enabled: flag(row.invitations_enabled) }),
         reading_apps_enabled: flag(row.reading_apps_enabled),
+        hide_catalogue_intro: flag(row.hide_catalogue_intro),
         localization_enabled: flag(row.localization_enabled),
         variant_player_enabled: flag(row.variant_player_enabled),
         video_stream_provider: text(row.video_stream_provider),

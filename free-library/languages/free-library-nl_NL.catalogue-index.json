@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "nl_NL",
-  "po_sha256": "176472daf7a73bf5e1cdc8272c7bebd4128932bc8d527c574516e8faa23dc489",
+  "po_sha256": "1ad713dbe97ed2bec93ee6fe9e4a94bc9484c2c21cde5cfcba166eabd74178bb",
   "nplurals": 2,
   "entries": [
     {
@@ -18681,6 +18681,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "567bf1c8c8",
+      "msgctxt": null,
+      "msgid": "How to reach the library from elsewhere",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/ui/ReachNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zo bereik je de bibliotheek vanaf een andere plek",
+      "msgstr_plural": null
+    },
+    {
       "id": "567eb036cc",
       "msgctxt": null,
       "msgid": "Uploaded to Google Drive",
@@ -27364,6 +27377,23 @@
       ],
       "flags": [],
       "msgstr": "Je account of verbinding is gewijzigd. Laad de Bibliotheek opnieuw om de inhoud te laden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7ddbdb2df0",
+      "msgctxt": null,
+      "msgid": "The library answers at %s, which opens on this computer only. Nobody else can use this address yet.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of the library, such as http://localhost:8080."
+      ],
+      "files": [
+        "src/components/ui/ReachNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "De bibliotheek is bereikbaar op %s, en dat adres opent alleen op deze computer. Niemand anders kan dit adres nu gebruiken.",
       "msgstr_plural": null
     },
     {
