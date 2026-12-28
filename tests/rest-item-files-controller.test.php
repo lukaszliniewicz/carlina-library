@@ -26,6 +26,11 @@ function free_library_user_can_edit_item( $item_id, $params = array(), $actor_id
 	unset( $item_id, $params );
 	return $GLOBALS['item_file_edit_allowed'] && 7 === (int) $actor_id;
 }
+function free_library_get_item_for_permissions( $item_id ) { return (object) array( 'id' => $item_id ); }
+/** Works above 900 are out of reach of the account (ADR-0220). */
+final class Free_Library_Policy_Service {
+	public static function conceals_item( $item, int $user = 0 ): bool { unset( $user ); return $item->id > 900; }
+}
 function register_rest_route( $namespace, $route, $handlers ) {
 	$GLOBALS['item_file_routes'][ $namespace . $route ] = $handlers;
 }
@@ -151,6 +156,8 @@ item_file_assert( is_wp_error( $controller->edit_permissions_check( $permission_
 $GLOBALS['item_file_logged_in'] = true;
 $GLOBALS['item_file_edit_allowed'] = false;
 item_file_assert( is_wp_error( $controller->edit_permissions_check( $permission_request ) ), 'A non-editor should fail the common route gate.' );
+$hidden_request = new WP_REST_Request( array( 'id' => 901 ) );
+item_file_assert( array( 'rest_forbidden', 'rest_item_not_found' ) === array( $controller->edit_permissions_check( $permission_request )->get_error_code(), $controller->edit_permissions_check( $hidden_request )->get_error_code() ), 'A work out of reach is refused as if it were not there.' );
 $GLOBALS['item_file_edit_allowed'] = true;
 
 $commands = array(

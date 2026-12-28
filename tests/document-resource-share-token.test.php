@@ -103,6 +103,10 @@ final class Free_Library_Database {
 }
 
 final class Free_Library_Policy_Service {
+	/** Nobody is limited here, unless a test says so (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return ! empty( $GLOBALS['st_conceals'] );
+	}
 	private static function granted( $item, $share_token ) {
 		$item = is_array( $item ) ? (object) $item : $item;
 		if ( ! empty( $item->lms_owned ) ) {
@@ -652,6 +656,16 @@ $malformed_bibliographies = array(
 		),
 	),
 );
+// The sources of a work that a link opened do not know the link. An account with a limit is told that there is no such work.
+foreach ( array( array( true, 'bibliography_item_not_found', 404, true ), array( true, 'bibliography_unavailable', 500, false ), array( false, 'bibliography_item_not_found', 404, false ) ) as list( $limited, $code, $status, $opens ) ) {
+	st_reset();
+	st_item( 205, array( 'sharing_token' => 'secret-abc' ) );
+	$GLOBALS['st_conceals']              = $limited;
+	$GLOBALS['st_bibliography_override'] = new WP_Error( $code, '', array( 'status' => $status ) );
+	$result                              = Free_Library_Document_Resource_Service::describe( 205, 0, array(), 'view', 'secret-abc' );
+	st_assert( $opens !== is_wp_error( $result ), 'a work opened by a link comes without its sources, and only then: ' . $code );
+	$GLOBALS['st_conceals'] = false;
+}
 foreach ( $malformed_bibliographies as $bibliography_override ) {
 	st_reset();
 	st_item( 205, array( 'sharing_token' => 'secret-abc' ) );

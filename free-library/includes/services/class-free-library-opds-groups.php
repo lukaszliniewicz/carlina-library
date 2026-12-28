@@ -75,7 +75,11 @@ final class Free_Library_OPDS_Groups {
 		$collections = $db->get_table_name( 'collections' );
 		$items       = $db->get_table_name( 'items' );
 		$relations   = $db->get_table_name( 'collection_relationships' );
-		$scope       = Free_Library_Policy_Service::begin_collection_discovery()->initial_predicates();
+		$discovery   = Free_Library_Policy_Service::begin_collection_discovery();
+		if ( ! $discovery->is_valid() ) {
+			return new WP_Error( 'db_error', '', array( 'status' => 500 ) );
+		}
+		$scope       = $discovery->initial_predicates();
 		$sql         = "SELECT c.* FROM {$collections} c WHERE " . ( $scope['where'] ? implode( ' AND ', $scope['where'] ) : '1 = 1' ) . ' ORDER BY c.title ASC, c.id ASC';
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed identifiers and policy-owned predicates; values are prepared.
 		$rows   = $wpdb->get_results( $scope['query_params'] ? $wpdb->prepare( $sql, $scope['query_params'] ) : $sql );

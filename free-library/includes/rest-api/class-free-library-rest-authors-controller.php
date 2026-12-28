@@ -893,10 +893,12 @@ class Free_Library_REST_Authors_Controller {
 		}
 
 		if ( ! $read_context['is_editor'] ) {
-			$author_scope = Free_Library_Policy_Service::begin_anonymous_index_query(
-				array( 'top_level' => false )
-			);
-			$where[]      = $author_scope->author_exists_predicate( $authors_table );
+			$found = Free_Library_Policy_Service::authors_sql( $authors_table );
+			if ( null === $found ) {
+				return $this->author_list_read_error();
+			}
+			$where[] = $found['sql'];
+			array_push( $params, ...$found['query_params'] );
 		}
 
 		if ( ! empty( $where ) ) {
@@ -918,13 +920,13 @@ class Free_Library_REST_Authors_Controller {
 		}
 
 		try {
-			$count_query = $wpdb->prepare( $count_sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed SELECT and filters use a policy-owned placeholder-free predicate; identifiers and values are bound.
+			$count_query = $wpdb->prepare( $count_sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed SELECT and filters use a policy-owned predicate; identifiers and all values are bound.
 			if ( ! is_string( $count_query ) || '' === trim( $count_query ) || ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 				return $this->author_list_read_error();
 			}
 
 			$wpdb->last_error = '';
-			$count_result     = $wpdb->get_var( $count_query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared immediately above and admitted as a nonempty string on the same driver; the policy compiler adds no request values or placeholders.
+			$count_result     = $wpdb->get_var( $count_query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared immediately above and admitted as a nonempty string on the same driver; the values of the policy predicate are bound with it.
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context, true ) ) {
 				return $this->author_list_read_error();
 			}
@@ -948,13 +950,13 @@ class Free_Library_REST_Authors_Controller {
 		$params[] = $input['offset'];
 
 		try {
-			$page_query = $wpdb->prepare( $sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed SELECT and filters use a policy-owned placeholder-free predicate; identifiers and values are bound.
+			$page_query = $wpdb->prepare( $sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed SELECT and filters use a policy-owned predicate; identifiers and all values are bound.
 			if ( ! is_string( $page_query ) || '' === trim( $page_query ) || ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 				return $this->author_list_read_error();
 			}
 
 			$wpdb->last_error = '';
-			$authors          = $wpdb->get_results( $page_query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared immediately above with bound identifiers, filters and pagination, then admitted on the same driver; the policy predicate is placeholder-free.
+			$authors          = $wpdb->get_results( $page_query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared immediately above with bound identifiers, filters and pagination, then admitted on the same driver; the values of the policy predicate are bound with them.
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context, true ) ) {
 				return $this->author_list_read_error();
 			}

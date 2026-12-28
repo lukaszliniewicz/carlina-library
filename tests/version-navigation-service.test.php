@@ -88,6 +88,10 @@ if ( ! function_exists( 'free_library_reader_format_for_version' ) ) {
 	}
 }
 final class Free_Library_Policy_Service {
+	/** Nobody is limited here (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return false;
+	}
 	/** Record the explicit principal passed to the canonical policy call.
 	 *
 	 * @param mixed  $item Canonical item fixture.

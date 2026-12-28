@@ -597,7 +597,7 @@ function free_library_user_can_attach_item_to_collection( mixed $item_or_id, mix
 		return false;
 	}
 
-	if ( 'publish' === ( $item->status ?? 'publish' ) && 'public' === ( $item->visibility ?? 'public' ) ) {
+	if ( 'publish' === ( $item->status ?? 'publish' ) && 'public' === ( $item->visibility ?? 'public' ) && ! Free_Library_Policy_Service::conceals_item( $item, $user_id ) ) {
 		return true;
 	}
 

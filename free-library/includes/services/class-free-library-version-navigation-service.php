@@ -127,6 +127,10 @@ final class Free_Library_Version_Navigation_Service {
 				return $this->error( 'navigation_authority_unavailable', 503 );
 			}
 			$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
+			// What belongs to a course is for the course to answer.
+			if ( ! $content_allowed && 'owned' !== $projection['kind'] && Free_Library_Policy_Service::conceals_item( $item, $actor ) ) {
+				return $this->not_found();
+			}
 			if ( 'ambiguous' === $projection['kind'] ) {
 				return $this->error( 'navigation_forbidden', 403 );
 			}

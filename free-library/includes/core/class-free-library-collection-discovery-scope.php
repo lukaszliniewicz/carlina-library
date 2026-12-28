@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_Group_Adapter' ) ) {
 	require_once __DIR__ . '/class-free-library-group-adapter.php';
 }
+require_once __DIR__ . '/class-free-library-account-reach.php';
 if ( ! class_exists( 'Free_Library_Database' ) ) {
 	require_once dirname( __DIR__ ) . '/class-free-library-database.php';
 }
@@ -34,6 +35,13 @@ final class Free_Library_Collection_Discovery_State {
 	 * @var array<int,mixed>
 	 */
 	public $query_params = array();
+
+	/**
+	 * Whether everything that the condition consists of could be read.
+	 *
+	 * @var bool
+	 */
+	public $valid = true;
 }
 
 /**
@@ -73,6 +81,14 @@ final class Free_Library_Collection_Discovery_Scope {
 		$owner_sql         = '';
 		$grant_sql         = '';
 		$visibility_params = array();
+		if ( free_library_current_user_has_member_access() ) {
+			$reach             = Free_Library_Account_Reach::collections_sql( 'c', $current_user_id );
+			$public_sql        = $reach['sql'] ?? "c.visibility = 'public'";
+			$visibility_params = $reach['query_params'] ?? array();
+			$state->valid      = ! Free_Library_Account_Reach::was_unread();
+		} else {
+			$public_sql = free_library_open_collections_sql( 'c' );
+		}
 		if ( $current_user_id > 0 ) {
 			$owner_sql           = 'OR c.author_id = %d ';
 			$grant_sql           = "OR EXISTS (SELECT 1 FROM {$shared_access_table} sa WHERE sa.entity_type = 'collection' AND sa.entity_id = c.id AND sa.user_id = %d) ";
@@ -85,7 +101,6 @@ final class Free_Library_Collection_Discovery_Scope {
 			$group_sql          = "OR c.bp_group_id IN ({$group_placeholders})";
 		}
 
-		$public_sql     = free_library_current_user_has_member_access() ? "c.visibility = 'public'" : free_library_open_collections_sql( 'c' );
 		$state->where[] = "({$public_sql} {$owner_sql}{$grant_sql}{$group_sql})";
 		if ( $current_user_id > 0 ) {
 			// Preserve the legacy list's owner, direct-grant, then group bind
@@ -94,6 +109,11 @@ final class Free_Library_Collection_Discovery_Scope {
 		}
 		array_push( $visibility_params, ...$group_ids );
 		$state->query_params = $visibility_params;
+	}
+
+	/** Whether the condition is complete. A list must not look empty because it is not. */
+	public function is_valid(): bool {
+		return self::$states[ $this ]->valid;
 	}
 
 	/** Prevent detached copies from escaping the request-local sidecar. */

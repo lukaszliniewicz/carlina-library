@@ -136,6 +136,9 @@ class Free_Library_Document_Resource_Service {
 			return self::item_unavailable_error();
 		}
 		if ( ! self::decision_allows( $metadata_decision ) ) {
+			if ( Free_Library_Policy_Service::conceals_item( $item ) ) {
+				return new WP_Error( 'document_resource_not_found', __( 'The Library item does not exist.', 'free-library' ), array( 'status' => 404 ) );
+			}
 			return new WP_Error( 'document_resource_forbidden', __( 'You do not have permission to view this item.', 'free-library' ), array( 'status' => 403 ) );
 		}
 
@@ -1302,7 +1305,10 @@ class Free_Library_Document_Resource_Service {
 		$omit_relations = false;
 		if ( is_wp_error( $bibliography ) ) {
 			$error_data = $bibliography->get_error_data();
-			if ( 'bibliography_forbidden' === $bibliography->get_error_code() && is_array( $error_data ) && isset( $error_data['status'] ) && is_int( $error_data['status'] ) && 403 === $error_data['status'] ) {
+			// The work was opened by a link, which its sources do not know. To an account
+			// with a limit they say that there is no such work, to others that they may not.
+			$refusal = Free_Library_Policy_Service::conceals_item( $item ) ? array( 'bibliography_item_not_found', 404 ) : array( 'bibliography_forbidden', 403 );
+			if ( is_array( $error_data ) && array( $bibliography->get_error_code(), $error_data['status'] ?? null ) === $refusal ) {
 				$omit_relations = true;
 			} else {
 				return self::item_unavailable_error();

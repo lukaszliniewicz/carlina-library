@@ -182,6 +182,7 @@ final class Free_Library_Bookmark_Service {
 final class Free_Library_Policy_Service {
 	public static function begin_collection_discovery() {
 		return new class() {
+			public function is_valid(): bool { return true; }
 			public function initial_predicates(): array {
 				return array(
 					'where'        => array( "(c.visibility = 'public' OR c.author_id = %d)" ),

@@ -639,6 +639,11 @@ class Free_Library_Item_Read_Service {
 				)
 			);
 
+			// A shelf that somebody is not told of finds what a shelf that is not there finds.
+			$collection_ids = Free_Library_Account_Reach::told( $collection_ids );
+			if ( null === $collection_ids ) {
+				$catalogue_scope->invalidate();
+			}
 			if ( ! empty( $collection_ids ) ) {
 				$collection_rel_table = $db_manager->get_table_name( 'collection_relationships' );
 				$sql                 .= " INNER JOIN {$collection_rel_table} AS icr ON i.id = icr.item_id";
@@ -2138,12 +2143,17 @@ class Free_Library_Item_Read_Service {
 	}
 
 	/**
-	 * Preserve anonymous direct-read concealment for externally marked items.
+	 * Whether a refusal must look like a missing item: to a stranger for
+	 * externally marked items, and always to an account that is limited, because
+	 * an address is made of the title.
 	 *
 	 * @param object $item Canonical root row, before any response enrichment.
-	 * @return bool Whether an anonymous denial must use the missing-item response.
+	 * @return bool Whether a denial must use the missing-item response.
 	 */
-	private function anonymous_projection_requires_concealment( $item ): bool {
+	private function refusal_requires_concealment( $item ): bool {
+		if ( Free_Library_Account_Reach::is_limited() ) {
+			return true;
+		}
 		$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
 		return in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) && (int) get_current_user_id() < 1;
 	}
@@ -2203,7 +2213,7 @@ class Free_Library_Item_Read_Service {
 		if ( 'publish' !== $item->status && ! free_library_is_editor_or_admin() ) {
 			$principal_id = (int) get_current_user_id();
 			if ( $principal_id < 1 || $principal_id !== (int) $item->author_id ) {
-				if ( $this->anonymous_projection_requires_concealment( $item ) ) {
+				if ( $this->refusal_requires_concealment( $item ) ) {
 					return new WP_Error( 'rest_item_not_found', __( 'Invalid item ID.', 'free-library' ), array( 'status' => 404 ) );
 				}
 				return new WP_Error( 'rest_forbidden', __( 'You do not have permission to view this item.', 'free-library' ), array( 'status' => 403 ) );
@@ -2212,14 +2222,14 @@ class Free_Library_Item_Read_Service {
 
 		$metadata_view_decision = Free_Library_Policy_Service::decide_item_metadata_view( $item, $share_token );
 		if ( 'legacy_item_metadata_unavailable' === ( $metadata_view_decision['reason']['code'] ?? '' ) ) {
-			if ( $this->anonymous_projection_requires_concealment( $item ) ) {
+			if ( $this->refusal_requires_concealment( $item ) ) {
 				return new WP_Error( 'rest_item_not_found', __( 'Invalid item ID.', 'free-library' ), array( 'status' => 404 ) );
 			}
 			return $this->catalogue_unavailable();
 		}
 
 		if ( ! $metadata_view_decision['allowed'] ) {
-			if ( $this->anonymous_projection_requires_concealment( $item ) ) {
+			if ( $this->refusal_requires_concealment( $item ) ) {
 				return new WP_Error( 'rest_item_not_found', __( 'Invalid item ID.', 'free-library' ), array( 'status' => 404 ) );
 			}
 			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to view this item.', 'free-library' ), array( 'status' => 403 ) );

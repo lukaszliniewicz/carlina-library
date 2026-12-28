@@ -311,7 +311,10 @@ class Free_Library_REST_Collections_Controller {
 			$params       = array_merge( $params, $include_ids );
 		}
 
-		$discovery_scope      = Free_Library_Policy_Service::begin_collection_discovery();
+		$discovery_scope = Free_Library_Policy_Service::begin_collection_discovery();
+		if ( ! $discovery_scope->is_valid() ) {
+			return new WP_Error( 'db_error', __( 'The collections could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
+		}
 		$discovery_predicates = $discovery_scope->initial_predicates();
 		$where                = array_merge( $where, $discovery_predicates['where'] );
 		$params               = array_merge( $params, $discovery_predicates['query_params'] );
@@ -930,7 +933,9 @@ class Free_Library_REST_Collections_Controller {
 			return new WP_Error( 'db_error', __( 'The collection access could not be checked.', 'free-library' ), array( 'status' => 500 ) );
 		}
 		if ( empty( $decision['allowed'] ) ) {
-			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to view this collection.', 'free-library' ), array( 'status' => 403 ) );
+			return Free_Library_Account_Reach::is_limited()
+				? new WP_Error( 'rest_collection_not_found', __( 'Invalid collection ID.', 'free-library' ), array( 'status' => 404 ) )
+				: new WP_Error( 'rest_forbidden', __( 'You do not have permission to view this collection.', 'free-library' ), array( 'status' => 403 ) );
 		}
 
 		if ( true === $request->get_param( 'navigation_only' ) ) {
@@ -1909,12 +1914,15 @@ class Free_Library_REST_Collections_Controller {
 			return new WP_Error( 'db_error', __( 'The collection could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
 		}
 
+		$missing = new WP_Error( 'rest_collection_not_found', __( 'Invalid collection slug.', 'free-library' ), array( 'status' => 404 ) );
 		if ( empty( $id ) ) {
-			return new WP_Error( 'rest_collection_not_found', __( 'Invalid collection slug.', 'free-library' ), array( 'status' => 404 ) );
+			return $missing;
 		}
 		$read_request = clone $request;
 		$read_request->set_url_params( array( 'id' => (int) $id ) );
-		return $this->get_collection( $read_request );
+		$collection = $this->get_collection( $read_request );
+		// An address is made of the name. One that is hidden is answered in the words of one that is not there.
+		return is_wp_error( $collection ) && 'rest_collection_not_found' === $collection->get_error_code() ? $missing : $collection;
 	}
 
 	/**

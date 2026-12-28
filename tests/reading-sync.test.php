@@ -134,6 +134,10 @@ final class Free_Library_Membership_Adapter {
 	public static function is_approved_principal( $user_id ) { return isset( $GLOBALS['users'][ $user_id ] ); }
 }
 final class Free_Library_Policy_Service {
+	/** Nobody is limited here (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return false;
+	}
 	public static function decide_item_content_read( $item, $token = '' ) {
 		unset( $token );
 		return array( 'allowed' => ! empty( $GLOBALS['readable'][ get_current_user_id() ][ (int) $item->id ] ) );

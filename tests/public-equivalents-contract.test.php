@@ -370,6 +370,12 @@ final class PE_Spec {
 		return true;
 	}
 }
+/** Nobody here has a limit. */
+final class Free_Library_Account_Reach {
+	public static function is_limited( int $user = 0 ): bool {
+		return $user < 0;
+	}
+}
 final class Free_Library_Policy_Service {
 	public static function decide_item_metadata_view( $item, $share_token ) {
 		$GLOBALS['pe_policy_tokens'][] = $share_token;

@@ -716,10 +716,11 @@ class Free_Library_Router {
 					}
 					$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
 					if (
-						in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true )
-						&& (int) get_current_user_id() < 1
+						( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) && (int) get_current_user_id() < 1 )
+						|| Free_Library_Account_Reach::is_limited()
 					) {
-						// A public Library alias must not reveal a degraded or
+						// What an account is not let see does not exist for it,
+						// and a public Library alias must not reveal a degraded or
 						// unresolvable LMS projection, so it answers exactly
 						// like an unknown address. The LMS owns any canonical
 						// route once it is healthy again.
@@ -784,6 +785,10 @@ class Free_Library_Router {
 						$author_has_public_work = is_array( $author_lms_courses ) && ! empty( $author_lms_courses );
 					}
 					if ( ! $author_has_public_work && ! free_library_is_editor_or_admin() ) {
+						// In a catalogue for members, a member finds more than the public does.
+						$author_has_public_work = free_library_current_user_has_member_access() && Free_Library_Policy_Service::finds_author( (int) $author['id'] );
+					}
+					if ( ! $author_has_public_work && ! free_library_is_editor_or_admin() ) {
 						$author_has_entries = Free_Library_Author_Page_Rule::has_contents_entries( (int) $author['id'] );
 						if ( is_wp_error( $author_has_entries ) ) {
 							$query->set_404();
@@ -825,17 +830,22 @@ class Free_Library_Router {
 					? free_library_user_can_read_collection( (int) $collection['id'] )
 					: false;
 				$is_open = $collection && 'public' === $collection['visibility']
-					&& ( free_library_current_user_has_member_access() || true === free_library_collection_is_open( (int) $collection['id'] ) );
+					&& ( free_library_current_user_has_member_access()
+						? true === Free_Library_Account_Reach::names_collection( (int) $collection['id'], (int) get_current_user_id() )
+						: true === free_library_collection_is_open( (int) $collection['id'] ) );
 				if ( $collection && ( $is_open || $collection_token_matches || $can_read_collection ) ) {
 					$free_library_current_entity = array(
 						'type' => 'collection',
 						'data' => $collection,
 					);
 					$entity_found                = true;
-				} elseif ( $collection ) {
+				} elseif ( $collection || Free_Library_Account_Reach::is_limited() ) {
+					// The page has to come, since a secret link is in the part of the
+					// address that PHP does not see. To an account with a limit it is
+					// the same whether or not there is such a collection.
 					$free_library_current_entity = array(
 						'type' => 'view',
-						'data' => array( 'view' => 'collection' ),
+						'data' => array( 'view' => 'collection' ) + ( Free_Library_Account_Reach::is_limited() ? array( 'missing' => true ) : array() ),
 					);
 					$entity_found                = true;
 				}
@@ -1024,7 +1034,7 @@ class Free_Library_Router {
 			} elseif ( 'view' === $entity_type ) {
 				$dummy_post->post_author = 1;
 				$dummy_post->post_date   = current_time( 'mysql' );
-				$dummy_post->post_title  = ! empty( $entity_data['missing'] ) ? __( 'Item not found', 'free-library' ) : ( $entity_data['title'] ?? ucwords( $entity_data['view'] ) );
+				$dummy_post->post_title  = self::says_missing( $entity_data ) ? __( 'Item not found', 'free-library' ) : ( $entity_data['title'] ?? ucwords( $entity_data['view'] ) );
 			}
 			// Keep virtual posts distinct from native page slugs. Theme
 			// template routers commonly use is_page( 'slug' ); reusing an
@@ -1300,7 +1310,17 @@ class Free_Library_Router {
 	}
 
 	/**
-	 * Whether this request renders the not-found item view.
+	 * Whether the title of the page says that nothing is there. For an account
+	 * with a limit it does not, since a secret link may still open the page.
+	 *
+	 * @param array<array-key,mixed> $data What the page shows.
+	 */
+	private static function says_missing( array $data ): bool {
+		return ! empty( $data['missing'] ) && ! Free_Library_Account_Reach::is_limited();
+	}
+
+	/**
+	 * Whether this request renders the view of a work or collection that is not there.
 	 *
 	 * @return bool
 	 */
@@ -2371,7 +2391,7 @@ class Free_Library_Router {
 				// must carry the catalogue name rather than the bare site name.
 				$description                   = '';
 				unset( $document['alternates'] );
-				$shell_title                   = ! empty( $data['missing'] ) ? __( 'Item not found', 'free-library' ) : (string) ( $data['title'] ?? '' );
+				$shell_title                   = self::says_missing( $data ) ? __( 'Item not found', 'free-library' ) : (string) ( $data['title'] ?? '' );
 				$document                      = $this->with_document_title( $document, $shell_title, $description, $site_name, $fallback_title );
 				$document['schema']            = array();
 				$document['robots']['noindex'] = true;

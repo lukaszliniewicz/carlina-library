@@ -14,6 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Account_Reach', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-account-reach.php';
+}
+
 /** Keeps the invitations and turns one into an account. */
 final class Free_Library_Invitations {
 
@@ -104,9 +108,10 @@ final class Free_Library_Invitations {
 	 * @param string $name  Who it is for.
 	 * @param string $role  One of ROLES.
 	 * @param string $email Where to send it; may be empty.
-	 * @return array{name:string,email:string,page:string}|WP_Error
+	 * @param mixed  $reach What the account should be limited to, or null for everything.
+	 * @return array{name:string,email:string,page:string,reach:array{collections:list<int>,categories:list<int>}|null}|WP_Error
 	 */
-	public static function checked( int $actor, string $name, string $role, string $email ) {
+	public static function checked( int $actor, string $name, string $role, string $email, $reach = null ) {
 		if ( ! self::may_invite( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
@@ -117,6 +122,13 @@ final class Free_Library_Invitations {
 		}
 		if ( ! self::may_give( $role ) ) {
 			return self::error( 'role' );
+		}
+		if ( 'editor' === $role && null !== $reach ) {
+			return self::error( 'reach_role' );
+		}
+		$reach = Free_Library_Account_Reach::checked( $reach );
+		if ( is_wp_error( $reach ) ) {
+			return $reach;
 		}
 		if ( '' !== $email && ( strlen( $email ) > 100 || ! is_email( $email ) ) ) {
 			return self::error( 'email' );
@@ -129,6 +141,7 @@ final class Free_Library_Invitations {
 			'name'  => $name,
 			'email' => $email,
 			'page'  => $page,
+			'reach' => $reach,
 		);
 	}
 
@@ -140,11 +153,12 @@ final class Free_Library_Invitations {
 	 * @param string $name  Who it is for.
 	 * @param string $role  One of ROLES.
 	 * @param string $email Where to send it; may be empty.
+	 * @param mixed  $reach What the account should be limited to, or null for everything.
 	 * @return array{row:object,token:string,url:string}|WP_Error
 	 */
-	public static function create( int $actor, string $name, string $role, string $email ) {
+	public static function create( int $actor, string $name, string $role, string $email, $reach = null ) {
 		global $wpdb;
-		$checked = self::checked( $actor, $name, $role, $email );
+		$checked = self::checked( $actor, $name, $role, $email, $reach );
 		if ( is_wp_error( $checked ) ) {
 			return $checked;
 		}
@@ -155,6 +169,7 @@ final class Free_Library_Invitations {
 			'name'       => $checked['name'],
 			'email'      => $checked['email'],
 			'role'       => $role,
+			'reach'      => null === $checked['reach'] ? null : wp_json_encode( $checked['reach'] ),
 			'created_by' => $actor,
 			'created_at' => gmdate( 'Y-m-d H:i:s' ),
 			'expires_at' => gmdate( 'Y-m-d H:i:s', time() + self::DAYS * DAY_IN_SECONDS ),
@@ -319,6 +334,68 @@ final class Free_Library_Invitations {
 	}
 
 	/**
+	 * A choice kept with an invitation, as the routes present it. What cannot
+	 * be read is a limit to nothing, never everything.
+	 *
+	 * @param mixed $stored Stored JSON, or null for everything.
+	 * @return array{collections:list<int>,categories:list<int>}|null
+	 */
+	public static function stored_reach( $stored ): ?array {
+		if ( null === $stored ) {
+			return null;
+		}
+		$reach = Free_Library_Account_Reach::shaped( json_decode( (string) $stored, true ) );
+		return $reach ?? array(
+			'collections' => array(),
+			'categories'  => array(),
+		);
+	}
+
+	/**
+	 * A reach as the routes present it, with names sorted by name.
+	 *
+	 * @param array{collections:list<int>,categories:list<int>}|null $reach   Choice, or null for everything.
+	 * @param bool                                                   $written Whether something was just written. Then the answer comes
+	 *                                                                        also when the names cannot be read, with numbers in their place.
+	 * @return array{collections:list<array{id:int,name:string}>,categories:list<array{id:int,name:string}>}|null|WP_Error
+	 */
+	public static function present_reach( ?array $reach, bool $written = false ) {
+		if ( null === $reach ) {
+			return null;
+		}
+		$names = Free_Library_Account_Reach::names( $reach );
+		if ( null === $names && $written ) {
+			$numbered = static fn( array $numbers ): array => array_combine( $numbers, array_map( static fn( $number ) => '#' . $number, $numbers ) );
+			$names    = array(
+				'collections' => $numbered( $reach['collections'] ),
+				'categories'  => $numbered( $reach['categories'] ),
+			);
+		}
+		if ( null === $names ) {
+			return new WP_Error( 'free_library_reach_unavailable', __( 'The collections and categories could not be read. Try again.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		$shown = array();
+		foreach ( array( 'collections', 'categories' ) as $kind ) {
+			$items = array();
+			foreach ( $names[ $kind ] as $id => $name ) {
+				$items[] = array(
+					'id'   => (int) $id,
+					'name' => (string) $name,
+				);
+			}
+			usort(
+				$items,
+				static function ( array $left, array $right ): int {
+					$by_name = strcasecmp( $left['name'], $right['name'] );
+					return 0 !== $by_name ? $by_name : $left['id'] <=> $right['id'];
+				}
+			);
+			$shown[ $kind ] = $items;
+		}
+		return $shown;
+	}
+
+	/**
 	 * A refusal in words.
 	 *
 	 * @param string $code Short name.
@@ -329,6 +406,7 @@ final class Free_Library_Invitations {
 			'invalid'     => array( 400, __( 'The request is incomplete or a value in it is not valid.', 'free-library' ) ),
 			'name'        => array( 400, __( 'Say who the invitation is for, in up to 100 characters.', 'free-library' ) ),
 			'role'        => array( 400, __( 'An invitation can make a Reader, a Contributor or a Librarian.', 'free-library' ) ),
+			'reach_role'  => array( 400, __( 'Librarians always see everything.', 'free-library' ) ),
 			'email'       => array( 400, __( 'This is not an email address.', 'free-library' ) ),
 			'no_page'     => array( 409, __( 'Invitations need a published page for the catalogue and readable addresses (Settings > Permalinks).', 'free-library' ) ),
 			'not_found'   => array( 404, __( 'There is no such invitation.', 'free-library' ) ),
@@ -341,6 +419,35 @@ final class Free_Library_Invitations {
 		);
 		list( $status, $message ) = $known[ $code ] ?? $known['unavailable'];
 		return new WP_Error( 'invitation_' . $code, $message, array( 'status' => $status ) );
+	}
+
+	/**
+	 * Choose what an account sees.
+	 *
+	 * @param int   $actor Administrator who chooses.
+	 * @param int   $user  Account.
+	 * @param mixed $sent  Choice as it was sent, or null for everything.
+	 * @return WP_User|WP_Error The account.
+	 */
+	public static function limit_account( int $actor, int $user, $sent ) {
+		if ( ! self::may_invite( $actor ) || ! user_can( $actor, 'edit_users' ) || ! user_can( $actor, 'edit_user', $user ) ) {
+			return self::error( 'forbidden' );
+		}
+		$account = get_userdata( $user );
+		if ( ! is_object( $account ) ) {
+			return new WP_Error( 'free_library_account_not_found', __( 'This account is no longer there.', 'free-library' ), array( 'status' => 404 ) );
+		}
+		if ( null !== $sent && ( user_can( $user, 'edit_others_posts' ) || user_can( $user, 'manage_options' ) ) ) {
+			return new WP_Error( 'free_library_reach_role', __( 'Librarians and administrators always see everything.', 'free-library' ), array( 'status' => 409 ) );
+		}
+		$reach = Free_Library_Account_Reach::checked( $sent );
+		if ( is_wp_error( $reach ) ) {
+			return $reach;
+		}
+		if ( ! Free_Library_Account_Reach::set( $user, $reach ) ) {
+			return new WP_Error( 'free_library_reach_unavailable', __( 'The collections and categories could not be read. Try again.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		return $account;
 	}
 
 	/**

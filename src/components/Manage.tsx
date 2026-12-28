@@ -22,7 +22,7 @@ import { primaryButtonClass } from './ui/buttonStyles';
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
 const LinksManager = lazy(() => import('./manage/LinksManager'));
-const InvitationsManager = lazy(() => import('./invitations/InvitationsManager'));
+const PeopleManager = lazy(() => import('./people/PeopleManager'));
 const SourcesManager = lazy(() => import('./manage/SourcesManager'));
 const FilesManager = lazy(() => import('./manage/FilesManager'));
 const LibraryDoctor = lazy(() => import('./manage/LibraryDoctor'));
@@ -33,7 +33,9 @@ const HighlightManager = lazy(() => import('./highlights/HighlightManager'));
 const Manage = () => {
     const [params, setParams] = useSearchParams();
     const location = useLocation();
-    const activeTab = params.get('tab') || 'moderation';
+    const askedTab = params.get('tab') || 'moderation';
+    // Its name until invitations and accounts came together on one screen.
+    const activeTab = askedTab === 'invitations' ? 'people' : askedTab;
     const [settingsDirty, setSettingsDirty] = useState(false);
     /** The settings of this page are from before the setup that was finished on it. */
     const [setUp, setSetUp] = useState(false);
@@ -95,11 +97,12 @@ const Manage = () => {
                         },
                     ]
                   : []),
-              ...(settings.invitations === true
+              // Said only to administrators, and only where the Library itself takes people in.
+              ...(typeof settings.invitations === 'boolean'
                   ? [
                         {
-                            id: 'invitations',
-                            label: __('Invitations', 'free-library'),
+                            id: 'people',
+                            label: __('People', 'free-library'),
                             icon: 'admin-users',
                         },
                     ]
@@ -309,9 +312,9 @@ const Manage = () => {
                     </Suspense>
                 )}
 
-                {selectedTab === 'invitations' && (
+                {selectedTab === 'people' && (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <InvitationsManager />
+                        <PeopleManager invitations={settings.invitations === true} />
                     </Suspense>
                 )}
 

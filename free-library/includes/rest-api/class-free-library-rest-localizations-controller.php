@@ -797,11 +797,7 @@ class Free_Library_REST_Localizations_Controller extends WP_REST_Controller {
 		if ( is_wp_error( $enabled ) ) {
 			return $enabled;
 		}
-		$writable = free_library_assert_item_library_writable( (int) $request['id'] );
-		if ( is_wp_error( $writable ) ) {
-			return $writable;
-		}
-		return free_library_user_can_edit_item( (int) $request['id'] );
+		return $this->may_write_item( (int) $request['id'] );
 	}
 
 	/**
@@ -815,12 +811,8 @@ class Free_Library_REST_Localizations_Controller extends WP_REST_Controller {
 		if ( is_wp_error( $enabled ) ) {
 			return $enabled;
 		}
-		$writable = free_library_assert_item_library_writable( (int) $request['id'] );
-		if ( is_wp_error( $writable ) ) {
-			return $writable;
-		}
-		return free_library_user_can_edit_item( (int) $request['id'] )
-			&& ( free_library_is_editor_or_admin() || $this->can_manage_lms_projection() );
+		$allowed = $this->may_write_item( (int) $request['id'] );
+		return true === $allowed ? free_library_is_editor_or_admin() || $this->can_manage_lms_projection() : $allowed;
 	}
 
 	/**
@@ -867,11 +859,7 @@ class Free_Library_REST_Localizations_Controller extends WP_REST_Controller {
 		if ( is_wp_error( $enabled ) ) {
 			return $enabled;
 		}
-		$writable = free_library_assert_item_library_writable( (int) $request['id'] );
-		if ( is_wp_error( $writable ) ) {
-			return $writable;
-		}
-		return free_library_user_can_edit_item( (int) $request['id'] );
+		return $this->may_write_item( (int) $request['id'] );
 	}
 
 	/**
@@ -1004,12 +992,34 @@ class Free_Library_REST_Localizations_Controller extends WP_REST_Controller {
 		if ( ! $item ) {
 			return new WP_Error( 'rest_item_not_found', __( 'Invalid item ID.', 'free-library' ), array( 'status' => 404 ) );
 		}
-		if ( 'publish' !== ( $item['status'] ?? '' ) ) {
-			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to view this item.', 'free-library' ), array( 'status' => 403 ) );
+		$published = 'publish' === ( $item['status'] ?? '' );
+		if ( $published && ! empty( Free_Library_Policy_Service::decide_item_metadata_view( $item, free_library_get_request_share_token( $request ) )['allowed'] ) ) {
+			return true;
 		}
-		$share_token            = free_library_get_request_share_token( $request );
-		$metadata_view_decision = Free_Library_Policy_Service::decide_item_metadata_view( $item, $share_token );
-		return ! empty( $metadata_view_decision['allowed'] );
+		if ( Free_Library_Policy_Service::conceals_item( $item ) ) {
+			return new WP_Error( 'rest_item_not_found', __( 'Invalid item ID.', 'free-library' ), array( 'status' => 404 ) );
+		}
+		return $published ? false : new WP_Error( 'rest_forbidden', __( 'You do not have permission to view this item.', 'free-library' ), array( 'status' => 403 ) );
+	}
+
+	/**
+	 * Whether the current account may write to a work. One that it is not told of
+	 * is answered as one that is not there (ADR-0220).
+	 *
+	 * @param int $item_id Work.
+	 * @return bool|WP_Error
+	 */
+	private function may_write_item( int $item_id ) {
+		$writable = free_library_assert_item_library_writable( $item_id );
+		if ( is_wp_error( $writable ) ) {
+			return $writable;
+		}
+		if ( free_library_user_can_edit_item( $item_id ) ) {
+			return true;
+		}
+		return Free_Library_Policy_Service::conceals_item( free_library_get_item_for_permissions( $item_id ) )
+			? new WP_Error( 'rest_item_not_found', __( 'The Library item does not exist.', 'free-library' ), array( 'status' => 404 ) )
+			: false;
 	}
 
 	/**

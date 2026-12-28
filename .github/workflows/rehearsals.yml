@@ -133,6 +133,14 @@ jobs:
                       browser: false
                       plugin_source: false
                       timeout_minutes: 20
+                    # People who are let in, and what a limited account is told
+                    # by every route; also PHP in a container on the checkout.
+                    - name: invitations-rehearsal
+                      command: bash tests/integration/run-invitations-rehearsal.sh
+                      package: false
+                      browser: false
+                      plugin_source: false
+                      timeout_minutes: 15
                     # An early warning: the gate runs this step itself as well,
                     # with the one family whose scenario is not in this repository.
                     - name: file-command-rehearsal-mariadb

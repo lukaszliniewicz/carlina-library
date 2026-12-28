@@ -142,6 +142,9 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 			return $writable;
 		}
 		if ( ! function_exists( 'free_library_user_can_edit_item' ) || ! free_library_user_can_edit_item( $item_id, array(), (int) get_current_user_id() ) ) {
+			if ( Free_Library_Policy_Service::conceals_item( free_library_get_item_for_permissions( $item_id ) ) ) {
+				return $this->refusal( array( 'reason_code' => 'not_found' ) );
+			}
 			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to edit this item.', 'free-library' ), array( 'status' => 403 ) );
 		}
 		return true;

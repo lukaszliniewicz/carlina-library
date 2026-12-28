@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "hi_IN",
-  "po_sha256": "ac43c1ee926c4e98024e2fda6f14f432bbd9e1e65ae4197081cf34f8014de19f",
+  "po_sha256": "c8db7f49e014ecfea6e33dda72daa09ce91e3763f5222d236a1042881f7e7e1d",
   "nplurals": 2,
   "entries": [
     {
@@ -13665,19 +13665,6 @@
       ],
       "flags": [],
       "msgstr": "खोज शब्दों में खोजने योग्य पाठ होना चाहिए।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "3f54baf633",
-      "msgctxt": null,
-      "msgid": "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "आमंत्रणों का अपना अलग टैब है, जो पेज दोबारा लोड करने पर दिखता है। बंद करने पर कोई भी आमंत्रण काम नहीं करता।",
       "msgstr_plural": null
     },
     {

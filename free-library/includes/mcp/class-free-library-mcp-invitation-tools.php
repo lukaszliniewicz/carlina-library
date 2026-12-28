@@ -21,7 +21,7 @@ final class Free_Library_MCP_Invitation_Tools {
 	/** Per action: method, required arguments, optional arguments. */
 	private const ACTIONS = array(
 		'list'   => array( 'GET', array(), array( 'page', 'per_page' ) ),
-		'create' => array( 'POST', array( 'name', 'role' ), array( 'email' ) ),
+		'create' => array( 'POST', array( 'name', 'role' ), array( 'email', 'reach' ) ),
 		'end'    => array( 'DELETE', array( 'invitation' ), array() ),
 	);
 
@@ -51,10 +51,17 @@ final class Free_Library_MCP_Invitation_Tools {
 	 * @return array<string,mixed>
 	 */
 	public static function definition( array $meta ): array {
+		$numbers = array(
+			'type'  => 'array',
+			'items' => array(
+				'type'    => 'integer',
+				'minimum' => 1,
+			),
+		);
 		return array(
 			'name'        => self::INVITATIONS,
 			'title'       => 'Invite people',
-			'description' => 'Let somebody make an account in this library with a link that works once, within seven days. list: all invitations (page, per_page). create: name is who it is for; role is subscriber (Reader), contributor (Contributor) or editor (Librarian); with email it is also sent there, and mail says whether that worked. The answer gives url once: it goes to the person who asked for it and to nobody else. end: invitation is its id from list. Create or end only when asked. dry_run previews a change.',
+			'description' => 'Let somebody make an account in this library with a link that works once, within seven days. list: all invitations (page, per_page). create: name is who it is for; role is subscriber (Reader), contributor (Contributor) or editor (Librarian); with email it is also sent there, and mail says whether that worked; the account sees the whole library, or with reach only these collections and categories, everything beneath them and what was shared with it by name (not for editor). The answer gives url once: it goes to the person who asked for it and to nobody else. end: invitation is its id from list. Create or end only when asked. dry_run previews a change.',
 			'inputSchema' => array(
 				'$schema'              => 'https://json-schema.org/draft/2020-12/schema',
 				'type'                 => 'object',
@@ -73,6 +80,16 @@ final class Free_Library_MCP_Invitation_Tools {
 						'enum' => array( 'subscriber', 'contributor', 'editor' ),
 					),
 					'email'      => array( 'type' => 'string' ),
+					'reach'      => array(
+						'type'                 => 'object',
+						'description'          => 'Ids of the collections and categories the account is limited to.',
+						'additionalProperties' => false,
+						'properties'           => array(
+							'collections' => $numbers,
+							'categories'  => $numbers,
+						),
+						'required'             => array( 'collections', 'categories' ),
+					),
 					'invitation' => array(
 						'type'    => 'integer',
 						'minimum' => 1,
@@ -190,7 +207,7 @@ final class Free_Library_MCP_Invitation_Tools {
 			// The read has asked who may; this only says what would come of it.
 			'answer' => static function ( $data ) use ( $action, $id, $arguments ): array|WP_Error {
 				if ( 'create' === $action ) {
-					$checked = Free_Library_Invitations::checked( get_current_user_id(), (string) $arguments['name'], (string) $arguments['role'], (string) ( $arguments['email'] ?? '' ) );
+					$checked = Free_Library_Invitations::checked( get_current_user_id(), (string) $arguments['name'], (string) $arguments['role'], (string) ( $arguments['email'] ?? '' ), $arguments['reach'] ?? null );
 					return is_wp_error( $checked ) ? $checked : array(
 						'would_create' => true,
 						'mail_works'   => ( (array) $data )['mail_works'] ?? null,
@@ -225,7 +242,7 @@ final class Free_Library_MCP_Invitation_Tools {
 		$properties = self::definition( array() )['inputSchema']['properties'];
 		foreach ( array_diff_key( $arguments, array( 'action' => true ) ) as $name => $value ) {
 			$schema = $properties[ $name ];
-			$type   = is_int( $value ) ? 'integer' : ( is_bool( $value ) ? 'boolean' : ( is_string( $value ) ? 'string' : 'other' ) );
+			$type   = is_int( $value ) ? 'integer' : ( is_bool( $value ) ? 'boolean' : ( is_string( $value ) ? 'string' : ( null !== Free_Library_Account_Reach::shaped( $value ) ? 'object' : 'other' ) ) );
 			if ( $type !== $schema['type']
 				|| ( isset( $schema['enum'] ) && ! in_array( $value, $schema['enum'], true ) )
 				|| ( isset( $schema['minimum'] ) && $value < $schema['minimum'] ) ) {

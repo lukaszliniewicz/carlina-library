@@ -115,6 +115,7 @@ function free_library_assert_item_library_writable( $item_or_id ) {
 	}
 	return true;
 }
+function free_library_get_item_for_permissions( $item ) { return (object) array( 'id' => $item ); }
 function free_library_user_can_edit_item( $item_or_id, $params = array(), $user_id = 0 ) {
 	unset( $params, $user_id );
 	$id = 0;
@@ -144,6 +145,10 @@ final class Free_Library_Database {
 }
 
 final class Free_Library_Policy_Service {
+	/** Nobody is limited here (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return false;
+	}
 	public static function decide_item_metadata_view( $item ) {
 		$id = is_object( $item ) ? (int) ( $item->id ?? 0 ) : (int) ( $item['id'] ?? 0 );
 		if ( $id > 0 && $id === $GLOBALS['rt_db']->policy_stale_error_item_id ) {

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "hu_HU",
-  "po_sha256": "6f281cb29c068c34a2e7a19e48412a98d90bdcf5024a0b7d69b84838e525feca",
+  "po_sha256": "982e768e9b010bc9ae36d71bd3b4521f99d3c5fd1af6623c5ac2189e8e10b380",
   "nplurals": 2,
   "entries": [
     {
@@ -13665,19 +13665,6 @@
       ],
       "flags": [],
       "msgstr": "A keresőkifejezéseknek kereshető szöveget kell tartalmazniuk.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "3f54baf633",
-      "msgctxt": null,
-      "msgid": "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "A meghívóknak saját lapjuk van, amely az oldal újratöltése után jelenik meg. Kikapcsolva egyik meghívó sem működik.",
       "msgstr_plural": null
     },
     {

@@ -653,7 +653,7 @@ item_read_sql_assert( $policy_denied_item instanceof WP_Error, 'a canonical meta
 item_read_sql_assert( 'rest_forbidden' === $policy_denied_item->get_error_code(), 'a standalone metadata denial retains the legacy 403 code' );
 item_read_sql_assert( 403 === ( $policy_denied_item->get_error_data()['status'] ?? 0 ), 'a standalone metadata denial retains the legacy 403 status' );
 item_read_sql_assert( 1 === $GLOBALS['item_read_policy_calls'], 'the metadata policy service evaluates the standalone rule exactly once' );
-item_read_sql_assert( 2 === $GLOBALS['item_read_principal_reads'], 'the direct read uses the evaluator and decision-envelope principal without a redundant visibility read' );
+item_read_sql_assert( 3 === $GLOBALS['item_read_principal_reads'], 'the evaluator, the decision envelope and the words of the refusal ask who reads, without a redundant visibility read' );
 item_read_sql_assert( array() === $GLOBALS['wpdb']->result_queries, 'a metadata denial never reaches item enrichment' );
 $GLOBALS['item_read_policy_result'] = true;
 

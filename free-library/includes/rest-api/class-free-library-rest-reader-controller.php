@@ -436,6 +436,9 @@ class Free_Library_REST_Reader_Controller {
 		}
 		$content_read_decision = Free_Library_Policy_Service::decide_item_content_read( $item, $share_token, $principal_id );
 		if ( empty( $content_read_decision['allowed'] ) ) {
+			if ( Free_Library_Policy_Service::conceals_item( $item, (int) $principal_id ) ) {
+				return $this->version_not_found();
+			}
 			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to read this file.', 'free-library' ), array( 'status' => 403 ) );
 		}
 

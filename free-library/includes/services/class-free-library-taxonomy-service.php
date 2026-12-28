@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-account-reach.php';
+
 /** Read canonical taxonomy values and configuration. */
 class Free_Library_Taxonomy_Service {
 	/** Current public collection columns; other native properties stay internal. */
@@ -65,7 +67,27 @@ class Free_Library_Taxonomy_Service {
 			$named = $closed && 'collection_type' === $taxonomy
 				? ' AND t.term_id IN (SELECT c.term_id FROM ' . $db_manager->get_table_name( 'collections' ) . ' c WHERE ' . free_library_open_collections_sql( 'c' ) . ')'
 				: '';
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Registry-owned identifiers and retained internal discovery predicate; taxonomy remains the sole prepared value.
+			$values = array( $taxonomy );
+			$within = '';
+			// An account that is limited counts what it sees. It is told of its own subjects, and of those that stand with these works (ADR-0220).
+			$account = $closed || free_library_is_editor_or_admin() ? 0 : (int) get_current_user_id();
+			$open    = 'public' === (string) get_option( 'free_library_catalogue_visibility', 'public' ) ? array( '', 'default', 'public', 'public_view_private_access' ) : array( 'public', 'public_view_private_access' );
+			$reach   = Free_Library_Account_Reach::works_sql( 'i', $account, $open );
+			if ( null !== $reach ) {
+				// What is kept for members is counted as well, as far as the account sees it.
+				$levels = "'', 'default', 'public', 'public_view_private_access', 'members_only'";
+				$within = ' AND ' . $reach['sql'];
+				$values = array_merge( $reach['query_params'], $values );
+				if ( 'content_category' === $taxonomy ) {
+					$chosen = (array) Free_Library_Account_Reach::chosen( $account, 'categories' );
+					$used   = ' HAVING COUNT(DISTINCT i.id) > 0' . ( array() === $chosen ? '' : ' OR t.term_id IN (' . implode( ',', array_fill( 0, count( $chosen ), '%d' ) ) . ')' );
+					$values = array_merge( $values, $chosen );
+				}
+			}
+			if ( Free_Library_Account_Reach::was_unread() ) {
+				return $failure;
+			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Registry-owned identifiers and internal discovery predicates; their numbers and the taxonomy are prepared.
 			$sql      = $db->prepare(
 				"SELECT t.term_id as id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config, COUNT(DISTINCT i.id) as item_count
             FROM {$terms_table} t
@@ -75,11 +97,11 @@ class Free_Library_Taxonomy_Service {
                 AND i.visibility = 'public'
                 AND i.is_unlisted = 0
                 AND {$ownership_sql}
-                AND i.access_level IN ({$levels})
+                AND i.access_level IN ({$levels}){$within}
             WHERE t.taxonomy = %s{$named}
             GROUP BY t.term_id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config{$used}
             ORDER BY t.name ASC",
-				$taxonomy
+				...$values
 			);
 			$prepared = get_object_vars( $db );
 			if ( $wpdb !== $db || ! is_string( $sql ) || '' === trim( $sql ) || '' !== ( $prepared['last_error'] ?? null ) ) {
@@ -153,6 +175,33 @@ class Free_Library_Taxonomy_Service {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Of these terms, the categories that a limited account is not told of, so
+	 * that naming one by number tells no name (ADR-0220). What stands on the
+	 * work already may stay there.
+	 *
+	 * @param list<int> $terms Terms of any taxonomy.
+	 * @param int       $item  Work that is filed under them, or zero for a new one.
+	 * @return list<int>|null Null when the database could not say.
+	 */
+	public function untold_categories( array $terms, int $item ): ?array {
+		global $wpdb;
+		if ( array() === $terms || ! Free_Library_Account_Reach::is_limited() ) {
+			return array();
+		}
+		$told     = $this->get_public_terms_result( 'content_category' );
+		$database = Free_Library_Database::instance();
+		$places   = implode( ',', array_fill( 0, count( $terms ), '%d' ) );
+
+		$wpdb->last_error = '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Generated placeholders.
+		$filed = $wpdb->get_col( $wpdb->prepare( "SELECT t.term_id FROM %i t WHERE t.term_id IN ({$places}) AND t.taxonomy = 'content_category' AND t.term_id NOT IN (SELECT own.term_id FROM %i own WHERE own.item_id = %d)", array_merge( array( $database->get_table_name( 'terms' ) ), $terms, array( $database->get_table_name( 'term_relationships' ), $item ) ) ) );
+		if ( $told['query_failed'] || ! is_array( $filed ) || ! empty( $wpdb->last_error ) ) {
+			return null;
+		}
+		return array_values( array_diff( array_map( 'intval', $filed ), array_map( static fn( $term ) => (int) $term->id, $told['terms'] ) ) );
 	}
 
 	/**

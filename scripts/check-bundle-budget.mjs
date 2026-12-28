@@ -73,7 +73,9 @@ const budgets = {
     // Links for people without an account: their page with the parts of the item page it shows, and the list of
     // links in Manage, all in lazy chunks; measured 5,617,335 raw / 1,547,746 gzip.
     // Comments that wait, and invitations with their page; measured 5,643,904 raw / 1,557,448 gzip.
-    total: { raw: 5_700_000, gzip: 1_573_000 },
+    // What an account sees: the screen People, a lazy chunk of Manage, after connecting assistants and adding all
+    // found works at once; measured 5,700,735 raw / 1,575,334 gzip.
+    total: { raw: 5_790_000, gzip: 1_600_000 },
 };
 
 const measured = (path) => {

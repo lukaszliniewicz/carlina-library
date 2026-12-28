@@ -1073,13 +1073,27 @@ An invitation lets somebody make an account with a link that works once, within 
 
 All answers are `private, no-store` with `Referrer-Policy: no-referrer`.
 
-- `GET /invitations?page=&per_page=` (50 a page, at most 100) answers `{ invitations, total, page, per_page, mail_works }`. An invitation is `{ id, name, email, role, created_at, by_name, ends_at, state, used_at, user_name, mail }`, times in UTC, `state` one of `open`, `used`, `ended`, `over` or `resting` (its maker is no longer an administrator) and `mail` one of `none`, `sent` or `failed`. `mail_works` says how the last invitation mail went, `null` when none is known.
-- `POST /invitations` takes `{ name, role, email? }` and answers 201 with the invitation, `token` and `url` (`<library>/invited/#fi_…`). The token is stored only as a hash and is never answered again. With an address the invitation is mailed; it stands when the mail fails.
+- `GET /invitations?page=&per_page=` (50 a page, at most 100) answers `{ invitations, total, page, per_page, mail_works }`. An invitation is `{ id, name, email, role, created_at, by_name, ends_at, state, used_at, user_name, mail, reach }`, times in UTC, `state` one of `open`, `used`, `ended`, `over` or `resting` (its maker is no longer an administrator) and `mail` one of `none`, `sent` or `failed`. `reach` is `null` or the chosen collections and categories with their names, in the form of an account's `reach`; a stored value that cannot be read is shown as empty lists. `mail_works` says how the last invitation mail went, `null` when none is known.
+- `POST /invitations` takes `{ name, role, email?, reach? }` and answers 201 with the invitation, `token` and `url` (`<library>/invited/#fi_…`). `reach` is optional and, when present, must be in a JSON body: `null` for everything or `{ collections: [ids], categories: [ids] }`. An invitation for a librarian (`editor`) with a non-null `reach` answers `400` `invitation_reach_role`. The token is stored only as a hash and is never answered again. With an address the invitation is mailed; it stands when the mail fails.
 - `DELETE /invitations/{id}` ends an invitation and answers it. A used one answers `409` `invitation_used`.
 - `GET /invitation`, with the token in `X-Free-Library-Invitation-Token`, answers `{ library, name, email, ends_at }` and uses nothing up. Every token that opens nothing answers `410` `invitation_closed`.
-- `POST /invitation`, with the same header, takes `{ login, email, password, display_name? }`, makes the account, sets its login cookie and answers `{ url }`. A `400` `invitation_fields` names every failed rule in `data.fields`. A logged-in caller gets `409` `invitation_logged_in`.
+- `POST /invitation`, with the same header, takes `{ login, email, password, display_name? }`, makes the account, applies the invitation's stored reach, sets its login cookie and answers `{ url }`. A `400` `invitation_fields` names every failed rule in `data.fields`. A logged-in caller gets `409` `invitation_logged_in`.
 
 Used and ended invitations are deleted 90 days later, as are those that ran out.
+
+### Accounts
+
+Administrators who may invite people (`manage_options`, `create_users`) and edit users (`edit_users`) can list accounts and limit an account to chosen collections and categories. These routes exist where invitations can exist, whatever the invitation switch says, and do not need invitations to be switched on.
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/accounts` | Administrators with `manage_options`, `create_users` and `edit_users` |
+| `POST, PUT, PATCH` | `/accounts/{id}/reach` | The same, and `edit_user` for that account |
+
+All answers are `private, no-store`.
+
+- `GET /accounts?page=&per_page=&search=` (page from 1, 50 a page, at most 100) answers `{ accounts, total, page, per_page }`, ordered by display name. `search` looks in login, display name and email. An account is `{ id, name, login, role, role_label, sees_all_by_role, reach }`: `role` is the first role or empty, `role_label` is Reader, Contributor or Librarian for those roles, Administrator for administrators and the translated role name otherwise, and `sees_all_by_role` is true for librarians and administrators. `reach` is `null` when the account sees everything, otherwise `{ collections: [{ id, name }], categories: [{ id, name }] }`, sorted by name, leaving out what is gone. When the names cannot be read the whole request answers `503` `free_library_reach_unavailable`.
+- `PUT /accounts/{id}/reach` takes exactly a JSON object `{ reach: null }` or `{ reach: { collections: [ids], categories: [ids] } }`; anything else answers `400` `invitation_invalid`. An unknown account answers `404` `free_library_account_not_found`. An account that sees everything by its role cannot be limited: a non-null reach answers `409` `free_library_reach_role`, while `null` is allowed. Invalid or gone choices answer `400` `free_library_reach_invalid` or `400` `free_library_reach_gone`; when the choice cannot be read or stored, the answer is `503` `free_library_reach_unavailable`. It answers `200` with the account.
 
 ### Stored files
 

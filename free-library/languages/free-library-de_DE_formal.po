@@ -23538,10 +23538,6 @@ msgstr "Eine Einladung ist ein Link, mit dem eine Person ein Konto in dieser Bib
 msgid "Let administrators invite people"
 msgstr "Administratoren dürfen Personen einladen"
 
-#: src/components/manage/LibrarySettings.tsx:506
-msgid "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works."
-msgstr "Einladungen haben einen eigenen Tab, der erscheint, wenn die Seite neu geladen wird. Ist die Funktion ausgeschaltet, gilt keine Einladung."
-
 #: src/components/manage/PendingComments.tsx:45
 msgid "Comments that wait for approval could not be read."
 msgstr "Die Kommentare, die auf Genehmigung warten, konnten nicht gelesen werden."
@@ -23929,4 +23925,173 @@ msgstr ""
 
 #: src/setup/wizard/Done.tsx:112
 msgid "It can take in your books and check their details for you. You can also connect it later, in the settings under Assistants."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-account-reach.php:136
+msgid "Name the collections and categories by their numbers."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-account-reach.php:140
+#: free-library/includes/rest-api/class-free-library-rest-accounts-controller.php:197
+#: free-library/includes/services/class-free-library-invitations.php:366
+msgid "The collections and categories could not be read. Try again."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-account-reach.php:143
+msgid "A collection or category is no longer there. Choose again."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-accounts-controller.php:187
+msgid "This account is no longer there."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-accounts-controller.php:190
+msgid "Librarians and administrators always see everything."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-accounts-controller.php:241
+msgid "Administrator"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-invitations.php:400
+msgid "Librarians always see everything."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:536
+msgid "You invite somebody under \"People\", once the page is loaded again. Switched off, no invitation works."
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/people/AccountsList.tsx:54
+#, js-format
+msgid "What %s sees"
+msgstr ""
+
+#. translators: 1: name of a person, 2: what they see, such as "sees everything".
+#: src/components/people/AccountsList.tsx:126
+#, js-format
+msgid "Saved: %1$s %2$s."
+msgstr ""
+
+#: src/components/people/AccountsList.tsx:136
+msgid "Accounts"
+msgstr ""
+
+#: src/components/people/AccountsList.tsx:154
+msgid "Name or mail address"
+msgstr ""
+
+#: src/components/people/AccountsList.tsx:163
+msgid "The accounts could not be read just now."
+msgstr ""
+
+#: src/components/people/AccountsList.tsx:170
+msgid "Loading accounts…"
+msgstr ""
+
+#: src/components/people/AccountsList.tsx:174
+msgid "No account is called that."
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/people/AccountsList.tsx:207
+#, js-format
+msgid "Change what %s sees"
+msgstr ""
+
+#: src/components/people/PeopleManager.tsx:14
+msgid "Everybody with an account sees the whole library, unless you choose collections and categories for them. Librarians and administrators always see everything."
+msgstr ""
+
+#: src/components/people/PeopleManager.tsx:29
+msgid "Invitations are switched off. You can switch them on in the settings of the library."
+msgstr ""
+
+#. translators: %s: Collections or Categories.
+#: src/components/people/ReachChoice.tsx:65
+#, js-format
+msgid "Find a name: %s"
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:73
+msgid "No name has this in it."
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:114
+msgid "private"
+msgstr ""
+
+#. translators: %s: name of a collection or category.
+#: src/components/people/ReachChoice.tsx:118
+#, js-format
+msgid "comes with %s"
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:178
+msgid "Everything in the library"
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:179
+msgid "Also what is added later. Private books open only to the people they are shared with."
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:187
+msgid "Only what I choose"
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:188
+msgid "New books in a chosen collection or category appear by themselves. What you share with somebody by name opens as well."
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:201
+msgid "What can they see?"
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:232
+msgid "Loading collections and categories…"
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:237
+msgid "The collections and categories could not be read just now."
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:254
+msgid "There are no collections yet."
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:261
+msgid "There are no categories yet."
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:270
+msgid "Of a private collection they see the books, but not its name."
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:278
+msgid "Your catalogue is open to everybody, and what everybody sees, this person sees too. The choice counts for what is kept for members."
+msgstr ""
+
+#: src/components/people/reachWords.ts:8
+msgid "sees everything"
+msgstr ""
+
+#: src/components/people/reachWords.ts:10
+msgid "sees only what is shared with them"
+msgstr ""
+
+#. translators: 1: names of collections and categories, 2: number of further ones.
+#: src/components/people/reachWords.ts:16
+#, js-format
+msgid "sees only %1$s and %2$d more"
+msgid_plural "sees only %1$s and %2$d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/people/reachWords.ts:26
+#, js-format
+msgid "sees only %s"
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:143
+msgid "No longer there"
 msgstr ""

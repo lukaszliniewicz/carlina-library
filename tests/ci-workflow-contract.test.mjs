@@ -479,6 +479,7 @@ test('the release rehearsal workflow is label-gated, pinned and named after the 
         'structural-rehearsal',
         'neutral-installation-rehearsal',
         'remote-sources-rehearsal',
+        'invitations-rehearsal',
         'file-command-rehearsal-mariadb',
     ]);
     // CI runs it without the family whose scenario is private.

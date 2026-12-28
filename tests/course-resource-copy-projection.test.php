@@ -22,6 +22,10 @@ final class Free_Library_Database {
     public function version_toc_schema_status(): array { return array('ready'=>true); }
 }
 final class Free_Library_Policy_Service {
+	/** Nobody is limited here (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return false;
+	}
     public static function decide_item_content_read($item): array {
         $GLOBALS['policy_reads'][]=(int)$item->id;
         return array('allowed'=>$GLOBALS['published'] && 'publish'===($item->status??null));

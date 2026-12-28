@@ -224,6 +224,10 @@ class Free_Library_LMS_Projection_Classifier {
 }
 
 class Free_Library_Policy_Service {
+	/** Nobody is limited here (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return false;
+	}
 	public static function decide_item_metadata_view( $item, string $share_token ): array {
 		unset( $item, $share_token );
 		$GLOBALS['cover_media_endpoint_policy_calls'] = (int) ( $GLOBALS['cover_media_endpoint_policy_calls'] ?? 0 ) + 1;

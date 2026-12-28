@@ -534,7 +534,7 @@ export default function LibrarySettings({
                                     'invitations_enabled',
                                     __('Let administrators invite people', 'free-library'),
                                     __(
-                                        'Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works.',
+                                        'You invite somebody under "People", once the page is loaded again. Switched off, no invitation works.',
                                         'free-library',
                                     ),
                                 ),

@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/class-free-library-share-link-token.php';
+require_once __DIR__ . '/class-free-library-account-reach.php';
 
 // The service is bootstrapped before the broad helper module in production.
 // Keep its direct-load contract narrow for CLI regressions and integrations
@@ -201,6 +202,120 @@ final class Free_Library_Policy_Service {
 	}
 
 	/**
+	 * SQL for the people with a work which the current reader finds. For editors, who see everybody, nobody asks.
+	 *
+	 * A member finds more than strangers do: in a catalogue for members, and by
+	 * works that are kept for members in an open one.
+	 *
+	 * @param string $authors The authors table, or its alias, in the caller's query.
+	 * @return array{sql:string,query_params:array<int,mixed>}|null Null when the works could not be asked for.
+	 */
+	public static function authors_sql( string $authors ): ?array {
+		$index  = self::begin_anonymous_index_query( array( 'top_level' => false ) );
+		if ( ! self::legacy_current_user_has_member_access() ) {
+			return array(
+				'sql'          => $index->author_exists_predicate( $authors ),
+				'query_params' => array(),
+			);
+		}
+		$works = self::begin_catalogue_discovery(
+			array(
+				'attributed_works' => true,
+				'include_parts'    => true,
+			)
+		);
+		$owned = $index->library_owned_predicate( 'i' );
+		if ( ! $works->is_valid() || '' === $owned ) {
+			return null;
+		}
+		$found = $works->initial_predicates();
+		$items = Free_Library_Database::instance()->get_table_name( 'items' );
+		return array(
+			'sql'          => "EXISTS (SELECT 1 FROM {$index->credit_source()} author_credit INNER JOIN {$items} i ON i.id = author_credit.item_id WHERE author_credit.author_id = {$authors}.id AND {$owned} AND (" . implode( ') AND (', $found['where'] ) . '))',
+			'query_params' => array_values( $found['query_params'] ),
+		);
+	}
+
+	/**
+	 * Whether a refusal has to sound as if there were no such work: a limited
+	 * account is not told that there is one (ADR-0220).
+	 *
+	 * @param mixed $item Raw item row that was refused.
+	 * @param int   $user Account, or zero for the one that asks now.
+	 */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return Free_Library_Account_Reach::is_limited( $user ) && empty( self::decide_item_metadata_view( $item, '', $user > 0 ? $user : null )['allowed'] );
+	}
+
+	/**
+	 * Of these people, those whom a limited account is not told of. Naming one
+	 * by number is answered as if there were nobody. Whoever stands on the work
+	 * already may stay there, and on its parts.
+	 *
+	 * @param list<int> $authors People.
+	 * @param int       $item    Work that names them, or zero for a new one.
+	 * @param int       $whole   Work that it is saved as a part of, or zero.
+	 * @param int       $user    Account, or zero for the one that asks now.
+	 * @return list<int>|null Null when the database could not say.
+	 */
+	public static function untold_authors( array $authors, int $item, int $whole = 0, int $user = 0 ): ?array {
+		global $wpdb;
+		if ( array() === $authors || ! Free_Library_Account_Reach::is_limited( $user ) ) {
+			return array();
+		}
+		// What an account finds is answered for the one that asks now only.
+		$found = $user > 0 && (int) get_current_user_id() !== $user ? null : self::authors_sql( 'a' );
+		if ( null === $found ) {
+			return null;
+		}
+		// Only a whole that the account sees tells it who stands on it.
+		if ( $whole > 0 && self::conceals_item( free_library_get_item_for_permissions( $whole ) ) ) {
+			$whole = 0;
+		}
+		$wpdb->last_error = '';
+		$database = Free_Library_Database::instance();
+		$places   = implode( ',', array_fill( 0, count( $authors ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition is the policy's own; its values are prepared here.
+		$told = $wpdb->get_col( $wpdb->prepare( "SELECT a.id FROM %i a WHERE a.id IN ({$places}) AND ({$found['sql']} OR a.id IN (SELECT own.author_id FROM %i own WHERE own.item_id IN (%d, %d)))", array_merge( array( $database->get_table_name( 'authors' ) ), $authors, $found['query_params'], array( $database->get_table_name( 'item_author_relationships' ), $item, $whole ) ) ) );
+		if ( ! is_array( $told ) || ! empty( $wpdb->last_error ) ) {
+			return null;
+		}
+		return array_values( array_diff( $authors, array_map( 'intval', $told ) ) );
+	}
+
+	/**
+	 * The same for categories.
+	 *
+	 * @param list<int> $terms Terms of any taxonomy.
+	 * @param int       $item  Work that is filed under them, or zero for a new one.
+	 * @param int       $user  Account, or zero for the one that asks now.
+	 * @return list<int>|null Null when the database could not say.
+	 */
+	public static function untold_categories( array $terms, int $item, int $user = 0 ): ?array {
+		if ( array() === $terms || ! Free_Library_Account_Reach::is_limited( $user ) ) {
+			return array();
+		}
+		return $user > 0 && (int) get_current_user_id() !== $user ? null : ( new Free_Library_Taxonomy_Service() )->untold_categories( $terms, $item );
+	}
+
+	/**
+	 * Whether the current reader finds a work of this person.
+	 *
+	 * @param int $author Person.
+	 * @return bool False also when the database did not answer.
+	 */
+	public static function finds_author( int $author ): bool {
+		global $wpdb;
+		$works = self::authors_sql( 'a' );
+		if ( null === $works || $author < 1 ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition is the policy's own; its values are prepared here.
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i a WHERE a.id = %d AND {$works['sql']}", array_merge( array( Free_Library_Database::instance()->get_table_name( 'authors' ), $author ), $works['query_params'] ) ) );
+		return null !== $found && empty( $wpdb->last_error );
+	}
+
+	/**
 	 * Begin a request-local collection discovery scope.
 	 *
 	 * Collection indexing intentionally remains a separate visibility-only
@@ -297,7 +412,7 @@ final class Free_Library_Policy_Service {
 			$member = array_key_exists( 'principal_id', $context )
 				? $principal_id > 0 && Free_Library_Membership_Adapter::is_approved_principal( $principal_id )
 				: self::legacy_current_user_has_member_access();
-			$open   = $member;
+			$open   = $member && $principal_id > 0 ? Free_Library_Account_Reach::names_collection( self::positive_id( self::item_value( $collection, 'id', 0 ) ), $principal_id ) : $member;
 			// Where this service is loaded without the helpers, a stranger is told nothing.
 			if ( ! $member && function_exists( 'free_library_collection_is_open' ) ) {
 				$open = free_library_collection_is_open( self::positive_id( self::item_value( $collection, 'id', 0 ) ) );
@@ -1415,12 +1530,13 @@ final class Free_Library_Policy_Service {
 		}
 
 		// Now check permissions based on the requested access type ('view' or 'download').
+		// What needs an account is also limited to the reach of that account (ADR-0220).
 		if ( 'view' === $type ) {
 			if ( 'public' === $effective_catalogue ) {
 				return true;
 			}
 			if ( 'members_only' === $effective_catalogue ) {
-				return $is_logged_in;
+				return $is_logged_in && ( 'private' === $visibility || Free_Library_Account_Reach::opens( self::positive_id( $item_obj->id ?? 0 ), $current_user_id, $available ) );
 			}
 		} elseif ( 'download' === $type ) {
 			// First, check if they can even view the item.
@@ -1429,11 +1545,11 @@ final class Free_Library_Policy_Service {
 			}
 
 			// Then, check download-specific permissions.
-			if ( 'public' === $effective_access ) {
+			if ( 'public' === $effective_access && 'members_only' !== $effective_catalogue ) {
 				return true;
 			}
-			if ( 'members_only' === $effective_access ) {
-				return $is_logged_in;
+			if ( in_array( $effective_access, array( 'public', 'members_only' ), true ) ) {
+				return $is_logged_in && ( 'private' === $visibility || Free_Library_Account_Reach::opens( self::positive_id( $item_obj->id ?? 0 ), $current_user_id, $available ) );
 			}
 		}
 

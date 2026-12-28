@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "nl_NL",
-  "po_sha256": "1ad713dbe97ed2bec93ee6fe9e4a94bc9484c2c21cde5cfcba166eabd74178bb",
+  "po_sha256": "6633b60d22ab701a9bea7deb471730534976e5325f893bb2b61fa0035f1923db",
   "nplurals": 2,
   "entries": [
     {
@@ -13665,19 +13665,6 @@
       ],
       "flags": [],
       "msgstr": "Zoektermen moeten doorzoekbare tekst bevatten.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "3f54baf633",
-      "msgctxt": null,
-      "msgid": "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Uitnodigingen hebben een eigen tabblad, dat verschijnt als de pagina opnieuw wordt geladen. Staat dit uit, dan werkt geen enkele uitnodiging.",
       "msgstr_plural": null
     },
     {

@@ -151,6 +151,10 @@ function wp_json_encode( $value, $flags = 0, $depth = 512 ) { return json_encode
 function wp_generate_uuid4() { return '00000000-0000-4000-8000-000000000001'; }
 
 final class Item_Write_Translation_Group_Policy {
+	/** Nobody is limited here (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return false;
+	}
 	public static function decide_item_metadata_view( $item ) {
 		unset( $item );
 		$mode = $GLOBALS['item_write_translation_group']['policy_mode'];

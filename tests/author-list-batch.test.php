@@ -110,6 +110,10 @@ final class Free_Library_Policy_Service {
 		return new Author_Batch_Query_Spec();
 	}
 
+	public static function authors_sql( string $authors ): array {
+		return array( 'sql' => self::begin_anonymous_index_query()->author_exists_predicate( $authors ), 'query_params' => array() );
+	}
+
 	public static function decide_item_metadata_view( $item, $token = '' ) {
 		self::$metadata_calls[] = array( $item, $token );
 		return array( 'allowed' => true );

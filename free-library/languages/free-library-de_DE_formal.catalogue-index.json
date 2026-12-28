@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "de_DE_formal",
-  "po_sha256": "dfc247ecbffe04f78c8f81ace1b88a9185e598dffbadab0e65258dd97f97f539",
+  "po_sha256": "4ce5965f394dcecfbc19473d4e8fd7c5d52203aa288fcc5dc5ce9d7204f0389f",
   "nplurals": 2,
   "entries": [
     {
@@ -13665,19 +13665,6 @@
       ],
       "flags": [],
       "msgstr": "Suchbegriffe müssen durchsuchbaren Text enthalten.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "3f54baf633",
-      "msgctxt": null,
-      "msgid": "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Einladungen haben einen eigenen Tab, der erscheint, wenn die Seite neu geladen wird. Ist die Funktion ausgeschaltet, gilt keine Einladung.",
       "msgstr_plural": null
     },
     {

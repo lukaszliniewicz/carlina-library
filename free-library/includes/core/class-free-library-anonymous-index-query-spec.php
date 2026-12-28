@@ -435,11 +435,12 @@ final class Free_Library_Anonymous_Index_Query_Spec {
 	 * SQL cannot tell which contents list an item shows, nor whether a list still
 	 * fits its file. The index of entries holds that one list of each item, so
 	 * nobody is listed whose page has nothing to show, and the papers which a PDF
-	 * and an EPUB both list are counted once.
+	 * and an EPUB both list are counted once. The rule for members asks for the
+	 * same credits; which works count is each caller's own condition.
 	 *
 	 * @return string Derived table of author_id, item_id, is_item_credit and entry_count.
 	 */
-	private function credit_source() {
+	public function credit_source() {
 		$db       = Free_Library_Database::instance();
 		$credits  = $db->get_table_name( 'item_author_relationships' );
 		$entries  = $db->get_table_name( 'version_toc_authors' );

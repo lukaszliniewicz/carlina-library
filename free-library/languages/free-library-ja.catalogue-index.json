@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "ja",
-  "po_sha256": "facd6feb8f5618c63b77bd5d56851069c20fde625d781a865409d2a502e95746",
+  "po_sha256": "719ef4c67d0b9a862f2bffd12857a9cbe1fe3314aa7984fbc40916438615adab",
   "nplurals": 1,
   "entries": [
     {
@@ -13651,19 +13651,6 @@
       ],
       "flags": [],
       "msgstr": "検索語には検索可能なテキストを含める必要があります。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "3f54baf633",
-      "msgctxt": null,
-      "msgid": "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "招待には専用のタブがあり、ページを再読み込みすると表示されます。オフにすると、どの招待も使えなくなります。",
       "msgstr_plural": null
     },
     {

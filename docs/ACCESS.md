@@ -130,12 +130,13 @@ ssh <user>@<server> -N -L 8080:127.0.0.1:8080
 While it runs, `http://localhost:8080` opens the library. This is for a library
 that has no other address yet, so `LIBRARY_ADDRESS` is still
 `http://localhost:8080`: the links in it always lead to that one address. The port
-has to be the same on both sides, and free on your computer. If it is not, choose another for `LIBRARY_ADDRESS` and
-`LIBRARY_LISTEN`, and use it in the command.
+has to be the same on both sides, and free on your computer. If it is not, choose
+another for `LIBRARY_ADDRESS` and `LIBRARY_LISTEN`, and use it in the command.
 
 ## Before you let others in
 
 - Everybody gets an account of their own, by an invitation. Nobody needs yours.
+  You can choose which collections and categories an account sees.
 - To lend one book, a link under "Share" is enough. It needs no account and ends
   when you say.
 - Use a long password for the owner's account.
