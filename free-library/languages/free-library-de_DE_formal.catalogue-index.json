@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.195",
   "locale": "de_DE_formal",
-  "po_sha256": "a029921bd0c8d03eb2848305bd0f7e68b9da2150a879e8b5f7fb672e4e07258a",
+  "po_sha256": "ed3791aa64033cc9d37002b4c624551d23e55ad1dabc47ed83601d61056569dd",
   "nplurals": 2,
   "entries": [
     {
@@ -13997,6 +13997,19 @@
       ],
       "flags": [],
       "msgstr": "Die Einstellungsanfrage enthält ein unbekanntes Feld.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "405f53db60",
+      "msgctxt": null,
+      "msgid": "Every requested term must be a content category.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-command-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Jeder angeforderte Begriff muss eine Inhaltskategorie sein.",
       "msgstr_plural": null
     },
     {
@@ -33262,6 +33275,19 @@
       ],
       "flags": [],
       "msgstr": "Standardansicht",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9a08dda329",
+      "msgctxt": null,
+      "msgid": "A requested collection does not exist.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-command-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Eine angeforderte Sammlung gibt es nicht.",
       "msgstr_plural": null
     },
     {

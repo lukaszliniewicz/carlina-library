@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.195",
   "locale": "hi_IN",
-  "po_sha256": "67a834825c722d802129e9f8bb1b86c27d2bd6db144e733b75d5bc721bbce96b",
+  "po_sha256": "83abf264c1f3d8a114a88c7ea7d6cba21a04f76b34c2606ea3b54eae1fd746e6",
   "nplurals": 2,
   "entries": [
     {
@@ -13997,6 +13997,19 @@
       ],
       "flags": [],
       "msgstr": "सेटिंग्स अनुरोध में अज्ञात फ़ील्ड है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "405f53db60",
+      "msgctxt": null,
+      "msgid": "Every requested term must be a content category.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-command-service.php"
+      ],
+      "flags": [],
+      "msgstr": "हर अनुरोधित टर्म एक सामग्री श्रेणी होना चाहिए।",
       "msgstr_plural": null
     },
     {
@@ -33262,6 +33275,19 @@
       ],
       "flags": [],
       "msgstr": "डिफ़ॉल्ट व्यू",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9a08dda329",
+      "msgctxt": null,
+      "msgid": "A requested collection does not exist.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-command-service.php"
+      ],
+      "flags": [],
+      "msgstr": "अनुरोधित संग्रह मौजूद नहीं है।",
       "msgstr_plural": null
     },
     {
