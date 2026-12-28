@@ -716,10 +716,11 @@ class Free_Library_Router {
 					}
 					$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
 					if (
-						in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true )
-						&& (int) get_current_user_id() < 1
+						( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) && (int) get_current_user_id() < 1 )
+						|| Free_Library_Account_Reach::is_limited()
 					) {
-						// A public Library alias must not reveal a degraded or
+						// What an account is not let see does not exist for it,
+						// and a public Library alias must not reveal a degraded or
 						// unresolvable LMS projection, so it answers exactly
 						// like an unknown address. The LMS owns any canonical
 						// route once it is healthy again.
@@ -784,6 +785,10 @@ class Free_Library_Router {
 						$author_has_public_work = is_array( $author_lms_courses ) && ! empty( $author_lms_courses );
 					}
 					if ( ! $author_has_public_work && ! free_library_is_editor_or_admin() ) {
+						// In a catalogue for members, a member finds more than the public does.
+						$author_has_public_work = free_library_current_user_has_member_access() && Free_Library_Policy_Service::finds_author( (int) $author['id'] );
+					}
+					if ( ! $author_has_public_work && ! free_library_is_editor_or_admin() ) {
 						$author_has_entries = Free_Library_Author_Page_Rule::has_contents_entries( (int) $author['id'] );
 						if ( is_wp_error( $author_has_entries ) ) {
 							$query->set_404();
@@ -825,7 +830,9 @@ class Free_Library_Router {
 					? free_library_user_can_read_collection( (int) $collection['id'] )
 					: false;
 				$is_open = $collection && 'public' === $collection['visibility']
-					&& ( free_library_current_user_has_member_access() || true === free_library_collection_is_open( (int) $collection['id'] ) );
+					&& ( free_library_current_user_has_member_access()
+						? true === Free_Library_Account_Reach::names_collection( (int) $collection['id'], (int) get_current_user_id() )
+						: true === free_library_collection_is_open( (int) $collection['id'] ) );
 				if ( $collection && ( $is_open || $collection_token_matches || $can_read_collection ) ) {
 					$free_library_current_entity = array(
 						'type' => 'collection',

@@ -2429,11 +2429,14 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 			return new WP_Error( 'db_error', __( 'The item could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
 		}
 
+		$missing = new WP_Error( 'rest_item_not_found', __( 'Invalid item slug.', 'free-library' ), array( 'status' => 404 ) );
 		if ( empty( $id ) ) {
-			return new WP_Error( 'rest_item_not_found', __( 'Invalid item slug.', 'free-library' ), array( 'status' => 404 ) );
+			return $missing;
 		}
 		$request->set_param( 'id', $id );
-		return $this->get_item( $request );
+		$item = $this->get_item( $request );
+		// An address is made of the title. One that is hidden is answered in the words of one that is not there.
+		return is_wp_error( $item ) && 'rest_item_not_found' === $item->get_error_code() ? $missing : $item;
 	}
 
 	/**

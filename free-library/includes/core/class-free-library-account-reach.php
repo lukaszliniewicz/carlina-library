@@ -1,0 +1,346 @@
+<?php
+/**
+ * What one account sees of a library that is for members (ADR-0220).
+ *
+ * @package Free_Library
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Keeps and answers which collections and categories an account is limited to.
+ *
+ * A limit only ever takes away. It never opens a work, a collection or a file
+ * that the account would not see without it, and it leaves alone what anybody
+ * sees without an account. Editors and administrators have none: whoever asks
+ * here has looked at that first.
+ */
+final class Free_Library_Account_Reach {
+
+	/** Metadata of an account. An account without it sees everything. */
+	const KEY = '_free_library_reach';
+	/** Collections and categories that can be chosen, each. */
+	const MOST = 500;
+	/** Levels of collections or categories that are followed downwards. */
+	const DEPTH = 20;
+
+	/**
+	 * Numbers with everything beneath them, by kind and question, for this request.
+	 *
+	 * @var array<string,list<int>>
+	 */
+	private static $beneath = array();
+
+	/**
+	 * What an account is limited to, as it was chosen.
+	 *
+	 * WordPress reads all metadata of an account at once, its sessions with it,
+	 * so nobody is logged in where this could not be read.
+	 *
+	 * @param int $user Account.
+	 * @return array{collections:list<int>,categories:list<int>}|null Null for everything. What cannot be understood is nothing.
+	 */
+	public static function of( int $user ): ?array {
+		if ( $user < 1 || ! function_exists( 'get_user_meta' ) ) {
+			return null;
+		}
+		$kept = get_user_meta( $user, self::KEY, false );
+		if ( ! is_array( $kept ) || array() === $kept ) {
+			return null;
+		}
+		$reach = 1 === count( $kept ) ? self::shaped( reset( $kept ) ) : null;
+		return $reach ?? array(
+			'collections' => array(),
+			'categories'  => array(),
+		);
+	}
+
+	/** Whether the account that asks now is limited. */
+	public static function is_limited(): bool {
+		return null !== self::of( (int) get_current_user_id() ) && ! free_library_is_editor_or_admin();
+	}
+
+	/**
+	 * Limit an account, or let it see everything again.
+	 *
+	 * @param int                                                    $user  Account.
+	 * @param array{collections:list<int>,categories:list<int>}|null $reach Null for everything.
+	 * @return bool Whether it is so now.
+	 */
+	public static function set( int $user, ?array $reach ): bool {
+		if ( $user < 1 ) {
+			return false;
+		}
+		if ( null === $reach ) {
+			delete_user_meta( $user, self::KEY );
+		} else {
+			update_user_meta( $user, self::KEY, $reach );
+		}
+		self::$beneath = array();
+		return self::of( $user ) === $reach;
+	}
+
+	/**
+	 * A choice in its one form, or null when it is none.
+	 *
+	 * @param mixed $value Choice as it was sent or kept.
+	 * @return array{collections:list<int>,categories:list<int>}|null
+	 */
+	public static function shaped( $value ): ?array {
+		if ( ! is_array( $value ) || 2 !== count( $value ) || ! isset( $value['collections'], $value['categories'] ) ) {
+			return null;
+		}
+		$shaped = array();
+		foreach ( array( 'collections', 'categories' ) as $kind ) {
+			$numbers = $value[ $kind ];
+			if ( ! is_array( $numbers ) || ! array_is_list( $numbers ) || count( $numbers ) > self::MOST ) {
+				return null;
+			}
+			foreach ( $numbers as $number ) {
+				if ( ! is_int( $number ) || $number < 1 ) {
+					return null;
+				}
+			}
+			$numbers = array_values( array_unique( $numbers ) );
+			sort( $numbers );
+			$shaped[ $kind ] = $numbers;
+		}
+		return $shaped;
+	}
+
+	/**
+	 * A choice that somebody sends, or why it cannot be kept.
+	 *
+	 * @param mixed $value Choice, or null for everything.
+	 * @return array{collections:list<int>,categories:list<int>}|null|WP_Error
+	 */
+	public static function checked( $value ) {
+		if ( null === $value ) {
+			return null;
+		}
+		$reach = self::shaped( $value );
+		if ( null === $reach ) {
+			return new WP_Error( 'free_library_reach_invalid', __( 'Name the collections and categories by their numbers.', 'free-library' ), array( 'status' => 400 ) );
+		}
+		$names = self::names( $reach );
+		if ( null === $names ) {
+			return new WP_Error( 'free_library_reach_unavailable', __( 'The collections and categories could not be read. Try again.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		if ( count( $names['collections'] ) !== count( $reach['collections'] ) || count( $names['categories'] ) !== count( $reach['categories'] ) ) {
+			return new WP_Error( 'free_library_reach_gone', __( 'A collection or category is no longer there. Choose again.', 'free-library' ), array( 'status' => 400 ) );
+		}
+		return $reach;
+	}
+
+	/**
+	 * The names of what was chosen, for whoever looks after the accounts.
+	 *
+	 * @param array{collections:list<int>,categories:list<int>} $reach Choice.
+	 * @return array{collections:array<int,string>,categories:array<int,string>}|null By number, without what is gone. Null when the database did not answer.
+	 */
+	public static function names( array $reach ): ?array {
+		global $wpdb;
+		$names = array(
+			'collections' => array(),
+			'categories'  => array(),
+		);
+		foreach ( self::tables() as $kind => $table ) {
+			if ( array() === $reach[ $kind ] ) {
+				continue;
+			}
+			$places = implode( ',', array_fill( 0, count( $reach[ $kind ] ), '%d' ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Fixed names of columns and generated placeholders.
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT {$table['id']} AS id, {$table['name']} AS name FROM %i WHERE {$table['id']} IN ({$places}){$table['only']}", array_merge( array( $table['table'] ), $reach[ $kind ] ) ) );
+			if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+				return null;
+			}
+			foreach ( $rows as $row ) {
+				$names[ $kind ][ (int) $row->id ] = stripslashes( (string) $row->name );
+			}
+		}
+		return $names;
+	}
+
+	/**
+	 * The chosen collections or categories with everything beneath them.
+	 *
+	 * @param int    $user Account.
+	 * @param string $kind `collections` or `categories`.
+	 * @return list<int>|null Null for an account that sees everything.
+	 */
+	public static function chosen( int $user, string $kind ): ?array {
+		$reach = self::of( $user );
+		return null === $reach ? null : self::with_beneath( $kind, $reach[ $kind ] );
+	}
+
+	/**
+	 * SQL for the works within reach of an account.
+	 *
+	 * The caller asks for visibility as before; this stands beside it. A work
+	 * that is not public opens only to people who were named for it, so it needs
+	 * no choice. A part goes with its whole.
+	 *
+	 * @param string       $alias Alias of the items table in the caller's query.
+	 * @param int          $user  Account.
+	 * @param list<string> $open  Access levels which anybody sees without an account.
+	 * @return array{sql:string,query_params:list<int>}|null Null for an account that sees everything.
+	 */
+	public static function works_sql( string $alias, int $user, array $open ): ?array {
+		$reach = self::of( $user );
+		if ( null === $reach ) {
+			return null;
+		}
+		$database = Free_Library_Database::instance();
+		$held     = $database->get_table_name( 'collection_relationships' );
+		$subjects = $database->get_table_name( 'term_relationships' );
+		$gifts    = $database->get_table_name( 'shared_access' );
+		$these    = "({$alias}.id, {$alias}.parent_id)";
+		$either   = array( "{$alias}.visibility <> 'public'", "{$alias}.author_id = %d" );
+		$values   = array( $user );
+		if ( array() !== $open ) {
+			$either[] = "COALESCE({$alias}.access_level, '') IN ('" . implode( "','", array_map( 'esc_sql', $open ) ) . "')";
+		}
+		$either[] = "EXISTS (SELECT 1 FROM {$gifts} reach_gift WHERE reach_gift.user_id = %d AND ((reach_gift.entity_type = 'item' AND reach_gift.entity_id IN {$these}) OR (reach_gift.entity_type = 'collection' AND EXISTS (SELECT 1 FROM {$held} reach_given WHERE reach_given.collection_id = reach_gift.entity_id AND reach_given.item_id IN {$these}))))";
+		$values[] = $user;
+		foreach ( array(
+			'collections' => array( $held, 'collection_id' ),
+			'categories'  => array( $subjects, 'term_id' ),
+		) as $kind => list( $table, $column ) ) {
+			$numbers = self::with_beneath( $kind, $reach[ $kind ] );
+			if ( array() !== $numbers ) {
+				$places   = implode( ',', array_fill( 0, count( $numbers ), '%d' ) );
+				$either[] = "EXISTS (SELECT 1 FROM {$table} reach_in WHERE reach_in.item_id IN {$these} AND reach_in.{$column} IN ({$places}))";
+				array_push( $values, ...$numbers );
+			}
+		}
+		return array(
+			'sql'          => '(' . implode( ' OR ', $either ) . ')',
+			'query_params' => $values,
+		);
+	}
+
+	/**
+	 * Whether a work is within reach of an account.
+	 *
+	 * @param int  $item      Work.
+	 * @param int  $user      Account.
+	 * @param bool $available False when the database could not say.
+	 */
+	public static function opens( int $item, int $user, bool &$available ): bool {
+		global $wpdb;
+		$available = true;
+		$works     = self::works_sql( 'i', $user, array() );
+		if ( null === $works ) {
+			return true;
+		}
+		if ( $item < 1 ) {
+			return false;
+		}
+		$wpdb->last_error = '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The condition is made above from fixed names and placeholders. A permission is read as it is now.
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i i WHERE i.id = %d AND {$works['sql']}", array_merge( array( Free_Library_Database::instance()->get_table_name( 'items' ), $item ), $works['query_params'] ) ) );
+		if ( ! empty( $wpdb->last_error ) ) {
+			$available = false;
+			return false;
+		}
+		return null !== $found;
+	}
+
+	/**
+	 * SQL for the public collections whose names an account reads: those that
+	 * anybody reads, and the chosen ones.
+	 *
+	 * @param string $alias Alias of the collections table in the caller's query.
+	 * @param int    $user  Account.
+	 * @return array{sql:string,query_params:list<int>}|null Null for an account that sees everything.
+	 */
+	public static function collections_sql( string $alias, int $user ): ?array {
+		$chosen = self::chosen( $user, 'collections' );
+		if ( null === $chosen ) {
+			return null;
+		}
+		$open = free_library_open_collections_sql( $alias );
+		return array(
+			'sql'          => array() === $chosen ? $open : "({$open} OR ({$alias}.visibility = 'public' AND {$alias}.id IN (" . implode( ',', array_fill( 0, count( $chosen ), '%d' ) ) . ')))',
+			'query_params' => $chosen,
+		);
+	}
+
+	/**
+	 * Whether an account reads the name of this public collection.
+	 *
+	 * @param int $collection Collection that is marked public.
+	 * @param int $user       Account.
+	 * @return bool|null Null when the database did not answer.
+	 */
+	public static function names_collection( int $collection, int $user ): ?bool {
+		$chosen = self::chosen( $user, 'collections' );
+		if ( null === $chosen || in_array( $collection, $chosen, true ) ) {
+			return true;
+		}
+		// Where this is loaded without the helpers, nothing is told.
+		return function_exists( 'free_library_collection_is_open' ) ? free_library_collection_is_open( $collection ) : false;
+	}
+
+	/**
+	 * Follow collections or categories downwards.
+	 *
+	 * @param string    $kind    `collections` or `categories`.
+	 * @param list<int> $numbers Where to begin.
+	 * @return list<int> Those and everything beneath. Where the database does not answer, only what is known.
+	 */
+	private static function with_beneath( string $kind, array $numbers ): array {
+		global $wpdb;
+		if ( array() === $numbers ) {
+			return array();
+		}
+		$question = $kind . ':' . implode( ',', $numbers );
+		if ( isset( self::$beneath[ $question ] ) ) {
+			return self::$beneath[ $question ];
+		}
+		$table = self::tables()[ $kind ];
+		$all   = array_fill_keys( $numbers, true );
+		$next  = $numbers;
+		for ( $level = 0; $level < self::DEPTH && array() !== $next; $level++ ) {
+			$places = implode( ',', array_fill( 0, count( $next ), '%d' ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Fixed names of columns and generated placeholders.
+			$found = $wpdb->get_col( $wpdb->prepare( "SELECT {$table['id']} FROM %i WHERE {$table['parent']} IN ({$places}){$table['only']}", array_merge( array( $table['table'] ), $next ) ) );
+			$next  = array();
+			foreach ( is_array( $found ) ? $found : array() as $number ) {
+				if ( ! isset( $all[ (int) $number ] ) ) {
+					$all[ (int) $number ] = true;
+					$next[]               = (int) $number;
+				}
+			}
+		}
+		self::$beneath[ $question ] = array_keys( $all );
+		return self::$beneath[ $question ];
+	}
+
+	/**
+	 * Where collections and categories are kept.
+	 *
+	 * @return array{collections:array{table:string,id:string,name:string,parent:string,only:string},categories:array{table:string,id:string,name:string,parent:string,only:string}}
+	 */
+	private static function tables(): array {
+		$database = Free_Library_Database::instance();
+		return array(
+			'collections' => array(
+				'table'  => (string) $database->get_table_name( 'collections' ),
+				'id'     => 'id',
+				'name'   => 'title',
+				'parent' => 'parent_id',
+				'only'   => '',
+			),
+			'categories'  => array(
+				'table'  => (string) $database->get_table_name( 'terms' ),
+				'id'     => 'term_id',
+				'name'   => 'name',
+				'parent' => 'parent',
+				'only'   => " AND taxonomy = 'content_category'",
+			),
+		);
+	}
+}

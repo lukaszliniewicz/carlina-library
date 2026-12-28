@@ -65,7 +65,22 @@ class Free_Library_Taxonomy_Service {
 			$named = $closed && 'collection_type' === $taxonomy
 				? ' AND t.term_id IN (SELECT c.term_id FROM ' . $db_manager->get_table_name( 'collections' ) . ' c WHERE ' . free_library_open_collections_sql( 'c' ) . ')'
 				: '';
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Registry-owned identifiers and retained internal discovery predicate; taxonomy remains the sole prepared value.
+			$values = array( $taxonomy );
+			$within = '';
+			// An account that is limited counts what it sees. It is told of its own subjects, and of those that stand with these works (ADR-0220).
+			$account = $closed || free_library_is_editor_or_admin() ? 0 : (int) get_current_user_id();
+			$open    = 'public' === (string) get_option( 'free_library_catalogue_visibility', 'public' ) ? array( '', 'default', 'public', 'public_view_private_access' ) : array( 'public', 'public_view_private_access' );
+			$reach   = Free_Library_Account_Reach::works_sql( 'i', $account, $open );
+			if ( null !== $reach ) {
+				$within = ' AND ' . $reach['sql'];
+				$values = array_merge( $reach['query_params'], $values );
+				if ( 'content_category' === $taxonomy ) {
+					$chosen = (array) Free_Library_Account_Reach::chosen( $account, 'categories' );
+					$used   = ' HAVING COUNT(DISTINCT i.id) > 0' . ( array() === $chosen ? '' : ' OR t.term_id IN (' . implode( ',', array_fill( 0, count( $chosen ), '%d' ) ) . ')' );
+					$values = array_merge( $values, $chosen );
+				}
+			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Registry-owned identifiers and internal discovery predicates; their numbers and the taxonomy are prepared.
 			$sql      = $db->prepare(
 				"SELECT t.term_id as id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config, COUNT(DISTINCT i.id) as item_count
             FROM {$terms_table} t
@@ -75,11 +90,11 @@ class Free_Library_Taxonomy_Service {
                 AND i.visibility = 'public'
                 AND i.is_unlisted = 0
                 AND {$ownership_sql}
-                AND i.access_level IN ({$levels})
+                AND i.access_level IN ({$levels}){$within}
             WHERE t.taxonomy = %s{$named}
             GROUP BY t.term_id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config{$used}
             ORDER BY t.name ASC",
-				$taxonomy
+				$values
 			);
 			$prepared = get_object_vars( $db );
 			if ( $wpdb !== $db || ! is_string( $sql ) || '' === trim( $sql ) || '' !== ( $prepared['last_error'] ?? null ) ) {

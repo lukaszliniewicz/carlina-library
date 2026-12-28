@@ -13,6 +13,7 @@ if ( ! class_exists( 'Free_Library_Group_Adapter' ) ) {
 }
 
 require_once __DIR__ . '/class-free-library-share-link-token.php';
+require_once __DIR__ . '/class-free-library-account-reach.php';
 
 /**
  * Internal mutable state kept outside the opaque scope object.
@@ -565,6 +566,13 @@ final class Free_Library_Catalogue_Discovery_Scope {
 					$by_default     = 'public' === $catalogue_visibility && 'public' === get_option( 'free_library_access_visibility', 'public' );
 					$state->where[] = "COALESCE(i.access_level, '') IN (" . ( $by_default ? "'default', '', 'public'" : "'public'" ) . ')';
 				}
+			} else {
+				// The policy decides the same about one work (ADR-0220).
+				$reach = Free_Library_Account_Reach::works_sql( 'i', $current_user_id, self::open_levels( $catalogue_visibility, ! empty( $params['downloadable'] ) ) );
+				if ( null !== $reach ) {
+					$state->where[] = $reach['sql'];
+					array_push( $state->query_params, ...$reach['query_params'] );
+				}
 			}
 		}
 
@@ -601,6 +609,19 @@ final class Free_Library_Catalogue_Discovery_Scope {
 				'query_params' => null === $whole ? array() : $whole['query_params'],
 			);
 		}
+	}
+
+	/**
+	 * The access levels which anybody sees without an account.
+	 *
+	 * @param mixed $catalogue_visibility Global catalogue visibility.
+	 * @param bool  $downloadable         Whether files are asked for, not works.
+	 * @return list<string>
+	 */
+	private static function open_levels( $catalogue_visibility, bool $downloadable = false ): array {
+		$open_by_default = 'public' === $catalogue_visibility && ( ! $downloadable || 'public' === get_option( 'free_library_access_visibility', 'public' ) );
+		$levels          = $open_by_default ? array( 'default', '', 'public' ) : array( 'public' );
+		return $downloadable ? $levels : array_merge( $levels, array( 'public_view_private_access' ) );
 	}
 
 	/**
@@ -808,6 +829,12 @@ final class Free_Library_Catalogue_Discovery_Scope {
 				$levels[] = '';
 			}
 			$parent_where[] = "COALESCE({$parent_alias}.access_level, '') IN ('" . implode( "','", array_map( 'esc_sql', $levels ) ) . "')";
+		} else {
+			$reach = Free_Library_Account_Reach::works_sql( $parent_alias, (int) $current_user_id, self::open_levels( $catalogue_visibility ) );
+			if ( null !== $reach ) {
+				$parent_where[] = $reach['sql'];
+				array_push( $params, ...$reach['query_params'] );
+			}
 		}
 
 		// Reuse the bounded classifier scan rather than embedding a permissive
