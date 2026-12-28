@@ -3941,11 +3941,11 @@ ksort( $runtime_hook_counts );
 phase0_contract_inventory_assert(
 	array(
 		'action'       => 100,
-		'activation'   => 1,
+		'activation'   => 2,
 		'deactivation' => 1,
 		'filter'       => 66,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 100 actions, 66 filters, one activation hook, and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 100 actions, 66 filters, two activation hooks (one refuses where PHP or WordPress lack something), and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(

@@ -362,7 +362,7 @@
         "type": "action",
         "hook": "admin_notices",
         "target": null,
-        "callback": "dynamic:$free_library_wordpress_version_notice",
+        "callback": "dynamic:$free_library_refusal_notice",
         "priority": 10,
         "accepted_args": 1,
         "registration_guard": "conditional",
@@ -375,13 +375,26 @@
         "type": "action",
         "hook": "network_admin_notices",
         "target": null,
-        "callback": "dynamic:$free_library_wordpress_version_notice",
+        "callback": "dynamic:$free_library_refusal_notice",
         "priority": 10,
         "accepted_args": 1,
         "registration_guard": "conditional",
         "source": {
           "path": "free-library/free-library.php",
           "anchor": "add_action::network_admin_notices"
+        }
+      },
+      {
+        "type": "activation",
+        "hook": null,
+        "target": "__FILE__",
+        "callback": "dynamic:$free_library_refuse_activation",
+        "priority": null,
+        "accepted_args": null,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/free-library.php",
+          "anchor": "register_activation_hook::__FILE__"
         }
       },
       {

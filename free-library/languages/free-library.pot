@@ -12,19 +12,19 @@ msgstr ""
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: free-library\n"
 
-#. translators: %s: product name.
-#: free-library/free-library.php:43
-#, php-format
-msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
-msgstr ""
-
 #. translators: 1: product name, 2: installed WordPress version, 3: required WordPress version.
-#: free-library/free-library.php:55
+#: free-library/free-library.php:37
 #, php-format
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:673
+#. translators: %s: product name.
+#: free-library/free-library.php:44
+#, php-format
+msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
+msgstr ""
+
+#: free-library/free-library.php:668
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:337
@@ -35,23 +35,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:771
+#: free-library/free-library.php:766
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:772
+#: free-library/free-library.php:767
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:784
+#: free-library/free-library.php:779
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:804
+#: free-library/free-library.php:799
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:820
+#: free-library/free-library.php:815
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
