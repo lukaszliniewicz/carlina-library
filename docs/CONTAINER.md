@@ -199,8 +199,9 @@ for it: with the invitation, or later in Library Management > People. What lies
 beneath a chosen collection or category comes with it, and so do books that are
 added there later. For the rest of the library the account gets the answer that
 there is no such thing, in the catalogue as well as in reading apps and for
-assistants. Librarians and administrators always see everything. In a catalogue
-that is open to everybody the choice counts only for what is kept for members.
+assistants. What you share with somebody by name opens for them as well.
+Librarians and administrators always see everything. In a catalogue that is open
+to everybody the choice counts only for what is kept for members.
 
 ## Updates
 
