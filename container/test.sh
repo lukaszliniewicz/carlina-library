@@ -32,7 +32,7 @@ finish() {
 	docker rm --force library-test-mail >/dev/null 2>&1 || true
 	one down --volumes --timeout 5 >/dev/null 2>&1 || true
 	two down --volumes --timeout 5 >/dev/null 2>&1 || true
-	docker image rm "$IMAGE-next" >/dev/null 2>&1 || true
+	docker image rm "$IMAGE-next" "$IMAGE-repaired" "${IMAGE%:*}:before-library-test" >/dev/null 2>&1 || true
 	rm -rf -- "${WORK:?}"
 }
 trap finish EXIT
@@ -87,6 +87,7 @@ docker build --quiet --tag "$IMAGE-next" - >/dev/null <<-NEXT &
 	RUN sed -i -e "s/^define( 'FREE_LIBRARY_VERSION', '.*' );/define( 'FREE_LIBRARY_VERSION', '99.0.0' );/" -e 's/^ \* Version:.*/ * Version: 99.0.0/' /srv/library/wp-content/plugins/free-library/free-library.php
 	USER www-data
 NEXT
+docker build --quiet --label repaired=yes --tag "$IMAGE-repaired" - >/dev/null <<<"FROM $IMAGE" &
 two up --detach --quiet-pull database 2>/dev/null &
 one up --detach --wait --quiet-pull 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 wait
@@ -178,7 +179,7 @@ done
 visit() { curl -s -o /dev/null -b "$WORK/owner" -c "$WORK/owner" "$U/library/"; }
 visit
 is 'a browser that is logged in sees it' 200 "$(status -b "$WORK/owner" "$picture")"
-is 'and keeps it from others on the way' private "$(curl -s -o /dev/null -w '%header{cache-control}' -b "$WORK/owner" "$picture")"
+is 'and keeps it from others on the way, and from who sits there next' 'private, no-cache' "$(curl -s -o /dev/null -w '%header{cache-control}' -b "$WORK/owner" "$picture")"
 key="$(sed -n "s/^.*$pictures\t//p" "$WORK/owner")"
 is 'the key alone opens it too' 200 "$(status -b "$pictures=$key" "$picture")"
 is 'but no page' 302 "$(status -b "$pictures=$key" "$U/library/")"
@@ -204,6 +205,19 @@ is 'a public library shows it to everybody' 200 "$(status "$picture")"
 is 'and the names too' 'A hidden shelf+A hidden subject' "$(names)"
 audience members_only
 is 'and a closed one shuts at once' 403 "$(status "$picture")"
+# shellcheck disable=SC2016 # The dollars are PHP's.
+stale='$then = get_option( "free_library_catalogue_visibility" ); $wpdb->update( $wpdb->options, array( "option_value" => "members_only" ), array( "option_name" => "free_library_catalogue_visibility" ) ); unlink( LIBRARY_SITE_DOORS ); library_site_set_doors(); echo $then, " ", get_option( "free_library_catalogue_visibility" );'
+audience public
+is 'a request that began before does not open it again' 'public members_only 403' "$(one exec -T library library wp eval "$stale") $(status "$picture")"
+audience public
+one exec -T library chmod 500 /var/lib/library
+audience members_only
+is 'it shuts too where the list cannot be replaced' '403 200' "$(status "$picture") $(status "$U/?library-health=1")"
+one exec -T library sh -c 'chmod 400 /var/lib/library/doors'
+audience public
+is 'and where nothing can be changed, the health check says so' 503 "$(status "$U/?library-health=1")"
+one exec -T library sh -c 'chmod 600 /var/lib/library/doors; chmod 700 /var/lib/library'
+audience members_only
 visit
 is 'but not to its readers' 200 "$(status -b "$WORK/owner" "$picture")"
 
@@ -287,16 +301,33 @@ cat >"$WORK/shelf/.env" <<-SETTINGS
 	LIBRARY_MAIL_PASSWORD_FILE=$WORK/mail-password
 SETTINGS
 owner() { COMPOSE_PROJECT_NAME=library-test "$WORK/shelf/library" "$@" 2>&1; }
+running_image() { docker inspect --format '{{.Image}}' "$(one ps --quiet library)"; }
+first="$(running_image)"
+is 'without an update there is nothing to go back to' 1 "$(owner back --yes | grep -c 'nothing to go back to')"
+is 'the same image is no update' 1 "$(owner update "$IMAGE" | grep -c '^This is the newest already')"
+owner update "$IMAGE-repaired" >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'a repaired image of the same version says so' 1 "$(grep -c '^Repaired: ' "$WORK/up.log")"
+later="$(api 8146 POST /free-library/v1/items '{"title":"Added since","status":"publish"}' | jq -r .id)"
+owner back --yes >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'going back brings the very image from before' "$first" "$(running_image)"
+is 'and loses nothing' 'Added since' "$(api 8146 GET "/free-library/v1/items/$later" | jq -r .title)"
+is 'and only once' 1 "$(owner back --yes | grep -c 'nothing to go back to')"
 is 'an image that is nowhere changes nothing' "There is no image $IMAGE-nowhere on this computer. Nothing was changed." "$(owner update "$IMAGE-nowhere")"
 owner update "$IMAGE-next" >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 is 'it says what it did' 1 "$(grep -c '^Updated from .* to 99.0.0 with WordPress' "$WORK/up.log")"
 is 'the new version runs' 99.0.0 "$(one exec -T library library wp option get free_library_version)"
 is 'the database before it is kept' 1 "$(one exec -T library sh -c 'ls /var/lib/library/before-updates | wc -l')"
 is 'the books are still there' "$books" "$(found 8146)"
-is 'going back asks first' 1 "$(owner back "$IMAGE" </dev/null | grep -c 'What was added or changed since is lost. Add --yes to agree.')"
-owner back "$IMAGE" --yes >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
-is 'the old version can come back' no "$([ "$(one exec -T library library wp option get free_library_version)" = 99.0.0 ] && echo yes || echo no)"
+is 'going back asks first' 1 "$(owner back </dev/null | grep -c 'What was added or changed since is lost. Add --yes to agree.')"
+owner back --yes >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'the old version can come back' "$first no" "$(running_image) $([ "$(one exec -T library library wp option get free_library_version)" = 99.0.0 ] && echo yes || echo no)"
 is 'with its books' "$books" "$(found 8146)"
+(cd "$WORK" && owner backup "$WORK/twice.tar" >"$WORK/one.log" & owner backup "$WORK/twice.tar" >"$WORK/two.log" & wait) || true
+is 'of two backups with one name, one is made' 1 "$(cat "$WORK/one.log" "$WORK/two.log" | grep -c '^The backup is ')"
+is 'and it is whole' library/complete "$(tar --list --file="$WORK/twice.tar" | tail -n 1)"
+rm -f -- "$WORK"/twice.tar*
+is 'a file that is no backup is refused' 1 "$(owner restore "$WORK/one.log" --replace | grep -c 'The backup was not restored')"
+is 'and the library goes on' "$books" "$(until [ "$(status "$U/?library-health=1")" = 200 ]; do sleep 1; done; found 8146)"
 owner update "$IMAGE-next" >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 
 echo '-- A first start that broke off, on another server'
@@ -327,6 +358,7 @@ cut="$(tar --list --block-number --file="$WORK/library.tar" | sed -n 's/^block \
 is 'a backup without its end is refused' 1 "$(head -c "$((cut * 512))" "$WORK/library.tar" | two run --rm -T library restore 2>&1 | grep -c 'The end of the backup is missing')"
 two run --rm -T library restore <"$WORK/library.tar" 2>"$WORK/restore.log" || { FAILED=1; cat "$WORK/restore.log"; exit 1; }
 two up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'copies from before an update are not of this library' '' "$(two exec -T library library before-update)"
 is 'the keys came along' "$keys" "$(two exec -T library sha256sum /var/lib/library/keys.php)"
 is 'the owner can log in at the new address' owner "$(api 8147 GET /wp/v2/users/me | jq -r .slug)"
 for _ in 1 2; do curl -s -o /dev/null -L -c "$WORK/second" -b "$WORK/second" --data-urlencode log=owner --data-urlencode "pwd=$PASSWORD" http://localhost:8147/wp-login.php; done

@@ -475,8 +475,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-document-resource-service.php:145
 #: free-library/includes/services/class-free-library-edition-service.php:1177
 #: free-library/includes/services/class-free-library-item-command-service.php:650
-#: free-library/includes/services/class-free-library-item-read-service.php:3276
-#: free-library/includes/services/class-free-library-item-read-service.php:3351
+#: free-library/includes/services/class-free-library-item-read-service.php:3278
+#: free-library/includes/services/class-free-library-item-read-service.php:3353
 msgid "You do not have permission to edit this item."
 msgstr ""
 
@@ -3050,7 +3050,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-item-read-service.php:2207
 #: free-library/includes/services/class-free-library-item-read-service.php:2216
 #: free-library/includes/services/class-free-library-item-read-service.php:2223
-#: free-library/includes/services/class-free-library-item-read-service.php:2865
+#: free-library/includes/services/class-free-library-item-read-service.php:2867
 #: free-library/includes/services/class-free-library-localization-service.php:270
 #: free-library/includes/services/class-free-library-localization-service.php:467
 #: free-library/includes/services/class-free-library-localization-service.php:781
@@ -5517,7 +5517,7 @@ msgstr ""
 msgid "The item collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2859
+#: free-library/includes/services/class-free-library-item-read-service.php:2861
 msgid "The item could not be loaded for editing."
 msgstr ""
 

@@ -152,18 +152,14 @@ jobs:
             LATEST: ${{ needs.look.outputs.latest }}
 
         steps:
-            - name: Join the two halves under the names people use
+            - name: Join the two halves
               id: join
               run: |
                   set -Eeuo pipefail
                   echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-                  version="${TAG#v}"
-                  # "1.7.195 with WordPress 7.2.1". Going back after an update of WordPress alone needs both.
-                  program="$(docker run --rm "$IMAGE:$version-amd64" version)"
-                  names=(--tag "$IMAGE:$version" --tag "$IMAGE:$version-wp${program##* }")
-                  if [ "$LATEST" = yes ]; then names+=(--tag "$IMAGE:latest"); fi
-                  docker buildx imagetools create "${names[@]}" "$IMAGE:$version-amd64" "$IMAGE:$version-arm64"
-                  echo "digest=$(docker buildx imagetools inspect "$IMAGE:$version" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
+                  joined="$IMAGE:${TAG#v}-unsigned"
+                  docker buildx imagetools create --tag "$joined" "$IMAGE:${TAG#v}-amd64" "$IMAGE:${TAG#v}-arm64"
+                  echo "digest=$(docker buildx imagetools inspect "$joined" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
 
             - name: Attest the image
               uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -172,3 +168,18 @@ jobs:
                   subject-digest: ${{ steps.join.outputs.digest }}
                   push-to-registry: true
                   create-storage-record: false
+
+            # Only now, so that nobody can fetch an image without its attestation. If a step before this one fails, the
+            # next run finds the old image under these names and does everything again.
+            - name: Give it the names people use
+              env:
+                  DIGEST: ${{ steps.join.outputs.digest }}
+              run: |
+                  set -Eeuo pipefail
+                  version="${TAG#v}"
+                  # "1.7.195 with WordPress 7.2.1". Going back after an update of WordPress alone needs both.
+                  program="$(docker run --rm "$IMAGE@$DIGEST" version)"
+                  names=(--tag "$IMAGE:$version" --tag "$IMAGE:$version-wp${program##* }")
+                  if [ "$LATEST" = yes ]; then names+=(--tag "$IMAGE:latest"); fi
+                  docker buildx imagetools create "${names[@]}" "$IMAGE@$DIGEST"
+                  [ "$(docker buildx imagetools inspect "$IMAGE:$version" --format '{{.Manifest.Digest}}')" = "$DIGEST" ]

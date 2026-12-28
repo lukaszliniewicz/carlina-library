@@ -382,13 +382,17 @@ test('the image is made of a release, tried on both architectures, and published
     // Every step or job that writes to the registry asks first, and the image is tried before.
     const parts = image.split(/\n(?= {4}\w+:\n| {12}- name:)/);
     const writing = parts.filter((part) => /docker push|imagetools create/.test(part));
-    assert.equal(writing.length, 2);
+    assert.equal(writing.length, 3);
     assert.match(writing[0], /if: vars\.PUBLISH_IMAGE == 'yes'/);
     assert.match(
         image,
         /name: Publish it\n\s+needs: \[look, build\]\n\s+if: vars\.PUBLISH_IMAGE == 'yes'/,
     );
     assert.ok(image.indexOf('container/test.sh') < image.indexOf('docker push'));
+    // Nobody can fetch it by a name that people use before it is attested.
+    assert.ok(image.indexOf('attest-build-provenance@') < image.indexOf('$IMAGE:latest'));
+    assert.match(writing[1], /create --tag "\$joined"/);
+    assert.match(writing[2], /names=\(--tag "\$IMAGE:\$version"/);
 
     // The workflow finds the repairs of WordPress by the form of this line.
     assert.match(

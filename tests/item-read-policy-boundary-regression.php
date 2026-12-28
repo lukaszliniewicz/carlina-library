@@ -1932,6 +1932,9 @@ $refs_without_token = item_read_policy_invoke( $service, 'get_batch_references',
 item_read_policy_assert( array( 31 ) === array_values( array_map( static function ( $ref ) { return (int) $ref->id; }, $refs_without_token[1] ?? array() ) ), 'denied references are omitted independently' );
 $refs_with_token = item_read_policy_invoke( $service, 'get_batch_references', array( array( 1 ), 'opaque-ref' ) );
 item_read_policy_assert( array( 31, 32 ) === array_values( array_map( static function ( $ref ) { return (int) $ref->id; }, $refs_with_token[1] ?? array() ) ), 'reference survivors retain database order' );
+$reference_query = implode( '', array_filter( $GLOBALS['wpdb']->queries, static fn( $query ) => str_contains( $query, 'r.relation_type, r.menu_order' ) ) );
+item_read_policy_assert( str_contains( $reference_query, 'i.status, i.content_revision, i.date_modified' ), 'a reference is read with everything the address of its cover is bound to' );
+item_read_policy_assert( array() === array_intersect( array( 'sharing_token', 'status', 'content_revision', 'date_modified' ), array_keys( get_object_vars( $refs_with_token[1][0] ) ) ), 'and answers without it' );
 $reference_response = item_read_policy_invoke( $service, 'enrich_items', array( array( item_read_policy_item() ), array( 1 ), 'opaque-ref', '', array(), true ) );
 item_read_policy_assert( false === strpos( wp_json_encode( $reference_response ), 'opaque-ref' ), 'reference public response contains no share token' );
 

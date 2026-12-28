@@ -12,7 +12,7 @@
     "lms_mode": 0,
     "access_level": "default",
     "visibility": "public",
-    "sharing_token": "<redacted>",
+    "sharing_token": null,
     "thumbnail_path": "",
     "submission_reason": "Contract regression",
     "image_url": "",

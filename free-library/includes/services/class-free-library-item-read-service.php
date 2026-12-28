@@ -2635,6 +2635,7 @@ class Free_Library_Item_Read_Service {
 			$wpdb->prepare(
 				'SELECT r.parent_item_id, i.id, i.title, i.slug, i.thumbnail_path, ' .
 				'i.visibility, i.sharing_token, i.access_level, i.author_id, i.lms_mode, i.extra_data, ' .
+				'i.status, i.content_revision, i.date_modified, ' .
 				'r.relation_type, r.menu_order ' .
 				'FROM %i r ' .
 				'JOIN %i i ON r.child_item_id = i.id ' .
@@ -2660,16 +2661,17 @@ class Free_Library_Item_Read_Service {
 			if ( empty( $metadata_view['allowed'] ) ) {
 				continue;
 			}
-			$ref_obj                             = (object) $ref;
-			$ref_obj->permalink                  = free_library_get_item_permalink( $ref['slug'] );
-			$ref_obj->thumbnail_image            = $this->thumbnail_image_data( $ref_obj );
+			$ref_obj                  = (object) $ref;
+			$ref_obj->permalink       = free_library_get_item_permalink( $ref['slug'] );
+			$ref_obj->thumbnail_image = $this->thumbnail_image_data( $ref_obj );
 			if ( $this->cover_needs_token( $ref_obj, $ref_obj->thumbnail_image, $share_token ) ) {
 				// The parent read carried this token; resolve the cover with it.
 				$ref_obj->thumbnail_image['src'] = free_library_get_item_cover_url( $ref_obj, 'thumbnail', $share_token );
 			}
-			unset( $ref_obj->sharing_token );
-			$ref_obj->thumbnail_url              = $ref_obj->thumbnail_image['src'] ?? $this->get_thumbnail_url( $ref_obj );
-			$ref_obj->title                      = stripslashes( $ref['title'] );
+			$ref_obj->thumbnail_url = $ref_obj->thumbnail_image['src'] ?? $this->get_thumbnail_url( $ref_obj );
+			$ref_obj->title         = stripslashes( $ref['title'] );
+			// The cover's address is bound to these; the answer never had them.
+			unset( $ref_obj->sharing_token, $ref_obj->status, $ref_obj->content_revision, $ref_obj->date_modified );
 			$grouped[ $ref['parent_item_id'] ][] = $ref_obj;
 		}
 		return $grouped;

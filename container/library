@@ -11,7 +11,17 @@ inside() { docker compose exec -T library library "$@"; }
 beside() { docker compose run --rm -T library "$@"; }
 image() { docker compose config --images library | head -n 1; }
 running() { docker compose ps --status running --services 2>/dev/null | grep -qx library; }
+number() { docker image inspect --format '{{.Id}}' "$1" 2>/dev/null; } # of an image
+# The copy of the database from before the last update that changed it, or "none".
+newest_copy() {
+	local copy
+	copy="$("$@" before-update 2>/dev/null | tail -n 1 || true)"
+	printf '%s' "${copy:-none}"
+}
+# The name under which the image from before the last update stays on this computer.
+kept_image() { printf '%s:before-%s' "$1" "$(docker compose config | sed -n 's/^name: //p')"; }
 
+setting() { sed -n "s/^$1=//p" .env | tail -n 1; }
 keep_setting() { # NAME value, in .env
 	local rest
 	rest="$(grep -v "^$1=" .env || true)"
@@ -46,12 +56,12 @@ start() {
 	fi
 	go_up || die 'The library did not start.'
 	local address
-	address="$(inside owner)"
+	address="$(inside owner 2>/dev/null || true)" # An early image has no such command.
 	if [ -n "$address" ]; then say "To become its owner, open $address"; else say 'The library is running.'; fi
 }
 
 update() { # version or image, the newest without one
-	local now wanted before
+	local now wanted before old
 	now="$(image)"
 	case "${1:-}" in
 		'') wanted="$now"; [[ "$now" != */* ]] || wanted="${now%:*}:latest" ;;
@@ -59,49 +69,83 @@ update() { # version or image, the newest without one
 		*) wanted="${now%:*}:${1#v}" ;;
 	esac
 	running || die 'The library is not running. Start it first: ./library start'
-	before="$(inside version)"
+	before="$(inside version 2>/dev/null || echo 'an early version')"
+	old="$(docker inspect --format '{{.Image}}' "$(docker compose ps --quiet library)")"
 	fetch "$wanted"
+	if [ "$(number "$wanted")" = "$old" ]; then
+		keep_setting LIBRARY_IMAGE "$wanted"
+		say "This is the newest already: $before."
+		return 0
+	fi
+	# What `back` returns to: this image, and the copy of the database that the update makes, if it changes it. LIBRARY_BEFORE
+	# is the newest copy until now. After an update that did not finish, it stays the library from before that one.
+	if ! inside test -s /var/lib/library/before-updates/unfinished; then
+		docker image tag "$old" "$(kept_image "${wanted%:*}")"
+		keep_setting LIBRARY_BEFORE "$(newest_copy inside)"
+	fi
 	keep_setting LIBRARY_IMAGE "$wanted"
 	go_up || die "The update did not finish. The library as it was before comes back with: ./library back"
 	now="$(inside version)"
-	if [ "$now" = "$before" ]; then say "This is the newest already: $now."; else say "Updated from $before to $now."; fi
+	if [ "$now" = "$before" ]; then say "Repaired: $now, made again."; else say "Updated from $before to $now."; fi
 }
 
-# Back to the version before the last update, with the database as it was then.
+# Back to the library before the last update, with the database as it was then.
 back() { # [image]
-	local copy version wanted
-	copy="$(beside before-update | tail -n 1)"
-	[ -n "$copy" ] || die 'There is no copy from before an update, so there is nothing to go back to.'
-	# The name of a copy holds the version it was made from: 20270131T091500Z-1.7.195-wp7.2.sql.gz
-	version="${copy#*-}"
-	version="${version%.sql.gz}"
+	local copy version wanted known kept
+	known="$(setting LIBRARY_BEFORE)"
+	[ "$known" != gone ] || die 'There was no update since, so there is nothing to go back to.'
+	copy="$(newest_copy beside)"
 	wanted="$(image)"
-	wanted="${1:-${wanted%:*}:$version}"
-	fetch "$wanted"
-	agreed "Go back to version ${version%-wp*} as it was on ${copy:0:4}-${copy:4:2}-${copy:6:2} at ${copy:9:2}:${copy:11:2} UTC? What was added or changed since is lost."
-	docker compose stop library worker
-	beside before-update "$copy"
+	kept="$(kept_image "${wanted%:*}")"
+	if [ "$copy" = "$known" ]; then
+		wanted="${1:-$kept}"
+		number "$wanted" >/dev/null || die "The image from before the update is no longer on this computer. Name another one: ./library back <image>"
+		agreed 'Go back to the image before the last update? That update did not change the database, so nothing is lost.'
+		docker compose stop library worker
+	else
+		[ "$copy" != none ] || die 'There is no copy from before an update, so there is nothing to go back to.'
+		# The name of a copy holds the version it was made from: 20270131T091500Z-1.7.195-wp7.2.sql.gz
+		version="${copy#*-}"
+		version="${version%.sql.gz}"
+		wanted="${wanted%:*}:$version"
+		if [ -n "${1:-}" ]; then wanted="$1"; elif [ -n "$known" ] && number "$kept" >/dev/null; then wanted="$kept"; fi
+		[ "$wanted" = "$kept" ] || fetch "$wanted"
+		agreed "Go back to version ${version%-wp*} as it was on ${copy:0:4}-${copy:4:2}-${copy:6:2} at ${copy:9:2}:${copy:11:2} UTC? What was added or changed since is lost."
+		docker compose stop library worker
+		beside before-update "$copy"
+	fi
 	keep_setting LIBRARY_IMAGE "$wanted"
+	keep_setting LIBRARY_BEFORE gone
 	go_up || die 'The library did not start.'
-	say "This is version ${version%-wp*} again. ./library update takes the newest."
+	say "This is $(inside version 2>/dev/null || echo 'the version before') again. ./library update takes the newest."
 }
 
 backup() { # [file]
-	local file="${1:-library-$(date +%F-%H%M).tar}"
+	local part file="${1:-library-$(date +%F-%H%M).tar}"
 	[ ! -e "$file" ] || die "$file is there already. Give the backup another name."
-	if ! (umask 077 && inside backup >"$file.part"); then
-		rm -f -- "$file.part"
+	part="$(mktemp -- "$file.XXXXXX")"
+	if ! inside backup >"$part"; then
+		rm -f -- "$part"
 		die 'There is no backup.'
 	fi
-	mv -- "$file.part" "$file"
+	# Another one may have come first.
+	mv --no-clobber -- "$part" "$file"
+	[ ! -e "$part" ] || die "$file is there already. This backup is $part."
 	say "The backup is $file. It opens the whole library, so keep it as safe as the library itself."
 }
 
 restore() { # file [--replace]
 	[ -r "${1:-}" ] || die 'Which backup? ./library restore <file>'
+	local was=stopped
+	if running; then was=running; fi
 	docker compose up --detach --wait database
 	docker compose stop library worker
-	beside restore "${@:2}" <"$1"
+	if ! beside restore "${@:2}" <"$1"; then
+		# What was refused has changed nothing. A library that was half replaced does not open by itself.
+		[ "$was" = stopped ] || docker compose up --detach
+		die 'The backup was not restored.'
+	fi
+	keep_setting LIBRARY_BEFORE gone
 	go_up || die 'The library did not start.'
 }
 

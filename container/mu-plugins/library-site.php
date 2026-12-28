@@ -37,10 +37,11 @@ function library_site_front_door(): void {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only says that the site runs.
 	if ( isset( $_GET['library-health'] ) ) {
 		// Twice a minute, also when nobody opens a page: then the key of an earlier day ends on time.
-		library_site_set_doors();
+		$closed = library_site_set_doors();
 		nocache_headers();
+		status_header( $closed ? 200 : 503 );
 		header( 'Content-Type: text/plain' );
-		echo 'ok';
+		echo $closed ? 'ok' : 'The list for the uploads cannot be changed.';
 		exit;
 	}
 	if ( ! library_site_has_owner() ) {
@@ -220,19 +221,42 @@ function library_site_has_day_key(): bool {
 	return (bool) wp_validate_auth_cookie( '', 'logged_in' );
 }
 
-/** Bring the web server's list up to date. When that fails, there is no list and the uploads are closed. */
-function library_site_set_doors(): void {
+/** What the web server's list has to say today. */
+function library_site_doors(): string {
 	$today = intdiv( time(), DAY_IN_SECONDS );
-	$doors = library_site_is_public() ? "public open\n" : library_site_day_key( $today - 1 ) . " open\n" . library_site_day_key( $today ) . " open\n";
-	if ( is_readable( LIBRARY_SITE_DOORS ) && file_get_contents( LIBRARY_SITE_DOORS ) === $doors ) {
-		return;
+	return library_site_is_public() ? "public open\n" : library_site_day_key( $today - 1 ) . " open\n" . library_site_day_key( $today ) . " open\n";
+}
+
+/** Whether the web server's list says this. */
+function library_site_doors_are( string $doors ): bool {
+	clearstatcache( true, LIBRARY_SITE_DOORS );
+	return is_readable( LIBRARY_SITE_DOORS ) && file_get_contents( LIBRARY_SITE_DOORS ) === $doors;
+}
+
+/**
+ * Bring the web server's list up to date. When that fails, the uploads are closed.
+ *
+ * @return bool False when an old list could not be taken away either.
+ */
+function library_site_set_doors(): bool {
+	if ( library_site_doors_are( library_site_doors() ) ) {
+		return true;
 	}
-	$new = LIBRARY_SITE_DOORS . '.' . bin2hex( random_bytes( 8 ) );
-	if ( strlen( $doors ) !== file_put_contents( $new, $doors ) || ! rename( $new, LIBRARY_SITE_DOORS ) ) {
-		wp_delete_file( $new );
-		wp_delete_file( LIBRARY_SITE_DOORS );
-		error_log( 'The list for the uploads could not be written, so covers cannot be seen.' );
+	// One at a time, and by what the database says now: a request that began before the library was closed must not open it again.
+	$turn = @fopen( LIBRARY_SITE_DOORS . '.turn', 'c' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- What follows closes the uploads.
+	if ( $turn && flock( $turn, LOCK_EX ) ) {
+		wp_cache_flush();
+		$doors = library_site_doors();
+		$new   = LIBRARY_SITE_DOORS . '.new';
+		if ( library_site_doors_are( $doors ) || ( strlen( $doors ) === @file_put_contents( $new, $doors ) && @rename( $new, LIBRARY_SITE_DOORS ) ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- As above.
+			fclose( $turn );
+			return true;
+		}
 	}
+	// Without the right list, none: in a folder that takes no changes the file itself may still do.
+	$closed = @unlink( LIBRARY_SITE_DOORS ) || 0 === @file_put_contents( LIBRARY_SITE_DOORS, '' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink -- The answer counts.
+	error_log( $closed ? 'The list for the uploads could not be written, so covers cannot be seen.' : 'The list for the uploads can be neither written nor removed. Until /var/lib/library takes changes, uploads may be open that should be closed.' );
+	return $closed;
 }
 
 /**
