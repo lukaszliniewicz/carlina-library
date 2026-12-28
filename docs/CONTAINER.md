@@ -11,8 +11,8 @@ If you have a WordPress site already, install the plugin there instead (see the
 An assistant can do all of this for you, up to the checked details of your books:
 see [Setting up a library with an agent](WITH_AN_AGENT.md).
 
-> The image is not published yet. Until then, build it from the sources as
-> described under [Building the image](#building-the-image).
+The image is ready-made, for Intel, AMD and ARM processors. GitHub builds it from
+each release, tries it and signs where it came from.
 
 ## Start
 
@@ -245,6 +245,8 @@ a backup.
 
 ## Building the image
 
+You only need this to try a change of your own.
+
 ```bash
 npm ci && composer install --working-dir=free-library --no-dev
 npm run zip && npm run zip:theme
@@ -260,5 +262,13 @@ server. It takes two or three minutes. `container/test-move.sh
 carlina-library:mine` moves a library from an ordinary WordPress into the image
 and back.
 
+To check where a published image came from, with GitHub's command line tool:
+
+```bash
+gh attestation verify oci://ghcr.io/lukaszliniewicz/carlina-library:latest \
+    --repo lukaszliniewicz/carlina-library
+```
+
 The reasons behind the design are in
-[ADR-0211](adr/0211-a-library-of-its-own.md).
+[ADR-0211](adr/0211-a-library-of-its-own.md) and
+[ADR-0217](adr/0217-an-image-that-follows-wordpress.md).
