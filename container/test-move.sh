@@ -106,6 +106,10 @@ page="$U$(inside eval 'echo wp_make_link_relative( get_permalink( (int) get_opti
 is 'its owner logs in with the old password, and a stranger does not get in' '200 302' "$(status -b "$WORK/owner" "$page") $(status "$page")"
 is 'the start address leads to its catalogue' "$page" "$(curl -s -o /dev/null -w '%{redirect_url}' -b "$WORK/owner" "$U/")"
 
+# A file without the names of its tables would leave a library that cannot start.
+sh -c "mkdir '$WORK/nameless' && tar -xf '$WORK/library.tar' -C '$WORK/nameless' && sed -i '/^prefix /d' '$WORK/nameless/library/about.txt' && tar -cf '$WORK/nameless.tar' -C '$WORK/nameless' library"
+is 'a file that does not name its tables is refused before anything is changed' '1 2' "$(image run --rm -T library restore --replace <"$WORK/nameless.tar" 2>&1 | grep -c 'not usable. Nothing was changed') $(inside db query 'SELECT COUNT(*) FROM wp_free_library_items' --skip-column-names)"
+
 echo '-- And in a new WordPress'
 inside db query "$(old_rights wp_two_ wp_)"
 image exec -T library library backup 2>/dev/null | sites sh -c 'umask 077; cat >/tmp/back.tar'

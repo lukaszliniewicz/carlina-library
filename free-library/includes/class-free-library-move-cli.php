@@ -37,14 +37,7 @@ final class Free_Library_Move_CLI {
 	private $aside = '';
 
 	/**
-	 * Folder that was empty and is being filled: emptied again unless the library is in place at the end.
-	 *
-	 * @var string
-	 */
-	private $filled = '';
-
-	/**
-	 * Files that this run brings, each with a copy of the one it replaces or with nothing. Undone like the folder above.
+	 * Files and folders that this run brings, each with a copy of the file it replaces or with nothing. Undone unless the library is in place at the end.
 	 *
 	 * @var array<string,string>
 	 */
@@ -55,7 +48,8 @@ final class Free_Library_Move_CLI {
 	 *
 	 * The file holds WordPress's own tables and the Library's, the accounts, the
 	 * keys and all uploads. Tables of other plugins stay out. Nothing here is
-	 * changed. The file opens the whole library, so keep it safe.
+	 * changed. Nobody should delete works while it runs. The file opens the whole
+	 * library, so keep it safe.
 	 *
 	 * ## OPTIONS
 	 *
@@ -170,7 +164,7 @@ final class Free_Library_Move_CLI {
 		$this->make_ready( $about['prefix'], $wpdb->prefix );
 		$this->note_files( $from . '/uploads', $uploads );
 		$this->copy_folder( $from . '/uploads', $uploads );
-		$this->filled = $private;
+		$this->note_files( $from . '/private', $private );
 		$this->copy_folder( $from . '/private', $private );
 		$copy = dirname( $file ) . '/before-the-library-' . gmdate( 'Ymd\THis\Z' ) . '.sql';
 		// If the site stays as it is, nobody needs the copy.
@@ -182,13 +176,10 @@ final class Free_Library_Move_CLI {
 		if ( function_exists( 'pcntl_async_signals' ) ) {
 			pcntl_async_signals( false );
 		}
-		$before = (string) file_get_contents( $config );
-		$this->write_keys( $config, $keys, $before );
+		$this->write_keys( $config, $keys );
 		if ( ! $this->change_places( $tables, $wpdb->prefix ) ) {
-			file_put_contents( $config, $before, LOCK_EX );
 			$this->stop( 'The tables could not be put in place. The site is as it was.' );
 		}
-		$this->filled  = '';
 		$this->brought = array();
 		// In processes of their own, which read the new keys and tables.
 		foreach ( array( 'core update-db', 'free-library upgrade', 'rewrite flush' ) as $command ) {
@@ -225,10 +216,10 @@ final class Free_Library_Move_CLI {
 	 */
 	private function need_empty_site( string $folder ): void {
 		global $wpdb;
-		$works    = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', Free_Library_Database::instance()->get_table_name( 'items' ) ) );
-		$accounts = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $wpdb->users ) );
+		$works    = $this->number( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', Free_Library_Database::instance()->get_table_name( 'items' ) ) );
+		$accounts = $this->number( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $wpdb->users ) );
 		// WordPress makes a post, a page and a draft when it is installed, with the first numbers; the Library may have made its page.
-		$texts = (int) $wpdb->get_var(
+		$texts = $this->number(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM %i WHERE post_status <> 'auto-draft' AND ID <> %d AND NOT (ID <= 3 AND post_modified_gmt = post_date_gmt)
 				AND post_type NOT IN ('revision', 'wp_global_styles', 'wp_navigation', 'wp_template', 'wp_template_part', 'customize_changeset', 'oembed_cache')",
@@ -236,7 +227,7 @@ final class Free_Library_Move_CLI {
 				(int) get_option( 'free_library_page_id' )
 			)
 		);
-		if ( '' !== $wpdb->last_error || $works > 0 || $accounts > 1 || $texts > 0 || ( is_dir( $folder ) && ( new FilesystemIterator( $folder ) )->valid() ) ) {
+		if ( $works > 0 || $accounts > 1 || $texts > 0 || ( is_dir( $folder ) && ( new FilesystemIterator( $folder ) )->valid() ) ) {
 			$this->stop( 'This site is in use. A library can only take the place of a new WordPress with one account, without texts, files and works of its own.' );
 		}
 	}
@@ -255,12 +246,26 @@ final class Free_Library_Move_CLI {
 		}
 		if ( ! is_readable( $private ) ) {
 			$database = Free_Library_Database::instance();
-			$files    = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE source_value LIKE %s', $database->get_table_name( 'item_versions' ), 'protected-local://%' ) )
-				+ $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE thumbnail_path LIKE %s', $database->get_table_name( 'items' ), 'protected-local://%' ) );
-			if ( $files > 0 || '' !== $wpdb->last_error ) {
+			$files    = $this->number( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE source_value LIKE %s', $database->get_table_name( 'item_versions' ), 'protected-local://%' ) )
+				+ $this->number( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE thumbnail_path LIKE %s', $database->get_table_name( 'items' ), 'protected-local://%' ) );
+			if ( $files > 0 ) {
 				$this->stop( sprintf( 'This library has private files, but their folder cannot be read here: %s. Run this as the user of the website, with the same settings.', '' === $private ? 'none is set' : $private ) );
 			}
 		}
+	}
+
+	/**
+	 * Ask the database for a number, or stop. Nothing may be taken for empty because a question failed.
+	 *
+	 * @param string $query Prepared query.
+	 */
+	private function number( string $query ): int {
+		global $wpdb;
+		$found = $wpdb->get_var( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Every caller prepares it.
+		if ( null === $found || '' !== $wpdb->last_error ) {
+			$this->stop( 'The database did not answer. ' . $wpdb->last_error );
+		}
+		return (int) $found;
 	}
 
 	/**
@@ -458,13 +463,18 @@ final class Free_Library_Move_CLI {
 	 *
 	 * @param string               $config The file.
 	 * @param array<string,string> $keys   Keys by name.
-	 * @param string               $before What the file held.
 	 * @return void
 	 */
-	private function write_keys( string $config, array $keys, string $before ): void {
+	private function write_keys( string $config, array $keys ): void {
 		if ( array() === $keys ) {
 			return;
 		}
+		$before = (string) file_get_contents( $config );
+		$kept   = $this->work . '/wp-config.php';
+		if ( ! copy( $config, $kept ) ) {
+			$this->stop( 'wp-config.php could not be kept as it was. The site is as it was.' );
+		}
+		$this->brought[ $config ] = $kept;
 		try {
 			$file  = new WPConfigTransformer( $config );
 			$place = str_contains( $before, "/* That's all, stop editing!" ) ? array() : array( 'anchor' => '<?php', 'placement' => 'after' );
@@ -479,7 +489,6 @@ final class Free_Library_Move_CLI {
 		$names = implode( ',', array_keys( $keys ) );
 		$found = isset( $failed ) ? null : $this->command( 'eval ' . escapeshellarg( 'echo hash( "sha256", implode( "\n", array_map( "constant", explode( ",", "' . $names . '" ) ) ) );' ) );
 		if ( null === $found || ! str_contains( (string) $found->stdout, hash( 'sha256', implode( "\n", $keys ) ) ) ) {
-			file_put_contents( $config, $before, LOCK_EX );
 			$this->stop( 'The keys could not be written to wp-config.php. The site is as it was. ' . ( $failed ?? '' ) );
 		}
 	}
@@ -602,9 +611,12 @@ final class Free_Library_Move_CLI {
 		if ( ! is_dir( $from ) ) {
 			return;
 		}
-		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $from, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $from, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::SELF_FIRST ) as $file ) {
 			$name = substr( $file->getPathname(), strlen( $from ) );
-			$kept = file_exists( $to . $name ) ? $this->work . '/replaced' . $name : '';
+			if ( $file->isDir() && is_dir( $to . $name ) ) {
+				continue;
+			}
+			$kept = file_exists( $to . $name ) ? $this->work . '/replaced' . $to . $name : '';
 			if ( '' !== $kept && ( ! wp_mkdir_p( dirname( $kept ) ) || ! copy( $to . $name, $kept ) ) ) {
 				$this->stop( 'A file of this site could not be kept: ' . $to . $name . '. The site is as it was.' );
 			}
@@ -697,16 +709,16 @@ final class Free_Library_Move_CLI {
 				pcntl_signal( $signal, static function (): void { exit( 130 ); } );
 			}
 		} else {
-			WP_CLI::log( 'If this is interrupted, delete ' . $this->work . ' by hand: it holds the library.' );
+			WP_CLI::log( 'If this is interrupted, delete ' . $this->work . ' by hand: it holds the library. If a wp-config.php lies in it, that is the one of this site as it was: put it back first.' );
 		}
 	}
 
 	/**
 	 * Remove what this run made and nobody needs. Its links are removed, not what they lead to.
 	 *
-	 * @return void
+	 * @return bool Whether everything that was replaced is back.
 	 */
-	private function close_folder(): void {
+	private function close_folder(): bool {
 		global $wpdb;
 		if ( '' !== $this->aside ) {
 			foreach ( array( 'm', 'o' ) as $first ) {
@@ -716,22 +728,31 @@ final class Free_Library_Move_CLI {
 			}
 			$this->aside = '';
 		}
-		if ( '' !== $this->filled && is_dir( $this->filled ) ) {
-			WP_CLI::launch( 'find ' . escapeshellarg( $this->filled ) . ' -mindepth 1 -delete', false );
-		}
-		$this->filled = '';
-		foreach ( $this->brought as $file => $kept ) {
+		$left = array();
+		foreach ( array_reverse( $this->brought, true ) as $file => $kept ) {
 			if ( '' !== $kept ) {
-				copy( $kept, $file );
+				if ( ! copy( $kept, $file ) ) {
+					$left[] = $file;
+				}
+			} elseif ( is_dir( $file ) ) {
+				// What somebody else has put into it meanwhile stays.
+				if ( ! ( new FilesystemIterator( $file ) )->valid() ) {
+					rmdir( $file );
+				}
 			} elseif ( file_exists( $file ) ) {
 				wp_delete_file( $file );
 			}
+		}
+		if ( array() !== $left ) {
+			WP_CLI::warning( sprintf( 'These files of the site could not be put back: %s. As they were, they lie in %s. Put them back by hand, then delete that folder: it also holds the library.', implode( ', ', $left ), $this->work ) );
+			$this->work = '';
 		}
 		$this->brought = array();
 		if ( '' !== $this->work ) {
 			WP_CLI::launch( 'rm -rf -- ' . escapeshellarg( $this->work ), false );
 			$this->work = '';
 		}
+		return array() === $left;
 	}
 
 	/**
@@ -784,7 +805,9 @@ final class Free_Library_Move_CLI {
 		if ( $said ) {
 			$message .= ' ' . shell_exec( 'tail -n 3 ' . escapeshellarg( $this->work . '/said' ) );
 		}
-		$this->close_folder();
+		if ( ! $this->close_folder() ) {
+			$message .= ' Except for the files named above.';
+		}
 		WP_CLI::error( trim( $message ) );
 		exit( 1 );
 	}

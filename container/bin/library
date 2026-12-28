@@ -377,7 +377,7 @@ restore() {
 	not_newer "${theirs%% *}"
 	# A site that was packed with `wp free-library move pack` names its tables as it liked.
 	prefix="$(sed -n 's/^prefix //p' "$from/about.txt")"
-	[ -z "$prefix" ] || site_fits "$prefix" "${theirs##* }"
+	if grep -qx 'format 2' "$from/about.txt"; then site_fits "$prefix" "${theirs##* }"; else prefix=''; fi
 	say "Restoring the library of $(sed -n 's/^made //p' "$from/about.txt"), version $theirs."
 	alone
 	touch "$RESTORING"

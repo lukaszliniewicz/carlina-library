@@ -45,6 +45,9 @@ final class WP_CLI {
 	public static function log( string $message ): void {
 		unset( $message );
 	}
+	public static function warning( string $message ): void {
+		$GLOBALS['warned'] = $message;
+	}
 	public static function launch( string $command, bool $exit = true ): int {
 		unset( $exit );
 		exec( $command, $output, $status );
@@ -268,8 +271,10 @@ foreach ( array( 'free_library_items' => 1, 'mine_users' => 2, 'mine_posts' => 1
 }
 $wpdb->answers    = $empty;
 $wpdb->last_error = 'no such table';
-move_says( 'This site is in use', $unpack( move_file() ), 'and one that cannot be counted' );
+move_says( 'The database did not answer. no such table', $unpack( move_file() ), 'and one that cannot be counted' );
 $wpdb->last_error = '';
+$wpdb->answers    = array( 'mine_users' => null ) + $empty;
+move_says( 'The database did not answer', $unpack( move_file() ), 'also if only one of the questions has no answer' );
 $wpdb->answers    = $empty;
 mkdir( $private );
 move_says( 'asked:', $unpack( move_file() ), 'an empty folder for private files is no reason' );
@@ -303,13 +308,17 @@ foreach ( array( 'with' => $config, 'without' => str_replace( "/* That's all, st
 	file_put_contents( $file, $text );
 	WP_CLI::$commands = array();
 	move_same( $file, $call( 'config_for', $keys ), "a file {$kind} WordPress's own last line is fine" );
-	$call( 'write_keys', $file, $keys, $text );
+	$call( 'open_folder', $root );
+	$call( 'write_keys', $file, $keys );
 	move_same( $keys, array( 'AUTH_KEY' => $read( 'AUTH_KEY' ), 'AUTH_SALT' => $read( 'AUTH_SALT' ), 'NONCE_KEY' => $read( 'NONCE_KEY' ) ), "every key is read as it was, {$kind} that line" );
 	move_same( array(), array_filter( $keys, static fn( string $key ): bool => str_contains( implode( WP_CLI::$commands ), $key ) ), 'and none was part of a command' );
 }
 file_put_contents( $file, $config );
 $spoil = "<?php\ndefine( 'AUTH_KEY', 'another' );\ndefine( 'AUTH_SALT', '' );\ndefine( 'NONCE_KEY', '' );\n";
-move_says( 'The keys could not be written', static fn() => $call( 'write_keys', $file, $keys, $config ), 'keys that PHP reads otherwise are an error' );
+$call( 'close_folder' );
+file_put_contents( $file, $config );
+$call( 'open_folder', $root );
+move_says( 'The keys could not be written', static fn() => $call( 'write_keys', $file, $keys ), 'keys that PHP reads otherwise are an error' );
 move_same( $config, file_get_contents( $file ), 'and the file is as it was' );
 $spoil = null;
 define( 'NONCE_SALT', 'from another file' );
@@ -351,10 +360,9 @@ sort( $names );
 move_same( array( 'library/private/', 'library/private/books/', 'library/private/books/b.txt', 'library/uploads/', 'library/uploads/2026/', 'library/uploads/2026/deep/', 'library/uploads/2026/deep/a picture.txt', 'library/uploads/2026/link/', 'library/uploads/2026/link/c.txt' ), $names, 'a private folder inside the uploads is packed once, as the private one, and what lies behind a link comes along' );
 $call( 'close_folder' );
 move_same( true, is_file( $root . '/files/2026/deep/a picture.txt' ), 'cleaning up removes the links, not what they lead to' );
-( new ReflectionProperty( $move, 'filled' ) )->setValue( $move, $root . '/files/private' );
-move_says( 'later step', static fn() => $call( 'stop', 'A later step failed.' ), 'a step after the private files were copied may fail' );
-move_same( array( true, false ), array( is_dir( $root . '/files/private' ), is_dir( $root . '/files/private/books' ) ), 'then their folder is empty again, as it was, so that a second try is possible' );
 mkdir( $root . '/new/2026', 0700, true );
+mkdir( $root . '/new/deep/er', 0700, true );
+file_put_contents( $root . '/new/deep/er/d.txt', 'only in the library' );
 file_put_contents( $root . '/new/2026/a.txt', 'the library\'s' );
 file_put_contents( $root . '/new/2026/b.txt', 'only in the library' );
 mkdir( $root . '/content/uploads/2026' );
@@ -363,10 +371,21 @@ file_put_contents( $root . '/content/uploads/2026/c.txt', 'only in the site' );
 $call( 'open_folder', $root );
 $call( 'note_files', $root . '/new', $root . '/content/uploads' );
 $call( 'copy_folder', $root . '/new', $root . '/content/uploads' );
+$call( 'note_files', $root . '/new', $root . '/empty' );
+$call( 'copy_folder', $root . '/new', $root . '/empty' );
+file_put_contents( $root . '/empty/deep/other.txt', 'from another request' );
 $held = static fn(): array => array_map( static fn( string $file ): string => basename( $file ) . ' ' . file_get_contents( $file ), glob( $root . '/content/uploads/2026/*' ) );
 move_same( array( "a.txt the library's", 'b.txt only in the library', 'c.txt only in the site' ), $held(), 'the uploads of the library come beside those of the site' );
 move_says( 'later step', static fn() => $call( 'stop', 'A later step failed.' ), 'after that a step may fail too' );
 move_same( array( "a.txt the site's", 'c.txt only in the site' ), $held(), 'then every file of the site is as it was' );
+move_same( false, is_dir( $root . '/content/uploads/deep' ), 'and has no folder more' );
+move_same( array( $root . '/empty/deep', $root . '/empty/deep/other.txt' ), array_merge( glob( $root . '/empty/*' ), glob( $root . '/empty/deep/*' ) ), 'a folder that was empty has only what somebody else has put into it since' );
+$call( 'open_folder', $root );
+$call( 'note_files', $root . '/new', $root . '/content/uploads' );
+$work = ( new ReflectionProperty( $move, 'work' ) )->getValue( $move );
+exec( 'rm -rf ' . escapeshellarg( $root . '/content/uploads/2026' ) );
+move_says( 'later step failed. Except for the files named above', static fn() => @$call( 'stop', 'A later step failed.' ), 'a file that cannot be put back is not passed over in silence' );
+move_same( array( true, "the site's" ), array( str_contains( $GLOBALS['warned'], $root . '/content/uploads/2026/a.txt' ), (string) @file_get_contents( $work . '/replaced' . $root . '/content/uploads/2026/a.txt' ) ), 'it is named and kept' );
 exec( 'rm -rf -- ' . escapeshellarg( $root . '/content/uploads' ) );
 clearstatcache( true );
 move_same( false, realpath( $root . '/content/uploads' ), 'PHP has noticed that the uploads are gone' );

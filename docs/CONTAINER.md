@@ -203,7 +203,8 @@ its accounts, notes, files and links. On that site, with WP-CLI:
 wp free-library move pack ~/library.tar
 ```
 
-Then here, as with a backup:
+Nobody should delete works while it runs. Then copy the file here, beside
+`compose.yaml`, and take it in like a backup:
 
 ```bash
 ./library start
@@ -224,9 +225,12 @@ wp free-library move unpack library-2027-01-31-0915.tar
 ```
 
 It keeps a copy of the database as it was, and writes the library's keys into
-`wp-config.php`. If something fails on the way, the site stays as it was. Only
-take in a file that you made yourself, because it brings its own administrators,
-and delete it when everything is there: it opens the whole library.
+`wp-config.php`. If something fails on the way, the site stays as it was. After a
+power failure look for a folder `.library-…` beside the file: if a
+`wp-config.php` lies in it, put that back into the website, delete the folder and
+begin again. Only take in a file that you made yourself, because it brings its
+own administrators, and delete it when everything is there: it opens the whole
+library.
 
 ## When something is wrong
 
