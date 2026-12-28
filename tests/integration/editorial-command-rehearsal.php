@@ -766,6 +766,7 @@ function editorial_rehearsal_end_date( array $users, Free_Library_Item_Command_S
  * @return array Bounded measurements without token values.
  */
 function editorial_rehearsal_item_token_inputs( array $users ): array {
+	global $wpdb;
 	$previous_user = get_current_user_id();
 	wp_set_current_user( $users['admin'] );
 	try {
@@ -779,8 +780,10 @@ function editorial_rehearsal_item_token_inputs( array $users ): array {
 			)
 		);
 		editorial_rehearsal_assert( is_int( $linked ) && $linked > 0, 'Canonical private creation did not return its identity.' );
+		editorial_rehearsal_assert( null === editorial_rehearsal_row( $items, $linked )['sharing_token'], 'Canonical private creation issued a link that nobody asked for.' );
+		// Works from before links had a name and an end may still have such a link, and it goes on working.
+		editorial_rehearsal_assert( 1 === $wpdb->update( $items, array( 'sharing_token' => str_repeat( 'earlier-', 4 ) ), array( 'id' => $linked ) ), 'The earlier link could not be put in place.' );
 		$linked_before = editorial_rehearsal_row( $items, $linked );
-		editorial_rehearsal_assert( is_string( $linked_before['sharing_token'] ) && 1 === preg_match( '/^[A-Za-z0-9_-]{32}$/D', $linked_before['sharing_token'] ), 'Canonical private creation did not retain its default link.' );
 
 		$refusals = 0;
 		foreach ( array( '', null, $linked_before['sharing_token'] ) as $raw_token ) {
@@ -832,7 +835,7 @@ function editorial_rehearsal_item_token_inputs( array $users ): array {
 		editorial_rehearsal_assert( is_wp_error( $stale ) && 'item_revision_conflict' === $stale->get_error_code() && 409 === ( $stale->get_error_data()['status'] ?? null ), 'A stale canonical save did not retain its existing revision conflict.' );
 		return array(
 			'raw_input_refusals'      => $refusals,
-			'default_link_creation'   => true,
+			'no_default_link'         => true,
 			'ordinary_link_preserved' => true,
 			'server_no_link_policy'   => true,
 			'revoked_link_preserved'  => true,
