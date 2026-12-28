@@ -185,7 +185,7 @@ is 'but no page' 302 "$(status -b "$pictures=$key" "$U/library/")"
 is 'and not under the name of another library' 403 "$(status -b "library_pictures_00000000=$key" "$picture")"
 one exec -T library sh -c ': >/var/lib/library/doors'
 is 'the health check brings the list up to date, without a visitor' '200 200' "$(status "$U/?library-health=1") $(status -b "$pictures=$key" "$picture")"
-api 8146 PUT /free-library/v1/items/1 '{"title":"A hidden book","status":"publish","thumbnail_path":"'"${path#/}"'"}' >/dev/null
+is 'a book gets it as its cover' 1 "$(api 8146 PUT /free-library/v1/items/1 "{\"title\":\"A hidden book\",\"status\":\"publish\",\"thumbnail_id\":$(jq .id "$WORK/media.json")}" | jq -r .id)"
 link="$(api 8146 POST /free-library/v1/share-links '{"type":"item","id":1,"name":"Another friend"}')"
 token="X-Free-Library-Share-Token: $(jq -r .token <<<"$link")"
 cover="$(shared | jq -r .item.thumbnail_url)"
