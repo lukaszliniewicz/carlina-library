@@ -249,7 +249,7 @@ final class Free_Library_Policy_Service {
 		if ( null === $works || $author < 1 ) {
 			return false;
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The condition is the policy's own; its values are prepared here.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition is the policy's own; its values are prepared here.
 		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i a WHERE a.id = %d AND {$works['sql']}", array_merge( array( Free_Library_Database::instance()->get_table_name( 'authors' ), $author ), $works['query_params'] ) ) );
 		return null !== $found && empty( $wpdb->last_error );
 	}

@@ -485,6 +485,7 @@ fi
 run structural-rehearsal npm run test:structural-rehearsal
 run neutral-installation-rehearsal npm run test:neutral-installation-rehearsal
 run remote-sources-rehearsal npm run test:remote-sources-rehearsal
+run invitations-rehearsal npm run test:invitations-rehearsal
 # CI skips the family whose scenario is private, so its run is no evidence here.
 unset 'ci_covered[file-command-rehearsal-mariadb]'
 run file-command-rehearsal-mariadb npm run test:file-command-rehearsal:mariadb

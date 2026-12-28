@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run invitations against a real WordPress and MariaDB in disposable containers:
 # the routes are asked over HTTP, two acceptances at once included, and no token
-# may turn up in a log.
+# may turn up in a log. Then a limited account asks every route that can be read.
 set -Eeuo pipefail
 IFS=$'\n\t'
 
@@ -46,6 +46,7 @@ for attempt in $(seq 1 40); do
 	sleep 2
 done
 compose run --rm --no-deps fixture
+compose run --rm --no-deps --entrypoint 'php /fixtures/account-reach-rehearsal.php' fixture
 logged="$(compose logs --no-log-prefix wordpress 2>&1)"
 grep -q 'free-library/v1/invitation' <<<"${logged}" || { printf 'FAIL: the server log was not read.\n' >&2; exit 1; }
 if grep -Eq 'fi_[A-Za-z0-9_-]{43}' <<<"${logged}"; then

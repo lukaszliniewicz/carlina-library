@@ -1883,6 +1883,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Accounts_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
+          "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Source_Links_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -4306,7 +4319,7 @@
         "path": "free-library/includes/class-free-library-database.php",
         "anchor": "Free_Library_Database"
       },
-      "ownership": "Who was invited, the hash of each token and what became of it."
+      "ownership": "Who was invited, the hash of each token, what became of it and, in reach, the collections and categories the account is limited to."
     }
   ],
   "options": {
@@ -5053,6 +5066,16 @@
       }
     },
     {
+      "key": "_free_library_reach",
+      "classification": "account_access_limit",
+      "public_exposure": "none",
+      "protected_transport": "administrator_accounts_rest",
+      "source": {
+        "path": "free-library/includes/core/class-free-library-account-reach.php",
+        "anchor": "Free_Library_Account_Reach"
+      }
+    },
+    {
       "key": "_free_library_setup_later",
       "classification": "administrator_notice_preference",
       "public_exposure": "none",
@@ -5443,6 +5466,11 @@
             "class": "Free_Library_REST_Invitations_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php",
             "anchor": "Free_Library_REST_Invitations_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Accounts_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
+            "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
           },
           {
             "class": "Free_Library_REST_Source_Links_Controller",
@@ -7942,6 +7970,28 @@
           }
         },
         {
+          "route_template": "/accounts",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "list_accounts",
+          "permission_callback": "administrator_permissions_check",
+          "controller": "Free_Library_REST_Accounts_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
+            "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/accounts/(?P<id>[1-9][0-9]*)/reach",
+          "method": "WP_REST_Server::EDITABLE",
+          "callback": "set_reach",
+          "permission_callback": "edit_reach_permissions_check",
+          "controller": "Free_Library_REST_Accounts_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
+            "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/source-links",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_links",
@@ -8316,6 +8366,10 @@
       {
         "class": "Free_Library_REST_Invitations_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Accounts_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php"
       },
       {
         "class": "Free_Library_REST_Source_Links_Controller",
@@ -12822,6 +12876,8 @@
     "known_wordpress_capability_strings": [
       "manage_options",
       "edit_others_posts",
+      "edit_user",
+      "edit_users",
       "edit_pages",
       "publish_pages",
       "edit_post",

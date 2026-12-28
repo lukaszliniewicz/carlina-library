@@ -14,6 +14,9 @@ const mockConfirm = jest.fn<() => Promise<boolean>>();
 jest.mock('../../../contexts/NotificationsContext', () => ({
     useNotifications: () => ({ notify: () => undefined, confirm: mockConfirm }),
 }));
+jest.mock('../../../contexts/SettingsContext', () => ({
+    useSettings: () => ({ catalogue_visibility: 'members_only' }),
+}));
 jest.mock('../../appearance/AppearanceSurface', () => ({
     __esModule: true,
     default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -34,6 +37,7 @@ const invitation = (more: Partial<Invitation> = {}): Invitation => ({
     used_at: null,
     user_name: null,
     mail: 'none',
+    reach: null,
     ...more,
 });
 const answer = (invitations: Invitation[], more: Partial<Invitations> = {}): Invitations => ({
@@ -95,7 +99,12 @@ test('an invitation is made for somebody, as a reader unless said otherwise, and
     expect(host.ownerDocument.activeElement).toBe(field('Who is it for?'));
     await fill('Who is it for?', ' Anna ');
     await press('Make the invitation');
-    expect(client.create).toHaveBeenCalledWith({ name: 'Anna', role: 'subscriber', email: '' });
+    expect(client.create).toHaveBeenCalledWith({
+        name: 'Anna',
+        role: 'subscriber',
+        email: '',
+        reach: null,
+    });
     expect(host.querySelector<HTMLInputElement>('input[readonly]')!.value).toContain(TOKEN);
     expect(host.textContent).toContain('Copy it now: it is not shown again.');
     expect(client.all).toHaveBeenCalledTimes(2);
@@ -118,8 +127,37 @@ test('what became of the mail is said', async () => {
         name: 'Anna',
         role: 'editor',
         email: 'anna@example.org',
+        reach: null,
     });
     expect(host.textContent).toContain('The mail could not be sent.');
+});
+
+test('what the account sees can be chosen with the invitation, except for a librarian', async () => {
+    const client = manager([
+        invitation({ reach: { collections: [{ id: 7, name: 'Family shelf' }], categories: [] } }),
+    ]);
+    client.create.mockResolvedValue({
+        invitation: invitation(),
+        url: `https://library.example/invited/#${TOKEN}`,
+    });
+    const shelf = { id: 7, name: 'Family shelf', parent: 0, depth: 0, hidden: false };
+    const people = { choices: async () => ({ collections: [shelf], categories: [] }) };
+    await show(<InvitationsManager client={client} people={people} />);
+    expect(host.textContent).toContain('Reader, sees only Family shelf');
+    const invite = async (role: string) => {
+        await press('Invite somebody');
+        await fill('Who is it for?', 'Anna');
+        await act(async () => field('Only what I choose').click());
+        await act(async () => field('Family shelf').click());
+        await act(async () => field(role).click());
+    };
+    await invite('Contributor');
+    await press('Make the invitation');
+    expect(client.create.mock.lastCall![0].reach).toEqual({ collections: [7], categories: [] });
+    await invite('Librarian');
+    expect(host.textContent).not.toContain('What can they see?');
+    await press('Make the invitation');
+    expect(client.create.mock.lastCall![0].reach).toBeNull();
 });
 
 test('the list says what became of each, and only an open one can be taken back', async () => {

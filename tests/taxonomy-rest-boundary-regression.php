@@ -1325,6 +1325,10 @@ function get_option( $name, $fallback = false ) {
 	return 'free_library_catalogue_visibility' === $name ? ( $GLOBALS['taxonomy_rest_catalogue'] ?? $fallback ) : $fallback;
 }
 
+function get_current_user_id() {
+	return 0;
+}
+
 function free_library_current_user_has_member_access() {
 	return ! empty( $GLOBALS['taxonomy_rest_member'] );
 }

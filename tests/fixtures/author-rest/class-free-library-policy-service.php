@@ -24,6 +24,19 @@ final class Free_Library_Policy_Service {
 	}
 
 	/**
+	 * The authors whom everybody reads; whom an account reads is for account-reach.test.php.
+	 *
+	 * @param string $authors Authors table.
+	 * @return array{sql:string,query_params:array<int,mixed>}
+	 */
+	public static function authors_sql( string $authors ): array {
+		return array(
+			'sql'          => self::begin_anonymous_index_query()->author_exists_predicate( $authors ),
+			'query_params' => array(),
+		);
+	}
+
+	/**
 	 * Exact rows, token, principal and argument count observed for each entry.
 	 *
 	 * @var list<array>

@@ -157,7 +157,7 @@ final class Free_Library_Account_Reach {
 				return null;
 			}
 			foreach ( $rows as $row ) {
-				$names[ $kind ][ (int) $row->id ] = stripslashes( (string) $row->name );
+				$names[ $kind ][ (int) $row->id ] = (string) $row->name;
 			}
 		}
 		return $names;
@@ -239,7 +239,7 @@ final class Free_Library_Account_Reach {
 			return false;
 		}
 		$wpdb->last_error = '';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The condition is made above from fixed names and placeholders. A permission is read as it is now.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition is made above from fixed names and placeholders. A permission is read as it is now.
 		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i i WHERE i.id = %d AND {$works['sql']}", array_merge( array( Free_Library_Database::instance()->get_table_name( 'items' ), $item ), $works['query_params'] ) ) );
 		if ( ! empty( $wpdb->last_error ) ) {
 			$available = false;
@@ -285,11 +285,11 @@ final class Free_Library_Account_Reach {
 	}
 
 	/**
-	 * Follow collections or categories downwards.
+	 * Follow collections or categories downwards, from those that are still there.
 	 *
 	 * @param string    $kind    `collections` or `categories`.
 	 * @param list<int> $numbers Where to begin.
-	 * @return list<int> Those and everything beneath. Where the database does not answer, only what is known.
+	 * @return list<int> Those and everything beneath. What the database does not confirm is left out.
 	 */
 	private static function with_beneath( string $kind, array $numbers ): array {
 		global $wpdb;
@@ -300,14 +300,16 @@ final class Free_Library_Account_Reach {
 		if ( isset( self::$beneath[ $question ] ) ) {
 			return self::$beneath[ $question ];
 		}
-		$table = self::tables()[ $kind ];
-		$all   = array_fill_keys( $numbers, true );
-		$next  = $numbers;
-		for ( $level = 0; $level < self::DEPTH && array() !== $next; $level++ ) {
+		$table  = self::tables()[ $kind ];
+		$all    = array();
+		$next   = $numbers;
+		$column = $table['id'];
+		for ( $level = 0; $level <= self::DEPTH && array() !== $next; $level++ ) {
 			$places = implode( ',', array_fill( 0, count( $next ), '%d' ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Fixed names of columns and generated placeholders.
-			$found = $wpdb->get_col( $wpdb->prepare( "SELECT {$table['id']} FROM %i WHERE {$table['parent']} IN ({$places}){$table['only']}", array_merge( array( $table['table'] ), $next ) ) );
-			$next  = array();
+			$found = $wpdb->get_col( $wpdb->prepare( "SELECT {$table['id']} FROM %i WHERE {$column} IN ({$places}){$table['only']}", array_merge( array( $table['table'] ), $next ) ) );
+			$next   = array();
+			$column = $table['parent'];
 			foreach ( is_array( $found ) ? $found : array() as $number ) {
 				if ( ! isset( $all[ (int) $number ] ) ) {
 					$all[ (int) $number ] = true;

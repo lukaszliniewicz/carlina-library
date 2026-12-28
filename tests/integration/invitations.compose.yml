@@ -61,6 +61,12 @@ services:
               read_only: true
               bind:
                   selinux: z
+            - type: bind
+              source: ${FL_INVITE_ROOT}/tests/integration/account-reach-rehearsal.php
+              target: /fixtures/account-reach-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
 
 volumes:
     wordpress_files:

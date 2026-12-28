@@ -89,6 +89,7 @@ final class Free_Library_Invitation_Acceptance {
 					} else {
 						$user = (int) $made;
 						if ( self::has_only( $user, (string) $invitation->role )
+							&& self::apply_reach( $user, $invitation )
 							&& 1 === $wpdb->query( $wpdb->prepare( 'UPDATE %i SET used_at = %s, used_by = %d WHERE id = %d AND used_at IS NULL AND ended_at IS NULL', Free_Library_Invitations::table(), gmdate( 'Y-m-d H:i:s' ), $user, (int) $invitation->id ) )
 							&& false !== $wpdb->query( 'RELEASE SAVEPOINT free_library_invitation' )
 							&& false !== $wpdb->query( 'COMMIT' ) ) {
@@ -146,6 +147,7 @@ final class Free_Library_Invitation_Acceptance {
 	private static function take_back( int $user, int $invitation ): void {
 		global $wpdb;
 		clean_user_cache( $user );
+		wp_cache_delete( $user, 'user_meta' );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Removal of what this request wrote.
 		// The mark first: deleting an account deletes the invitations that name it.
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET used_at = NULL, used_by = NULL WHERE id = %d AND used_by = %d', Free_Library_Invitations::table(), $invitation, $user ) );
@@ -154,6 +156,29 @@ final class Free_Library_Invitation_Acceptance {
 			wp_delete_user( $user );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	}
+
+	/**
+	 * Limit the new account to what its invitation says, or refuse it when that
+	 * cannot be read, also where the column is not there yet. An account never
+	 * sees more than its invitation says.
+	 *
+	 * @param int    $user       New account.
+	 * @param object $invitation Invitation.
+	 */
+	private static function apply_reach( int $user, object $invitation ): bool {
+		if ( ! property_exists( $invitation, 'reach' ) ) {
+			return false;
+		}
+		$stored = $invitation->reach;
+		if ( null === $stored ) {
+			return true;
+		}
+		if ( 'editor' === (string) ( $invitation->role ?? '' ) ) {
+			return false;
+		}
+		$reach = Free_Library_Account_Reach::shaped( json_decode( (string) $stored, true ) );
+		return null !== $reach && Free_Library_Account_Reach::set( $user, $reach );
 	}
 
 	/**

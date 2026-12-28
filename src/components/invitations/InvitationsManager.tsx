@@ -5,6 +5,9 @@ import { useNotifications } from '../../contexts/NotificationsContext';
 import { inputClass, NewAddress } from '../sharing/NewAddress';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { LoadingStatus } from '../ui/LoadingStatus';
+import { peopleClient, type PeopleClient, type ReachNumbers } from '../people/peopleClient';
+import ReachChoice from '../people/ReachChoice';
+import { failure, reachSentence } from '../people/reachWords';
 import { mailSentence, roleName, roles, stateSentence } from './invitationWords';
 import {
     invitationsClient,
@@ -13,13 +16,6 @@ import {
     type InvitationsClient,
     type Role,
 } from './invitationsClient';
-
-const failure = (reason: unknown): string => {
-    const message = (reason as { message?: unknown } | null)?.message;
-    return typeof message === 'string' && message !== 'Unexpected answer'
-        ? message
-        : __('That did not work. Try again in a moment.', 'free-library');
-};
 
 /** What to do with the address of a new invitation. */
 function addressLabel({ name, email, mail }: Invitation): string {
@@ -51,8 +47,10 @@ function addressLabel({ name, email, mail }: Invitation): string {
 
 export default function InvitationsManager({
     client = invitationsClient,
+    people = peopleClient,
 }: {
     client?: InvitationsClient;
+    people?: Pick<PeopleClient, 'choices'>;
 }) {
     const { confirm } = useNotifications();
     const id = useId();
@@ -66,6 +64,7 @@ export default function InvitationsManager({
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [role, setRole] = useState<Role>('subscriber');
+    const [reach, setReach] = useState<ReachNumbers | null>(null);
     const [made, setMade] = useState<{ invitation: Invitation; url: string } | null>(null);
     const nameField = useRef<HTMLInputElement>(null);
     const reads = useRef(0);
@@ -99,11 +98,20 @@ export default function InvitationsManager({
     };
     const invite = () =>
         run(async () => {
-            setMade(await client.create({ name: name.trim(), role, email: email.trim() }));
+            setMade(
+                await client.create({
+                    name: name.trim(),
+                    role,
+                    email: email.trim(),
+                    // Librarians always see everything.
+                    reach: role === 'editor' ? null : reach,
+                }),
+            );
             setInviting(false);
             setName('');
             setEmail('');
             setRole('subscriber');
+            setReach(null);
         });
     const end = async (invitation: Invitation) => {
         const sure = await confirm({
@@ -130,9 +138,9 @@ export default function InvitationsManager({
     const pages = answer ? Math.ceil(answer.total / answer.per_page) : 1;
     return (
         <section aria-labelledby={`${id}-title`}>
-            <h2 id={`${id}-title`} className="m-0 text-2xl font-bold fl-text-text">
+            <h3 id={`${id}-title`} className="m-0 text-lg font-bold fl-text-text">
                 {__('Invitations', 'free-library')}
-            </h2>
+            </h3>
             <p className="m-0 mt-2 max-w-2xl text-sm leading-relaxed fl-text-muted">
                 {__(
                     'An invitation is a link with which one person makes one account here, within seven days.',
@@ -201,6 +209,9 @@ export default function InvitationsManager({
                             </div>
                         ))}
                     </fieldset>
+                    {role !== 'editor' && (
+                        <ReachChoice value={reach} onChange={setReach} client={people} />
+                    )}
                     <div>
                         <label
                             htmlFor={`${id}-email`}
@@ -280,6 +291,7 @@ export default function InvitationsManager({
                                 <span className="mt-0.5 block text-sm fl-text-muted">
                                     {[
                                         roleName(invitation.role),
+                                        invitation.reach && reachSentence(invitation.reach),
                                         stateSentence(invitation),
                                         mailSentence(invitation),
                                     ]

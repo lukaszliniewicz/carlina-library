@@ -1,0 +1,261 @@
+/** The accounts of the library, and changing what one of them sees. */
+import { useCallback, useEffect, useId, useRef, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import { inputClass } from '../sharing/NewAddress';
+import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
+import { LoadingStatus } from '../ui/LoadingStatus';
+import SearchField from '../ui/SearchField';
+import {
+    peopleClient,
+    type Account,
+    type Accounts,
+    type PeopleClient,
+    type ReachNumbers,
+} from './peopleClient';
+import ReachChoice from './ReachChoice';
+import { failure, reachNumbers, reachSentence } from './reachWords';
+
+/** From this many on, one can look for a name. */
+const MANY = 10;
+
+function AccountReach({
+    account,
+    client,
+    onSaved,
+    onCancel,
+}: {
+    account: Account;
+    client: PeopleClient;
+    onSaved: (account: Account) => void;
+    onCancel: () => void;
+}) {
+    const [reach, setReach] = useState<ReachNumbers | null>(() => reachNumbers(account.reach));
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const form = useRef<HTMLFormElement>(null);
+    useEffect(() => {
+        form.current?.querySelector<HTMLInputElement>('input:checked')?.focus();
+    }, []);
+    const save = async () => {
+        setBusy(true);
+        setError('');
+        try {
+            onSaved(await client.limit(account.id, reach));
+        } catch (reason) {
+            setError(failure(reason));
+            setBusy(false);
+        }
+    };
+    return (
+        <form
+            ref={form}
+            aria-label={sprintf(
+                /* translators: %s: name of a person. */
+                __('What %s sees', 'free-library'),
+                account.name,
+            )}
+            className="mb-3 mt-3 max-w-2xl basis-full space-y-4"
+            onSubmit={(event) => {
+                event.preventDefault();
+                void save();
+            }}
+        >
+            <ReachChoice value={reach} onChange={setReach} client={client} />
+            {error && (
+                <p role="alert" className="m-0 text-sm fl-text-danger">
+                    {error}
+                </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+                <button type="submit" disabled={busy} className={primaryButtonClass}>
+                    {__('Save', 'free-library')}
+                </button>
+                <button
+                    type="button"
+                    disabled={busy}
+                    onClick={onCancel}
+                    className={secondaryButtonClass}
+                >
+                    {__('Cancel', 'free-library')}
+                </button>
+            </div>
+        </form>
+    );
+}
+
+export default function AccountsList({ client = peopleClient }: { client?: PeopleClient }) {
+    const id = useId();
+    const [answer, setAnswer] = useState<Accounts | null>(null);
+    const [page, setPage] = useState(1);
+    const [typed, setTyped] = useState('');
+    const [search, setSearch] = useState('');
+    const [unread, setUnread] = useState(false);
+    const [open, setOpen] = useState(0);
+    const [said, setSaid] = useState('');
+    const reads = useRef(0);
+
+    // Only the newest read counts: an older one may answer after it.
+    const read = useCallback(async () => {
+        const mine = ++reads.current;
+        const answered = await client.accounts(page, search).catch(() => null);
+        if (mine !== reads.current) return;
+        setUnread(!answered);
+        if (answered) setAnswer(answered);
+    }, [client, page, search]);
+    useEffect(() => void read(), [read]);
+
+    const close = (account: Account) => {
+        setOpen(0);
+        // The button is there again once this is drawn.
+        window.requestAnimationFrame(() =>
+            document.getElementById(`${id}-change-${account.id}`)?.focus(),
+        );
+    };
+    const saved = (account: Account) => {
+        close(account);
+        setAnswer(
+            (now) =>
+                now && {
+                    ...now,
+                    accounts: now.accounts.map((each) => (each.id === account.id ? account : each)),
+                },
+        );
+        setSaid(
+            sprintf(
+                /* translators: 1: name of a person, 2: what they see, such as "sees everything". */
+                __('Saved: %1$s %2$s.', 'free-library'),
+                account.name,
+                reachSentence(account.reach),
+            ),
+        );
+    };
+    const pages = answer ? Math.ceil(answer.total / answer.per_page) : 1;
+    return (
+        <section aria-labelledby={`${id}-title`}>
+            <h3 id={`${id}-title`} className="m-0 text-lg font-bold fl-text-text">
+                {__('Accounts', 'free-library')}
+            </h3>
+            {answer && (answer.total > MANY || search) && (
+                <form
+                    className="mt-3 flex max-w-xl items-center gap-2"
+                    role="search"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        setOpen(0);
+                        setPage(1);
+                        setSearch(typed.trim());
+                    }}
+                >
+                    <SearchField
+                        shellClassName="min-w-0 flex-1"
+                        inputClassName={inputClass}
+                        value={typed}
+                        onChange={(event) => setTyped(event.target.value)}
+                        aria-label={__('Name or mail address', 'free-library')}
+                    />
+                    <button type="submit" className={secondaryButtonClass}>
+                        {__('Search', 'free-library')}
+                    </button>
+                </form>
+            )}
+            {unread && (
+                <p role="alert" className="m-0 mt-3 text-sm fl-text-danger">
+                    {__('The accounts could not be read just now.', 'free-library')}
+                    <button type="button" className={quietButtonClass} onClick={() => void read()}>
+                        {__('Try again', 'free-library')}
+                    </button>
+                </p>
+            )}
+            {!answer && !unread && (
+                <LoadingStatus label={__('Loading accounts…', 'free-library')} />
+            )}
+            {answer && !answer.accounts.length && (
+                <p className="m-0 mt-3 text-sm fl-text-muted">
+                    {__('No account is called that.', 'free-library')}
+                </p>
+            )}
+            {answer && answer.accounts.length > 0 && (
+                <ul className="m-0 mt-2 list-none divide-y fl-border-border p-0">
+                    {answer.accounts.map((account) => (
+                        <li
+                            key={account.id}
+                            className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3"
+                        >
+                            <span className="min-w-0 flex-1 basis-64 break-words">
+                                <span className="block font-semibold fl-text-text">
+                                    {account.name}
+                                </span>
+                                <span className="mt-0.5 block text-sm fl-text-muted">
+                                    {[
+                                        account.login !== account.name && account.login,
+                                        account.role_label,
+                                        reachSentence(
+                                            account.sees_all_by_role ? null : account.reach,
+                                        ),
+                                    ]
+                                        .filter(Boolean)
+                                        .join(', ')}
+                                </span>
+                            </span>
+                            {!account.sees_all_by_role && open !== account.id && (
+                                <button
+                                    id={`${id}-change-${account.id}`}
+                                    type="button"
+                                    className={quietButtonClass}
+                                    aria-label={sprintf(
+                                        /* translators: %s: name of a person. */
+                                        __('Change what %s sees', 'free-library'),
+                                        account.name,
+                                    )}
+                                    onClick={() => {
+                                        setSaid('');
+                                        setOpen(account.id);
+                                    }}
+                                >
+                                    {__('Change', 'free-library')}
+                                </button>
+                            )}
+                            {open === account.id && (
+                                <AccountReach
+                                    account={account}
+                                    client={client}
+                                    onSaved={saved}
+                                    onCancel={() => close(account)}
+                                />
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {pages > 1 && (
+                <div className="mt-4 flex items-center gap-3 text-sm fl-text-text">
+                    <button
+                        type="button"
+                        disabled={page <= 1}
+                        className={secondaryButtonClass}
+                        onClick={() => setPage(page - 1)}
+                    >
+                        {__('Previous', 'free-library')}
+                    </button>
+                    {sprintf(
+                        /* translators: 1: this page, 2: number of pages. */
+                        __('Page %1$d of %2$d', 'free-library'),
+                        page,
+                        pages,
+                    )}
+                    <button
+                        type="button"
+                        disabled={page >= pages}
+                        className={secondaryButtonClass}
+                        onClick={() => setPage(page + 1)}
+                    >
+                        {__('Next', 'free-library')}
+                    </button>
+                </div>
+            )}
+            <p role="status" className="m-0 mt-2 text-sm fl-text-muted">
+                {said}
+            </p>
+        </section>
+    );
+}

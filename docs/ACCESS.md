@@ -136,6 +136,7 @@ has to be the same on both sides, and free on your computer. If it is not, choos
 ## Before you let others in
 
 - Everybody gets an account of their own, by an invitation. Nobody needs yours.
+  You can choose which collections and categories an account sees.
 - To lend one book, a link under "Share" is enough. It needs no account and ends
   when you say.
 - Use a long password for the owner's account.

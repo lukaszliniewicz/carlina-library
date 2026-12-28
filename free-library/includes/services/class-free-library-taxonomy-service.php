@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-account-reach.php';
+
 /** Read canonical taxonomy values and configuration. */
 class Free_Library_Taxonomy_Service {
 	/** Current public collection columns; other native properties stay internal. */
@@ -94,7 +96,7 @@ class Free_Library_Taxonomy_Service {
             WHERE t.taxonomy = %s{$named}
             GROUP BY t.term_id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config{$used}
             ORDER BY t.name ASC",
-				$values
+				...$values
 			);
 			$prepared = get_object_vars( $db );
 			if ( $wpdb !== $db || ! is_string( $sql ) || '' === trim( $sql ) || '' !== ( $prepared['last_error'] ?? null ) ) {

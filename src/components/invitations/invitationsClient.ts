@@ -1,5 +1,6 @@
 /** Invitations into the library: what administrators see of them, and what the person invited sends. */
 import apiFetch from '@wordpress/api-fetch';
+import { isReach, type Reach, type ReachNumbers } from '../people/peopleClient';
 
 export type Role = 'subscriber' | 'contributor' | 'editor';
 
@@ -16,6 +17,8 @@ export interface Invitation {
     used_at: string | null;
     user_name: string | null;
     mail: 'none' | 'sent' | 'failed';
+    /** What the account will be limited to; null for everything. */
+    reach: Reach | null;
 }
 
 export interface Invitations {
@@ -31,6 +34,7 @@ export interface NewInvitation {
     name: string;
     role: Role;
     email: string;
+    reach: ReachNumbers | null;
 }
 
 /** What an invitation says to whoever opens it. */
@@ -56,6 +60,7 @@ const isInvitation = (value: unknown): value is Invitation =>
     typeof value.id === 'number' &&
     typeof value.name === 'string' &&
     typeof value.role === 'string' &&
+    isReach(value.reach) &&
     ['open', 'used', 'ended', 'over', 'resting'].includes(String(value.state));
 
 const unexpected = (): never => {

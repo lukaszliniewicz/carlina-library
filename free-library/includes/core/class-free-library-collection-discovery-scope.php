@@ -71,7 +71,6 @@ final class Free_Library_Collection_Discovery_Scope {
 		$shared_access_table = $db_manager->get_table_name( 'shared_access' );
 		$group_ids           = Free_Library_Group_Adapter::user_group_ids( $current_user_id );
 
-		$public_sql        = free_library_open_collections_sql( 'c' );
 		$owner_sql         = '';
 		$grant_sql         = '';
 		$visibility_params = array();
@@ -79,6 +78,8 @@ final class Free_Library_Collection_Discovery_Scope {
 			$reach             = Free_Library_Account_Reach::collections_sql( 'c', $current_user_id );
 			$public_sql        = $reach['sql'] ?? "c.visibility = 'public'";
 			$visibility_params = $reach['query_params'] ?? array();
+		} else {
+			$public_sql = free_library_open_collections_sql( 'c' );
 		}
 		if ( $current_user_id > 0 ) {
 			$owner_sql           = 'OR c.author_id = %d ';

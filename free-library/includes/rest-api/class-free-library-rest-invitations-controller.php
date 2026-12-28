@@ -132,9 +132,17 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 		if ( is_wp_error( $found ) ) {
 			return $found;
 		}
+		$presented = array();
+		foreach ( $found['rows'] as $row ) {
+			$shown = self::present( $row );
+			if ( is_wp_error( $shown ) ) {
+				return $shown;
+			}
+			$presented[] = $shown;
+		}
 		return new WP_REST_Response(
 			array(
-				'invitations' => array_map( array( self::class, 'present' ), $found['rows'] ),
+				'invitations' => $presented,
 				'total'       => $found['total'],
 				'page'        => $found['page'],
 				'per_page'    => $found['per_page'],
@@ -151,16 +159,28 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_invitation( $request ) {
-		$body = self::body( $request, array( 'name', 'role', 'email' ) );
+		$json  = $request->get_json_params();
+		$reach = null;
+		$plain = null;
+		if ( is_array( $json ) && array_key_exists( 'reach', $json ) ) {
+			$reach = $json['reach'];
+			unset( $json['reach'] );
+			$plain = $json;
+		}
+		$body = null !== $plain ? self::body( $request, array( 'name', 'role', 'email' ), $plain ) : self::body( $request, array( 'name', 'role', 'email' ) );
 		if ( null === $body ) {
 			return Free_Library_Invitations::error( 'invalid' );
 		}
-		$made = Free_Library_Invitations::create( get_current_user_id(), $body['name'], $body['role'], $body['email'] );
+		$made = Free_Library_Invitations::create( get_current_user_id(), $body['name'], $body['role'], $body['email'], $reach );
 		if ( is_wp_error( $made ) ) {
 			return $made;
 		}
+		$shown = self::present( $made['row'] );
+		if ( is_wp_error( $shown ) ) {
+			return $shown;
+		}
 		return new WP_REST_Response(
-			self::present( $made['row'] ) + array(
+			$shown + array(
 				'token' => $made['token'],
 				'url'   => $made['url'],
 			),
@@ -176,7 +196,11 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 	 */
 	public function end_invitation( $request ) {
 		$row = Free_Library_Invitations::end( get_current_user_id(), (int) $request['id'] );
-		return is_wp_error( $row ) ? $row : new WP_REST_Response( self::present( $row ), 200 );
+		if ( is_wp_error( $row ) ) {
+			return $row;
+		}
+		$shown = self::present( $row );
+		return is_wp_error( $shown ) ? $shown : new WP_REST_Response( $shown, 200 );
 	}
 
 	/**
@@ -249,11 +273,12 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 	 *
 	 * @param WP_REST_Request $request Current request.
 	 * @param list<string>    $names   Accepted fields.
+	 * @param array|null      $plain   JSON body with the fields already taken out, when given.
 	 * @return array<string,string>|null
 	 */
-	private static function body( $request, array $names ): ?array {
+	private static function body( $request, array $names, ?array $plain = null ): ?array {
 		/** @var mixed $json WordPress hands over whatever the JSON says, a single word too. */
-		$json = $request->get_json_params();
+		$json = func_num_args() >= 3 ? $plain : $request->get_json_params();
 		if ( null !== $json && ! is_array( $json ) ) {
 			return null;
 		}
@@ -276,11 +301,15 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 	 * One invitation as the routes answer it. The token is never part of it.
 	 *
 	 * @param object $row Row.
-	 * @return array<string,mixed>
+	 * @return array<string,mixed>|WP_Error
 	 */
-	private static function present( object $row ): array {
+	private static function present( object $row ) {
 		$maker = get_userdata( (int) $row->created_by );
 		$used  = null === $row->used_by ? false : get_userdata( (int) $row->used_by );
+		$reach = Free_Library_Invitations::present_reach( Free_Library_Invitations::stored_reach( $row->reach ?? null ) );
+		if ( is_wp_error( $reach ) ) {
+			return $reach;
+		}
 		return array(
 			'id'         => (int) $row->id,
 			'name'       => (string) $row->name,
@@ -293,6 +322,7 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 			'used_at'    => self::time( $row->used_at ),
 			'user_name'  => is_object( $used ) ? (string) $used->display_name : '',
 			'mail'       => (string) $row->mail,
+			'reach'      => $reach,
 		);
 	}
 
