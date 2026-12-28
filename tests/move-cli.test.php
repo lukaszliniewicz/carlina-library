@@ -368,6 +368,8 @@ move_same( array( "a.txt the library's", 'b.txt only in the library', 'c.txt onl
 move_says( 'later step', static fn() => $call( 'stop', 'A later step failed.' ), 'after that a step may fail too' );
 move_same( array( "a.txt the site's", 'c.txt only in the site' ), $held(), 'then every file of the site is as it was' );
 exec( 'rm -rf -- ' . escapeshellarg( $root . '/content/uploads' ) );
+clearstatcache( true );
+move_same( false, realpath( $root . '/content/uploads' ), 'PHP has noticed that the uploads are gone' );
 move_same( $root . '/content/uploads', $call( 'folders' )[0], 'uploads that WordPress has not begun yet have their place all the same' );
 
 exec( 'rm -rf -- ' . escapeshellarg( $root ) );

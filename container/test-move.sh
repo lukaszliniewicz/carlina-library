@@ -136,8 +136,13 @@ as_it_was 'and again nothing has changed'
 # Somebody reads in a table for so long that it cannot change its name. By then the keys and the files have come.
 tables two -e 'START TRANSACTION; SELECT COUNT(*) FROM wp_two_links; SELECT SLEEP(300)' >/dev/null 2>&1 &
 reader=$!
+for try in $(seq 30); do
+	[ -z "$(tables information_schema --skip-column-names -e "SELECT id FROM processlist WHERE info = 'SELECT SLEEP(300)'")" ] || break
+	[ "$try" -lt 30 ] || { echo 'Nobody holds the table for the test.'; exit 1; }
+	sleep 1
+done
 is 'a table that is held is not waited for without end' 1 "$(site two free-library move unpack /tmp/back.tar --yes 2>&1 | grep -c 'could not be put in place. The site is as it was')"
-tables information_schema --skip-column-names -e "SELECT CONCAT('KILL ', id) FROM processlist WHERE info LIKE '%SLEEP(300)' AND id <> CONNECTION_ID()" | docker exec --interactive library-test-move-tables mariadb -uroot -plibrary-test-move
+tables information_schema --skip-column-names -e "SELECT CONCAT('KILL ', id) FROM processlist WHERE info = 'SELECT SLEEP(300)'" | docker exec --interactive library-test-move-tables mariadb -uroot -plibrary-test-move
 wait "$reader" || true
 as_it_was 'and once more nothing has changed'
 is 'nor have its files' 'own 0 0' "$(sites sh -c 'cat /tmp/two/www/wp-content/uploads/2026/a.txt; ls /tmp/two/www/wp-content/uploads/far /tmp/two/free-library-private 2>/dev/null | grep -c txt; ls /tmp/two/free-library-private 2>/dev/null | wc -l' | paste -sd' ')"

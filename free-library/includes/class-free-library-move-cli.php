@@ -44,7 +44,7 @@ final class Free_Library_Move_CLI {
 	private $filled = '';
 
 	/**
-	 * Files that this run brings into the uploads, each with a copy of the one it replaces or with nothing. Undone like the folder above.
+	 * Files that this run brings, each with a copy of the one it replaces or with nothing. Undone like the folder above.
 	 *
 	 * @var array<string,string>
 	 */
@@ -173,7 +173,9 @@ final class Free_Library_Move_CLI {
 		$this->filled = $private;
 		$this->copy_folder( $from . '/private', $private );
 		$copy = dirname( $file ) . '/before-the-library-' . gmdate( 'Ymd\THis\Z' ) . '.sql';
-		$this->dump( $this->tables( $wpdb->prefix ), $this->work . '/before.sql' );
+		// If the site stays as it is, nobody needs the copy.
+		$this->brought[ $copy ] = '';
+		$this->dump( $this->tables( $wpdb->prefix ), $copy );
 		// Large files take a while, and the site was open.
 		$this->need_empty_site( '' );
 		// Keys, tables and files belong together, so from here on nobody can interrupt it halfway.
@@ -188,7 +190,6 @@ final class Free_Library_Move_CLI {
 		}
 		$this->filled  = '';
 		$this->brought = array();
-		rename( $this->work . '/before.sql', $copy );
 		// In processes of their own, which read the new keys and tables.
 		foreach ( array( 'core update-db', 'free-library upgrade', 'rewrite flush' ) as $command ) {
 			if ( 0 !== $this->command( $command . ' --quiet' )->return_code ) {
@@ -374,10 +375,13 @@ final class Free_Library_Move_CLI {
 		$errors = array();
 		if ( $from !== $to ) {
 			// Rights under the new name are of another site, or of a time when this one had other names. Nobody may get them here.
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s', $options, $to . 'user_roles' ) );
-			$errors[] = $wpdb->last_error;
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE meta_key IN (%s, %s)', $people, $to . 'capabilities', $to . 'user_level' ) );
-			$errors[] = $wpdb->last_error;
+			// The database does not tell WP_ from wp_, and then they are its own.
+			if ( 0 !== strcasecmp( $from, $to ) ) {
+				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s', $options, $to . 'user_roles' ) );
+				$errors[] = $wpdb->last_error;
+				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE meta_key IN (%s, %s)', $people, $to . 'capabilities', $to . 'user_level' ) );
+				$errors[] = $wpdb->last_error;
+			}
 			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET option_name = %s WHERE option_name = %s', $options, $to . 'user_roles', $from . 'user_roles' ) );
 			$errors[] = $wpdb->last_error;
 			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET meta_key = CONCAT(%s, SUBSTRING(meta_key, %d)) WHERE LEFT(meta_key, %d) = %s', $people, $to, strlen( $from ) + 1, strlen( $from ), $from ) );
@@ -421,7 +425,7 @@ final class Free_Library_Move_CLI {
 			array_push( $names, 'm' . $this->aside . $table, $prefix . $table );
 		}
 		// Whoever holds one of the tables for longer than this keeps the site as it is. By itself the database would wait for a day.
-		$wpdb->query( 'SET SESSION lock_wait_timeout = 20' );
+		$wpdb->query( $wpdb->prepare( 'SET SESSION lock_wait_timeout = %d', 20 ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One pair of placeholders for each pair of names.
 		$done = $wpdb->query( $wpdb->prepare( 'RENAME TABLE ' . implode( ', ', $steps ), $names ) );
 		wp_cache_flush();
