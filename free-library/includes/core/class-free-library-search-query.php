@@ -119,6 +119,11 @@ final class Free_Library_Search_Query {
 				continue;
 			}
 
+			$positive_order[] = $fragment;
+			// A pasted title may have more words than one search asks for. The first ten find it.
+			if ( count( $terms ) + count( $phrases ) >= 10 ) {
+				continue;
+			}
 			if ( $is_phrase ) {
 				$positive_seen[ $key ] = array(
 					'phrase' => true,
@@ -132,13 +137,9 @@ final class Free_Library_Search_Query {
 					'index'  => array_key_last( $terms ),
 				);
 			}
-			$positive_order[] = $fragment;
 		}
 
 		$terms = array_values( $terms );
-		if ( count( $terms ) + count( $phrases ) > 10 ) {
-			return self::invalid_query( __( 'Search queries may contain no more than 10 positive fragments.', 'free-library' ) );
-		}
 		if ( count( $excluded ) > 5 ) {
 			return self::invalid_query( __( 'Search queries may contain no more than 5 excluded fragments.', 'free-library' ) );
 		}

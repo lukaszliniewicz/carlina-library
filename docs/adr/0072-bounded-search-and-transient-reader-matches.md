@@ -9,7 +9,10 @@ Date: 2026-10-02
 Catalogue clients opt into `search_mode=terms`: every positive word or quoted
 phrase must match, and excluded fragments must not match. The parser is owned
 by Library and loads without the host. It rejects malformed, oversized and
-exclusion-only queries with a public validation error. Existing mode-absent
+exclusion-only queries with a public validation error. (Since 28 December 2026
+the first ten words and phrases are the ones that must match, and the whole
+text decides the order. A longer query was refused before, which stopped
+everybody who pasted a long title.) Existing mode-absent
 raw search and structured adapter inputs keep their compatibility behavior.
 List and facets use the same prepared predicates and selected field scope;
 all-fields search includes canonical authors, tags and taxonomy as well as

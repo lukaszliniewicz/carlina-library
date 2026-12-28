@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.195",
   "locale": "hi_IN",
-  "po_sha256": "83abf264c1f3d8a114a88c7ea7d6cba21a04f76b34c2606ea3b54eae1fd746e6",
+  "po_sha256": "a56661f943bf70d4113150f494c5c7995e14f9efd6e2ef683af0b18b1549a3e4",
   "nplurals": 2,
   "entries": [
     {
@@ -24348,19 +24348,6 @@
       ],
       "flags": [],
       "msgstr": "चर्चा शृंखला",
-      "msgstr_plural": null
-    },
-    {
-      "id": "70ffffa888",
-      "msgctxt": null,
-      "msgid": "Search queries may contain no more than 10 positive fragments.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "खोज क्वेरी में 10 से अधिक सकारात्मक अंश नहीं हो सकते।",
       "msgstr_plural": null
     },
     {
@@ -49525,6 +49512,23 @@
       ],
       "flags": [],
       "msgstr": "वापस लें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e7e6a53222",
+      "msgctxt": null,
+      "msgid": "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: product name."
+      ],
+      "files": [
+        "free-library/free-library.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "%s प्लगइन निष्क्रिय रहेगा, क्योंकि इस सर्वर के PHP में mbstring एक्सटेंशन नहीं है। वेब होस्टिंग कंपनी इसे चालू कर सकती है।",
       "msgstr_plural": null
     },
     {

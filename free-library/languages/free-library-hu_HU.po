@@ -15236,10 +15236,6 @@ msgstr "A keresőkifejezéseknek kereshető szöveget kell tartalmazniuk."
 msgid "Each search fragment must be no longer than 64 characters."
 msgstr "Egy keresési részlet legfeljebb 64 karakter hosszú lehet."
 
-#: free-library/includes/core/class-free-library-search-query.php:140
-msgid "Search queries may contain no more than 10 positive fragments."
-msgstr "A keresés legfeljebb 10 pozitív részletet tartalmazhat."
-
 #: free-library/includes/core/class-free-library-search-query.php:143
 msgid "Search queries may contain no more than 5 excluded fragments."
 msgstr "A keresés legfeljebb 5 kizárt részletet tartalmazhat."
@@ -23801,3 +23797,9 @@ msgstr "Egy kért gyűjtemény nem létezik."
 #: free-library/includes/services/class-free-library-item-command-service.php:1105
 msgid "Every requested term must be a content category."
 msgstr "Minden kért kifejezésnek tartalomkategóriának kell lennie."
+
+#. translators: %s: product name.
+#: free-library/free-library.php:43
+#, php-format
+msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
+msgstr "A(z) %s bővítmény inaktív marad, mert ezen a kiszolgálón a PHP-ból hiányzik az mbstring kiterjesztés. A tárhelyszolgáltató bekapcsolhatja."

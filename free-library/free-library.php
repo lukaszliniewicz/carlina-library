@@ -21,35 +21,48 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-// The plugin targets WordPress 6.9. On an older installation, report the
-// mismatch to an administrator and stop before loading runtime code that may
-// depend on newer core APIs.
-if ( version_compare( (string) ( $GLOBALS['wp_version'] ?? '0' ), '6.9', '<' ) ) {
+// The plugin targets WordPress 6.9 and works with text in every script. On an
+// older installation, or without PHP's mbstring, report it to an administrator
+// and stop before loading runtime code that depends on them.
+$free_library_wordpress_is_old = version_compare( (string) ( $GLOBALS['wp_version'] ?? '0' ), '6.9', '<' );
+if ( $free_library_wordpress_is_old || ! function_exists( 'mb_convert_case' ) ) {
 	// Helpers load after this early check, so resolve the name defensively:
 	// an installation can still filter it when the helper is available.
-	$free_library_product_name           = function_exists( 'free_library_product_name' ) ? free_library_product_name() : 'Carlina Library';
-	$free_library_wordpress_version_notice = static function () use ( $free_library_product_name ): void {
-		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'activate_plugins' ) ) {
-			return;
-		}
+	$free_library_product_name = function_exists( 'free_library_product_name' ) ? free_library_product_name() : 'Carlina Library';
+	$free_library_refusal = static function () use ( $free_library_product_name, $free_library_wordpress_is_old ): string {
 		global $wp_version;
-		printf(
-			'<div class="notice notice-error"><p>%s</p></div>',
-			esc_html(
-				sprintf(
-					/* translators: 1: product name, 2: installed WordPress version, 3: required WordPress version. */
-					__( '%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated.', 'free-library' ),
-					$free_library_product_name,
-					is_string( $wp_version ) ? $wp_version : '',
-					'6.9'
-				)
+		return $free_library_wordpress_is_old
+			? sprintf(
+				/* translators: 1: product name, 2: installed WordPress version, 3: required WordPress version. */
+				__( '%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated.', 'free-library' ),
+				$free_library_product_name,
+				is_string( $wp_version ) ? $wp_version : '',
+				'6.9'
 			)
-		);
+			: sprintf(
+				/* translators: %s: product name. */
+				__( '%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on.', 'free-library' ),
+				$free_library_product_name
+			);
 	};
-	add_action( 'admin_notices', $free_library_wordpress_version_notice );
-	add_action( 'network_admin_notices', $free_library_wordpress_version_notice );
+	$free_library_refusal_notice = static function () use ( $free_library_refusal ): void {
+		if ( current_user_can( 'activate_plugins' ) ) {
+			printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html( $free_library_refusal() ) );
+		}
+	};
+	add_action( 'admin_notices', $free_library_refusal_notice );
+	add_action( 'network_admin_notices', $free_library_refusal_notice );
+	// WordPress would otherwise list the plugin as active, although it has made none of its tables.
+	$free_library_refuse_activation = static function () use ( $free_library_refusal ): void {
+		wp_die( esc_html( $free_library_refusal() ), '', array( 'back_link' => true ) );
+	};
+	register_activation_hook( __FILE__, $free_library_refuse_activation );
 	if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
-		WP_CLI::warning( sprintf( '%s requires WordPress 6.9 or later; this site runs WordPress %s.', $free_library_product_name, (string) ( $GLOBALS['wp_version'] ?? '' ) ) );
+		WP_CLI::warning(
+			$free_library_wordpress_is_old
+				? sprintf( '%s requires WordPress 6.9 or later; this site runs WordPress %s.', $free_library_product_name, (string) ( $GLOBALS['wp_version'] ?? '' ) )
+				: sprintf( '%s needs the PHP extension mbstring, which this server does not have.', $free_library_product_name )
+		);
 	}
 	return;
 }

@@ -217,13 +217,13 @@ php_tests=(
   tests/setup-cli.test.php
   tests/move-cli.test.php
   tests/setup-notice.test.php
+  tests/plugin-requirements.test.php
   tests/update-notice.test.php
   tests/public-presentation-contract.test.php
   tests/catalogue-site-text.test.php
   tests/setup-preview-rest-contract.test.php
   tests/setup-adoption-contract.test.php
   tests/setup-adoption-role-capability-contract.test.php
-  tests/wordpress-version-requirement.test.php
   tests/plugin-bootstrap-lifecycle-contract.test.php
   tests/uninstall-retention-contract.test.php
   tests/privacy-service-contract.test.php

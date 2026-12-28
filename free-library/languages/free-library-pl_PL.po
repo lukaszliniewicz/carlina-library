@@ -15291,10 +15291,6 @@ msgstr "Wyszukiwane terminy muszą zawierać tekst możliwy do przeszukania."
 msgid "Each search fragment must be no longer than 64 characters."
 msgstr "Każdy fragment wyszukiwania może mieć najwyżej 64 znaki."
 
-#: free-library/includes/core/class-free-library-search-query.php:140
-msgid "Search queries may contain no more than 10 positive fragments."
-msgstr "Zapytanie może zawierać najwyżej 10 fragmentów dodatnich."
-
 #: free-library/includes/core/class-free-library-search-query.php:143
 msgid "Search queries may contain no more than 5 excluded fragments."
 msgstr "Zapytanie może zawierać najwyżej 5 fragmentów wykluczonych."
@@ -23951,3 +23947,9 @@ msgstr "Żądana kolekcja nie istnieje."
 #: free-library/includes/services/class-free-library-item-command-service.php:1105
 msgid "Every requested term must be a content category."
 msgstr "Każdy żądany termin musi być kategorią treści."
+
+#. translators: %s: product name.
+#: free-library/free-library.php:43
+#, php-format
+msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
+msgstr "Wtyczka %s pozostaje nieaktywna, ponieważ w PHP na tym serwerze brakuje rozszerzenia mbstring. Może je włączyć firma hostingowa."

@@ -1249,9 +1249,19 @@ item_read_sql_assert(
 $one_character_search = Free_Library_Search_Query::parse( 'A 中' );
 item_read_sql_assert( ! is_wp_error( $one_character_search ) && array( 'A', '中' ) === $one_character_search['search_terms'], 'one-character Latin and CJK fragments remain searchable' );
 
+$pasted_title = Free_Library_Search_Query::parse( 'one two three four five six seven eight nine "ten eleven" twelve thirteen -not "ten eleven" Twelve' );
+item_read_sql_assert(
+	array(
+		'search_terms'     => array( 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine' ),
+		'search_exact'     => array( 'ten eleven' ),
+		'search_exclude'   => array( 'not' ),
+		'search_rank_term' => 'one two three four five six seven eight nine ten eleven twelve thirteen Twelve',
+	) === $pasted_title,
+	'a pasted title is searched by its first ten fragments and ranked by all of it'
+);
+
 $invalid_search_inputs = array(
     str_repeat( 'x', 201 ),
-    implode( ' ', array_map( static function( $index ) { return 'word' . $index; }, range( 1, 11 ) ) ),
     'positive ' . implode( ' ', array_map( static function( $index ) { return '-skip' . $index; }, range( 1, 6 ) ) ),
     str_repeat( 'x', 65 ),
     'unmatched "phrase',

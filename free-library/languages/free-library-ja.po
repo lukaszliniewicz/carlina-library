@@ -15181,10 +15181,6 @@ msgstr "検索語には検索可能なテキストを含める必要がありま
 msgid "Each search fragment must be no longer than 64 characters."
 msgstr "各検索フラグメントは64文字以内にしてください。"
 
-#: free-library/includes/core/class-free-library-search-query.php:140
-msgid "Search queries may contain no more than 10 positive fragments."
-msgstr "検索クエリに含められる肯定条件のフラグメントは10個までです。"
-
 #: free-library/includes/core/class-free-library-search-query.php:143
 msgid "Search queries may contain no more than 5 excluded fragments."
 msgstr "検索クエリに含められる除外条件のフラグメントは5個までです。"
@@ -23651,3 +23647,9 @@ msgstr "要求されたコレクションは存在しません。"
 #: free-library/includes/services/class-free-library-item-command-service.php:1105
 msgid "Every requested term must be a content category."
 msgstr "要求されたタームはすべてコンテンツカテゴリーである必要があります。"
+
+#. translators: %s: product name.
+#: free-library/free-library.php:43
+#, php-format
+msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
+msgstr "このサーバーのPHPにはmbstring拡張モジュールがないため、%sは無効のままです。ホスティング会社に有効化を依頼してください。"
