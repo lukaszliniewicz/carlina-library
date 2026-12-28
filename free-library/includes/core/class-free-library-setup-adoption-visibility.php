@@ -3,7 +3,8 @@
  * Narrow executor for the separately confirmed adoption visibility stage.
  *
  * This class is intentionally not a general option writer.  It owns only the
- * two legacy visibility options and performs conditional SQL plus exact
+ * two legacy visibility options, and the comments option when the recorded
+ * operation names it, and performs conditional SQL plus exact
  * readback so absent rows remain distinct from explicit values.
  *
  * @package Free_Library
@@ -19,26 +20,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Free_Library_Setup_Adoption_Visibility {
 	const CATALOGUE_OPTION = 'free_library_catalogue_visibility';
 	const ACCESS_OPTION    = 'free_library_access_visibility';
+	const COMMENTS_OPTION  = 'free_library_comments';
+	const COMMENT_VALUES   = array( 'open', 'approval', 'off' );
 
 	/**
-	 * Read both owned visibility options while retaining absent-row distinctions.
+	 * Read the options an operation owns while retaining absent-row distinctions.
 	 *
-	 * @return array{access_visibility:array{exists:bool,value:string|null},catalogue_visibility:array{exists:bool,value:string|null}}|WP_Error
+	 * @param bool $with_comments Whether the operation also sets who may comment.
+	 * @return array<string,array{exists:bool,value:string|null}>|WP_Error
 	 */
-	public static function read_states() {
-		global $wpdb;
+	public static function read_states( bool $with_comments = false ) {
 		$states = array();
-		foreach ( self::ordered_options() as $key => $option_name ) {
+		foreach ( self::ordered_options( $with_comments ) as $key => $option_name ) {
 			$row = self::read_option( $option_name );
 			if ( is_wp_error( $row ) ) {
 				return $row;
 			}
 			$states[ $key ] = $row;
 		}
-		return array(
-			'access_visibility'    => $states['access_visibility'],
-			'catalogue_visibility' => $states['catalogue_visibility'],
-		);
+		ksort( $states );
+		return $states;
+	}
+
+	/**
+	 * Read what the recorded operation owns.
+	 *
+	 * @param array<string,mixed> $operation Recorded adoption preimages and target.
+	 * @return array<string,array{exists:bool,value:string|null}>|WP_Error
+	 */
+	private static function current_states( array $operation ) {
+		return self::read_states( isset( $operation['target']['exposure_target']['comments'] ) );
 	}
 
 	/**
@@ -49,7 +60,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 	 * @return true|WP_Error
 	 */
 	public static function prove_resumable( array $operation ) {
-		$current = self::read_states();
+		$current = self::current_states( $operation );
 		if ( is_wp_error( $current ) ) {
 			return $current;
 		}
@@ -58,7 +69,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		if ( 'preserve_current' === $target['kind'] ) {
 			return $current === $preimage ? true : self::drift_error( 'state_drifted' );
 		}
-		foreach ( self::ordered_options() as $key => $option_name ) {
+		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -80,7 +91,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 	 * @return true|WP_Error
 	 */
 	public static function prove_rollback( array $operation ) {
-		$current = self::read_states();
+		$current = self::current_states( $operation );
 		if ( is_wp_error( $current ) ) {
 			return $current;
 		}
@@ -88,7 +99,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		if ( 'preserve_current' === $target['kind'] ) {
 			return self::drift_error( 'rollback_drifted' );
 		}
-		foreach ( self::ordered_options() as $key => $option_name ) {
+		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -109,7 +120,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 	 * @return true|WP_Error
 	 */
 	public static function prove_rollback_resumable( array $operation ) {
-		$current = self::read_states();
+		$current = self::current_states( $operation );
 		if ( is_wp_error( $current ) ) {
 			return $current;
 		}
@@ -118,7 +129,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		if ( 'preserve_current' === $target['kind'] ) {
 			return self::drift_error( 'rollback_drifted' );
 		}
-		foreach ( self::ordered_options() as $key => $option_name ) {
+		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -137,7 +148,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 	 * @return true|WP_Error
 	 */
 	public static function prove_rolled_back( array $operation ) {
-		$current = self::read_states();
+		$current = self::current_states( $operation );
 		if ( is_wp_error( $current ) ) {
 			return $current;
 		}
@@ -155,7 +166,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 	public static function apply( array $operation ): array|WP_Error {
 		$target   = $operation['target']['exposure_target'];
 		$preimage = $operation['preconditions']['visibility'];
-		$current  = self::read_states();
+		$current  = self::current_states( $operation );
 		if ( is_wp_error( $current ) ) {
 			return $current;
 		}
@@ -171,7 +182,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		// Validate every owned option as preimage-or-target before the first
 		// conditional write, so a third state in the second option cannot be
 		// discovered only after the first one changed.
-		foreach ( self::ordered_options() as $key => $option_name ) {
+		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -182,7 +193,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		}
 
 		$changed = false;
-		foreach ( self::ordered_options() as $key => $option_name ) {
+		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
 			$desired = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -223,7 +234,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 	public static function rollback( array $operation ): array|WP_Error {
 		$target   = $operation['target']['exposure_target'];
 		$preimage = $operation['preconditions']['visibility'];
-		$current  = self::read_states();
+		$current  = self::current_states( $operation );
 		if ( is_wp_error( $current ) ) {
 			return $current;
 		}
@@ -239,7 +250,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		// Validate the complete target before mutating either option.  This
 		// prevents a preimage or mixed state from being mistaken for a safe
 		// no-op after an external settings change races the executor.
-		foreach ( self::ordered_options() as $key => $option_name ) {
+		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -250,8 +261,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		}
 
 		$changed = false;
-		$options = self::ordered_options();
-		$options = array_reverse( $options, true );
+		$options = array_reverse( self::ordered_options( isset( $target['comments'] ) ), true );
 		foreach ( $options as $key => $option_name ) {
 			$desired = $preimage[ $key ];
 			if ( $current[ $key ] === $desired ) {
@@ -289,7 +299,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 	public static function resume_rollback( array $operation ): array|WP_Error {
 		$target   = $operation['target']['exposure_target'];
 		$preimage = $operation['preconditions']['visibility'];
-		$current  = self::read_states();
+		$current  = self::current_states( $operation );
 		if ( is_wp_error( $current ) ) {
 			return $current;
 		}
@@ -297,7 +307,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 			return self::result( 'drifted', 'rollback_drifted' );
 		}
 
-		foreach ( self::ordered_options() as $key => $option_name ) {
+		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -308,7 +318,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		}
 
 		$changed = false;
-		$options = array_reverse( self::ordered_options(), true );
+		$options = array_reverse( self::ordered_options( isset( $target['comments'] ) ), true );
 		foreach ( $options as $key => $option_name ) {
 			$desired = $preimage[ $key ];
 			if ( $current[ $key ] === $desired ) {
@@ -345,13 +355,18 @@ final class Free_Library_Setup_Adoption_Visibility {
 	/**
 	 * Return the fixed option order used by visibility execution.
 	 *
+	 * @param bool $with_comments Whether the operation also sets who may comment.
 	 * @return array<string,string>
 	 */
-	private static function ordered_options(): array {
-		return array(
+	private static function ordered_options( bool $with_comments ): array {
+		$options = array(
 			'catalogue_visibility' => self::CATALOGUE_OPTION,
 			'access_visibility'    => self::ACCESS_OPTION,
 		);
+		if ( $with_comments ) {
+			$options['comments'] = self::COMMENTS_OPTION;
+		}
+		return $options;
 	}
 
 	/**
@@ -378,7 +393,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 				'value'  => null,
 			);
 		}
-		if ( ! is_array( $row ) || ! array_key_exists( 'option_value', $row ) || ! is_string( $row['option_value'] ) || ! in_array( $row['option_value'], array( 'public', 'members_only' ), true ) ) {
+		if ( ! is_array( $row ) || ! array_key_exists( 'option_value', $row ) || ! is_string( $row['option_value'] ) || ! in_array( $row['option_value'], self::COMMENTS_OPTION === $option_name ? self::COMMENT_VALUES : array( 'public', 'members_only' ), true ) ) {
 			return self::unavailable();
 		}
 		return array(

@@ -1502,7 +1502,7 @@ class Free_Library_Privacy_Service {
 			return $table;
 		}
 		return self::query_write(
-			"UPDATE {$table} SET user_id = 0, content = '', rating = 0, status = 'removed' WHERE user_id = %d ORDER BY id ASC LIMIT %d",
+			"UPDATE {$table} SET user_id = 0, content = '', rating = 0, status = IF(status = 'pending', 'erased', 'removed') WHERE user_id = %d ORDER BY id ASC LIMIT %d",
 			array( $user_id, self::PAGE_SIZE ),
 			self::PAGE_SIZE
 		);

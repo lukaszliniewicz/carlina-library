@@ -23157,6 +23157,104 @@ msgstr ""
 msgid "Show the links that ended"
 msgstr ""
 
+#: free-library/includes/core/class-free-library-comment-policy.php:81
+#: src/components/comments/useCommentForm.ts:108
+msgid "Comments are switched off in this library."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:147
+msgid "You are not allowed to moderate comments."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-settings-service.php:799
+msgid "The selected comments setting is invalid."
+msgstr ""
+
+#: src/components/comments/CommentItem.tsx:344
+msgid "Only you and the editors can see this until an editor has approved it."
+msgstr ""
+
+#: src/components/comments/CommentItem.tsx:348
+msgid "Waits for approval."
+msgstr ""
+
+#: src/components/comments/CommentsSection.tsx:82
+msgid "New comments are switched off."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:479
+msgid "Comments and reviews"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:480
+msgid "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:484
+msgid "Who can comment"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:485
+msgid "Everybody who logs in"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:488
+msgid "Everybody who logs in, once an editor has approved it"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:493
+msgid "Nobody"
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:45
+msgid "Comments that wait for approval could not be read."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:54
+msgid "Delete this comment? This cannot be undone."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:70
+msgid "Approved. Everybody can see it now."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:71
+msgid "Deleted."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:76
+msgid "That did not work. Look at the list and try again."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:86
+msgid "Comments"
+msgstr ""
+
+#. translators: %d: number of comments.
+#: src/components/manage/PendingComments.tsx:94
+#, js-format
+msgid "%d comment waits for approval."
+msgid_plural "%d comments wait for approval."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/PendingComments.tsx:102
+msgid "No comment waits for approval."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:137
+msgid "It was approved before, and its author has changed it."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:140
+msgid "Comments are switched off."
+msgstr ""
+
 #: src/components/sharing/linkWords.ts:18
 msgid "rests: this is not published, or whoever made the link may not share it any more"
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:304
+#: src/components/manage/PendingComments.tsx:105
+msgid "The comment has changed in the meantime. Read it again before you approve it."
 msgstr ""

@@ -27,6 +27,10 @@ if ( ! class_exists( 'Free_Library_Input', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-input.php';
 }
 
+if ( ! class_exists( 'Free_Library_Comment_Policy', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-comment-policy.php';
+}
+
 /**
  * Own the Library comments REST boundary.
  */
@@ -69,10 +73,9 @@ class Free_Library_REST_Comments_Controller {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_comments' ),
-					'permission_callback' => array( $this, 'check_item_read_permission' ),
+					'permission_callback' => array( $this, 'check_list_permission' ),
 					'args'                => array(
 						'item_id' => array(
-							'required'          => true,
 							'validate_callback' => function ( $param ) {
 								return is_numeric( $param ); },
 						),
@@ -114,6 +117,243 @@ class Free_Library_REST_Comments_Controller {
 				),
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/approve',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'approve_comment' ),
+					'permission_callback' => array( $this, 'check_approval_permission' ),
+					'args'                => array(
+						'version' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * The queue is for moderators; an item's thread follows the item.
+	 *
+	 * @param WP_REST_Request $request Request credentials and list choice.
+	 * @return true|WP_Error
+	 */
+	public function check_list_permission( $request ) {
+		if ( $this->asks_for_queue( $request ) ) {
+			if ( ! is_user_logged_in() ) {
+				return new WP_Error( 'rest_not_logged_in', __( 'Authentication is required.', 'free-library' ), array( 'status' => 401 ) );
+			}
+			return free_library_is_editor_or_admin()
+				? true
+				: new WP_Error( 'rest_forbidden', __( 'You are not allowed to moderate comments.', 'free-library' ), array( 'status' => 403 ) );
+		}
+		if ( ! isset( $request['item_id'] ) ) {
+			return new WP_Error( 'rest_missing_callback_param', __( 'Please fill in all required fields.', 'free-library' ), array( 'status' => 400 ) );
+		}
+		return $this->check_item_read_permission( $request );
+	}
+
+	/**
+	 * Whether the list request is for everything that waits.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return bool
+	 */
+	private function asks_for_queue( $request ) {
+		return ! isset( $request['item_id'] ) && 'pending' === ( $request['status'] ?? null );
+	}
+
+	/**
+	 * Comments that wait for approval, oldest first, on items the moderator may read.
+	 *
+	 * @param WP_REST_Request $request Page choice.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function get_queue( $request ) {
+		global $wpdb;
+		$page     = max( 1, (int) ( $request['page'] ?? 1 ) );
+		$per_page = min( 100, max( 1, (int) ( $request['per_page'] ?? 20 ) ) );
+		$table    = Free_Library_Database::instance()->get_table_name( 'comments' );
+		$rows     = $this->checked_comment_db(
+			'get_results',
+			array(
+				$wpdb->prepare(
+					"SELECT id, item_id FROM %i WHERE status IN ('pending','pending_again') ORDER BY date_created ASC, id ASC",
+					$table
+				),
+				ARRAY_A,
+			)
+		);
+		if ( ! is_array( $rows ) ) {
+			return new WP_Error( 'db_error', __( 'Could not load the comments.', 'free-library' ), array( 'status' => 500 ) );
+		}
+		$items = array();
+		$open  = array();
+		foreach ( $rows as $row ) {
+			$item_id = (int) $row['item_id'];
+			if ( ! array_key_exists( $item_id, $items ) ) {
+				$item = $this->get_item_by_id( $item_id );
+				if ( is_wp_error( $item ) ) {
+					return $item;
+				}
+				$items[ $item_id ] = $item && true === $this->check_current_item_access_permission( $item, $request ) ? $item : null;
+			}
+			if ( null !== $items[ $item_id ] ) {
+				$open[] = (int) $row['id'];
+			}
+		}
+		$chosen = array_slice( $open, ( $page - 1 ) * $per_page, $per_page );
+		$rows   = $chosen ? $this->checked_comment_db(
+			'get_results',
+			array(
+				$wpdb->prepare(
+					"SELECT * FROM %i WHERE status IN ('pending','pending_again') AND id IN (" . implode( ',', array_fill( 0, count( $chosen ), '%d' ) ) . ') ORDER BY date_created ASC, id ASC',
+					array_merge( array( $table ), $chosen )
+				),
+				ARRAY_A,
+			)
+		) : array();
+		if ( ! is_array( $rows ) ) {
+			return new WP_Error( 'db_error', __( 'Could not load the comments.', 'free-library' ), array( 'status' => 500 ) );
+		}
+		$comments = array();
+		foreach ( $rows as $row ) {
+			$item       = $items[ (int) $row['item_id'] ];
+			$formatted  = Free_Library_Comment_Read_Service::format_one( $row );
+			$comments[] = array(
+				'id'             => (int) $row['id'],
+				'item_id'        => (int) $row['item_id'],
+				'item_title'     => (string) ( $item->title ?? '' ),
+				'item_slug'      => (string) ( $item->slug ?? '' ),
+				'user_id'        => (int) $row['user_id'],
+				'author_name'    => $formatted['author_name'],
+				'content'        => $formatted['content'],
+				'type'           => (string) $row['type'],
+				'rating'         => (int) $row['rating'],
+				'parent_id'      => (int) $row['parent_id'],
+				'date_created'   => $row['date_created'],
+				'date_formatted' => $formatted['date_formatted'],
+				'changed'        => Free_Library_Comment_Policy::PENDING_AGAIN === $row['status'],
+				'version'        => Free_Library_Comment_Policy::version( $row ),
+			);
+		}
+		$response = new WP_REST_Response(
+			array(
+				'comments' => $comments,
+				'total'    => count( $open ),
+				'page'     => $page,
+				'per_page' => $per_page,
+			),
+			200
+		);
+		$response->header( 'Cache-Control', 'private, no-store' );
+		return $response;
+	}
+
+	/**
+	 * Require a moderator who may read the comment's item.
+	 *
+	 * @param WP_REST_Request $request Request credentials and comment identity.
+	 * @return true|WP_Error
+	 */
+	public function check_approval_permission( $request ) {
+		$permission = $this->check_comment_permissions( $request );
+		if ( is_wp_error( $permission ) ) {
+			return $permission;
+		}
+		return free_library_is_editor_or_admin() ? true : $this->comment_not_found();
+	}
+
+	/**
+	 * Approve a waiting comment as it was read in the queue. Its notices go out here if it has never been approved before.
+	 *
+	 * @param WP_REST_Request $request Request credentials, comment identity and the version that was read.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function approve_comment( $request ) {
+		global $wpdb;
+		$permission = $this->check_approval_permission( $request );
+		if ( is_wp_error( $permission ) ) {
+			return $permission;
+		}
+		$comment_id = (int) $request['id'];
+		$expected   = $this->read_comment_for_mutation( $comment_id );
+		if ( is_wp_error( $expected ) ) {
+			return $expected;
+		}
+		$started = $this->begin_comment_transaction();
+		if ( is_wp_error( $started ) ) {
+			return $started;
+		}
+		try {
+			$current = $this->lock_mutation_root( $comment_id, (int) $expected->item_id, $request );
+			if ( is_wp_error( $current ) ) {
+				return $this->abort_comment_transaction( $current );
+			}
+			$status = (string) $current->status;
+			if ( Free_Library_Comment_Policy::APPROVED !== $status ) {
+				if ( ! Free_Library_Comment_Policy::waits( $status ) ) {
+					return $this->abort_comment_transaction( $this->comment_not_found() );
+				}
+				if ( Free_Library_Comment_Policy::version( $current ) !== ( $request['version'] ?? null ) ) {
+					return $this->abort_comment_transaction( new WP_Error( 'comment_changed', __( 'The comment has changed in the meantime. Read it again before you approve it.', 'free-library' ), array( 'status' => 409 ) ) );
+				}
+				$data           = get_object_vars( $current );
+				$data['status'] = Free_Library_Comment_Policy::APPROVED;
+				$result         = $this->checked_comment_db(
+					'update',
+					array(
+						Free_Library_Database::instance()->get_table_name( 'comments' ),
+						array( 'status' => $data['status'] ),
+						array(
+							'id'      => $comment_id,
+							'item_id' => (int) $current->item_id,
+						),
+						array( '%s' ),
+						array( '%d', '%d' ),
+					)
+				);
+				if ( 1 !== $result || ! $this->comment_tuple_matches( $this->locked_comment( $comment_id ), $comment_id, $data ) ) {
+					return $this->abort_comment_transaction( $this->comment_db_error() );
+				}
+			}
+			$committed = $this->commit_comment_transaction();
+			if ( is_wp_error( $committed ) ) {
+				return $committed;
+			}
+		} catch ( Throwable $error ) {
+			return $this->abort_comment_transaction( $this->comment_db_error() );
+		}
+		if ( Free_Library_Comment_Policy::PENDING === $status ) {
+			$this->announce_comment( $comment_id );
+		}
+		return new WP_REST_Response(
+			array(
+				'id'     => $comment_id,
+				'status' => Free_Library_Comment_Policy::APPROVED,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Send the notices of a comment that others can now see.
+	 *
+	 * @param int $comment_id Committed comment identity.
+	 * @return void
+	 */
+	private function announce_comment( $comment_id ) {
+		if ( function_exists( 'bp_activity_add' ) && function_exists( 'bp_core_get_userlink' ) ) {
+			$this->add_buddypress_activity_for_comment( $comment_id );
+		}
+
+		// The adapter notifies through BuddyPress when it is present, else by email.
+		$this->notify_comment_owner( $comment_id );
 	}
 
 	/**
@@ -123,9 +363,12 @@ class Free_Library_REST_Comments_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_comments( $request ) {
-		$permission = $this->check_item_read_permission( $request );
+		$permission = $this->check_list_permission( $request );
 		if ( is_wp_error( $permission ) ) {
 			return $permission;
+		}
+		if ( $this->asks_for_queue( $request ) ) {
+			return $this->get_queue( $request );
 		}
 
 		$item_id = (int) $request['item_id'];
@@ -135,7 +378,26 @@ class Free_Library_REST_Comments_Controller {
 			return $comments;
 		}
 
-		return new WP_REST_Response( $comments, 200 );
+		$response = new WP_REST_Response( $comments, 200 );
+		if ( $this->holds_waiting( $comments ) ) {
+			$response->header( 'Cache-Control', 'private, no-store' );
+		}
+		return $response;
+	}
+
+	/**
+	 * Whether a thread shows anything that waits, which only this viewer may get.
+	 *
+	 * @param array<int|string,mixed> $comments Formatted tree.
+	 * @return bool
+	 */
+	private function holds_waiting( array $comments ) {
+		foreach ( $comments as $comment ) {
+			if ( is_array( $comment ) && ( Free_Library_Comment_Policy::PENDING === ( $comment['status'] ?? '' ) || $this->holds_waiting( (array) ( $comment['children'] ?? array() ) ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -176,7 +438,11 @@ class Free_Library_REST_Comments_Controller {
 			return new WP_Error( 'invalid_comment_parent', __( 'The parent comment does not belong to this item.', 'free-library' ), array( 'status' => 400 ) );
 		}
 		$parent_id = (int) $parent_id;
-		$started   = $this->begin_comment_transaction();
+		$status    = Free_Library_Comment_Policy::new_status( free_library_is_editor_or_admin() );
+		if ( is_wp_error( $status ) ) {
+			return $status;
+		}
+		$started = $this->begin_comment_transaction();
 		if ( is_wp_error( $started ) ) {
 			return $started;
 		}
@@ -211,7 +477,7 @@ class Free_Library_REST_Comments_Controller {
 				'type'         => $type,
 				'rating'       => 'review' === $type ? $rating : 0,
 				'parent_id'    => $parent_id,
-				'status'       => 'approved',
+				'status'       => $status,
 				'date_created' => current_time( 'mysql' ),
 			);
 			$result = $this->checked_comment_db( 'insert', array( Free_Library_Database::instance()->get_table_name( 'comments' ), $data ) );
@@ -231,12 +497,9 @@ class Free_Library_REST_Comments_Controller {
 			return $this->abort_comment_transaction( $this->comment_db_error() );
 		}
 
-		if ( function_exists( 'bp_activity_add' ) && function_exists( 'bp_core_get_userlink' ) ) {
-			$this->add_buddypress_activity_for_comment( $new_comment_id );
+		if ( Free_Library_Comment_Policy::APPROVED === $status ) {
+			$this->announce_comment( $new_comment_id );
 		}
-
-		// The adapter notifies through BuddyPress when it is present, else by email.
-		$this->notify_comment_owner( $new_comment_id );
 
 		$comment = $this->get_saved_comment_data( $new_comment_id );
 		if ( is_wp_error( $comment ) ) {
@@ -296,21 +559,29 @@ class Free_Library_REST_Comments_Controller {
 			if ( is_wp_error( $current ) ) {
 				return $this->abort_comment_transaction( $current );
 			}
-			if ( 'removed' === (string) $current->status ) {
+			if ( in_array( (string) $current->status, array( 'removed', 'erased' ), true ) ) {
 				return $this->abort_comment_transaction( $this->comment_not_found() );
+			}
+			$status = Free_Library_Comment_Policy::changed_status( (string) $current->status, free_library_is_editor_or_admin() );
+			if ( is_wp_error( $status ) ) {
+				return $this->abort_comment_transaction( $status );
 			}
 			$data            = get_object_vars( $current );
 			$data['content'] = $content;
+			$data['status']  = $status;
 			$result          = $this->checked_comment_db(
 				'update',
 				array(
 					Free_Library_Database::instance()->get_table_name( 'comments' ),
-					array( 'content' => $content ),
+					array(
+						'content' => $content,
+						'status'  => $status,
+					),
 					array(
 						'id'      => $comment_id,
 						'item_id' => (int) $current->item_id,
 					),
-					array( '%s' ),
+					array( '%s', '%s' ),
 					array( '%d', '%d' ),
 				)
 			);

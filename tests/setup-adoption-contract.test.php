@@ -907,12 +907,29 @@ $wpdb->mode = 'read_error';
 $db_failure = Free_Library_Setup_Adoption_Service::status();
 setup_adoption_assert( is_wp_error( $db_failure ) && 'free_library_setup_adoption_unavailable' === $db_failure->get_error_code() && false === strpos( $db_failure->get_error_message(), 'database detail' ), 'Database failures must return a generic adoption error.' );
 
+// A library for one person also switches comments off, and takes that back with the rest.
+foreach ( array( 'personal_vault' => true, 'private_circle' => false ) as $comments_preset => $comments_set ) {
+	setup_adoption_reset();
+	$wpdb->rows['free_library_catalogue_visibility'] = 'public';
+	$wpdb->rows['free_library_access_visibility'] = 'public';
+	$comments_exposure = 'private_circle' === $comments_preset ? array( 'catalogue_visibility' => 'members_only', 'access_visibility' => 'members_only' ) : array();
+	$comments_preview = Free_Library_Setup_Adoption_Service::preview( setup_adoption_command( $comments_preset, 0, $comments_exposure ) );
+	setup_adoption_assert( ! is_wp_error( $comments_preview ), $comments_preset . ': ' . ( is_wp_error( $comments_preview ) ? $comments_preview->get_error_code() : '' ) );
+	$comments_confirm = Free_Library_Setup_Adoption_Service::confirm( setup_adoption_stage_command( $comments_preview, 'confirm', 'apply_visibility' ) );
+	$comments_apply = Free_Library_Setup_Adoption_Service::apply_visibility( setup_adoption_stage_command( $comments_confirm, 'apply_visibility', $comments_confirm['confirmation_token'] ) );
+	setup_adoption_assert( ! is_wp_error( $comments_apply ) && ( $comments_set ? 'off' : null ) === ( $wpdb->rows['free_library_comments'] ?? null ), 'Only a library for one person sets comments off.' );
+	$comments_undo = Free_Library_Setup_Adoption_Service::confirm( setup_adoption_stage_command( $comments_apply, 'confirm', 'rollback_visibility' ) );
+	$comments_undone = Free_Library_Setup_Adoption_Service::rollback_visibility( setup_adoption_stage_command( $comments_undo, 'rollback_visibility', $comments_undo['confirmation_token'] ) );
+	setup_adoption_assert( ! is_wp_error( $comments_undone ) && ! isset( $wpdb->rows['free_library_comments'] ), 'Undoing restores the absent comments setting.' );
+}
+
 // The visibility stage keeps immutable plan reasons separate from execution
 // outcomes.  A no-op apply therefore remains a valid journal transition and
 // status exposes the verified/no-change result through verification.
 setup_adoption_reset();
 $wpdb->rows['free_library_catalogue_visibility'] = 'members_only';
 $wpdb->rows['free_library_access_visibility'] = 'members_only';
+$wpdb->rows['free_library_comments'] = 'off';
 $noop_preview = Free_Library_Setup_Adoption_Service::preview( setup_adoption_command( 'personal_vault' ) );
 $noop_confirm = Free_Library_Setup_Adoption_Service::confirm( setup_adoption_stage_command( $noop_preview, 'confirm', 'apply_visibility' ) );
 $noop_apply = Free_Library_Setup_Adoption_Service::apply_visibility( setup_adoption_stage_command( $noop_confirm, 'apply_visibility', $noop_confirm['confirmation_token'] ) );
@@ -1337,6 +1354,7 @@ $full_apply_confirm = Free_Library_Setup_Adoption_Service::confirm( setup_adopti
 $full_apply_pending = setup_adoption_claim_pending( 'applying' );
 $wpdb->rows['free_library_catalogue_visibility'] = 'members_only';
 $wpdb->rows['free_library_access_visibility'] = 'members_only';
+$wpdb->rows['free_library_comments'] = 'off';
 $full_apply_resumed = Free_Library_Setup_Adoption_Service::resume_visibility( setup_adoption_resume_command( array_merge( $full_apply_pending['active'], array( 'journal_revision' => $full_apply_pending['revision'] ) ) ) );
 setup_adoption_assert( ! is_wp_error( $full_apply_resumed ) && 'verified' === $full_apply_resumed['verification']['status'] && array( 'no_changes_required' ) === $full_apply_resumed['verification']['reason_codes'], 'Applying resume must accept a fully written target as an idempotent no-op.' );
 
@@ -1431,6 +1449,7 @@ $rollback_noop_confirm = Free_Library_Setup_Adoption_Service::confirm( setup_ado
 $rollback_noop_pending = setup_adoption_claim_pending( 'rollback_pending' );
 $wpdb->rows['free_library_catalogue_visibility'] = 'public';
 $wpdb->rows['free_library_access_visibility'] = 'public';
+unset( $wpdb->rows['free_library_comments'] );
 $rollback_noop_resumed = Free_Library_Setup_Adoption_Service::resume_visibility( setup_adoption_resume_command( array_merge( $rollback_noop_pending['active'], array( 'journal_revision' => $rollback_noop_pending['revision'] ) ) ) );
 setup_adoption_assert( ! is_wp_error( $rollback_noop_resumed ) && 'rolled_back' === $rollback_noop_resumed['rollback']['status'] && array( 'no_changes_required' ) === $rollback_noop_resumed['verification']['reason_codes'], 'Rollback resume must accept a fully completed preimage as an idempotent no-op.' );
 

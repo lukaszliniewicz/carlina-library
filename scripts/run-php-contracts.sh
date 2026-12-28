@@ -75,6 +75,7 @@ php_tests=(
   tests/author-lms-courses-regression.php
   tests/comment-mutation-regression.php
   tests/comment-events-adapter-contract.test.php
+  tests/comment-policy.test.php
   tests/item-activity-mutation-regression.php
   tests/item-activity-cleanup-regression.php
   tests/activity-partial-host-integration-regression.php

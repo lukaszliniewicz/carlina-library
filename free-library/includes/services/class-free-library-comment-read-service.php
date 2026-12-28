@@ -13,6 +13,10 @@ if ( ! class_exists( 'Free_Library_Directory_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-directory-adapter.php';
 }
 
+if ( ! class_exists( 'Free_Library_Comment_Policy', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-comment-policy.php';
+}
+
 /** Read comments after the caller proves the corresponding item or operation authority. */
 final class Free_Library_Comment_Read_Service {
 	/**
@@ -31,7 +35,7 @@ final class Free_Library_Comment_Read_Service {
 			$comments_table = Free_Library_Database::instance()->get_table_name( 'comments' );
 			$comments       = $read_db->get_results(
 				$read_db->prepare(
-					"SELECT * FROM %i WHERE item_id = %d AND status IN ('approved','removed') ORDER BY date_created ASC",
+					"SELECT * FROM %i WHERE item_id = %d AND status IN ('approved','removed','pending','pending_again') ORDER BY date_created ASC",
 					$comments_table,
 					$item_id
 				),
@@ -48,7 +52,63 @@ final class Free_Library_Comment_Read_Service {
 		if ( ! self::projectable_rows( $comments ) ) {
 			return self::failure();
 		}
-		return self::format_tree( $comments );
+		return self::format_tree( self::visible_rows( $comments ) );
+	}
+
+	/**
+	 * Keep from the current viewer what waits for approval and is not theirs to see. A changed comment that has
+	 * replies stays in the thread the way a removed one does.
+	 *
+	 * @param list<array<string,mixed>> $comments Admitted native rows.
+	 * @return list<array<string,mixed>>
+	 */
+	private static function visible_rows( array $comments ): array {
+		$waiting = array_filter( $comments, static fn ( array $row ): bool => Free_Library_Comment_Policy::waits( $row['status'] ?? null ) );
+		if ( array() === $waiting || free_library_is_editor_or_admin() ) {
+			return $comments;
+		}
+		$viewer  = (int) get_current_user_id();
+		$waiting = array_filter( $waiting, static fn ( array $row ): bool => $viewer < 1 || (int) $row['user_id'] !== $viewer );
+		if ( array() === $waiting ) {
+			return $comments;
+		}
+		$children = array();
+		foreach ( $comments as $index => $row ) {
+			$children[ (int) $row['parent_id'] ][] = $index;
+		}
+		$shown = static function ( int $index, int $depth ) use ( &$shown, $comments, $children, $waiting ): bool {
+			if ( ! isset( $waiting[ $index ] ) ) {
+				return true;
+			}
+			if ( Free_Library_Comment_Policy::PENDING_AGAIN !== $comments[ $index ]['status'] || $depth > 50 ) {
+				return false;
+			}
+			foreach ( $children[ (int) $comments[ $index ]['id'] ] ?? array() as $child ) {
+				if ( $shown( $child, $depth + 1 ) ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		$visible = array();
+		foreach ( $comments as $index => $row ) {
+			if ( ! $shown( $index, 0 ) ) {
+				continue;
+			}
+			if ( isset( $waiting[ $index ] ) ) {
+				$row = array_merge(
+					$row,
+					array(
+						'content' => '',
+						'user_id' => '0',
+						'rating'  => '0',
+						'status'  => 'removed',
+					)
+				);
+			}
+			$visible[] = $row;
+		}
+		return $visible;
 	}
 	/**
 	 * Read one raw comment after operation-specific authority is established.
@@ -110,6 +170,9 @@ final class Free_Library_Comment_Read_Service {
 	 */
 	private static function format_row( array $comment ): array {
 		$comment['children'] = array();
+		if ( Free_Library_Comment_Policy::waits( $comment['status'] ?? null ) ) {
+			$comment['status'] = Free_Library_Comment_Policy::PENDING;
+		}
 		if ( 'removed' === ( $comment['status'] ?? '' ) ) {
 			$comment['author_name']       = '';
 			$comment['author_avatar_url'] = '';

@@ -67,6 +67,8 @@ export interface FreeLibraryAccountMenu {
 export interface FreeLibrarySettings {
     rest_url: string;
     rest_nonce: string;
+    /** Who may comment: at once, after approval, or nobody. */
+    comments?: 'open' | 'approval' | 'off';
     pdfjs_wasm_url: string;
     app_base_path?: string;
     /** Whether the site's permalinks, and so item addresses, end in a slash. */

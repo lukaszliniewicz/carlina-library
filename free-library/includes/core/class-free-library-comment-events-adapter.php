@@ -157,7 +157,7 @@ final class Free_Library_Comment_Events_Adapter {
 			}
 			$wpdb->last_error = '';
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table identifier is fixed by Free_Library_Database and the comment ID is prepared.
-			$comment = $wpdb->get_row( $wpdb->prepare( "SELECT type, content FROM {$comments_table} WHERE id = %d LIMIT 1", $comment_id ) );
+			$comment = $wpdb->get_row( $wpdb->prepare( "SELECT type, status, content FROM {$comments_table} WHERE id = %d LIMIT 1", $comment_id ) );
 			if ( ! empty( $wpdb->last_error ) || ! is_object( $comment ) ) {
 				return null;
 			}
@@ -168,7 +168,8 @@ final class Free_Library_Comment_Events_Adapter {
 				return null;
 			}
 			$type    = is_string( $comment->type ?? null ) ? $comment->type : 'comment';
-			$content = is_string( $comment->content ?? null ) ? $comment->content : '';
+			// Changed since, it waits again, and only its author and the editors may read it.
+			$content = 'approved' === ( $comment->status ?? null ) && is_string( $comment->content ?? null ) ? $comment->content : '';
 			$title   = is_string( $item->title ?? null ) ? $item->title : '';
 			return array(
 				'title'   => self::short_text( $title, 120 ),

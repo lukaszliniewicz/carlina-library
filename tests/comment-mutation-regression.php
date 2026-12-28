@@ -62,6 +62,12 @@ final class WP_REST_Response {
         $this->data = $data;
         $this->status = (int) $status;
     }
+
+	public $headers = array();
+
+	public function header( $name, $value ) {
+		$this->headers[ $name ] = $value;
+	}
 }
 
 final class WP_REST_Server {
@@ -369,6 +375,20 @@ final class Comment_Mutation_WPDB {
         return null;
     }
 
+	public function get_results( $query, $output = null ) {
+		$this->last_error = '';
+		$rows             = array_values(
+			array_filter(
+				$this->comments,
+				function ( $row ) use ( $query ) {
+					return false !== strpos( $query, "'" . $row['status'] . "'" )
+						&& ( false === strpos( $query, 'item_id = %d' ) || (int) $row['item_id'] === (int) $this->last_args[0] );
+				}
+			)
+		);
+		return $rows;
+	}
+
     public function get_col( $query ) {
         $parent_id = (int) ( $this->last_args[0] ?? 0 );
         $this->last_error = '';
@@ -659,6 +679,9 @@ function date_i18n( $format, $timestamp ) {
 	return '2026-08-13';
 }
 function get_option( $name, $default = false ) {
+	if ( 'free_library_comments' === $name ) {
+		return $GLOBALS['comment_mutation_setting'] ?? $default;
+	}
     if ( in_array( $name, array( 'free_library_catalogue_visibility', 'free_library_access_visibility' ), true ) ) {
         return ! empty( $GLOBALS['comment_mutation_item_access'] ) ? 'public' : 'members_only';
     }
@@ -1022,14 +1045,14 @@ comment_mutation_assert( 1 === substr_count( $comment_mutation_source, 'Free_Lib
 comment_mutation_assert( false === strpos( $comment_mutation_source, 'return bp_activity_add(' ), 'comment-mutation-controller-has-no-direct-activity-host-call' );
 comment_mutation_assert( false === strpos( $comment_mutation_source, 'bp_activity_delete( array(' ), 'comment-mutation-controller-has-no-direct-deleted-activity-host-call' );
 comment_mutation_assert( false === strpos( $comment_mutation_source, 'bp_notifications_add_notification( array(' ), 'comment-mutation-controller-has-no-direct-notification-host-call' );
-$comment_mutation_create_start = strpos( $comment_mutation_source, 'public function create_comment' );
-$comment_mutation_create_end = strpos( $comment_mutation_source, 'public function update_comment', $comment_mutation_create_start );
+$comment_mutation_create_start = strpos( $comment_mutation_source, 'private function announce_comment' );
+$comment_mutation_create_end = strpos( $comment_mutation_source, 'public function get_comments', $comment_mutation_create_start );
 $comment_mutation_create_source = false === $comment_mutation_create_start || false === $comment_mutation_create_end
     ? ''
     : substr( $comment_mutation_source, $comment_mutation_create_start, $comment_mutation_create_end - $comment_mutation_create_start );
 comment_mutation_assert( false !== strpos( $comment_mutation_create_source, "function_exists( 'bp_activity_add' )" ), 'comment-mutation-create-retains-the-outer-activity-host-guard' );
 comment_mutation_assert( false !== strpos( $comment_mutation_create_source, "function_exists( 'bp_core_get_userlink' )" ), 'comment-mutation-create-requires-the-actor host-in-the-outer-activity-guard' );
-comment_mutation_assert( false !== strpos( $comment_mutation_create_source, '$this->notify_comment_owner( $new_comment_id );' ), 'comment-mutation-create-notifies-the-owner-on-every-host' );
+comment_mutation_assert( false !== strpos( $comment_mutation_create_source, '$this->notify_comment_owner( $comment_id );' ), 'comment-mutation-create-notifies-the-owner-on-every-host' );
 $comment_mutation_delete_start = strpos( $comment_mutation_source, 'public function delete_comment' );
 $comment_mutation_delete_end = strpos( $comment_mutation_source, 'private function notify_comment_owner', $comment_mutation_delete_start );
 $comment_mutation_delete_source = false === $comment_mutation_delete_start || false === $comment_mutation_delete_end
@@ -1092,15 +1115,16 @@ if ( '--partial-actor-host' === ( $argv[1] ?? '' ) ) {
     exit( 0 );
 }
 $expected_routes = array(
-    array( '/comments', WP_REST_Server::READABLE, 'get_comments', 'check_item_read_permission' ),
+    array( '/comments', WP_REST_Server::READABLE, 'get_comments', 'check_list_permission' ),
     array( '/comments', WP_REST_Server::CREATABLE, 'create_comment', 'check_item_comment_permission' ),
     array( '/comments/(?P<id>[\d]+)', WP_REST_Server::EDITABLE, 'update_comment', 'check_comment_permissions' ),
     array( '/comments/(?P<id>[\d]+)', WP_REST_Server::DELETABLE, 'delete_comment', 'check_comment_permissions' ),
+    array( '/comments/(?P<id>[\d]+)/approve', WP_REST_Server::CREATABLE, 'approve_comment', 'check_approval_permission' ),
 );
 $actual_routes = array_map( static function( $route ) {
     return array( $route['route'], $route['method'], $route['callback'], $route['permission'] );
 }, $GLOBALS['comment_mutation_routes'] );
-comment_mutation_assert( $expected_routes === $actual_routes, 'comment-mutation-registers-the-exact-four-route-handlers' );
+comment_mutation_assert( $expected_routes === $actual_routes, 'comment-mutation-registers-the-exact-five-route-handlers' );
 
 comment_mutation_seed();
 $GLOBALS['comment_mutation_logged_in'] = false;
@@ -2025,4 +2049,108 @@ foreach ( array( -0.5, '9oops', (string) PHP_INT_MAX . '0' ) as $invalid_parent 
 	);
 	comment_mutation_assert( comment_mutation_error_is( $response, 'invalid_comment_parent', 400 ) && array() === $GLOBALS['wpdb']->inserts && array() === $GLOBALS['wpdb']->transaction_commands && array() === $GLOBALS['wpdb']->provider_states, 'noncanonical-parent-input-refuses-before-owned-work' );
 }
+// A comment that waits: unseen by others, announced once on its first approval.
+$comment_mutation_status  = static function ( $value ) {
+	return $value instanceof WP_Error ? $value->get_error_code() : '';
+};
+$comment_mutation_notices = static function () {
+	return array( count( preg_grep( '/^ACTIVITY_ADD/', comment_mutation_provider_events() ) ), count( $GLOBALS['comment_mutation_notification_calls'] ) );
+};
+$comment_mutation_thread  = static function ( $viewer, $editor = false ) use ( $controller ) {
+	$GLOBALS['comment_mutation_current_user'] = $viewer;
+	$GLOBALS['comment_mutation_logged_in']    = $viewer > 0;
+	$GLOBALS['comment_mutation_editor']       = $editor;
+	$response                                 = $controller->get_comments( new Comment_Mutation_Request( array( 'item_id' => 41 ) ) );
+	return array_column( $response->data, null, 'id' );
+};
+comment_mutation_seed();
+$GLOBALS['comment_mutation_setting'] = 'approval';
+$response                            = $controller->create_comment(
+	new Comment_Mutation_Request(
+		array(
+			'item_id' => 41,
+			'content' => 'Waits',
+		)
+	)
+);
+comment_mutation_assert( 201 === $response->status && 'pending' === $response->data['status'] && array( 0, 0 ) === $comment_mutation_notices(), 'approval-stores-pending-without-notices' );
+comment_mutation_assert( ! isset( $comment_mutation_thread( 0 )[11] ) && ! isset( $comment_mutation_thread( 8 )[11] ), 'pending-is-unseen-by-others' );
+comment_mutation_assert( 'pending' === $comment_mutation_thread( 7 )[11]['status'] && 'pending' === $comment_mutation_thread( 1, true )[11]['status'], 'pending-is-seen-by-its-author-and-editors' );
+$GLOBALS['comment_mutation_current_user'] = 8;
+$GLOBALS['comment_mutation_editor']       = false;
+comment_mutation_assert( 'rest_not_found' === $comment_mutation_status( $controller->approve_comment( new Comment_Mutation_Request( array( 'id' => 11 ) ) ) ), 'approval-is-for-editors' );
+$response = $controller->create_comment(
+	new Comment_Mutation_Request(
+		array(
+			'item_id'   => 41,
+			'content'   => 'Reply',
+			'parent_id' => 11,
+		)
+	)
+);
+comment_mutation_assert( 'invalid_comment_parent' === $comment_mutation_status( $response ), 'nobody-replies-to-a-pending-comment' );
+$GLOBALS['comment_mutation_current_user'] = 1;
+$GLOBALS['comment_mutation_editor']       = true;
+$response                                 = $controller->get_comments( new Comment_Mutation_Request( array( 'status' => 'pending' ) ) );
+comment_mutation_assert( 1 === $response->data['total'] && 11 === $response->data['comments'][0]['id'] && 'Item 41' === $response->data['comments'][0]['item_title'] && false === $response->data['comments'][0]['changed'], 'the-queue-lists-what-waits' );
+$read = $response->data['comments'][0]['version'];
+$GLOBALS['comment_mutation_events']             = array();
+$GLOBALS['comment_mutation_notification_calls'] = array();
+$GLOBALS['wpdb']->comments[11]['content']       = 'Changed after it was listed';
+foreach ( array( array( 'id' => 11 ), array( 'id' => 11, 'version' => $read ) ) as $unread ) {
+	comment_mutation_assert( 'comment_changed' === $comment_mutation_status( $controller->approve_comment( new Comment_Mutation_Request( $unread ) ) ), 'nothing-is-approved-unread' );
+}
+comment_mutation_assert( 'pending' === $GLOBALS['wpdb']->comments[11]['status'] && array( 0, 0 ) === $comment_mutation_notices(), 'what-was-not-read-still-waits' );
+$GLOBALS['wpdb']->comments[11]['content'] = 'Waits';
+$response                           = $controller->approve_comment( new Comment_Mutation_Request( array( 'id' => 11, 'version' => $read ) ) );
+comment_mutation_assert( array( 'id' => 11, 'status' => 'approved' ) === $response->data && array( 1, 1 ) === $comment_mutation_notices(), 'first-approval-announces' );
+$GLOBALS['comment_mutation_events']             = array();
+$GLOBALS['comment_mutation_notification_calls'] = array();
+$response                           = $controller->approve_comment( new Comment_Mutation_Request( array( 'id' => 11 ) ) );
+comment_mutation_assert( 'approved' === $response->data['status'] && array( 0, 0 ) === $comment_mutation_notices(), 'approving-again-announces-nothing' );
+$GLOBALS['wpdb']->comments[12]            = array_merge( $GLOBALS['wpdb']->comments[11], array( 'id' => 12, 'user_id' => 8, 'parent_id' => 11 ) );
+$GLOBALS['comment_mutation_current_user'] = 7;
+$GLOBALS['comment_mutation_editor']       = false;
+$response                                 = $controller->update_comment(
+	new Comment_Mutation_Request(
+		array(
+			'id'      => 11,
+			'content' => 'Changed',
+		)
+	)
+);
+comment_mutation_assert( 'pending' === $response->data['status'] && 'pending_again' === $GLOBALS['wpdb']->comments[11]['status'], 'a-change-waits-again' );
+$thread = $comment_mutation_thread( 0 );
+comment_mutation_assert( 'removed' === $thread[11]['status'] && '' === $thread[11]['content'] && '0' === $thread[11]['user_id'] && 12 === $thread[11]['children'][0]['id'], 'a-changed-comment-with-replies-keeps-its-place' );
+unset( $GLOBALS['wpdb']->comments[12] );
+comment_mutation_assert( ! isset( $comment_mutation_thread( 0 )[11] ), 'a-changed-comment-without-replies-is-unseen' );
+$GLOBALS['comment_mutation_current_user'] = 1;
+$GLOBALS['comment_mutation_logged_in']    = true;
+$GLOBALS['comment_mutation_editor']       = true;
+$GLOBALS['comment_mutation_events']             = array();
+$GLOBALS['comment_mutation_notification_calls'] = array();
+$controller->approve_comment( new Comment_Mutation_Request( array( 'id' => 11, 'version' => Free_Library_Comment_Policy::version( $GLOBALS['wpdb']->comments[11] ) ) ) );
+comment_mutation_assert( 'approved' === $GLOBALS['wpdb']->comments[11]['status'] && array( 0, 0 ) === $comment_mutation_notices(), 'a-second-approval-announces-nothing' );
+$GLOBALS['comment_mutation_setting'] = 'off';
+$response                            = $controller->update_comment(
+	new Comment_Mutation_Request(
+		array(
+			'id'      => 11,
+			'content' => 'No',
+		)
+	)
+);
+comment_mutation_assert( comment_mutation_error_is( $response, 'comments_off', 403 ), 'off-refuses-changes' );
+$response = $controller->create_comment(
+	new Comment_Mutation_Request(
+		array(
+			'item_id' => 41,
+			'content' => 'No',
+		)
+	)
+);
+comment_mutation_assert( comment_mutation_error_is( $response, 'comments_off', 403 ), 'off-refuses-new-comments' );
+comment_mutation_assert( 200 === $controller->delete_comment( new Comment_Mutation_Request( array( 'id' => 11 ) ) )->status, 'off-keeps-deletion' );
+unset( $GLOBALS['comment_mutation_setting'] );
+
 echo 'Comment mutation regression tests passed (' . (int) $GLOBALS['comment_mutation_assertions'] . " assertions).\n";

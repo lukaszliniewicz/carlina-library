@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:642
+#: free-library/free-library.php:643
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:337
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:740
+#: free-library/free-library.php:741
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:741
+#: free-library/free-library.php:742
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:753
+#: free-library/free-library.php:754
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:773
+#: free-library/free-library.php:774
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:789
+#: free-library/free-library.php:790
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -181,7 +181,7 @@ msgid "Set up"
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:112
-#: src/components/Manage.tsx:74
+#: src/components/Manage.tsx:75
 #: src/components/manage/LibrarySettings.tsx:388
 #: src/components/MyLibrary.tsx:1117
 msgid "Settings"
@@ -193,7 +193,7 @@ msgid "You do not have permission to manage Free Library settings."
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:176
-#: src/components/Manage.tsx:176
+#: src/components/Manage.tsx:177
 #: src/components/ScrollToTop.tsx:78
 msgid "Library Management"
 msgstr ""
@@ -397,6 +397,11 @@ msgstr ""
 #: free-library/includes/core/class-free-library-share-notification-delivery.php:61
 #, php-format
 msgid "To stop receiving these emails, open %s"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-comment-policy.php:92
+#: src/components/comments/useCommentForm.ts:108
+msgid "Comments are switched off in this library."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-files.php:51
@@ -999,24 +1004,24 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-setup-adoption-journal.php:75
 #: free-library/includes/core/class-free-library-setup-adoption-journal.php:692
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2428
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2438
 msgid "The setup adoption operation is already in progress."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-setup-adoption-journal.php:79
 #: free-library/includes/core/class-free-library-setup-adoption-journal.php:107
 #: free-library/includes/core/class-free-library-setup-adoption-journal.php:137
-#: free-library/includes/core/class-free-library-setup-adoption-journal.php:1709
+#: free-library/includes/core/class-free-library-setup-adoption-journal.php:1715
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:1051
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2437
-#: free-library/includes/core/class-free-library-setup-adoption-visibility.php:513
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2447
+#: free-library/includes/core/class-free-library-setup-adoption-visibility.php:528
 msgid "The setup adoption journal could not be safely verified."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-setup-adoption-journal.php:132
 #: free-library/includes/core/class-free-library-setup-adoption-journal.php:144
 #: free-library/includes/core/class-free-library-setup-adoption-journal.php:198
-#: free-library/includes/core/class-free-library-setup-adoption-journal.php:1718
+#: free-library/includes/core/class-free-library-setup-adoption-journal.php:1724
 msgid "The setup adoption journal changed. Reload and try again."
 msgstr ""
 
@@ -1076,20 +1081,20 @@ msgid "The setup adoption role state could not be safely verified."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-setup-adoption-service.php:55
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:159
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:193
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:259
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:314
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:333
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:399
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:489
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:552
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:604
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:655
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:782
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:832
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:909
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:966
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:169
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:203
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:269
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:324
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:343
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:409
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:499
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:562
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:614
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:665
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:792
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:842
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:919
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:976
 msgid "Setup adoption is not available on multisite."
 msgstr ""
 
@@ -1099,80 +1104,80 @@ msgid "The setup state changed. Reload it and try again."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-setup-adoption-service.php:73
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:98
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1318
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1321
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1324
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1327
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1330
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2031
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2034
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2038
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:108
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1328
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1331
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1334
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1337
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1340
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2041
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2044
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2048
 msgid "The setup adoption command is invalid."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:225
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1076
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1090
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1391
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1442
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:235
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1086
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1100
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1401
 #: free-library/includes/core/class-free-library-setup-adoption-service.php:1452
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1549
-#: free-library/includes/core/class-free-library-setup-adoption-visibility.php:504
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1462
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1559
+#: free-library/includes/core/class-free-library-setup-adoption-visibility.php:519
 msgid "The visibility settings changed. Reload and create a fresh adoption preview."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:856
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:927
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:990
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1351
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:866
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:937
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1000
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1361
 msgid "The setup adoption confirmation is invalid or expired."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1108
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1705
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1118
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1715
 msgid "The setup state changed. Reload and create a fresh adoption preview."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1132
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1210
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1142
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1220
 msgid "The setup adoption stage could not be verified."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1344
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1354
 msgid "A current setup adoption operation is required."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1348
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1358
 msgid "The setup adoption operation changed. Reload and try again."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1405
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1415
 msgid "The catalogue page changed. Reload and create a fresh adoption preview."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:1417
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:1427
 msgid "The requested setup adoption stage is not currently eligible."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2020
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2030
 msgid "The active setup adoption operation is healthy and cannot be archived."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2072
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2077
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2082
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2087
 msgid "The setup adoption authentication context could not be verified."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2112
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2122
 msgid "The catalogue page stage requires the current setup actor and page-management authority."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2121
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2131
 msgid "The role-capability stage requires the current setup actor and setup-management authority."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-service.php:2130
+#: free-library/includes/core/class-free-library-setup-adoption-service.php:2140
 msgid "The selected role capability state changed and cannot be safely continued."
 msgstr ""
 
@@ -1286,14 +1291,15 @@ msgstr ""
 #: src/components/contents-entries/AuthorContributions.tsx:129
 #: src/components/contents-entries/ContentsSearchResults.tsx:113
 #: src/components/highlights/HighlightManager.tsx:546
-#: src/components/Manage.tsx:291
 #: src/components/Manage.tsx:297
 #: src/components/Manage.tsx:303
 #: src/components/Manage.tsx:309
 #: src/components/Manage.tsx:315
+#: src/components/Manage.tsx:321
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/files/WhereFilesGo.tsx:141
-#: src/components/manage/LibrarySettings.tsx:934
+#: src/components/manage/LibrarySettings.tsx:952
+#: src/components/manage/PendingComments.tsx:123
 #: src/components/sharing/SharedPage.tsx:89
 #: src/components/sharing/SharedWork.tsx:49
 #: src/components/toc/contributions/EntryKinds.tsx:90
@@ -1608,7 +1614,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-term-input-contract.php:85
 #: free-library/includes/core/class-free-library-term-input-contract.php:170
 #: free-library/includes/core/class-free-library-term-input-contract.php:183
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:278
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:541
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:838
 msgid "Invalid data provided."
 msgstr ""
@@ -1874,7 +1880,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:113
 #: free-library/includes/services/class-free-library-opds-feed.php:59
 #: src/components/AuthorsList.tsx:59
-#: src/components/Manage.tsx:82
+#: src/components/Manage.tsx:83
 #: src/components/Navigation.tsx:51
 #: src/components/ScrollToTop.tsx:62
 msgid "Authors"
@@ -1885,7 +1891,7 @@ msgstr ""
 #: src/components/CollectionView.tsx:197
 #: src/components/CollectionView.tsx:250
 #: src/components/CollectionView.tsx:252
-#: src/components/Manage.tsx:83
+#: src/components/Manage.tsx:84
 #: src/components/manage/CollectionManager.tsx:444
 #: src/components/Navigation.tsx:45
 #: src/components/PublicCollectionsList.tsx:59
@@ -2097,8 +2103,9 @@ msgid "The author profile could not be loaded."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php:120
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1069
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1110
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:149
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1340
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1381
 #: free-library/includes/rest-api/class-free-library-rest-highlights-controller.php:181
 #: free-library/includes/rest-api/class-free-library-rest-issues-controller.php:66
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:226
@@ -2114,7 +2121,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:268
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:32
 #: free-library/includes/services/class-free-library-highlight-service.php:572
-#: free-library/includes/services/class-free-library-settings-service.php:422
+#: free-library/includes/services/class-free-library-settings-service.php:427
 msgid "Authentication is required."
 msgstr ""
 
@@ -2375,123 +2382,140 @@ msgstr ""
 msgid "The collection sharing details could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:99
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:110
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:102
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:113
 msgid "Unique identifier for the comment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:163
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:153
+msgid "You are not allowed to moderate comments."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:156
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:425
 msgid "Please fill in all required fields."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:172
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:193
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:222
+#: free-library/includes/services/class-free-library-comment-read-service.php:288
+msgid "Could not load the comments."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:304
+#: src/components/manage/PendingComments.tsx:105
+msgid "The comment has changed in the meantime. Read it again before you approve it."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:434
 msgid "Please provide a valid rating."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:176
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:203
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:438
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:469
 msgid "The parent comment does not belong to this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:192
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:458
 msgid "The comment thread is circular."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:195
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:461
 msgid "The comment thread is too deep."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:248
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:511
 msgid "Could not load the saved comment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:335
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:367
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:536
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1118
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1135
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1143
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:606
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:638
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:807
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1389
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1406
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1414
 msgid "Comment not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:343
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:614
 msgid "Comment updated successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:441
-#: src/components/comments/CommentItem.tsx:224
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:712
+#: src/components/comments/CommentItem.tsx:226
+#: src/components/manage/PendingComments.tsx:94
 msgid "Comments were deleted, but public activity removal could not be verified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:459
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:730
 msgid "Comments were deleted, but the response could not be prepared."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:467
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:738
 msgid "Comment deleted successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:516
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:787
 msgid "Your comment is too long. Please shorten it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:527
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:623
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:635
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:798
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:894
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:906
 msgid "Could not save your comment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:545
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:816
 msgid "The comment tree could not be deleted safely."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:556
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:827
 msgid "Comment mutation requires an idle transaction."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:561
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:832
 msgid "Could not verify comment storage."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:564
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:835
 msgid "Comment changes require transactional storage."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:589
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:860
 msgid "Could not verify comment transaction completion."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:758
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1016
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1035
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1051
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1029
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1287
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1306
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1322
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:172
 msgid "Library item not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:851
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1122
 msgid "Could not inspect comment replies."
 msgstr ""
 
 #. translators: 1: Comment author link, 2: Library item link.
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:922
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1193
 #, php-format
 msgid "%1$s reviewed %2$s in the library"
 msgstr ""
 
 #. translators: 1: Comment author link, 2: Library item link.
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:925
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1196
 #, php-format
 msgid "%1$s commented on %2$s in the library"
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:967
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1130
-#: free-library/includes/services/class-free-library-comment-read-service.php:216
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1238
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1401
+#: free-library/includes/services/class-free-library-comment-read-service.php:279
 msgid "Could not load the comment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1095
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1366
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:136
 msgid "Could not load the Library item."
 msgstr ""
@@ -3337,7 +3361,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:93
 #: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:100
-#: free-library/includes/services/class-free-library-settings-service.php:425
+#: free-library/includes/services/class-free-library-settings-service.php:430
 msgid "You are not allowed to manage Library settings."
 msgstr ""
 
@@ -4428,14 +4452,10 @@ msgstr ""
 msgid "The catalogue export could not be completed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-comment-read-service.php:121
+#: free-library/includes/services/class-free-library-comment-read-service.php:184
 #: src/components/manage/ModerationQueue.tsx:155
 #: src/components/translation/TranslationBibliographyPanel.tsx:83
 msgid "Unknown"
-msgstr ""
-
-#: free-library/includes/services/class-free-library-comment-read-service.php:225
-msgid "Could not load the comments."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-contents-index.php:309
@@ -6746,172 +6766,176 @@ msgstr ""
 msgid "Accounts are made on the library's website. Sign in with your user name and an app password from My Library."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:117
+#: free-library/includes/services/class-free-library-settings-service.php:122
 msgid "Library settings are temporarily unavailable. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:154
+#: free-library/includes/services/class-free-library-settings-service.php:159
 msgid "These settings are out of date. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:187
+#: free-library/includes/services/class-free-library-settings-service.php:192
 msgid "Settings could not be saved completely. Reload and review the current values before retrying."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:206
-#: free-library/includes/services/class-free-library-settings-service.php:212
+#: free-library/includes/services/class-free-library-settings-service.php:211
+#: free-library/includes/services/class-free-library-settings-service.php:217
 msgid "The Google settings action is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:223
-#: free-library/includes/services/class-free-library-settings-service.php:238
-#: free-library/includes/services/class-free-library-settings-service.php:328
-#: free-library/includes/services/class-free-library-settings-service.php:1113
+#: free-library/includes/services/class-free-library-settings-service.php:228
+#: free-library/includes/services/class-free-library-settings-service.php:243
+#: free-library/includes/services/class-free-library-settings-service.php:333
 #: free-library/includes/services/class-free-library-settings-service.php:1122
+#: free-library/includes/services/class-free-library-settings-service.php:1131
 msgid "Google authorization is not available. Check the provider configuration and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:245
+#: free-library/includes/services/class-free-library-settings-service.php:250
 msgid "Google credentials could not be migrated safely. Review the current credentials and retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:273
-#: free-library/includes/services/class-free-library-settings-service.php:284
+#: free-library/includes/services/class-free-library-settings-service.php:278
+#: free-library/includes/services/class-free-library-settings-service.php:289
 msgid "Google authorization could not be disconnected safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:292
+#: free-library/includes/services/class-free-library-settings-service.php:297
 msgid "The Google settings action could not be completed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:309
+#: free-library/includes/services/class-free-library-settings-service.php:314
 msgid "The Google authorization callback is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:335
-#: free-library/includes/services/class-free-library-settings-service.php:339
+#: free-library/includes/services/class-free-library-settings-service.php:340
+#: free-library/includes/services/class-free-library-settings-service.php:344
 msgid "Google authorization could not be completed safely. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:357
+#: free-library/includes/services/class-free-library-settings-service.php:362
 msgid "The encryption-key action is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:363
+#: free-library/includes/services/class-free-library-settings-service.php:368
 msgid "A valid encryption key is not configured."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:396
-#: free-library/includes/services/class-free-library-settings-service.php:402
-#: free-library/includes/services/class-free-library-settings-service.php:409
+#: free-library/includes/services/class-free-library-settings-service.php:401
+#: free-library/includes/services/class-free-library-settings-service.php:407
+#: free-library/includes/services/class-free-library-settings-service.php:414
 msgid "The encryption key could not be generated safely. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:399
-#: free-library/includes/services/class-free-library-settings-service.php:405
+#: free-library/includes/services/class-free-library-settings-service.php:404
+#: free-library/includes/services/class-free-library-settings-service.php:410
 msgid "An existing encryption key is invalid and cannot be replaced."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:474
+#: free-library/includes/services/class-free-library-settings-service.php:479
 msgid "Settings changed while this operation was in progress. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:711
-#: free-library/includes/services/class-free-library-settings-service.php:715
-#: free-library/includes/services/class-free-library-settings-service.php:719
+#: free-library/includes/services/class-free-library-settings-service.php:717
+#: free-library/includes/services/class-free-library-settings-service.php:721
+#: free-library/includes/services/class-free-library-settings-service.php:725
 msgid "The settings request is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:730
-#: free-library/includes/services/class-free-library-settings-service.php:825
+#: free-library/includes/services/class-free-library-settings-service.php:736
+#: free-library/includes/services/class-free-library-settings-service.php:834
 msgid "The settings request contains an unknown field."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:734
-#: free-library/includes/services/class-free-library-settings-service.php:776
+#: free-library/includes/services/class-free-library-settings-service.php:740
+#: free-library/includes/services/class-free-library-settings-service.php:782
 msgid "The settings request contains an invalid value."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:779
+#: free-library/includes/services/class-free-library-settings-service.php:785
 msgid "The selected Library page is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:782
+#: free-library/includes/services/class-free-library-settings-service.php:788
 msgid "The direct-upload threshold is out of range."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:787
+#: free-library/includes/services/class-free-library-settings-service.php:793
 msgid "The settings request contains an invalid boolean."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:790
+#: free-library/includes/services/class-free-library-settings-service.php:796
 msgid "The selected visibility is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:793
+#: free-library/includes/services/class-free-library-settings-service.php:799
+msgid "The selected comments setting is invalid."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-settings-service.php:802
 msgid "The selected streaming provider is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:796
+#: free-library/includes/services/class-free-library-settings-service.php:805
 msgid "The selected archive provider is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:800
+#: free-library/includes/services/class-free-library-settings-service.php:809
 msgid "Recommendation settings must be an object."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:804
+#: free-library/includes/services/class-free-library-settings-service.php:813
 msgid "Recommendation settings contain an unknown field."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:808
+#: free-library/includes/services/class-free-library-settings-service.php:817
 msgid "Recommendation booleans are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:811
+#: free-library/includes/services/class-free-library-settings-service.php:820
 msgid "The recommendation label is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:814
+#: free-library/includes/services/class-free-library-settings-service.php:823
 msgid "The recommendation curator name is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:820
+#: free-library/includes/services/class-free-library-settings-service.php:829
 msgid "The encryption MIME type list is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:823
+#: free-library/includes/services/class-free-library-settings-service.php:832
 msgid "The settings request contains an invalid text value."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:842
+#: free-library/includes/services/class-free-library-settings-service.php:851
 msgid "The selected page must be a published WordPress page containing the Library shortcode."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:847
+#: free-library/includes/services/class-free-library-settings-service.php:856
 msgid "The localization migration must be ready before enabling this feature."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:852
+#: free-library/includes/services/class-free-library-settings-service.php:861
 msgid "Encryption requires an existing valid 32-character key."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:946
-#: free-library/includes/services/class-free-library-settings-service.php:957
+#: free-library/includes/services/class-free-library-settings-service.php:955
+#: free-library/includes/services/class-free-library-settings-service.php:966
 msgid "Existing Google authorization could not be cleared safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:987
-#: free-library/includes/services/class-free-library-settings-service.php:1013
+#: free-library/includes/services/class-free-library-settings-service.php:996
+#: free-library/includes/services/class-free-library-settings-service.php:1022
 #: free-library/includes/services/class-free-library-upload-storage.php:96
 msgid "Settings could not be saved completely. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1048
+#: free-library/includes/services/class-free-library-settings-service.php:1057
 msgid "Another settings update is in progress. Please retry shortly."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1050
+#: free-library/includes/services/class-free-library-settings-service.php:1059
 msgid "Settings are temporarily unavailable. Please retry."
 msgstr ""
 
@@ -7961,7 +7985,7 @@ msgstr ""
 #: src/components/AuthorsList.tsx:45
 #: src/components/CollectionView.tsx:124
 #: src/components/comments/CommentsSection.tsx:57
-#: src/components/comments/useCommentForm.ts:195
+#: src/components/comments/useCommentForm.ts:205
 #: src/components/form/UserAutocomplete.tsx:152
 #: src/components/item-view/useItemDetailRead.ts:290
 #: src/components/manage/AuthorManager.tsx:247
@@ -8007,6 +8031,7 @@ msgstr ""
 #: src/components/manage/FilesManager.tsx:307
 #: src/components/manage/LibraryDoctor.tsx:133
 #: src/components/manage/LinksManager.tsx:141
+#: src/components/manage/PendingComments.tsx:146
 #: src/components/manage/sources/ChooseFolder.tsx:241
 #: src/components/manage/sources/CopyFiles.tsx:216
 #: src/components/manage/sources/LinkedFiles.tsx:252
@@ -8488,7 +8513,7 @@ msgid "Write a comment..."
 msgstr ""
 
 #: src/components/comments/CommentForm.tsx:118
-#: src/components/comments/CommentItem.tsx:202
+#: src/components/comments/CommentItem.tsx:204
 #: src/components/editions/PublishEdition.tsx:62
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:389
@@ -8542,7 +8567,7 @@ msgid "Update"
 msgstr ""
 
 #: src/components/comments/CommentForm.tsx:127
-#: src/components/comments/CommentItem.tsx:351
+#: src/components/comments/CommentItem.tsx:363
 msgid "Reply"
 msgstr ""
 
@@ -8550,40 +8575,42 @@ msgstr ""
 msgid "Post"
 msgstr ""
 
-#: src/components/comments/CommentItem.tsx:137
-#: src/components/comments/CommentItem.tsx:235
+#: src/components/comments/CommentItem.tsx:139
+#: src/components/comments/CommentItem.tsx:237
 msgid "This comment was deleted. Refresh this page to update the discussion."
 msgstr ""
 
-#: src/components/comments/CommentItem.tsx:142
+#: src/components/comments/CommentItem.tsx:144
 msgid "This comment was removed. Refresh this page to update the discussion."
 msgstr ""
 
-#: src/components/comments/CommentItem.tsx:147
-#: src/components/comments/CommentItem.tsx:175
+#: src/components/comments/CommentItem.tsx:149
+#: src/components/comments/CommentItem.tsx:177
 msgid "Deletion could not be confirmed. Refresh this page before trying again."
 msgstr ""
 
 #. translators: %d: number of replies that will stay visible.
-#: src/components/comments/CommentItem.tsx:187
+#: src/components/comments/CommentItem.tsx:189
 #, js-format
 msgid "Delete this comment? %d reply will stay visible."
 msgid_plural "Delete this comment? %d replies will stay visible."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/comments/CommentItem.tsx:195
+#: src/components/comments/CommentItem.tsx:197
 msgid "Are you sure you want to delete this comment?"
 msgstr ""
 
-#: src/components/comments/CommentItem.tsx:201
-#: src/components/comments/CommentItem.tsx:374
+#: src/components/comments/CommentItem.tsx:203
+#: src/components/comments/CommentItem.tsx:388
 #: src/components/ItemCardActions.tsx:131
 #: src/components/ItemCardActions.tsx:171
 #: src/components/manage/CategoryManager.tsx:170
 #: src/components/manage/CategoryManager.tsx:238
 #: src/components/manage/CollectionManager.tsx:293
 #: src/components/manage/CollectionManager.tsx:408
+#: src/components/manage/PendingComments.tsx:69
+#: src/components/manage/PendingComments.tsx:202
 #: src/components/manage/TypeManager.tsx:146
 #: src/components/manage/TypeManager.tsx:396
 #: src/components/my-library/SavedReadingActions.tsx:69
@@ -8592,15 +8619,23 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: src/components/comments/CommentItem.tsx:215
+#: src/components/comments/CommentItem.tsx:217
 msgid "Failed to delete comment"
 msgstr ""
 
-#: src/components/comments/CommentItem.tsx:278
+#: src/components/comments/CommentItem.tsx:280
 msgid "This comment has been removed."
 msgstr ""
 
-#: src/components/comments/CommentItem.tsx:362
+#: src/components/comments/CommentItem.tsx:344
+msgid "Only you and the editors can see this until an editor has approved it."
+msgstr ""
+
+#: src/components/comments/CommentItem.tsx:348
+msgid "Waits for approval."
+msgstr ""
+
+#: src/components/comments/CommentItem.tsx:375
 #: src/components/form/ChildItemManager.tsx:85
 #: src/components/ItemCardActions.tsx:884
 #: src/components/manage/AuthorManager.tsx:396
@@ -8624,11 +8659,15 @@ msgstr ""
 msgid "Could not load the discussion."
 msgstr ""
 
-#: src/components/comments/CommentsSection.tsx:77
+#: src/components/comments/CommentsSection.tsx:78
 msgid "Discussion & Reviews"
 msgstr ""
 
-#: src/components/comments/CommentsSection.tsx:97
+#: src/components/comments/CommentsSection.tsx:82
+msgid "New comments are switched off."
+msgstr ""
+
+#: src/components/comments/CommentsSection.tsx:104
 msgid "No comments yet. Be the first to share your thoughts!"
 msgstr ""
 
@@ -8646,29 +8685,29 @@ msgid_plural "%d stars"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/comments/useCommentForm.ts:191
-msgid "Your session could not be verified. Copy your draft and reload the library before trying again."
+#: src/components/comments/useCommentForm.ts:106
+msgid "Your comment is too long. Shorten it and try again."
 msgstr ""
 
-#: src/components/comments/useCommentForm.ts:200
-msgid "Your comment was saved, but could not be reloaded. Refresh this page before trying again."
-msgstr ""
-
-#: src/components/comments/useCommentForm.ts:205
-msgid "Saving your comment could not be confirmed. Refresh this page before trying again."
-msgstr ""
-
-#: src/components/comments/useCommentForm.ts:238
-#: src/components/comments/useCommentForm.ts:317
+#: src/components/comments/useCommentForm.ts:109
+#: src/components/comments/useCommentForm.ts:248
 msgid "Failed to post comment."
 msgstr ""
 
-#: src/components/comments/useCommentForm.ts:248
-msgid "Please provide a rating for your review."
+#: src/components/comments/useCommentForm.ts:201
+msgid "Your session could not be verified. Copy your draft and reload the library before trying again."
 msgstr ""
 
-#: src/components/comments/useCommentForm.ts:313
-msgid "Your comment is too long. Shorten it and try again."
+#: src/components/comments/useCommentForm.ts:210
+msgid "Your comment was saved, but could not be reloaded. Refresh this page before trying again."
+msgstr ""
+
+#: src/components/comments/useCommentForm.ts:215
+msgid "Saving your comment could not be confirmed. Refresh this page before trying again."
+msgstr ""
+
+#: src/components/comments/useCommentForm.ts:258
+msgid "Please provide a rating for your review."
 msgstr ""
 
 #. translators: %s: the person's name as the volume prints it.
@@ -9024,7 +9063,7 @@ msgstr ""
 
 #: src/components/filters/CategoryFilter.tsx:159
 #: src/components/filters/CategoryFilter.tsx:167
-#: src/components/Manage.tsx:81
+#: src/components/Manage.tsx:82
 #: src/components/wizard/TaxonomyStep.tsx:37
 msgid "Categories"
 msgstr ""
@@ -9516,7 +9555,7 @@ msgid "Dubbed video variants"
 msgstr ""
 
 #: src/components/form/FileFormats.tsx:237
-#: src/components/Manage.tsx:63
+#: src/components/Manage.tsx:64
 #: src/components/manage/files/Totals.tsx:21
 #: src/components/manage/FilesManager.tsx:385
 msgid "Files"
@@ -9942,7 +9981,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:471
 #: src/components/manage/CataloguePresentation.tsx:172
 #: src/components/manage/CategoryEditor.tsx:118
-#: src/components/manage/LibrarySettings.tsx:926
+#: src/components/manage/LibrarySettings.tsx:944
 #: src/components/manage/sources/ProposalEdit.tsx:246
 #: src/components/reader/ReaderNote.tsx:521
 #: src/components/reader/ReaderNotesPanel.tsx:679
@@ -9966,6 +10005,7 @@ msgstr ""
 
 #: src/components/form/ItemLocalizationPanel.tsx:338
 #: src/components/manage/ModerationQueue.tsx:192
+#: src/components/manage/PendingComments.tsx:194
 msgid "Approve"
 msgstr ""
 
@@ -10257,7 +10297,7 @@ msgid "Insert link"
 msgstr ""
 
 #: src/components/form/RichTextEditor.tsx:55
-#: src/setup/wizard/Apply.tsx:266
+#: src/setup/wizard/Apply.tsx:276
 msgid "Apply"
 msgstr ""
 
@@ -10411,7 +10451,7 @@ msgid "You have unsaved changes. Leave this item and discard your draft?"
 msgstr ""
 
 #: src/components/form/useEditorLeaveGuard.ts:40
-#: src/components/Manage.tsx:119
+#: src/components/Manage.tsx:120
 #: src/components/manage/translations/reviewWords.tsx:93
 #: src/components/toc/VersionTocEditor.tsx:1062
 msgid "Discard changes"
@@ -10627,7 +10667,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:303
 #: src/components/highlights/HighlightManager.tsx:312
 #: src/components/highlights/HighlightsSection.tsx:221
-#: src/components/Manage.tsx:193
+#: src/components/Manage.tsx:194
 msgid "Manage highlights"
 msgstr ""
 
@@ -10645,7 +10685,7 @@ msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:375
 #: src/components/highlights/HighlightsSection.tsx:327
-#: src/components/Manage.tsx:337
+#: src/components/Manage.tsx:343
 msgid "Loading highlights…"
 msgstr ""
 
@@ -10740,7 +10780,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceToolbar.tsx:183
 #: src/components/reader/ReaderOverlayPanel.tsx:95
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:266
-#: src/setup/wizard/Apply.tsx:251
+#: src/setup/wizard/Apply.tsx:261
 msgid "Done"
 msgstr ""
 
@@ -11702,63 +11742,63 @@ msgstr ""
 msgid "%1$s of %2$s"
 msgstr ""
 
-#: src/components/Manage.tsx:60
+#: src/components/Manage.tsx:61
 #: src/components/manage/SourcesManager.tsx:432
 #: src/components/manage/SourcesManager.tsx:463
 msgid "Sources"
 msgstr ""
 
-#: src/components/Manage.tsx:79
+#: src/components/Manage.tsx:80
 msgid "Moderation"
 msgstr ""
 
-#: src/components/Manage.tsx:80
+#: src/components/Manage.tsx:81
 msgid "Item Types"
 msgstr ""
 
-#: src/components/Manage.tsx:84
+#: src/components/Manage.tsx:85
 msgid "Quick Filters"
 msgstr ""
 
-#: src/components/Manage.tsx:88
+#: src/components/Manage.tsx:89
 #: src/components/manage/LinksManager.tsx:105
 msgid "Links"
 msgstr ""
 
-#: src/components/Manage.tsx:91
+#: src/components/Manage.tsx:92
 #: src/components/manage/LibraryDoctor.tsx:245
 msgid "Library Doctor"
 msgstr ""
 
-#: src/components/Manage.tsx:118
+#: src/components/Manage.tsx:119
 msgid "Discard your unsaved settings before changing tabs?"
 msgstr ""
 
-#: src/components/Manage.tsx:146
+#: src/components/Manage.tsx:147
 msgid "You do not have permission to manage this Library."
 msgstr ""
 
-#: src/components/Manage.tsx:180
+#: src/components/Manage.tsx:181
 msgid "Manage your content, structure, and settings from one place."
 msgstr ""
 
-#: src/components/Manage.tsx:208
+#: src/components/Manage.tsx:209
 msgid "Set up your library"
 msgstr ""
 
-#: src/components/Manage.tsx:211
+#: src/components/Manage.tsx:212
 msgid "Seven short questions, from what kind of library this is to who looks after it. Your site stays as it is until you apply the answers at the end."
 msgstr ""
 
-#: src/components/Manage.tsx:222
+#: src/components/Manage.tsx:223
 msgid "Start the setup"
 msgstr ""
 
-#: src/components/Manage.tsx:232
+#: src/components/Manage.tsx:233
 msgid "Tabs"
 msgstr ""
 
-#: src/components/Manage.tsx:325
+#: src/components/Manage.tsx:331
 #: src/components/manage/LibrarySettings.tsx:130
 msgid "Loading settings…"
 msgstr ""
@@ -13327,7 +13367,7 @@ msgid "Setup styles could not load. Reload this page to try again."
 msgstr ""
 
 #: src/components/manage/InstallationSetup.tsx:94
-#: src/components/manage/LibrarySettings.tsx:953
+#: src/components/manage/LibrarySettings.tsx:971
 msgid "Loading installation setup…"
 msgstr ""
 
@@ -13562,267 +13602,291 @@ msgid "To create or adopt a catalogue page, open Installation setup."
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:479
+msgid "Comments and reviews"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:480
+msgid "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:484
+msgid "Who can comment"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:485
+msgid "Everybody who logs in"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:488
+msgid "Everybody who logs in, once an editor has approved it"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:493
+msgid "Nobody"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:497
 #: src/components/MyLibrary.tsx:1112
 msgid "Reading apps"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:480
+#: src/components/manage/LibrarySettings.tsx:498
 msgid "Members can add this library to an app on their phone, tablet or e-reader, find books there and download them."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:486
+#: src/components/manage/LibrarySettings.tsx:504
 msgid "Let members connect reading apps"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:487
+#: src/components/manage/LibrarySettings.tsx:505
 msgid "Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:494
+#: src/components/manage/LibrarySettings.tsx:512
 msgid "Editorial recommendations"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:495
+#: src/components/manage/LibrarySettings.tsx:513
 msgid "Configure public attribution for selections made by administrators and authorized curators."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:515
+#: src/components/manage/LibrarySettings.tsx:533
 msgid "Allow editorial selections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:526
+#: src/components/manage/LibrarySettings.tsx:544
 msgid "Public selection label"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:527
+#: src/components/manage/LibrarySettings.tsx:545
 msgid "Public curator name"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:559
+#: src/components/manage/LibrarySettings.tsx:577
 msgid "Display editorial notes"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:564
+#: src/components/manage/LibrarySettings.tsx:582
 msgid "Translation & profiles"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:565
+#: src/components/manage/LibrarySettings.tsx:583
 msgid "Enable translation features once the installation is ready."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:572
+#: src/components/manage/LibrarySettings.tsx:590
 msgid "Translation features need the localization migration to be applied and verified before they can be enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:580
+#: src/components/manage/LibrarySettings.tsx:598
 msgid "Translation workspace"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:587
+#: src/components/manage/LibrarySettings.tsx:605
 msgid "Localized media variants"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:594
+#: src/components/manage/LibrarySettings.tsx:612
 msgid "BuddyPress biography field"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:595
+#: src/components/manage/LibrarySettings.tsx:613
 msgid "Exact profile field name, such as Bio. Used when BuddyPress is available."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:605
+#: src/components/manage/LibrarySettings.tsx:623
 msgid "Upload & video defaults"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:606
+#: src/components/manage/LibrarySettings.tsx:624
 msgid "How videos are kept and played, and the folder in Google Drive."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:614
+#: src/components/manage/LibrarySettings.tsx:632
 msgid "Video streaming"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:617
+#: src/components/manage/LibrarySettings.tsx:635
 msgid "Original file"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:622
+#: src/components/manage/LibrarySettings.tsx:640
 msgid "Video archive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:625
+#: src/components/manage/LibrarySettings.tsx:643
 msgid "Local storage"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:630
+#: src/components/manage/LibrarySettings.tsx:648
 msgid "Google Drive upload folder ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:634
+#: src/components/manage/LibrarySettings.tsx:652
 msgid "Direct upload threshold (MB)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:635
+#: src/components/manage/LibrarySettings.tsx:653
 msgid "Larger files upload directly from the browser to Google Drive."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:643
+#: src/components/manage/LibrarySettings.tsx:661
 msgid "Unlisted YouTube videos and shareable Google Drive links are not strictly private."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:649
+#: src/components/manage/LibrarySettings.tsx:667
 msgid "New files are stored on this server, in Google Drive or in an S3 bucket."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:657
+#: src/components/manage/LibrarySettings.tsx:675
 msgid "Choose where"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:663
+#: src/components/manage/LibrarySettings.tsx:681
 msgid "Google connections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:664
+#: src/components/manage/LibrarySettings.tsx:682
 msgid "Save your credentials, then connect each service. Use one shared OAuth web client with the Drive and YouTube APIs enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:671
+#: src/components/manage/LibrarySettings.tsx:689
 msgid "The Google client library is unavailable. Install the complete Library plugin package to connect."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:679
+#: src/components/manage/LibrarySettings.tsx:697
 msgid "Shared OAuth client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:687
+#: src/components/manage/LibrarySettings.tsx:705
 msgid "Authorized redirect URI"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:697
+#: src/components/manage/LibrarySettings.tsx:715
 msgid "Register this exact address in Google Cloud. Existing callback registrations continue to work."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:705
+#: src/components/manage/LibrarySettings.tsx:723
 msgid "Save or discard your changes before managing connections."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:717
+#: src/components/manage/LibrarySettings.tsx:735
 msgid "Legacy service credentials"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:721
+#: src/components/manage/LibrarySettings.tsx:739
 msgid "These remain available as fallbacks when shared credentials are not configured."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:728
+#: src/components/manage/LibrarySettings.tsx:746
 msgid "Drive client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:742
+#: src/components/manage/LibrarySettings.tsx:760
 msgid "Use Drive credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:749
+#: src/components/manage/LibrarySettings.tsx:767
 msgid "YouTube client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:763
+#: src/components/manage/LibrarySettings.tsx:781
 msgid "Use YouTube credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:773
+#: src/components/manage/LibrarySettings.tsx:791
 msgid "Book metadata"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:774
+#: src/components/manage/LibrarySettings.tsx:792
 msgid "An optional Google Books API key enables ISBN lookups."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:783
+#: src/components/manage/LibrarySettings.tsx:801
 msgid "File encryption"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:784
+#: src/components/manage/LibrarySettings.tsx:802
 msgid "Encrypt supported uploads before storing them, both locally and on Google Drive. Videos and subtitles stay unencrypted for streaming."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:791
+#: src/components/manage/LibrarySettings.tsx:809
 msgid "Encrypt supported uploads (local and Google Drive)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:801
+#: src/components/manage/LibrarySettings.tsx:819
 msgid "Encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:802
+#: src/components/manage/LibrarySettings.tsx:820
 msgid "No encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:805
+#: src/components/manage/LibrarySettings.tsx:823
 msgid "Keep a secure backup of this key. Losing or replacing it makes existing encrypted files unreadable."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:823
+#: src/components/manage/LibrarySettings.tsx:841
 msgid "Show key for backup"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:824
+#: src/components/manage/LibrarySettings.tsx:842
 msgid "Generate encryption key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:833
+#: src/components/manage/LibrarySettings.tsx:851
 msgid "Encryption key · hides after one minute"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:854
+#: src/components/manage/LibrarySettings.tsx:872
 msgid "Hide key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:864
+#: src/components/manage/LibrarySettings.tsx:882
 msgid "Encrypted file MIME types"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:877
+#: src/components/manage/LibrarySettings.tsx:895
 msgid "One MIME type per line. Videos and recognized video formats are always excluded."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:884
+#: src/components/manage/LibrarySettings.tsx:902
 msgid "Only new uploads are encrypted. Existing files keep their current storage."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:892
+#: src/components/manage/LibrarySettings.tsx:910
 msgid "PDF covers"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:894
+#: src/components/manage/LibrarySettings.tsx:912
 msgid "Imagick is available for PDF cover generation."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:898
+#: src/components/manage/LibrarySettings.tsx:916
 msgid "Imagick is unavailable. Automatic PDF cover generation is disabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:910
+#: src/components/manage/LibrarySettings.tsx:928
 msgid "Working…"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:912
+#: src/components/manage/LibrarySettings.tsx:930
 msgid "You have unsaved changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:914
+#: src/components/manage/LibrarySettings.tsx:932
 msgid "You have unsaved catalogue presentation changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:918
+#: src/components/manage/LibrarySettings.tsx:936
 msgid "Settings are up to date."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:927
+#: src/components/manage/LibrarySettings.tsx:945
 msgid "Save settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:943
+#: src/components/manage/LibrarySettings.tsx:961
 msgid "Save your settings in another section (or reload to discard them), and save the catalogue presentation, before opening installation setup."
 msgstr ""
 
@@ -14004,6 +14068,46 @@ msgstr ""
 
 #: src/components/manage/ModerationQueue.tsx:208
 msgid "Pending submission pages"
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:58
+msgid "Comments that wait for approval could not be read."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:67
+msgid "Delete this comment? This cannot be undone."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:83
+msgid "Approved. Everybody can see it now."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:93
+msgid "Deleted."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:109
+msgid "That did not work. Look at the list and try again."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:120
+msgid "Comments"
+msgstr ""
+
+#. translators: %d: number of comments.
+#: src/components/manage/PendingComments.tsx:128
+#, js-format
+msgid "%d comment waits for approval."
+msgid_plural "%d comments wait for approval."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/PendingComments.tsx:136
+msgid "No comment waits for approval."
+msgstr ""
+
+#: src/components/manage/PendingComments.tsx:171
+msgid "It was approved before, and its author has changed it."
 msgstr ""
 
 #: src/components/manage/QuickFiltersManager.tsx:33
@@ -18434,7 +18538,7 @@ msgstr ""
 
 #: src/components/modals/EditAuthorModal.tsx:584
 #: src/components/translation/TranslationBibliographyPanel.tsx:856
-#: src/setup/wizard/Apply.tsx:207
+#: src/setup/wizard/Apply.tsx:217
 msgid "Change"
 msgstr ""
 
@@ -23176,7 +23280,7 @@ msgstr ""
 
 #: src/setup/AdoptionPanel.tsx:866
 #: src/setup/AdoptionPanel.tsx:985
-#: src/setup/wizard/Apply.tsx:252
+#: src/setup/wizard/Apply.tsx:262
 msgid "Applying…"
 msgstr ""
 
@@ -24118,84 +24222,88 @@ msgstr ""
 msgid "Set who can see it"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:137
+#: src/setup/wizard/Apply.tsx:140
+msgid "Comments are switched off."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:147
 msgid "Give the roles their permissions in the library"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:142
+#: src/setup/wizard/Apply.tsx:152
 msgid "Publish the page “Catalogue”"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:143
+#: src/setup/wizard/Apply.tsx:153
 msgid "Use this page for the catalogue"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:154
+#: src/setup/wizard/Apply.tsx:164
 msgid "A change was interrupted, or a setup was begun elsewhere. The advanced setup shows where it stands and can finish it or take it back."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:160
+#: src/setup/wizard/Apply.tsx:170
 msgid "Open the advanced setup"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:168
+#: src/setup/wizard/Apply.tsx:178
 msgid "The changes were taken back only in part. Undo the rest, then you can change your answers and apply them again."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:180
-#: src/setup/wizard/Apply.tsx:303
+#: src/setup/wizard/Apply.tsx:190
+#: src/setup/wizard/Apply.tsx:313
 msgid "Undoing…"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:181
+#: src/setup/wizard/Apply.tsx:191
 msgid "Undo the rest"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:192
+#: src/setup/wizard/Apply.tsx:202
 msgid "Not answered"
 msgstr ""
 
 #. translators: %s: a question of the setup, such as "Name".
-#: src/setup/wizard/Apply.tsx:201
+#: src/setup/wizard/Apply.tsx:211
 #, js-format
 msgid "Change: %s"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:215
+#: src/setup/wizard/Apply.tsx:225
 msgid "Changes to your site"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:218
+#: src/setup/wizard/Apply.tsx:228
 msgid "Apply them one after the other. You can take them back until you finish."
 msgstr ""
 
 #. translators: %s: a change, such as "Set who can see it".
-#: src/setup/wizard/Apply.tsx:260
+#: src/setup/wizard/Apply.tsx:270
 #, js-format
 msgid "Apply: %s"
 msgstr ""
 
 #. translators: %s: a question of the setup, such as "Name".
-#: src/setup/wizard/Apply.tsx:277
+#: src/setup/wizard/Apply.tsx:287
 #, js-format
 msgid "First answer the question that is open: %s."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:291
+#: src/setup/wizard/Apply.tsx:301
 msgid "Finishing…"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:292
+#: src/setup/wizard/Apply.tsx:302
 #: src/setup/wizard/GuidedSetup.tsx:372
 msgid "Finish"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:304
+#: src/setup/wizard/Apply.tsx:314
 #: src/setup/wizard/GuidedSetup.tsx:362
 msgid "Undo the changes"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:309
+#: src/setup/wizard/Apply.tsx:319
 msgid "Once you finish, you change these things in Settings."
 msgstr ""
 

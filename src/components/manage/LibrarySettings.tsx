@@ -476,6 +476,24 @@ export default function LibrarySettings({
                             </>,
                         )}
                         {card(
+                            __('Comments and reviews', 'free-library'),
+                            __(
+                                'Below each item, people can say what they think of it. Switched off, comments that are already there stay readable.',
+                                'free-library',
+                            ),
+                            select('comments', __('Who can comment', 'free-library'), [
+                                ['open', __('Everybody who logs in', 'free-library')],
+                                [
+                                    'approval',
+                                    __(
+                                        'Everybody who logs in, once an editor has approved it',
+                                        'free-library',
+                                    ),
+                                ],
+                                ['off', __('Nobody', 'free-library')],
+                            ]),
+                        )}
+                        {card(
                             __('Reading apps', 'free-library'),
                             __(
                                 'Members can add this library to an app on their phone, tablet or e-reader, find books there and download them.',

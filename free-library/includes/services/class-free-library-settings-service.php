@@ -13,6 +13,10 @@ if ( ! class_exists( 'Free_Library_Settings_Lock', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-settings-lock.php';
 }
 
+if ( ! class_exists( 'Free_Library_Comment_Policy', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-comment-policy.php';
+}
+
 /**
  * Administrator-only settings read/write boundary.
  *
@@ -41,6 +45,7 @@ final class Free_Library_Settings_Service {
 		'localization_enabled'    => 'free_library_localization_enabled',
 		'variant_player_enabled'  => 'free_library_variant_player_enabled',
 		'reading_apps_enabled'    => 'free_library_reading_apps_enabled',
+		'comments'                => 'free_library_comments',
 		'video_stream_provider'   => 'free_library_video_stream_provider',
 		'video_archive_provider'  => 'free_library_video_archive_provider',
 		'google_oauth_client_id'  => 'free_library_google_oauth_client_id',
@@ -524,6 +529,7 @@ final class Free_Library_Settings_Service {
 			'localization_enabled'    => self::truth( get_option( 'free_library_localization_enabled', false ) ),
 			'variant_player_enabled'  => self::truth( get_option( 'free_library_variant_player_enabled', false ) ),
 			'reading_apps_enabled'    => self::truth( get_option( 'free_library_reading_apps_enabled', false ) ),
+			'comments'                => Free_Library_Comment_Policy::mode(),
 			'video_stream_provider'   => (string) get_option( 'free_library_video_stream_provider', 'youtube' ),
 			'video_archive_provider'  => (string) get_option( 'free_library_video_archive_provider', 'google_drive' ),
 			'google_oauth_client_id'  => (string) get_option( 'free_library_google_oauth_client_id', '' ),
@@ -788,6 +794,9 @@ final class Free_Library_Settings_Service {
 		}
 		if ( in_array( $key, array( 'catalogue_visibility', 'access_visibility' ), true ) ) {
 			return is_string( $value ) && in_array( $value, array( 'public', 'members_only' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The selected visibility is invalid.', 'free-library' ), 400 );
+		}
+		if ( 'comments' === $key ) {
+			return is_string( $value ) && in_array( $value, Free_Library_Comment_Policy::MODES, true ) ? $value : self::error( 'invalid_settings_field', __( 'The selected comments setting is invalid.', 'free-library' ), 400 );
 		}
 		if ( 'video_stream_provider' === $key ) {
 			return is_string( $value ) && in_array( $value, array( 'youtube', 'original_file' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The selected streaming provider is invalid.', 'free-library' ), 400 );

@@ -26,6 +26,7 @@ const SourcesManager = lazy(() => import('./manage/SourcesManager'));
 const FilesManager = lazy(() => import('./manage/FilesManager'));
 const LibraryDoctor = lazy(() => import('./manage/LibraryDoctor'));
 const WaitingEditions = lazy(() => import('./editions/WaitingEditions'));
+const PendingComments = lazy(() => import('./manage/PendingComments'));
 const HighlightManager = lazy(() => import('./highlights/HighlightManager'));
 
 const Manage = () => {
@@ -269,6 +270,11 @@ const Manage = () => {
                             </Suspense>
                         )}
                         <ModerationQueue />
+                        {isEditorOrAdmin && (
+                            <Suspense fallback={null}>
+                                <PendingComments />
+                            </Suspense>
+                        )}
                     </>
                 )}
 

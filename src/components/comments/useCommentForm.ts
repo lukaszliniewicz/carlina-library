@@ -62,6 +62,7 @@ const refusals: Readonly<Record<string, readonly number[] | undefined>> = {
     comment_depth_limit: [409],
     rest_not_logged_in: [401],
     rest_forbidden: [403],
+    comments_off: [403],
     rest_not_found: [404],
     not_found: [404],
     comment_tree_invalid: [409],
@@ -97,6 +98,15 @@ function refused(error: unknown): boolean {
         typeof error.data.status === 'number' &&
         Boolean(refusals[error.code]?.includes(error.data.status))
     );
+}
+
+function failureSentence(failure: unknown): string {
+    const code = record(failure) ? failure.code : '';
+    if (code === 'comment_content_too_long')
+        return __('Your comment is too long. Shorten it and try again.', 'free-library');
+    if (code === 'comments_off')
+        return __('Comments are switched off in this library.', 'free-library');
+    return __('Failed to post comment.', 'free-library');
 }
 
 /** Keep one submitted draft/acknowledgement attached to its exact current owner. */
@@ -285,7 +295,7 @@ export function useCommentForm(options: CommentFormOptions) {
             });
             if (
                 !scope.editing &&
-                (comment.status !== 'approved' ||
+                (!['approved', 'pending'].includes(comment.status) ||
                     comment.type !== activeDraft.type ||
                     comment.rating !== (activeDraft.type === 'review' ? activeDraft.rating : 0))
             )
@@ -308,13 +318,7 @@ export function useCommentForm(options: CommentFormOptions) {
                 else
                     setError({
                         scope,
-                        message:
-                            record(failure) && failure.code === 'comment_content_too_long'
-                                ? __(
-                                      'Your comment is too long. Shorten it and try again.',
-                                      'free-library',
-                                  )
-                                : __('Failed to post comment.', 'free-library'),
+                        message: failureSentence(failure),
                     });
             }
         } finally {

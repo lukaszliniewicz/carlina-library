@@ -81,7 +81,7 @@ export function readDiscussionTree(value: unknown, itemId: number): readonly Dis
         const row = readRow(frame.value, itemId);
         if (
             (row.parent_id ?? 0) !== frame.parent ||
-            (row.status !== 'approved' && row.status !== 'removed') ||
+            !['approved', 'pending', 'removed'].includes(row.status) ||
             seen.has(row.id)
         )
             return invalid();

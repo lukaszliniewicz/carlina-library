@@ -131,7 +131,17 @@ export function Apply({
         },
         audience: {
             title: __('Set who can see it', 'free-library'),
-            line: audience && audienceWords(audience).title,
+            line: audience && (
+                <>
+                    {audienceWords(audience).title}
+                    {answers.kind === 'personal_vault' && (
+                        <>
+                            <br />
+                            {__('Comments are switched off.', 'free-library')}
+                        </>
+                    )}
+                </>
+            ),
         },
         roles: {
             title: __('Give the roles their permissions in the library', 'free-library'),

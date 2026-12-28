@@ -299,6 +299,13 @@ Item creation writes files through the `versions` array; the item-level `source_
 
 An external link is a version entry with `source_type: "url"` and its `source_value` in the same array.
 
+### Comments that wait
+
+`library_list` with `{"resource":"comments","params":{"status":"pending"}}` lists what waits for approval (editors).
+`library_update` with `{"resource":"comment_approve","id":11,"data":{"version":"…"}}` approves one as listed, and `library_delete` with
+`{"resource":"comment","id":11}` refuses it. The `comments` setting itself is not offered to agents, like the other
+site settings.
+
 ## Dry-run and preview
 
 Every mutation can be previewed in either of two ways:
