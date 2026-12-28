@@ -186,6 +186,10 @@ not set up yet:
 wp free-library setup --type=personal_vault --name="My library" --user=<administrator>
 ```
 
+A library can move later, with its accounts, notes, files and links, to another
+WordPress or into the [container](docs/CONTAINER.md) and back:
+`wp free-library move pack ~/library.tar` writes it into one file.
+
 **Advanced setup** shows the same changes in full, with what each preset does and
 where a change stands. Running the setup again on a library that is already set
 up adjusts it without replacing anything.

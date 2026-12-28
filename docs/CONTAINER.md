@@ -194,6 +194,43 @@ is refused before anything changes. If there is a library already,
 `./library restore <file> --replace` puts the backup in its place. The address
 may be a different one.
 
+## Moving from an ordinary WordPress, and back
+
+A library that began as a plugin on an ordinary WordPress can move here with all
+its accounts, notes, files and links. On that site, with WP-CLI:
+
+```bash
+wp free-library move pack ~/library.tar
+```
+
+Nobody should delete works while it runs. Then copy the file here, beside
+`compose.yaml`, and take it in like a backup:
+
+```bash
+./library start
+./library restore library.tar
+```
+
+The accounts keep their passwords. Other plugins, their data and the theme stay
+behind, and so do folders of books on the old server. The site must not have a
+newer WordPress or Library than the image. Addresses that somebody wrote into
+the text of a page still name the old site; `./library wp search-replace
+<old address> <new address>` changes them.
+
+The other way, install the plugin on a new WordPress (one account, nothing
+written yet) and give it a backup, as the user that runs the website:
+
+```bash
+wp free-library move unpack library-2027-01-31-0915.tar
+```
+
+It keeps a copy of the database as it was, and writes the library's keys into
+`wp-config.php`. If something fails on the way, the site stays as it was. After a
+power failure begin again with another new WordPress; the file is untouched.
+Delete the folder `.library-…` beside it, which holds the library too. Only take
+in a file that you made yourself, because it brings its own administrators, and
+delete it when everything is there: it opens the whole library.
+
 ## When something is wrong
 
 | What                     | How                                                                   |
@@ -219,7 +256,9 @@ carlina-library:another` changes to another image of your own, and `./library
 back carlina-library:mine` goes back to this one. `container/test.sh
 carlina-library:mine playground/demo` uses the image the way an owner would: first start,
 first owner, a folder of books, an update, a backup and that backup on another
-server. It takes two or three minutes.
+server. It takes two or three minutes. `container/test-move.sh
+carlina-library:mine` moves a library from an ordinary WordPress into the image
+and back.
 
 The reasons behind the design are in
 [ADR-0211](adr/0211-a-library-of-its-own.md).
