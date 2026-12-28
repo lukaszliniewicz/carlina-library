@@ -257,7 +257,14 @@ try {
                 }
                 if (url.pathname === '/api/share-links' && method === 'GET') {
                     assert.ok(owner);
-                    res.end(JSON.stringify({ links: [], earlier: false }));
+                    res.end(
+                        JSON.stringify({
+                            links: [],
+                            earlier: false,
+                            may_create: true,
+                            visible: null,
+                        }),
+                    );
                     return;
                 }
                 if (url.pathname === '/api/items/12/share' && method === 'GET') {
@@ -505,6 +512,9 @@ try {
     // Whoever looks after a private work passes on its plain address, and makes links for others below it.
     const plainLink = origin + '/reader/111?reader_page=9';
     await expect(shareLink(privateDialog)).toHaveValue(plainLink);
+    await expect(
+        privateDialog.getByRole('button', { name: 'New link', exact: true }),
+    ).toBeVisible();
     await privateDialog.getByText('Send via…', { exact: true }).click();
     assert.ok((await privateDialog.locator('a[target="_blank"]').count()) > 0);
     await privateDialog.getByRole('button', { name: 'Copy link', exact: true }).click();
