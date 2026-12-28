@@ -53,6 +53,23 @@ final class Free_Library_Media_Capability {
 	const MAX_TTL = 900;
 
 	/**
+	 * Maximum lifetime of a cover's credential in seconds: pictures are fetched when they are scrolled to, on pages that
+	 * stay open. The authority behind it is checked again each time, as for every credential.
+	 *
+	 * @var int
+	 */
+	const COVER_TTL = 86400;
+
+	/**
+	 * The longest lifetime for an operation.
+	 *
+	 * @param string $action Cover, download, or reader operation.
+	 */
+	private static function maximum_ttl( string $action ): int {
+		return 'cover' === $action ? self::COVER_TTL : self::MAX_TTL;
+	}
+
+	/**
 	 * Issue one operation-bound credential after canonical item authorization.
 	 *
 	 * @param mixed      $item          Current item object or array.
@@ -103,8 +120,8 @@ final class Free_Library_Media_Capability {
 			if ( function_exists( 'apply_filters' ) ) {
 				$requested_ttl = (int) apply_filters( 'free_library_media_capability_ttl', $requested_ttl, $action, $resource_type, $resource_id, $item );
 			}
-			$ttl = min( self::MAX_TTL, max( 30, $requested_ttl ) );
-			if ( $now < 1 || $now > PHP_INT_MAX - self::MAX_TTL ) {
+			$ttl = min( self::maximum_ttl( $action ), max( 30, $requested_ttl ) );
+			if ( $now < 1 || $now > PHP_INT_MAX - self::COVER_TTL ) {
 				return '';
 			}
 			$expires_at = $now + $ttl;
@@ -443,12 +460,12 @@ final class Free_Library_Media_Capability {
 				|| $resource_id !== $claims['n']
 				|| ( $is_oauth ? $claims['u'] < 1 : $claims['u'] < 0 )
 				|| $now < 1
-				|| $now > PHP_INT_MAX - self::MAX_TTL
+				|| $now > PHP_INT_MAX - self::COVER_TTL
 				|| $claims['iat'] < 1
 				|| $claims['iat'] > $now + 30
 				|| ( $is_oauth ? $claims['exp'] <= $now : $claims['exp'] < $now )
 				|| $claims['exp'] <= $claims['iat']
-				|| $claims['exp'] - $claims['iat'] > self::MAX_TTL
+				|| $claims['exp'] - $claims['iat'] > self::maximum_ttl( $action )
 				|| ( $is_oauth && $claims['exp'] > $claims['d']['exp'] )
 				|| ! hash_equals( self::item_revision( $item ), $claims['rev'] )
 			) {

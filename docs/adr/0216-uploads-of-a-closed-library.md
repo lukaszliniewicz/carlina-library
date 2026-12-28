@@ -10,17 +10,19 @@ In a library of its own (ADR-0211) books are behind the login, but covers were n
 
 ## Decision
 
-1. **The web server compares, WordPress decides.** Whoever is logged in gets a cookie with the key of the day. Apache looks the key up in a list, without starting PHP, and gives out the folder or refuses. The key is made from the site's own secrets and the date, so nothing is stored for it.
+1. **The web server compares, WordPress decides.** Whoever is logged in gets a cookie with the key of the day. Apache looks the key up in a list, without starting PHP, and gives out the folder or refuses. The key is made from the site's own secrets and the date, so nothing is stored for it. The cookie's name is made from the library's address, because browsers do not tell two ports of one computer apart.
 2. **The key of yesterday still opens,** for pages that stay open over midnight. Any page or request afterwards brings the new one.
 3. **A public library has no keys.** The list says `public`, and everybody sees the pictures as before.
-4. **When in doubt, closed.** The list is empty after a start, is compared at every request that reaches WordPress, and is removed when it cannot be written.
-5. **Whoever has no key gets another address.** A site can say through the filter `free_library_uploads_closed` that the web server keeps the uploads from this person. The Library then gives covers and files the addresses that ask for themselves, which it had already for private works. So a link shows the cover of its book until the link ends. Reading apps always had an address of their own for covers.
+4. **When in doubt, closed.** The list is empty after a start and is removed when it cannot be written. Every request that reaches WordPress compares it, and the health check does so twice a minute, so an old key ends on time in a library that nobody visits.
+5. **Whoever has no key gets another address.** A site can say through the filter `free_library_uploads_closed` that the web server keeps the uploads from this person. The Library then gives covers and files the addresses that ask for themselves, which it had already for private works. Such an address of a cover holds for a day, since pages stay open and pictures are fetched when they are scrolled to, and it asks each time whether the person may still see it. So a link shows the cover of its book until the link ends. Reading apps always had an address of their own for covers.
+6. **The same door for names.** In a closed library the REST addresses answer a visitor only where a link, an invitation or an address with a key of its own leads: `shared`, `invitation`, `items`, `media`, `reader` and `downloads`, which decide for each work. The others, for example the lists of collections and categories, want a login.
 
 ## Consequences
 
 - One key opens every upload whose address somebody knows, not only what this person may see. It keeps strangers out; it does not separate the members of a library from each other. Private works never had a plain address.
 - An account that is taken away can still fetch pictures it knows the address of, for two days at most.
-- A program that logs in with a password of its own gets the addresses that ask for themselves.
+- A program that logs in with a password of its own gets the addresses that ask for themselves for covers and files. Photos of authors have no such address, so it cannot fetch those.
+- A site icon that the owner chooses lies in the uploads too, so the login page of a closed library cannot show it.
 - An ordinary WordPress site stays as it is: there the web server belongs to somebody else.
 
 ## Alternatives considered

@@ -252,7 +252,7 @@ class Free_Library_REST_Digest_Controller {
 		);
 
 		if ( ! empty( $item->thumbnail_path ) ) {
-			$out['thumbnail_url'] = free_library_get_local_file_url( $item->thumbnail_path );
+			$out['thumbnail_url'] = free_library_get_item_cover_url( $item );
 		} elseif ( ! empty( $item->thumbnail_gdrive_id ) ) {
 			$out['thumbnail_url'] = 'https://drive.google.com/thumbnail?id=' . $item->thumbnail_gdrive_id . '&sz=w400';
 		} elseif ( ! empty( $item->thumbnail_id ) ) {

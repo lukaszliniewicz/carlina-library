@@ -362,7 +362,8 @@ if ( ! function_exists( 'free_library_get_item_cover_url' ) ) {
 		}
 		$is_protected = class_exists( 'Free_Library_Local_Storage' ) && Free_Library_Local_Storage::is_protected_reference( $reference );
 		$delegated    = class_exists( 'Free_Library_OAuth_Context' ) && null !== Free_Library_OAuth_Context::current();
-		if ( 'private' !== ( $item->visibility ?? 'public' ) && ! $is_protected && ! $delegated && ! free_library_uploads_are_closed() ) {
+		$is_plain     = 'private' !== ( $item->visibility ?? 'public' ) && ! $is_protected && ! $delegated;
+		if ( $is_plain && ! free_library_uploads_are_closed() ) {
 			return free_library_get_local_file_url( $reference );
 		}
 
@@ -379,7 +380,8 @@ if ( ! function_exists( 'free_library_get_item_cover_url' ) ) {
 			'cover',
 			'cover',
 			'og' === $profile ? 'og' : 'thumbnail',
-			0,
+			// Behind a link, or instead of a plain address that never ends, it has to outlast an open page.
+			$is_plain || ! empty( $share_token ) ? Free_Library_Media_Capability::COVER_TTL : 0,
 			null,
 			$share_token
 		);

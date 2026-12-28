@@ -77,9 +77,11 @@ if ( '--lms' === $cover_mode && 'incompatible' === $cover_scenario ) {
 
 if ( '--no-capability' !== $cover_mode ) {
 	final class Free_Library_Media_Capability {
+		const COVER_TTL = 86400;
 		public static function issue( $item, $action, $resource_type, $resource_id, $ttl = 0, $now = null, $share_token = '' ): string {
-			unset( $ttl, $now );
+			unset( $now );
 			$GLOBALS['fl_cover_state']['capability_token']   = $share_token;
+			$GLOBALS['fl_cover_state']['capability_ttl']     = $ttl;
 			$GLOBALS['fl_cover_state']['capability_calls'][] = array(
 				'item_id'       => (int) ( is_object( $item ) ? ( $item->id ?? 0 ) : ( $item['id'] ?? 0 ) ),
 				'action'        => (string) $action,
@@ -459,6 +461,7 @@ fl_cover_reset();
 // Where the web server keeps the uploads folder from this person, the plain address would show nothing.
 $GLOBALS['fl_cover_state']['uploads_closed'] = true;
 fl_cover_assert( 'https://library.invalid/wp-json/free-library/v1/media/items/17/cover/thumbnail?media_cap=cover-capability' === free_library_get_item_cover_url( fl_cover_item() ), 'closed uploads give a public cover the protected REST URL' );
+fl_cover_assert( 86400 === $GLOBALS['fl_cover_state']['capability_ttl'], 'which lasts as long as a page may stay open' );
 fl_cover_reset();
 $GLOBALS['fl_cover_state']['uploads_closed'] = true;
 $GLOBALS['fl_cover_state']['catalogue']      = 'members_only';
@@ -471,6 +474,7 @@ fl_cover_assert( array() === $GLOBALS['fl_cover_state']['capability_calls'], 'pr
 fl_cover_reset();
 $private_exact = free_library_get_item_cover_url( $private, 'thumbnail', 'legacy-cover-token' );
 fl_cover_assert( '' !== $private_exact, 'private cover accepts the exact share token' );
+fl_cover_assert( 86400 === $GLOBALS['fl_cover_state']['capability_ttl'], 'the cover behind a link lasts as long as a page may stay open' );
 fl_cover_assert( 'thumbnail' === ( $GLOBALS['fl_cover_state']['capability_calls'][0]['resource_id'] ?? '' ), 'private exact token keeps thumbnail scope' );
 fl_cover_assert( 'legacy-cover-token' === $GLOBALS['fl_cover_state']['capability_token'], 'cover issuance privately receives the credential used by canonical policy' );
 fl_cover_assert( false === strpos( $private_exact, 'legacy-cover-token' ), 'protected cover URL does not serialize the share token' );
@@ -485,6 +489,7 @@ $owner = fl_cover_item( array( 'visibility' => 'private', 'access_level' => 'def
 $GLOBALS['fl_cover_state']['logged_in'] = true;
 $GLOBALS['fl_cover_state']['user_id'] = 41;
 fl_cover_assert( '' !== free_library_get_item_cover_url( $owner ), 'approved owner may access a private cover' );
+fl_cover_assert( 0 === $GLOBALS['fl_cover_state']['capability_ttl'], 'for the usual short time' );
 fl_cover_reset();
 $GLOBALS['fl_cover_state']['logged_in'] = true;
 $GLOBALS['fl_cover_state']['user_id'] = 41;

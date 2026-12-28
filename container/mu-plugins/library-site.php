@@ -36,6 +36,8 @@ function library_site_front_door(): void {
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only says that the site runs.
 	if ( isset( $_GET['library-health'] ) ) {
+		// Twice a minute, also when nobody opens a page: then the key of an earlier day ends on time.
+		library_site_set_doors();
 		nocache_headers();
 		header( 'Content-Type: text/plain' );
 		echo 'ok';
@@ -200,8 +202,9 @@ add_action(
  * the file says `public` instead. A visitor with a link gets addresses of the Library's own, which ask who may see
  * a picture.
  */
-const LIBRARY_SITE_DOORS       = '/var/lib/library/doors';
-const LIBRARY_SITE_KEY_COOKIE  = 'library_pictures';
+const LIBRARY_SITE_DOORS = '/var/lib/library/doors';
+// The start script names it after the address, and Apache looks for the same name.
+define( 'LIBRARY_SITE_KEY_COOKIE', (string) getenv( 'LIBRARY_PICTURES' ) );
 
 /**
  * The key that opens the uploads on a day.
@@ -238,6 +241,9 @@ function library_site_set_doors(): void {
  * @param string $key Empty to take it away.
  */
 function library_site_send_day_key( string $key ): void {
+	if ( '' === LIBRARY_SITE_KEY_COOKIE ) {
+		return; // A command, not a browser.
+	}
 	setcookie(
 		LIBRARY_SITE_KEY_COOKIE,
 		$key,
@@ -444,7 +450,9 @@ if ( null === library_site_mail_server() ) {
 /**
  * Leave WordPress's own REST addresses to people who are logged in.
  *
- * The Library's addresses decide for themselves, by its audience and by keys.
+ * The Library's addresses decide for themselves, by its audience and by keys. In a closed library only those answer a
+ * visitor that a link, an invitation or an address with a key of its own leads to. The others would refuse every
+ * book, but tell the names of collections and categories.
  *
  * @param mixed $result Result of the authentication so far.
  * @return mixed
@@ -455,7 +463,8 @@ function library_site_guard_rest( $result ) {
 		return $result;
 	}
 	$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
-	return str_starts_with( $route, '/free-library/' ) ? $result : new WP_Error( 'rest_not_logged_in', 'Please log in.', array( 'status' => 401 ) );
+	$open  = library_site_is_public() ? '#^/free-library/#' : '#^/free-library/v1/(?:shared|invitation|items|media|reader|downloads)(?:/|$)#';
+	return 1 === preg_match( $open, $route ) ? $result : new WP_Error( 'rest_not_logged_in', 'Please log in.', array( 'status' => 401 ) );
 }
 add_filter( 'rest_authentication_errors', 'library_site_guard_rest', 1000 );
 

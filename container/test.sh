@@ -167,9 +167,10 @@ curl -sS -u "owner:$APP" -H 'Content-Disposition: attachment; filename="kept.png
 picture="$(jq -r .source_url "$WORK/media.json")"
 
 echo '-- Covers and other uploads, in the closed library'
+pictures="library_pictures_$(printf %s "$U" | sha256sum | head -c 8)"
 is 'a stranger who knows the address gets nothing' 403 "$(status "$picture")"
-is 'nor with a key made up' 403 "$(status -b "library_pictures=$(printf 'a%.0s' {1..64})" "$picture")"
-is 'nor with a word from the list' 403 "$(status -b 'library_pictures=public' "$picture")"
+is 'nor with a key made up' 403 "$(status -b "$pictures=$(printf 'a%.0s' {1..64})" "$picture")"
+is 'nor with a word from the list' 403 "$(status -b "$pictures=public" "$picture")"
 path="${picture#"$U/wp-content/uploads"}"
 for way in //wp-content/uploads /wp-content//uploads /wp-content/./uploads /wp-content/plugins/../uploads /wp-content/%75ploads /wp-content%2Fuploads /index.php/../wp-content/uploads '/?x=1/../wp-content/uploads'; do
 	is "however it is written: $way" shut "$(curl -s --path-as-is "$U$way$path" | cmp -s - "$HERE/../theme/carlina-library-app/assets/icon-192.png" && echo open || echo shut)"
@@ -178,7 +179,12 @@ visit() { curl -s -o /dev/null -b "$WORK/owner" -c "$WORK/owner" "$U/library/"; 
 visit
 is 'a browser that is logged in sees it' 200 "$(status -b "$WORK/owner" "$picture")"
 is 'and keeps it from others on the way' private "$(curl -s -o /dev/null -w '%header{cache-control}' -b "$WORK/owner" "$picture")"
-is 'the key alone opens no page' 302 "$(status -b "library_pictures=$(sed -n 's/^.*library_pictures\t//p' "$WORK/owner")" "$U/library/")"
+key="$(sed -n "s/^.*$pictures\t//p" "$WORK/owner")"
+is 'the key alone opens it too' 200 "$(status -b "$pictures=$key" "$picture")"
+is 'but no page' 302 "$(status -b "$pictures=$key" "$U/library/")"
+is 'and not under the name of another library' 403 "$(status -b "library_pictures_00000000=$key" "$picture")"
+one exec -T library sh -c ': >/var/lib/library/doors'
+is 'the health check brings the list up to date, without a visitor' '200 200' "$(status "$U/?library-health=1") $(status -b "$pictures=$key" "$picture")"
 api 8146 PUT /free-library/v1/items/1 '{"title":"A hidden book","status":"publish","thumbnail_path":"'"${path#/}"'"}' >/dev/null
 link="$(api 8146 POST /free-library/v1/share-links '{"type":"item","id":1,"name":"Another friend"}')"
 token="X-Free-Library-Share-Token: $(jq -r .token <<<"$link")"
@@ -186,9 +192,16 @@ cover="$(shared | jq -r .item.thumbnail_url)"
 is 'a link shows the cover of its book' '200 image/png' "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$cover")"
 api 8146 DELETE "/free-library/v1/share-links/$(jq -r .link.id <<<"$link")" >/dev/null
 is 'until it is ended' 403 "$(status "$cover")"
+api 8146 POST /free-library/v1/collections '{"title":"A hidden shelf","visibility":"public"}' >/dev/null
+api 8146 POST /free-library/v1/taxonomies/content_category/terms '{"name":"A hidden subject"}' >/dev/null
+names() { curl -s "$@" "$U/wp-json/free-library/v1/collections" "$U/wp-json/free-library/v1/taxonomies/content_category/terms" | grep -o 'A hidden [a-z]*' | sort -u | paste -sd+; }
+is 'its owner has a collection and a category' 'A hidden shelf+A hidden subject' "$(names -u "owner:$APP")"
+is 'and a stranger learns the name of neither' '' "$(names)"
+is 'nor with a word for a link' '' "$(names -H 'X-Free-Library-Share-Token: fl_made-up')"
 audience() { one exec -T library library wp option update free_library_catalogue_visibility "$1" --quiet; }
 audience public
 is 'a public library shows it to everybody' 200 "$(status "$picture")"
+is 'and the names too' 'A hidden shelf+A hidden subject' "$(names)"
 audience members_only
 is 'and a closed one shuts at once' 403 "$(status "$picture")"
 visit

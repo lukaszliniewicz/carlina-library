@@ -236,8 +236,12 @@ start() {
 	if [ "$(stored home)" != "$ADDRESS" ]; then
 		query "UPDATE wp_options SET option_value = '${ADDRESS//[\'\\]/}' WHERE option_name IN ('home', 'siteurl')"
 	fi
-	# Closed until the first page says who may see the uploads. Apache wants the file to be there.
+	# Closed until WordPress says who may see the uploads, with the first health check. Apache wants the file to be there.
+	rm -f -- "$KEPT/doors"
 	: >"$KEPT/doors"
+	# Browsers do not tell ports apart: two libraries on one computer must not take each other's key.
+	LIBRARY_PICTURES="library_pictures_$(printf %s "$ADDRESS" | sha256sum | head -c 8)"
+	export LIBRARY_PICTURES
 	tell_owner
 	say "Ready: $(program), $ADDRESS"
 	exec apache2-foreground
