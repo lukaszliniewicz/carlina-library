@@ -363,13 +363,16 @@ function free_library_get_public_collections_for_seo( $limit = 100 ) {
 	}
 
 	$collections = Free_Library_Database::instance()->get_table_name( 'collections' );
+	$open        = free_library_open_collections_sql();
 	$rows        = $wpdb->get_results(
 		$wpdb->prepare(
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The condition is the Library's own and holds no value of the request.
 			"SELECT id, title, slug, description, date_modified
             FROM %i
-            WHERE visibility = 'public'
+            WHERE {$open}
             ORDER BY title ASC, id ASC
             LIMIT %d",
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$collections,
 			$limit
 		),

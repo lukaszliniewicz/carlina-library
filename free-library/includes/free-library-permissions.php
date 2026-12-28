@@ -518,6 +518,50 @@ function free_library_user_can_read_collection( mixed $collection_or_id, mixed $
 }
 
 /**
+ * SQL that finds the collections whose name anybody may read.
+ *
+ * With a public catalogue these are all public ones. When the catalogue is for
+ * members, a collection's name is part of it: it shows only where a stranger
+ * may see one of its works, because that work was made public by itself.
+ *
+ * @param string $alias Alias of the collections table in the caller's query, or nothing.
+ * @return string Condition without values to prepare.
+ */
+function free_library_open_collections_sql( string $alias = '' ): string {
+	$name = '' === $alias ? '' : preg_replace( '/[^a-z0-9_]/i', '', $alias ) . '.';
+	if ( 'public' === (string) get_option( 'free_library_catalogue_visibility', 'public' ) ) {
+		return "{$name}visibility = 'public'";
+	}
+	$database  = Free_Library_Database::instance();
+	$relations = $database->get_table_name( 'collection_relationships' );
+	$items     = $database->get_table_name( 'items' );
+	$owned     = free_library_library_owned_discovery_sql( 'open_item' );
+	return "({$name}visibility = 'public' AND {$name}id IN (
+		SELECT open_relation.collection_id FROM {$relations} open_relation
+		INNER JOIN {$items} open_item ON open_item.id = open_relation.item_id
+		WHERE open_item.status = 'publish' AND open_item.visibility = 'public' AND open_item.is_unlisted = 0
+		AND open_item.access_level IN ('public', 'public_view_private_access') AND {$owned}))";
+}
+
+/**
+ * Whether anybody may read the name of this public collection.
+ *
+ * @param int $collection_id Collection that is marked public.
+ * @return bool|null Null when the database did not answer.
+ */
+function free_library_collection_is_open( int $collection_id ): ?bool {
+	if ( 'public' === (string) get_option( 'free_library_catalogue_visibility', 'public' ) ) {
+		return true;
+	}
+	global $wpdb;
+	$collections = Free_Library_Database::instance()->get_table_name( 'collections' );
+	$open        = free_library_open_collections_sql( 'c' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table and the condition are the Library's own; the number is prepared.
+	$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$collections} c WHERE c.id = %d AND {$open}", $collection_id ) );
+	return empty( $wpdb->last_error ) ? ! empty( $found ) : null;
+}
+
+/**
  * Reuse collection-management authority for sharing.
  *
  * @param mixed $collection_or_id Raw collection object, array or scalar identity.

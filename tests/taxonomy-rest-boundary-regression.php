@@ -1321,6 +1321,18 @@ function free_library_is_editor_or_admin() {
 	return ! empty( $GLOBALS['taxonomy_rest_editor'] );
 }
 
+function get_option( $name, $fallback = false ) {
+	return 'free_library_catalogue_visibility' === $name ? ( $GLOBALS['taxonomy_rest_catalogue'] ?? $fallback ) : $fallback;
+}
+
+function free_library_current_user_has_member_access() {
+	return ! empty( $GLOBALS['taxonomy_rest_member'] );
+}
+
+function free_library_open_collections_sql( $alias ) {
+	return "'open collections of {$alias}' <> ''";
+}
+
 function free_library_bump_public_cache_version() {
 	++$GLOBALS['taxonomy_rest_cache_bumps'];
 	$GLOBALS['taxonomy_rest_cache_history'][] = array( count( $GLOBALS['wpdb']->queries ), count( $GLOBALS['wpdb']->writes ) );
@@ -1870,6 +1882,20 @@ $GLOBALS['wpdb']->read_rows   = array_map(
 	},
 	$public_read_seed_rows
 );
+
+$public_terms_sql = static function ( $catalogue, $member, $taxonomy = 'type' ) use ( $controller ) {
+	$GLOBALS['taxonomy_rest_catalogue'] = $catalogue;
+	$GLOBALS['taxonomy_rest_member']    = $member;
+	$controller->get_taxonomy_terms( new Taxonomy_REST_Request( array( 'taxonomy' => $taxonomy ) ) );
+	unset( $GLOBALS['taxonomy_rest_catalogue'], $GLOBALS['taxonomy_rest_member'] );
+	$sql = (string) end( $GLOBALS['wpdb']->queries );
+	return array( str_contains( $sql, "access_level IN ('', 'default', 'public')" ), str_contains( $sql, "access_level IN ('public', 'public_view_private_access')" ), str_contains( $sql, 'HAVING COUNT(DISTINCT i.id) > 0' ), str_contains( $sql, 'open collections of c' ) );
+};
+foreach ( array( 'type', 'collection_type' ) as $public_terms_taxonomy ) {
+	taxonomy_rest_assert( array( true, false, false, false ) === $public_terms_sql( 'public', false, $public_terms_taxonomy ) && array( true, false, false, false ) === $public_terms_sql( 'members_only', true, $public_terms_taxonomy ), 'An open catalogue, and a member of a closed one, must be told every name.' );
+}
+taxonomy_rest_assert( array( false, true, true, false ) === $public_terms_sql( 'members_only', false ), 'A stranger to a closed catalogue must be told only names that stand with a work made public by itself.' );
+taxonomy_rest_assert( array( false, true, false, true ) === $public_terms_sql( 'members_only', false, 'collection_type' ), 'A type of collections must be told where a stranger may see such a collection.' );
 
 $public_read_original_db        = $GLOBALS['wpdb'];
 $public_read_cache_bumps_before = $GLOBALS['taxonomy_rest_cache_bumps'];

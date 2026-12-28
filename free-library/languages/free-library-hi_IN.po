@@ -23792,3 +23792,12 @@ msgstr "सेटअप जारी रखें"
 #: free-library/includes/core/class-free-library-setup-run.php:133
 msgid "Another setup is under way. Try again in a moment."
 msgstr "एक और सेटअप चल रहा है। थोड़ी देर में फिर कोशिश करें।"
+
+#: free-library/includes/services/class-free-library-item-command-service.php:816
+#: free-library/includes/services/class-free-library-item-command-service.php:828
+msgid "A requested collection does not exist."
+msgstr "अनुरोधित संग्रह मौजूद नहीं है।"
+
+#: free-library/includes/services/class-free-library-item-command-service.php:1105
+msgid "Every requested term must be a content category."
+msgstr "हर अनुरोधित टर्म एक सामग्री श्रेणी होना चाहिए।"

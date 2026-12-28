@@ -824,7 +824,9 @@ class Free_Library_Router {
 				$can_read_collection      = $collection && function_exists( 'free_library_user_can_read_collection' )
 					? free_library_user_can_read_collection( (int) $collection['id'] )
 					: false;
-				if ( $collection && ( 'public' === $collection['visibility'] || $collection_token_matches || $can_read_collection ) ) {
+				$is_open = $collection && 'public' === $collection['visibility']
+					&& ( free_library_current_user_has_member_access() || true === free_library_collection_is_open( (int) $collection['id'] ) );
+				if ( $collection && ( $is_open || $collection_token_matches || $can_read_collection ) ) {
 					$free_library_current_entity = array(
 						'type' => 'collection',
 						'data' => $collection,
