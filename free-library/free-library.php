@@ -21,18 +21,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-// The plugin targets WordPress 6.9. On an older installation, report the
-// mismatch to an administrator and stop before loading runtime code that may
-// depend on newer core APIs.
-if ( version_compare( (string) ( $GLOBALS['wp_version'] ?? '0' ), '6.9', '<' ) ) {
+// The plugin targets WordPress 6.9 and works with text in every script. On an
+// older installation, or without PHP's mbstring, report it to an administrator
+// and stop before loading runtime code that depends on them.
+$free_library_wordpress_is_old = version_compare( (string) ( $GLOBALS['wp_version'] ?? '0' ), '6.9', '<' );
+if ( $free_library_wordpress_is_old || ! function_exists( 'mb_convert_case' ) ) {
 	// Helpers load after this early check, so resolve the name defensively:
 	// an installation can still filter it when the helper is available.
 	$free_library_product_name           = function_exists( 'free_library_product_name' ) ? free_library_product_name() : 'Carlina Library';
-	$free_library_wordpress_version_notice = static function () use ( $free_library_product_name ): void {
+	$free_library_wordpress_version_notice = static function () use ( $free_library_product_name, $free_library_wordpress_is_old ): void {
 		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'activate_plugins' ) ) {
 			return;
 		}
 		global $wp_version;
+		if ( ! $free_library_wordpress_is_old ) {
+			printf(
+				'<div class="notice notice-error"><p>%s</p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %s: product name. */
+						__( '%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on.', 'free-library' ),
+						$free_library_product_name
+					)
+				)
+			);
+			return;
+		}
 		printf(
 			'<div class="notice notice-error"><p>%s</p></div>',
 			esc_html(
@@ -49,7 +63,11 @@ if ( version_compare( (string) ( $GLOBALS['wp_version'] ?? '0' ), '6.9', '<' ) )
 	add_action( 'admin_notices', $free_library_wordpress_version_notice );
 	add_action( 'network_admin_notices', $free_library_wordpress_version_notice );
 	if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
-		WP_CLI::warning( sprintf( '%s requires WordPress 6.9 or later; this site runs WordPress %s.', $free_library_product_name, (string) ( $GLOBALS['wp_version'] ?? '' ) ) );
+		WP_CLI::warning(
+			$free_library_wordpress_is_old
+				? sprintf( '%s requires WordPress 6.9 or later; this site runs WordPress %s.', $free_library_product_name, (string) ( $GLOBALS['wp_version'] ?? '' ) )
+				: sprintf( '%s needs the PHP extension mbstring, which this server does not have.', $free_library_product_name )
+		);
 	}
 	return;
 }

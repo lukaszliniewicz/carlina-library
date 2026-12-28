@@ -15236,10 +15236,6 @@ msgstr "खोज शब्दों में खोजने योग्य �
 msgid "Each search fragment must be no longer than 64 characters."
 msgstr "प्रत्येक खोज अंश 64 अक्षरों से अधिक लंबा नहीं होना चाहिए।"
 
-#: free-library/includes/core/class-free-library-search-query.php:140
-msgid "Search queries may contain no more than 10 positive fragments."
-msgstr "खोज क्वेरी में 10 से अधिक सकारात्मक अंश नहीं हो सकते।"
-
 #: free-library/includes/core/class-free-library-search-query.php:143
 msgid "Search queries may contain no more than 5 excluded fragments."
 msgstr "खोज क्वेरी में 5 से अधिक बहिष्कृत अंश नहीं हो सकते।"
@@ -23801,3 +23797,9 @@ msgstr "अनुरोधित संग्रह मौजूद नहीं
 #: free-library/includes/services/class-free-library-item-command-service.php:1105
 msgid "Every requested term must be a content category."
 msgstr "हर अनुरोधित टर्म एक सामग्री श्रेणी होना चाहिए।"
+
+#. translators: %s: product name.
+#: free-library/free-library.php:43
+#, php-format
+msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
+msgstr "%s प्लगइन निष्क्रिय रहेगा, क्योंकि इस सर्वर के PHP में mbstring एक्सटेंशन नहीं है। वेब होस्टिंग कंपनी इसे चालू कर सकती है।"

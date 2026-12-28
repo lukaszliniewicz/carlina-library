@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.195",
   "locale": "pl_PL",
-  "po_sha256": "16d7b6750af195b99eb424ea57ac4dc5c308d542b2e9ad6d37e9d69e300852b2",
+  "po_sha256": "fd3a36bdff0978c282e749e766b47eadbf710db717d2ef7e292133d4ff3fe475",
   "nplurals": 3,
   "entries": [
     {
@@ -24380,19 +24380,6 @@
       ],
       "flags": [],
       "msgstr": "Cykl dyskusyjny",
-      "msgstr_plural": null
-    },
-    {
-      "id": "70ffffa888",
-      "msgctxt": null,
-      "msgid": "Search queries may contain no more than 10 positive fragments.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "Zapytanie może zawierać najwyżej 10 fragmentów dodatnich.",
       "msgstr_plural": null
     },
     {
@@ -49591,6 +49578,23 @@
       ],
       "flags": [],
       "msgstr": "Wycofaj",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e7e6a53222",
+      "msgctxt": null,
+      "msgid": "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: product name."
+      ],
+      "files": [
+        "free-library/free-library.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "Wtyczka %s pozostaje nieaktywna, ponieważ w PHP na tym serwerze brakuje rozszerzenia mbstring. Może je włączyć firma hostingowa.",
       "msgstr_plural": null
     },
     {

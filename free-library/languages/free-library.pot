@@ -12,13 +12,19 @@ msgstr ""
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: free-library\n"
 
+#. translators: %s: product name.
+#: free-library/free-library.php:43
+#, php-format
+msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
+msgstr ""
+
 #. translators: 1: product name, 2: installed WordPress version, 3: required WordPress version.
-#: free-library/free-library.php:41
+#: free-library/free-library.php:55
 #, php-format
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:655
+#: free-library/free-library.php:673
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:337
@@ -29,23 +35,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:753
+#: free-library/free-library.php:771
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:754
+#: free-library/free-library.php:772
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:766
+#: free-library/free-library.php:784
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:786
+#: free-library/free-library.php:804
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:802
+#: free-library/free-library.php:820
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -1055,15 +1061,11 @@ msgstr ""
 msgid "Each search fragment must be no longer than 64 characters."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-search-query.php:140
-msgid "Search queries may contain no more than 10 positive fragments."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-search-query.php:143
+#: free-library/includes/core/class-free-library-search-query.php:144
 msgid "Search queries may contain no more than 5 excluded fragments."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-search-query.php:146
+#: free-library/includes/core/class-free-library-search-query.php:147
 msgid "Add a positive term or phrase when using exclusions."
 msgstr ""
 

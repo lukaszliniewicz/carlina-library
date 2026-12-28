@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.195",
   "locale": "ja",
-  "po_sha256": "d66e352caf92d77e796350e586f043d38d10e8c739f94d25a89bc942300915b2",
+  "po_sha256": "868dae86e5f5b230eb1b670fff2c59201357015d252649568e313f1cb615c086",
   "nplurals": 1,
   "entries": [
     {
@@ -24316,19 +24316,6 @@
       ],
       "flags": [],
       "msgstr": "ディスカッションシリーズ",
-      "msgstr_plural": null
-    },
-    {
-      "id": "70ffffa888",
-      "msgctxt": null,
-      "msgid": "Search queries may contain no more than 10 positive fragments.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "検索クエリに含められる肯定条件のフラグメントは10個までです。",
       "msgstr_plural": null
     },
     {
@@ -49459,6 +49446,23 @@
       ],
       "flags": [],
       "msgstr": "取り消す",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e7e6a53222",
+      "msgctxt": null,
+      "msgid": "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: product name."
+      ],
+      "files": [
+        "free-library/free-library.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "このサーバーのPHPにはmbstring拡張モジュールがないため、%sは無効のままです。ホスティング会社に有効化を依頼してください。",
       "msgstr_plural": null
     },
     {

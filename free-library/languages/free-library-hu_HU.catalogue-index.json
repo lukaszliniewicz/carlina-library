@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.195",
   "locale": "hu_HU",
-  "po_sha256": "fcc1e4ec498d13b16c8b9dc899d8b77a4c33a811f74a8c209e7c6f4f83c8a8c5",
+  "po_sha256": "5b3df1368da5f7d4798a75a3328b366775f13acdd3fbd8921c5a4daf8f36b742",
   "nplurals": 2,
   "entries": [
     {
@@ -24348,19 +24348,6 @@
       ],
       "flags": [],
       "msgstr": "Beszélgetéssorozat",
-      "msgstr_plural": null
-    },
-    {
-      "id": "70ffffa888",
-      "msgctxt": null,
-      "msgid": "Search queries may contain no more than 10 positive fragments.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "A keresés legfeljebb 10 pozitív részletet tartalmazhat.",
       "msgstr_plural": null
     },
     {
@@ -49525,6 +49512,23 @@
       ],
       "flags": [],
       "msgstr": "Visszavonás",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e7e6a53222",
+      "msgctxt": null,
+      "msgid": "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: product name."
+      ],
+      "files": [
+        "free-library/free-library.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "A(z) %s bővítmény inaktív marad, mert ezen a kiszolgálón a PHP-ból hiányzik az mbstring kiterjesztés. A tárhelyszolgáltató bekapcsolhatja.",
       "msgstr_plural": null
     },
     {

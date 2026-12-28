@@ -1,0 +1,45 @@
+<?php
+/**
+ * What the plugin says, and that it stops, where WordPress is too old or PHP lacks mbstring.
+ *
+ * Each case is a PHP of its own, because the extension cannot be taken away from this one.
+ *
+ * @package FreeLibrary
+ */
+
+// phpcs:ignoreFile -- Isolated plugin start double.
+
+declare(strict_types=1);
+
+$checks = 0;
+/** Start the plugin in a new PHP and return what an administrator reads. */
+function plugin_start( string $wordpress, string $without = '' ): string {
+	$code = <<<'PHP'
+		define( 'ABSPATH', '/' );
+		$wp_version = $argv[1];
+		$notices    = array();
+		function add_action( string $hook, callable $run ): void { $GLOBALS['notices'][ $hook ] = $run; }
+		function current_user_can(): bool { return true; }
+		function esc_html( string $text ): string { return $text; }
+		function __( string $text ): string { return $text; }
+		function plugin_dir_path(): string { throw new Exception( 'The plugin went on.' ); }
+		try { require $argv[2]; } catch ( Exception $error ) { echo $error->getMessage(); }
+		if ( isset( $notices['admin_notices'], $notices['network_admin_notices'] ) ) { $notices['admin_notices'](); }
+		PHP;
+	return trim( strip_tags( (string) shell_exec( implode( ' ', array_map( 'escapeshellarg', array( PHP_BINARY, '-d', 'disable_functions=' . $without, '-r', $code, $wordpress, dirname( __DIR__ ) . '/free-library/free-library.php' ) ) ) ) ) );
+}
+foreach (
+	array(
+		array( '6.9', '', 'The plugin went on.' ),
+		array( '6.8.3', '', 'Carlina Library requires WordPress 6.9 or later. This site runs WordPress 6.8.3, so Carlina Library is inactive until WordPress is updated.' ),
+		array( '7.2', 'mb_convert_case', 'Carlina Library stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on.' ),
+		array( '6.8.3', 'mb_convert_case', 'Carlina Library requires WordPress 6.9 or later. This site runs WordPress 6.8.3, so Carlina Library is inactive until WordPress is updated.' ),
+	) as list( $wordpress, $without, $expected )
+) {
+	$said = plugin_start( $wordpress, $without );
+	if ( $expected !== $said ) {
+		throw new RuntimeException( "WordPress {$wordpress}, without '{$without}': expected '{$expected}', got '{$said}'." );
+	}
+	++$checks;
+}
+echo "Plugin requirements: {$checks} checks passed.\n";

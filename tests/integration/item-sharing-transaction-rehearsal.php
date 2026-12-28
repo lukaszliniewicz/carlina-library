@@ -651,9 +651,11 @@ function editorial_rehearsal_item_sharing_admission( array $users ): array {
 		);
 		editorial_rehearsal_assert( is_int( $private_id ) && $private_id > 0, 'Native private item creation failed.' );
 		$private_row = editorial_rehearsal_row( $items, $private_id );
-		editorial_rehearsal_assert( $users['owner'] === (int) $private_row['author_id'] && 1 === preg_match( '/^[A-Za-z0-9_-]{32}$/D', $private_row['sharing_token'] ), 'Private item creation omitted its owner or native default token.' );
+		editorial_rehearsal_assert( $users['owner'] === (int) $private_row['author_id'] && null === $private_row['sharing_token'], 'Private item creation omitted its owner or issued a link that nobody asked for.' );
 		$results['private_item_default'] = true;
-		$revoked                         = $dispatch( $private_id, array( 'revoke_token' => true ) );
+		// A work from before links had a name and an end may still have such a link.
+		editorial_rehearsal_assert( 1 === $GLOBALS['wpdb']->update( $items, array( 'sharing_token' => str_repeat( 'earlier-', 4 ) ), array( 'id' => $private_id ) ), 'The earlier link could not be put in place.' );
+		$revoked = $dispatch( $private_id, array( 'revoke_token' => true ) );
 		editorial_rehearsal_assert( 200 === $revoked->get_status() && null === editorial_rehearsal_row( $items, $private_id )['sharing_token'], 'Native private item revocation failed.' );
 		editorial_rehearsal_assert( $private_id === $writer->update_item( $private_id, array( 'title' => 'Ordinary native edit after revocation' ) ), 'The ordinary native item edit failed.' );
 		$edited_row = editorial_rehearsal_row( $items, $private_id );
@@ -665,11 +667,11 @@ function editorial_rehearsal_item_sharing_admission( array $users ): array {
 		editorial_rehearsal_assert( '' === get_user_meta( $users['owner'], '_free_library_profile_sharing_token', true ), 'Native profile fixture unexpectedly already has a token.' );
 		$profile      = $server->dispatch( $profile_request );
 		$profile_data = $profile->get_data();
-		editorial_rehearsal_assert( 200 === $profile->get_status() && is_array( $profile_data ) && 1 === preg_match( '/^[A-Za-z0-9_-]{32}$/D', $profile_data['profile_sharing_token'] ?? '' ) && get_user_meta( $users['owner'], '_free_library_profile_sharing_token', true ) === $profile_data['profile_sharing_token'], 'Native profile token issuance failed.' );
+		editorial_rehearsal_assert( 200 === $profile->get_status() && is_array( $profile_data ) && '' === get_user_meta( $users['owner'], '_free_library_profile_sharing_token', true ), 'A private profile failed to save or issued a link that nobody asked for.' );
 		$results['private_profile_default'] = true;
 		editorial_rehearsal_assert( false !== update_user_meta( $users['owner'], '_free_library_profile_sharing_token', 'synthetic-old-profile-secret' ) && 'synthetic-old-profile-secret' === get_user_meta( $users['owner'], '_free_library_profile_sharing_token', true ), 'The legacy profile fixture token was not seeded.' );
 		$profile = $server->dispatch( $profile_request );
-		editorial_rehearsal_assert( 200 === $profile->get_status() && 'synthetic-old-profile-secret' === ( $profile->get_data()['profile_sharing_token'] ?? null ), 'A native profile update replaced its existing legacy token.' );
+		editorial_rehearsal_assert( 200 === $profile->get_status() && 'synthetic-old-profile-secret' === get_user_meta( $users['owner'], '_free_library_profile_sharing_token', true ), 'A native profile update replaced its existing legacy token.' );
 		$results['existing_profile_token_retained'] = true;
 
 		$collection_request = new WP_REST_Request( 'POST', '/' . $namespace . '/collections' );
@@ -682,13 +684,13 @@ function editorial_rehearsal_item_sharing_admission( array $users ): array {
 		$collection      = $server->dispatch( $collection_request );
 		$collection_data = (array) $collection->get_data();
 		$collection_id   = (int) ( $collection_data['id'] ?? 0 );
-		editorial_rehearsal_assert( 201 === $collection->get_status() && $collection_id > 0 && 1 === preg_match( '/^[A-Za-z0-9_-]{32}$/D', $collection_data['sharing_token'] ?? '' ) && editorial_rehearsal_row( editorial_rehearsal_table( 'collections' ), $collection_id )['sharing_token'] === $collection_data['sharing_token'], 'Native private collection token issuance failed.' );
+		editorial_rehearsal_assert( 201 === $collection->get_status() && $collection_id > 0 && null === ( $collection_data['sharing_token'] ?? null ) && null === editorial_rehearsal_row( editorial_rehearsal_table( 'collections' ), $collection_id )['sharing_token'], 'Native private collection creation failed or issued a link that nobody asked for.' );
 		$results['private_collection_default'] = true;
 		$rotate_request                        = new WP_REST_Request( 'POST', '/' . $namespace . '/collections/' . $collection_id . '/share' );
 		$rotate_request->set_body_params( array( 'rotate_token' => true ) );
 		$rotated      = $server->dispatch( $rotate_request );
 		$rotated_data = (array) $rotated->get_data();
-		editorial_rehearsal_assert( 200 === $rotated->get_status() && 1 === preg_match( '/^[A-Za-z0-9_-]{32}$/D', $rotated_data['sharing_token'] ?? '' ) && $rotated_data['sharing_token'] !== $collection_data['sharing_token'] && editorial_rehearsal_row( editorial_rehearsal_table( 'collections' ), $collection_id )['sharing_token'] === $rotated_data['sharing_token'], 'Native collection token rotation failed.' );
+		editorial_rehearsal_assert( 200 === $rotated->get_status() && 1 === preg_match( '/^[A-Za-z0-9_-]{32}$/D', $rotated_data['sharing_token'] ?? '' ) && editorial_rehearsal_row( editorial_rehearsal_table( 'collections' ), $collection_id )['sharing_token'] === $rotated_data['sharing_token'], 'Native collection token rotation failed.' );
 		$results['collection_rotation'] = true;
 
 		$intent_http_denial = static function () use ( &$intent_http_attempts ) {

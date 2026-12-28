@@ -116,7 +116,8 @@ The next steps, roughly in order:
 
 WordPress 6.9 or later and PHP 8.2 or later, with MySQL 8.0 or later, or MariaDB 10.6 or later.
 
-Most hosts already have the PHP extensions the plugin uses: `ZipArchive` and
+PHP needs its `mbstring` extension; without it the plugin stays inactive and says
+so. Most hosts already have the others that it uses: `ZipArchive` and
 `DOM` for EPUBs, `OpenSSL` for encrypted and private files, `fileinfo` for
 checking uploads and `cURL` for fetching covers and talking to Google. A few
 optional extras make it better: `Imagick` or Poppler (`pdftoppm`, `pdfinfo` and
