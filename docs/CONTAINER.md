@@ -71,7 +71,12 @@ share:
 
 ```bash
 sudo mkdir -p /media/library/nas
+sudo chmod 000 /media/library/nas
 ```
+
+The second line closes the folder while nothing is mounted there. Without it a
+scan would find it empty whenever the share is away, and take its books for
+deleted. The share brings its own permissions.
 
 Mount the share there with a line in the system's file `fstab`. For Windows
 shares and most NAS devices (SMB, package `cifs-utils`):
@@ -106,7 +111,7 @@ fetch that file again if yours is older.
 
 Under Library Management > Sources, "Add a folder" then shows `nas` beside the
 other folders. While the share cannot be reached, its books stay in the catalogue
-but do not open, and a scan ends without a change.
+but do not open.
 
 ## A name and HTTPS
 
