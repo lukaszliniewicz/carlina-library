@@ -52,7 +52,7 @@ function Copied({ label, text }: { label: string; text: string }) {
     };
     return (
         <div className="grid grid-cols-1 gap-2">
-            <pre className="m-0 max-h-60 select-all overflow-auto whitespace-pre-wrap break-all rounded-md border fl-border-border fl-bg-sunken p-3 font-mono text-sm fl-text-text">
+            <pre className="m-0 max-h-60 select-all overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] rounded-md border fl-border-border fl-bg-sunken p-3 font-mono text-sm fl-text-text">
                 {text}
             </pre>
             <button
