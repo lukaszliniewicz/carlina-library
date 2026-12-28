@@ -399,7 +399,7 @@ msgstr ""
 msgid "To stop receiving these emails, open %s"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-comment-policy.php:81
+#: free-library/includes/core/class-free-library-comment-policy.php:92
 #: src/components/comments/useCommentForm.ts:108
 msgid "Comments are switched off in this library."
 msgstr ""
@@ -1299,6 +1299,7 @@ msgstr ""
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/files/WhereFilesGo.tsx:141
 #: src/components/manage/LibrarySettings.tsx:952
+#: src/components/manage/PendingComments.tsx:123
 #: src/components/sharing/SharedPage.tsx:89
 #: src/components/sharing/SharedWork.tsx:49
 #: src/components/toc/contributions/EntryKinds.tsx:90
@@ -1613,7 +1614,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-term-input-contract.php:85
 #: free-library/includes/core/class-free-library-term-input-contract.php:170
 #: free-library/includes/core/class-free-library-term-input-contract.php:183
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:531
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:541
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:838
 msgid "Invalid data provided."
 msgstr ""
@@ -2102,9 +2103,9 @@ msgid "The author profile could not be loaded."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php:120
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:143
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1330
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1371
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:149
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1340
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1381
 #: free-library/includes/rest-api/class-free-library-rest-highlights-controller.php:181
 #: free-library/includes/rest-api/class-free-library-rest-issues-controller.php:66
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:226
@@ -2386,129 +2387,135 @@ msgstr ""
 msgid "Unique identifier for the comment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:147
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:153
 msgid "You are not allowed to moderate comments."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:150
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:415
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:156
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:425
 msgid "Please fill in all required fields."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:187
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:216
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:193
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:222
 #: free-library/includes/services/class-free-library-comment-read-service.php:288
 msgid "Could not load the comments."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:424
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:304
+#: src/components/manage/PendingComments.tsx:105
+msgid "The comment has changed in the meantime. Read it again before you approve it."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:434
 msgid "Please provide a valid rating."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:428
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:459
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:438
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:469
 msgid "The parent comment does not belong to this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:448
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:458
 msgid "The comment thread is circular."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:451
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:461
 msgid "The comment thread is too deep."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:501
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:511
 msgid "Could not load the saved comment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:596
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:628
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:797
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1379
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1396
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1404
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:606
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:638
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:807
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1389
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1406
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1414
 msgid "Comment not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:604
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:614
 msgid "Comment updated successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:702
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:712
 #: src/components/comments/CommentItem.tsx:226
+#: src/components/manage/PendingComments.tsx:94
 msgid "Comments were deleted, but public activity removal could not be verified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:720
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:730
 msgid "Comments were deleted, but the response could not be prepared."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:728
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:738
 msgid "Comment deleted successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:777
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:787
 msgid "Your comment is too long. Please shorten it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:788
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:884
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:896
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:798
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:894
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:906
 msgid "Could not save your comment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:806
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:816
 msgid "The comment tree could not be deleted safely."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:817
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:827
 msgid "Comment mutation requires an idle transaction."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:822
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:832
 msgid "Could not verify comment storage."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:825
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:835
 msgid "Comment changes require transactional storage."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:850
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:860
 msgid "Could not verify comment transaction completion."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1019
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1277
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1296
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1312
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1029
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1287
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1306
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1322
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:172
 msgid "Library item not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1112
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1122
 msgid "Could not inspect comment replies."
 msgstr ""
 
 #. translators: 1: Comment author link, 2: Library item link.
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1183
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1193
 #, php-format
 msgid "%1$s reviewed %2$s in the library"
 msgstr ""
 
 #. translators: 1: Comment author link, 2: Library item link.
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1186
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1196
 #, php-format
 msgid "%1$s commented on %2$s in the library"
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1228
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1391
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1238
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1401
 #: free-library/includes/services/class-free-library-comment-read-service.php:279
 msgid "Could not load the comment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1356
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1366
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:136
 msgid "Could not load the Library item."
 msgstr ""
@@ -8024,7 +8031,7 @@ msgstr ""
 #: src/components/manage/FilesManager.tsx:307
 #: src/components/manage/LibraryDoctor.tsx:133
 #: src/components/manage/LinksManager.tsx:141
-#: src/components/manage/PendingComments.tsx:122
+#: src/components/manage/PendingComments.tsx:146
 #: src/components/manage/sources/ChooseFolder.tsx:241
 #: src/components/manage/sources/CopyFiles.tsx:216
 #: src/components/manage/sources/LinkedFiles.tsx:252
@@ -8602,8 +8609,8 @@ msgstr ""
 #: src/components/manage/CategoryManager.tsx:238
 #: src/components/manage/CollectionManager.tsx:293
 #: src/components/manage/CollectionManager.tsx:408
-#: src/components/manage/PendingComments.tsx:65
-#: src/components/manage/PendingComments.tsx:178
+#: src/components/manage/PendingComments.tsx:69
+#: src/components/manage/PendingComments.tsx:202
 #: src/components/manage/TypeManager.tsx:146
 #: src/components/manage/TypeManager.tsx:396
 #: src/components/my-library/SavedReadingActions.tsx:69
@@ -9998,7 +10005,7 @@ msgstr ""
 
 #: src/components/form/ItemLocalizationPanel.tsx:338
 #: src/components/manage/ModerationQueue.tsx:192
-#: src/components/manage/PendingComments.tsx:170
+#: src/components/manage/PendingComments.tsx:194
 msgid "Approve"
 msgstr ""
 
@@ -14063,43 +14070,43 @@ msgstr ""
 msgid "Pending submission pages"
 msgstr ""
 
-#: src/components/manage/PendingComments.tsx:54
+#: src/components/manage/PendingComments.tsx:58
 msgid "Comments that wait for approval could not be read."
 msgstr ""
 
-#: src/components/manage/PendingComments.tsx:63
+#: src/components/manage/PendingComments.tsx:67
 msgid "Delete this comment? This cannot be undone."
 msgstr ""
 
-#: src/components/manage/PendingComments.tsx:80
+#: src/components/manage/PendingComments.tsx:83
 msgid "Approved. Everybody can see it now."
 msgstr ""
 
-#: src/components/manage/PendingComments.tsx:81
+#: src/components/manage/PendingComments.tsx:93
 msgid "Deleted."
 msgstr ""
 
-#: src/components/manage/PendingComments.tsx:86
+#: src/components/manage/PendingComments.tsx:109
 msgid "That did not work. Look at the list and try again."
 msgstr ""
 
-#: src/components/manage/PendingComments.tsx:96
+#: src/components/manage/PendingComments.tsx:120
 msgid "Comments"
 msgstr ""
 
 #. translators: %d: number of comments.
-#: src/components/manage/PendingComments.tsx:104
+#: src/components/manage/PendingComments.tsx:128
 #, js-format
 msgid "%d comment waits for approval."
 msgid_plural "%d comments wait for approval."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/PendingComments.tsx:112
+#: src/components/manage/PendingComments.tsx:136
 msgid "No comment waits for approval."
 msgstr ""
 
-#: src/components/manage/PendingComments.tsx:147
+#: src/components/manage/PendingComments.tsx:171
 msgid "It was approved before, and its author has changed it."
 msgstr ""
 

@@ -23403,3 +23403,8 @@ msgstr ""
 #: src/components/sharing/linkWords.ts:18
 msgid "rests: this is not published, or whoever made the link may not share it any more"
 msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:304
+#: src/components/manage/PendingComments.tsx:105
+msgid "The comment has changed in the meantime. Read it again before you approve it."
+msgstr ""
