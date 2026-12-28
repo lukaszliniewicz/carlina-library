@@ -5087,10 +5087,12 @@ class Free_Library_MCP_Server {
 		if ( (int) $raw['status'] < 400 && isset( $operation['answer'] ) ) {
 			$data = call_user_func( $operation['answer'], $data );
 			if ( $data instanceof WP_Error ) {
-				$raw['status'] = (int) ( ( (array) $data->get_error_data() )['status'] ?? 500 );
+				$detail        = (array) $data->get_error_data();
+				$raw['status'] = (int) ( $detail['status'] ?? 500 );
 				$data          = array(
 					'code'    => (string) $data->get_error_code(),
 					'message' => $data->get_error_message(),
+					'data'    => $detail,
 				);
 			}
 		}

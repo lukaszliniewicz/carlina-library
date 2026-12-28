@@ -64,7 +64,9 @@ export async function readSnapshot(client: SetupApiClient): Promise<Snapshot> {
 export const isQuick = ({ run }: Snapshot, answers: Answers): boolean =>
     answers.kind === 'personal_vault' &&
     !answers.detailed &&
-    (run.status === 'open' || (run.status === 'begun' && run.type === 'personal_vault'));
+    // Begun without a type: it broke off before its first stage, and any type can go on with it.
+    (run.status === 'open' ||
+        (run.status === 'begun' && (run.type ?? answers.kind) === 'personal_vault'));
 
 const pageStage = (operation: AdoptionOperationAny) =>
     operation.command_version === 1 ? undefined : operation.catalogue_page;

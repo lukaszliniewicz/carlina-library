@@ -45,6 +45,7 @@ export function Quick({
                     label={__('Name', 'free-library')}
                     value={answers.name}
                     error={nameError}
+                    readOnly={working}
                     onChange={(name) => change({ name })}
                 />
             </div>

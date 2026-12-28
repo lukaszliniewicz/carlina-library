@@ -255,7 +255,8 @@ export function readAnswers(): { answers: Answers; step: Step } | null {
                       )
                     : {},
                 setIn: typeof setIn === 'string' ? setIn : null,
-                detailed: kept.answers.detailed === true,
+                // Kept before there was a short way: these answers were given to all of the questions.
+                detailed: kept.answers.detailed !== false,
             },
         };
     } catch {

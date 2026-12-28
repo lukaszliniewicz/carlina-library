@@ -53,7 +53,8 @@ final class Run_WPDB {
 	public array $rows        = array();
 	public int $writes        = 0;
 	public ?int $dies_after   = null;
-	private bool $locked      = false;
+	/** @var array<string,bool> */
+	private array $locks      = array();
 
 	/** The activation marker is only read through a query that is a string. */
 	public function prepare( string $query, mixed ...$args ): array|string {
@@ -68,11 +69,11 @@ final class Run_WPDB {
 
 	public function get_var( array $prepared ): ?string {
 		if ( str_contains( $prepared['query'], 'GET_LOCK' ) ) {
-			$free         = ! $this->locked;
-			$this->locked = true;
+			$free                                = ! isset( $this->locks[ $prepared['args'][0] ] );
+			$this->locks[ $prepared['args'][0] ] = true;
 			return $free ? '1' : '0';
 		}
-		$this->locked = false;
+		unset( $this->locks[ $prepared['args'][0] ] );
 		return '1';
 	}
 
@@ -214,17 +215,19 @@ const RUN_ROLES = array(
 	'editor'        => array( 'name' => 'Editor' ),
 	'contributor'   => array( 'name' => 'Contributor' ),
 	'subscriber'    => array( 'name' => 'Subscriber' ),
+	// WordPress takes this name, the stage that gives the roles their part does not.
+	'custom.role'   => array( 'name' => 'Custom' ),
 );
 function wp_roles(): object {
+	$meanwhile            = Run_World::$meanwhile;
+	Run_World::$meanwhile = null;
+	if ( $meanwhile ) {
+		$meanwhile();
+	}
 	return new class() {
 		/** @var array<string,array{name:string}> */
 		public array $roles = RUN_ROLES;
 		public function is_role( string $role ): bool {
-			$meanwhile            = Run_World::$meanwhile;
-			Run_World::$meanwhile = null;
-			if ( $meanwhile ) {
-				$meanwhile();
-			}
 			return isset( $this->roles[ $role ] );
 		}
 	};
@@ -327,7 +330,7 @@ run_reset();
 run_page( 10, 'Books', '[free_library]' );
 $open = Free_Library_Setup_Run::status();
 run_assert( 'open' === $open['status'] && null === $open['type'] && null === $open['name'] && null === $open['audience'] && null === $open['page'], 'A new site is open and nothing is set.' );
-run_assert( array( 'types', 'pages', 'roles' ) === array_keys( $open['choices'] ) && array( array( 'id' => 10, 'title' => 'Books' ) ) === $open['choices']['pages'], 'The pages that show the catalogue are offered.' );
+run_assert( array( 'types', 'page', 'pages', 'roles' ) === array_keys( $open['choices'] ) && array( array( 'id' => 10, 'title' => 'Books' ) ) === $open['choices']['pages'], 'The pages that show the catalogue are offered.' );
 run_assert( array( 'type' => 'personal_vault', 'audience_fixed' => true, 'audience' => 'members' ) === $open['choices']['types'][0] && false === $open['choices']['types'][1]['audience_fixed'], 'The types say whether the audience is fixed.' );
 run_assert( array( 'administrators', 'managers', 'members' ) === array_column( $open['choices']['roles']['organization_library'], 'assignment' ) && 'editor' === $open['choices']['roles']['organization_library'][1]['suggested'], 'The roles of each type, with the suggested one.' );
 
@@ -367,6 +370,7 @@ $refusals = array(
 	array( $vault + array( 'roles' => array( 'managers' => 'editor' ) ), 'roles' ),
 	array( $org + array( 'roles' => array( 'managers' => 'administrator' ) ), 'roles' ),
 	array( $vault + array( 'roles' => 'owner' ), 'roles' ),
+	array( $org + array( 'roles' => array( 'managers' => 'custom.role' ) ), 'roles' ),
 	array( $vault + array( 'sources' => 'folder' ), 'sources' ),
 );
 $before = $wpdb->rows;
@@ -528,16 +532,36 @@ unset( $short['audience'], $short['summary'] );
 $done = Free_Library_Setup_Run::run( $short, 1 );
 run_assert( ! is_wp_error( $done ) && 'readers_sign_in' === $done['audience'], 'What is recorded need not be said again.' );
 
-// Two at once: the one that comes second changes nothing of a library that was finished while its answers were checked.
+// The page that is taken without an answer is the one that is named: the present one before the first in the list.
 run_reset();
-Run_World::$meanwhile = static function () use ( $vault ): void {
-	$first = Free_Library_Setup_Run::run( $vault, 1 );
-	run_assert( ! is_wp_error( $first ) && 'finished' === $first['status'], 'the first of two finishes' );
-	$GLOBALS['finished'] = $GLOBALS['wpdb']->rows;
+run_assert( null === Free_Library_Setup_Run::status()['choices']['page'], 'without a page there is none to name' );
+run_page( 10, 'Books', '[free_library]' );
+run_page( 20, 'Reading room', '[free_library]' );
+$wpdb->rows['free_library_page_id'] = '20';
+run_assert( array( 'id' => 20, 'title' => 'Reading room' ) === Free_Library_Setup_Run::status()['choices']['page'] && 20 === Free_Library_Setup_Run::check( $vault, 1 )['page'], 'the present page is named and taken' );
+$wpdb->rows['free_library_page_id'] = '0';
+run_assert( 10 === Free_Library_Setup_Run::status()['choices']['page']['id'] && 10 === Free_Library_Setup_Run::check( $vault, 1 )['page'], 'else the first that shows the catalogue' );
+
+// Two at once: while one runs, also between its first two records, another one is turned away and changes nothing.
+run_reset();
+$second               = null;
+Run_World::$meanwhile = static function () use ( $org, &$second ): void {
+	$before = $GLOBALS['wpdb']->rows;
+	$second = Free_Library_Setup_Run::run( $org, 1 );
+	run_assert( $before === $GLOBALS['wpdb']->rows, 'the second writes nothing' );
 };
-$second = Free_Library_Setup_Run::run( $org, 1 );
-run_assert( is_wp_error( $second ) && $GLOBALS['finished'] === $wpdb->rows, 'the second is refused and writes nothing: ' . ( is_wp_error( $second ) ? $second->get_error_code() : 'it ran' ) );
-run_assert( 'finished' === run_status() && ! Free_Library_Setup_Run::is_begun(), 'and the library stays as it was made' );
+$first = Free_Library_Setup_Run::run( $vault, 1 );
+run_refused( $second, 'busy', 'the second is told that another one is under way' );
+run_assert( ! is_wp_error( $first ) && 'finished' === $first['status'] && 'My books' === $first['name'] && 'personal_vault' === $first['type'], 'the first finishes with its own answers' );
+run_refused( Free_Library_Setup_Run::run( $org, 1 ), 'finished', 'and lets the next one in, which finds the library finished' );
+
+// The advanced screen does not wait for this routine: what it saved in the meantime stays.
+run_reset();
+Run_World::$meanwhile = static function (): void {
+	run_configure();
+	$GLOBALS['saved'] = $GLOBALS['wpdb']->rows;
+};
+run_assert( is_wp_error( Free_Library_Setup_Run::run( $vault, 1 ) ) && $GLOBALS['saved'] === $wpdb->rows, 'what somebody saved while the answers were checked is not written over' );
 
 // A setup that broke off before its first stage is a begun one, although nothing stands in the journal.
 run_reset();

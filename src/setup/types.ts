@@ -431,8 +431,8 @@ export interface SetupRun {
     type: string | null;
     name: string | null;
     page: { id: number; title: string } | null;
-    /** The pages that show the catalogue already, while there is something to choose. */
-    pages: { id: number; title: string }[];
+    /** The page that the setup takes when nothing is said. Nothing: it makes one. */
+    defaultPage: { id: number; title: string } | null;
 }
 
 export interface SetupApiClient {

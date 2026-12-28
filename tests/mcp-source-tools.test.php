@@ -550,7 +550,7 @@ if ( ! class_exists( 'Free_Library_Setup_Run', false ) ) {
 		}
 		/** @return array<string,mixed>|WP_Error */
 		public static function check( array $answers, int $actor ) {
-			return 'x' === ( $answers['name'] ?? '' ) ? new WP_Error( 'free_library_setup_invalid_answer', 'No such name.', array( 'status' => 400 ) ) : array( 'completed' => $answers['name'] );
+			return 'x' === ( $answers['name'] ?? '' ) ? new WP_Error( 'free_library_setup_invalid_answer', 'No such name.', array( 'status' => 400, 'field' => 'name' ) ) : array( 'completed' => $answers['name'] );
 		}
 	}
 }
@@ -576,7 +576,7 @@ mcp_assert( 'Connect the books with library_sources.' === ( $call['reply']['next
 $call = $source_call( 'library_setup', array( 'action' => 'run', 'dry_run' => true ) + $answers );
 mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && 'Books' === ( $call['reply']['completed'] ?? null ), 'A preview only reads and shows the completed answers: ' . $call['text'] );
 $call = $source_call( 'library_setup', array( 'action' => 'run', 'name' => 'x', 'dry_run' => true ) );
-mcp_assert( true === $call['result']['isError'] && str_contains( $call['text'], 'No such name' ), 'A preview says what the run would refuse: ' . $call['text'] );
+mcp_assert( true === $call['result']['isError'] && str_contains( $call['text'], 'No such name' ) && 'name' === ( $call['reply']['field'] ?? null ), 'A preview says what the run would refuse, and which answer: ' . $call['text'] );
 foreach (
 	array(
 		array( array( 'action' => 'status', 'name' => 'x' ), 'does not take: name' ),

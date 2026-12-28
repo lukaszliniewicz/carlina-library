@@ -76,11 +76,13 @@ export function TextField({
     label,
     value,
     error,
+    readOnly = false,
     onChange,
 }: {
     label: string;
     value: string;
     error: string;
+    readOnly?: boolean;
     onChange: (value: string) => void;
 }) {
     const id = useId();
@@ -94,6 +96,7 @@ export function TextField({
                 type="text"
                 className={inputClass}
                 value={value}
+                readOnly={readOnly}
                 required
                 aria-invalid={error !== ''}
                 aria-describedby={error ? `${id}-error` : undefined}

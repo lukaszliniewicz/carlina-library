@@ -175,19 +175,19 @@ class Site {
     end: 'finished' | 'stuck' | null = null;
     /** What was asked of the setup in one go. */
     asked: unknown[] = [];
+    /** Until when the setup in one go takes. */
+    busy: Promise<void> = Promise.resolve();
 
     private standing(): SetupRun {
         const begun = this.operation || this.state.installation.setup_status === 'configured';
-        const of = (each: { page_id: number; title: string }) => ({
-            id: each.page_id,
-            title: each.title,
-        });
+        const pages = this.pages.map(({ page_id: id, title }) => ({ id, title }));
         return {
             status: this.end ?? (begun ? 'begun' : 'open'),
-            type: this.operation?.preset_id ?? (begun ? 'personal_vault' : null),
+            type: this.operation?.preset_id ?? null,
             name: this.presentation?.catalogue_name ?? null,
             page: this.end === 'finished' ? { id: 40, title: 'Catalogue' } : null,
-            pages: this.pages.map(of),
+            defaultPage:
+                pages.find(({ id }) => id === this.catalogue) ?? pages[0] ?? null,
         };
     }
 
@@ -197,6 +197,7 @@ class Site {
             getRun: async () => this.standing(),
             runSetup: async (answers) => {
                 this.asked.push(answers);
+                await this.busy;
                 this.state = {
                     ...this.state,
                     installation: { ...this.state.installation, setup_status: 'configured' },
@@ -679,6 +680,33 @@ test('it has a name to begin with, and says which page the catalogue has', async
     await press('Continue');
     expect(host.querySelector('input')?.value).toBe('My library');
     expect(host.textContent).toContain(`The catalogue opens on the page “${PAGES[0]!.title}”.`);
+    site.catalogue = PAGES[1]!.page_id;
+    await reopen();
+    expect(host.textContent).toContain(`The catalogue opens on the page “${PAGES[1]!.title}”.`);
+});
+
+test('the name stands still while the library is set up', async () => {
+    let ready = () => {};
+    site.busy = new Promise((resolve) => (ready = resolve));
+    await open();
+    await pick('Just for me');
+    await press('Continue');
+    await press('Set up my library');
+    expect(buttons().some((each) => each.textContent === 'Setting up…')).toBe(true);
+    expect(host.querySelector('input')?.readOnly).toBe(true);
+    await act(async () => ready());
+    expect(title()).toBe('My library is ready');
+});
+
+test('answers from before there was a short way keep all of their questions', async () => {
+    await open();
+    await pick('Just for me');
+    await press('Continue');
+    const kept = JSON.parse(window.sessionStorage.getItem('free-library-guided-setup')!);
+    delete kept.answers.detailed;
+    window.sessionStorage.setItem('free-library-guided-setup', JSON.stringify(kept));
+    await reopen();
+    expect(host.querySelectorAll('nav li')).toHaveLength(7);
 });
 
 test('a setup that broke off goes on with the same button, also after the page was left', async () => {

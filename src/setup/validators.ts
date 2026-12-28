@@ -1910,13 +1910,11 @@ export const validateSetupRun = (value: unknown): SetupRun | null => {
         (each) => each === value.status,
     );
     if (!status) return null;
-    const listed =
-        isRecord(value.choices) && Array.isArray(value.choices.pages) ? value.choices.pages : [];
     return {
         status,
         type: typeof value.type === 'string' ? value.type : null,
         name: typeof value.name === 'string' ? value.name : null,
         page: runPage(value.page),
-        pages: listed.flatMap((each) => runPage(each) ?? []),
+        defaultPage: isRecord(value.choices) ? runPage(value.choices.page) : null,
     };
 };

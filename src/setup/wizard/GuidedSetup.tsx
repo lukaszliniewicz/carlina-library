@@ -497,7 +497,7 @@ export function GuidedSetup({
                         answers={answers}
                         change={change}
                         nameError={checked ? errors.name : ''}
-                        page={(snapshot.run.page ?? snapshot.run.pages[0])?.title ?? ''}
+                        page={snapshot.run.defaultPage?.title ?? ''}
                         working={working !== null}
                         onBack={locked ? null : () => go('kind')}
                         onDetails={() => {

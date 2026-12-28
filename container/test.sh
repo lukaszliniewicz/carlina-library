@@ -112,7 +112,7 @@ answer() { curl -s --data-urlencode "log=$1" --data-urlencode pwd=wrong "$U/wp-l
 is 'the login does not tell who exists' "$(answer nobody)" "$(answer owner)"
 is 'the owner may use both' 200 "$(status -u "owner:$APP" "$U/wp-json/wp/v2/users")"
 login="$(curl -s "$U/wp-login.php")"
-is 'the login page has no way that leads back to it, and no bare language codes' 0 "$(grep -c -e '<p id="backtoblog">[^<]*<a' -e 'language-switcher' <<<"$login")"
+is 'the login page has no way that leads back to it, and no bare language codes' 0 "$(tr '\n' ' ' <<<"$login" | grep -c -e '<p id="backtoblog">[^<]*<a' -e 'language-switcher')"
 
 echo '-- The setup in one command'
 page="$(one exec -T library library wp post list --post_type=page --name=library --field=ID)"

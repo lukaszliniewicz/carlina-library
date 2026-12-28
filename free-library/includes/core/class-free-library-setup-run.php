@@ -75,7 +75,7 @@ final class Free_Library_Setup_Run {
 			$reply['page'] = self::current_page();
 		}
 		if ( self::STATUS_OPEN === $status || self::STATUS_BEGUN === $status ) {
-			$choices = self::choices();
+			$choices = self::choices( $found['operation'] );
 			if ( is_wp_error( $choices ) ) {
 				return $choices;
 			}
@@ -118,11 +118,35 @@ final class Free_Library_Setup_Run {
 	/**
 	 * Set the library up, or go on with a run of the same kind that broke off.
 	 *
+	 * One run at a time: the name and the summary are saved before there is an
+	 * operation, so a second run could put its own under the first one's stages.
+	 *
 	 * @param array<array-key,mixed> $answers As for check().
 	 * @param int                    $actor   The current user, who must manage the site.
 	 * @return array<string,mixed>|WP_Error Where the setup stands afterwards, as status().
 	 */
 	public static function run( array $answers, int $actor ): array|WP_Error {
+		global $wpdb;
+		// GET_LOCK names are server-wide: database and prefix scope this one.
+		$lock = 'free_library_setup_run_' . substr( hash( 'sha256', ( defined( 'DB_NAME' ) ? (string) DB_NAME : '' ) . '|' . $wpdb->prefix ), 0, 16 );
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) {
+			return new WP_Error( 'free_library_setup_busy', __( 'Another setup is under way. Try again in a moment.', 'free-library' ), array( 'status' => 409 ) );
+		}
+		try {
+			return self::run_alone( $answers, $actor );
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+	}
+
+	/**
+	 * The run itself, while no other one goes on.
+	 *
+	 * @param array<array-key,mixed> $answers As for check().
+	 * @param int                    $actor   The current user.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	private static function run_alone( array $answers, int $actor ): array|WP_Error {
 		$checked = self::checked( $answers, $actor );
 		if ( is_wp_error( $checked ) ) {
 			return $checked;
@@ -400,6 +424,10 @@ final class Free_Library_Setup_Run {
 		if ( is_wp_error( $candidates ) ) {
 			return $candidates;
 		}
+		$usable = Free_Library_Setup_Adoption_Role_Capability::role_slugs();
+		if ( is_wp_error( $usable ) ) {
+			return $usable;
+		}
 		$recorded = array();
 		foreach ( $operation['role_capability']['assignments'] ?? array() as $assignment ) {
 			$recorded[ $assignment['assignment_key'] ] = $assignment['role_slug'];
@@ -411,7 +439,7 @@ final class Free_Library_Setup_Run {
 		foreach ( $candidates['assignments'] as $assignment ) {
 			$key  = $assignment['assignment_key'];
 			$role = $answer[ $key ] ?? $recorded[ $key ] ?? $assignment['suggested_role_slug'];
-			if ( ! is_string( $role ) || ! wp_roles()->is_role( $role ) ) {
+			if ( ! in_array( $role, $usable, true ) ) {
 				/* translators: %s: what somebody does in the library, such as "managers". */
 				return self::invalid( 'roles', sprintf( __( 'Choose a role that this site has for "%s".', 'free-library' ), $key ) );
 			}
@@ -435,7 +463,7 @@ final class Free_Library_Setup_Run {
 	 * Save the details, then plan and apply who can see the library.
 	 *
 	 * @param array{type:string,name:string,summary:string,audience:string,page:int|string,roles:array<string,string>} $answers Completed answers.
-	 * @param array<string,mixed>                                                                                      $state   The setup state that the answers were checked against: when another run changed it since, this one ends here.
+	 * @param array<string,mixed>                                                                                      $state   The setup state that the answers were checked against: when somebody changed it since, the run ends here.
 	 * @return array<string,mixed>|WP_Error The operation.
 	 */
 	private static function begin( array $answers, array $state ): array|WP_Error {
@@ -725,15 +753,18 @@ final class Free_Library_Setup_Run {
 	}
 
 	/**
-	 * What can be answered here.
+	 * What can be answered here, and the page that is taken without an answer.
 	 *
+	 * @param array<string,mixed>|null $operation Active operation.
 	 * @return array<string,mixed>|WP_Error
 	 */
-	private static function choices(): array|WP_Error {
+	private static function choices( ?array $operation ): array|WP_Error {
 		$pages = Free_Library_Setup_Adoption_Page::candidates();
 		if ( is_wp_error( $pages ) ) {
 			return $pages;
 		}
+		$page = self::chosen_page( null, $operation );
+		$page = is_int( $page ) ? get_post( $page ) : null;
 		$types = array();
 		$roles = array();
 		foreach ( self::TYPES as $type ) {
@@ -763,6 +794,10 @@ final class Free_Library_Setup_Run {
 		}
 		return array(
 			'types' => $types,
+			'page'  => null === $page ? null : array(
+				'id'    => (int) $page->ID,
+				'title' => Free_Library_Setup_Adoption_Page::bounded_title( $page->post_title ),
+			),
 			'pages' => array_map(
 				static fn( array $page ): array => array(
 					'id'    => $page['page_id'],

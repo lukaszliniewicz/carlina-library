@@ -2399,7 +2399,7 @@ You can create entirely new resource types (e.g., "Thesis", "Map", "Data Set") v
 
 Administrators only. It does the whole guided setup from one set of answers, through the same stages and services as the `/setup/adoption` routes. `wp free-library setup` and the MCP tool `library_setup` use the same routine.
 
-`GET` answers `status` (`open`, `begun`, `finished`, `unavailable`, `stuck`), `type`, `name`, `audience` and `page` (`id`, `title`, `url`), each null while not set. While the setup is `open` or `begun` it adds `choices`: `types` (`type`, `audience_fixed`, `audience`), `pages` (`id`, `title`) and `roles` per type (`assignment`, `suggested`, `roles` with `slug` and `name`).
+`GET` answers `status` (`open`, `begun`, `finished`, `unavailable`, `stuck`), `type`, `name`, `audience` and `page` (`id`, `title`, `url`), each null while not set. While the setup is `open` or `begun` it adds `choices`: `types` (`type`, `audience_fixed`, `audience`), `page` (the one that is taken without an answer, or null for a new one), `pages` (`id`, `title`) and `roles` per type (`assignment`, `suggested`, `roles` with `slug` and `name`).
 
 `POST` takes these fields and no others, and answers like `GET`:
 
@@ -2418,9 +2418,11 @@ Every answer is checked before the first write. A run that broke off goes on whe
 | `free_library_setup_unavailable`    | 409    | This installation has no guided setup.                             |
 | `free_library_setup_stuck`          | 409    | The unfinished setup has to be settled on the advanced screen.     |
 | `free_library_setup_invalid_answer` | 400    | An answer is missing or cannot be used; `data.field` names it.     |
-| `free_library_setup_forbidden`      | 403    | The actor is not the current user or does not manage the site.     |
+| `free_library_setup_busy`           | 409    | Another run is under way.                                          |
+| `rest_not_logged_in`                | 401    | Nobody is signed in.                                               |
+| `rest_forbidden`                    | 403    | The account does not manage the site.                              |
 
-A stage can also fail with the code of the service behind it, such as `free_library_setup_adoption_*`.
+The command and the MCP tool refuse such an account with `free_library_setup_forbidden`. A stage can also fail with the code of the service behind it, such as `free_library_setup_adoption_*`.
 
 ## 7.1 The `type_config` Object
 
