@@ -359,6 +359,10 @@ $GLOBALS['fallback_result']['items'] = array_fill( 0, 11, $item );
 $GLOBALS['fallback_context']['page'] = 3;
 $catalogue                           = free_library_public_fallback_data( 'catalogue', null );
 fallback_assert( 10 === count( $catalogue['entries'] ), 'The eleventh row is only a pagination sentinel.' );
+$shown  = free_library_render_public_fallback( $catalogue );
+$hidden = free_library_render_public_fallback( array( 'intro_hidden' => true ) + $catalogue );
+fallback_assert( false === $catalogue['intro_hidden'] && str_contains( $shown, '<h1>Configured Library</h1>' ) && str_contains( $shown, '<p>' . $catalogue['summary'] . '</p>' ), 'The catalogue has its heading and introduction.' );
+fallback_assert( str_contains( $hidden, '<h1 class="screen-reader-text">Configured Library</h1>' ) && ! str_contains( $hidden, $catalogue['summary'] ) && str_contains( $hidden, '<li>' ), 'A hidden introduction leaves the heading to screen readers, and the works.' );
 fallback_assert(
 	array(
 		'limit'                   => 11,

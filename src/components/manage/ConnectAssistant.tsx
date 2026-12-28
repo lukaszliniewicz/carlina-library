@@ -92,7 +92,12 @@ export default function ConnectAssistant() {
     const load = useCallback(async () => {
         setFailure('');
         try {
-            setAssistants(await client.list());
+            const found = await client.list();
+            // One that was connected while the list was on its way stays in it.
+            setAssistants((before) => [
+                ...found,
+                ...(before ?? []).filter(({ uuid }) => !found.some((each) => each.uuid === uuid)),
+            ]);
         } catch (error) {
             setFailure(reason(error));
         }

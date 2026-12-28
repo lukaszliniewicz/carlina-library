@@ -41,11 +41,11 @@ the internet and without open ports.
 3. On the server:
 
     ```bash
-    tailscale serve --bg 8080
+    sudo tailscale serve --bg 8080
     ```
 
     It answers with an address like `https://server.your-tailnet.ts.net` and stays
-    on after a restart. `tailscale serve reset` takes it back.
+    on after a restart. `sudo tailscale serve reset` takes it back.
 
 4. Put that address into `.env` and start the library again:
 

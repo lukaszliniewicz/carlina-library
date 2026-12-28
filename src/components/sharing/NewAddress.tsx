@@ -50,7 +50,7 @@ export function NewAddress({ label, url }: { label: string; url: string }) {
             <p role="status" className="m-0 mt-1 text-xs fl-text-muted">
                 {said}
             </p>
-            <ReachNote />
+            <ReachNote url={url} />
         </div>
     );
 }

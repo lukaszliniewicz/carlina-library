@@ -16,7 +16,8 @@ const mockSettings = {
 const mockConfirm = jest.fn<(options: unknown) => Promise<boolean>>();
 const mockNotify = jest.fn();
 const mockCalls: Call[] = [];
-let mockAnswer: (call: Call) => { status?: number; data: unknown };
+type Answer = { status?: number; data: unknown };
+let mockAnswer: (call: Call) => Answer | Promise<Answer>;
 
 jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
 jest.mock('../../../contexts/NotificationsContext', () => {
@@ -30,7 +31,7 @@ jest.mock('../../../utils/libraryRestTransport', () => ({
     libraryRestTransport: async ({ restUrl, method, path, data }: Call) => {
         const call = { restUrl, method, path, ...(data === undefined ? {} : { data }) };
         mockCalls.push(call);
-        const { status = 200, data: body } = mockAnswer(call);
+        const { status = 200, data: body } = await mockAnswer(call);
         return { ok: status < 400, status, data: body, headers: { get: () => null } };
     },
 }));
@@ -129,6 +130,22 @@ test('gives every program what it needs, once', async () => {
     });
     await press('Done');
     expect(host.textContent).not.toContain('Basic');
+    expect(host.textContent).toContain('Laptop');
+});
+
+test('keeps an assistant that was connected before the list arrived', async () => {
+    const usual = mockAnswer;
+    let arrive!: (answer: Answer) => void;
+    const list = new Promise<Answer>((resolve) => (arrive = resolve));
+    mockAnswer = (call) =>
+        call.method === 'GET' && !call.path.startsWith('users/me?') ? list : usual(call);
+    await show();
+    mockAnswer = usual;
+    await enter('Laptop');
+    await press('Connect an assistant');
+    await act(async () => arrive({ data: [password('one', 'Desk')] }));
+    await press('Done');
+    expect(host.textContent).toContain('Desk');
     expect(host.textContent).toContain('Laptop');
 });
 

@@ -95,7 +95,9 @@ For NFS (package `nfs-common` or `nfs-utils`):
 ```
 
 On systems with SELinux add `context=system_u:object_r:container_file_t:s0` to
-the options. `sudo mount -a` mounts it at once. Then set in `.env`, and run
+the options, and label the folder around the share as well:
+`sudo chcon -t container_file_t /media/library`. `sudo mount -a` mounts the share
+at once. Then set in `.env`, and run
 `./library start` again:
 
 ```bash
@@ -108,6 +110,10 @@ because the NAS wakes up after the server. Without it the library has to be
 started again each time. It works on Linux, and with a `compose.yaml` from
 1.7.197 or later: an update brings a new image, not a new `compose.yaml`, so
 fetch that file again if yours is older.
+
+If Docker then says that the path "is not a shared or slave mount", which happens
+on systems without systemd, run `sudo mount --make-rshared /` before you start the
+library, and once after every restart of the server.
 
 Under Library Management > Sources, "Add a folder" then shows `nas` beside the
 other folders. While the share cannot be reached, its books stay in the catalogue
