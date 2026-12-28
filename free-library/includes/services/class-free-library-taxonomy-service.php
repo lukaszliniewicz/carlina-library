@@ -74,6 +74,8 @@ class Free_Library_Taxonomy_Service {
 			$open    = 'public' === (string) get_option( 'free_library_catalogue_visibility', 'public' ) ? array( '', 'default', 'public', 'public_view_private_access' ) : array( 'public', 'public_view_private_access' );
 			$reach   = Free_Library_Account_Reach::works_sql( 'i', $account, $open );
 			if ( null !== $reach ) {
+				// What is kept for members is counted as well, as far as the account sees it.
+				$levels = "'', 'default', 'public', 'public_view_private_access', 'members_only'";
 				$within = ' AND ' . $reach['sql'];
 				$values = array_merge( $reach['query_params'], $values );
 				if ( 'content_category' === $taxonomy ) {
@@ -81,6 +83,9 @@ class Free_Library_Taxonomy_Service {
 					$used   = ' HAVING COUNT(DISTINCT i.id) > 0' . ( array() === $chosen ? '' : ' OR t.term_id IN (' . implode( ',', array_fill( 0, count( $chosen ), '%d' ) ) . ')' );
 					$values = array_merge( $values, $chosen );
 				}
+			}
+			if ( Free_Library_Account_Reach::was_unread() ) {
+				return $failure;
 			}
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Registry-owned identifiers and internal discovery predicates; their numbers and the taxonomy are prepared.
 			$sql      = $db->prepare(

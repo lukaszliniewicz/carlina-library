@@ -701,7 +701,7 @@ class Free_Library_Item_Command_Service {
 		// Whom a limited account is not told of is not there for it (ADR-0220).
 		$untold = array();
 		if ( 'authors' === $family ) {
-			$untold = Free_Library_Policy_Service::untold_authors( array_map( static fn( $entry ) => (int) $entry['author_id'], $normalized['values'] ), (int) $row->id, 0, (int) $actor_id );
+			$untold = Free_Library_Policy_Service::untold_authors( array_map( static fn( $entry ) => (int) $entry['author_id'], $normalized['values'] ), (int) $row->id, (int) ( $row->parent_id ?? 0 ), (int) $actor_id );
 		} elseif ( 'taxonomies' === $family ) {
 			$untold = Free_Library_Policy_Service::untold_categories( array_map( 'intval', $normalized['values'] ), (int) $row->id, (int) $actor_id );
 		}

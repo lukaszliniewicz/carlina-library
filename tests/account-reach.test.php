@@ -257,7 +257,8 @@ $check( 'authors are those of its works', array( 1, 2, 3, 5, 6, 7, 8, 11, 14, 15
 $check( 'a shelf that is not told of is asked for as if it were not there', array( 1, 6 ), Free_Library_Account_Reach::told( array( 1, 3, 5, 6, 99 ) ) );
 $check( 'also when none of them is told of', array( 0 ), Free_Library_Account_Reach::told( array( 5 ) ) );
 $check( 'authors out of reach are not there when named by number, unless they stand on the work', array( array( 4, 99 ), array( 99 ) ), array( Free_Library_Policy_Service::untold_authors( array( 1, 4, 99 ), 0 ), Free_Library_Policy_Service::untold_authors( array( 1, 4, 99 ), 4 ) ) );
-$check( 'a part may name whoever stands on the whole', array( 99 ), Free_Library_Policy_Service::untold_authors( array( 4, 99 ), 0, 4 ) );
+$wpdb->exec( "INSERT INTO wp_free_library_items (id, title, slug, status, visibility, author_id) VALUES (30, 'Own draft', 'own-draft', 'draft', 'private', 3); INSERT INTO wp_free_library_authors VALUES (30, 'Author of 30'); INSERT INTO wp_free_library_item_author_relationships VALUES (30, 30)" );
+$check( 'a part may name whoever stands on the whole, if the account sees that', array( array( 99 ), array( 4, 99 ) ), array( Free_Library_Policy_Service::untold_authors( array( 30, 99 ), 0, 30 ), Free_Library_Policy_Service::untold_authors( array( 4, 99 ), 0, 4 ) ) );
 $wpdb->exec( "UPDATE wp_free_library_items SET visibility = 'private' WHERE id = 4" );
 $check( 'a work made private while it is asked for does not open by that', false, Free_Library_Policy_Service::decide_item_metadata_view( $rows[4] )['allowed'] );
 $wpdb->exec( "UPDATE wp_free_library_items SET visibility = 'public' WHERE id = 4" );
@@ -299,6 +300,42 @@ foreach ( array( 'what lies beneath a shelf' => 'SELECT id FROM `wp_free_library
 	$wpdb->fault = '';
 	$check( 'and is asked again', array( 'legacy_item_metadata_denied', true ), array( Free_Library_Policy_Service::decide_item_metadata_view( $rows[4] )['reason']['code'], Free_Library_Policy_Service::decide_item_metadata_view( $rows[1] )['allowed'] ) );
 }
+// What cannot be read is an error, and never an empty list.
+Free_Library_Account_Reach::set( 3, $reach );
+$wpdb->fault = 'SELECT id FROM `wp_free_library_collections`';
+$check(
+	'a list says that it could not be asked for',
+	array( false, false, null, null, true ),
+	array(
+		Free_Library_Policy_Service::begin_catalogue_discovery( array() )->is_valid(),
+		Free_Library_Policy_Service::begin_collection_discovery()->is_valid(),
+		Free_Library_Account_Reach::told( array( 1 ) ),
+		Free_Library_Account_Reach::names_collection( 2, 3 ),
+		( new Free_Library_Taxonomy_Service() )->get_public_terms_result( 'content_category' )['query_failed'],
+	)
+);
+$wpdb->fault = '';
+$check( 'and is asked for again', array( true, true, array( 1 ) ), array( Free_Library_Policy_Service::begin_catalogue_discovery( array() )->is_valid(), Free_Library_Policy_Service::begin_collection_discovery()->is_valid(), Free_Library_Account_Reach::told( array( 1 ) ) ) );
+
+// Parts of parts, and shelves on shelves, further down than anybody needs.
+foreach ( array( 101 => 18, 102 => 101, 103 => 102, 104 => 103, 105 => 104 ) as $id => $whole ) {
+	$wpdb->exec( "INSERT INTO wp_free_library_items (id, parent_id, title, slug) VALUES ($id, $whole, 'Level', 'level-$id')" );
+}
+$check( 'a work is followed over eight levels', array( 101, 102, 103, 104 ), array_values( array_filter( $listed(), static fn( $id ) => $id > 100 ) ) );
+for ( $id = 201; $id <= 240; $id++ ) {
+	$wpdb->exec( "INSERT INTO wp_free_library_collections (id, title, visibility, parent_id, author_id) VALUES ($id, 'Deep', 'public', " . ( 201 === $id ? 1 : $id - 1 ) . ', 2)' );
+}
+Free_Library_Account_Reach::set( 3, $reach );
+$check( 'and shelves as far as they go', true, in_array( 240, (array) Free_Library_Account_Reach::chosen( 3, 'collections' ), true ) );
+
+// In an open catalogue, what is kept for members counts for its category too.
+$GLOBALS['options']['free_library_catalogue_visibility'] = 'public';
+$wpdb->exec( "INSERT INTO wp_free_library_terms (term_id, taxonomy, name) VALUES (40, 'content_category', 'Kept for members')" );
+$wpdb->exec( 'INSERT INTO wp_free_library_term_relationships VALUES (9, 40)' );
+$check( 'a category of what is out of reach is not named', false, array_key_exists( 'Kept for members', $terms() ) );
+$wpdb->exec( 'INSERT INTO wp_free_library_collection_relationships VALUES (1, 9)' );
+$check( 'one of what is within reach is, with its number', '1', (string) ( $terms()['Kept for members'] ?? '' ) );
+$GLOBALS['options']['free_library_catalogue_visibility'] = 'members_only';
 $wpdb->fault = 'FROM `wp_free_library_authors` a';
 $check( 'without an answer nobody is called unknown, so that nothing is taken off a work', null, Free_Library_Policy_Service::untold_authors( array( 1 ), 0 ) );
 $wpdb->fault = 'FROM `wp_free_library_terms` t WHERE';

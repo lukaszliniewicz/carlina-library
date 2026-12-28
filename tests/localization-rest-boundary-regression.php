@@ -60,6 +60,10 @@ $GLOBALS['localization_rest_lms_actions'] = array();
 $GLOBALS['localization_rest_lms_helper_calls'] = 0;
 $GLOBALS['localization_rest_share_token_calls'] = 0;
 
+function free_library_get_item_for_permissions( $item ) {
+	return $item;
+}
+
 class WP_REST_Controller {}
 
 final class WP_Error {

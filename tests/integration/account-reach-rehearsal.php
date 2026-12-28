@@ -55,6 +55,9 @@ function reach_ask( array $urls, array $headers ): array {
 			curl_multi_remove_handle( $together, $handle );
 		}
 	}
+	// What fails tells nothing, and looks the same twice. Only the review of translations is not set up here, and says so.
+	$failed = array_filter( $answers, static fn( $answer ) => $answer[0] < 200 || ( $answer[0] >= 500 && ! str_contains( $answer[1], '"review_unavailable"' ) ) );
+	reach_assert( array() === $failed, 'every address answers: ' . wp_json_encode( array_map( static fn( $answer ) => array( $answer[0], substr( $answer[1], -200 ) ), $failed ), JSON_PRETTY_PRINT ) );
 	return $answers;
 }
 
@@ -96,6 +99,9 @@ $owner  = get_user_by( 'login', 'rehearsal_admin' )->ID;
 $reader = wp_insert_user( array( 'user_login' => 'reach_reader', 'user_pass' => wp_generate_password( 32 ), 'user_email' => 'reach@example.invalid', 'role' => 'subscriber' ) );
 reach_assert( is_int( $reader ), 'the reader is there' );
 update_option( 'free_library_catalogue_visibility', 'members_only' );
+// Translations are off to begin with, and their routes would only say so.
+update_option( 'free_library_localization_enabled', true );
+update_option( 'free_library_variant_player_enabled', true );
 update_option( 'free_library_access_visibility', 'members_only' );
 update_option( 'free_library_reading_apps_enabled', true );
 update_option( 'free_library_comment_policy', 'members' );
@@ -170,7 +176,22 @@ $about = static function ( string $route ): string {
 };
 $fill  = static function ( string $route, array $ids, array $own ): array {
 	$all = array( $route );
-	foreach ( array( 'id' => $ids, 'slug' => $own, 'type' => array( 'item', 'version' ), 'profile' => array( 'thumbnail', 'og' ), 'taxonomy' => array( 'type', 'content_category', 'collection_type' ), 'language' => array( 'de' ) ) as $name => $values ) {
+	$run    = '00000000-0000-4000-8000-000000000000';
+	$known  = array(
+		'id'       => $ids,
+		'slug'     => $own,
+		'type'     => array( 'item', 'version' ),
+		'profile'  => array( 'thumbnail', 'og' ),
+		'taxonomy' => array( 'type', 'content_category', 'collection_type' ),
+		'language' => array( 'de' ),
+		'section'  => Free_Library_Catalogue_Export_Service::sections(),
+		'run'      => array( $run ),
+		'uuid'     => array( $run ),
+		'ref'      => array_map( static fn( $id ) => "item.{$id}", $ids ),
+		'version'  => array( 1 ),
+		'page'     => array( 1 ),
+	);
+	foreach ( $known as $name => $values ) {
 		$next = array();
 		foreach ( $all as $one ) {
 			// A pattern may have brackets in it, one deep.
@@ -190,13 +211,18 @@ $fill  = static function ( string $route, array $ids, array $own ): array {
 $all_ids  = array( 'versions' => $files, 'collections' => array_keys( $shelves ), 'accounts' => array( $owner, $reader ), 'authors' => array_keys( $slugs['authors'] ), 'items' => array_keys( $slugs['items'] ) );
 $all_own  = array( 'versions' => $slugs['items'], 'collections' => array_column( $shelves, 'slug' ), 'accounts' => array(), 'authors' => $slugs['authors'], 'items' => $slugs['items'] );
 $pairs    = array();
+$unasked  = array();
 $readable = 0;
 foreach ( rest_get_server()->get_routes( 'free-library/v1' ) as $route => $handlers ) {
 	foreach ( $handlers as $handler ) {
 		if ( ! empty( $handler['methods']['GET'] ) ) {
 			++$readable;
 			$kind = $about( $route );
-			foreach ( $fill( $route, $all_ids[ $kind ], $all_own[ $kind ] ) as $one ) {
+			$filled = $fill( $route, $all_ids[ $kind ], $all_own[ $kind ] );
+			if ( array() === $filled ) {
+				$unasked[] = $route;
+			}
+			foreach ( $filled as $one ) {
 				$urls[] = $rest( $one );
 			}
 			if ( 'accounts' !== $kind && preg_match( '/\(\?P<(?:id|slug)>/', $route ) ) {
@@ -206,6 +232,7 @@ foreach ( rest_get_server()->get_routes( 'free-library/v1' ) as $route => $handl
 		}
 	}
 }
+reach_assert( array() === $unasked, 'every readable route is asked: ' . wp_json_encode( $unasked, JSON_UNESCAPED_SLASHES ) );
 reach_assert( $readable > 60 && count( $urls ) > 200, "the routes are asked: {$readable} routes, " . count( $urls ) . ' addresses' );
 foreach ( array_keys( $slugs['items'] ) as $id ) {
 	$urls[] = $rest( "{$base}/items", "include={$id}" );

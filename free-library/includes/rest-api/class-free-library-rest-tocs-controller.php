@@ -204,6 +204,19 @@ class Free_Library_REST_TOCs_Controller {
 	}
 
 	/**
+	 * A context that there is not, or that there is no such file for whoever is not told of it.
+	 *
+	 * @param mixed $version Version record.
+	 * @return WP_Error
+	 */
+	private function context_invalid( $version ) {
+		$item = $this->service->get_item_record( (int) ( $version->item_id ?? 0 ) );
+		return $item && ! is_wp_error( $item ) && Free_Library_Policy_Service::conceals_item( $item )
+			? $this->error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), 404 )
+			: $this->error( 'toc_context_invalid', __( 'context must be view or edit.', 'free-library' ), 400 );
+	}
+
+	/**
 	 * Retrieves editor or public TOC state for a version.
 	 *
 	 * @param WP_REST_Request $request WordPress REST request.
@@ -224,14 +237,14 @@ class Free_Library_REST_TOCs_Controller {
 		}
 		$raw_context = $request->get_param( 'context' );
 		if ( null !== $raw_context && ! is_scalar( $raw_context ) ) {
-			return $this->error( 'toc_context_invalid', __( 'context must be view or edit.', 'free-library' ), 400 );
+			return $this->context_invalid( $version );
 		}
 		$context = sanitize_key( (string) $raw_context );
 		if ( '' === $context ) {
 			$context = 'view';
 		}
 		if ( ! in_array( $context, array( 'view', 'edit' ), true ) ) {
-			return $this->error( 'toc_context_invalid', __( 'context must be view or edit.', 'free-library' ), 400 );
+			return $this->context_invalid( $version );
 		}
 
 		if ( 'edit' === $context ) {

@@ -54,13 +54,16 @@ function AccountReach({
                 __('What %s sees', 'free-library'),
                 account.name,
             )}
-            className="mb-3 mt-3 max-w-2xl basis-full space-y-4"
+            className="mb-3 mt-3 max-w-2xl space-y-4"
             onSubmit={(event) => {
                 event.preventDefault();
                 void save();
             }}
         >
-            <ReachChoice value={reach} onChange={setReach} client={client} />
+            {/* What is changed while it is saved would be lost when this closes. */}
+            <fieldset disabled={busy} className="m-0 min-w-0 border-0 p-0">
+                <ReachChoice value={reach} onChange={setReach} client={client} />
+            </fieldset>
             {error && (
                 <p role="alert" className="m-0 text-sm fl-text-danger">
                     {error}
@@ -90,15 +93,17 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
     const [typed, setTyped] = useState('');
     const [search, setSearch] = useState('');
     const [unread, setUnread] = useState(false);
-    const [open, setOpen] = useState(0);
+    // Each opening has a number of its own, also when it is for the same account again.
+    const [open, setOpen] = useState({ account: 0, nth: 0 });
     const [said, setSaid] = useState('');
     const reads = useRef(0);
     const list = useRef<HTMLUListElement>(null);
-    // The editor that is open by now, for a save that ends later.
+    // The one that is open by now, for a save that ends later.
     const opened = useRef(0);
     useEffect(() => {
-        opened.current = open;
+        opened.current = open.nth;
     }, [open]);
+    const show = (which: number) => setOpen(({ nth }) => ({ account: which, nth: nth + 1 }));
     // What was saved, and the newest read at that time, which may still say what was before.
     const kept = useRef(new Map<number, { account: Account; read: number }>());
 
@@ -119,10 +124,10 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
     }, [client, page, search]);
     useEffect(() => void read(), [read]);
 
-    const close = (account: Account) => {
+    const close = (account: Account, nth: number) => {
         // Another one may have been opened while this one was saved.
-        if (opened.current !== account.id) return;
-        setOpen(0);
+        if (opened.current !== nth) return;
+        show(0);
         // The button is there again once this is drawn.
         window.requestAnimationFrame(() =>
             list.current
@@ -130,8 +135,8 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                 ?.focus(),
         );
     };
-    const saved = (account: Account) => {
-        close(account);
+    const saved = (account: Account, nth: number) => {
+        close(account, nth);
         kept.current.set(account.id, { account, read: reads.current });
         setAnswer(
             (now) =>
@@ -161,7 +166,7 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                     role="search"
                     onSubmit={(event) => {
                         event.preventDefault();
-                        setOpen(0);
+                        show(0);
                         setPage(1);
                         setSearch(typed.trim());
                     }}
@@ -217,7 +222,7 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                                         .join(', ')}
                                 </span>
                             </span>
-                            {!account.sees_all_by_role && open !== account.id && (
+                            {!account.sees_all_by_role && open.account !== account.id && (
                                 <button
                                     data-change={account.id}
                                     type="button"
@@ -229,19 +234,23 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                                     )}
                                     onClick={() => {
                                         setSaid('');
-                                        setOpen(account.id);
+                                        show(account.id);
                                     }}
                                 >
                                     {__('Change', 'free-library')}
                                 </button>
                             )}
-                            {open === account.id && (
-                                <AccountReach
-                                    account={account}
-                                    client={client}
-                                    onSaved={saved}
-                                    onCancel={() => close(account)}
-                                />
+                            {open.account === account.id && (
+                                // A row of its own: the limit of the form's width is inside it.
+                                <div className="basis-full">
+                                    <AccountReach
+                                        key={open.nth}
+                                        account={account}
+                                        client={client}
+                                        onSaved={(now) => saved(now, open.nth)}
+                                        onCancel={() => close(account, open.nth)}
+                                    />
+                                </div>
                             )}
                         </li>
                     ))}

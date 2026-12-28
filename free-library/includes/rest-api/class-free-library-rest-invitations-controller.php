@@ -175,7 +175,7 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 		if ( is_wp_error( $made ) ) {
 			return $made;
 		}
-		$shown = self::present( $made['row'] );
+		$shown = self::present( $made['row'], true );
 		if ( is_wp_error( $shown ) ) {
 			return $shown;
 		}
@@ -199,7 +199,7 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 		if ( is_wp_error( $row ) ) {
 			return $row;
 		}
-		$shown = self::present( $row );
+		$shown = self::present( $row, true );
 		return is_wp_error( $shown ) ? $shown : new WP_REST_Response( $shown, 200 );
 	}
 
@@ -300,13 +300,14 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 	/**
 	 * One invitation as the routes answer it. The token is never part of it.
 	 *
-	 * @param object $row Row.
+	 * @param object $row     Row.
+	 * @param bool   $written Whether it was just written, so that it is answered whatever happens to the names.
 	 * @return array<string,mixed>|WP_Error
 	 */
-	private static function present( object $row ) {
+	private static function present( object $row, bool $written = false ) {
 		$maker = get_userdata( (int) $row->created_by );
 		$used  = null === $row->used_by ? false : get_userdata( (int) $row->used_by );
-		$reach = Free_Library_Invitations::present_reach( Free_Library_Invitations::stored_reach( $row->reach ?? null ) );
+		$reach = Free_Library_Invitations::present_reach( Free_Library_Invitations::stored_reach( $row->reach ?? null ), $written );
 		if ( is_wp_error( $reach ) ) {
 			return $reach;
 		}

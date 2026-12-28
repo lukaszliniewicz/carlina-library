@@ -311,7 +311,10 @@ class Free_Library_REST_Collections_Controller {
 			$params       = array_merge( $params, $include_ids );
 		}
 
-		$discovery_scope      = Free_Library_Policy_Service::begin_collection_discovery();
+		$discovery_scope = Free_Library_Policy_Service::begin_collection_discovery();
+		if ( ! $discovery_scope->is_valid() ) {
+			return new WP_Error( 'db_error', __( 'The collections could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
+		}
 		$discovery_predicates = $discovery_scope->initial_predicates();
 		$where                = array_merge( $where, $discovery_predicates['where'] );
 		$params               = array_merge( $params, $discovery_predicates['query_params'] );

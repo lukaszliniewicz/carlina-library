@@ -10,7 +10,7 @@ Whoever lets people into a library of their own had one choice: all of it or non
 
 ## Decision
 
-1. **An account sees everything, or only chosen collections and categories.** Everything is what it starts with. The choice brings whatever lies beneath a chosen collection or category, and what is added there later. The parts of a work go with the work, and so do the parts of a part.
+1. **An account sees everything, or only chosen collections and categories.** Everything is what it starts with. The choice brings whatever lies beneath a chosen collection or category, and what is added there later. The parts of a work go with the work, and so do the parts of a part, down to eight levels.
 2. **A choice only ever takes away.** It opens nothing that the account would not see without it. A private work still opens only to people it was shared with, also when it stands in a chosen collection.
 3. **What everybody sees, a limited account sees too.** Otherwise one would see more by logging out. In a catalogue that is open to everybody the choice counts for what is kept for members, such as the files.
 4. **What was given to somebody by name counts, if whoever gave it could.** A work that its owner or a librarian shared with the account opens beside the choice. So does what stands in a collection that a librarian shared, and so do links and the account's own works. Anybody may put works on a shelf of their own and share that shelf. If such shelves counted, an account could lift its own limit, or a friend could.
@@ -29,6 +29,7 @@ Whoever lets people into a library of their own had one choice: all of it or non
 - Whoever suggests a book and writes out the name of a person whom the library knows gets that person on the suggestion, not a second one of the same name. The account is not told so, and the person's page is still not there for it.
 - Types of works and of collections are named to every account, because forms and filters need them.
 - An account with a limit costs one more condition in each list. Without one the queries are as before.
+- Who may share a work are its owner, librarians and, with BuddyPress, the managers of a group. Accounts are limited only where there is no BuddyPress, so a share is not asked who made it.
 - The addresses of uploaded files are as open as the web server leaves them (ADR-0216). In a library in containers they are closed.
 - In a catalogue for members, authors were listed to editors only, since the list asked for what strangers find. It asks for what the account finds now. In an open catalogue, members now also find the authors of works that are kept for members.
 

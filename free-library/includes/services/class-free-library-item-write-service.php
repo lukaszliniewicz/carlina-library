@@ -231,7 +231,7 @@ class Free_Library_Item_Write_Service {
 		if ( is_wp_error( $author_preflight ) ) {
 			return $author_preflight;
 		}
-		$told = $this->assert_authors_told( $data['authors'] ?? null, (int) $item_id );
+		$told = $this->assert_authors_told( $data['authors'] ?? null, (int) $item_id, $parent_id );
 		if ( is_wp_error( $told ) ) {
 			return $told;
 		}

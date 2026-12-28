@@ -792,7 +792,7 @@ foreach ( $invalid_scalar_contexts as $context ) {
 	toc_fixture_reset();
 	$result = $controller->get_toc( toc_fixture_request( array( 'context' => $context ) ) );
 	toc_fixture_assert_error( $result, 'toc_context_invalid', 400, 'An unsupported scalar context' );
-	toc_fixture_assert( array( 'get_version_record' ) === array_column( $GLOBALS['toc_fixture_state']['service_calls'], 0 ), 'An unsupported scalar context stops after version lookup.' );
+	toc_fixture_assert( array( 'get_version_record', 'get_item_record' ) === array_column( $GLOBALS['toc_fixture_state']['service_calls'], 0 ), 'An unsupported scalar context stops after the version and its work.' );
 }
 
 // Arrays and objects must produce one finite 400 without diagnostics or downstream authority calls.
@@ -820,7 +820,7 @@ foreach ( $malformed_contexts as $name => $query ) {
 	toc_fixture_assert( null === $thrown, 'A malformed ' . $name . ' context does not throw.' );
 	toc_fixture_assert( array() === $diagnostics, 'A malformed ' . $name . ' context emits no PHP diagnostics.' );
 	toc_fixture_assert_error( $result ?? null, 'toc_context_invalid', 400, 'A malformed ' . $name . ' context' );
-	toc_fixture_assert( array( 'get_version_record' ) === array_column( $GLOBALS['toc_fixture_state']['service_calls'], 0 ), 'A malformed ' . $name . ' context stops after version lookup.' );
+	toc_fixture_assert( array( 'get_version_record', 'get_item_record' ) === array_column( $GLOBALS['toc_fixture_state']['service_calls'], 0 ), 'A malformed ' . $name . ' context stops after the version and its work.' );
 	toc_fixture_assert( array() === $GLOBALS['toc_fixture_state']['policy_calls'], 'A malformed ' . $name . ' context makes no policy calls.' );
 	toc_fixture_assert( 0 === $GLOBALS['toc_fixture_state']['editor_checks'] && array() === $GLOBALS['toc_fixture_state']['edit_item_calls'], 'A malformed ' . $name . ' context makes no edit-authority calls.' );
 }

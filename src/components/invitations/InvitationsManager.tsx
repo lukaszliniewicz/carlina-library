@@ -210,7 +210,9 @@ export default function InvitationsManager({
                         ))}
                     </fieldset>
                     {role !== 'editor' && (
-                        <ReachChoice value={reach} onChange={setReach} client={people} />
+                        <fieldset disabled={busy} className="m-0 min-w-0 border-0 p-0">
+                            <ReachChoice value={reach} onChange={setReach} client={people} />
+                        </fieldset>
                     )}
                     <div>
                         <label

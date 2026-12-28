@@ -1113,6 +1113,9 @@ class Free_Library_REST_Reading_Controller {
 			}
 
 			if ( $item_id && $item_id !== (int) $version->item_id ) {
+				if ( Free_Library_Policy_Service::conceals_item( free_library_get_item_for_permissions( (int) $version->item_id ) ) ) {
+					return new WP_Error( 'reader_version_not_found', __( 'File version not found.', 'free-library' ), array( 'status' => 404 ) );
+				}
 				return new WP_Error( 'bad_request', __( 'The file version does not belong to this item.', 'free-library' ), array( 'status' => 400 ) );
 			}
 

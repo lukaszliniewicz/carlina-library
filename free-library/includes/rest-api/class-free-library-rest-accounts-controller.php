@@ -193,21 +193,22 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 		if ( is_wp_error( $user ) ) {
 			return $user;
 		}
-		$account = self::present( $user );
+		$account = self::present( $user, true );
 		return is_wp_error( $account ) ? $account : new WP_REST_Response( $account, 200 );
 	}
 
 	/**
 	 * One account as the routes answer it.
 	 *
-	 * @param object $user Account.
+	 * @param object $user    Account.
+	 * @param bool   $written Whether it was just written, so that it is answered whatever happens to the names.
 	 * @return array<string,mixed>|WP_Error
 	 */
-	private static function present( object $user ) {
+	private static function present( object $user, bool $written = false ) {
 		$id    = (int) $user->ID;
 		$roles = isset( $user->roles ) ? array_values( (array) $user->roles ) : array();
 		$role  = isset( $roles[0] ) ? (string) $roles[0] : '';
-		$reach = Free_Library_Invitations::present_reach( Free_Library_Account_Reach::of( $id ) );
+		$reach = Free_Library_Invitations::present_reach( Free_Library_Account_Reach::of( $id ), $written );
 		if ( is_wp_error( $reach ) ) {
 			return $reach;
 		}

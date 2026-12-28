@@ -186,6 +186,7 @@ function free_library_user_can_edit_item( $item, $args = array(), $user_id = nul
 function free_library_can_user_access_item() { return true; }
 function free_library_assert_item_library_writable() { return true; }
 function free_library_is_editor_or_admin() { return false; }
+function free_library_get_item_for_permissions( $item ) { return is_numeric( $item ) ? null : $item; }
 function free_library_current_user_has_member_access() { return get_current_user_id() > 0; }
 function free_library_get_request_share_token() { return ''; }
 function free_library_reader_format_for_version( $version ) { return in_array( $version->file_type, array( 'pdf', 'epub' ), true ) ? $version->file_type : ''; }

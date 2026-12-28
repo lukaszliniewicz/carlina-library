@@ -268,6 +268,10 @@ final class Free_Library_Policy_Service {
 		if ( null === $found ) {
 			return null;
 		}
+		// Only a whole that the account sees tells it who stands on it.
+		if ( $whole > 0 && self::conceals_item( free_library_get_item_for_permissions( $whole ) ) ) {
+			$whole = 0;
+		}
 		$wpdb->last_error = '';
 		$database = Free_Library_Database::instance();
 		$places   = implode( ',', array_fill( 0, count( $authors ), '%d' ) );

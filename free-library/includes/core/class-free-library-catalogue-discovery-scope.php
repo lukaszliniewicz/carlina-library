@@ -201,6 +201,11 @@ final class Free_Library_Catalogue_Discovery_Scope {
 		return $this->state()->valid;
 	}
 
+	/** Something else that the list asks for could not be read. */
+	public function invalidate(): void {
+		$this->state()->valid = false;
+	}
+
 	/**
 	 * Append the historical primary-type discoverability predicate.
 	 *
@@ -569,6 +574,10 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			} else {
 				// The policy decides the same about one work (ADR-0220).
 				$reach = Free_Library_Account_Reach::works_sql( 'i', $current_user_id, self::open_levels( $catalogue_visibility, ! empty( $params['downloadable'] ) ) );
+				if ( Free_Library_Account_Reach::was_unread() ) {
+					$state->valid = false;
+					return;
+				}
 				if ( null !== $reach ) {
 					$state->where[] = $reach['sql'];
 					array_push( $state->query_params, ...$reach['query_params'] );
@@ -831,6 +840,9 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			$parent_where[] = "COALESCE({$parent_alias}.access_level, '') IN ('" . implode( "','", array_map( 'esc_sql', $levels ) ) . "')";
 		} else {
 			$reach = Free_Library_Account_Reach::works_sql( $parent_alias, (int) $current_user_id, self::open_levels( $catalogue_visibility ) );
+			if ( Free_Library_Account_Reach::was_unread() ) {
+				return null;
+			}
 			if ( null !== $reach ) {
 				$parent_where[] = $reach['sql'];
 				array_push( $params, ...$reach['query_params'] );

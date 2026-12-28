@@ -354,14 +354,23 @@ final class Free_Library_Invitations {
 	/**
 	 * A reach as the routes present it, with names sorted by name.
 	 *
-	 * @param array{collections:list<int>,categories:list<int>}|null $reach Choice, or null for everything.
+	 * @param array{collections:list<int>,categories:list<int>}|null $reach   Choice, or null for everything.
+	 * @param bool                                                   $written Whether something was just written. Then the answer comes
+	 *                                                                        also when the names cannot be read, with numbers in their place.
 	 * @return array{collections:list<array{id:int,name:string}>,categories:list<array{id:int,name:string}>}|null|WP_Error
 	 */
-	public static function present_reach( ?array $reach ) {
+	public static function present_reach( ?array $reach, bool $written = false ) {
 		if ( null === $reach ) {
 			return null;
 		}
 		$names = Free_Library_Account_Reach::names( $reach );
+		if ( null === $names && $written ) {
+			$numbered = static fn( array $numbers ): array => array_combine( $numbers, array_map( static fn( $number ) => '#' . $number, $numbers ) );
+			$names    = array(
+				'collections' => $numbered( $reach['collections'] ),
+				'categories'  => $numbered( $reach['categories'] ),
+			);
+		}
 		if ( null === $names ) {
 			return new WP_Error( 'free_library_reach_unavailable', __( 'The collections and categories could not be read. Try again.', 'free-library' ), array( 'status' => 503 ) );
 		}

@@ -194,14 +194,16 @@ class Free_Library_REST_Document_Resource_Controller extends WP_REST_Controller 
 	 */
 	public function bibliography_write_permissions_check( $request ) {
 		$item_id  = (int) $request['id'];
+		$editable = free_library_user_can_edit_item( $item_id );
+		// Before anything else is said of it.
+		if ( ! $editable && Free_Library_Policy_Service::conceals_item( free_library_get_item_for_permissions( $item_id ) ) ) {
+			return new WP_Error( 'rest_item_not_found', __( 'The Library item does not exist.', 'free-library' ), array( 'status' => 404 ) );
+		}
 		$writable = free_library_assert_item_library_writable( $item_id );
 		if ( is_wp_error( $writable ) ) {
 			return $writable;
 		}
-		if ( ! free_library_user_can_edit_item( $item_id ) ) {
-			if ( Free_Library_Policy_Service::conceals_item( free_library_get_item_for_permissions( $item_id ) ) ) {
-				return new WP_Error( 'rest_item_not_found', __( 'The Library item does not exist.', 'free-library' ), array( 'status' => 404 ) );
-			}
+		if ( ! $editable ) {
 			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to edit this item.', 'free-library' ), array( 'status' => 403 ) );
 		}
 		return true;

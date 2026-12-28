@@ -35,6 +35,13 @@ final class Free_Library_Collection_Discovery_State {
 	 * @var array<int,mixed>
 	 */
 	public $query_params = array();
+
+	/**
+	 * Whether everything that the condition consists of could be read.
+	 *
+	 * @var bool
+	 */
+	public $valid = true;
 }
 
 /**
@@ -78,6 +85,7 @@ final class Free_Library_Collection_Discovery_Scope {
 			$reach             = Free_Library_Account_Reach::collections_sql( 'c', $current_user_id );
 			$public_sql        = $reach['sql'] ?? "c.visibility = 'public'";
 			$visibility_params = $reach['query_params'] ?? array();
+			$state->valid      = ! Free_Library_Account_Reach::was_unread();
 		} else {
 			$public_sql = free_library_open_collections_sql( 'c' );
 		}
@@ -101,6 +109,11 @@ final class Free_Library_Collection_Discovery_Scope {
 		}
 		array_push( $visibility_params, ...$group_ids );
 		$state->query_params = $visibility_params;
+	}
+
+	/** Whether the condition is complete. A list must not look empty because it is not. */
+	public function is_valid(): bool {
+		return self::$states[ $this ]->valid;
 	}
 
 	/** Prevent detached copies from escaping the request-local sidecar. */

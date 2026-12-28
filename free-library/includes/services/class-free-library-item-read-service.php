@@ -641,6 +641,9 @@ class Free_Library_Item_Read_Service {
 
 			// A shelf that somebody is not told of finds what a shelf that is not there finds.
 			$collection_ids = Free_Library_Account_Reach::told( $collection_ids );
+			if ( null === $collection_ids ) {
+				$catalogue_scope->invalidate();
+			}
 			if ( ! empty( $collection_ids ) ) {
 				$collection_rel_table = $db_manager->get_table_name( 'collection_relationships' );
 				$sql                 .= " INNER JOIN {$collection_rel_table} AS icr ON i.id = icr.item_id";

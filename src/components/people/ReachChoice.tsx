@@ -47,6 +47,8 @@ function ChoiceList({
     const [wanted, setWanted] = useState('');
     const all = new Map(choices.map((choice) => [choice.id, choice]));
     const numbers = new Set(chosen);
+    // Deleted since it was chosen. Nothing can be saved with it, so it has to be seen.
+    const gone = chosen.filter((each) => !all.has(each));
     const word = wanted.trim().toLocaleLowerCase();
     const shown = word
         ? choices.filter(({ name }) => name.toLocaleLowerCase().includes(word))
@@ -73,7 +75,7 @@ function ChoiceList({
                     {__('No name has this in it.', 'free-library')}
                 </p>
             )}
-            {shown.length > 0 && (
+            {shown.length + gone.length > 0 && (
                 <ul className="m-0 mt-2 max-h-72 list-none overflow-y-auto rounded-md border fl-border-border p-2">
                     {shown.map((choice) => {
                         const above = broughtBy(choice, all, numbers);
@@ -128,6 +130,20 @@ function ChoiceList({
                             </li>
                         );
                     })}
+                    {gone.map((number) => (
+                        <li key={number} className="flex items-start gap-2 py-1.5 text-sm">
+                            <input
+                                id={`${id}-${number}`}
+                                type="checkbox"
+                                className="mt-0.5 shrink-0"
+                                checked
+                                onChange={() => onChange(chosen.filter((each) => each !== number))}
+                            />
+                            <label htmlFor={`${id}-${number}`} className="fl-text-muted">
+                                {__('No longer there', 'free-library')}
+                            </label>
+                        </li>
+                    ))}
                 </ul>
             )}
         </fieldset>

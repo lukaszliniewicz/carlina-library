@@ -42,7 +42,7 @@ export type Choices = Record<Kind, Choice[]>;
 
 /** Collections in one answer, and answers before giving up. */
 const PAGE = 200;
-const PAGES = 25;
+const PAGES = 100;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -102,15 +102,16 @@ const choicesFrom = (rows: unknown[], name: 'title' | 'name', parent: 'parent_id
 
 async function allCollections(): Promise<unknown[]> {
     const all: unknown[] = [];
-    for (let page = 1; page <= PAGES; page++) {
+    for (let page = 1; ; page++) {
+        // A list that ends too early would look complete.
+        if (page > PAGES) return unexpected();
         const rows = await apiFetch<unknown>({
             path: `collections?per_page=${PAGE}&page=${page}`,
         });
         if (!Array.isArray(rows)) return unexpected();
         all.push(...(rows as unknown[]));
-        if (rows.length < PAGE) break;
+        if (rows.length < PAGE) return all;
     }
-    return all;
 }
 
 export const peopleClient = {

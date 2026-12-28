@@ -161,6 +161,35 @@ test('a save that ends later leaves another open choice alone, and is not undone
     expect(host.querySelector('li')?.textContent).toContain('sees only Shelf');
 });
 
+test('what is being saved cannot be changed, and does not close the form when it is opened again', async () => {
+    const client = people([account(), account({ id: 5, name: 'Ben', login: 'ben' })]);
+    let save!: (saved: Account) => void;
+    client.limit.mockReturnValueOnce(new Promise((resolve) => (save = resolve)));
+    await show(<AccountsList client={client} />);
+    await press('Change what Anna sees');
+    await press('Save');
+    expect(field('Only what I choose').matches(':disabled')).toBe(true);
+    await press('Change what Ben sees');
+    await press('Change what Anna sees');
+    await tick('Only what I choose');
+    await tick('Family shelf');
+    await act(async () => save(account()));
+    expect(field('Family shelf').checked).toBe(true);
+});
+
+test('what is no longer there is shown until it is taken out', async () => {
+    const client = people([
+        account({ reach: { collections: [{ id: 77, name: 'Old shelf' }], categories: [] } }),
+    ]);
+    client.limit.mockResolvedValueOnce(account({ reach: { collections: [], categories: [] } }));
+    await show(<AccountsList client={client} />);
+    await press('Change what Anna sees');
+    await tick('No longer there');
+    expect(host.textContent).not.toContain('No longer there');
+    await press('Save');
+    expect(client.limit).toHaveBeenCalledWith(4, { collections: [], categories: [] });
+});
+
 test('the keyboard goes back to the button, also inside a shadow root', async () => {
     const shadow = host.attachShadow({ mode: 'open' });
     act(() => root.unmount());

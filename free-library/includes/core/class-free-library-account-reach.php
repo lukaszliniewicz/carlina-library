@@ -24,7 +24,11 @@ final class Free_Library_Account_Reach {
 	/** Collections and categories that can be chosen, each. */
 	const MOST = 500;
 	/** Levels of collections or categories that are followed downwards. */
-	const DEPTH = 20;
+	const DEPTH = 256;
+	/**
+	 * How many levels a work and its parts are followed upwards: a work, its part, the part of that, and so on.
+	 */
+	const PARTS = 8;
 
 	/**
 	 * Numbers with everything beneath them, by kind and question, for this request.
@@ -199,7 +203,8 @@ final class Free_Library_Account_Reach {
 	 *
 	 * The caller asks for visibility as before; this stands beside it. A work
 	 * that is not public opens only to people who were named for it, so it needs
-	 * no choice. A part goes with its whole, also a part of a part. A work can be
+	 * no choice. A part goes with its whole, also a part of a part. Whoever uses
+	 * the condition asks was_unread() first: it may lack something. A work can be
 	 * shared by its owner and by librarians. Anybody can put works on a shelf of
 	 * their own and share that, so only a librarian's counts here.
 	 *
@@ -209,7 +214,8 @@ final class Free_Library_Account_Reach {
 	 * @return array{sql:string,query_params:list<int>}|null Null for an account that sees everything.
 	 */
 	public static function works_sql( string $alias, int $user, array $open ): ?array {
-		$reach = self::of( $user );
+		self::$unread = false;
+		$reach        = self::of( $user );
 		if ( null === $reach ) {
 			return null;
 		}
@@ -232,20 +238,28 @@ final class Free_Library_Account_Reach {
 				$sources[] = array( 'SELECT item_id FROM ' . $database->get_table_name( $table ) . " WHERE {$column} IN (" . implode( ',', array_fill( 0, count( $numbers ), '%d' ) ) . ')', $numbers );
 			}
 		}
-		// The work, what it is a part of, and so on: as many levels as a work can have.
-		foreach ( array(
-			"{$alias}.id",
-			"{$alias}.parent_id",
-			"(SELECT reach_up.parent_id FROM {$items} reach_up WHERE reach_up.id = {$alias}.parent_id)",
-			"(SELECT reach_top.parent_id FROM {$items} reach_up INNER JOIN {$items} reach_top ON reach_top.id = reach_up.parent_id WHERE reach_up.id = {$alias}.parent_id)",
-		) as $work ) {
+		// The work, then for a part what it is a part of, and so on.
+		$holders = array( "{$alias}.parent_id" );
+		$chain   = "{$items} reach_1";
+		for ( $level = 1; $level <= self::PARTS - 2; $level++ ) {
+			$holders[] = "(SELECT reach_{$level}.parent_id FROM {$chain} WHERE reach_1.id = {$alias}.parent_id)";
+			$chain    .= " INNER JOIN {$items} reach_" . ( $level + 1 ) . ' ON reach_' . ( $level + 1 ) . ".id = reach_{$level}.parent_id";
+		}
+		$asked = array();
+		foreach ( array_merge( array( "{$alias}.id" ), $holders ) as $place => $work ) {
+			$asked[ $place ] = array();
 			foreach ( $sources as list( $source, $numbers ) ) {
-				$either[] = "{$work} IN ({$source})";
+				$asked[ $place ][] = "{$work} IN ({$source})";
 				array_push( $values, ...$numbers );
 			}
 		}
+		// The next level is asked only where there is one, or each work would pay for all of them.
+		$above = '';
+		foreach ( array_reverse( $holders, true ) as $place => $work ) {
+			$above = " OR ({$work} > 0 AND (" . implode( ' OR ', $asked[ $place + 1 ] ) . $above . '))';
+		}
 		return array(
-			'sql'          => '(' . implode( ' OR ', $either ) . ')',
+			'sql'          => '(' . implode( ' OR ', array_merge( $either, $asked[0] ) ) . $above . ')',
 			'query_params' => $values,
 		);
 	}
@@ -260,9 +274,8 @@ final class Free_Library_Account_Reach {
 	 */
 	public static function opens( int $item, int $user, bool &$available ): bool {
 		global $wpdb;
-		$available    = true;
-		self::$unread = false;
-		$works        = self::works_sql( 'i', $user, array() );
+		$available = true;
+		$works     = self::works_sql( 'i', $user, array() );
 		if ( null === $works ) {
 			return true;
 		}
@@ -284,11 +297,12 @@ final class Free_Library_Account_Reach {
 	}
 
 	/**
-	 * Whether something that the limit consists of could not be read just now.
+	 * Whether something that a limit consists of could not be read when the last
+	 * condition was made. A list must not look empty for that.
 	 *
 	 * @phpstan-impure
 	 */
-	private static function was_unread(): bool {
+	public static function was_unread(): bool {
 		return self::$unread;
 	}
 
@@ -301,7 +315,8 @@ final class Free_Library_Account_Reach {
 	 * @return array{sql:string,query_params:list<int>}|null Null for an account that sees everything.
 	 */
 	public static function collections_sql( string $alias, int $user ): ?array {
-		$chosen = self::chosen( $user, 'collections' );
+		self::$unread = false;
+		$chosen       = self::chosen( $user, 'collections' );
 		if ( null === $chosen ) {
 			return null;
 		}
@@ -320,9 +335,13 @@ final class Free_Library_Account_Reach {
 	 * @return bool|null Null when the database did not answer.
 	 */
 	public static function names_collection( int $collection, int $user ): ?bool {
-		$chosen = self::chosen( $user, 'collections' );
+		self::$unread = false;
+		$chosen       = self::chosen( $user, 'collections' );
 		if ( null === $chosen || in_array( $collection, $chosen, true ) ) {
 			return true;
+		}
+		if ( self::was_unread() ) {
+			return null;
 		}
 		// Where this is loaded without the helpers, nothing is told.
 		return function_exists( 'free_library_collection_is_open' ) ? free_library_collection_is_open( $collection ) : false;
@@ -332,20 +351,29 @@ final class Free_Library_Account_Reach {
 	 * Of these collections, those that an account may know of, by whatever way it lists them.
 	 *
 	 * @param list<int> $collections Numbers that somebody asked for.
-	 * @return list<int> All of them for an account without a limit.
+	 * @return list<int>|null All of them for an account without a limit. Null when the database did not answer.
 	 */
-	public static function told( array $collections ): array {
+	public static function told( array $collections ): ?array {
 		global $wpdb;
 		if ( array() === $collections || ! self::is_limited() ) {
 			return $collections;
 		}
-		$listed = Free_Library_Policy_Service::begin_collection_discovery()->initial_predicates();
+		$scope = Free_Library_Policy_Service::begin_collection_discovery();
+		if ( ! $scope->is_valid() ) {
+			return null;
+		}
+		$listed = $scope->initial_predicates();
 		$places = implode( ',', array_fill( 0, count( $collections ), '%d' ) );
 		$where  = implode( ' AND ', array_merge( array( "c.id IN ({$places})" ), $listed['where'] ) );
+
+		$wpdb->last_error = '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition is the policy's own; its values are prepared here.
 		$found = $wpdb->get_col( $wpdb->prepare( "SELECT c.id FROM %i c WHERE {$where}", array_merge( array( Free_Library_Database::instance()->get_table_name( 'collections' ) ), $collections, $listed['query_params'] ) ) );
+		if ( ! is_array( $found ) || ! empty( $wpdb->last_error ) ) {
+			return null;
+		}
 		// Zero is no collection: a question about none that is told finds nothing.
-		return is_array( $found ) && array() !== $found ? array_values( array_map( 'intval', $found ) ) : array( 0 );
+		return array() !== $found ? array_values( array_map( 'intval', $found ) ) : array( 0 );
 	}
 
 	/**
