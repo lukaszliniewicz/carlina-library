@@ -269,17 +269,17 @@ msgstr ""
 msgid "YouTube authorization changed during refresh. Please retry."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-account-reach.php:144
+#: free-library/includes/core/class-free-library-account-reach.php:148
 msgid "Name the collections and categories by their numbers."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-account-reach.php:148
-#: free-library/includes/services/class-free-library-invitations.php:366
-#: free-library/includes/services/class-free-library-invitations.php:439
+#: free-library/includes/core/class-free-library-account-reach.php:152
+#: free-library/includes/services/class-free-library-invitations.php:375
+#: free-library/includes/services/class-free-library-invitations.php:448
 msgid "The collections and categories could not be read. Try again."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-account-reach.php:151
+#: free-library/includes/core/class-free-library-account-reach.php:155
 msgid "A collection or category is no longer there. Choose again."
 msgstr ""
 
@@ -343,7 +343,7 @@ msgid "Library catalogue heading"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-collection-deletion-service.php:328
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1848
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1851
 #: src/components/MyLibrary.tsx:2033
 msgid "The collection could not be deleted."
 msgstr ""
@@ -364,7 +364,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-collection-deletion-service.php:577
 #: free-library/includes/core/class-free-library-collection-record-service.php:157
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2210
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2213
 #: src/components/CollectionView.tsx:118
 msgid "Collection not found."
 msgstr ""
@@ -375,14 +375,14 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-collection-membership-service.php:367
 #: free-library/includes/core/class-free-library-sharing-service.php:538
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:921
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:934
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2064
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:924
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:937
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2067
 msgid "Invalid collection ID."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-collection-membership-service.php:581
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1684
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1687
 msgid "Membership changes require bounded positive item IDs."
 msgstr ""
 
@@ -393,9 +393,9 @@ msgstr ""
 #: free-library/includes/core/class-free-library-collection-membership-service.php:613
 #: free-library/includes/core/class-free-library-collection-record-service.php:1207
 #: free-library/includes/core/class-free-library-sharing-service.php:1085
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1657
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1697
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2136
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1660
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1700
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2139
 msgid "The collection could not be updated."
 msgstr ""
 
@@ -409,7 +409,7 @@ msgid "The selected collection hierarchy is too deep."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-collection-record-service.php:1207
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1657
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1660
 msgid "The collection could not be created."
 msgstr ""
 
@@ -487,7 +487,7 @@ msgid "Enable JavaScript to open this invitation."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-item-edit-read-context.php:124
-#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:205
+#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:207
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:249
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:873
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:148
@@ -496,8 +496,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-document-resource-service.php:148
 #: free-library/includes/services/class-free-library-edition-service.php:1177
 #: free-library/includes/services/class-free-library-item-command-service.php:650
-#: free-library/includes/services/class-free-library-item-read-service.php:3285
-#: free-library/includes/services/class-free-library-item-read-service.php:3360
+#: free-library/includes/services/class-free-library-item-read-service.php:3288
+#: free-library/includes/services/class-free-library-item-read-service.php:3363
 msgid "You do not have permission to edit this item."
 msgstr ""
 
@@ -507,7 +507,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:315
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:354
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:356
-#: free-library/includes/services/class-free-library-item-read-service.php:1101
+#: free-library/includes/services/class-free-library-item-read-service.php:1104
 #: free-library/includes/services/class-free-library-localization-service.php:3240
 #: free-library/includes/services/class-free-library-network-search-provider.php:370
 msgid "The catalogue is temporarily unavailable."
@@ -1542,9 +1542,9 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:281
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:395
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:435
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1133
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1136
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1145
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1139
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1148
 #: src/components/EmbedItem.tsx:19
 #: src/components/item-view/useItemDetailRead.ts:286
 msgid "Item not found."
@@ -1583,7 +1583,7 @@ msgid "You do not have permission to share this item."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-sharing-service.php:1103
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2227
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2230
 msgid "You do not have permission to share this collection."
 msgstr ""
 
@@ -2028,8 +2028,9 @@ msgid "Vietnamese"
 msgstr ""
 
 #: free-library/includes/free-library-permissions.php:216
-#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:203
+#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:200
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:247
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1021
 #: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:361
 #: free-library/includes/services/class-free-library-bibliography-service.php:121
 #: free-library/includes/services/class-free-library-bibliography-service.php:124
@@ -2093,7 +2094,7 @@ msgstr ""
 #: src/components/Manage.tsx:87
 #: src/components/manage/CollectionManager.tsx:444
 #: src/components/Navigation.tsx:45
-#: src/components/people/ReachChoice.tsx:253
+#: src/components/people/ReachChoice.tsx:269
 #: src/components/PublicCollectionsList.tsx:59
 #: src/components/ScrollToTop.tsx:64
 #: src/components/wizard/TaxonomyStep.tsx:47
@@ -2152,14 +2153,14 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:700
 #: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:97
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:147
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:268
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:281
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:32
 #: free-library/includes/services/class-free-library-highlight-service.php:572
 #: free-library/includes/services/class-free-library-settings-service.php:429
 msgid "Authentication is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-accounts-controller.php:238
+#: free-library/includes/rest-api/class-free-library-rest-accounts-controller.php:239
 msgid "Administrator"
 msgstr ""
 
@@ -2311,7 +2312,7 @@ msgid "You do not have permission to resolve a Network author for this course."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:848
-#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1068
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1078
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:263
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:827
 #: free-library/includes/services/class-free-library-doctor.php:211
@@ -2411,86 +2412,87 @@ msgstr ""
 msgid "Include the current user reading summary in the collection."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:343
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:356
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:316
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:346
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:359
 #: src/components/PublicCollectionsList.tsx:205
 msgid "The collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:414
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:968
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:417
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:971
 msgid "Invalid collection item scope."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:436
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1401
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:439
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1404
 msgid "The collection hierarchy could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:453
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1395
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:456
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1398
 msgid "The collection hierarchy is too large to load."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:491
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1002
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:494
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1005
 msgid "The collection type could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:506
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:531
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:549
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:563
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:617
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:641
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1028
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1037
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1057
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:509
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:534
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:552
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:566
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:620
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:644
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1031
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1040
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1060
 msgid "The collection items could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:834
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1326
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:837
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1329
 msgid "The collection reading progress could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:856
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1355
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:859
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1358
 msgid "The collection annotations could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:917
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1885
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1911
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1956
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:920
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1888
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1914
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1959
 #: src/components/CollectionView.tsx:128
 msgid "The collection could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:930
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1435
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:933
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1438
 msgid "The collection access could not be checked."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:935
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:938
 msgid "You do not have permission to view this collection."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1107
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1110
 msgid "The subcollections could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1149
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1152
 msgid "The subcollection items could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1531
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1737
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1534
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1740
 msgid "Collection membership replacement is retired. Use explicit add_item_ids and remove_item_ids."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1537
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1745
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1540
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1748
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1116
 #: free-library/includes/services/class-free-library-item-write-service.php:129
 #: free-library/includes/services/class-free-library-item-write-service.php:2403
@@ -2498,93 +2500,93 @@ msgstr ""
 msgid "Title is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1541
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1768
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1544
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1771
 msgid "Invalid collection visibility."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1546
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1750
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1549
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1753
 msgid "Invalid collection description."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1556
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1559
 msgid "Collection identifiers must be non-negative integers."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1560
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1758
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1563
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1761
 msgid "Collection identifiers cannot be negative."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1603
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1606
 #: src/components/form/CollectionSelector.tsx:68
 #: src/components/manage/CollectionManager.tsx:220
 #: src/components/MyLibrary.tsx:1823
 msgid "The collection was created, but the catalogue refresh is incomplete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1603
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1606
 msgid "The collection was updated, but the catalogue refresh is incomplete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1634
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1637
 #: src/components/form/CollectionSelector.tsx:72
 #: src/components/manage/CollectionManager.tsx:224
 #: src/components/MyLibrary.tsx:1827
 msgid "The collection was created, but its details could not be refreshed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1634
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1637
 msgid "The collection was updated, but its details could not be refreshed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1643
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1646
 msgid "Collection added successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1643
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1646
 msgid "Collection updated successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1673
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1676
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:148
 msgid "Authentication required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1707
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1710
 #: src/components/MyLibrary.tsx:1416
 msgid "Collection members were saved, but the catalogue refresh is incomplete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1826
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1829
 #: src/components/manage/CollectionManager.tsx:326
 #: src/components/MyLibrary.tsx:2019
 msgid "The collection was deleted, but the catalogue refresh is incomplete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1835
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1838
 msgid "Collection deleted successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1902
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1914
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1905
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1917
 msgid "Invalid collection slug."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1982
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1985
 msgid "Shared collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2104
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2107
 msgid "Access changes were saved, but sharing details could not be refreshed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2123
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2126
 msgid "Raw collection sharing tokens are retired. Use collection sharing link rotation or revocation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2192
+#: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2195
 msgid "The collection sharing details could not be loaded."
 msgstr ""
 
@@ -2779,13 +2781,13 @@ msgstr ""
 msgid "Request context."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:247
+#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:249
 #: free-library/includes/services/class-free-library-document-resource-service.php:825
 msgid "Version IDs must be an array."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:256
-#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:259
+#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:258
+#: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:261
 #: free-library/includes/services/class-free-library-document-resource-service.php:833
 msgid "Each version ID must be a positive integer."
 msgstr ""
@@ -2852,7 +2854,7 @@ msgid "Trash pagination must use an integer limit from 1 to 100 and a non-negati
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:464
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:490
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:503
 msgid "The request body must be a JSON object."
 msgstr ""
 
@@ -2869,7 +2871,7 @@ msgid "Order saved."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:562
-#: free-library/includes/services/class-free-library-item-read-service.php:1781
+#: free-library/includes/services/class-free-library-item-read-service.php:1784
 msgid "Catalogue facets are temporarily unavailable."
 msgstr ""
 
@@ -2952,8 +2954,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:292
 #: free-library/includes/services/class-free-library-bibliography-service.php:1602
 #: free-library/includes/services/class-free-library-document-resource-service.php:122
-#: free-library/includes/services/class-free-library-document-resource-service.php:1533
-#: free-library/includes/services/class-free-library-item-read-service.php:2203
+#: free-library/includes/services/class-free-library-document-resource-service.php:1536
+#: free-library/includes/services/class-free-library-item-read-service.php:2206
 msgid "The item could not be loaded."
 msgstr ""
 
@@ -3050,7 +3052,7 @@ msgid "Token for secret link access."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2778
-#: free-library/includes/services/class-free-library-item-read-service.php:1253
+#: free-library/includes/services/class-free-library-item-read-service.php:1256
 msgid "The selected hierarchy projection is invalid."
 msgstr ""
 
@@ -3076,12 +3078,13 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3058
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:390
-#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1005
-#: free-library/includes/services/class-free-library-item-read-service.php:2207
-#: free-library/includes/services/class-free-library-item-read-service.php:2214
-#: free-library/includes/services/class-free-library-item-read-service.php:2223
-#: free-library/includes/services/class-free-library-item-read-service.php:2230
-#: free-library/includes/services/class-free-library-item-read-service.php:2874
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:993
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1000
+#: free-library/includes/services/class-free-library-item-read-service.php:2210
+#: free-library/includes/services/class-free-library-item-read-service.php:2217
+#: free-library/includes/services/class-free-library-item-read-service.php:2226
+#: free-library/includes/services/class-free-library-item-read-service.php:2233
+#: free-library/includes/services/class-free-library-item-read-service.php:2877
 #: free-library/includes/services/class-free-library-localization-service.php:270
 #: free-library/includes/services/class-free-library-localization-service.php:467
 #: free-library/includes/services/class-free-library-localization-service.php:781
@@ -3104,7 +3107,7 @@ msgid "A valid BCP 47 language is required."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:261
-#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:947
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:935
 msgid "The language registry could not be updated."
 msgstr ""
 
@@ -3155,29 +3158,29 @@ msgstr ""
 msgid "The subtitle track could not be made canonical."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:896
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:884
 msgid "Invalid boolean value."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:985
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:973
 msgid "The media variant could not be updated."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1008
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1002
 #: free-library/includes/services/class-free-library-bibliography-service.php:135
 #: free-library/includes/services/class-free-library-document-resource-service.php:142
-#: free-library/includes/services/class-free-library-item-read-service.php:2216
-#: free-library/includes/services/class-free-library-item-read-service.php:2232
+#: free-library/includes/services/class-free-library-item-read-service.php:2219
+#: free-library/includes/services/class-free-library-item-read-service.php:2235
 msgid "You do not have permission to view this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1038
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1048
 #: free-library/includes/rest-api/class-free-library-rest-translation-runs-controller.php:469
 #: free-library/includes/services/class-free-library-translation-run-service.php:299
 msgid "Library localization is not enabled."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1053
+#: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1063
 msgid "Library media variants are not enabled."
 msgstr ""
 
@@ -3338,7 +3341,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:422
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1101
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1111
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1144
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1117
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1147
 msgid "File version not found."
 msgstr ""
 
@@ -3376,7 +3380,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:306
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1108
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1130
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1133
 msgid "Could not load the reading item."
 msgstr ""
 
@@ -3409,7 +3413,7 @@ msgid "Could not save reading progress."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:563
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1233
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1236
 msgid "Could not load the saved reading progress."
 msgstr ""
 
@@ -3439,7 +3443,7 @@ msgid "You have reached the limit of 10,000 saved items."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:859
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1265
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1268
 msgid "Could not load the reading annotation."
 msgstr ""
 
@@ -3474,52 +3478,52 @@ msgstr ""
 msgid "Could not load the file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1116
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1119
 msgid "The file version does not belong to this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1147
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1150
 msgid "You do not have permission to read this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1497
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1500
 msgid "Locator must be JSON data."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1501
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1507
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1504
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1510
 msgid "Locator must be valid JSON."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1510
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1513
 msgid "The locator must not exceed 64 KB."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1529
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1532
 msgid "The locator of a recording needs format audio, seconds and a duration or null."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1547
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1550
 msgid "The annotation note must not exceed 20,000 characters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1548
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1551
 msgid "The selected text must not exceed 20,000 characters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1549
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1552
 msgid "The citation text must not exceed 4,000 characters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1737
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1740
 msgid "Could not inspect the collection scope."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:2003
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:2006
 msgid "The reading session has changed. Reload the reader before changing saved items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:2015
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:2018
 msgid "Reading workspace maintenance is required before this operation can continue."
 msgstr ""
 
@@ -3581,7 +3585,7 @@ msgid "You do not have permission to share links."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:305
-#: free-library/includes/services/class-free-library-invitations.php:397
+#: free-library/includes/services/class-free-library-invitations.php:406
 #: free-library/includes/services/class-free-library-share-links.php:869
 msgid "The request is incomplete or a value in it is not valid."
 msgstr ""
@@ -3960,63 +3964,63 @@ msgid "The body takes entries, an array, and dry_run, true or false."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:215
-msgid "A positive version ID is required."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:223
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:277
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:363
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:392
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:413
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:236
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:290
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:376
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:405
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:426
 #: free-library/includes/services/class-free-library-item-file-service.php:4801
 #: free-library/includes/services/class-free-library-version-navigation-service.php:1181
 #: free-library/includes/services/class-free-library-version-toc-service.php:2048
 msgid "The media version was not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:227
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:234
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:216
 msgid "context must be view or edit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:308
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:228
+msgid "A positive version ID is required."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:321
 msgid "The draft body contains an unsupported field."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:311
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:324
 msgid "expected_revision must be a non-negative integer."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:314
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:327
 msgid "source_kind must be manual or pdf_agent."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:317
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:330
 msgid "entries must be an array."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:320
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:333
 msgid "warnings must be an array."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:338
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:351
 msgid "The publish body requires only a positive integer expected_revision."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:365
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:378
 msgid "You do not have permission to edit this version TOC."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:399
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:404
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:415
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:412
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:417
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:428
 #: free-library/includes/services/class-free-library-doctor.php:231
 #: free-library/includes/services/class-free-library-edition-service.php:1176
 #: free-library/includes/services/class-free-library-item-file-service.php:4800
 msgid "The item was not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:408
+#: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:421
 msgid "The TOC access policy is unavailable."
 msgstr ""
 
@@ -4673,10 +4677,10 @@ msgid "The contents entries are temporarily unavailable."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-contents-search.php:226
-#: free-library/includes/services/class-free-library-item-read-service.php:1051
-#: free-library/includes/services/class-free-library-item-read-service.php:1059
-#: free-library/includes/services/class-free-library-item-read-service.php:1075
-#: free-library/includes/services/class-free-library-item-read-service.php:1083
+#: free-library/includes/services/class-free-library-item-read-service.php:1054
+#: free-library/includes/services/class-free-library-item-read-service.php:1062
+#: free-library/includes/services/class-free-library-item-read-service.php:1078
+#: free-library/includes/services/class-free-library-item-read-service.php:1086
 msgid "The selected search fields are invalid."
 msgstr ""
 
@@ -5105,7 +5109,7 @@ msgid "This user name is taken."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-invitation-acceptance.php:216
-#: free-library/includes/services/class-free-library-invitations.php:401
+#: free-library/includes/services/class-free-library-invitations.php:410
 msgid "This is not an email address."
 msgstr ""
 
@@ -5141,82 +5145,82 @@ msgstr ""
 msgid "Librarian"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:396
+#: free-library/includes/services/class-free-library-invitations.php:405
 msgid "Only administrators can invite people."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:398
+#: free-library/includes/services/class-free-library-invitations.php:407
 msgid "Say who the invitation is for, in up to 100 characters."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:399
+#: free-library/includes/services/class-free-library-invitations.php:408
 msgid "An invitation can make a Reader, a Contributor or a Librarian."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:400
+#: free-library/includes/services/class-free-library-invitations.php:409
 msgid "Librarians always see everything."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:402
+#: free-library/includes/services/class-free-library-invitations.php:411
 msgid "Invitations need a published page for the catalogue and readable addresses (Settings > Permalinks)."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:403
+#: free-library/includes/services/class-free-library-invitations.php:412
 msgid "There is no such invitation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:404
+#: free-library/includes/services/class-free-library-invitations.php:413
 msgid "This invitation has been used. Its account is managed with the other accounts."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:405
+#: free-library/includes/services/class-free-library-invitations.php:414
 msgid "This invitation does not work any more. Ask the person who sent it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:406
+#: free-library/includes/services/class-free-library-invitations.php:415
 msgid "You are logged in already. Log out to use an invitation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:407
+#: free-library/includes/services/class-free-library-invitations.php:416
 msgid "Some of what you entered cannot be used."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:408
+#: free-library/includes/services/class-free-library-invitations.php:417
 msgid "Invitations are switched off."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:409
+#: free-library/includes/services/class-free-library-invitations.php:418
 msgid "This could not be done just now. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:429
+#: free-library/includes/services/class-free-library-invitations.php:438
 msgid "This account is no longer there."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:432
+#: free-library/includes/services/class-free-library-invitations.php:441
 msgid "Librarians and administrators always see everything."
 msgstr ""
 
 #. translators: %s: name of the library.
-#: free-library/includes/services/class-free-library-invitations.php:473
+#: free-library/includes/services/class-free-library-invitations.php:482
 #, php-format
 msgid "An invitation to %s"
 msgstr ""
 
 #. translators: %s: the name of the person invited.
-#: free-library/includes/services/class-free-library-invitations.php:478
+#: free-library/includes/services/class-free-library-invitations.php:487
 #, php-format
 msgid "Hello %s,"
 msgstr ""
 
 #. translators: %s: name of the library.
-#: free-library/includes/services/class-free-library-invitations.php:480
+#: free-library/includes/services/class-free-library-invitations.php:489
 #, php-format
 msgid "you are invited to %s. Open this address to make your account:"
 msgstr ""
 
 #. translators: %s: a date.
-#: free-library/includes/services/class-free-library-invitations.php:483
+#: free-library/includes/services/class-free-library-invitations.php:492
 #, php-format
 msgid "The link works once, until %s."
 msgstr ""
@@ -5555,25 +5559,25 @@ msgstr ""
 msgid "The PDF cover operation could not be completed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1040
+#: free-library/includes/services/class-free-library-item-read-service.php:1043
 msgid "The selected search mode is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1114
+#: free-library/includes/services/class-free-library-item-read-service.php:1117
 msgid "The contents exceed the limits for a complete response."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1137
+#: free-library/includes/services/class-free-library-item-read-service.php:1140
 msgid "The response exceeds the catalogue size limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2261
-#: free-library/includes/services/class-free-library-item-read-service.php:2286
-#: free-library/includes/services/class-free-library-item-read-service.php:2310
+#: free-library/includes/services/class-free-library-item-read-service.php:2264
+#: free-library/includes/services/class-free-library-item-read-service.php:2289
+#: free-library/includes/services/class-free-library-item-read-service.php:2313
 msgid "The item collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2868
+#: free-library/includes/services/class-free-library-item-read-service.php:2871
 msgid "The item could not be loaded for editing."
 msgstr ""
 
@@ -8396,8 +8400,8 @@ msgstr ""
 #: src/components/my-library/SavedReadingTab.tsx:149
 #: src/components/MyLibrary.tsx:2476
 #: src/components/MyLibrary.tsx:2543
-#: src/components/people/AccountsList.tsx:185
-#: src/components/people/ReachChoice.tsx:246
+#: src/components/people/AccountsList.tsx:190
+#: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:214
 #: src/components/reader/ReaderPdfEngine.tsx:1570
 #: src/components/reader/ReaderUnavailable.tsx:57
@@ -8506,23 +8510,23 @@ msgstr ""
 #. translators: 1: current pending page, 2: total pages.
 #. translators: 1: current page number, 2: total number of pages.
 #: src/components/AuthorsList.tsx:190
-#: src/components/invitations/InvitationsManager.tsx:333
+#: src/components/invitations/InvitationsManager.tsx:335
 #: src/components/manage/LinksManager.tsx:213
 #: src/components/manage/ModerationQueue.tsx:222
 #: src/components/modals/ArticleSearchModal.tsx:226
 #: src/components/modals/BookSearchModal.tsx:327
-#: src/components/people/AccountsList.tsx:262
+#: src/components/people/AccountsList.tsx:271
 #, js-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: src/components/AuthorsList.tsx:202
 #: src/components/editions/WaitingEditions.tsx:210
-#: src/components/invitations/InvitationsManager.tsx:329
+#: src/components/invitations/InvitationsManager.tsx:331
 #: src/components/manage/LinksManager.tsx:209
 #: src/components/manage/ModerationQueue.tsx:217
 #: src/components/manage/sources/Pages.tsx:23
-#: src/components/people/AccountsList.tsx:258
+#: src/components/people/AccountsList.tsx:267
 #: src/components/reader/BookSearch.tsx:289
 msgid "Previous"
 msgstr ""
@@ -8530,14 +8534,14 @@ msgstr ""
 #: src/components/AuthorsList.tsx:210
 #: src/components/Browse.tsx:884
 #: src/components/editions/WaitingEditions.tsx:224
-#: src/components/invitations/InvitationsManager.tsx:343
+#: src/components/invitations/InvitationsManager.tsx:345
 #: src/components/ItemForm.tsx:1104
 #: src/components/manage/LinksManager.tsx:223
 #: src/components/manage/ModerationQueue.tsx:235
 #: src/components/manage/sources/Pages.tsx:36
 #: src/components/modals/ArticleSearchModal.tsx:237
 #: src/components/modals/BookSearchModal.tsx:338
-#: src/components/people/AccountsList.tsx:272
+#: src/components/people/AccountsList.tsx:281
 #: src/components/reader/BookSearch.tsx:311
 msgid "Next"
 msgstr ""
@@ -8643,7 +8647,7 @@ msgstr ""
 #: src/components/manage/sources/ReviewList.tsx:421
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
-#: src/components/people/AccountsList.tsx:177
+#: src/components/people/AccountsList.tsx:182
 #: src/components/reader/ReaderView.tsx:1182
 msgid "Search"
 msgstr ""
@@ -8876,7 +8880,7 @@ msgstr ""
 #: src/components/editions/PublishEdition.tsx:62
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:389
-#: src/components/invitations/InvitationsManager.tsx:255
+#: src/components/invitations/InvitationsManager.tsx:257
 #: src/components/ItemCardActions.tsx:132
 #: src/components/ItemForm.tsx:1081
 #: src/components/manage/AuthorManager.tsx:220
@@ -8908,7 +8912,7 @@ msgstr ""
 #: src/components/my-library/SavedReadingCard.tsx:381
 #: src/components/MyLibrary.tsx:935
 #: src/components/MyLibrary.tsx:1946
-#: src/components/people/AccountsList.tsx:79
+#: src/components/people/AccountsList.tsx:82
 #: src/components/reader/ReaderNote.tsx:512
 #: src/components/reader/ReaderNotesPanel.tsx:670
 #: src/components/sharing/ShareLinks.tsx:321
@@ -9425,7 +9429,7 @@ msgstr ""
 #: src/components/filters/CategoryFilter.tsx:159
 #: src/components/filters/CategoryFilter.tsx:167
 #: src/components/Manage.tsx:85
-#: src/components/people/ReachChoice.tsx:260
+#: src/components/people/ReachChoice.tsx:276
 #: src/components/wizard/TaxonomyStep.tsx:37
 msgid "Categories"
 msgstr ""
@@ -11245,41 +11249,41 @@ msgstr ""
 msgid "What can they do?"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:220
+#: src/components/invitations/InvitationsManager.tsx:222
 msgid "Mail address, if you want it sent"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:235
+#: src/components/invitations/InvitationsManager.tsx:237
 msgid "The last mail from this library could not be sent. Without one, you copy the link and pass it on yourself."
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:239
+#: src/components/invitations/InvitationsManager.tsx:241
 msgid "Without one, you copy the link and pass it on yourself."
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:247
+#: src/components/invitations/InvitationsManager.tsx:249
 msgid "Make the invitation"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:269
+#: src/components/invitations/InvitationsManager.tsx:271
 msgid "Invite somebody"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:273
+#: src/components/invitations/InvitationsManager.tsx:275
 msgid "Loading invitations…"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:277
+#: src/components/invitations/InvitationsManager.tsx:279
 msgid "Nobody has been invited yet."
 msgstr ""
 
 #. translators: %s: name of a person.
-#: src/components/invitations/InvitationsManager.tsx:310
+#: src/components/invitations/InvitationsManager.tsx:312
 #, js-format
 msgid "Take back the invitation for %s"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:314
+#: src/components/invitations/InvitationsManager.tsx:316
 #: src/components/manage/sources/CheckRuns.tsx:100
 #: src/components/manage/sources/CheckRuns.tsx:150
 #: src/components/manage/sources/ReviewList.tsx:319
@@ -12556,7 +12560,7 @@ msgstr ""
 #: src/components/manage/CategoryEditor.tsx:118
 #: src/components/manage/files/WhereFilesGo.tsx:232
 #: src/components/manage/sources/ProposalEdit.tsx:246
-#: src/components/people/AccountsList.tsx:71
+#: src/components/people/AccountsList.tsx:74
 #: src/contexts/NotificationsContext.tsx:381
 msgid "Save"
 msgstr ""
@@ -19312,7 +19316,7 @@ msgid "Link to WordPress user"
 msgstr ""
 
 #: src/components/modals/EditAuthorModal.tsx:584
-#: src/components/people/AccountsList.tsx:235
+#: src/components/people/AccountsList.tsx:240
 #: src/components/translation/TranslationBibliographyPanel.tsx:856
 #: src/setup/wizard/Apply.tsx:225
 msgid "Change"
@@ -21148,33 +21152,33 @@ msgid "What %s sees"
 msgstr ""
 
 #. translators: 1: name of a person, 2: what they see, such as "sees everything".
-#: src/components/people/AccountsList.tsx:146
+#: src/components/people/AccountsList.tsx:151
 #, js-format
 msgid "Saved: %1$s %2$s."
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:156
+#: src/components/people/AccountsList.tsx:161
 msgid "Accounts"
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:174
+#: src/components/people/AccountsList.tsx:179
 msgid "Name or mail address"
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:183
+#: src/components/people/AccountsList.tsx:188
 msgid "The accounts could not be read just now."
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:190
+#: src/components/people/AccountsList.tsx:195
 msgid "Loading accounts…"
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:194
+#: src/components/people/AccountsList.tsx:199
 msgid "No account is called that."
 msgstr ""
 
 #. translators: %s: name of a person.
-#: src/components/people/AccountsList.tsx:227
+#: src/components/people/AccountsList.tsx:232
 #, js-format
 msgid "Change what %s sees"
 msgstr ""
@@ -21188,66 +21192,70 @@ msgid "Invitations are switched off. You can switch them on in the settings of t
 msgstr ""
 
 #. translators: %s: Collections or Categories.
-#: src/components/people/ReachChoice.tsx:65
+#: src/components/people/ReachChoice.tsx:67
 #, js-format
 msgid "Find a name: %s"
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:73
+#: src/components/people/ReachChoice.tsx:75
 msgid "No name has this in it."
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:114
+#: src/components/people/ReachChoice.tsx:116
 msgid "private"
 msgstr ""
 
 #. translators: %s: name of a collection or category.
-#: src/components/people/ReachChoice.tsx:118
+#: src/components/people/ReachChoice.tsx:120
 #, js-format
 msgid "comes with %s"
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:178
+#: src/components/people/ReachChoice.tsx:143
+msgid "No longer there"
+msgstr ""
+
+#: src/components/people/ReachChoice.tsx:194
 msgid "Everything in the library"
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:179
+#: src/components/people/ReachChoice.tsx:195
 msgid "Also what is added later. Private books open only to the people they are shared with."
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:187
+#: src/components/people/ReachChoice.tsx:203
 msgid "Only what I choose"
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:188
+#: src/components/people/ReachChoice.tsx:204
 msgid "New books in a chosen collection or category appear by themselves. What you share with somebody by name opens as well."
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:201
+#: src/components/people/ReachChoice.tsx:217
 msgid "What can they see?"
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:232
+#: src/components/people/ReachChoice.tsx:248
 msgid "Loading collections and categories…"
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:237
+#: src/components/people/ReachChoice.tsx:253
 msgid "The collections and categories could not be read just now."
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:254
+#: src/components/people/ReachChoice.tsx:270
 msgid "There are no collections yet."
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:261
+#: src/components/people/ReachChoice.tsx:277
 msgid "There are no categories yet."
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:270
+#: src/components/people/ReachChoice.tsx:286
 msgid "Of a private collection they see the books, but not its name."
 msgstr ""
 
-#: src/components/people/ReachChoice.tsx:278
+#: src/components/people/ReachChoice.tsx:294
 msgid "Your catalogue is open to everybody, and what everybody sees, this person sees too. The choice counts for what is kept for members."
 msgstr ""
 

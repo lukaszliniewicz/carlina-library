@@ -24091,3 +24091,7 @@ msgstr[1] ""
 #, js-format
 msgid "sees only %s"
 msgstr ""
+
+#: src/components/people/ReachChoice.tsx:143
+msgid "No longer there"
+msgstr ""

@@ -74,7 +74,7 @@ const budgets = {
     // links in Manage, all in lazy chunks; measured 5,617,335 raw / 1,547,746 gzip.
     // Comments that wait, and invitations with their page; measured 5,643,904 raw / 1,557,448 gzip.
     // What an account sees: the screen People, a lazy chunk of Manage, after connecting assistants and adding all
-    // found works at once; measured 5,700,500 raw / 1,575,500 gzip.
+    // found works at once; measured 5,700,735 raw / 1,575,334 gzip.
     total: { raw: 5_790_000, gzip: 1_600_000 },
 };
 
