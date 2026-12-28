@@ -61,7 +61,7 @@ function AccountReach({
             }}
         >
             {/* What is changed while it is saved would be lost when this closes. */}
-            <fieldset disabled={busy} className="m-0 min-w-0 border-0 p-0">
+            <fieldset disabled={busy} className="mx-0 min-w-0 border-0 p-0">
                 <ReachChoice value={reach} onChange={setReach} client={client} />
             </fieldset>
             {error && (
