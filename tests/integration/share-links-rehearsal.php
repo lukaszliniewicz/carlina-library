@@ -302,11 +302,15 @@ foreach ( array( 'thumbnail_url', 'cover_url' ) as $field ) {
 $shown   = share_item( $author, array( 'visibility' => 'public', 'access_level' => 'public' ), 'Quokka shown' );
 $shelves = array();
 $terms   = array();
+$kinds   = array();
 foreach ( array( 'Kept' => $targets['members']['id'], 'Shown' => $shown['id'] ) as $name => $id ) {
 	$shelves[ $name ] = (int) share_ok( $admin, 'POST', '/collections', array( 'title' => "{$name} shelf", 'visibility' => 'public' ), 201 )['id'];
 	$wpdb->insert( "{$wpdb->prefix}free_library_collection_relationships", array( 'collection_id' => $shelves[ $name ], 'item_id' => $id ) );
 	$wpdb->insert( "{$wpdb->prefix}free_library_terms", array( 'name' => "{$name} subject", 'slug' => strtolower( $name ) . '-subject', 'taxonomy' => 'content_category' ) );
 	$terms[ $name ] = (int) $wpdb->insert_id;
+	$wpdb->insert( "{$wpdb->prefix}free_library_terms", array( 'name' => "{$name} kind", 'slug' => strtolower( $name ) . '-kind', 'taxonomy' => 'collection_type' ) );
+	$kinds[ $name ] = (int) $wpdb->insert_id;
+	$wpdb->update( "{$wpdb->prefix}free_library_collections", array( 'term_id' => $kinds[ $name ] ), array( 'id' => $shelves[ $name ] ) );
 	$wpdb->insert( "{$wpdb->prefix}free_library_term_relationships", array( 'item_id' => $id, 'term_id' => $terms[ $name ] ) );
 	share_assert( '' === $wpdb->last_error && $terms[ $name ] > 0, 'a shelf and a subject are made: ' . $wpdb->last_error );
 }
@@ -317,6 +321,7 @@ function share_names( int $user, array $shelves ): array {
 	$told = array(
 		'shelves'  => wp_list_pluck( share_ok( $user, 'GET', '/collections' ), 'title' ),
 		'subjects' => wp_list_pluck( share_ok( $user, 'GET', '/taxonomies/content_category/terms' ), 'name' ),
+		'kinds'    => wp_list_pluck( share_ok( $user, 'GET', '/taxonomies/collection_type/terms' ), 'name' ),
 	);
 	foreach ( $shelves as $name => $id ) {
 		$told['opened'][ $name ] = share_call( $user, 'GET', "/collections/{$id}" )[0];
@@ -326,15 +331,15 @@ function share_names( int $user, array $shelves ): array {
 		$told['sitemap']  = count( $sitemap->get_url_list( 1, 'collections' ) );
 		$told['indexed']  = wp_list_pluck( free_library_get_public_collections_for_seo(), 'title' );
 	}
-	foreach ( array( 'shelves', 'subjects', 'indexed' ) as $list ) {
+	foreach ( array( 'shelves', 'subjects', 'kinds', 'indexed' ) as $list ) {
 		if ( isset( $told[ $list ] ) ) {
-			$told[ $list ] = implode( ', ', array_values( array_intersect( array( 'Kept shelf', 'Shown shelf', 'Kept subject', 'Shown subject' ), $told[ $list ] ) ) );
+			$told[ $list ] = implode( ', ', array_values( array_intersect( array( 'Kept shelf', 'Shown shelf', 'Kept subject', 'Shown subject', 'Kept kind', 'Shown kind' ), $told[ $list ] ) ) );
 		}
 	}
 	return $told;
 }
-$both = array( 'shelves' => 'Kept shelf, Shown shelf', 'subjects' => 'Kept subject, Shown subject', 'opened' => array( 'Kept' => 200, 'Shown' => 200 ) );
-foreach ( array( 'a stranger' => array( 0, array( 'shelves' => 'Shown shelf', 'subjects' => 'Shown subject', 'opened' => array( 'Kept' => 403, 'Shown' => 200 ), 'sitemap' => 1, 'indexed' => 'Shown shelf' ) ), 'a member' => array( $other, $both ) ) as $who => list( $user, $expected ) ) {
+$both = array( 'shelves' => 'Kept shelf, Shown shelf', 'subjects' => 'Kept subject, Shown subject', 'kinds' => 'Kept kind, Shown kind', 'opened' => array( 'Kept' => 200, 'Shown' => 200 ) );
+foreach ( array( 'a stranger' => array( 0, array( 'shelves' => 'Shown shelf', 'subjects' => 'Shown subject', 'kinds' => 'Shown kind', 'opened' => array( 'Kept' => 403, 'Shown' => 200 ), 'sitemap' => 1, 'indexed' => 'Shown shelf' ) ), 'a member' => array( $other, $both ) ) as $who => list( $user, $expected ) ) {
 	$told = share_names( $user, $shelves );
 	if ( $expected !== $told ) {
 		$wrong[] = "what {$who} is told of a closed library: " . wp_json_encode( $told );
@@ -348,6 +353,7 @@ if ( $both + array( 'sitemap' => 2, 'indexed' => 'Kept shelf, Shown shelf' ) !==
 foreach ( $shelves as $name => $id ) {
 	share_ok( $admin, 'DELETE', "/collections/{$id}" );
 	$wpdb->delete( "{$wpdb->prefix}free_library_terms", array( 'term_id' => $terms[ $name ] ) );
+	$wpdb->delete( "{$wpdb->prefix}free_library_terms", array( 'term_id' => $kinds[ $name ] ) );
 	$wpdb->delete( "{$wpdb->prefix}free_library_term_relationships", array( 'term_id' => $terms[ $name ] ) );
 }
 echo "Names of a closed library asked.\n";

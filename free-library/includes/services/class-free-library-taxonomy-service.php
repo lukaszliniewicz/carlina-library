@@ -60,7 +60,11 @@ class Free_Library_Taxonomy_Service {
 			// A catalogue for members tells a stranger only the names that stand with a work made public by itself.
 			$closed = 'public' !== (string) get_option( 'free_library_catalogue_visibility', 'public' ) && ! free_library_current_user_has_member_access();
 			$levels = $closed ? "'public', 'public_view_private_access'" : "'', 'default', 'public'";
-			$used   = $closed ? ' HAVING COUNT(DISTINCT i.id) > 0' : '';
+			$used   = $closed && 'collection_type' !== $taxonomy ? ' HAVING COUNT(DISTINCT i.id) > 0' : '';
+			// A type of collections stands with collections, not with works.
+			$named = $closed && 'collection_type' === $taxonomy
+				? ' AND t.term_id IN (SELECT c.term_id FROM ' . $db_manager->get_table_name( 'collections' ) . ' c WHERE ' . free_library_open_collections_sql( 'c' ) . ')'
+				: '';
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Registry-owned identifiers and retained internal discovery predicate; taxonomy remains the sole prepared value.
 			$sql      = $db->prepare(
 				"SELECT t.term_id as id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config, COUNT(DISTINCT i.id) as item_count
@@ -72,7 +76,7 @@ class Free_Library_Taxonomy_Service {
                 AND i.is_unlisted = 0
                 AND {$ownership_sql}
                 AND i.access_level IN ({$levels})
-            WHERE t.taxonomy = %s
+            WHERE t.taxonomy = %s{$named}
             GROUP BY t.term_id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config{$used}
             ORDER BY t.name ASC",
 				$taxonomy

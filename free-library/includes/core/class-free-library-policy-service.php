@@ -297,7 +297,11 @@ final class Free_Library_Policy_Service {
 			$member = array_key_exists( 'principal_id', $context )
 				? $principal_id > 0 && Free_Library_Membership_Adapter::is_approved_principal( $principal_id )
 				: self::legacy_current_user_has_member_access();
-			$open   = $member ? true : free_library_collection_is_open( self::positive_id( self::item_value( $collection, 'id', 0 ) ) );
+			$open   = $member;
+			// Where this service is loaded without the helpers, a stranger is told nothing.
+			if ( ! $member && function_exists( 'free_library_collection_is_open' ) ) {
+				$open = free_library_collection_is_open( self::positive_id( self::item_value( $collection, 'id', 0 ) ) );
+			}
 		}
 
 		if ( self::positive_id( self::item_value( $collection, 'id', 0 ) ) <= 0 ) {

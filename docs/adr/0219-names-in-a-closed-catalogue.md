@@ -10,7 +10,7 @@ When the catalogue is for members, a stranger finds no works. The names of publi
 
 ## Decision
 
-1. **Names follow the catalogue.** While it is for members, a stranger is told of a public collection, a subject or a type only when it stands with a work that was made public by itself. Anything else is as if it were private.
+1. **Names follow the catalogue.** While it is for members, a stranger is told of a public collection, a subject or a type only when it stands with a work that was made public by itself. A type of collections is told where such a collection has it. Anything else is as if it were private.
 2. **Members, editors, named readers and people with a link** see what they saw before. So does everybody while the catalogue is public.
 3. **One rule in one place:** `free_library_open_collections_sql()`. The list, a single collection, its page, the sitemap and the list for search engines all ask it.
 

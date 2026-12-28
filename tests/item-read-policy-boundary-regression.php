@@ -3193,6 +3193,22 @@ $positive_grant_decision                      = Free_Library_Policy_Service::dec
 item_read_policy_assert( true === $positive_grant_decision['allowed'] && 1 === count( $GLOBALS['wpdb']->queries ), 'Positive named-account grants still use their original collection policy read.' );
 item_read_policy_reset();
 
+// The service is loaded here without the helper that looks for a public work in a collection.
+item_read_policy_assert( ! function_exists( 'free_library_collection_is_open' ), 'The service must be tried without the helper for open collections.' );
+$open_collection = (object) array(
+	'id'          => 999,
+	'author_id'   => 88,
+	'visibility'  => 'public',
+	'bp_group_id' => 0,
+);
+foreach ( array( array( 'public', false, true ), array( 'members_only', true, true ), array( 'members_only', false, false ) ) as list( $catalogue, $is_member, $may_read ) ) {
+	item_read_policy_reset();
+	$GLOBALS['item_read_policy_state']['member_access'] = $is_member;
+	$GLOBALS['item_read_policy_state']['options']['free_library_catalogue_visibility'] = $catalogue;
+	item_read_policy_assert( $may_read === Free_Library_Policy_Service::decide_collection_metadata_view( $open_collection )['allowed'], 'A public collection is told with an open catalogue and to members, and not to strangers without the helper.' );
+}
+item_read_policy_reset();
+
 // Anonymous zero is never an owner of unpublished ordinary or externally marked roots.
 foreach ( array( 'get_item', 'get_item_root', 'get_item_media_context', 'get_item_outline' ) as $read_method ) {
 	foreach ( array( 'draft', 'pending', 'trash' ) as $unpublished_status ) {
