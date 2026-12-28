@@ -186,8 +186,7 @@ class Site {
             type: this.operation?.preset_id ?? null,
             name: this.presentation?.catalogue_name ?? null,
             page: this.end === 'finished' ? { id: 40, title: 'Catalogue' } : null,
-            defaultPage:
-                pages.find(({ id }) => id === this.catalogue) ?? pages[0] ?? null,
+            defaultPage: pages.find(({ id }) => id === this.catalogue) ?? pages[0] ?? null,
         };
     }
 
