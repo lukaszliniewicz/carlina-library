@@ -11,8 +11,9 @@ If you have a WordPress site already, install the plugin there instead (see the
 An assistant can do all of this for you, up to the checked details of your books:
 see [Setting up a library with an agent](WITH_AN_AGENT.md).
 
-The image is ready-made, for Intel, AMD and ARM processors. GitHub builds it from
-each release, tries it and signs where it came from.
+The image is ready-made, for 64-bit Intel, AMD and ARM processors (`amd64` and
+`arm64`). GitHub builds it from each release, tries it and signs where it came
+from.
 
 ## Start
 
@@ -262,7 +263,8 @@ server. It takes two or three minutes. `container/test-move.sh
 carlina-library:mine` moves a library from an ordinary WordPress into the image
 and back.
 
-To check where a published image came from, with GitHub's command line tool:
+To check where a published image came from, with GitHub's command line tool,
+signed in to any account:
 
 ```bash
 gh attestation verify oci://ghcr.io/lukaszliniewicz/carlina-library:latest \
