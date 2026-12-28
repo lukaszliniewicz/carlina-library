@@ -255,7 +255,7 @@ function editorial_rehearsal_item_sharing_admission( array $users ): array {
 			if ( 1 === preg_match( '/^DELETE FROM `' . preg_quote( $this->prefix . 'free_library_shared_access', '/' ) . "` WHERE id = ([1-9][0-9]*) AND entity_type = 'item' AND entity_id = [1-9][0-9]* AND user_id = [1-9][0-9]* AND CONNECTION_ID\\(\\) = [1-9][0-9]* AND @free_library_sharing_owner = '[a-f0-9]{32}'$/D", $sql, $deleted ) ) {
 				$this->deleted_grant_ids[] = $deleted[1];
 			}
-			$response_item   = '/^SELECT visibility, sharing_token FROM ' . preg_quote( $this->prefix . 'free_library_items', '/' ) . ' WHERE id = [1-9][0-9]*$/D';
+			$response_item   = '/^SELECT visibility, sharing_token, content_revision FROM ' . preg_quote( $this->prefix . 'free_library_items', '/' ) . ' WHERE id = [1-9][0-9]*$/D';
 			$response_grants = '/^SELECT user_id FROM ' . preg_quote( $this->prefix . 'free_library_shared_access', '/' ) . " WHERE entity_type = 'item' AND entity_id = [1-9][0-9]*$/D";
 			if ( 1 === preg_match( $response_item, $sql ) || 1 === preg_match( $response_grants, $sql ) ) {
 				++$this->sharing_response_reads;
