@@ -23788,3 +23788,7 @@ msgstr "Naam en boeken"
 #: free-library/includes/class-free-library-setup-notice.php:54
 msgid "Continue the setup"
 msgstr "Installatie afronden"
+
+#: free-library/includes/core/class-free-library-setup-run.php:133
+msgid "Another setup is under way. Try again in a moment."
+msgstr "Er loopt al een andere installatie. Probeer het zo meteen opnieuw."

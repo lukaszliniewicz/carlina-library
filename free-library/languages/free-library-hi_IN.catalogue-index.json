@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "hi_IN",
-  "po_sha256": "bf53337e5237f75c5a561eca2e9f18cbfdb06e2c74dfc3bb8e1a1535d4781aaa",
+  "po_sha256": "67a834825c722d802129e9f8bb1b86c27d2bd6db144e733b75d5bc721bbce96b",
   "nplurals": 2,
   "entries": [
     {
@@ -54242,6 +54242,19 @@
       ],
       "flags": [],
       "msgstr": "बिना शीर्षक सेक्शन",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe813558b4",
+      "msgctxt": null,
+      "msgid": "Another setup is under way. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "एक और सेटअप चल रहा है। थोड़ी देर में फिर कोशिश करें।",
       "msgstr_plural": null
     },
     {

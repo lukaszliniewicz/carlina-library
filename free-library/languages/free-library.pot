@@ -1133,15 +1133,15 @@ msgstr ""
 msgid "The selected role capabilities changed. Reload and create a fresh adoption preview."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:939
+#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:949
 msgid "Role preparation is unavailable for the host-managed installation profile."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:949
+#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:959
 msgid "The role capability preparation command is invalid."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:958
+#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:968
 msgid "The setup adoption role state could not be safely verified."
 msgstr ""
 
@@ -1246,103 +1246,107 @@ msgstr ""
 msgid "The selected role capability state changed and cannot be safely continued."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:246
+#: free-library/includes/core/class-free-library-setup-run.php:133
+msgid "Another setup is under way. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:270
 msgid "This is not an answer the setup takes."
 msgstr ""
 
 #. translators: %s: the kinds of library, separated by commas.
-#: free-library/includes/core/class-free-library-setup-run.php:255
+#: free-library/includes/core/class-free-library-setup-run.php:279
 #, php-format
 msgid "Say which kind of library it is: %s."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:258
+#: free-library/includes/core/class-free-library-setup-run.php:282
 msgid "The setup was begun for another kind of library. Go on with that kind, or undo it on the advanced setup screen."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:263
+#: free-library/includes/core/class-free-library-setup-run.php:287
 msgid "Give the library a name of up to 190 characters, in plain text without links."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:266
+#: free-library/includes/core/class-free-library-setup-run.php:290
 msgid "The setup went on under another name. Give that name; it can be changed afterwards in Settings."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:279
+#: free-library/includes/core/class-free-library-setup-run.php:303
 msgid "A private library."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:283
+#: free-library/includes/core/class-free-library-setup-run.php:307
 msgid "Describe the library in a sentence of up to 500 characters, in plain text without links."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:286
+#: free-library/includes/core/class-free-library-setup-run.php:310
 msgid "The setup went on with another description. Leave it out; it can be changed afterwards in Settings."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:293
-#: free-library/includes/core/class-free-library-setup-run.php:298
+#: free-library/includes/core/class-free-library-setup-run.php:317
+#: free-library/includes/core/class-free-library-setup-run.php:322
 msgid "Say who can see it: everyone, readers_sign_in or members."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:301
+#: free-library/includes/core/class-free-library-setup-run.php:325
 msgid "This kind of library does not leave that choice. Leave the audience out."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:303
+#: free-library/includes/core/class-free-library-setup-run.php:327
 msgid "The setup already set who can see the library. Leave the audience out; it can be changed afterwards in Settings."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:353
+#: free-library/includes/core/class-free-library-setup-run.php:377
 msgid "Give \"new\" or the number of a published page that shows the catalogue."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:359
+#: free-library/includes/core/class-free-library-setup-run.php:383
 msgid "The setup already chose the page. Leave it out; it can be changed afterwards in Settings."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:379
+#: free-library/includes/core/class-free-library-setup-run.php:403
 msgid "You may not publish pages here. Give the number of a page that shows the catalogue."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:408
+#: free-library/includes/core/class-free-library-setup-run.php:436
 msgid "Give the roles as assignment and role."
 msgstr ""
 
 #. translators: %s: what somebody does in the library, such as "managers".
-#: free-library/includes/core/class-free-library-setup-run.php:416
+#: free-library/includes/core/class-free-library-setup-run.php:444
 #, php-format
 msgid "Choose a role that this site has for \"%s\"."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:419
+#: free-library/includes/core/class-free-library-setup-run.php:447
 msgid "The setup already gave the roles. Leave them out."
 msgstr ""
 
 #. translators: %s: assignment names, separated by commas.
-#: free-library/includes/core/class-free-library-setup-run.php:426
+#: free-library/includes/core/class-free-library-setup-run.php:454
 #, php-format
 msgid "This kind of library has no: %s."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:429
+#: free-library/includes/core/class-free-library-setup-run.php:457
 #: src/setup/wizard/GuidedSetup.tsx:314
 msgid "Choose a different role for each."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:780
+#: free-library/includes/core/class-free-library-setup-run.php:815
 msgid "This library is set up already. Change it in Settings."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:783
+#: free-library/includes/core/class-free-library-setup-run.php:818
 msgid "The setup is not available on this site."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:796
+#: free-library/includes/core/class-free-library-setup-run.php:831
 msgid "The setup stopped in a state that cannot be continued from here. Settle it on the advanced setup screen."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-run.php:803
+#: free-library/includes/core/class-free-library-setup-run.php:838
 msgid "Only an administrator of the site can set up the library."
 msgstr ""
 
@@ -11118,7 +11122,7 @@ msgstr ""
 
 #: src/components/invitations/InvitationsManager.tsx:21
 #: src/components/sharing/ShareLinks.tsx:20
-#: src/setup/wizard/failures.ts:44
+#: src/setup/wizard/failures.ts:45
 msgid "That did not work. Try again in a moment."
 msgstr ""
 
@@ -12015,7 +12019,7 @@ msgstr ""
 #: src/components/modals/AIModeModal.tsx:294
 #: src/components/sharing/SharedWork.tsx:75
 #: src/setup/wizard/GuidedSetup.tsx:561
-#: src/setup/wizard/Quick.tsx:76
+#: src/setup/wizard/Quick.tsx:77
 msgid "Back"
 msgstr ""
 
@@ -24863,15 +24867,15 @@ msgstr ""
 msgid "The guided setup does not work in a network of sites. Use Settings instead."
 msgstr ""
 
-#: src/setup/wizard/failures.ts:22
+#: src/setup/wizard/failures.ts:23
 msgid "Another setup is under way, perhaps in another window. Load this page again."
 msgstr ""
 
-#: src/setup/wizard/failures.ts:34
+#: src/setup/wizard/failures.ts:35
 msgid "Somebody changed these settings in the meantime. The advanced setup shows what is different."
 msgstr ""
 
-#: src/setup/wizard/failures.ts:40
+#: src/setup/wizard/failures.ts:41
 msgid "The setup changed in another window. What you see now is how it stands. Try again."
 msgstr ""
 
@@ -25087,33 +25091,33 @@ msgstr ""
 msgid "Choose a role"
 msgstr ""
 
-#: src/setup/wizard/Quick.tsx:52
+#: src/setup/wizard/Quick.tsx:53
 msgid "Where are your books?"
 msgstr ""
 
 #. translators: %s: title of a page.
-#: src/setup/wizard/Quick.tsx:59
+#: src/setup/wizard/Quick.tsx:60
 #, js-format
 msgid "The catalogue opens on the page “%s”."
 msgstr ""
 
-#: src/setup/wizard/Quick.tsx:62
+#: src/setup/wizard/Quick.tsx:63
 msgid "The library gets a page of its own, “Catalogue”."
 msgstr ""
 
-#: src/setup/wizard/Quick.tsx:63
+#: src/setup/wizard/Quick.tsx:64
 msgid "Visitors are asked to sign in and see no titles. Comments are off. You can change all of it later in Settings."
 msgstr ""
 
-#: src/setup/wizard/Quick.tsx:86
+#: src/setup/wizard/Quick.tsx:87
 msgid "Setting up…"
 msgstr ""
 
-#: src/setup/wizard/Quick.tsx:87
+#: src/setup/wizard/Quick.tsx:88
 msgid "Set up my library"
 msgstr ""
 
-#: src/setup/wizard/Quick.tsx:95
+#: src/setup/wizard/Quick.tsx:96
 msgid "Decide everything myself"
 msgstr ""
 

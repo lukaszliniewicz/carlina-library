@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "nl_NL",
-  "po_sha256": "d998f7f54a93b542f28107dcabd64af846ddcce9c289aee89551e9901e3b4ec1",
+  "po_sha256": "b4498f2fa6f49dbdc1fa50471bd80a7a43ca6a1c98555cee736a1cd0c0ea429e",
   "nplurals": 2,
   "entries": [
     {
@@ -54242,6 +54242,19 @@
       ],
       "flags": [],
       "msgstr": "Sectie zonder titel",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe813558b4",
+      "msgctxt": null,
+      "msgid": "Another setup is under way. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "Er loopt al een andere installatie. Probeer het zo meteen opnieuw.",
       "msgstr_plural": null
     },
     {

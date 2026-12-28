@@ -23638,3 +23638,7 @@ msgstr "名前と本"
 #: free-library/includes/class-free-library-setup-notice.php:54
 msgid "Continue the setup"
 msgstr "セットアップを続ける"
+
+#: free-library/includes/core/class-free-library-setup-run.php:133
+msgid "Another setup is under way. Try again in a moment."
+msgstr "別のセットアップが進行中です。しばらくしてからもう一度お試しください。"

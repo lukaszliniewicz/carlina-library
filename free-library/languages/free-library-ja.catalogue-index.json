@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "ja",
-  "po_sha256": "02dd9dfb628009e28cf787600d8e30281fd5d45a1b012a6d38c2789d533e32e7",
+  "po_sha256": "5dd59cfeb4834dda832c75b240f158c40e1400fe5978ed2734125626deece9df",
   "nplurals": 1,
   "entries": [
     {
@@ -54167,6 +54167,19 @@
       ],
       "flags": [],
       "msgstr": "無題のセクション",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe813558b4",
+      "msgctxt": null,
+      "msgid": "Another setup is under way. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "別のセットアップが進行中です。しばらくしてからもう一度お試しください。",
       "msgstr_plural": null
     },
     {

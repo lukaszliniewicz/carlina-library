@@ -23788,3 +23788,7 @@ msgstr "Név és könyvek"
 #: free-library/includes/class-free-library-setup-notice.php:54
 msgid "Continue the setup"
 msgstr "Beállítás folytatása"
+
+#: free-library/includes/core/class-free-library-setup-run.php:133
+msgid "Another setup is under way. Try again in a moment."
+msgstr "Már folyamatban van egy másik beállítás. Próbálja meg újra egy kis idő múlva."
