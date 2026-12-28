@@ -72,6 +72,8 @@ program() {
 		"$(sed -n "s/^\$wp_version = '\(.*\)';/\1/p" "$SITE/wp-includes/version.php")"
 }
 
+new_secrets_key() { php -r 'printf( "define( \"CARLINA_LIBRARY_SECRETS_KEY\", \"%s\" );\n", base64_encode( random_bytes( 32 ) ) );'; }
+
 make_keys() {
 	if [ -s "$KEYS" ]; then return 0; fi
 	if has_data && [ "${LIBRARY_NEW_KEYS:-}" != yes ]; then
@@ -85,8 +87,8 @@ make_keys() {
 			foreach ( array( "AUTH_KEY", "SECURE_AUTH_KEY", "LOGGED_IN_KEY", "NONCE_KEY", "AUTH_SALT", "SECURE_AUTH_SALT", "LOGGED_IN_SALT", "NONCE_SALT" ) as $name ) {
 				printf( "define( \"%s\", \"%s\" );\n", $name, base64_encode( random_bytes( 48 ) ) );
 			}
-			printf( "define( \"CARLINA_LIBRARY_SECRETS_KEY\", \"%s\" );\n", base64_encode( random_bytes( 32 ) ) );
 		' >"$KEYS.new"
+		new_secrets_key >>"$KEYS.new"
 	)
 	mv -- "$KEYS.new" "$KEYS"
 }
@@ -181,7 +183,7 @@ load_database() { # file
 	{
 		drop_tables
 		gzip -dc "$1"
-	} | database mariadb --default-character-set=utf8mb4 "$DB_NAME"
+	} | database mariadb --binary-mode --default-character-set=utf8mb4 "$DB_NAME" # In this mode the client runs nothing but SQL.
 }
 
 not_newer() { # version of the data
@@ -315,9 +317,39 @@ backup() {
 	say 'The backup is complete.'
 }
 
+site_fits() { # prefix of its tables, its WordPress
+	local ours
+	ours="$(program)"
+	[[ "$1" =~ ^[A-Za-z0-9_]{1,40}$ ]] || die 'The names of the tables in this file are not usable. Nothing was changed.'
+	if [ "$(printf '%s\n%s\n' "$2" "${ours##* }" | sort -V | tail -n 1)" != "${ours##* }" ]; then
+		die "That site has WordPress $2, newer than this image (${ours##* }). Take a newer image. Nothing was changed."
+	fi
+}
+
+# Makes an ordinary site that was read in the library of this image. Accounts, pages and settings stay.
+take_over() { # prefix of its tables, its program
+	local table tables length="${#1}" permalinks
+	if [ "$1" != wp_ ]; then
+		tables="$(query "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND LEFT(table_name, $length) = '$1'")"
+		for table in $tables; do
+			query "RENAME TABLE \`$table\` TO \`wp_${table:$length}\`"
+		done
+		query "UPDATE wp_options SET option_name = 'wp_user_roles' WHERE option_name = '$1user_roles'"
+		query "UPDATE wp_usermeta SET meta_key = CONCAT('wp_', SUBSTRING(meta_key, $length + 1)) WHERE LEFT(meta_key, $length) = '$1'"
+	fi
+	# Other plugins, the theme and the folder of the uploads on the other server stayed behind.
+	query "DELETE FROM wp_options WHERE option_name IN ('active_plugins', 'template', 'stylesheet', 'show_on_front', 'upload_path', 'upload_url_path', 'library_site_has_owner', 'library_site_program')"
+	# The other name of the program makes the next start bring the tables up to date.
+	query "INSERT INTO wp_options (option_name, option_value) VALUES
+		('active_plugins', 'a:1:{i:0;s:29:\"free-library/free-library.php\";}'), ('template', 'carlina-library-app'), ('stylesheet', 'carlina-library-app'),
+		('show_on_front', 'posts'), ('library_site_has_owner', '1'), ('library_site_program', '${2%% *} of a site with WordPress ${2##* }')"
+	permalinks="$(stored permalink_structure)"
+	[ -n "$permalinks" ] || query "REPLACE INTO wp_options (option_name, option_value) VALUES ('permalink_structure', '/%postname%/')"
+}
+
 # Puts a backup in place of what is here, read from standard input.
 restore() {
-	local from theirs
+	local from theirs prefix part
 	[ ! -t 0 ] || die 'Give the backup: docker compose run --rm -T library restore < library.tar'
 	wait_for_database
 	if has_data && [ -n "$(stored library_site_has_owner)" ] && [ "${1:-}" != --replace ]; then
@@ -327,19 +359,30 @@ restore() {
 	trap 'rm -rf -- "${WORK:?}"' EXIT
 	tar --extract --file=- --directory="$WORK" --no-same-owner
 	from="$WORK/library"
-	grep -qx 'format 1' "$from/about.txt" 2>/dev/null || die 'This is not a backup of a library, or a newer kind than this version knows.'
+	grep -qx 'format [12]' "$from/about.txt" 2>/dev/null || die 'This is not a backup of a library, or a newer kind than this version knows.'
 	[ -e "$from/complete" ] || die 'The end of the backup is missing. Nothing was changed.'
-	(cd "$from" && sha256sum --check --status sums.txt) || die 'The backup is damaged. Nothing was changed.'
+	(cd "$from" && [ -f database.sql.gz ] && [ -f keys.php ] && sha256sum --check --status sums.txt) || die 'The backup is damaged. Nothing was changed.'
+	for part in "$from" "$from/uploads" "$from/private"; do
+		[ -d "$part" ] && [ ! -L "$part" ] || die 'This backup lacks a folder. Nothing was changed.'
+	done
+	# PHP runs this file at every request: nothing but keys may be in it.
+	! grep -qvE '^(<\?php|//[^?]*|define\( "[A-Z_]+", ("[A-Za-z0-9+/=]*"|base64_decode\( "[A-Za-z0-9+/=]*" \)) \);)?$' "$from/keys.php" || die 'The keys in this backup are not in the form that a library writes. Nothing was changed.'
 	theirs="$(sed -n 's/^program //p' "$from/about.txt")"
 	not_newer "${theirs%% *}"
+	# A site that was packed with `wp free-library move pack` names its tables as it liked.
+	prefix="$(sed -n 's/^prefix //p' "$from/about.txt")"
+	[ -z "$prefix" ] || site_fits "$prefix" "${theirs##* }"
 	say "Restoring the library of $(sed -n 's/^made //p' "$from/about.txt"), version $theirs."
 	alone
 	touch "$RESTORING"
 	load_database "$from/database.sql.gz"
+	[ -z "$prefix" ] || take_over "$prefix" "$theirs"
 	find "$UPLOADS" -mindepth 1 -delete
 	cp -a -- "$from/uploads/." "$UPLOADS/"
 	rm -rf -- "${KEPT:?}/private"
 	mv -- "$from/private" "$KEPT/private"
+	# A site has this key only if somebody wrote it there. Without it no password for another server can be stored.
+	grep -q '^define( "CARLINA_LIBRARY_SECRETS_KEY"' "$from/keys.php" || new_secrets_key >>"$from/keys.php"
 	mv -- "$from/keys.php" "$KEYS"
 	# The copies made before updates were of the library that was here.
 	rm -rf -- "${UPDATES:?}"

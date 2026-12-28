@@ -192,7 +192,7 @@ test('the PHP CI lane audits dependencies and runs bounded PHPStan', async () =>
     }
     for (const config of [phpstanConfig, phpstanStrictConfig]) {
         assert.match(config, /stubFiles:\n\t\t- wordpress-runtime-overrides\.stub\n/);
-        assert.match(config, /scanFiles:\n\t\t- class-wp-cli\.php\n/);
+        assert.match(config, /scanFiles:\n\t\t- class-wp-cli\.php\n\t\t- wp-cli-config\.php\n/);
         assert.match(config, /^\t\t- network-search-hosts\.stub$/m);
         for (const dependency of [
             'free-library/free-library.php',

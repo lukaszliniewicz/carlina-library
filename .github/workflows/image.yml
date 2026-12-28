@@ -126,6 +126,9 @@ jobs:
             - name: Use the image as its owner would
               run: container/test.sh carlina-library:test playground/demo
 
+            - name: Move a library from an ordinary WordPress into it, and back
+              run: container/test-move.sh carlina-library:test
+
             - name: Send this half to the registry
               if: vars.PUBLISH_IMAGE == 'yes'
               env:
