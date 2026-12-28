@@ -43,6 +43,11 @@ function get_current_user_id(): int {
 function free_library_assert_item_library_writable( int $item ): bool|WP_Error {
 	return $GLOBALS['copy_writable'] ? true : new WP_Error( 'library_read_only', 'read only', array( 'status' => 409 ) );
 }
+function free_library_get_item_for_permissions( $item ) { return (object) array( 'id' => $item ); }
+/** Nobody is limited here (ADR-0220). */
+final class Free_Library_Policy_Service {
+	public static function conceals_item( $item, int $user = 0 ): bool { unset( $item, $user ); return false; }
+}
 function free_library_user_can_edit_item( int $item ): bool {
 	return Copy_World::ACTOR === $GLOBALS['copy_user'];
 }

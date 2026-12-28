@@ -25,6 +25,7 @@ Whoever lets people into a library of their own had one choice: all of it or non
 - The numbers beside categories and filters are those of the works within reach.
 - Somebody who loses sight of a work keeps their own bookmarks, progress and notes about it, with its title, as before when a work was made private.
 - A work that is in no collection and no category is seen by unlimited accounts only. The screen says that new books in a chosen collection or category appear by themselves, so that a limit is not mistaken for a selection of single books.
+- That a file with a certain number exists can still be learnt: whoever cancels an upload that belongs to a work already is told so. Nothing is said of the work.
 - Types of works and of collections are named to every account, because forms and filters need them.
 - An account with a limit costs one more condition in each list. Without one the queries are as before.
 - The addresses of uploaded files are as open as the web server leaves them (ADR-0216). In a library in containers they are closed.

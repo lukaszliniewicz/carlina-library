@@ -19,6 +19,11 @@ function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $fla
 function sanitize_file_name( $value ) { return preg_replace( '/[^A-Za-z0-9._-]/', '-', (string) $value ); }
 function free_library_parse_date_for_sql( $value ) { return '2024' === trim( (string) $value ) ? '2024-01-01 00:00:00' : null; }
 function is_user_logged_in() { return $GLOBALS['pdf_cover_logged_in']; }
+function free_library_get_item_for_permissions( $item ) { return (object) array( 'id' => $item ); }
+/** Nobody is limited here (ADR-0220). */
+final class Free_Library_Policy_Service {
+	public static function conceals_item( $item, int $user = 0 ): bool { unset( $item, $user ); return false; }
+}
 function free_library_user_can_edit_item( $item, $params = array() ) {
     $GLOBALS['pdf_cover_edit_args'] = array( $item, $params );
     return $GLOBALS['pdf_cover_edit_allowed'];
