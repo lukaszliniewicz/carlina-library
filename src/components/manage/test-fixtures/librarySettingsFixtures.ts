@@ -26,6 +26,7 @@ export const librarySettingsFixture = (): LibrarySettingsSnapshot => ({
         access_visibility: 'public',
         comments: 'open',
         reading_apps_enabled: false,
+        hide_catalogue_intro: false,
         localization_enabled: false,
         variant_player_enabled: false,
         video_stream_provider: 'original_file',

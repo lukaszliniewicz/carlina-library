@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "hu_HU",
-  "po_sha256": "5b3df1368da5f7d4798a75a3328b366775f13acdd3fbd8921c5a4daf8f36b742",
+  "po_sha256": "6f281cb29c068c34a2e7a19e48412a98d90bdcf5024a0b7d69b84838e525feca",
   "nplurals": 2,
   "entries": [
     {
@@ -18681,6 +18681,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "567bf1c8c8",
+      "msgctxt": null,
+      "msgid": "How to reach the library from elsewhere",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/ui/ReachNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Így érhető el a könyvtár máshonnan",
+      "msgstr_plural": null
+    },
+    {
       "id": "567eb036cc",
       "msgctxt": null,
       "msgid": "Uploaded to Google Drive",
@@ -27364,6 +27377,23 @@
       ],
       "flags": [],
       "msgstr": "A kapcsolata vagy fiókja megváltozott. A tartalom betöltéséhez töltse újra a könyvtárat.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7ddbdb2df0",
+      "msgctxt": null,
+      "msgid": "The library answers at %s, which opens on this computer only. Nobody else can use this address yet.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of the library, such as http://localhost:8080."
+      ],
+      "files": [
+        "src/components/ui/ReachNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "A könyvtár címe %s, amely csak ezen a számítógépen nyílik meg. Más egyelőre nem tudja használni ezt a címet.",
       "msgstr_plural": null
     },
     {

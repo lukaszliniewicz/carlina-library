@@ -27,6 +27,7 @@ let mockSettings: {
     is_logged_in: boolean;
     rest_nonce: string;
     is_editor_or_admin?: boolean;
+    library_page_url?: string;
 } = { user_id: 7, is_logged_in: true, rest_nonce: 'synthetic-nonce' };
 const mockNotify = jest.fn();
 const mockConfirm = jest.fn<(options: ConfirmOptions) => Promise<boolean>>();
@@ -3198,6 +3199,8 @@ test('progress stopped at the page bound reports the total', async () => {
 });
 
 test('My Resources cards show Open, and Edit only where the member may edit', async () => {
+    // These are plain links, so they need the page of the Library in front.
+    mockSettings = { ...mockSettings, library_page_url: 'https://library.example/library/' };
     fetchMock.mockImplementation(async ({ path }) => {
         const text = String(path);
         if (text.includes('status=publish'))
@@ -3220,5 +3223,7 @@ test('My Resources cards show Open, and Edit only where the member may edit', as
         );
     expect(links('Open')).toHaveLength(2);
     expect(links('Edit')).toHaveLength(1);
-    expect(links('Edit')[0]?.getAttribute('href')).toContain('/edit-item/32');
+    expect(links('Edit')[0]?.getAttribute('href')).toBe(
+        'https://library.example/library/edit-item/32',
+    );
 });

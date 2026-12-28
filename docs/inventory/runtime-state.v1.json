@@ -4629,6 +4629,17 @@
         "anchor": "Free_Library_Comment_Policy::mode"
       }
     },
+    "free_library_hide_catalogue_intro": {
+      "domain": "behavioral_configuration",
+      "type": "boolean",
+      "sensitivity": "behavioral",
+      "public_exposure": "public_runtime",
+      "legacy_default": false,
+      "source": {
+        "path": "free-library/includes/services/class-free-library-settings-service.php",
+        "anchor": "Free_Library_Settings_Service::values"
+      }
+    },
     "free_library_invitations_enabled": {
       "domain": "behavioral_configuration",
       "type": "boolean",

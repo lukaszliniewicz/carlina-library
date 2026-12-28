@@ -43,6 +43,9 @@ function free_library_public_fallback_data( $route, $entity ) {
 			$data['summary'] = $presentation['catalogue_summary'];
 		}
 		if ( 'catalogue' === $route ) {
+			// The same setting as for the catalogue that JavaScript draws.
+			$data['intro_hidden'] = function_exists( 'get_option' ) && (bool) get_option( 'free_library_hide_catalogue_intro', false );
+
 			$context = Free_Library_Router::catalogue_request_context();
 			if ( $context['filtered'] ) {
 				return $data;
@@ -198,12 +201,14 @@ function free_library_render_public_fallback( $data, $embedded = false ) {
 	$heading = $embedded ? 'h3' : 'h1';
 	$title   = free_library_public_fallback_text( $data['title'] ?? '' );
 	$html    = '<section class="free-library-public-fallback">';
+	$hidden  = ! empty( $data['intro_hidden'] );
 	if ( '' !== $title ) {
-		$html .= '<' . $heading . '>' . $title . '</' . $heading . '>';
+		// Hidden or not, a page has its heading for screen readers.
+		$html .= '<' . $heading . ( $hidden ? ' class="screen-reader-text"' : '' ) . '>' . $title . '</' . $heading . '>';
 	}
 	$html   .= '<p>' . esc_html__( 'Enable JavaScript for the interactive Library. Basic public browsing is available below.', 'free-library' ) . '</p>';
 	$summary = free_library_public_fallback_text( $data['summary'] ?? '', 55 );
-	if ( '' !== $summary ) {
+	if ( '' !== $summary && ! $hidden ) {
 		$html .= '<p>' . $summary . '</p>';
 	}
 	if ( ! empty( $data['entries'] ) && is_array( $data['entries'] ) ) {

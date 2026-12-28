@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useId, useMemo, useState } from '@wordpress/
 import { __ } from '@wordpress/i18n';
 import { Link } from 'react-router-dom';
 import { LoadingStatus } from '../ui/LoadingStatus';
+import { onThisComputerOnly, ReachGuide, withoutHttps } from '../ui/ReachNote';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useManagementOwner } from '../../hooks/useManagementOwner';
 import { createLibrarySettingsClient } from '../../services/librarySettings';
@@ -15,6 +16,7 @@ import type {
 
 const CataloguePresentation = lazy(() => import('./CataloguePresentation'));
 const InstallationSetup = lazy(() => import('./InstallationSetup'));
+const ConnectAssistant = lazy(() => import('./ConnectAssistant'));
 const fieldClass =
     'w-full rounded-lg border fl-border-control-border fl-bg-surface px-3 py-2 text-sm fl-text-text disabled:fl-bg-sunken disabled:fl-text-muted';
 const buttonClass =
@@ -361,6 +363,7 @@ export default function LibrarySettings({
         ['presentation', __('Catalogue presentation', 'free-library')],
         ['google', __('Storage & Google', 'free-library')],
         ['encryption', __('Encryption', 'free-library')],
+        ['assistant', __('Assistants', 'free-library')],
         ['setup', __('Installation setup', 'free-library')],
     ];
 
@@ -438,7 +441,7 @@ export default function LibrarySettings({
                     </span>
                 </div>
             )}
-            <form onSubmit={save} hidden={section === 'presentation'}>
+            <form onSubmit={save} hidden={section === 'presentation' || section === 'assistant'}>
                 <fieldset disabled={busy} className="min-w-0 space-y-6 border-0 p-0">
                     <div hidden={section !== 'general'} className="space-y-6">
                         {card(
@@ -467,6 +470,17 @@ export default function LibrarySettings({
                                         visibilityOptions,
                                     )}
                                 </div>
+                                {toggle(
+                                    'hide_catalogue_intro',
+                                    __(
+                                        'Leave out the heading and description above the catalogue',
+                                        'free-library',
+                                    ),
+                                    __(
+                                        'The page then starts with the search box. The name of the library stays in the title of the browser tab.',
+                                        'free-library',
+                                    ),
+                                )}
                                 <p className="text-xs fl-text-muted">
                                     {__(
                                         'To create or adopt a catalogue page, open Installation setup.',
@@ -475,6 +489,22 @@ export default function LibrarySettings({
                                 </p>
                             </>,
                         )}
+                        {withoutHttps() &&
+                            card(
+                                __('Access from elsewhere', 'free-library'),
+                                onThisComputerOnly()
+                                    ? __(
+                                          'The library opens on this computer only. Other devices and other people need an address that they can reach, with HTTPS.',
+                                          'free-library',
+                                      )
+                                    : __(
+                                          'The library has an address without HTTPS. Passwords can be read on the way, and assistants cannot be connected.',
+                                          'free-library',
+                                      ),
+                                <p className="m-0 text-sm">
+                                    <ReachGuide />
+                                </p>,
+                            )}
                         {card(
                             __('Comments and reviews', 'free-library'),
                             __(
@@ -969,6 +999,11 @@ export default function LibrarySettings({
                         <CataloguePresentation onDirtyChange={setPresentationDirty} />
                     </Suspense>
                 </div>
+            )}
+            {section === 'assistant' && (
+                <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                    <ConnectAssistant />
+                </Suspense>
             )}
             {setupOpened && (
                 <div hidden={section !== 'setup'}>

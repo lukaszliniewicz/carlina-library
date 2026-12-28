@@ -245,6 +245,8 @@ $visible = first_paint_visible( $html );
 first_paint_assert( false !== strpos( $visible, '<h1 class="free-library-boot__title">Freie &lt;Bibliothek&gt; &amp; &quot;Archiv&quot;</h1>' ), 'The catalogue heading is printed as escaped text.' );
 first_paint_assert( false !== strpos( $visible, '<p class="free-library-boot__summary">&lt;/p&gt;&lt;script&gt;alert(1)&lt;/script&gt;</p>' ) && false === strpos( $visible, '<script>' ), 'The introduction is printed as escaped text.' );
 first_paint_assert( 1 === substr_count( $visible, '<h1' ) && false === strpos( $visible, 'free-library-boot__heading' ) && false === strpos( $visible, 'free-library-boot__lead' ), 'The real heading replaces its skeleton shape.' );
+$without = free_library_render_first_paint_intro( array( 'hidden' => true ) + $translated );
+first_paint_assert( 1 === substr_count( $without, '<h1' ) && false !== strpos( $without, 'screen-reader-text' ) && false === strpos( $without, 'free-library-boot__summary' ), 'Switched off, the introduction leaves only a heading for screen readers.' );
 $intro_at  = strpos( $visible, '<header class="free-library-boot__intro">' );
 $browse_at = strpos( $visible, '<div class="free-library-boot__browse" aria-hidden="true">' );
 first_paint_assert( false !== $intro_at && false !== $browse_at && $intro_at < $browse_at && false === strpos( substr( $visible, $intro_at, $browse_at - $intro_at ), 'aria-hidden' ), 'The printed text is exposed to assistive technology; the shapes after it are not.' );

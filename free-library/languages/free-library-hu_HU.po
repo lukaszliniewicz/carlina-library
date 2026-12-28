@@ -23803,3 +23803,130 @@ msgstr "Minden kért kifejezésnek tartalomkategóriának kell lennie."
 #, php-format
 msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
 msgstr "A(z) %s bővítmény inaktív marad, mert ezen a kiszolgálón a PHP-ból hiányzik az mbstring kiterjesztés. A tárhelyszolgáltató bekapcsolhatja."
+
+#: src/components/manage/ConnectAssistant.tsx:130
+msgid "It can no longer work in the library. What it has done stays."
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:156
+#: src/components/manage/ConnectAssistant.tsx:164
+msgid "Run this command in a terminal."
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:160
+msgid "Add these lines to the file ~/.codex/config.toml."
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:168
+msgid "Add this to the file ~/.gemini/config/mcp_config.json. If other servers are in it already, add only the part named \"library\" beside them."
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:174
+msgid "Another program"
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:175
+msgid "Look in its settings for MCP servers and add a remote one, also called \"HTTP\" or \"streamable HTTP\". Some programs ask for the address and the header one by one."
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:199
+msgid "An assistant such as Claude Code or Codex can connect your storage, check the details of your books, sort them into collections and answer questions about them."
+msgstr ""
+
+#. translators: %s: the name a person gave an assistant, such as "Claude on my laptop".
+#: src/components/manage/ConnectAssistant.tsx:214
+#, js-format
+msgid "Connect %s"
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:220
+msgid "Program"
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:238
+msgid "Header"
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:242
+msgid "Others take an entry like this one in a settings file."
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:254
+msgid "It contains a password that is shown only now. Whoever has it can do here what you can do, so treat it like your own. If you lose it, disconnect the assistant and connect it again."
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:270
+#: src/components/manage/ConnectAssistant.tsx:273
+msgid "Then ask it, for example"
+msgstr ""
+
+#. translators: %s: address of a guide in English.
+#: src/components/manage/ConnectAssistant.tsx:276
+#, js-format
+msgid "Help me fill my library. Look at its sources, scan them, check what was found about the books and tell me before anything is published. The guide is %s"
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:295
+msgid "Name of the assistant"
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:305
+msgid "For example: Claude on my laptop"
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:310
+msgid "It gets a password of its own and works with your rights. The program has to run where it can reach this address. Claude or ChatGPT in the browser or on a phone cannot be connected this way."
+msgstr ""
+
+#: src/components/manage/ConnectAssistant.tsx:320
+#: src/setup/wizard/Done.tsx:122
+msgid "Connect an assistant"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:366
+msgid "Assistants"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:475
+msgid "Leave out the heading and description above the catalogue"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:479
+msgid "The page then starts with the search box. The name of the library stays in the title of the browser tab."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:494
+msgid "Access from elsewhere"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:496
+msgid "The library opens on this computer only. Other devices and other people need an address that they can reach, with HTTPS."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:500
+msgid "The library has an address without HTTPS. Passwords can be read on the way, and assistants cannot be connected."
+msgstr ""
+
+#. translators: %s: number of works, two or more.
+#: src/components/manage/sources/ReviewList.tsx:528
+#, js-format
+msgid "Add all %s as drafts"
+msgstr ""
+
+#: src/components/ui/ReachNote.tsx:15
+msgid "How to reach the library from elsewhere"
+msgstr "Így érhető el a könyvtár máshonnan"
+
+#. translators: %s: address of the library, such as http://localhost:8080.
+#: src/components/ui/ReachNote.tsx:27
+#, js-format
+msgid "The library answers at %s, which opens on this computer only. Nobody else can use this address yet."
+msgstr "A könyvtár címe %s, amely csak ezen a számítógépen nyílik meg. Más egyelőre nem tudja használni ezt a címet."
+
+#: src/setup/wizard/Done.tsx:103
+msgid "Do you work with an AI assistant?"
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:112
+msgid "It can take in your books and check their details for you. You can also connect it later, in the settings under Assistants."
+msgstr ""

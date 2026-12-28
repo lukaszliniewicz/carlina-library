@@ -1,11 +1,14 @@
 /** After the setup: what to do first. */
-import { useState } from '@wordpress/element';
+import { lazy, Suspense, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import type { RefObject } from 'react';
 import { AllowFolders, AllowServers } from '../../components/manage/sources/PrepareSite';
 import { primaryButtonClass, secondaryButtonClass } from '../../components/ui/buttonStyles';
+import { LoadingStatus } from '../../components/ui/LoadingStatus';
 import { useSettings } from '../../contexts/SettingsContext';
 import type { Answers, SourceKind } from './answers';
+
+const ConnectAssistant = lazy(() => import('../../components/manage/ConnectAssistant'));
 
 /** An address on this site with other parameters than it came with. */
 const addressWith = (address: string, params: Record<string, string>): string => {
@@ -26,6 +29,7 @@ export function Done({
     const settings = useSettings();
     const canAdd = settings.can_manage_sources === true;
     const [preparing, setPreparing] = useState<SourceKind | null>(null);
+    const [assisted, setAssisted] = useState(false);
     const words: Record<SourceKind, string> = {
         folder: __('Choose folders on this server', 'free-library'),
         server: __('Connect your Nextcloud', 'free-library'),
@@ -92,6 +96,32 @@ export function Done({
                     >
                         {__('Open the catalogue', 'free-library')}
                     </a>
+                )}
+            </div>
+            <div className="mt-10 border-t fl-border-border pt-6">
+                <h3 className="m-0 mb-2 text-lg font-bold fl-text-text">
+                    {__('Do you work with an AI assistant?', 'free-library')}
+                </h3>
+                {assisted ? (
+                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                        <ConnectAssistant />
+                    </Suspense>
+                ) : (
+                    <>
+                        <p className="m-0 mb-4 max-w-2xl fl-text-muted">
+                            {__(
+                                'It can take in your books and check their details for you. You can also connect it later, in the settings under Assistants.',
+                                'free-library',
+                            )}
+                        </p>
+                        <button
+                            type="button"
+                            className={secondaryButtonClass}
+                            onClick={() => setAssisted(true)}
+                        >
+                            {__('Connect an assistant', 'free-library')}
+                        </button>
+                    </>
                 )}
             </div>
         </section>

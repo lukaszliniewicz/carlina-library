@@ -24,7 +24,7 @@ services:
         volumes: &files
             - files:/var/lib/library
             - uploads:/srv/library/wp-content/uploads
-            - ${LIBRARY_BOOKS:-./books}:/books:ro
+            - ${LIBRARY_BOOKS:-./books}:/books:ro${LIBRARY_SHARES:+,rslave}
             - ${LIBRARY_AUTHORITY:-/dev/null}:/etc/library-authority.crt:ro
             - ${LIBRARY_MAIL_PASSWORD_FILE:-/dev/null}:/run/library-mail-password:ro
         security_opt: &locked

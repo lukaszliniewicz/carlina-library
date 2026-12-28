@@ -790,6 +790,7 @@ export const NotificationsProvider = ({ children }: { children: React.ReactNode 
                                           background: 'var(--iarf-appearance-surface, #fff)',
                                           border: '1px solid var(--iarf-appearance-control-border, #94a3b8)',
                                           borderRadius: '0.25rem',
+                                          color: 'var(--iarf-appearance-text, #1f2937)',
                                           cursor: 'pointer',
                                           padding: '0.625rem 1rem',
                                       }}

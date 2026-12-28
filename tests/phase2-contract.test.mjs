@@ -203,7 +203,7 @@ test('Free Library neutral theme tokens take precedence over host, WordPress, an
 
     assert.match(
         css,
-        /--free-library-color-border-subtle:\s*var\(--free-library-theme-color-border-subtle,\s*#e5e7eb\)/,
+        /--free-library-color-border-subtle:\s*var\(\s*--free-library-theme-color-border-subtle,\s*var\(--iarf-appearance-border, #e5e7eb\)\s*\)/,
     );
     assert.match(
         css,

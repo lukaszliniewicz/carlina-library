@@ -171,6 +171,13 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
         (destination: string) => resolveLibraryDestinationAt(routeBaseUrl, destination),
         [routeBaseUrl],
     );
+    // Plain links leave the app's router, which would have put the Library page in front.
+    const libraryPageUrl = settings.library_page_url;
+    const resolvePlainDestination = useCallback(
+        (destination: string) =>
+            resolveLibraryDestinationAt(routeBaseUrl || libraryPageUrl, destination),
+        [libraryPageUrl, routeBaseUrl],
+    );
     // Reader links carry this list's address so "Back to My Library" returns to it as it was.
     // Embedded in a profile, the reader can only return to the Library's own My Library page.
     const listRoute = libraryListRoute(searchParamsString);
@@ -2509,7 +2516,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
 
                 <main
                     ref={listScroller}
-                    className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pb-4 pt-3 sm:rounded-lg sm:border sm:fl-bg-surface sm:pt-4 sm:shadow-sm"
+                    className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pb-4 pt-3 sm:rounded-lg sm:border fl-border-border sm:fl-bg-surface sm:pt-4 sm:shadow-sm"
                 >
                     {failedWorkspaceFamilies.length > 0 && (
                         <div
@@ -2666,7 +2673,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                                 counts={authoredCounts}
                                 filterOpen={isResourcesFilterOpen}
                                 onFilterOpenChange={setIsResourcesFilterOpen}
-                                resolveDestination={resolveLibraryDestination}
+                                resolveDestination={resolvePlainDestination}
                                 truncatedNotice={renderTruncatedLine(
                                     'authoredItems',
                                     authoredItems.length,
@@ -2714,7 +2721,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                                 onSortChange={setSharedSortOption}
                                 filterOpen={isSharedFilterOpen}
                                 onFilterOpenChange={setIsSharedFilterOpen}
-                                resolveDestination={resolveLibraryDestination}
+                                resolveDestination={resolvePlainDestination}
                                 truncatedNotice={renderTruncatedLine(
                                     'sharedItems',
                                     sharedItems.length,
@@ -2733,7 +2740,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                                 filterOpen={isDraftsFilterOpen}
                                 onFilterOpenChange={setIsDraftsFilterOpen}
                                 routeBaseUrl={routeBaseUrl}
-                                resolveDestination={resolveLibraryDestination}
+                                resolveDestination={resolvePlainDestination}
                                 truncatedNotice={renderTruncatedLine('drafts', drafts.length)}
                             />
                         )}
