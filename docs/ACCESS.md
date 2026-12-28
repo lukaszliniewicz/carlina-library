@@ -108,8 +108,12 @@ open, and visitors come in through it. No port is opened. You need a domain that
 Cloudflare manages.
 
 Create a tunnel [in Cloudflare's dashboard](https://developers.cloudflare.com/tunnel/setup/),
-let it lead to `http://localhost:8080`, and set `LIBRARY_ADDRESS` to the name you
-gave it.
+let it lead to `http://localhost:8080`, and set `LIBRARY_ADDRESS` to the public
+address you gave it, with `https://` in front:
+
+```bash
+LIBRARY_ADDRESS=https://books.example.org
+```
 
 Two things to know: Cloudflare can read what passes through, and on its free plan
 an upload can have 100 MB at most. Larger files go into a folder or a Nextcloud
@@ -123,9 +127,10 @@ For yourself, from a computer that can log in to the server:
 ssh <user>@<server> -N -L 8080:127.0.0.1:8080
 ```
 
-While it runs, `http://localhost:8080` opens the library, and `LIBRARY_ADDRESS`
-stays as it was. The port has to be the same on both sides, and free on your
-computer. If it is not, choose another for `LIBRARY_ADDRESS` and
+While it runs, `http://localhost:8080` opens the library. This is for a library
+that has no other address yet, so `LIBRARY_ADDRESS` is still
+`http://localhost:8080`: the links in it always lead to that one address. The port
+has to be the same on both sides, and free on your computer. If it is not, choose another for `LIBRARY_ADDRESS` and
 `LIBRARY_LISTEN`, and use it in the command.
 
 ## Before you let others in
