@@ -255,6 +255,18 @@ try {
                     res.end(JSON.stringify(data));
                     return;
                 }
+                if (url.pathname === '/api/share-links' && method === 'GET') {
+                    assert.ok(owner);
+                    res.end(
+                        JSON.stringify({
+                            links: [],
+                            earlier: false,
+                            may_create: true,
+                            visible: null,
+                        }),
+                    );
+                    return;
+                }
                 if (url.pathname === '/api/items/12/share' && method === 'GET') {
                     assert.ok(owner);
                     res.end(
@@ -497,22 +509,23 @@ try {
     await page.goto(origin + '/reader/111?reader_page=9');
     await waitPdfPage(page, 9);
     const privateDialog = await openShare(page);
-    await expect(shareLink(privateDialog)).toHaveValue(new RegExp('#share_token=' + token + '$'));
-    const privateLink = await shareLink(privateDialog).inputValue();
-    assert.equal(privateLink, origin + '/reader/111?reader_page=9#share_token=' + token);
+    // Whoever looks after a private work passes on its plain address, and makes links for others below it.
+    const plainLink = origin + '/reader/111?reader_page=9';
+    await expect(shareLink(privateDialog)).toHaveValue(plainLink);
+    await expect(
+        privateDialog.getByRole('button', { name: 'New link', exact: true }),
+    ).toBeVisible();
     await privateDialog.getByText('Send via…', { exact: true }).click();
     assert.ok((await privateDialog.locator('a[target="_blank"]').count()) > 0);
     await privateDialog.getByRole('button', { name: 'Copy link', exact: true }).click();
-    assert.equal(await page.evaluate(() => window.__locationFixtureClipboard), privateLink);
+    assert.equal(await page.evaluate(() => window.__locationFixtureClipboard), plainLink);
     await screenshot(page, 'private-share');
     await closeShare(page);
     // Contents entries keep Share in their actions disclosure.
     await openWorkspaceTab(page, 'Contents');
     await page.locator('summary[aria-label="Actions for Chapter nine"]').click();
     await page.getByRole('button', { name: 'Share from Chapter nine', exact: true }).click();
-    await expect(shareLink(shareDialog(page))).toHaveValue(
-        `${origin}/reader/111?toc=${tocId}#share_token=${token}`,
-    );
+    await expect(shareLink(shareDialog(page))).toHaveValue(`${origin}/reader/111?toc=${tocId}`);
     await closeShare(page);
     await showControls(page);
     await setFullscreenViaMore(page, true);
@@ -521,8 +534,12 @@ try {
     await closeShare(page);
     await showControls(page);
     await setFullscreenViaMore(page, false);
-    passes.push('private fragment/page/TOC sharing, clipboard, social links and fullscreen dialog');
+    passes.push(
+        'private page/TOC sharing without its earlier link, clipboard, social links and fullscreen dialog',
+    );
 
+    // A link from before there were links with a name goes on working, and is passed on as it came.
+    const privateLink = plainLink + '#share_token=' + token;
     const recipient = await freshPage(true);
     const recipientStart = calls.length;
     await recipient.goto(privateLink);
@@ -545,6 +562,7 @@ try {
         await recipientDialog.getByRole('button', { name: 'Manage access', exact: true }).count(),
         0,
     );
+    await expect(shareLink(recipientDialog)).toHaveValue(privateLink);
     await closeShare(recipient);
     await recipient.goto(origin + '/reader/113?toc=' + tocId);
     await waitPdfPage(recipient, 9);
