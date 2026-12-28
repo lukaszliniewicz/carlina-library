@@ -20,6 +20,8 @@ final class Free_Library_Invited_Page {
 	public static function register_hooks(): void {
 		// Before a theme, a closed door or another plugin decides about the page.
 		add_action( 'parse_request', array( self::class, 'parse_request' ) );
+		// Names and addresses go after ninety days, also where nobody looks at the list.
+		add_action( 'free_library_daily_gc', array( 'Free_Library_Invitations', 'purge' ) );
 	}
 
 	/**

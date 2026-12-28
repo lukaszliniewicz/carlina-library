@@ -644,7 +644,7 @@ const App = ({
                 <InitialViewReady />
                 <ErrorBoundary>
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <InvitedPage home={settings.library_page_url} />
+                        <InvitedPage home={settings.catalogue_url || settings.library_page_url} />
                     </Suspense>
                 </ErrorBoundary>
             </div>

@@ -46,16 +46,21 @@ final class Free_Library_Invitation_Acceptance {
 		// WordPress looks for a taken name before it writes, and nothing in its tables forbids a second one. So one comes after the other.
 		$lock = 'free_library_accept_' . substr( hash( 'sha256', ( defined( 'DB_NAME' ) ? (string) DB_NAME : '' ) . '|' . $wpdb->prefix ), 0, 32 );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock of this connection.
-		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::PATIENCE ) ) ) {
+		$locked = '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::PATIENCE ) );
+		// The newest account so far. Without it nothing could tell the new one from others, so nothing begins.
+		$last = $locked ? $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(ID) FROM %i', $wpdb->users ) ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read under the lock.
+		if ( null === $last ) {
+			if ( $locked ) {
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock of this connection.
+			}
 			$wpdb->suppress_errors( $quiet );
 			return Free_Library_Invitations::error( 'unavailable' );
 		}
 		$user = 0;
 		$done = Free_Library_Invitations::error( 'unavailable' );
 		// A hook may fail before WordPress answers with the account. Only one newer than all before it can be the one, whatever other accounts a hook touches.
-		$last = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(ID) FROM %i', $wpdb->users ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read under the lock.
 		$note = static function ( $made ) use ( &$user, $last ): void {
-			$user = 0 === $user && (int) $made > $last ? (int) $made : $user;
+			$user = 0 === $user && (int) $made > (int) $last ? (int) $made : $user;
 		};
 		add_action( 'add_user_role', $note, 0 );
 		add_action( 'set_user_role', $note, 0 );
@@ -123,7 +128,7 @@ final class Free_Library_Invitation_Acceptance {
 		if ( ! $wpdb->query( $wpdb->prepare( 'UPDATE %i SET tries = LAST_INSERT_ID(tries + 1) WHERE id = %d AND used_at IS NULL AND ended_at IS NULL', $table, $invitation ) ) ) {
 			return true;
 		}
-		if ( (int) $wpdb->get_var( 'SELECT LAST_INSERT_ID()' ) <= self::TRIES ) {
+		if ( (int) $wpdb->get_var( 'SELECT LAST_INSERT_ID()' ) < self::TRIES ) {
 			return false;
 		}
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET ended_at = %s WHERE id = %d AND used_at IS NULL AND ended_at IS NULL', $table, gmdate( 'Y-m-d H:i:s' ), $invitation ) );

@@ -59,6 +59,7 @@ add_action( 'user_register', function ( $user ) {
 			break;
 		case 'commit and throw':
 		case 'rename and throw':
+		case 'blind and throw':
 			$GLOBALS['wpdb']->query( 'COMMIT' );
 			// Then it fails as well.
 		case 'throw':
@@ -72,7 +73,7 @@ add_action( 'set_user_role', function () {
 } );
 // Another name than the one that was asked for, and a hand on somebody else's account before the new one is made.
 add_filter( 'pre_user_login', function ( $login ) {
-	if ( 'rename and throw' !== get_option( 'rehearsal_hook' ) ) {
+	if ( ! in_array( get_option( 'rehearsal_hook' ), array( 'rename and throw', 'blind and throw' ), true ) ) {
 		return $login;
 	}
 	$else = get_user_by( 'login', 'other' );
@@ -80,6 +81,8 @@ add_filter( 'pre_user_login', function ( $login ) {
 	$else->remove_role( 'contributor' );
 	return 'renamed-' . $login;
 } );
+// The read that tells the new account from the others fails.
+add_filter( 'query', fn( $sql ) => str_starts_with( $sql, 'SELECT MAX(ID)' ) && 'blind and throw' === get_option( 'rehearsal_hook' ) ? 'SELECT nothing FROM nowhere' : $sql );
 // A filter that offers the administrator changes nothing.
 add_filter( 'editable_roles', function ( $roles ) { return $roles; } );
 // Stands in for BuddyPress.
@@ -201,6 +204,7 @@ wp_cache_flush();
 invite_assert( Free_Library_Invitations::on(), 'the settings switch them on' );
 
 $page = invite_http( 'GET', INVITE_PAGE );
+invite_assert( str_contains( $page['body'], '"catalogue_url":' . wp_json_encode( substr( INVITE_PAGE, 0, -strlen( 'invited/' ) ) ) ), 'the page knows the way to the library' );
 invite_assert( 200 === $page['status'] && str_contains( $page['body'], 'data-free-library-route="invited"' ) && str_contains( $page['body'], '"invited":true' ) && ! str_contains( $page['body'], '"shared":true' ), 'the page of the invitations is there: ' . $page['status'] );
 invite_assert( 'no-referrer' === ( $page['headers']['referrer-policy'] ?? '' ) && str_contains( $page['headers']['x-robots-tag'] ?? '', 'noindex' ) && str_contains( $page['headers']['cache-control'] ?? '', 'no-cache' ), 'it tells nobody where it was opened' );
 
@@ -339,10 +343,10 @@ update_option( 'rehearsal_hook', '' );
 // Thirty guesses at once count as thirty.
 $one      = invite_make();
 $statuses = invite_at_once( array_fill( 0, 30, array( $one['token'], invite_fields( 'other', array( 'password' => '' ) ) ) ) );
-invite_assert( 20 === count( array_keys( $statuses, 400, true ) ) && 10 === count( array_keys( $statuses, 410, true ) ), 'guesses at once are counted: ' . wp_json_encode( $statuses ) );
+invite_assert( 19 === count( array_keys( $statuses, 400, true ) ) && 11 === count( array_keys( $statuses, 410, true ) ), 'guesses at once are counted: ' . wp_json_encode( $statuses ) );
 
 // A hook that misbehaves leaves neither the account nor the mark.
-foreach ( array( 'promote', 'commit', 'throw', 'commit and throw', 'throw early', 'rename and throw' ) as $hook ) {
+foreach ( array( 'promote', 'commit', 'throw', 'commit and throw', 'throw early', 'rename and throw', 'blind and throw' ) as $hook ) {
 	update_option( 'rehearsal_hook', $hook );
 	$one    = invite_make();
 	$before = invite_accounts();
@@ -357,11 +361,20 @@ foreach ( array( 'promote', 'commit', 'throw', 'commit and throw', 'throw early'
 }
 update_option( 'rehearsal_hook', '' );
 
+// JSON that is no object is refused like any other wrong body.
+foreach ( array( '"hello"', '7', 'true', '"' ) as $raw ) {
+	$handle = invite_handle( 'POST', invite_url( '/invitation' ), array( "X-Free-Library-Invitation-Token: {$one['token']}" ), array() );
+	curl_setopt( $handle, CURLOPT_POSTFIELDS, $raw );
+	$answer = invite_answer( $handle, (string) curl_exec( $handle ) );
+	invite_assert( 400 === $answer['status'], "body {$raw}: {$answer['status']} {$answer['body']}" );
+}
+invite_assert( false !== has_action( 'free_library_daily_gc', array( 'Free_Library_Invitations', 'purge' ) ), 'old ones go every day' );
+
 // Whoever tries names and addresses to learn who has an account ends the invitation.
 $one = invite_make();
-for ( $try = 1; $try <= 21; $try++ ) {
+for ( $try = 1; $try <= 20; $try++ ) {
 	$answer = invite_http( 'POST', invite_url( '/invitation' ), $one['token'], invite_fields( "nobody{$try}", array( 'email' => 'other@example.invalid', 'password' => '' ) ) );
-	invite_assert( ( $try <= 20 ? 400 : 410 ) === $answer['status'], "try {$try}: {$answer['status']}" );
+	invite_assert( ( $try < 20 ? 400 : 410 ) === $answer['status'], "try {$try}: {$answer['status']}" );
 }
 invite_assert( null !== invite_row( $one['id'] )->ended_at && 410 === invite_http( 'POST', invite_url( '/invitation' ), $one['token'], invite_fields( 'honest' ) )['status'], 'guessing ends it' );
 $one = invite_make();
@@ -391,11 +404,15 @@ function invite_tool( string $app, array $arguments ): array {
 $names = array_column( invite_mcp( $app, 'tools/list', array() )['tools'], 'name' );
 invite_assert( in_array( 'library_invitations', $names, true ), 'the tool is listed' );
 $created = invite_tool( $app, array( 'action' => 'create', 'name' => 'Dina', 'role' => 'editor' ) );
-invite_assert( str_starts_with( (string) $created['url'], INVITE_PAGE . '#fi_' ) && ! isset( $created['invitation']['token'], $created['invitation']['url'] ), 'the tool answers the address once' );
+invite_assert( str_starts_with( (string) $created['url'], INVITE_PAGE . '#fi_' ) && ! isset( $created['invitation']['token'] ) && ! isset( $created['invitation']['url'] ), 'the tool answers the address once' );
 $created['url'] = INVITE_PAGE . '#fi_…';
 echo 'EXAMPLE tool create: ' . wp_json_encode( $created, JSON_UNESCAPED_SLASHES ) . "\n";
 $preview = invite_tool( $app, array( 'action' => 'end', 'invitation' => $created['invitation']['id'], 'dry_run' => true ) );
 echo 'EXAMPLE tool preview: ' . wp_json_encode( $preview ) . "\n";
+foreach ( array( array( 'name' => ' ', 'role' => 'editor' ), array( 'name' => 'Dina', 'role' => 'editor', 'email' => 'dina' ) ) as $wrong ) {
+	$refused = invite_mcp( $app, 'tools/call', array( 'name' => 'library_invitations', 'arguments' => (object) ( $wrong + array( 'action' => 'create', 'dry_run' => true ) ) ) );
+	invite_assert( ! empty( $refused['isError'] ), 'a preview refuses what would be refused: ' . wp_json_encode( $refused ) );
+}
 $listed = invite_tool( $app, array( 'action' => 'list', 'per_page' => 2 ) );
 invite_assert( ! str_contains( (string) wp_json_encode( $listed ), 'fi_' ), 'the list holds no token' );
 echo 'EXAMPLE tool list: ' . wp_json_encode( $listed, JSON_UNESCAPED_SLASHES ) . "\n";

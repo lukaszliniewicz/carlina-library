@@ -98,17 +98,15 @@ final class Free_Library_Invitations {
 	}
 
 	/**
-	 * Make an invitation, and mail it when an address is given. The token is
-	 * answered here and never again.
+	 * What an invitation would hold, or why it cannot be made. It writes nothing.
 	 *
 	 * @param int    $actor Maker.
 	 * @param string $name  Who it is for.
 	 * @param string $role  One of ROLES.
 	 * @param string $email Where to send it; may be empty.
-	 * @return array{row:object,token:string,url:string}|WP_Error
+	 * @return array{name:string,email:string,page:string}|WP_Error
 	 */
-	public static function create( int $actor, string $name, string $role, string $email ) {
-		global $wpdb;
+	public static function checked( int $actor, string $name, string $role, string $email ) {
 		if ( ! self::may_invite( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
@@ -127,12 +125,35 @@ final class Free_Library_Invitations {
 		if ( null === $page ) {
 			return self::error( 'no_page' );
 		}
+		return array(
+			'name'  => $name,
+			'email' => $email,
+			'page'  => $page,
+		);
+	}
+
+	/**
+	 * Make an invitation, and mail it when an address is given. The token is
+	 * answered here and never again.
+	 *
+	 * @param int    $actor Maker.
+	 * @param string $name  Who it is for.
+	 * @param string $role  One of ROLES.
+	 * @param string $email Where to send it; may be empty.
+	 * @return array{row:object,token:string,url:string}|WP_Error
+	 */
+	public static function create( int $actor, string $name, string $role, string $email ) {
+		global $wpdb;
+		$checked = self::checked( $actor, $name, $role, $email );
+		if ( is_wp_error( $checked ) ) {
+			return $checked;
+		}
 		self::purge();
 		$token = 'fi_' . rtrim( strtr( base64_encode( random_bytes( 32 ) ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- A random token in the URL-safe alphabet.
 		$row   = array(
 			'token_hash' => hash( 'sha256', $token ),
-			'name'       => $name,
-			'email'      => $email,
+			'name'       => $checked['name'],
+			'email'      => $checked['email'],
 			'role'       => $role,
 			'created_by' => $actor,
 			'created_at' => gmdate( 'Y-m-d H:i:s' ),
@@ -142,19 +163,27 @@ final class Free_Library_Invitations {
 		if ( 1 !== $wpdb->insert( self::table(), $row ) ) {
 			return self::error( 'unavailable' );
 		}
-		$id  = (int) $wpdb->insert_id;
-		$url = $page . '#' . $token;
-		if ( '' !== $email ) {
-			$sent = self::mail( $email, $name, $url, $row['expires_at'] ) ? 'sent' : 'failed';
+		$id   = (int) $wpdb->insert_id;
+		$url  = $checked['page'] . '#' . $token;
+		$sent = 'none';
+		if ( '' !== $checked['email'] ) {
+			$sent = self::mail( $checked['email'], $checked['name'], $url, $row['expires_at'] ) ? 'sent' : 'failed';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- What came of the mail.
 			$wpdb->update( self::table(), array( 'mail' => $sent ), array( 'id' => $id ) );
 		}
-		$made = self::row( $id );
-		return is_object( $made ) ? array(
-			'row'   => $made,
+		// Said from what is known here: the invitation stands, whatever a further read or write does.
+		return array(
+			'row'   => (object) ( $row + array(
+				'id'       => $id,
+				'used_at'  => null,
+				'used_by'  => null,
+				'ended_at' => null,
+				'ended_by' => null,
+				'mail'     => $sent,
+			) ),
 			'token' => $token,
 			'url'   => $url,
-		) : self::error( 'unavailable' );
+		);
 	}
 
 	/**
@@ -170,18 +199,21 @@ final class Free_Library_Invitations {
 		$per_page = max( 1, min( 100, $per_page ) );
 		$table    = self::table();
 		self::purge();
-		$wpdb->last_error = '';
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Administrators read the current state of a small table.
-		$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
-		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d OFFSET %d', $table, $per_page, ( $page - 1 ) * $per_page ) );
-		$mail  = $wpdb->get_var( $wpdb->prepare( "SELECT mail FROM %i WHERE mail <> 'none' ORDER BY id DESC LIMIT 1", $table ) );
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$total = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
+		$rows  = null === $total ? null : $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d OFFSET %d', $table, $per_page, ( $page - 1 ) * $per_page ) );
+		// Each query forgets the error of the one before.
 		if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+			return self::error( 'unavailable' );
+		}
+		$mail = $wpdb->get_var( $wpdb->prepare( "SELECT mail FROM %i WHERE mail <> 'none' ORDER BY id DESC LIMIT 1", $table ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( ! empty( $wpdb->last_error ) ) {
 			return self::error( 'unavailable' );
 		}
 		return array(
 			'rows'       => array_values( $rows ),
-			'total'      => $total,
+			'total'      => (int) $total,
 			'page'       => $page,
 			'per_page'   => $per_page,
 			'mail_works' => null === $mail ? null : 'sent' === $mail,

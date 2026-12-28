@@ -1114,6 +1114,19 @@
       },
       {
         "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "dynamic:array('Free_Library_Invitations','purge')",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-invited-page.php",
+          "anchor": "Free_Library_Invited_Page::register_hooks"
+        }
+      },
+      {
+        "type": "action",
         "hook": "add_user_role",
         "target": null,
         "callback": "dynamic:$note",

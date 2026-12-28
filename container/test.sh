@@ -187,10 +187,11 @@ is 'without the password' 0 "$(grep -c -e "$MAIL_PASSWORD" -e "$(printf %s "$MAI
 is 'which the server received, encrypted' 1 "$(received '^login over TLS ok')"
 is 'the password is not in the environment' 0 "$(one exec -T library env | grep -c "$MAIL_PASSWORD")"
 is 'and there is a forgotten password to ask for' 200 "$(status "$U/wp-login.php?action=lostpassword")"
-lost() { curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --data-urlencode "user_login=$1" "$U/wp-login.php?action=lostpassword"; }
+lost() { curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --data-urlencode "user_login=$1" --data-urlencode "redirect_to=${2:-}" "$U/wp-login.php?action=lostpassword"; }
 is 'the form does not tell who exists' "$(lost nobody)" "$(lost owner)"
 is 'nor whose address it is' "$(lost nobody)" "$(lost nobody@example.org)"
 is 'the link to it was mailed' 1 "$(received 'action=3Drp\|action=rp')"
+is 'nor by where it leads' "$(lost nobody /probe)" "$(lost owner /probe)"
 
 invited="$(api 8146 POST /free-library/v1/invitations '{"name":"Ada","role":"subscriber","email":"ada@example.org"}')"
 is 'an invitation is mailed' sent "$(jq -r .mail <<<"$invited")"
@@ -209,6 +210,7 @@ is 'port 465 is encrypted from the start' 1 "$(try_mail mail:465 | grep -c 'The 
 mail_server 25 plain
 is 'a server without encryption gets nothing' 1 "$(try_mail mail:25 | grep -c 'The message was not sent')"
 is 'not even the password' 0 "$(received 'login')"
+is 'a mail that fails does not tell who exists' "$(lost nobody)" "$(lost owner)"
 is 'the password is in no log of the library' 0 "$(one logs library worker 2>&1 | grep -c "$MAIL_PASSWORD")"
 docker rm --force library-test-mail >/dev/null
 one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }

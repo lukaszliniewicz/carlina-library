@@ -100,25 +100,36 @@ export default function InvitedPage({
     const [visible, setVisible] = useState(false);
     const [busy, setBusy] = useState(false);
     const form = useRef<HTMLFormElement>(null);
+    const reads = useRef(0);
 
+    // The address may change to another invitation while this one is still being read.
     const read = useCallback(async () => {
+        const mine = ++reads.current;
         setClosed(token ? '' : 'incomplete');
         setWelcome(null);
         if (!token) return;
         try {
             const answer = await client.read(token);
+            if (mine !== reads.current) return;
             setWelcome(answer);
             setValues((before) => ({ ...before, email: before.email || answer.email }));
         } catch (reason) {
-            setClosed(whyClosed(reason));
+            if (mine === reads.current) setClosed(whyClosed(reason));
         }
     }, [client, token]);
     useEffect(() => void read(), [read]);
     useEffect(() => {
-        const changed = () => setToken(tokenInAddress());
+        const changed = () => {
+            const next = tokenInAddress();
+            if (next === token) return;
+            setToken(next);
+            setValues({ login: '', email: '', password: '' });
+            setWrong({});
+            setError('');
+        };
         window.addEventListener('hashchange', changed);
         return () => window.removeEventListener('hashchange', changed);
-    }, []);
+    }, [token]);
     // The first field that has to be put right.
     useEffect(() => {
         if (Object.keys(wrong).length)
@@ -126,6 +137,7 @@ export default function InvitedPage({
     }, [wrong]);
 
     const send = async () => {
+        const mine = reads.current;
         setBusy(true);
         setError('');
         setWrong({});
@@ -140,6 +152,7 @@ export default function InvitedPage({
             );
         } catch (reason) {
             setBusy(false);
+            if (mine !== reads.current) return;
             const fields = (reason as { data?: { fields?: unknown } } | null)?.data?.fields;
             if (
                 codeOf(reason) === 'invitation_fields' &&

@@ -339,20 +339,25 @@ if ( null === library_site_mail_server() ) {
 		}
 	);
 	add_filter( 'wp_mail_from_name', static fn(): string => class_exists( 'Free_Library_Invitations' ) ? Free_Library_Invitations::library_name() : 'Library' );
-	// The form for a forgotten password answers alike whether the account exists or not.
-	add_action(
-		'lostpassword_post',
-		static function ( WP_Error $errors, $user ): void {
-			$asked = did_action( 'login_form_lostpassword' ) || did_action( 'login_form_retrievepassword' );
-			// WordPress has said by now that an unknown address is unknown, though not an unknown name.
-			if ( $asked && ! $user && ! array_diff( $errors->get_error_codes(), array( 'invalid_email', 'invalidcombo' ) ) ) {
+	// The form for a forgotten password has one answer, whoever is asked for and whatever became of the mail.
+	foreach ( array( 'lostpassword', 'retrievepassword' ) as $library_site_form ) {
+		add_action(
+			"login_form_{$library_site_form}",
+			static function (): void {
+				$asked = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && is_string( $_POST['user_login'] ?? null ) ? trim( $_POST['user_login'] ) : '';
+				if ( '' === $asked ) {
+					return;
+				}
+				$sent = retrieve_password();
+				if ( is_wp_error( $sent ) && 'retrieve_password_email_failure' === $sent->get_error_code() ) {
+					error_log( 'A mail for a forgotten password could not be sent. "library mail <address>" shows why.' );
+				}
 				wp_safe_redirect( add_query_arg( 'checkemail', 'confirm', wp_login_url() ) );
 				exit;
 			}
-		},
-		10,
-		2
-	);
+		);
+	}
+	unset( $library_site_form );
 }
 
 /**

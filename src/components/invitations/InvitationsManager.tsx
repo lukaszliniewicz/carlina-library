@@ -59,6 +59,7 @@ export default function InvitationsManager({
     const [answer, setAnswer] = useState<Invitations | null>(null);
     const [page, setPage] = useState(1);
     const [error, setError] = useState('');
+    const [unread, setUnread] = useState(false);
     const [said, setSaid] = useState('');
     const [busy, setBusy] = useState(false);
     const [inviting, setInviting] = useState(false);
@@ -67,13 +68,15 @@ export default function InvitationsManager({
     const [role, setRole] = useState<Role>('subscriber');
     const [made, setMade] = useState<{ invitation: Invitation; url: string } | null>(null);
     const nameField = useRef<HTMLInputElement>(null);
+    const reads = useRef(0);
 
+    // Only the newest read counts: an older one may answer after it.
     const read = useCallback(async () => {
-        try {
-            setAnswer(await client.all(page));
-        } catch {
-            setError(__('The invitations could not be read just now.', 'free-library'));
-        }
+        const mine = ++reads.current;
+        const answered = await client.all(page).catch(() => null);
+        if (mine !== reads.current) return;
+        setUnread(!answered);
+        if (answered) setAnswer(answered);
     }, [client, page]);
     useEffect(() => void read(), [read]);
     useEffect(() => {
@@ -136,9 +139,9 @@ export default function InvitationsManager({
                     'free-library',
                 )}
             </p>
-            {error && (
+            {(error || unread) && (
                 <p role="alert" className="m-0 mt-4 text-sm fl-text-danger">
-                    {error}
+                    {error || __('The invitations could not be read just now.', 'free-library')}
                 </p>
             )}
             {made && (

@@ -188,17 +188,18 @@ final class Free_Library_MCP_Invitation_Tools {
 			'params' => array( 'per_page' => 1 ),
 			'data'   => array(),
 			// The read has asked who may; this only says what would come of it.
-			'answer' => static function ( $data ) use ( $action, $id ): array {
+			'answer' => static function ( $data ) use ( $action, $id, $arguments ): array|WP_Error {
 				if ( 'create' === $action ) {
-					return array(
+					$checked = Free_Library_Invitations::checked( get_current_user_id(), (string) $arguments['name'], (string) $arguments['role'], (string) ( $arguments['email'] ?? '' ) );
+					return is_wp_error( $checked ) ? $checked : array(
 						'would_create' => true,
 						'mail_works'   => ( (array) $data )['mail_works'] ?? null,
 					);
 				}
 				$row = Free_Library_Invitations::row( $id );
-				return array(
-					'would_end' => is_object( $row ) && ! is_wp_error( $row ) && null === $row->used_at && null === $row->ended_at,
-					'found'     => is_object( $row ) && ! is_wp_error( $row ),
+				return is_wp_error( $row ) ? $row : array(
+					'would_end' => null !== $row && null === $row->used_at && null === $row->ended_at,
+					'found'     => null !== $row,
 				);
 			},
 		);

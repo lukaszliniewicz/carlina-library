@@ -108,6 +108,8 @@ export interface FreeLibrarySettings {
     user_id: number;
     access_visibility: 'public' | 'members_only';
     library_page_url: string;
+    /** The library itself, on a page whose own address is `library_page_url`. */
+    catalogue_url?: string;
     login_url: string;
     /** Set when the theme asks the application for the person's own links (ADR-0211). */
     account_menu?: FreeLibraryAccountMenu | null;

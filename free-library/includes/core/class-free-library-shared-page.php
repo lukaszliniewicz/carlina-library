@@ -95,6 +95,7 @@ final class Free_Library_Shared_Page {
 			$route                       => true,
 			'app_base_path'              => $path,
 			'library_page_url'           => $url,
+			'catalogue_url'              => (string) get_permalink( (int) get_option( 'free_library_page_id', 0 ) ),
 			'urls'                       => (object) array(),
 			'rest_nonce'                 => '',
 			'login_url'                  => '',

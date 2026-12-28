@@ -253,7 +253,11 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 	 */
 	private static function body( $request, array $names ): ?array {
 		$json = $request->get_json_params();
-		$body = ! empty( $json ) ? $json : $request->get_body_params();
+		// A body may be JSON and yet no object, such as a single word.
+		if ( null !== $json && ! is_array( $json ) ) {
+			return null;
+		}
+		$body = $json ? $json : $request->get_body_params();
 		if ( array_diff( array_map( 'strval', array_keys( $body ) ), $names ) ) {
 			return null;
 		}

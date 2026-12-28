@@ -20,8 +20,9 @@ A library in containers has one owner. To let somebody else in, that owner had t
 
 ## Consequences
 
-- One new table, made by the upgrade. Invitations that were used, ended or ran out are deleted after ninety days, and those that name an account go with it.
+- One new table, made by the upgrade. Invitations that were used, ended or ran out are deleted after ninety days by the daily clean-up, and those that name an account go with it.
 - An invitation that was passed on lets in whoever opens it first. The owner sees who that was.
+- Another plugin that ends the transaction while an account is made leaves the Library to take the account back itself. Should the server stop in just that moment, an account with the invited role stays and the invitation is still open. The owner sees both.
 - A name or an address that is taken has to be said to whoever makes an account. Twenty such tries end the invitation, so it does not serve to find out who is there.
 - An agent that an administrator has allowed to share can invite as well: it can do what that person can do, and the accounts it made stay when it is disconnected.
 - Without a mail server a forgotten password is set by the owner, and the login page offers nothing else.

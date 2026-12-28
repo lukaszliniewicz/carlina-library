@@ -40,6 +40,9 @@ interface ShareModalProps {
     returnFocus?: React.RefObject<HTMLElement | null>;
 }
 
+/** How often the open dialogue asks again about a message that has not left yet. */
+const NOTICE_INTERVAL = 20_000;
+
 /** Whoever shared something should know when nobody was told. */
 const noticeSentence = (notice: Notice): string => {
     if (notice === 'failed')
@@ -210,6 +213,36 @@ const ShareModal = ({
             });
         return () => controller.abort();
     }, [scope, manageOpen, reload]);
+
+    // A message that was on its way may have left or failed by now.
+    const waiting = (sharingInfo?.shared_users || []).some((user) => user.notice === 'waiting');
+    useEffect(() => {
+        if (!waiting || !scope.isOpen) return undefined;
+        const controller = new AbortController();
+        const timer = window.setInterval(() => {
+            if (pending.current) return;
+            void apiFetch<unknown>({
+                path: `${scope.entityType}s/${scope.entityId}/share`,
+                signal: controller.signal,
+            })
+                .then((data) => {
+                    const info = readSharingDetails(data, scope.entityType, scope.entityId);
+                    const revision = readShareContentRevision(data, scope.entityType);
+                    if (!controller.signal.aborted && !pending.current)
+                        setAccess((before) =>
+                            before.info === sharingInfo
+                                ? { scope, info, error: '', revision }
+                                : before,
+                        );
+                })
+                // What is on the screen stays until a read succeeds.
+                .catch(() => undefined);
+        }, NOTICE_INTERVAL);
+        return () => {
+            window.clearInterval(timer);
+            controller.abort();
+        };
+    }, [scope, sharingInfo, waiting]);
 
     const configuredBase = String(settings.library_page_url || '').trim();
     const base = configuredBase ? configuredBase.replace(/\/?$/, '/') : '';

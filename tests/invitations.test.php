@@ -162,6 +162,14 @@ final class Invite_Fake_WPDB {
 	public string $last_error = '';
 	public int $insert_id     = 0;
 	public SQLite3 $db;
+	/** Part of the statements that fail now. */
+	public string $down = '';
+
+	private function fails( string $sql ): bool {
+		$fails            = '' !== $this->down && str_contains( $sql, $this->down );
+		$this->last_error = $fails ? 'down' : '';
+		return $fails;
+	}
 
 	public function __construct() {
 		$this->db = new SQLite3( ':memory:' );
@@ -182,6 +190,9 @@ final class Invite_Fake_WPDB {
 		);
 	}
 	public function get_results( string $sql ): array {
+		if ( $this->fails( $sql ) ) {
+			return array();
+		}
 		$result = $this->db->query( $sql );
 		$rows   = array();
 		for ( $row = $result->fetchArray( SQLITE3_ASSOC ); false !== $row; $row = $result->fetchArray( SQLITE3_ASSOC ) ) {
@@ -196,7 +207,10 @@ final class Invite_Fake_WPDB {
 		$row = $this->get_row( $sql );
 		return null === $row ? null : array_values( (array) $row )[0];
 	}
-	public function query( string $sql ): int {
+	public function query( string $sql ): int|false {
+		if ( $this->fails( $sql ) ) {
+			return false;
+		}
 		$this->db->exec( $sql );
 		return $this->db->changes();
 	}
@@ -206,7 +220,7 @@ final class Invite_Fake_WPDB {
 		$this->insert_id = $this->db->lastInsertRowID();
 		return 1;
 	}
-	public function update( string $table, array $row, array $where ): int {
+	public function update( string $table, array $row, array $where ): int|false {
 		return $this->query( $this->prepare( 'UPDATE ' . $table . ' SET ' . array_key_first( $row ) . ' = %s WHERE id = %d', reset( $row ), $where['id'] ) );
 	}
 	public function suppress_errors( bool $quiet = true ): bool {
@@ -278,6 +292,20 @@ Invite_World::$mail_works = false;
 $failed                   = Free_Library_Invitations::create( Invite_World::ADMIN, 'Ben', 'subscriber', 'ben@example.invalid' );
 invite_assert( is_array( $failed ) && 'failed' === $failed['row']->mail && 'open' === Free_Library_Invitations::state( $failed['row'] ), 'the invitation stands when the mail fails' );
 invite_same( false, Free_Library_Invitations::all( 1 )['mail_works'], 'mail does not work' );
+
+// What is known is said, also when the database fails afterwards.
+Invite_World::$mail_works = true;
+foreach ( array( 'UPDATE', 'WHERE id' ) as $down ) {
+	$wpdb->down = $down;
+	$told       = Free_Library_Invitations::create( Invite_World::ADMIN, 'Cleo', 'subscriber', 'cleo@example.invalid' );
+	invite_assert( is_array( $told ) && 'sent' === $told['row']->mail && 'Cleo' === $told['row']->name && $told['row']->id > 0, "the invitation is answered, its mail too, although {$down} fails" );
+}
+foreach ( array( 'COUNT(*)', 'ORDER BY id DESC LIMIT 5', 'SELECT mail' ) as $down ) {
+	$wpdb->down = $down;
+	invite_code( Free_Library_Invitations::all( 1, 5 ), 'unavailable', "a list without {$down} is no list" );
+}
+$wpdb->down = '';
+invite_code( Free_Library_Invitations::checked( Invite_World::ADMIN, 'Ada', 'subscriber', 'ada' ), 'email', 'what cannot be made is said before' );
 
 // The table: state, what the token opens, what ending does.
 foreach (

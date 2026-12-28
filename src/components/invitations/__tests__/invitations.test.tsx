@@ -160,6 +160,33 @@ test('the list says what became of each, and only an open one can be taken back'
     expect(host.textContent).toContain('The invitation is taken back.');
 });
 
+/** A promise and the ways to settle it. */
+function later<T>() {
+    let resolve!: (value: T) => void;
+    let reject!: (reason: unknown) => void;
+    const promise = new Promise<T>((yes, no) => ((resolve = yes), (reject = no)));
+    return { promise, resolve, reject };
+}
+
+test('only the newest page counts, and a read that works takes back what a failed one said', async () => {
+    const client = manager([invitation({ name: 'First' })], { total: 150 });
+    await show(<InvitationsManager client={client} />);
+    const second = later<Invitations>();
+    const third = later<Invitations>();
+    client.all.mockReturnValueOnce(second.promise).mockReturnValueOnce(third.promise);
+    await press('Next');
+    await press('Next');
+    await act(async () => third.resolve(answer([invitation({ name: 'Third' })], { total: 150 })));
+    await act(async () => second.resolve(answer([invitation({ name: 'Second' })], { total: 150 })));
+    expect(host.textContent).toContain('Third');
+    expect(host.textContent).not.toContain('Second');
+    client.all.mockRejectedValueOnce(new Error('down'));
+    await press('Previous');
+    expect(host.querySelector('[role="alert"]')!.textContent).toContain('could not be read');
+    await press('Previous');
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+});
+
 const welcome = {
     library: 'A shelf',
     name: 'Anna',
@@ -214,4 +241,25 @@ test.each([
     await show(<InvitedPage home="https://library.example/" client={client} />);
     expect(host.querySelector('h1')!.textContent).toBe(title);
     expect(host.querySelector('form')).toBeNull();
+});
+
+test.each([
+    ['is refused', { code: 'invitation_closed' }],
+    ['arrives', null],
+])('what is said of an earlier invitation does not count when it %s late', async (_, reason) => {
+    const other = `fi_${'b'.repeat(43)}`;
+    window.location.hash = `#${TOKEN}`;
+    const client = invited();
+    const first = later<typeof welcome>();
+    client.read.mockReturnValueOnce(first.promise);
+    await show(<InvitedPage home="https://library.example/" client={client} />);
+    client.read.mockResolvedValueOnce({ ...welcome, name: 'Ben', email: 'ben@example.org' });
+    await act(async () => {
+        window.location.hash = `#${other}`;
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await act(async () => (reason ? first.reject(reason) : first.resolve(welcome)));
+    expect(client.read).toHaveBeenLastCalledWith(other);
+    expect(host.textContent).toContain('Welcome, Ben.');
+    expect(field('Mail address').value).toBe('ben@example.org');
 });

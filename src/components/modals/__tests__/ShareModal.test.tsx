@@ -215,6 +215,41 @@ describe('share links and access separation', () => {
     });
 });
 
+describe('a message that has not left yet', () => {
+    const details = (notice: string | null) => ({
+        visibility: 'private',
+        sharing_token: null,
+        content_revision: 3,
+        can_issue_secret_link: false,
+        shared_users: [{ id: 7, name: 'Anna', notice }],
+    });
+    beforeEach(() => void jest.useFakeTimers());
+    afterEach(() => void jest.useRealTimers());
+    const wait = () => act(async () => jest.advanceTimersByTime(20_000));
+
+    test('is asked for again until it has left or failed', async () => {
+        fetchMock.mockResolvedValue(details('waiting'));
+        await render({ canManageAccess: true, visibility: 'private' });
+        expect(document.body.textContent).toContain('is not sent yet');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        fetchMock.mockRejectedValueOnce(new Error('down'));
+        await wait();
+        expect(document.body.textContent).toContain('is not sent yet');
+        fetchMock.mockResolvedValue(details('failed'));
+        await wait();
+        expect(document.body.textContent).toContain('could not be sent');
+        await wait();
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
+    test('nobody asks when nothing is on its way', async () => {
+        fetchMock.mockResolvedValue(details('sent'));
+        await render({ canManageAccess: true, visibility: 'private' });
+        await wait();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe('reader passage and bookmark sharing', () => {
     const target = {
         path: 'reader/43?reader_page=9',

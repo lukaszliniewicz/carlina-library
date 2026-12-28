@@ -466,7 +466,15 @@ if ( ! class_exists( 'Free_Library_Invitations', false ) ) {
 		public static function may_invite(): bool {
 			return true;
 		}
-		public static function row(): ?object {
+		/** @return array<string,string>|WP_Error */
+		public static function checked( int $actor, string $name ) {
+			return '' === trim( $name ) ? new WP_Error( 'invitation_name', 'Say who it is for.', array( 'status' => 400 ) ) : array( 'name' => $name );
+		}
+		/** @return object|WP_Error|null */
+		public static function row( int $id ) {
+			if ( 7 !== $id ) {
+				return 8 === $id ? new WP_Error( 'invitation_unavailable', 'Not just now.', array( 'status' => 503 ) ) : null;
+			}
 			return (object) array(
 				'used_at'  => null,
 				'ended_at' => null,
@@ -503,6 +511,17 @@ foreach ( array( array( 'action' => 'create', 'name' => 'Ada', 'role' => 'editor
 	$call = $source_call( 'library_invitations', $arguments + array( 'dry_run' => true ) );
 	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && ! str_contains( $call['text'], 'fi_secret' ), 'A preview of ' . $arguments['action'] . ' only reads: ' . $call['text'] );
 }
+foreach (
+	array(
+		array( array( 'action' => 'create', 'name' => ' ', 'role' => 'editor' ), 'Say who it is for' ),
+		array( array( 'action' => 'end', 'invitation' => 8 ), 'Not just now' ),
+	) as list( $arguments, $expected )
+) {
+	$call = $source_call( 'library_invitations', $arguments + array( 'dry_run' => true ) );
+	mcp_assert( true === $call['result']['isError'] && str_contains( $call['text'], $expected ), 'A preview says what the change would meet: ' . $call['text'] );
+}
+$call = $source_call( 'library_invitations', array( 'action' => 'end', 'invitation' => 9, 'dry_run' => true ) );
+mcp_assert( false === $call['result']['isError'] && str_contains( $call['text'], '"found":false' ), 'Only a read that found nothing says so: ' . $call['text'] );
 foreach (
 	array(
 		array( array( 'action' => 'create', 'name' => 'Ada' ), 'needs role' ),
