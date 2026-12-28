@@ -71,7 +71,7 @@ function Copied({ label, text }: { label: string; text: string }) {
     );
 }
 
-export default function ConnectAssistant() {
+export default function ConnectAssistant({ focused = false }: { focused?: boolean }) {
     const settings = useSettings();
     const { confirm, notify } = useNotifications();
     const id = useId();
@@ -89,14 +89,19 @@ export default function ConnectAssistant() {
     const heading = useRef<HTMLHeadingElement>(null);
     const field = useRef<HTMLInputElement>(null);
 
+    // Connected while the list was on its way, so perhaps not in it.
+    const meanwhile = useRef<Assistant[]>([]);
+
     const load = useCallback(async () => {
         setFailure('');
+        meanwhile.current = [];
         try {
             const found = await client.list();
-            // One that was connected while the list was on its way stays in it.
-            setAssistants((before) => [
+            setAssistants([
                 ...found,
-                ...(before ?? []).filter(({ uuid }) => !found.some((each) => each.uuid === uuid)),
+                ...meanwhile.current.filter(
+                    ({ uuid }) => !found.some((each) => each.uuid === uuid),
+                ),
             ]);
         } catch (error) {
             setFailure(reason(error));
@@ -105,6 +110,10 @@ export default function ConnectAssistant() {
     useEffect(() => {
         void load();
     }, [load]);
+    // Opened by a button that is gone now, which would leave the keyboard nowhere.
+    useEffect(() => {
+        if (focused) field.current?.focus();
+    }, [focused]);
     // What to enter takes the place of the form, so say to a screen reader where it is.
     useEffect(() => {
         if (made) heading.current?.focus();
@@ -116,6 +125,7 @@ export default function ConnectAssistant() {
         setBusy(true);
         try {
             const answer = await client.connect(name.trim());
+            meanwhile.current.push(answer.assistant);
             setMade(answer);
             setAssistants((before) => [...(before ?? []), answer.assistant]);
             setName('');
@@ -143,6 +153,7 @@ export default function ConnectAssistant() {
         setBusy(true);
         try {
             await client.disconnect(assistant.uuid);
+            meanwhile.current = meanwhile.current.filter(({ uuid }) => uuid !== assistant.uuid);
             setAssistants(
                 (before) => before && before.filter(({ uuid }) => uuid !== assistant.uuid),
             );

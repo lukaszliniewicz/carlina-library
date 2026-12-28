@@ -104,7 +104,7 @@ export function Done({
                 </h3>
                 {assisted ? (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <ConnectAssistant />
+                        <ConnectAssistant focused />
                     </Suspense>
                 ) : (
                     <>

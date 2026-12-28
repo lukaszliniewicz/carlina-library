@@ -149,6 +149,30 @@ test('keeps an assistant that was connected before the list arrived', async () =
     expect(host.textContent).toContain('Laptop');
 });
 
+test('shows after a failure what is connected then', async () => {
+    const usual = mockAnswer;
+    let fail!: (answer: Answer) => void;
+    const list = new Promise<Answer>((resolve) => (fail = resolve));
+    mockAnswer = (call) =>
+        call.method === 'GET' && !call.path.startsWith('users/me?') ? list : usual(call);
+    await show();
+    mockAnswer = usual;
+    await enter('Laptop');
+    await press('Connect an assistant');
+    await act(async () => fail({ status: 500, data: {} }));
+    await press('Try again');
+    await press('Done');
+    expect(host.textContent).toContain('Desk');
+    expect(host.textContent).not.toContain('Laptop');
+});
+
+test('takes the keyboard along when a button opened it', async () => {
+    await show();
+    expect(host.ownerDocument.activeElement).toBe(document.body);
+    await act(async () => root.render(<ConnectAssistant focused />));
+    expect(host.ownerDocument.activeElement).toBe(host.querySelector('input'));
+});
+
 test('disconnects after a question', async () => {
     await show();
     mockConfirm.mockResolvedValueOnce(false);

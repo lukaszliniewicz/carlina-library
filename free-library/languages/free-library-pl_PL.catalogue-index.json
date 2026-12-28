@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "pl_PL",
-  "po_sha256": "1948516daf5b2bce192816681d79fa18caec6aefac749c651a2127c33d386fe6",
+  "po_sha256": "14bcd053e148f4e3dc72521cb7933d0339e9a0771c7ff9ed2ef5e4b256a81625",
   "nplurals": 3,
   "entries": [
     {
@@ -13679,19 +13679,6 @@
       ],
       "flags": [],
       "msgstr": "Wyszukiwane terminy muszą zawierać tekst możliwy do przeszukania.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "3f54baf633",
-      "msgctxt": null,
-      "msgid": "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Zaproszenia mają osobną kartę, która pojawi się po ponownym wczytaniu strony. Po wyłączeniu żadne zaproszenie nie działa.",
       "msgstr_plural": null
     },
     {
