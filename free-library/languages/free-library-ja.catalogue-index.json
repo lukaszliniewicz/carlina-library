@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.195",
   "locale": "ja",
-  "po_sha256": "5dd59cfeb4834dda832c75b240f158c40e1400fe5978ed2734125626deece9df",
+  "po_sha256": "d66e352caf92d77e796350e586f043d38d10e8c739f94d25a89bc942300915b2",
   "nplurals": 1,
   "entries": [
     {
@@ -13982,6 +13982,19 @@
       ],
       "flags": [],
       "msgstr": "設定リクエストに不明なフィールドが含まれています。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "405f53db60",
+      "msgctxt": null,
+      "msgid": "Every requested term must be a content category.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-command-service.php"
+      ],
+      "flags": [],
+      "msgstr": "要求されたタームはすべてコンテンツカテゴリーである必要があります。",
       "msgstr_plural": null
     },
     {
@@ -33219,6 +33232,19 @@
       ],
       "flags": [],
       "msgstr": "既定の表示",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9a08dda329",
+      "msgctxt": null,
+      "msgid": "A requested collection does not exist.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-command-service.php"
+      ],
+      "flags": [],
+      "msgstr": "要求されたコレクションは存在しません。",
       "msgstr_plural": null
     },
     {

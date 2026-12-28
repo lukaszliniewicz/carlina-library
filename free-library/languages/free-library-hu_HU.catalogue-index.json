@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.195",
   "locale": "hu_HU",
-  "po_sha256": "06356734aca9b2bae2fe7a6086cda1c479733a315db23b839a71f5756844857a",
+  "po_sha256": "fcc1e4ec498d13b16c8b9dc899d8b77a4c33a811f74a8c209e7c6f4f83c8a8c5",
   "nplurals": 2,
   "entries": [
     {
@@ -13997,6 +13997,19 @@
       ],
       "flags": [],
       "msgstr": "A beállításkérés ismeretlen mezőt tartalmaz.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "405f53db60",
+      "msgctxt": null,
+      "msgid": "Every requested term must be a content category.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-command-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Minden kért kifejezésnek tartalomkategóriának kell lennie.",
       "msgstr_plural": null
     },
     {
@@ -33262,6 +33275,19 @@
       ],
       "flags": [],
       "msgstr": "Alapértelmezett nézet",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9a08dda329",
+      "msgctxt": null,
+      "msgid": "A requested collection does not exist.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-command-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Egy kért gyűjtemény nem létezik.",
       "msgstr_plural": null
     },
     {

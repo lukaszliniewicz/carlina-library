@@ -93,8 +93,9 @@ class Free_Library_Sitemap_Provider extends WP_Sitemaps_Provider {
 		if ( 'collections' === $object_subtype ) {
 			$db_manager = Free_Library_Database::instance();
 			$table      = $db_manager->get_table_name( 'collections' );
-            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The collection table identifier is a fixed internal value and this count has no request values.
-			$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE visibility = 'public'" );
+			$open = free_library_open_collections_sql();
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table and the condition are the Library's own; nothing comes from the request.
+			$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE {$open}" );
 			if ( null === $count || ! empty( $wpdb->last_error ) ) {
 				return 0;
 			}
@@ -290,11 +291,12 @@ class Free_Library_Sitemap_Provider extends WP_Sitemaps_Provider {
 		$table      = $db_manager->get_table_name( 'collections' );
 		$limit      = 2000;
 		$offset     = max( 0, ( absint( $page_num ) - 1 ) * $limit );
+		$open       = free_library_open_collections_sql();
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The collection table identifier is fixed by Free_Library_Database; only the typed page values are prepared arguments.
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table identifier is fixed by Free_Library_Database; only the typed page values are prepared arguments.
-				"SELECT slug, date_modified FROM {$table} WHERE visibility = 'public' ORDER BY date_created DESC, id ASC LIMIT %d OFFSET %d",
+				"SELECT slug, date_modified FROM {$table} WHERE {$open} ORDER BY date_created DESC, id ASC LIMIT %d OFFSET %d",
 				$limit,
 				$offset
 			)

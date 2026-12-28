@@ -953,15 +953,15 @@ msgstr ""
 msgid "Editorial selection"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1025
-#: free-library/includes/core/class-free-library-router.php:2372
+#: free-library/includes/core/class-free-library-router.php:1027
+#: free-library/includes/core/class-free-library-router.php:2374
 #: free-library/includes/free-library-public-fallback.php:73
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3160
 #: src/components/item-view/ItemNotFound.tsx:26
 msgid "Item not found"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1824
+#: free-library/includes/core/class-free-library-router.php:1826
 #: src/components/item-view/DownloadSection.tsx:154
 #: src/components/item-view/ItemReadPanel.tsx:295
 #: src/components/item-view/ListenAction.tsx:63
@@ -969,60 +969,60 @@ msgstr ""
 msgid "Listen"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1929
-#: free-library/includes/core/class-free-library-router.php:2617
+#: free-library/includes/core/class-free-library-router.php:1931
+#: free-library/includes/core/class-free-library-router.php:2619
 msgid "Explore public books, articles, reports, recordings, and learning resources on freedom of religion or belief."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1981
-#: free-library/includes/core/class-free-library-router.php:2379
+#: free-library/includes/core/class-free-library-router.php:1983
+#: free-library/includes/core/class-free-library-router.php:2381
 msgid "Library authors"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1981
-#: free-library/includes/core/class-free-library-router.php:2379
+#: free-library/includes/core/class-free-library-router.php:1983
+#: free-library/includes/core/class-free-library-router.php:2381
 msgid "Library collections"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1985
-#: free-library/includes/core/class-free-library-router.php:2386
-#: free-library/includes/core/class-free-library-router.php:3047
+#: free-library/includes/core/class-free-library-router.php:1987
+#: free-library/includes/core/class-free-library-router.php:2388
+#: free-library/includes/core/class-free-library-router.php:3049
 #, php-format
 msgid "Browse %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1985
-#: free-library/includes/core/class-free-library-router.php:2386
-#: free-library/includes/core/class-free-library-router.php:3048
+#: free-library/includes/core/class-free-library-router.php:1987
+#: free-library/includes/core/class-free-library-router.php:2388
+#: free-library/includes/core/class-free-library-router.php:3050
 msgid "authors"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1985
-#: free-library/includes/core/class-free-library-router.php:2386
-#: free-library/includes/core/class-free-library-router.php:3048
+#: free-library/includes/core/class-free-library-router.php:1987
+#: free-library/includes/core/class-free-library-router.php:2388
+#: free-library/includes/core/class-free-library-router.php:3050
 msgid "collections"
 msgstr ""
 
 #. translators: 1: author name, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2400
-#: free-library/includes/core/class-free-library-router.php:3055
+#: free-library/includes/core/class-free-library-router.php:2402
+#: free-library/includes/core/class-free-library-router.php:3057
 #, php-format
 msgid "Explore works by %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: collection title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2407
-#: free-library/includes/core/class-free-library-router.php:3063
+#: free-library/includes/core/class-free-library-router.php:2409
+#: free-library/includes/core/class-free-library-router.php:3065
 #, php-format
 msgid "Explore the %1$s collection in the %2$s."
 msgstr ""
 
 #. translators: 1: Library item title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2414
-#: free-library/includes/core/class-free-library-router.php:3071
+#: free-library/includes/core/class-free-library-router.php:2416
+#: free-library/includes/core/class-free-library-router.php:3073
 #, php-format
 msgid "Explore “%1$s” in the %2$s."
 msgstr ""
@@ -5380,6 +5380,11 @@ msgstr ""
 msgid "An existing author credit has a different display name."
 msgstr ""
 
+#: free-library/includes/services/class-free-library-item-command-service.php:816
+#: free-library/includes/services/class-free-library-item-command-service.php:828
+msgid "A requested collection does not exist."
+msgstr ""
+
 #: free-library/includes/services/class-free-library-item-command-service.php:819
 msgid "You cannot add this item to that collection."
 msgstr ""
@@ -5392,6 +5397,10 @@ msgstr ""
 #: free-library/includes/services/class-free-library-item-command-service.php:1052
 #: free-library/includes/services/class-free-library-item-command-service.php:1101
 msgid "A requested relation target does not exist."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-item-command-service.php:1105
+msgid "Every requested term must be a content category."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-command-service.php:1135

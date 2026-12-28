@@ -23792,3 +23792,12 @@ msgstr "Beállítás folytatása"
 #: free-library/includes/core/class-free-library-setup-run.php:133
 msgid "Another setup is under way. Try again in a moment."
 msgstr "Már folyamatban van egy másik beállítás. Próbálja meg újra egy kis idő múlva."
+
+#: free-library/includes/services/class-free-library-item-command-service.php:816
+#: free-library/includes/services/class-free-library-item-command-service.php:828
+msgid "A requested collection does not exist."
+msgstr "Egy kért gyűjtemény nem létezik."
+
+#: free-library/includes/services/class-free-library-item-command-service.php:1105
+msgid "Every requested term must be a content category."
+msgstr "Minden kért kifejezésnek tartalomkategóriának kell lennie."

@@ -23792,3 +23792,12 @@ msgstr "Einrichtung fortsetzen"
 #: free-library/includes/core/class-free-library-setup-run.php:133
 msgid "Another setup is under way. Try again in a moment."
 msgstr "Gerade läuft eine andere Einrichtung. Versuchen Sie es gleich noch einmal."
+
+#: free-library/includes/services/class-free-library-item-command-service.php:816
+#: free-library/includes/services/class-free-library-item-command-service.php:828
+msgid "A requested collection does not exist."
+msgstr "Eine angeforderte Sammlung gibt es nicht."
+
+#: free-library/includes/services/class-free-library-item-command-service.php:1105
+msgid "Every requested term must be a content category."
+msgstr "Jeder angeforderte Begriff muss eine Inhaltskategorie sein."

@@ -813,7 +813,7 @@ class Free_Library_Item_Command_Service {
 			foreach ( $added as $entry ) {
 				$collection = $targets[ (string) $entry['id'] ] ?? $current['map'][ (string) $entry['id'] ] ?? null;
 				if ( ! $collection ) {
-					return self::relation_target_error( 'item_command_collection_not_found', __( 'A requested collection does not exist.' ) );
+					return self::relation_target_error( 'item_command_collection_not_found', __( 'A requested collection does not exist.', 'free-library' ) );
 				}
 				if ( ! $this->item_collection_authorized( $row, $current['map'], $actor_id ) ) {
 					return new WP_Error( 'rest_forbidden', __( 'You cannot add this item to that collection.', 'free-library' ), array( 'status' => 403 ) );
@@ -825,7 +825,7 @@ class Free_Library_Item_Command_Service {
 			foreach ( $removed as $entry ) {
 				$collection = $targets[ (string) $entry['id'] ] ?? $current['map'][ (string) $entry['id'] ] ?? null;
 				if ( ! $collection ) {
-					return self::relation_target_error( 'item_command_collection_not_found', __( 'A requested collection does not exist.' ) );
+					return self::relation_target_error( 'item_command_collection_not_found', __( 'A requested collection does not exist.', 'free-library' ) );
 				}
 				if ( ! $this->collection_authorized( $collection, $actor_id ) ) {
 					return new WP_Error( 'rest_forbidden', __( 'You cannot change that collection relationship.', 'free-library' ), array( 'status' => 403 ) );
@@ -1102,7 +1102,7 @@ class Free_Library_Item_Command_Service {
 			}
 			$row = $rows_by_id[ $id ];
 			if ( 'taxonomies' === $normalized['family'] && 'content_category' !== (string) ( $row['taxonomy'] ?? '' ) ) {
-				return self::validation_error( 'item_command_invalid_taxonomy', __( 'Every requested term must be a content category.' ) );
+				return self::validation_error( 'item_command_invalid_taxonomy', __( 'Every requested term must be a content category.', 'free-library' ) );
 			}
 			$targets[ (string) $id ] = $row;
 			if ( 'authors' === $normalized['family'] ) {
