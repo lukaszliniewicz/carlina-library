@@ -206,7 +206,7 @@ is 'and the names too' 'A hidden shelf+A hidden subject' "$(names)"
 audience members_only
 is 'and a closed one shuts at once' 403 "$(status "$picture")"
 # shellcheck disable=SC2016 # The dollars are PHP's.
-stale='$then = get_option( "free_library_catalogue_visibility" ); $wpdb->update( $wpdb->options, array( "option_value" => "members_only" ), array( "option_name" => "free_library_catalogue_visibility" ) ); unlink( LIBRARY_SITE_DOORS ); library_site_set_doors(); echo $then, " ", get_option( "free_library_catalogue_visibility" );'
+stale='global $wpdb; $then = get_option( "free_library_catalogue_visibility" ); $wpdb->update( $wpdb->options, array( "option_value" => "members_only" ), array( "option_name" => "free_library_catalogue_visibility" ) ); unlink( LIBRARY_SITE_DOORS ); library_site_set_doors(); echo $then, " ", get_option( "free_library_catalogue_visibility" );'
 audience public
 is 'a request that began before does not open it again' 'public members_only 403' "$(one exec -T library library wp eval "$stale") $(status "$picture")"
 audience public
@@ -303,6 +303,8 @@ SETTINGS
 owner() { COMPOSE_PROJECT_NAME=library-test "$WORK/shelf/library" "$@" 2>&1; }
 running_image() { docker inspect --format '{{.Image}}' "$(one ps --quiet library)"; }
 first="$(running_image)"
+# Docker names the images of a project in any order.
+is 'the script knows the image of the library, each time' "$IMAGE" "$(cd "$WORK/shelf" && eval "$(sed -n '/^image()/p' library)" && for _ in $(seq 15); do image; done | sort -u)"
 is 'without an update there is nothing to go back to' 1 "$(owner back --yes | grep -c 'nothing to go back to')"
 is 'the same image is no update' 1 "$(owner update "$IMAGE" | grep -c '^This is the newest already')"
 owner update "$IMAGE-repaired" >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }

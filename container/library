@@ -9,7 +9,9 @@ say() { printf '%s\n' "$*" >&2; }
 die() { say "$*"; exit 1; }
 inside() { docker compose exec -T library library "$@"; }
 beside() { docker compose run --rm -T library "$@"; }
-image() { docker compose config --images library | head -n 1; }
+# The image that the settings name for the library. `config --images` would name the database's too, in any order. Reading
+# to the end matters: a pipe that closes early ends this script.
+image() { docker compose config | awk '/^  [^ ]/ { ours = ($1 == "library:") } ours && $1 == "image:" && !found { print $2; found = 1 }'; }
 running() { docker compose ps --status running --services 2>/dev/null | grep -qx library; }
 number() { docker image inspect --format '{{.Id}}' "$1" 2>/dev/null; } # of an image
 # The copy of the database from before the last update that changed it, or "none".
