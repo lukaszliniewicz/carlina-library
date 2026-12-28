@@ -297,7 +297,60 @@ foreach ( array( 'thumbnail_url', 'cover_url' ) as $field ) {
 		$wrong[] = "{$field} of a protected cover: " . wp_json_encode( $item[ $field ] ?? null );
 	}
 }
+
+// Names are part of a closed catalogue: a stranger reads only those that stand with a work made public by itself.
+$shown   = share_item( $author, array( 'visibility' => 'public', 'access_level' => 'public' ), 'Quokka shown' );
+$shelves = array();
+$terms   = array();
+foreach ( array( 'Kept' => $targets['members']['id'], 'Shown' => $shown['id'] ) as $name => $id ) {
+	$shelves[ $name ] = (int) share_ok( $admin, 'POST', '/collections', array( 'title' => "{$name} shelf", 'visibility' => 'public' ), 201 )['id'];
+	$wpdb->insert( "{$wpdb->prefix}free_library_collection_relationships", array( 'collection_id' => $shelves[ $name ], 'item_id' => $id ) );
+	$wpdb->insert( "{$wpdb->prefix}free_library_terms", array( 'name' => "{$name} subject", 'slug' => strtolower( $name ) . '-subject', 'taxonomy' => 'content_category' ) );
+	$terms[ $name ] = (int) $wpdb->insert_id;
+	$wpdb->insert( "{$wpdb->prefix}free_library_term_relationships", array( 'item_id' => $id, 'term_id' => $terms[ $name ] ) );
+	share_assert( '' === $wpdb->last_error && $terms[ $name ] > 0, 'a shelf and a subject are made: ' . $wpdb->last_error );
+}
+/** The shelves and subjects that somebody is told of, everywhere they are listed. */
+function share_names( int $user, array $shelves ): array {
+	wp_cache_flush();
+	free_library_invalidate_public_cache();
+	$told = array(
+		'shelves'  => wp_list_pluck( share_ok( $user, 'GET', '/collections' ), 'title' ),
+		'subjects' => wp_list_pluck( share_ok( $user, 'GET', '/taxonomies/content_category/terms' ), 'name' ),
+	);
+	foreach ( $shelves as $name => $id ) {
+		$told['opened'][ $name ] = share_call( $user, 'GET', "/collections/{$id}" )[0];
+	}
+	if ( 0 === $user ) {
+		$sitemap          = new Free_Library_Sitemap_Provider();
+		$told['sitemap']  = count( $sitemap->get_url_list( 1, 'collections' ) );
+		$told['indexed']  = wp_list_pluck( free_library_get_public_collections_for_seo(), 'title' );
+	}
+	foreach ( array( 'shelves', 'subjects', 'indexed' ) as $list ) {
+		if ( isset( $told[ $list ] ) ) {
+			$told[ $list ] = implode( ', ', array_values( array_intersect( array( 'Kept shelf', 'Shown shelf', 'Kept subject', 'Shown subject' ), $told[ $list ] ) ) );
+		}
+	}
+	return $told;
+}
+$both = array( 'shelves' => 'Kept shelf, Shown shelf', 'subjects' => 'Kept subject, Shown subject', 'opened' => array( 'Kept' => 200, 'Shown' => 200 ) );
+foreach ( array( 'a stranger' => array( 0, array( 'shelves' => 'Shown shelf', 'subjects' => 'Shown subject', 'opened' => array( 'Kept' => 403, 'Shown' => 200 ), 'sitemap' => 1, 'indexed' => 'Shown shelf' ) ), 'a member' => array( $other, $both ) ) as $who => list( $user, $expected ) ) {
+	$told = share_names( $user, $shelves );
+	if ( $expected !== $told ) {
+		$wrong[] = "what {$who} is told of a closed library: " . wp_json_encode( $told );
+	}
+}
 delete_option( 'free_library_catalogue_visibility' );
+$told = share_names( 0, $shelves );
+if ( $both + array( 'sitemap' => 2, 'indexed' => 'Kept shelf, Shown shelf' ) !== $told ) {
+	$wrong[] = 'what a stranger is told of an open library: ' . wp_json_encode( $told );
+}
+foreach ( $shelves as $name => $id ) {
+	share_ok( $admin, 'DELETE', "/collections/{$id}" );
+	$wpdb->delete( "{$wpdb->prefix}free_library_terms", array( 'term_id' => $terms[ $name ] ) );
+	$wpdb->delete( "{$wpdb->prefix}free_library_term_relationships", array( 'term_id' => $terms[ $name ] ) );
+}
+echo "Names of a closed library asked.\n";
 
 // Signed media addresses work without the header while the link is open, and stop at once.
 list( $token, $uuid ) = share_make( $author, 'item', $targets['private']['id'] );

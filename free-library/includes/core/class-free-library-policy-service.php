@@ -292,13 +292,20 @@ final class Free_Library_Policy_Service {
 		$skip_direct_grant_query = ! empty( $context['skip_direct_grant_query'] );
 		$allowed                 = false;
 		$reason_code             = 'legacy_collection_metadata_denied';
+		$open                    = 'public' === (string) self::item_value( $collection, 'visibility', '' );
+		if ( $open && 'public' !== (string) get_option( 'free_library_catalogue_visibility', 'public' ) ) {
+			$member = array_key_exists( 'principal_id', $context )
+				? $principal_id > 0 && Free_Library_Membership_Adapter::is_approved_principal( $principal_id )
+				: self::legacy_current_user_has_member_access();
+			$open   = $member ? true : free_library_collection_is_open( self::positive_id( self::item_value( $collection, 'id', 0 ) ) );
+		}
 
 		if ( self::positive_id( self::item_value( $collection, 'id', 0 ) ) <= 0 ) {
 			$reason_code = 'legacy_collection_metadata_denied';
 		} elseif ( array_key_exists( 'principal_id', $context ) ? self::explicit_collection_editor( $principal_id ) : self::legacy_editor_or_admin() ) {
 			$allowed     = true;
 			$reason_code = 'legacy_collection_metadata_allowed';
-		} elseif ( 'public' === (string) self::item_value( $collection, 'visibility', '' ) ) {
+		} elseif ( $open ) {
 			$allowed     = true;
 			$reason_code = 'legacy_collection_metadata_allowed';
 		} elseif ( $principal_id > 0 && (int) self::item_value( $collection, 'author_id', 0 ) === $principal_id ) {
@@ -334,6 +341,9 @@ final class Free_Library_Policy_Service {
 				$allowed     = true;
 				$reason_code = 'legacy_collection_metadata_allowed';
 			}
+		}
+		if ( ! $allowed && null === $open ) {
+			$reason_code = 'collection_metadata_query_failed';
 		}
 
 		if ( ! $allowed && 'collection_metadata_query_failed' !== $reason_code && ! $skip_direct_grant_query ) {

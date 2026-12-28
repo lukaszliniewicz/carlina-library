@@ -57,6 +57,10 @@ class Free_Library_Taxonomy_Service {
 				return $failure;
 			}
 			$db->last_error = '';
+			// A catalogue for members tells a stranger only the names that stand with a work made public by itself.
+			$closed = 'public' !== (string) get_option( 'free_library_catalogue_visibility', 'public' ) && ! free_library_current_user_has_member_access();
+			$levels = $closed ? "'public', 'public_view_private_access'" : "'', 'default', 'public'";
+			$used   = $closed ? ' HAVING COUNT(DISTINCT i.id) > 0' : '';
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Registry-owned identifiers and retained internal discovery predicate; taxonomy remains the sole prepared value.
 			$sql      = $db->prepare(
 				"SELECT t.term_id as id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config, COUNT(DISTINCT i.id) as item_count
@@ -67,9 +71,9 @@ class Free_Library_Taxonomy_Service {
                 AND i.visibility = 'public'
                 AND i.is_unlisted = 0
                 AND {$ownership_sql}
-                AND i.access_level IN ('', 'default', 'public')
+                AND i.access_level IN ({$levels})
             WHERE t.taxonomy = %s
-            GROUP BY t.term_id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config
+            GROUP BY t.term_id, t.name, t.slug, t.description, t.parent, t.media_type, t.allowed_formats, t.allowed_roles, t.is_subsidiary, t.show_in_catalogue, t.logical_archetype, t.type_config{$used}
             ORDER BY t.name ASC",
 				$taxonomy
 			);

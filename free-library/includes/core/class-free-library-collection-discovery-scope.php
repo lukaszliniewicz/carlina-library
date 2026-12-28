@@ -85,7 +85,8 @@ final class Free_Library_Collection_Discovery_Scope {
 			$group_sql          = "OR c.bp_group_id IN ({$group_placeholders})";
 		}
 
-		$state->where[] = "(c.visibility = 'public' {$owner_sql}{$grant_sql}{$group_sql})";
+		$public_sql     = free_library_current_user_has_member_access() ? "c.visibility = 'public'" : free_library_open_collections_sql( 'c' );
+		$state->where[] = "({$public_sql} {$owner_sql}{$grant_sql}{$group_sql})";
 		if ( $current_user_id > 0 ) {
 			// Preserve the legacy list's owner, direct-grant, then group bind
 			// ordering. Group_Adapter has already normalized its IDs.
