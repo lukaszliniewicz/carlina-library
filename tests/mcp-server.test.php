@@ -2098,7 +2098,7 @@ mcp_assert( array( 'id' => 1, 'title' => 'One', 'name' => 'ignored' ) === $wrapp
 mcp_assert( 2 === $wrapper_data['total'] && 'cursor-2' === $wrapper_data['next'], 'Compact collection projections should preserve wrapper scalars.' );
 
 $GLOBALS['mcp_test_rest_fixture'] = array(
-    'comments' => array( array( 'id' => 5, 'content' => 'Waiting', 'author_name' => 'ignored' ) ),
+    'comments' => array( array( 'id' => 5, 'content' => 'Waiting', 'author_name' => 'Ada', 'version' => 'as-listed', 'changed' => true, 'item_title' => 'A book', 'secret' => 'x' ) ),
     'total' => 1,
 );
 $queue_call = $server->handle_post( mcp_request( array(
@@ -2109,15 +2109,22 @@ $queue_call = $server->handle_post( mcp_request( array(
 ) ) );
 $queue_data = $queue_call->get_data()['result']['structuredContent']['data'];
 mcp_assert( array( array( 'id' => 5, 'content' => 'Waiting' ) ) === $queue_data['comments'] && 1 === $queue_data['total'], 'Chosen fields should apply to each waiting comment, and the total should stay.' );
+$queue_call = $server->handle_post( mcp_request( array(
+    'jsonrpc' => '2.0', 'id' => 'default-queue', 'method' => 'tools/call',
+    'params' => array( 'name' => 'library_list', 'arguments' => array( 'resource' => 'comments', 'params' => array( 'status' => 'pending' ) ) ),
+) ) );
+$queued = $queue_call->get_data()['result']['structuredContent']['data']['comments'][0];
+mcp_assert( 'as-listed' === $queued['version'] && true === $queued['changed'] && 'A book' === $queued['item_title'] && ! isset( $queued['secret'] ), 'The short list should have what an approval needs.' );
 
+$GLOBALS['mcp_test_last_internal_request'] = null;
 $server->handle_post( mcp_request( array(
     'jsonrpc' => '2.0', 'id' => 'approve-one-id', 'method' => 'tools/call',
     'params' => array( 'name' => 'library_update', 'arguments' => array(
-        'resource' => 'comment_approve', 'id' => 7, 'params' => array( 'id' => 8 ), 'data' => array( 'id' => 9 ),
+        'resource' => 'comment_approve', 'id' => 7, 'params' => array( 'id' => 8 ), 'data' => array( 'id' => 9, 'version' => 'as-listed' ),
     ) ),
 ) ) );
 $approve_request = $GLOBALS['mcp_test_last_internal_request'];
-mcp_assert( ! isset( $approve_request->query_params['id'] ) && ! str_contains( (string) ( $approve_request->body ?? '' ), '9' ), 'Only the id in the path should say which comment is approved.' );
+mcp_assert( '/free-library/v1/comments/7/approve' === $approve_request?->get_route() && ! isset( $approve_request->query_params['id'] ) && array( 'version' => 'as-listed' ) === $approve_request->get_json_params(), 'Only the id in the path should say which comment is approved, and the body which version of it.' );
 
 $GLOBALS['mcp_test_rest_fixture'] = array(
     array(
@@ -2436,7 +2443,7 @@ $operation_cases = array(
     array( 'library_update', array( 'resource' => 'highlight_settings', 'data' => array( 'limit' => 12 ) ), '/free-library/v1/highlights/settings', 'POST' ),
     array( 'library_update', array( 'resource' => 'moderation_approve', 'id' => 19, 'data' => array() ), '/free-library/v1/moderation/submissions/19/approve', 'POST' ),
     array( 'library_list', array( 'resource' => 'comments', 'params' => array( 'status' => 'pending' ) ), '/free-library/v1/comments', 'GET' ),
-    array( 'library_update', array( 'resource' => 'comment_approve', 'id' => 7, 'data' => array() ), '/free-library/v1/comments/7/approve', 'POST' ),
+    array( 'library_update', array( 'resource' => 'comment_approve', 'id' => 7, 'data' => array( 'version' => 'as-listed' ) ), '/free-library/v1/comments/7/approve', 'POST' ),
     array( 'library_delete', array( 'resource' => 'term', 'taxonomy' => 'type', 'id' => 4 ), '/free-library/v1/taxonomies/type/terms/4', 'DELETE' ),
 	array( 'library_upload', array( 'action' => 'cleanup_previews', 'data' => $cleanup_preview_body ), '/free-library/v1/uploads/previews', 'DELETE' ),
     array( 'library_upload', array( 'action' => 'cancel_staged_file', 'data' => array( 'staged_file_id' => 73 ) ), '/free-library/v1/uploads/staged-file/73', 'DELETE' ),

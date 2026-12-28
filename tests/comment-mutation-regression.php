@@ -2093,9 +2093,16 @@ $GLOBALS['comment_mutation_current_user'] = 1;
 $GLOBALS['comment_mutation_editor']       = true;
 $response                                 = $controller->get_comments( new Comment_Mutation_Request( array( 'status' => 'pending' ) ) );
 comment_mutation_assert( 1 === $response->data['total'] && 11 === $response->data['comments'][0]['id'] && 'Item 41' === $response->data['comments'][0]['item_title'] && false === $response->data['comments'][0]['changed'], 'the-queue-lists-what-waits' );
+$read = $response->data['comments'][0]['version'];
 $GLOBALS['comment_mutation_events']             = array();
 $GLOBALS['comment_mutation_notification_calls'] = array();
-$response                           = $controller->approve_comment( new Comment_Mutation_Request( array( 'id' => 11 ) ) );
+$GLOBALS['wpdb']->comments[11]['content']       = 'Changed after it was listed';
+foreach ( array( array( 'id' => 11 ), array( 'id' => 11, 'version' => $read ) ) as $unread ) {
+	comment_mutation_assert( 'comment_changed' === $comment_mutation_status( $controller->approve_comment( new Comment_Mutation_Request( $unread ) ) ), 'nothing-is-approved-unread' );
+}
+comment_mutation_assert( 'pending' === $GLOBALS['wpdb']->comments[11]['status'] && array( 0, 0 ) === $comment_mutation_notices(), 'what-was-not-read-still-waits' );
+$GLOBALS['wpdb']->comments[11]['content'] = 'Waits';
+$response                           = $controller->approve_comment( new Comment_Mutation_Request( array( 'id' => 11, 'version' => $read ) ) );
 comment_mutation_assert( array( 'id' => 11, 'status' => 'approved' ) === $response->data && array( 1, 1 ) === $comment_mutation_notices(), 'first-approval-announces' );
 $GLOBALS['comment_mutation_events']             = array();
 $GLOBALS['comment_mutation_notification_calls'] = array();
@@ -2122,7 +2129,7 @@ $GLOBALS['comment_mutation_logged_in']    = true;
 $GLOBALS['comment_mutation_editor']       = true;
 $GLOBALS['comment_mutation_events']             = array();
 $GLOBALS['comment_mutation_notification_calls'] = array();
-$controller->approve_comment( new Comment_Mutation_Request( array( 'id' => 11 ) ) );
+$controller->approve_comment( new Comment_Mutation_Request( array( 'id' => 11, 'version' => Free_Library_Comment_Policy::version( $GLOBALS['wpdb']->comments[11] ) ) ) );
 comment_mutation_assert( 'approved' === $GLOBALS['wpdb']->comments[11]['status'] && array( 0, 0 ) === $comment_mutation_notices(), 'a-second-approval-announces-nothing' );
 $GLOBALS['comment_mutation_setting'] = 'off';
 $response                            = $controller->update_comment(

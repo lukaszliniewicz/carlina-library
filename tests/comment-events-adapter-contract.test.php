@@ -54,6 +54,8 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
         'notification_absent',
         'notification_email',
         'notification_email_opted_out',
+        'notification_email_approved',
+        'notification_email_changed_since',
         'activity_payload',
         'notification_payload',
         'activity_false',
@@ -178,7 +180,7 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
 		eval( 'function bp_activity_delete( $args ) { $GLOBALS["comment_events_adapter"]["deletion_calls"][] = $args; return true; }' );
 	}
 
-    if ( in_array( $scenario, array( 'notification_email', 'notification_email_opted_out' ), true ) ) {
+    if ( 0 === strpos( $scenario, 'notification_email' ) ) {
         function wp_mail( $to, $subject, $message ) {
             $GLOBALS['comment_events_adapter']['mail'][] = array( 'to' => $to, 'subject' => $subject, 'message' => $message );
             return true;
@@ -190,6 +192,34 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
             unset( $id, $key, $single );
             return 'notification_email_opted_out' === $GLOBALS['comment_events_adapter']['scenario'] ? 'no' : '';
         }
+    }
+    if ( in_array( $scenario, array( 'notification_email_approved', 'notification_email_changed_since' ), true ) ) {
+        function wp_strip_all_tags( $text ) {
+            return strip_tags( $text );
+        }
+        class Free_Library_Database {
+            public static function instance() {
+                return new self();
+            }
+            public function get_table_name( $name ) {
+                return $name;
+            }
+        }
+        $GLOBALS['wpdb'] = new class() {
+            public $last_error = '';
+            public function prepare( $query ) {
+                return $query;
+            }
+            public function get_row( $query ) {
+                return false !== strpos( $query, 'FROM items' )
+                    ? (object) array( 'title' => 'A book' )
+                    : (object) array(
+                        'type'    => 'comment',
+                        'status'  => 'notification_email_approved' === $GLOBALS['comment_events_adapter']['scenario'] ? 'approved' : 'pending_again',
+                        'content' => 'What was written',
+                    );
+            }
+        };
     }
 
     require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-comment-events-adapter.php';
@@ -204,7 +234,7 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
         'item_id' => 11,
         'component_action' => 'new_library_comment',
     );
-    if ( in_array( $scenario, array( 'notification_email', 'notification_email_opted_out' ), true ) ) {
+    if ( 0 === strpos( $scenario, 'notification_email' ) ) {
         $notification_payload['secondary_item_id'] = 33;
     }
     $deletion_criteria = array(
@@ -256,6 +286,7 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
     $result['deletion_calls'] = $GLOBALS['comment_events_adapter']['deletion_calls'];
     $result['actor_calls'] = $GLOBALS['comment_events_adapter']['actor_calls'];
     $result['mail_count'] = count( $GLOBALS['comment_events_adapter']['mail'] );
+    $result['mail_quotes'] = false !== strpos( $GLOBALS['comment_events_adapter']['mail'][0]['message'] ?? '', 'What was written' );
     $result['side_effects'] = array(
         'principal_reads' => $GLOBALS['comment_events_adapter']['principal_reads'],
         'db_reads'       => $GLOBALS['comment_events_adapter']['db_reads'],
@@ -272,6 +303,9 @@ $contracts = array(
     'notification_absent' => array( 'notification_result' => false, 'activity_calls' => array(), 'notification_calls' => array() ),
     'notification_email' => array( 'notification_result' => true, 'mail_count' => 1, 'activity_calls' => array(), 'notification_calls' => array() ),
     'notification_email_opted_out' => array( 'notification_result' => false, 'mail_count' => 0, 'activity_calls' => array(), 'notification_calls' => array() ),
+    'notification_email_approved' => array( 'notification_result' => true, 'mail_count' => 1, 'mail_quotes' => true ),
+    // The writer changed it before the notice went out: it waits again, and its words are not sent.
+    'notification_email_changed_since' => array( 'notification_result' => true, 'mail_count' => 1, 'mail_quotes' => false ),
     'activity_payload' => array( 'activity_result' => 'activity-result', 'activity_calls' => array( array( 'user_id' => 7, 'component' => 'free_library', 'nested' => array( 'opaque' => true ) ) ), 'notification_calls' => array() ),
     'notification_payload' => array( 'notification_result' => 'notification-result', 'activity_calls' => array(), 'notification_calls' => array( array( 'user_id' => 17, 'item_id' => 11, 'component_action' => 'new_library_comment' ) ) ),
     'activity_false' => array( 'activity_result' => false, 'activity_calls' => array( array( 'user_id' => 7, 'component' => 'free_library', 'nested' => array( 'opaque' => true ) ) ), 'notification_calls' => array() ),

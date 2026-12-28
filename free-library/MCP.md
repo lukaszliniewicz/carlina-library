@@ -302,7 +302,7 @@ An external link is a version entry with `source_type: "url"` and its `source_va
 ### Comments that wait
 
 `library_list` with `{"resource":"comments","params":{"status":"pending"}}` lists what waits for approval (editors).
-`library_update` with `{"resource":"comment_approve","id":11,"data":{}}` approves one, and `library_delete` with
+`library_update` with `{"resource":"comment_approve","id":11,"data":{"version":"…"}}` approves one as listed, and `library_delete` with
 `{"resource":"comment","id":11}` refuses it. The `comments` setting itself is not offered to agents, like the other
 site settings.
 

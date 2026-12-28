@@ -126,6 +126,12 @@ class Free_Library_REST_Comments_Controller {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'approve_comment' ),
 					'permission_callback' => array( $this, 'check_approval_permission' ),
+					'args'                => array(
+						'version' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+					),
 				),
 			)
 		);
@@ -233,6 +239,7 @@ class Free_Library_REST_Comments_Controller {
 				'date_created'   => $row['date_created'],
 				'date_formatted' => $formatted['date_formatted'],
 				'changed'        => Free_Library_Comment_Policy::PENDING_AGAIN === $row['status'],
+				'version'        => Free_Library_Comment_Policy::version( $row ),
 			);
 		}
 		$response = new WP_REST_Response(
@@ -263,9 +270,9 @@ class Free_Library_REST_Comments_Controller {
 	}
 
 	/**
-	 * Approve a waiting comment. Its notices go out here if it has never been approved before.
+	 * Approve a waiting comment as it was read in the queue. Its notices go out here if it has never been approved before.
 	 *
-	 * @param WP_REST_Request $request Request credentials and comment identity.
+	 * @param WP_REST_Request $request Request credentials, comment identity and the version that was read.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function approve_comment( $request ) {
@@ -292,6 +299,9 @@ class Free_Library_REST_Comments_Controller {
 			if ( Free_Library_Comment_Policy::APPROVED !== $status ) {
 				if ( ! Free_Library_Comment_Policy::waits( $status ) ) {
 					return $this->abort_comment_transaction( $this->comment_not_found() );
+				}
+				if ( Free_Library_Comment_Policy::version( $current ) !== ( $request['version'] ?? null ) ) {
+					return $this->abort_comment_transaction( new WP_Error( 'comment_changed', __( 'The comment has changed in the meantime. Read it again before you approve it.', 'free-library' ), array( 'status' => 409 ) ) );
 				}
 				$data           = get_object_vars( $current );
 				$data['status'] = Free_Library_Comment_Policy::APPROVED;

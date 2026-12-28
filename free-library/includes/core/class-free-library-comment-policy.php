@@ -73,6 +73,17 @@ final class Free_Library_Comment_Policy {
 	}
 
 	/**
+	 * A short name for what a comment says now. An approval names it, so that only what was read is approved.
+	 *
+	 * @param array<string,mixed>|object $comment Stored comment.
+	 * @return string
+	 */
+	public static function version( array|object $comment ): string {
+		$row = (array) $comment;
+		return substr( hash( 'sha256', $row['type'] . '|' . (int) $row['rating'] . '|' . $row['content'] ), 0, 16 );
+	}
+
+	/**
 	 * The refusal while comments are switched off.
 	 *
 	 * @return WP_Error

@@ -2010,7 +2010,8 @@ For editors and administrators: what waits for approval on items they may read, 
             "parent_id": 0,
             "date_created": "2026-01-05 12:00:00",
             "date_formatted": "5 January 2026",
-            "changed": false
+            "changed": false,
+            "version": "5f0c1d2e3a4b5c6d"
         }
     ],
     "total": 1,
@@ -2019,11 +2020,11 @@ For editors and administrators: what waits for approval on items they may read, 
 }
 ```
 
-`changed` is true when the comment had been approved before.
+`changed` is true when the comment had been approved before. `version` names what it says now.
 
 ### `POST /comments/{id}/approve`
 
-For editors and administrators. Answers `{"id":11,"status":"approved"}`, also when the comment was approved already. Notices go out on the first approval only. A removed or unknown comment answers 404. Refusing one is `DELETE /comments/{id}`.
+For editors and administrators. The body names the `version` that was read; when the comment says something else by now the answer is `409 comment_changed`. Answers `{"id":11,"status":"approved"}`, also when the comment was approved already. Notices go out on the first approval only. A removed or unknown comment answers 404. Refusing one is `DELETE /comments/{id}`.
 
 ### `PUT /comments/{id}` and `DELETE /comments/{id}`
 

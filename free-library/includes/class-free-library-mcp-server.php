@@ -3674,7 +3674,7 @@ class Free_Library_MCP_Server {
 				'shared_collections'=> array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink' ),
 				'taxonomies'       => array( 'slug', 'name' ),
 				'terms'            => array( 'id', 'name', 'slug', 'description', 'parent', 'item_count', 'media_type', 'allowed_formats', 'allowed_roles', 'is_subsidiary', 'show_in_catalogue', 'logical_archetype' ),
-				'comments'         => array( 'id', 'item_id', 'user_id', 'parent_id', 'content', 'type', 'status', 'date_created', 'rating', 'author_name', 'author_avatar_url', 'date_formatted', 'children', 'comments', 'total', 'page', 'per_page' ),
+				'comments'         => array( 'id', 'item_id', 'item_title', 'item_slug', 'changed', 'version', 'user_id', 'parent_id', 'content', 'type', 'status', 'date_created', 'rating', 'author_name', 'author_avatar_url', 'date_formatted', 'children', 'comments', 'total', 'page', 'per_page' ),
 				'reading_progress' => array( 'id', 'user_id', 'item_id', 'version_id', 'format', 'locator', 'progress_percent', 'last_read_at', 'created_at', 'updated_at', 'updated_at_epoch', 'item', 'version' ),
 				'annotations'      => array( 'id', 'user_id', 'item_id', 'version_id', 'format', 'annotation_type', 'locator', 'selected_text', 'note', 'color', 'citation_text', 'tags', 'visibility', 'sort_key', 'created_at', 'updated_at', 'item' ),
 				'digest'           => array( 'id', 'title', 'type', 'permalink', 'date_created', 'author_text', 'thumbnail_url', 'description', 'is_recommendation' ),
@@ -4152,8 +4152,11 @@ class Free_Library_MCP_Server {
 			case 'moderation_reject':
 				return $this->operation_with_id( 'POST', '/moderation/submissions/%d/reject', $arguments, $params, $data );
 			case 'comment_approve':
+				if ( ! is_string( $data['version'] ?? null ) ) {
+					return $this->invalid_arguments( 'data.version is required: the version of the comment as it was listed.' );
+				}
 				// An id in the query or the body would win over the one in the path.
-				return $this->operation_with_id( 'POST', '/comments/%d/approve', $arguments );
+				return $this->operation_with_id( 'POST', '/comments/%d/approve', $arguments, array(), array( 'version' => $data['version'] ) );
 			default:
 				return $this->invalid_arguments( 'Unknown library_update resource.' );
 		}
@@ -6140,7 +6143,7 @@ class Free_Library_MCP_Server {
 			'bookmark'                => $this->not_applicable_patch_support( 'Explicit desired bookmark state; not an item patch or revision-bound item command.' ),
 			'moderation_approve'      => $this->not_applicable_patch_support( 'Moderation state transition, not a patch operation.' ),
 			'moderation_reject'       => $this->not_applicable_patch_support( 'Moderation state transition, not a patch operation.' ),
-			'comment_approve'         => $this->not_applicable_patch_support( 'Approves a waiting comment; data is empty.' ),
+			'comment_approve'         => $this->not_applicable_patch_support( 'Approves a waiting comment; data.version is the version that was listed and read.' ),
 		);
 	}
 

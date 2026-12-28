@@ -49,25 +49,43 @@ test('admits a removed placeholder so its replies stay in the tree', () => {
     expect(result[0]?.children.map((row) => row.id)).toEqual([12]);
 });
 
-test.each([
-    [commentFixture({ item_id: 24 })],
-    [commentFixture({ status: 'pending' })],
-    [commentFixture({ parent_id: 12 })],
-    [commentFixture(), commentFixture()],
-    [commentFixture({ children: [commentFixture({ id: 12, parent_id: 99 })] })],
+test.each(
     [
-        commentFixture({
-            children: [
-                commentFixture({ id: 12, parent_id: 11 }),
-                commentFixture({ id: 12, parent_id: 11 }),
-            ],
-        }),
-    ],
-    [commentFixture({ rating: 256 })],
-    [{ ...commentFixture(), content: [] }],
-    new Array(1),
-])('rejects an entire malformed, foreign or duplicate tree %#', (value) => {
-    expect(() => readDiscussionTree(value, 23)).toThrow('Invalid discussion response.');
+        [commentFixture({ item_id: 24 })],
+        [commentFixture({ status: 'spam' })],
+        [commentFixture({ parent_id: 12 })],
+        [commentFixture(), commentFixture()],
+        [commentFixture({ children: [commentFixture({ id: 12, parent_id: 99 })] })],
+        [
+            commentFixture({
+                children: [
+                    commentFixture({ id: 12, parent_id: 11 }),
+                    commentFixture({ id: 12, parent_id: 11 }),
+                ],
+            }),
+        ],
+        [commentFixture({ rating: 256 })],
+        [{ ...commentFixture(), content: [] }],
+        new Array(1),
+    ].map((tree) => [tree]),
+)('rejects an entire malformed, foreign or duplicate tree %#', (tree) => {
+    expect(() => readDiscussionTree(tree, 23)).toThrow('Invalid discussion response.');
+});
+
+test('keeps a comment that waits for approval in its place', () => {
+    const [root] = readDiscussionTree(
+        [
+            commentFixture({
+                children: [commentFixture({ id: 12, parent_id: 11, status: 'pending' })],
+            }),
+        ],
+        23,
+    );
+    expect(root?.children[0]).toMatchObject({
+        id: 12,
+        status: 'pending',
+        content: '<p>A synthetic comment.</p>',
+    });
 });
 
 test('rejects a cyclic object and traverses a deeply nested finite tree without recursion', () => {

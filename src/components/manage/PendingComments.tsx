@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import { useSettings } from '../../contexts/SettingsContext';
+import { deleteComment } from '../../services/commentDeletion';
+import { readEditorSession } from '../../utils/editorSession';
 import { itemPath } from '../../utils/itemPath';
 import { getLibraryUrl } from '../../utils/libraryAccess';
 import StarRating from '../comments/StarRating';
@@ -21,6 +23,8 @@ export interface PendingComment {
     date_formatted: string;
     /** It had been approved, and its author has changed it since. */
     changed: boolean;
+    /** What it says now; an approval names it. */
+    version: string;
 }
 
 interface Waiting {
@@ -56,7 +60,7 @@ export default function PendingComments() {
     }, []);
     useEffect(() => void read(), [read]);
 
-    const decide = async ({ id }: PendingComment, approve: boolean) => {
+    const decide = async ({ id, item_id: itemId, version }: PendingComment, approve: boolean) => {
         if (
             !approve &&
             !(await confirm({
@@ -70,20 +74,40 @@ export default function PendingComments() {
         setBusy(id);
         setSaid('');
         try {
-            await apiFetch(
-                approve
-                    ? { path: `comments/${id}/approve`, method: 'POST' }
-                    : { path: `comments/${id}`, method: 'DELETE' },
-            );
-            setSaid(
-                approve
-                    ? __('Approved. Everybody can see it now.', 'free-library')
-                    : __('Deleted.', 'free-library'),
-            );
+            if (approve) {
+                await apiFetch({
+                    path: `comments/${id}/approve`,
+                    method: 'POST',
+                    data: { version },
+                });
+                setSaid(__('Approved. Everybody can see it now.', 'free-library'));
+            } else {
+                const outcome = await deleteComment(id, itemId, {
+                    session: readEditorSession(settings),
+                    restUrl: settings.rest_url,
+                    shareToken: '',
+                });
+                if (outcome.kind !== 'deleted') throw new Error(outcome.kind);
+                setSaid(
+                    outcome.activity === 'complete'
+                        ? __('Deleted.', 'free-library')
+                        : __(
+                              'Comments were deleted, but public activity removal could not be verified.',
+                              'free-library',
+                          ),
+                );
+            }
             await read();
-        } catch {
+        } catch (problem) {
             await read();
-            setError(__('That did not work. Look at the list and try again.', 'free-library'));
+            setError(
+                (problem as { code?: unknown } | null)?.code === 'comment_changed'
+                    ? __(
+                          'The comment has changed in the meantime. Read it again before you approve it.',
+                          'free-library',
+                      )
+                    : __('That did not work. Look at the list and try again.', 'free-library'),
+            );
         }
         setBusy(0);
     };
@@ -96,7 +120,7 @@ export default function PendingComments() {
                 {__('Comments', 'free-library')}
             </h2>
             <p role="status" className="m-0 mt-2 text-sm fl-text-muted">
-                {said}{' '}
+                {said} {!waiting && !error && __('Loading…', 'free-library')}
                 {waiting &&
                     (waiting.total
                         ? sprintf(
