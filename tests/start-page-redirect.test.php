@@ -40,8 +40,27 @@ function is_paged() {
 	return $GLOBALS['site']['paged'];
 }
 
+function is_page() {
+	return ! $GLOBALS['site']['home'];
+}
+
+function is_preview() {
+	return $GLOBALS['site']['preview'] ?? false;
+}
+
+function get_queried_object_id() {
+	return $GLOBALS['site']['queried'] ?? 0;
+}
+
+function _get_page_link( $id ) {
+	return "https://example.org/own/{$id}/";
+}
+
 function get_option( $name, $fallback = false ) {
-	return 'free_library_page_id' === $name ? $GLOBALS['site']['page_id'] : $fallback;
+	if ( 'free_library_page_id' === $name ) {
+		return $GLOBALS['site']['page_id'];
+	}
+	return $GLOBALS['site']['options'][ $name ] ?? $fallback;
 }
 
 function get_post( $id ) {
@@ -93,6 +112,8 @@ Free_Library_Start_Page::register_hooks();
 $hooks = array(
 	array( 'template_redirect', array( Free_Library_Start_Page::class, 'maybe_redirect' ) ),
 	array( 'login_redirect', array( Free_Library_Start_Page::class, 'filter_login_redirect' ), 10, 2 ),
+	array( 'page_link', array( Free_Library_Start_Page::class, 'filter_page_link' ), 10, 2 ),
+	array( 'redirect_canonical', array( Free_Library_Start_Page::class, 'filter_canonical' ), 10, 1 ),
 );
 if ( $hooks !== $GLOBALS['hooks'] ) {
 	fwrite( STDERR, "FAIL: unexpected hooks.\n" );
@@ -166,6 +187,51 @@ start_page_case( 'a draft catalogue page', array( 'status' => 'draft' ), null );
 start_page_case( 'a private catalogue page', array( 'status' => 'private' ), null );
 start_page_case( 'no permalink', array( 'permalink' => false ), null );
 start_page_case( 'the catalogue at the start address', array( 'permalink' => 'https://example.org/' ), null );
+
+// The catalogue as the front page of a site: it keeps its own address, and `/` leads there under any theme.
+$front = array(
+	'support' => false,
+	'home'    => false,
+	'queried' => 7,
+	'options' => array(
+		'show_on_front'       => 'page',
+		'page_on_front'       => '7',
+		'permalink_structure' => '/%postname%/',
+	),
+);
+start_page_case( 'front: `/` leads to the catalogue', $front, $catalogue );
+start_page_case( 'front: with what the address carried', array( 'uri' => '/?utm_source=a&b=1' ) + $front, $catalogue . '?utm_source=a&b=1' );
+start_page_case( 'front: the catalogue itself stays', array( 'uri' => '/library/' ) + $front, null );
+start_page_case( 'front: a work stays', array( 'uri' => '/library/item/a/' ) + $front, null );
+start_page_case( 'front: a preview stays', array( 'preview' => true ) + $front, null );
+start_page_case( 'front: no loop when another plugin says `/`', array( 'permalink' => 'https://example.org/' ) + $front, null );
+/**
+ * The site above with other options.
+ *
+ * @param array<string,string> $options Options.
+ */
+$other = static fn( array $options ): array => array( 'options' => $options + $front['options'] ) + $front;
+foreach (
+	array(
+		'the catalogue is the front page' => array( $front, 'https://example.org/own/7/', false ),
+		'another page is'                 => array( $other( array( 'page_on_front' => '8' ) ), 'https://example.org/', 'https://example.org/?a=1' ),
+		'the blog is'                     => array( $other( array( 'show_on_front' => 'posts' ) ), 'https://example.org/', 'https://example.org/?a=1' ),
+		'plain addresses'                 => array( $other( array( 'permalink_structure' => '' ) ), 'https://example.org/', 'https://example.org/?a=1' ),
+	) as $label => list( $site, $address, $canonical )
+) {
+	$GLOBALS['site'] = $site + array(
+		'page_id'  => 7,
+		'home_url' => 'https://example.org',
+	);
+	if ( Free_Library_Start_Page::filter_page_link( 'https://example.org/', 7 ) !== $address
+		|| Free_Library_Start_Page::filter_page_link( 'https://example.org/about/', 8 ) !== 'https://example.org/about/'
+		|| Free_Library_Start_Page::filter_canonical( 'https://example.org/?a=1' ) !== $canonical
+		|| Free_Library_Start_Page::filter_canonical( 'https://example.org/library/item/a/' ) !== 'https://example.org/library/item/a/'
+		|| false !== Free_Library_Start_Page::filter_canonical( false ) ) {
+		fwrite( STDERR, "FAIL: addresses when {$label}.\n" );
+		exit( 1 );
+	}
+}
 
 /**
  * Log in once and compare where the person is sent.

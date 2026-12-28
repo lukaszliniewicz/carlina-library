@@ -66,6 +66,7 @@ final class Free_Library_MCP_Operation_Manifest {
 		'library_source_checks' => array( 'status', 'runs', 'picture' ),
 		'library_share_links'   => array( 'list' ),
 		'library_invitations'   => array( 'list' ),
+		'library_setup'         => array( 'status' ),
 	);
 
 	/** Translation-review actions that are already side-effect-free reads. */
@@ -86,6 +87,7 @@ final class Free_Library_MCP_Operation_Manifest {
 		'library_source_checks',
 		'library_share_links',
 		'library_invitations',
+		'library_setup',
 	);
 
 	/** Native tools whose calls can mutate state and accept dry-run previews. */
@@ -103,6 +105,7 @@ final class Free_Library_MCP_Operation_Manifest {
 		'library_source_checks',
 		'library_share_links',
 		'library_invitations',
+		'library_setup',
 	);
 
 	/**
@@ -187,6 +190,7 @@ final class Free_Library_MCP_Operation_Manifest {
 			'library_source_checks',
 			'library_share_links',
 			'library_invitations',
+			'library_setup',
 			'library_toc',
 			'library_translation_runs',
 			'library_translation_review',
@@ -416,6 +420,7 @@ final class Free_Library_MCP_Operation_Manifest {
 			'library_source_checks'      => array( 'start', 'claim', 'submit', 'release', 'status', 'runs', 'undo', 'picture' ),
 			'library_share_links'        => array( 'list', 'create', 'end', 'end_earlier' ),
 			'library_invitations'        => array( 'list', 'create', 'end' ),
+			'library_setup'              => array( 'status', 'run' ),
 			'library_private_pdf_import' => array( 'preflight', 'stage', 'process', 'finalize', 'status' ),
 		);
 	}
@@ -557,6 +562,11 @@ final class Free_Library_MCP_Operation_Manifest {
 			$scopes[] = self::SCOPE_CONTENT_WRITE;
 		}
 
+		// A setup decides who can see the library, so it needs the sharing grant as well.
+		if ( 'library_setup' === $tool && ! self::is_source_read( $tool, $selector ) ) {
+			$scopes[] = self::SCOPE_SHARING;
+		}
+
 		if ( 'library_upload' === $tool && in_array( $selector, array( 'gdrive_upload_url', 'youtube_upload_url', 'process_gdrive_file' ), true ) ) {
 			$scopes[] = self::SCOPE_IMPORT;
 		}
@@ -605,7 +615,7 @@ final class Free_Library_MCP_Operation_Manifest {
 	 * @return string|null Selector key or null for an unsupported family.
 	 */
 	private static function selector_key( string $tool ): ?string {
-		if ( in_array( $tool, array( 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_sources', 'library_source_review', 'library_source_checks', 'library_share_links', 'library_invitations', 'library_private_pdf_import', 'library_upload' ), true ) ) {
+		if ( in_array( $tool, array( 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_sources', 'library_source_review', 'library_source_checks', 'library_share_links', 'library_invitations', 'library_setup', 'library_private_pdf_import', 'library_upload' ), true ) ) {
 			return 'action';
 		}
 

@@ -1,6 +1,7 @@
 <?php
 /**
- * Lead the start address, and a login, to the catalogue for themes that ask.
+ * Lead the start address, and a login, to the catalogue for themes that ask,
+ * and the start address of a site that has the catalogue as its front page.
  *
  * A theme for a site that is only a library declares
  * `add_theme_support( 'carlina-library-start-page' )`.
@@ -27,6 +28,33 @@ final class Free_Library_Start_Page {
 	public static function register_hooks(): void {
 		add_action( 'template_redirect', array( self::class, 'maybe_redirect' ) );
 		add_filter( 'login_redirect', array( self::class, 'filter_login_redirect' ), 10, 2 );
+		add_filter( 'page_link', array( self::class, 'filter_page_link' ), 10, 2 );
+		add_filter( 'redirect_canonical', array( self::class, 'filter_canonical' ) );
+	}
+
+	/**
+	 * Keep the catalogue's own address where it is the front page of a site.
+	 *
+	 * WordPress says `/` for a front page. Works, authors and everything else
+	 * stand below the page's own address, so that is the catalogue's address.
+	 *
+	 * @param mixed $link    Address so far.
+	 * @param mixed $page_id Page.
+	 * @return mixed
+	 */
+	public static function filter_page_link( $link, $page_id ) {
+		return self::is_front( (int) $page_id ) ? _get_page_link( (int) $page_id ) : $link;
+	}
+
+	/**
+	 * Leave a visitor at the catalogue's own address, which WordPress would
+	 * send to `/`.
+	 *
+	 * @param mixed $redirect_url Proposed address.
+	 * @return mixed False where it is the start address, else the incoming value.
+	 */
+	public static function filter_canonical( $redirect_url ) {
+		return is_string( $redirect_url ) && is_page() && self::is_front( (int) get_queried_object_id() ) && self::is_start( $redirect_url ) ? false : $redirect_url;
 	}
 
 	/**
@@ -80,29 +108,53 @@ final class Free_Library_Start_Page {
 	 * @return string|null Null when the request is left alone.
 	 */
 	private static function target(): ?string {
-		if ( ! current_theme_supports( self::THEME_FEATURE ) ) {
+		$front = is_page() && self::is_front( (int) get_queried_object_id() );
+		if ( ! $front && ! current_theme_supports( self::THEME_FEATURE ) ) {
 			return null;
 		}
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
 		if ( 'get' !== $method && 'head' !== $method ) {
 			return null;
 		}
-		// The blog on the front, which means no static front page was chosen.
-		if ( ! is_front_page() || ! is_home() || is_paged() ) {
+		// The blog on the front means that no static front page was chosen.
+		if ( ! is_front_page() || is_home() === $front || is_paged() || is_preview() ) {
 			return null;
 		}
-		// Only the bare address: any query string asks for something else, and
-		// other paths (feeds, unknown addresses) can look like the blog too.
-		$request = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared, never stored or printed.
-		$home    = untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
-		if ( str_contains( $request, '?' ) || untrailingslashit( (string) wp_parse_url( $request, PHP_URL_PATH ) ) !== $home ) {
+		$request = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compared, and its query only goes back to where it came from.
+		$query   = (string) wp_parse_url( $request, PHP_URL_QUERY );
+		// Other paths (feeds, unknown addresses) can look like the blog too, and
+		// beside the blog a query string asks for something else.
+		if ( ! self::is_start( $request ) || ( ! $front && str_contains( $request, '?' ) ) ) {
 			return null;
 		}
 		$url = self::catalogue_url();
 		// A catalogue at the start address itself would redirect for ever.
-		if ( null === $url || ( null === wp_parse_url( $url, PHP_URL_QUERY ) && untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) ) === $home ) ) {
+		if ( null === $url || ( null === wp_parse_url( $url, PHP_URL_QUERY ) && self::is_start( $url ) ) ) {
 			return null;
 		}
-		return $url;
+		return '' === $query ? $url : $url . '?' . $query;
+	}
+
+	/**
+	 * Whether a page is the catalogue and the front page of a site with
+	 * readable addresses. Without those nothing stands below a page.
+	 *
+	 * @param int $page_id Page.
+	 */
+	private static function is_front( int $page_id ): bool {
+		return $page_id > 0
+			&& absint( get_option( 'free_library_page_id', 0 ) ) === $page_id
+			&& 'page' === get_option( 'show_on_front' )
+			&& absint( get_option( 'page_on_front', 0 ) ) === $page_id
+			&& '' !== (string) get_option( 'permalink_structure', '' );
+	}
+
+	/**
+	 * Whether an address has the path of the site's start.
+	 *
+	 * @param string $url Address, or a path with its query.
+	 */
+	private static function is_start( string $url ): bool {
+		return untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) ) === untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
 	}
 }

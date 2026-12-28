@@ -111,10 +111,29 @@ is 'nor about a book, before the setup asks who may see them' 0 "$(curl -s "$U/w
 answer() { curl -s --data-urlencode "log=$1" --data-urlencode pwd=wrong "$U/wp-login.php" | sed -n '/id="login_error"/,/<\/div>/p'; }
 is 'the login does not tell who exists' "$(answer nobody)" "$(answer owner)"
 is 'the owner may use both' 200 "$(status -u "owner:$APP" "$U/wp-json/wp/v2/users")"
+login="$(curl -s "$U/wp-login.php")"
+is 'the login page has no way that leads back to it, and no bare language codes' 0 "$(grep -c -e '<p id="backtoblog">[^<]*<a' -e 'language-switcher' <<<"$login")"
+
+echo '-- The setup in one command'
+page="$(one exec -T library library wp post list --post_type=page --name=library --field=ID)"
+set_up() { one exec -T library library wp free-library setup --type=personal_vault --name='A shelf' --user=owner 2>&1; }
+set_up >"$WORK/setup.log" || { FAILED=1; cat "$WORK/setup.log"; }
+is 'it takes the page that is there' "$page" "$(one exec -T library library wp option get free_library_page_id)"
+is 'the library stays closed' 'members_only 302' "$(one exec -T library library wp option get free_library_catalogue_visibility) $(status "$U/library/")"
+is 'and has its name' 'A shelf' "$(api 8146 GET /free-library/v1/setup/run | jq -r .name)"
+is 'it cannot be done twice' 1 "$(set_up >/dev/null; echo $?)"
+
+echo '-- The catalogue as the front page'
+curl -s -o /dev/null -c "$WORK/owner" --data-urlencode log=owner --data-urlencode "pwd=$PASSWORD" "$U/wp-login.php"
+opens() { curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -b "$WORK/owner" "$U$1"; }
+one exec -T library library wp option update page_on_front "$page" --quiet
+one exec -T library library wp option update show_on_front page --quiet
+is 'the start address leads to it' "302 $U/library/?a=1" "$(opens '/?a=1')"
+for path in /library/ /library/my-library/ "/library/item/$(api 8146 GET /free-library/v1/items/1 | jq -r .slug)/"; do is "which opens directly: $path" '200 ' "$(opens "$path")"; done
+is 'and a visitor sees the login' 302 "$(status "$U/library/")"
+one exec -T library library wp option update show_on_front posts --quiet
 
 echo '-- A link for somebody without an account'
-# shellcheck disable=SC2016 # The dollar is the container's.
-one exec -T library sh -c 'library wp option update free_library_page_id "$(library wp post list --post_type=page --name=library --field=ID)" && library wp rewrite flush' >/dev/null
 link="$(api 8146 POST /free-library/v1/share-links '{"type":"item","id":1,"name":"A friend"}')"
 token="X-Free-Library-Share-Token: $(jq -r .token <<<"$link")"
 shared() { curl -s -H "$token" "$U/wp-json/free-library/v1/shared"; }
@@ -153,10 +172,7 @@ is 'without a mail server, mail answers no at once' 'no' "$(one exec -T library 
 is 'and the test says so' 1 "$(one exec -T library library mail a@example.org | grep -c 'No mail server is set')"
 is 'and there is no forgotten password to ask for' 302 "$(status "$U/wp-login.php?action=lostpassword")"
 is 'switched off, the page of invitations is shut like the rest' 302 "$(status "$U/library/invited/")"
-# The setup names the page of the library and switches invitations on.
-page="$(one exec -T library library wp post list --post_type=page --name=library --field=ID)"
-one exec -T library library wp option update free_library_page_id "$page" --quiet
-one exec -T library library wp rewrite flush --quiet
+# The setup for a library with others switches them on.
 one exec -T library library wp option update free_library_invitations_enabled 1 --quiet
 is 'switched on, a stranger can open it' 200 "$(status "$U/library/invited/")"
 for path in / /library/ /library/item/a/ /library/invitedx /library/manage/ /feed/; do is "and nothing else: $path" 302 "$(status "$U$path")"; done

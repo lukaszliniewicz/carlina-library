@@ -898,6 +898,7 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `POST`      | `/setup/adoption/resume-visibility`          | Administrators  |
 | `POST`      | `/setup/adoption/resume-catalogue-page`      | Administrators  |
 | `POST`      | `/setup/adoption/resume-role-capabilities`   | Administrators  |
+| `GET, POST` | `/setup/run`                                 | Administrators  |
 | `GET, POST` | `/settings`                                  | Administrators  |
 | `POST`      | `/settings/google`                           | Administrators  |
 | `POST`      | `/settings/encryption-key`                   | Administrators  |
@@ -2393,6 +2394,33 @@ Library, on Drive or in a linked source, and is not encrypted.
 The Carlina Library system is polymorphic. The API dynamically maps the database's Generic Columns to human-readable UI labels based on a JSON configuration object stored in the `type` taxonomy.
 
 You can create entirely new resource types (e.g., "Thesis", "Map", "Data Set") via the API without altering PHP code.
+
+## 6.17 Setup in one go (`/setup/run`)
+
+Administrators only. It does the whole guided setup from one set of answers, through the same stages and services as the `/setup/adoption` routes. `wp free-library setup` and the MCP tool `library_setup` use the same routine.
+
+`GET` answers `status` (`open`, `begun`, `finished`, `unavailable`, `stuck`), `type`, `name`, `audience` and `page` (`id`, `title`, `url`), each null while not set. While the setup is `open` or `begun` it adds `choices`: `types` (`type`, `audience_fixed`, `audience`), `pages` (`id`, `title`) and `roles` per type (`assignment`, `suggested`, `roles` with `slug` and `name`).
+
+`POST` takes these fields and no others, and answers like `GET`:
+
+- `type`: `personal_vault`, `private_circle`, `personal_publisher` or `organization_library`.
+- `name`: required.
+- `summary`: optional for `personal_vault` and `private_circle`, required for the others.
+- `audience`: `everyone`, `readers_sign_in` or `members`; required where the type leaves it open.
+- `page`: `"new"` or the number of a published page with the catalogue shortcode. Without it: the present catalogue page, else the first such page, else a new one.
+- `roles`: assignment to role; without it the suggested ones.
+
+Every answer is checked before the first write. A run that broke off goes on where it stopped when it is asked for again with the same `type`; what was applied cannot be changed by it.
+
+| Code                                | Status | When                                                               |
+| ----------------------------------- | ------ | ------------------------------------------------------------------ |
+| `free_library_setup_finished`       | 409    | The library has been set up.                                       |
+| `free_library_setup_unavailable`    | 409    | This installation has no guided setup.                             |
+| `free_library_setup_stuck`          | 409    | The unfinished setup has to be settled on the advanced screen.     |
+| `free_library_setup_invalid_answer` | 400    | An answer is missing or cannot be used; `data.field` names it.     |
+| `free_library_setup_forbidden`      | 403    | The actor is not the current user or does not manage the site.     |
+
+A stage can also fail with the code of the service behind it, such as `free_library_setup_adoption_*`.
 
 ## 7.1 The `type_config` Object
 

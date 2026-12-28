@@ -27,6 +27,8 @@ export interface Answers {
     roles: Record<string, string>;
     /** The operation in which this tab set who can see the library. */
     setIn: string | null;
+    /** Somebody wants all questions where two would do. */
+    detailed: boolean;
 }
 
 export const STEPS = ['kind', 'audience', 'name', 'books', 'page', 'roles', 'apply'] as const;
@@ -41,6 +43,7 @@ export const noAnswers = (): Answers => ({
     page: null,
     roles: {},
     setIn: null,
+    detailed: false,
 });
 
 export const KINDS: readonly Kind[] = [
@@ -252,6 +255,7 @@ export function readAnswers(): { answers: Answers; step: Step } | null {
                       )
                     : {},
                 setIn: typeof setIn === 'string' ? setIn : null,
+                detailed: kept.answers.detailed === true,
             },
         };
     } catch {

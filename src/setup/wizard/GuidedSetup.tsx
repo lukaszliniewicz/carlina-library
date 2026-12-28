@@ -1,6 +1,7 @@
 /**
  * The guided setup: seven questions in the order somebody new thinks of them. Nothing on the site changes before the
  * last one, where each change is applied by itself. The server keeps what was applied, so the page can be left at any time.
+ * A library for one person needs two of them, and one button.
  */
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -42,13 +43,15 @@ import {
     applyChange,
     closeSetup,
     interrupted,
+    isQuick,
     progressOf,
     readSnapshot,
     undoChanges,
-    type Change,
     type Snapshot,
+    type Work,
 } from './changes';
 import { Done } from './Done';
+import { Quick } from './Quick';
 import {
     AudienceQuestion,
     BooksQuestion,
@@ -58,7 +61,7 @@ import {
     RolesQuestion,
 } from './Questions';
 import { failureSentence } from './failures';
-import { stepName } from './stepNames';
+import { quickName, stepName } from './stepNames';
 
 const question = (step: Step): { title: string; line: string } =>
     ({
@@ -101,6 +104,11 @@ const question = (step: Step): { title: string; line: string } =>
         },
     })[step];
 
+const quickQuestion = (): { title: string; line: string } => ({
+    title: __('Your library', 'free-library'),
+    line: __('Two questions, and it is ready.', 'free-library'),
+});
+
 interface Server {
     snapshot: Snapshot;
     presets: PresetSchema;
@@ -126,7 +134,7 @@ export function GuidedSetup({
     const [pages, setPages] = useState<CataloguePageCandidates | null>(null);
     const [candidates, setCandidates] = useState<RoleCapabilityCandidates | null>(null);
     const [error, setError] = useState('');
-    const [working, setWorking] = useState<Change | 'undo' | 'finish' | null>(null);
+    const [working, setWorking] = useState<Work | null>(null);
     const [checked, setChecked] = useState(false);
     const [refused, setRefused] = useState(0);
     const section = useRef<HTMLElement>(null);
@@ -312,6 +320,15 @@ export function GuidedSetup({
     };
     const position = STEPS.indexOf(step);
     const locked = progress.applied || progress.undoing || progress.stuck;
+    const quick = step !== 'kind' && isQuick(snapshot, answers);
+    /** The questions this library is asked, with their names. */
+    const listed: { step: Step; name: string }[] = isQuick(snapshot, answers)
+        ? [
+              { step: 'kind', name: stepName('kind') },
+              { step: 'name', name: quickName() },
+          ]
+        : STEPS.map((each) => ({ step: each, name: stepName(each) }));
+    const listedAt = quick ? 1 : position;
 
     const next = () => {
         const problem = missing(step);
@@ -321,11 +338,13 @@ export function GuidedSetup({
             setRefused((times) => times + 1);
             return;
         }
-        go(STEPS[position + 1] as Step);
+        if (!isQuick(snapshot, answers)) return go(STEPS[position + 1] as Step);
+        if (!answers.name) change({ name: __('My library', 'free-library') });
+        go('name');
     };
 
     /** Do one thing on the server, and show what became of it either way. */
-    const work = async (what: Change | 'undo' | 'finish', task: () => Promise<void>) => {
+    const work = async (what: Work, task: () => Promise<void>) => {
         if (working) return;
         setWorking(what);
         setError('');
@@ -336,7 +355,11 @@ export function GuidedSetup({
         }
         try {
             const fresh = await readSnapshot(client);
-            if (isCurrent()) setServer({ snapshot: fresh, presets });
+            if (isCurrent()) {
+                setServer({ snapshot: fresh, presets });
+                // The last page says what to do then.
+                if (what === 'run' && fresh.run.status === 'stuck') setStep('apply');
+            }
         } catch (reason) {
             if (isCurrent()) {
                 setServer(null);
@@ -347,6 +370,21 @@ export function GuidedSetup({
         }
     };
     const { operation } = snapshot;
+    const run = () => {
+        if (errors.name) {
+            setChecked(true);
+            setRefused((times) => times + 1);
+            return;
+        }
+        void work('run', async () => {
+            const made = await client.runSetup({ type: 'personal_vault', name: answers.name });
+            if (!isCurrent()) return;
+            forgetAnswers();
+            moved.current = true;
+            setDone({ pageId: made.page?.id ?? null });
+            onFinished?.();
+        });
+    };
     const undo = async () => {
         const what = __(
             'This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The library type, the name and the description stay. You can then change your answers and apply them again.',
@@ -386,14 +424,14 @@ export function GuidedSetup({
     };
 
     const asked = { answers: given, presets, change };
-    const { title, line } = question(step);
+    const { title, line } = quick ? quickQuestion() : question(step);
     return (
         <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
             <nav aria-label={__('Setup steps', 'free-library')} className="shrink-0 lg:w-60">
                 <ol className="m-0 list-none space-y-1 p-0">
-                    {STEPS.map((each, index) => {
-                        const before = index < position;
-                        const here = each === step;
+                    {listed.map(({ step: each, name }, index) => {
+                        const before = index < listedAt;
+                        const here = index === listedAt;
                         return (
                             <li
                                 key={each}
@@ -416,12 +454,10 @@ export function GuidedSetup({
                                         disabled={working !== null}
                                         onClick={() => go(each)}
                                     >
-                                        {stepName(each)}
+                                        {name}
                                     </button>
                                 ) : (
-                                    <span aria-current={here ? 'step' : undefined}>
-                                        {stepName(each)}
-                                    </span>
+                                    <span aria-current={here ? 'step' : undefined}>{name}</span>
                                 )}
                             </li>
                         );
@@ -456,22 +492,37 @@ export function GuidedSetup({
                     </button>
                 )}
                 {step === 'kind' && <KindQuestion {...asked} />}
-                {step === 'audience' && <AudienceQuestion {...asked} />}
-                {step === 'name' && (
+                {quick && (
+                    <Quick
+                        answers={answers}
+                        change={change}
+                        nameError={checked ? errors.name : ''}
+                        page={(snapshot.run.page ?? snapshot.run.pages[0])?.title ?? ''}
+                        working={working !== null}
+                        onBack={locked ? null : () => go('kind')}
+                        onDetails={() => {
+                            change({ detailed: true });
+                            go(progress.applied ? 'apply' : 'audience');
+                        }}
+                        onRun={run}
+                    />
+                )}
+                {!quick && step === 'audience' && <AudienceQuestion {...asked} />}
+                {!quick && step === 'name' && (
                     <NameQuestion
                         {...asked}
                         errors={checked ? errors : { name: '', summary: '' }}
                     />
                 )}
-                {step === 'books' && <BooksQuestion {...asked} />}
-                {step === 'page' && <PageQuestion {...asked} pages={pages} />}
-                {step === 'roles' && (
+                {!quick && step === 'books' && <BooksQuestion {...asked} />}
+                {!quick && step === 'page' && <PageQuestion {...asked} pages={pages} />}
+                {!quick && step === 'roles' && (
                     <RolesQuestion
                         {...asked}
                         candidates={candidates?.preset_id === answers.kind ? candidates : null}
                     />
                 )}
-                {step === 'apply' && (
+                {!quick && step === 'apply' && (
                     <Apply
                         answers={given}
                         presets={presets}
@@ -499,7 +550,7 @@ export function GuidedSetup({
                         onAdvanced={onAdvanced}
                     />
                 )}
-                {step !== 'apply' && (
+                {!quick && step !== 'apply' && (
                     <div className="mt-8 flex flex-wrap gap-3">
                         {position > 0 && (
                             <button

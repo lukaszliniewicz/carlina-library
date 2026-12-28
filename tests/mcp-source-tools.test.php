@@ -535,4 +535,65 @@ foreach (
 }
 mcp_assert( array( 'library.read', 'library.sharing' ) === Free_Library_MCP_Operation_Manifest::definitions()['library_invitations.create']['base_scopes'], 'Inviting needs the sharing grant.' );
 
+// The setup tool: listed to administrators while the setup is open or begun.
+mcp_assert( ! in_array( 'library_setup', $listed_tools(), true ), 'Without the setup routine there is no tool for it.' );
+// Declared late on purpose, as above; the routine has its own test.
+if ( ! class_exists( 'Free_Library_Setup_Run', false ) ) {
+	/** Stands in for the routine. */
+	class Free_Library_Setup_Run {
+		const FIELDS    = array( 'type', 'name', 'summary', 'audience', 'page', 'roles' );
+		const TYPES     = array( 'personal_vault' );
+		const AUDIENCES = array( 'members' => array() );
+		public static function refusal(): ?WP_Error {
+			$status = $GLOBALS['mcp_test_setup'];
+			return 'open' === $status || 'begun' === $status ? null : new WP_Error( 'free_library_setup_' . $status, 'Refused.', array( 'status' => 409 ) );
+		}
+		/** @return array<string,mixed>|WP_Error */
+		public static function check( array $answers, int $actor ) {
+			return 'x' === ( $answers['name'] ?? '' ) ? new WP_Error( 'free_library_setup_invalid_answer', 'No such name.', array( 'status' => 400 ) ) : array( 'completed' => $answers['name'] );
+		}
+	}
+}
+foreach ( array( 'open', 'begun' ) as $status ) {
+	$GLOBALS['mcp_test_setup'] = $status;
+	mcp_assert( in_array( 'library_setup', $listed_tools(), true ), "While the setup is {$status}, an administrator sees the tool." );
+}
+$GLOBALS['mcp_test_rest_fixtures'] = array();
+$GLOBALS['mcp_test_rest_fixture']  = array( 'status' => 'finished' );
+$call    = $source_call( 'library_setup', array( 'action' => 'status' ) );
+$request = $call['requests'][0] ?? null;
+mcp_assert( false === $call['result']['isError'] && 'GET' === $request->get_method() && '/free-library/v1/setup/run' === $request->get_route(), 'setup status reads the route: ' . $call['text'] );
+$answers = array(
+	'type'  => 'personal_vault',
+	'name'  => 'Books',
+	'page'  => 'new',
+	'roles' => array( 'owner' => 'administrator' ),
+);
+$call    = $source_call( 'library_setup', array( 'action' => 'run' ) + $answers );
+$request = $call['requests'][0] ?? null;
+mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'POST' === $request->get_method() && '/free-library/v1/setup/run' === $request->get_route() && $answers === $request->get_json_params(), 'setup run posts the answers: ' . $call['text'] );
+mcp_assert( 'Connect the books with library_sources.' === ( $call['reply']['next'] ?? null ), 'A finished setup says what comes next: ' . $call['text'] );
+$call = $source_call( 'library_setup', array( 'action' => 'run', 'dry_run' => true ) + $answers );
+mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && 'Books' === ( $call['reply']['completed'] ?? null ), 'A preview only reads and shows the completed answers: ' . $call['text'] );
+$call = $source_call( 'library_setup', array( 'action' => 'run', 'name' => 'x', 'dry_run' => true ) );
+mcp_assert( true === $call['result']['isError'] && str_contains( $call['text'], 'No such name' ), 'A preview says what the run would refuse: ' . $call['text'] );
+foreach (
+	array(
+		array( array( 'action' => 'status', 'name' => 'x' ), 'does not take: name' ),
+		array( array( 'action' => 'run', 'sources' => 'x' ), 'does not take: sources' ),
+		array( array( 'action' => 'status', 'dry_run' => true ), 'cannot be previewed' ),
+	) as list( $arguments, $expected )
+) {
+	$call = $source_call( 'library_setup', $arguments );
+	mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && str_contains( (string) ( $call['reply']['message'] ?? '' ), $expected ), 'Refused with "' . $expected . '": ' . $call['text'] );
+}
+foreach ( array( 'finished', 'unavailable', 'stuck' ) as $status ) {
+	$GLOBALS['mcp_test_setup'] = $status;
+	mcp_assert( ! in_array( 'library_setup', $listed_tools(), true ), "A setup that is {$status} has no tool." );
+	$call = $source_call( 'library_setup', array( 'action' => 'run' ) + $answers );
+	mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && str_contains( $call['text'], 'free_library_setup_' . $status ), "and a call says why: {$call['text']}" );
+}
+mcp_assert( array( 'library.read' ) === Free_Library_MCP_Operation_Manifest::definitions()['library_setup.status']['base_scopes'], 'The standing is a read.' );
+mcp_assert( array( 'library.content.write', 'library.read', 'library.sharing' ) === Free_Library_MCP_Operation_Manifest::definitions()['library_setup.run']['base_scopes'], 'A run changes content and who sees it.' );
+
 fwrite( STDOUT, "MCP source tools tests passed.\n" );

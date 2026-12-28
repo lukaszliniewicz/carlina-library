@@ -100,6 +100,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/free-library-helpers.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-recommendations.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-settings.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-start-page.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-setup-notice.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-google-oauth-credentials.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-google-authorization.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-google-token-coordinator.php';
@@ -131,6 +132,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-setup-a
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-setup-adoption-visibility.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-installation-context.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-installation-lifecycle.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-setup-run.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-feature-registry.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-policy-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-policy-observability.php';
@@ -457,6 +459,7 @@ class Free_Library {
 		Free_Library_Periodical_Cover_Collage::register_hooks();
 		Free_Library_Catalogue_Site_Text::register_hooks();
 		Free_Library_Start_Page::register_hooks();
+		Free_Library_Setup_Notice::register_hooks();
 
 		// Activation/Deactivation.
 		register_activation_hook( __FILE__, array( $this, 'activate' ) );

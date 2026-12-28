@@ -35,6 +35,7 @@ import type {
     RoleCapabilityStage,
     SetupCommand,
     SetupDraft,
+    SetupRun,
     SetupState,
     Visibility,
 } from './types';
@@ -1891,4 +1892,31 @@ export const validateDraft = (draft: SetupDraft): Partial<Record<keyof SetupDraf
     if (!draft.compatibilityProfile)
         errors.compatibilityProfile = __('Choose a compatibility profile.', 'free-library');
     return errors;
+};
+
+const runPage = (value: unknown): SetupRun['page'] =>
+    isRecord(value) &&
+    typeof value.id === 'number' &&
+    Number.isSafeInteger(value.id) &&
+    value.id > 0 &&
+    typeof value.title === 'string'
+        ? { id: value.id, title: value.title }
+        : null;
+
+/** What the screen needs of the setup in one go. The rest of the answer is for commands and agents. */
+export const validateSetupRun = (value: unknown): SetupRun | null => {
+    if (!isRecord(value)) return null;
+    const status = (['open', 'begun', 'finished', 'unavailable', 'stuck'] as const).find(
+        (each) => each === value.status,
+    );
+    if (!status) return null;
+    const listed =
+        isRecord(value.choices) && Array.isArray(value.choices.pages) ? value.choices.pages : [];
+    return {
+        status,
+        type: typeof value.type === 'string' ? value.type : null,
+        name: typeof value.name === 'string' ? value.name : null,
+        page: runPage(value.page),
+        pages: listed.flatMap((each) => runPage(each) ?? []),
+    };
 };

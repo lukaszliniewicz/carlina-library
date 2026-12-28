@@ -131,7 +131,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 and moving files between places ([ADR-0197](docs/adr/0197-stored-files.md) to [ADR-0201](docs/adr/0201-moving-stored-files.md)) | Released in 1.7.192 |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md) to [ADR-0208](docs/adr/0208-what-an-entry-is.md)) | Released in 1.7.193 |
 | 5. Derived editions through agents | EPUBs made from scans and audiobooks attached safely, with lineage and a player; a translated book is an item of its own | Released in 1.7.194: the way back, waiting, publishing and the player ([ADR-0209](docs/adr/0209-editions-made-by-machine.md), [ADR-0210](docs/adr/0210-listening.md)) |
-| 6. A library of its own | One thing to start, a browser, and a library, with WordPress as the back end: a container image, a Compose file, a small theme and an account menu; books in a folder or on a Nextcloud, read where they are | Parts 1 and 2 built and part of the next release; the container runs on the maintainer's own server, where its trial comes next |
+| 6. A library of its own | One thing to start, a browser, and a library, with WordPress as the back end: a container image, a Compose file, a small theme and an account menu; books in a folder or on a Nextcloud, read where they are | Parts 1 to 3 built and part of the next release; the container runs on the maintainer's own server, where its trial comes next |
 | 7. Sharing | Hashed and expiring links ([ADR-0213](docs/adr/0213-links-for-people-without-an-account.md)), comments by choice, invitations ([ADR-0214](docs/adr/0214-people-come-in-by-invitation.md)) | Built; part of the next release |
 | 8. Agents | MCP on WordPress abilities, if the trial succeeds | Later |
 | 9. WordPress.org | A listing in the plugin directory | Later, after step 7 |
@@ -321,8 +321,9 @@ settings, a theme and a start script ([ADR-0211](docs/adr/0211-a-library-of-its-
    on the maintainer's own server beside a Nextcloud, which is also the acceptance of step 1.
    *Built ([guide](docs/CONTAINER.md)); the trial on that server comes next.*
 3. **The first five minutes.** For a library of one's own, two questions and one button; a login
-   page that belongs to the Library; the setup as a command; on ordinary sites a notice after
-   activation that leads to it, and the catalogue as the site's front page.
+   page that belongs to the Library; the setup as a command and as a tool; on ordinary sites a
+   notice after activation that leads to it, and the catalogue as the site's front page
+   ([ADR-0215](docs/adr/0215-a-setup-in-one-go.md)). *Built; part of the next release.*
 4. **For others.** The image from the release workflow, for amd64 and arm64, attested like the ZIP
    and rebuilt for security releases of WordPress and PHP; updating, going back and moving to another
    machine as one command each; moving between this form and an ordinary WordPress site; a one-page
@@ -334,8 +335,8 @@ Between parts 2 and 3 comes a wish of its own: an assistant should be able to do
 person, from installing to checked details. So everything the Sources screens do became a tool, and an
 agent can check what a scan found against the first pages of each file, in packets that the server
 hands out ([ADR-0212](docs/adr/0212-agents-take-in-a-library.md), [guide](docs/WITH_AN_AGENT.md)).
-Left for later: the same check for works that are already in the catalogue, and the setup itself as a
-tool, which comes with part 3.
+Left for later: the same check for works that are already in the catalogue. The setup itself became a
+tool with part 3.
 
 Step 7 came after that, before part 3, and brought the settings for a mail server, which invitations can use.
 

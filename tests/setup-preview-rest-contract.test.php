@@ -128,7 +128,7 @@ require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-li
 
 $controller = new Free_Library_REST_Setup_Controller();
 $controller->register_routes();
-setup_preview_assert( 23 === count( $GLOBALS['setup_preview_routes'] ), 'Setup controller must register all twenty-three setup route families.' );
+setup_preview_assert( 24 === count( $GLOBALS['setup_preview_routes'] ), 'Setup controller must register all twenty-four setup route families.' );
 $route_record = $GLOBALS['setup_preview_routes'][0];
 setup_preview_assert( array( 'free-library/v1', '/setup/state' ) === array( $route_record[0], $route_record[1] ), 'Existing setup state route must remain first.' );
 setup_preview_assert( 2 === count( $route_record[2] ), 'Existing setup state route must retain its two protected handlers.' );
@@ -171,6 +171,8 @@ setup_preview_assert(
         array( 'route' => '/setup/adoption/resume-visibility', 'method' => 'POST', 'callback' => 'resume_adoption_visibility', 'permission' => 'permissions_check' ),
         array( 'route' => '/setup/adoption/resume-catalogue-page', 'method' => 'POST', 'callback' => 'resume_adoption_catalogue_page', 'permission' => 'permissions_check' ),
         array( 'route' => '/setup/adoption/resume-role-capabilities', 'method' => 'POST', 'callback' => 'resume_adoption_role_capabilities', 'permission' => 'permissions_check' ),
+        array( 'route' => '/setup/run', 'method' => 'GET', 'callback' => 'get_run', 'permission' => 'permissions_check' ),
+        array( 'route' => '/setup/run', 'method' => 'POST', 'callback' => 'run_setup', 'permission' => 'permissions_check' ),
     ) === $handlers,
     'Setup route order, methods, callbacks, and permission callbacks must remain exact.'
 );

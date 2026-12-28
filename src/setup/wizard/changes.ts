@@ -16,6 +16,7 @@ import {
     type PresetSchema,
     type PublicPresentationState,
     type SetupApiClient,
+    type SetupRun,
     type SetupState,
 } from '../types';
 import {
@@ -31,9 +32,12 @@ export interface Snapshot {
     state: SetupState;
     presentation: PublicPresentationState;
     operation: AdoptionOperationAny | null;
+    run: SetupRun;
 }
 
 export type Change = 'details' | 'audience' | 'roles' | 'page';
+/** What the wizard may be doing on the server. */
+export type Work = Change | 'undo' | 'finish' | 'run';
 export const CHANGES: readonly Change[] = ['details', 'audience', 'roles', 'page'];
 
 export interface Progress {
@@ -47,13 +51,20 @@ export interface Progress {
 }
 
 export async function readSnapshot(client: SetupApiClient): Promise<Snapshot> {
-    const [state, presentation, adoption] = await Promise.all([
+    const [state, presentation, adoption, run] = await Promise.all([
         client.getState(),
         client.getPresentation(),
         client.getAdoptionStatus(),
+        client.getRun(),
     ]);
-    return { state, presentation, operation: adoption.active_operation };
+    return { state, presentation, operation: adoption.active_operation, run };
 }
+
+/** Whether two questions are enough: a library for one person that is not set up yet. */
+export const isQuick = ({ run }: Snapshot, answers: Answers): boolean =>
+    answers.kind === 'personal_vault' &&
+    !answers.detailed &&
+    (run.status === 'open' || (run.status === 'begun' && run.type === 'personal_vault'));
 
 const pageStage = (operation: AdoptionOperationAny) =>
     operation.command_version === 1 ? undefined : operation.catalogue_page;
@@ -106,18 +117,18 @@ export function progressOf(snapshot: Snapshot, answers: Answers, presets: Preset
         },
         applied: visible,
         undoing,
-        stuck:
-            operation !== null &&
-            // Only the advanced screen sets up a page without roles.
-            (operation.command_version === 2 ||
-                // An operation of another kind of library was begun on the advanced screen.
-                (!abandonEligible(operation) && operation.preset_id !== answers.kind) ||
-                !['previewed', 'confirmation_issued', 'awaiting_next_step'].includes(
-                    operation.status,
-                ) ||
-                [page?.status, roles?.status, exposureStep(operation)?.status].some(
-                    (status) => status === 'failed' || status === 'drifted',
-                )),
+        stuck: operation
+            ? // Only the advanced screen sets up a page without roles.
+              operation.command_version === 2 ||
+              // An operation of another kind of library was begun on the advanced screen.
+              (!abandonEligible(operation) && operation.preset_id !== answers.kind) ||
+              !['previewed', 'confirmation_issued', 'awaiting_next_step'].includes(
+                  operation.status,
+              ) ||
+              [page?.status, roles?.status, exposureStep(operation)?.status].some(
+                  (status) => status === 'failed' || status === 'drifted',
+              )
+            : snapshot.run.status === 'stuck',
     };
 }
 

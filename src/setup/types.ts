@@ -424,8 +424,22 @@ export interface PublicPresentationCommand {
     presentation: PublicPresentation;
 }
 
+/** How far the setup of this library is, as the setup in one go sees it. */
+export interface SetupRun {
+    /** `begun`: broken off, and the same answers go on with it. */
+    status: 'open' | 'begun' | 'finished' | 'unavailable' | 'stuck';
+    type: string | null;
+    name: string | null;
+    page: { id: number; title: string } | null;
+    /** The pages that show the catalogue already, while there is something to choose. */
+    pages: { id: number; title: string }[];
+}
+
 export interface SetupApiClient {
     isCurrent: () => boolean;
+    getRun: () => Promise<SetupRun>;
+    /** The whole setup in one go, with the server's own choice for what is not said. */
+    runSetup: (answers: { type: string; name: string }) => Promise<SetupRun>;
     getState: () => Promise<SetupState>;
     getPresentation: () => Promise<PublicPresentationState>;
     getPresets: () => Promise<PresetSchema>;

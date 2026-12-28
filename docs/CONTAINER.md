@@ -109,6 +109,17 @@ docker compose exec library library mail you@example.org
 
 It shows what the mail server answered, without the password.
 
+## Setting it up from the command line
+
+The guided setup on the screen can also be done in one command. Without
+`--type` it says where the setup stands, and `--dry-run` shows every answer
+without writing anything:
+
+```bash
+docker compose exec library library wp free-library setup \
+    --type=personal_vault --name="My books" --user=ADMINISTRATOR --dry-run
+```
+
 ## Inviting people
 
 An administrator can invite somebody with a link that works once, within seven

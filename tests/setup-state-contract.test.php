@@ -414,6 +414,7 @@ $expected_setup_route_contract = array(
     '/setup/adoption/resume-visibility' => array( 'POST' ),
     '/setup/adoption/resume-catalogue-page' => array( 'POST' ),
     '/setup/adoption/resume-role-capabilities' => array( 'POST' ),
+    '/setup/run' => array( 'GET', 'POST' ),
 );
 setup_state_assert( $expected_setup_route_contract === $registered_setup_route_contract, 'Setup must register the exact protected state, presentation, preset, preview, candidate, adoption, staged-action, finalization, drift-recovery, and resume route contract.' );
 

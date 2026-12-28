@@ -56,8 +56,20 @@ is one command, and where they find it (CONTAINER.md, Backups).
 
 `docker compose logs --no-log-prefix library | grep owner=` shows an address with
 a code. Pass it on. It works once and for one person, who chooses a name and a
-password there and answers a few questions about the library. Wait until they say
-that they are done. Do not open the address yourself.
+password there. Wait until they say that they are done. Do not open the address
+yourself.
+
+The setup follows on the same screen. For a library just for them it is two
+questions, and they can answer them there. You can also do it for them, once they
+told you the library's name and whether it is only for them:
+
+```bash
+docker compose exec library library wp free-library setup --type=personal_vault --name="<name>" --user=<their user name>
+```
+
+`--dry-run` shows what it would do. For a group or the public, `library wp help
+free-library setup` lists the other types and what they need to know. Ask, do not
+guess: it decides who can see the books.
 
 On a server without a screen the person first needs a tunnel that brings the
 server's port 8080 to their own computer. Write the command out for them.

@@ -304,6 +304,22 @@ class Free_Library_REST_Setup_Controller extends WP_REST_Controller {
 				),
 			)
 		);
+		register_rest_route(
+			$this->namespace,
+			'/setup/run',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_run' ),
+					'permission_callback' => array( $this, 'permissions_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'run_setup' ),
+					'permission_callback' => array( $this, 'permissions_check' ),
+				),
+			)
+		);
 	}
 
 	/**
@@ -335,6 +351,38 @@ class Free_Library_REST_Setup_Controller extends WP_REST_Controller {
 
 		$state = call_user_func( array( $this->service, 'read' ) );
 		return is_wp_error( $state ) ? $state : new WP_REST_Response( $state, 200 );
+	}
+
+	/**
+	 * Returns where the setup stands.
+	 *
+	 * @return WP_REST_Response|WP_Error Response containing the standing, or an error.
+	 */
+	public function get_run() {
+		$permission = $this->permissions_check();
+		if ( is_wp_error( $permission ) ) {
+			return $permission;
+		}
+
+		$status = Free_Library_Setup_Run::status();
+		return is_wp_error( $status ) ? $status : new WP_REST_Response( $status, 200 );
+	}
+
+	/**
+	 * Sets the library up from one set of answers.
+	 *
+	 * @param mixed $request REST request or raw request payload.
+	 * @return WP_REST_Response|WP_Error Response containing the standing afterwards, or an error.
+	 */
+	public function run_setup( $request ) {
+		$permission = $this->permissions_check();
+		if ( is_wp_error( $permission ) ) {
+			return $permission;
+		}
+
+		$answers = is_object( $request ) && method_exists( $request, 'get_json_params' ) ? $request->get_json_params() : $request;
+		$status  = Free_Library_Setup_Run::run( is_array( $answers ) ? $answers : array(), get_current_user_id() );
+		return is_wp_error( $status ) ? $status : new WP_REST_Response( $status, 200 );
 	}
 
 	/**
