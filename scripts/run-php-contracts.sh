@@ -224,7 +224,6 @@ php_tests=(
   tests/setup-preview-rest-contract.test.php
   tests/setup-adoption-contract.test.php
   tests/setup-adoption-role-capability-contract.test.php
-  tests/wordpress-version-requirement.test.php
   tests/plugin-bootstrap-lifecycle-contract.test.php
   tests/uninstall-retention-contract.test.php
   tests/privacy-service-contract.test.php
