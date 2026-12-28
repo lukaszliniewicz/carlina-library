@@ -252,8 +252,8 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 	 * @return array<string,string>|null
 	 */
 	private static function body( $request, array $names ): ?array {
+		/** @var mixed $json WordPress hands over whatever the JSON says, a single word too. */
 		$json = $request->get_json_params();
-		// A body may be JSON and yet no object, such as a single word.
 		if ( null !== $json && ! is_array( $json ) ) {
 			return null;
 		}

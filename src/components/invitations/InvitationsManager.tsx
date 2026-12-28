@@ -258,7 +258,7 @@ export default function InvitationsManager({
                     {__('Invite somebody', 'free-library')}
                 </button>
             )}
-            {!answer && !error && (
+            {!answer && !error && !unread && (
                 <LoadingStatus label={__('Loading invitations…', 'free-library')} />
             )}
             {answer && !answer.invitations.length && (
@@ -310,7 +310,7 @@ export default function InvitationsManager({
                 <div className="mt-5 flex items-center gap-3 text-sm fl-text-text">
                     <button
                         type="button"
-                        disabled={page <= 1}
+                        disabled={busy || page <= 1}
                         className={secondaryButtonClass}
                         onClick={() => setPage(page - 1)}
                     >
@@ -324,7 +324,7 @@ export default function InvitationsManager({
                     )}
                     <button
                         type="button"
-                        disabled={page >= pages}
+                        disabled={busy || page >= pages}
                         className={secondaryButtonClass}
                         onClick={() => setPage(page + 1)}
                     >

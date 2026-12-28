@@ -187,6 +187,29 @@ test('only the newest page counts, and a read that works takes back what a faile
     expect(host.querySelector('[role="alert"]')).toBeNull();
 });
 
+test('a first read that fails is not waited for any longer', async () => {
+    const client = manager([]);
+    client.all.mockRejectedValue(new Error('down'));
+    await show(<InvitationsManager client={client} />);
+    expect(host.querySelector('[role="alert"]')!.textContent).toContain('could not be read');
+    expect(host.textContent).not.toContain('Loading invitations');
+});
+
+test('no other page is opened while a change is being made', async () => {
+    const client = manager([invitation()], { total: 150 });
+    await show(<InvitationsManager client={client} />);
+    const ending = later<object>();
+    client.end.mockReturnValueOnce(ending.promise);
+    mockConfirm.mockResolvedValue(true);
+    await press('Take back');
+    await press('Next');
+    expect(host.textContent).toContain('Page 1 of 3');
+    await act(async () => ending.resolve({}));
+    await press('Next');
+    expect(host.textContent).toContain('Page 2 of 3');
+    expect(client.all.mock.calls.map(([page]) => page)).toEqual([1, 1, 2]);
+});
+
 const welcome = {
     library: 'A shelf',
     name: 'Anna',

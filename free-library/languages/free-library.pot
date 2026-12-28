@@ -424,11 +424,11 @@ msgstr ""
 msgid "Group collections could not be removed."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-invited-page.php:42
+#: free-library/includes/core/class-free-library-invited-page.php:44
 msgid "Your invitation"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-invited-page.php:42
+#: free-library/includes/core/class-free-library-invited-page.php:44
 msgid "Enable JavaScript to open this invitation."
 msgstr ""
 
@@ -792,7 +792,7 @@ msgid "Ended at"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:815
-#: src/components/modals/ShareModal.tsx:454
+#: src/components/modals/ShareModal.tsx:487
 msgid "Email"
 msgstr ""
 
@@ -1326,7 +1326,7 @@ msgstr ""
 #: src/components/contents-entries/AuthorContributions.tsx:129
 #: src/components/contents-entries/ContentsSearchResults.tsx:113
 #: src/components/highlights/HighlightManager.tsx:546
-#: src/components/invitations/InvitedPage.tsx:185
+#: src/components/invitations/InvitedPage.tsx:198
 #: src/components/Manage.tsx:307
 #: src/components/Manage.tsx:313
 #: src/components/Manage.tsx:319
@@ -3411,7 +3411,7 @@ msgid "You do not have permission to share links."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:305
-#: free-library/includes/services/class-free-library-invitations.php:297
+#: free-library/includes/services/class-free-library-invitations.php:329
 #: free-library/includes/services/class-free-library-share-links.php:869
 msgid "The request is incomplete or a value in it is not valid."
 msgstr ""
@@ -4924,38 +4924,38 @@ msgstr ""
 msgid "The highlight state is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:181
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:186
 msgid "Use up to 60 plain letters, digits, hyphens, underscores or full stops."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:183
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:225
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:188
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:230
 msgid "This user name is taken."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:186
-#: free-library/includes/services/class-free-library-invitations.php:300
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:191
+#: free-library/includes/services/class-free-library-invitations.php:332
 msgid "This is not an email address."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:188
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:227
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:193
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:232
 msgid "There is an account with this address already."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:192
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:197
 msgid "Use at least 12 characters."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:194
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:199
 msgid "This password is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:197
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:202
 msgid "Use up to 100 characters."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:226
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:231
 msgid "This user name cannot be used."
 msgstr ""
 
@@ -4970,70 +4970,70 @@ msgstr ""
 msgid "Librarian"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:296
+#: free-library/includes/services/class-free-library-invitations.php:328
 msgid "Only administrators can invite people."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:298
+#: free-library/includes/services/class-free-library-invitations.php:330
 msgid "Say who the invitation is for, in up to 100 characters."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:299
+#: free-library/includes/services/class-free-library-invitations.php:331
 msgid "An invitation can make a Reader, a Contributor or a Librarian."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:301
+#: free-library/includes/services/class-free-library-invitations.php:333
 msgid "Invitations need a published page for the catalogue and readable addresses (Settings > Permalinks)."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:302
+#: free-library/includes/services/class-free-library-invitations.php:334
 msgid "There is no such invitation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:303
+#: free-library/includes/services/class-free-library-invitations.php:335
 msgid "This invitation has been used. Its account is managed with the other accounts."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:304
+#: free-library/includes/services/class-free-library-invitations.php:336
 msgid "This invitation does not work any more. Ask the person who sent it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:305
+#: free-library/includes/services/class-free-library-invitations.php:337
 msgid "You are logged in already. Log out to use an invitation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:306
+#: free-library/includes/services/class-free-library-invitations.php:338
 msgid "Some of what you entered cannot be used."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:307
+#: free-library/includes/services/class-free-library-invitations.php:339
 msgid "Invitations are switched off."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitations.php:308
+#: free-library/includes/services/class-free-library-invitations.php:340
 msgid "This could not be done just now. Try again in a moment."
 msgstr ""
 
 #. translators: %s: name of the library.
-#: free-library/includes/services/class-free-library-invitations.php:343
+#: free-library/includes/services/class-free-library-invitations.php:375
 #, php-format
 msgid "An invitation to %s"
 msgstr ""
 
 #. translators: %s: the name of the person invited.
-#: free-library/includes/services/class-free-library-invitations.php:348
+#: free-library/includes/services/class-free-library-invitations.php:380
 #, php-format
 msgid "Hello %s,"
 msgstr ""
 
 #. translators: %s: name of the library.
-#: free-library/includes/services/class-free-library-invitations.php:350
+#: free-library/includes/services/class-free-library-invitations.php:382
 #, php-format
 msgid "you are invited to %s. Open this address to make your account:"
 msgstr ""
 
 #. translators: %s: a date.
-#: free-library/includes/services/class-free-library-invitations.php:353
+#: free-library/includes/services/class-free-library-invitations.php:385
 #, php-format
 msgid "The link works once, until %s."
 msgstr ""
@@ -8306,7 +8306,7 @@ msgstr ""
 #. translators: 1: current pending page, 2: total pages.
 #. translators: 1: current page number, 2: total number of pages.
 #: src/components/AuthorsList.tsx:190
-#: src/components/invitations/InvitationsManager.tsx:318
+#: src/components/invitations/InvitationsManager.tsx:321
 #: src/components/manage/LinksManager.tsx:213
 #: src/components/manage/ModerationQueue.tsx:222
 #: src/components/modals/ArticleSearchModal.tsx:226
@@ -8317,7 +8317,7 @@ msgstr ""
 
 #: src/components/AuthorsList.tsx:202
 #: src/components/editions/WaitingEditions.tsx:210
-#: src/components/invitations/InvitationsManager.tsx:314
+#: src/components/invitations/InvitationsManager.tsx:317
 #: src/components/manage/LinksManager.tsx:209
 #: src/components/manage/ModerationQueue.tsx:217
 #: src/components/manage/sources/Pages.tsx:23
@@ -8328,7 +8328,7 @@ msgstr ""
 #: src/components/AuthorsList.tsx:210
 #: src/components/Browse.tsx:884
 #: src/components/editions/WaitingEditions.tsx:224
-#: src/components/invitations/InvitationsManager.tsx:328
+#: src/components/invitations/InvitationsManager.tsx:331
 #: src/components/ItemForm.tsx:1104
 #: src/components/manage/LinksManager.tsx:223
 #: src/components/manage/ModerationQueue.tsx:235
@@ -8584,7 +8584,7 @@ msgstr ""
 #: src/components/ItemCardActions.tsx:584
 #: src/components/ItemCardActions.tsx:858
 #: src/components/ItemView.tsx:367
-#: src/components/modals/ShareModal.tsx:464
+#: src/components/modals/ShareModal.tsx:497
 #: src/components/my-library/CollectionCard.tsx:196
 #: src/components/reader/ReaderContents.tsx:176
 #: src/components/reader/ReaderNotesPanel.tsx:577
@@ -8672,7 +8672,7 @@ msgstr ""
 #: src/components/editions/PublishEdition.tsx:62
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:389
-#: src/components/invitations/InvitationsManager.tsx:241
+#: src/components/invitations/InvitationsManager.tsx:244
 #: src/components/ItemCardActions.tsx:132
 #: src/components/ItemForm.tsx:1081
 #: src/components/manage/AuthorManager.tsx:220
@@ -11006,79 +11006,79 @@ msgstr ""
 msgid "The invitation for %s. Copy it now: it is not shown again."
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:75
-msgid "The invitations could not be read just now."
-msgstr ""
-
 #. translators: %s: name of a person.
-#: src/components/invitations/InvitationsManager.tsx:109
+#: src/components/invitations/InvitationsManager.tsx:112
 #, js-format
 msgid "Take back the invitation for %s? The link does not work any more then."
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:115
+#: src/components/invitations/InvitationsManager.tsx:118
 msgid "Take it back"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:123
+#: src/components/invitations/InvitationsManager.tsx:126
 msgid "The invitation is taken back."
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:131
+#: src/components/invitations/InvitationsManager.tsx:134
 #: src/components/Manage.tsx:102
 #: src/components/manage/LibrarySettings.tsx:498
 #: src/setup/SetupAssistant.tsx:77
 msgid "Invitations"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:134
+#: src/components/invitations/InvitationsManager.tsx:137
 msgid "An invitation is a link with which one person makes one account here, within seven days."
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:161
+#: src/components/invitations/InvitationsManager.tsx:144
+msgid "The invitations could not be read just now."
+msgstr ""
+
+#: src/components/invitations/InvitationsManager.tsx:164
 #: src/components/sharing/ShareLinks.tsx:271
 msgid "Who is it for?"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:174
+#: src/components/invitations/InvitationsManager.tsx:177
 msgid "What can they do?"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:206
+#: src/components/invitations/InvitationsManager.tsx:209
 msgid "Mail address, if you want it sent"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:221
+#: src/components/invitations/InvitationsManager.tsx:224
 msgid "The last mail from this library could not be sent. Without one, you copy the link and pass it on yourself."
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:225
+#: src/components/invitations/InvitationsManager.tsx:228
 msgid "Without one, you copy the link and pass it on yourself."
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:233
+#: src/components/invitations/InvitationsManager.tsx:236
 msgid "Make the invitation"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:255
+#: src/components/invitations/InvitationsManager.tsx:258
 msgid "Invite somebody"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:259
+#: src/components/invitations/InvitationsManager.tsx:262
 msgid "Loading invitations…"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:263
+#: src/components/invitations/InvitationsManager.tsx:266
 msgid "Nobody has been invited yet."
 msgstr ""
 
 #. translators: %s: name of a person.
-#: src/components/invitations/InvitationsManager.tsx:295
+#: src/components/invitations/InvitationsManager.tsx:298
 #, js-format
 msgid "Take back the invitation for %s"
 msgstr ""
 
-#: src/components/invitations/InvitationsManager.tsx:299
+#: src/components/invitations/InvitationsManager.tsx:302
 #: src/components/manage/sources/CheckRuns.tsx:100
 #: src/components/manage/sources/CheckRuns.tsx:150
 #: src/components/manage/sources/ReviewList.tsx:318
@@ -11181,44 +11181,44 @@ msgstr ""
 msgid "The invitation could not be opened just now."
 msgstr ""
 
-#: src/components/invitations/InvitedPage.tsx:152
+#: src/components/invitations/InvitedPage.tsx:165
 msgid "The account could not be made just now. Try again."
 msgstr ""
 
 #. translators: 1: name of a person, 2: date.
-#: src/components/invitations/InvitedPage.tsx:192
+#: src/components/invitations/InvitedPage.tsx:205
 #, js-format
 msgid "Welcome, %1$s. Make your account for this library here. The invitation is open until %2$s."
 msgstr ""
 
-#: src/components/invitations/InvitedPage.tsx:210
+#: src/components/invitations/InvitedPage.tsx:223
 msgid "Name to log in with"
 msgstr ""
 
-#: src/components/invitations/InvitedPage.tsx:217
+#: src/components/invitations/InvitedPage.tsx:230
 msgid "Letters without accents, digits, and the signs - _ ."
 msgstr ""
 
-#: src/components/invitations/InvitedPage.tsx:222
+#: src/components/invitations/InvitedPage.tsx:235
 msgid "Mail address"
 msgstr ""
 
-#: src/components/invitations/InvitedPage.tsx:229
+#: src/components/invitations/InvitedPage.tsx:242
 #: src/components/my-library/ReadingAppsTab.tsx:224
 msgid "Password"
 msgstr ""
 
 #. translators: %d: number of characters.
-#: src/components/invitations/InvitedPage.tsx:237
+#: src/components/invitations/InvitedPage.tsx:250
 #, js-format
 msgid "At least %d characters."
 msgstr ""
 
-#: src/components/invitations/InvitedPage.tsx:251
+#: src/components/invitations/InvitedPage.tsx:264
 msgid "Show the password"
 msgstr ""
 
-#: src/components/invitations/InvitedPage.tsx:264
+#: src/components/invitations/InvitedPage.tsx:277
 msgid "Make my account"
 msgstr ""
 
@@ -11644,7 +11644,7 @@ msgstr ""
 #: src/components/modals/CitationModal.tsx:145
 #: src/components/modals/EmbedCollectionModal.tsx:45
 #: src/components/modals/EmbedModal.tsx:52
-#: src/components/modals/ShareModal.tsx:376
+#: src/components/modals/ShareModal.tsx:409
 #: src/components/my-library/ReadingAppsTab.tsx:37
 msgid "Copied!"
 msgstr ""
@@ -18721,7 +18721,7 @@ msgid "Citation is unavailable."
 msgstr ""
 
 #: src/components/modals/CitationModal.tsx:132
-#: src/components/modals/ShareModal.tsx:909
+#: src/components/modals/ShareModal.tsx:942
 #: src/components/reader/ReaderOverlayPanel.tsx:102
 #: src/components/reader/ReaderOverlayPanel.tsx:103
 #: src/components/reader/ReaderPopover.tsx:242
@@ -18748,7 +18748,7 @@ msgstr ""
 #. translators: %s: current page number or page range.
 #. translators: %s: current page number. Sentence case.
 #: src/components/modals/CoverSelectionModal.tsx:39
-#: src/components/modals/ShareModal.tsx:234
+#: src/components/modals/ShareModal.tsx:267
 #: src/components/my-library/readingLabels.ts:87
 #: src/components/reader/readerAnnotationPresentation.ts:51
 #: src/components/reader/ReaderPdfEngine.tsx:996
@@ -19021,7 +19021,7 @@ msgid "Copied"
 msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:229
-#: src/components/modals/ShareModal.tsx:549
+#: src/components/modals/ShareModal.tsx:582
 msgid "Copy link"
 msgstr ""
 
@@ -19472,202 +19472,202 @@ msgstr ""
 msgid "Your session is unavailable. Reload the library to continue."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:46
+#: src/components/modals/ShareModal.tsx:49
 msgid "The message about it could not be sent. Tell them yourself."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:47
+#: src/components/modals/ShareModal.tsx:50
 msgid "The message about it is not sent yet."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:173
+#: src/components/modals/ShareModal.tsx:176
 msgid "Sharing details are unavailable."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:201
+#: src/components/modals/ShareModal.tsx:204
 msgid "Could not load sharing settings. Please try again."
 msgstr ""
 
 #. translators: %s: total number of pages in the PDF.
-#: src/components/modals/ShareModal.tsx:237
+#: src/components/modals/ShareModal.tsx:270
 #, js-format
 msgid "of %s"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:355
+#: src/components/modals/ShareModal.tsx:388
 msgid "Access changes were saved, but sharing details could not be refreshed. Refresh before making another change."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:359
+#: src/components/modals/ShareModal.tsx:392
 msgid "Could not confirm the access change. Refresh sharing details before trying again."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:385
+#: src/components/modals/ShareModal.tsx:418
 msgid "Select the link above and copy it manually."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:389
+#: src/components/modals/ShareModal.tsx:422
 msgid "Message and link copied!"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:404
+#: src/components/modals/ShareModal.tsx:437
 msgid "Sharing was unavailable. You can copy the link instead."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:470
-#: src/components/modals/ShareModal.tsx:532
+#: src/components/modals/ShareModal.tsx:503
+#: src/components/modals/ShareModal.tsx:565
 msgid "Share link"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:487
+#: src/components/modals/ShareModal.tsx:520
 msgid "Start at"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:498
+#: src/components/modals/ShareModal.tsx:531
 #: src/components/toc/VersionTocEditor.tsx:325
 msgid "PDF page"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:522
+#: src/components/modals/ShareModal.tsx:555
 msgid "Enter a valid page within this PDF."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:523
+#: src/components/modals/ShareModal.tsx:556
 msgid "Uses the PDF page number, which may differ from the printed page label."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:538
+#: src/components/modals/ShareModal.tsx:571
 msgid "Preparing link…"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:539
+#: src/components/modals/ShareModal.tsx:572
 msgid "Link unavailable"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:554
+#: src/components/modals/ShareModal.tsx:587
 msgid "Anyone with this link can access the whole resource. Only send it to people you want to give access to."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:559
+#: src/components/modals/ShareModal.tsx:592
 msgid "This opens for you and the people you invited. For anybody else, make a link below."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:563
+#: src/components/modals/ShareModal.tsx:596
 msgid "Access follows this resource’s settings; this link does not change them."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:568
+#: src/components/modals/ShareModal.tsx:601
 msgid "The starting point does not limit access to the rest of the item."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:573
+#: src/components/modals/ShareModal.tsx:606
 msgid "A catalogue page must be configured before links can be shared."
 msgstr ""
 
 #. translators: %s: Library name.
-#: src/components/modals/ShareModal.tsx:582
+#: src/components/modals/ShareModal.tsx:615
 #, js-format
 msgid "Open %s Settings"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:591
+#: src/components/modals/ShareModal.tsx:624
 msgid "Share message"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:595
+#: src/components/modals/ShareModal.tsx:628
 msgid "What to include"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:614
+#: src/components/modals/ShareModal.tsx:647
 msgid "Include selected passage"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:634
+#: src/components/modals/ShareModal.tsx:667
 msgid "Include my private note in the message"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:656
+#: src/components/modals/ShareModal.tsx:689
 msgid "Include saved citation"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:664
+#: src/components/modals/ShareModal.tsx:697
 msgid "Message preview"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:680
+#: src/components/modals/ShareModal.tsx:713
 msgid "Copy message and link"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:683
+#: src/components/modals/ShareModal.tsx:716
 msgid "Your saved annotations stay private. The link opens the document location, not your personal bookmark or note. Copy link never includes passage text or notes."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:690
+#: src/components/modals/ShareModal.tsx:723
 msgid "Your note is included in the message preview and will be shared with the message."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:704
+#: src/components/modals/ShareModal.tsx:737
 msgid "Send via…"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:726
-#: src/components/modals/ShareModal.tsx:727
-#: src/components/modals/ShareModal.tsx:737
+#: src/components/modals/ShareModal.tsx:759
+#: src/components/modals/ShareModal.tsx:760
+#: src/components/modals/ShareModal.tsx:770
 msgid "More apps…"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:744
+#: src/components/modals/ShareModal.tsx:777
 msgid "Facebook shares the link only. The other options include your message preview."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:765
+#: src/components/modals/ShareModal.tsx:798
 msgid "Refresh details"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:781
+#: src/components/modals/ShareModal.tsx:814
 msgid "Manage access"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:785
+#: src/components/modals/ShareModal.tsx:818
 msgid "Loading sharing settings…"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:795
+#: src/components/modals/ShareModal.tsx:828
 msgid "Private resource"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:796
+#: src/components/modals/ShareModal.tsx:829
 msgid "Public resource"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:815
+#: src/components/modals/ShareModal.tsx:848
 msgid "Make public"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:816
+#: src/components/modals/ShareModal.tsx:849
 msgid "Make private"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:821
-#: src/components/modals/ShareModal.tsx:823
+#: src/components/modals/ShareModal.tsx:854
+#: src/components/modals/ShareModal.tsx:856
 msgid "Invite people"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:826
+#: src/components/modals/ShareModal.tsx:859
 msgid "Adding a person grants access and queues a notification. Delivery follows their notification settings."
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:849
+#: src/components/modals/ShareModal.tsx:882
 msgid "Access granted. Notifications follow the recipient’s settings."
 msgstr ""
 
 #. translators: %s: person's name.
-#: src/components/modals/ShareModal.tsx:888
+#: src/components/modals/ShareModal.tsx:921
 #, js-format
 msgid "Remove access for %s"
 msgstr ""
 
-#: src/components/modals/ShareModal.tsx:895
+#: src/components/modals/ShareModal.tsx:928
 msgid "Remove access"
 msgstr ""
 
