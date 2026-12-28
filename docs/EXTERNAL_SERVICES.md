@@ -8,10 +8,12 @@ the code in this repository.
 ## Contacted without an administrator's setting
 
 These calls can happen on a fresh installation, usually because a person used a
-feature or a page showed an avatar or a cover. None is a background job.
+feature or a page showed an avatar or a cover. Only the look for a new version
+happens by itself.
 
 | Service | Host | What starts it | What is sent | How to stop it |
 | --- | --- | --- | --- | --- |
+| GitHub | `api.github.com` | WordPress looks for updates, twice a day and when an administrator opens the page of updates. An update that is installed comes from `github.com`. | The server's IP address and `Carlina-Library/<version>` as the user agent. Not the site's address. | `add_filter( 'free_library_update_check', '__return_false' );` Then the site no longer hears of new versions. The container never asks. |
 | Open Library | `openlibrary.org` | A signed-in person searches books (`GET /searches/books`). It is used when no Google Books API key is set, or when the search explicitly asks for it, or when page one of an automatic search has no Google result. | The search words, author or ISBN, the page number, and the server's IP address. No account, user ID or API key. | Block the host with the `pre_http_request` filter below, or do not use book search. |
 | Open Library covers | `covers.openlibrary.org` | A book search result shows a cover, or a member with the `upload_files` capability imports a book with a cover. | The cover ID in the image URL; the browser or server IP address. | Block the host, or do not search or import books with covers. |
 | OpenAlex | `api.openalex.org` | A signed-in person searches articles (`GET /searches/articles`). | The search words, author name or DOI, the page number, and the server's IP address. No key. | Block the host with the `pre_http_request` filter below, or do not use article search. |
@@ -53,9 +55,7 @@ Carlina Library itself never contacts:
 - a font service or a front-end CDN: fonts, scripts, styles and the PDF.js and
   epub.js assets are bundled in the plugin;
 - a telemetry, analytics or crash-reporting service;
-- a plugin update server of its own: releases are published on GitHub and are
-  installed by the site's operator. WordPress core's own update checks belong
-  to WordPress, not to this plugin;
+- an update server of its own: new versions are the releases on GitHub (above);
 - an oEmbed provider: the plugin does not call oEmbed, and it removes the
   oEmbed discovery links on its own pages.
 

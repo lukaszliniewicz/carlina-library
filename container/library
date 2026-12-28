@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# One command for each thing a library in containers needs from outside. Keep it beside compose.yaml and .env.
+# `./library` lists them. On Windows, run it in WSL.
+set -Eeuo pipefail
+
+cd -- "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")"
+
+say() { printf '%s\n' "$*" >&2; }
+die() { say "$*"; exit 1; }
+inside() { docker compose exec -T library library "$@"; }
+beside() { docker compose run --rm -T library "$@"; }
+image() { docker compose config --images library | head -n 1; }
+running() { docker compose ps --status running --services 2>/dev/null | grep -qx library; }
+
+keep_setting() { # NAME value, in .env
+	local rest
+	rest="$(grep -v "^$1=" .env || true)"
+	printf '%s\n%s=%s\n' "$rest" "$1" "$2" >.env
+}
+
+agreed() { # question
+	local answer=''
+	[ "${YES:-}" != yes ] || return 0
+	[ -t 0 ] || die "$1 Add --yes to agree."
+	read -r -p "$1 [y/N] " answer
+	[[ "$answer" =~ ^[Yy] ]] || die 'Nothing was changed.'
+}
+
+# An image that a registry has is fetched. One that was built here only has to be here.
+fetch() { # image
+	if [[ "$1" == */* ]]; then docker pull --quiet "$1" >/dev/null || die "$1 could not be fetched. Nothing was changed."; fi
+	docker image inspect "$1" >/dev/null 2>&1 || die "There is no image $1 on this computer. Nothing was changed."
+}
+
+go_up() {
+	docker compose up --detach --wait --wait-timeout 1800 --quiet-pull && return 0
+	docker compose logs --no-log-prefix --tail 15 library >&2
+	return 1
+}
+
+start() {
+	if [ ! -e .env ]; then
+		[ -r env.example ] || die 'There is neither .env nor env.example here.'
+		(umask 077 && sed "s/^LIBRARY_DB_PASSWORD=\$/LIBRARY_DB_PASSWORD=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')/" env.example >.env)
+		say 'The settings are in .env. The library answers at http://localhost:8080 until you change that there.'
+	fi
+	go_up || die 'The library did not start.'
+	local address
+	address="$(inside owner)"
+	if [ -n "$address" ]; then say "To become its owner, open $address"; else say 'The library is running.'; fi
+}
+
+update() { # version or image, the newest without one
+	local now wanted before
+	now="$(image)"
+	case "${1:-}" in
+		'') wanted="$now"; [[ "$now" != */* ]] || wanted="${now%:*}:latest" ;;
+		*[:/]*) wanted="$1" ;;
+		*) wanted="${now%:*}:${1#v}" ;;
+	esac
+	running || die 'The library is not running. Start it first: ./library start'
+	before="$(inside version)"
+	fetch "$wanted"
+	keep_setting LIBRARY_IMAGE "$wanted"
+	go_up || die "The update did not finish. The library as it was before comes back with: ./library back"
+	now="$(inside version)"
+	if [ "$now" = "$before" ]; then say "This is the newest already: $now."; else say "Updated from $before to $now."; fi
+}
+
+# Back to the version before the last update, with the database as it was then.
+back() { # [image]
+	local copy version wanted
+	copy="$(beside before-update | tail -n 1)"
+	[ -n "$copy" ] || die 'There is no copy from before an update, so there is nothing to go back to.'
+	# The name of a copy holds the version it was made from: 20270131T091500Z-1.7.195-wp7.2.sql.gz
+	version="${copy#*-}"
+	version="${version%.sql.gz}"
+	wanted="$(image)"
+	wanted="${1:-${wanted%:*}:$version}"
+	fetch "$wanted"
+	agreed "Go back to version ${version%-wp*} as it was on ${copy:0:4}-${copy:4:2}-${copy:6:2} at ${copy:9:2}:${copy:11:2} UTC? What was added or changed since is lost."
+	docker compose stop library worker
+	beside before-update "$copy"
+	keep_setting LIBRARY_IMAGE "$wanted"
+	go_up || die 'The library did not start.'
+	say "This is version ${version%-wp*} again. ./library update takes the newest."
+}
+
+backup() { # [file]
+	local file="${1:-library-$(date +%F-%H%M).tar}"
+	[ ! -e "$file" ] || die "$file is there already. Give the backup another name."
+	if ! (umask 077 && inside backup >"$file.part"); then
+		rm -f -- "$file.part"
+		die 'There is no backup.'
+	fi
+	mv -- "$file.part" "$file"
+	say "The backup is $file. It opens the whole library, so keep it as safe as the library itself."
+}
+
+restore() { # file [--replace]
+	[ -r "${1:-}" ] || die 'Which backup? ./library restore <file>'
+	docker compose up --detach --wait database
+	docker compose stop library worker
+	beside restore "${@:2}" <"$1"
+	go_up || die 'The library did not start.'
+}
+
+for argument in "$@"; do
+	shift
+	if [ "$argument" = --yes ]; then YES=yes; else set -- "$@" "$argument"; fi
+done
+case "${1:-help}" in
+	start | update | back | backup | restore)
+		task="$1"
+		shift
+		"$task" "$@"
+		;;
+	stop) docker compose stop ;;
+	log) docker compose logs --tail 50 library worker ;;
+	password) docker compose exec library library password "${2:-}" ;;
+	mail) inside mail "${2:-}" ;;
+	wp)
+		shift
+		inside wp "$@"
+		;;
+	*)
+		cat <<-'HELP'
+			./library start             start it, and make the settings the first time
+			./library stop
+			./library update [version]  the newest version, or the one named
+			./library back [image]      the version before the last update, as it was then
+			./library backup [file]     everything that cannot be made again, in one file
+			./library restore <file> [--replace]
+			                            such a file, on this computer or another one
+			./library log               what it is doing
+			./library password <name>   a new password for somebody
+			./library mail <address>    try the mail server
+			./library wp <command>      WordPress's command line
+		HELP
+		;;
+esac

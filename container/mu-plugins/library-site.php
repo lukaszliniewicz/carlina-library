@@ -193,6 +193,84 @@ add_action(
 	-10
 );
 
+/*
+ * Covers and other uploads. The web server gives them out by itself, without asking WordPress, so it can only
+ * compare: somebody who is logged in carries the key of the day in a cookie, and the file `doors` lists the keys
+ * that open. The key of the day before still does, for pages that stay open over midnight. For a public library
+ * the file says `public` instead. A visitor with a link gets addresses of the Library's own, which ask who may see
+ * a picture.
+ */
+const LIBRARY_SITE_DOORS       = '/var/lib/library/doors';
+const LIBRARY_SITE_KEY_COOKIE  = 'library_pictures';
+
+/**
+ * The key that opens the uploads on a day.
+ *
+ * @param int $day Days since 1970.
+ */
+function library_site_day_key( int $day ): string {
+	return hash_hmac( 'sha256', "uploads of day {$day}", wp_salt( 'logged_in' ) );
+}
+
+/** Whether this person's browser has, or gets, the key of the day. A program with a password of its own does not. */
+function library_site_has_day_key(): bool {
+	return (bool) wp_validate_auth_cookie( '', 'logged_in' );
+}
+
+/** Bring the web server's list up to date. When that fails, there is no list and the uploads are closed. */
+function library_site_set_doors(): void {
+	$today = intdiv( time(), DAY_IN_SECONDS );
+	$doors = library_site_is_public() ? "public open\n" : library_site_day_key( $today - 1 ) . " open\n" . library_site_day_key( $today ) . " open\n";
+	if ( is_readable( LIBRARY_SITE_DOORS ) && file_get_contents( LIBRARY_SITE_DOORS ) === $doors ) {
+		return;
+	}
+	$new = LIBRARY_SITE_DOORS . '.' . bin2hex( random_bytes( 8 ) );
+	if ( strlen( $doors ) !== file_put_contents( $new, $doors ) || ! rename( $new, LIBRARY_SITE_DOORS ) ) {
+		wp_delete_file( $new );
+		wp_delete_file( LIBRARY_SITE_DOORS );
+		error_log( 'The list for the uploads could not be written, so covers cannot be seen.' );
+	}
+}
+
+/**
+ * Give the browser of this person a key, or take it away.
+ *
+ * @param string $key Empty to take it away.
+ */
+function library_site_send_day_key( string $key ): void {
+	setcookie(
+		LIBRARY_SITE_KEY_COOKIE,
+		$key,
+		array(
+			'expires'  => '' === $key ? 1 : 0,
+			'path'     => '/',
+			'secure'   => is_ssl(),
+			'httponly' => true,
+			'samesite' => 'Lax',
+		)
+	);
+}
+
+add_action(
+	'init',
+	static function (): void {
+		if ( wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return;
+		}
+		library_site_set_doors();
+		if ( ! library_site_is_public() && library_site_has_day_key() ) {
+			$key = library_site_day_key( intdiv( time(), DAY_IN_SECONDS ) );
+			if ( ( $_COOKIE[ LIBRARY_SITE_KEY_COOKIE ] ?? '' ) !== $key ) {
+				library_site_send_day_key( $key );
+			}
+		}
+	},
+	1
+);
+add_action( 'update_option_free_library_catalogue_visibility', 'library_site_set_doors', 10, 0 );
+add_action( 'clear_auth_cookie', static fn() => library_site_send_day_key( '' ) );
+add_filter( 'free_library_uploads_closed', static fn(): bool => ! library_site_is_public() && ! library_site_has_day_key() );
+
 // The login page of a closed library does not say whose it is, and has no way to a library that would only lead back.
 add_action(
 	'login_init',
@@ -412,6 +490,7 @@ add_filter(
 		return $arguments;
 	}
 );
+add_filter( 'free_library_update_check', '__return_false' );
 foreach ( array( 'update_core', 'update_plugins', 'update_themes' ) as $library_site_transient ) {
 	add_filter(
 		"pre_site_transient_{$library_site_transient}",

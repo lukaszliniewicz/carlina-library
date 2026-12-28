@@ -31,7 +31,7 @@ the Library stands in a narrow column under another header, nobody can log out f
 
 - An ordinary site changes nothing: without a theme that asks, there is no menu and no redirect.
 - Somebody with ordinary web hosting gets the same look with the plugin and the theme on an empty WordPress.
-- Covers and previews stay readable for whoever knows their exact address (ADR-0202), in the package too.
+- Covers and previews stay readable for whoever knows their exact address (ADR-0202). In the package ADR-0216 changed that.
 - Settings that only the host may make (folders, private hosts, the key for other servers) come from the environment and are written as constants, so the plugin reads them as before.
 
 ## Alternatives considered

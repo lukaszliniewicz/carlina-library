@@ -216,6 +216,7 @@ php_tests=(
   tests/setup-run.test.php
   tests/setup-cli.test.php
   tests/setup-notice.test.php
+  tests/update-notice.test.php
   tests/public-presentation-contract.test.php
   tests/catalogue-site-text.test.php
   tests/setup-preview-rest-contract.test.php

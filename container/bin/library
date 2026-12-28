@@ -147,13 +147,13 @@ update() {
 	# After a failed attempt the copy from before the first one counts, not one of what the attempt left.
 	if [ "$(sed -n 1p "$UNFINISHED" 2>/dev/null)" = "$from" ]; then copy="$(sed -n 2p "$UNFINISHED")"; fi
 	if [ ! -s "$UPDATES/$copy" ] || [ -z "$copy" ]; then
-		copy="$(date -u +%Y%m%dT%H%M%SZ)-${from%% *}.sql.gz"
+		copy="$(date -u +%Y%m%dT%H%M%SZ)-${from%% *}-wp${from##* }.sql.gz"
 		dump_database "$UPDATES/$copy"
 		printf '%s\n%s\n' "$from" "$copy" >"$UNFINISHED"
 	fi
 	say "The database as it was is kept as $copy."
 	wp core update-db --quiet
-	wp free-library upgrade || die "The update did not finish, and the library stays closed. To go back, use the version ${from%% *} of the image and run: library before-update $copy"
+	wp free-library upgrade || die "The update did not finish, and the library stays closed. To go back: ./library back"
 	wp rewrite flush --quiet
 	wp option update library_site_program "$(program)" --quiet
 	rm -f -- "${UNFINISHED:?}"
@@ -192,6 +192,8 @@ not_newer() { # version of the data
 	fi
 }
 
+owner_address() { printf '%s/?owner=%s\n' "$ADDRESS" "$(cat "$OWNER_CODE")"; }
+
 tell_owner() {
 	if [ -n "$(stored library_site_has_owner)" ]; then
 		rm -f -- "${OWNER_CODE:?}"
@@ -200,7 +202,7 @@ tell_owner() {
 	[ -s "$OWNER_CODE" ] || (umask 077 && php -r 'echo bin2hex( random_bytes( 16 ) );' >"$OWNER_CODE")
 	say '----------------------------------------------------------------'
 	say 'This library has no owner yet. Open this address to become it:'
-	say "$ADDRESS/?owner=$(cat "$OWNER_CODE")"
+	say "$(owner_address)"
 	say '----------------------------------------------------------------'
 }
 
@@ -234,6 +236,8 @@ start() {
 	if [ "$(stored home)" != "$ADDRESS" ]; then
 		query "UPDATE wp_options SET option_value = '${ADDRESS//[\'\\]/}' WHERE option_name IN ('home', 'siteurl')"
 	fi
+	# Closed until the first page says who may see the uploads. Apache wants the file to be there.
+	: >"$KEPT/doors"
 	tell_owner
 	say "Ready: $(program), $ADDRESS"
 	exec apache2-foreground
@@ -344,9 +348,10 @@ before_update() {
 		find "$UPDATES" -name '*.sql.gz' -printf '%f\n' 2>/dev/null | sort
 		return 0
 	fi
-	[[ "$1" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9.]+\.sql\.gz$ && -s "$UPDATES/$1" ]] || die "There is no copy named $1."
+	[[ "$1" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9.]+(-wp[0-9.]+)?\.sql\.gz$ && -s "$UPDATES/$1" ]] || die "There is no copy named $1."
 	version="${1#*-}"
-	not_newer "${version%.sql.gz}"
+	version="${version%.sql.gz}"
+	not_newer "${version%-wp*}"
 	wait_for_database
 	alone
 	touch "$RESTORING"
@@ -368,6 +373,8 @@ case "${1:-help}" in
 	healthy) curl -fsS -o /dev/null --max-time 8 'http://127.0.0.1/?library-health=1' ;;
 	# The worker began a round a short while ago. A round with much to do takes minutes.
 	working) [ -n "$(find "$ROUND" -mmin -20 2>/dev/null)" ] ;;
+	version) program ;;
+	owner) [ ! -s "$OWNER_CODE" ] || owner_address ;;
 	password)
 		[ -n "${2:-}" ] || die 'Whose? library password <user name>'
 		wp user update "$2" --prompt=user_pass --skip-email
@@ -390,6 +397,8 @@ case "${1:-help}" in
 			                   read such an archive from standard input
 			before-update [copy]
 			                   list the copies made before updates, or put one back
+			version            what is in this image
+			owner              the address that makes the first owner, until there is one
 			password <name>    give somebody a new password
 			mail <address>     send a test message and show what the mail server answers
 			wp <command>       WordPress's command line

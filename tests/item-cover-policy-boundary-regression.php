@@ -119,8 +119,7 @@ function current_user_can( $capability ): bool {
 }
 
 function get_option( $name, $default = false ) {
-	unset( $name );
-	return $default;
+	return 'free_library_catalogue_visibility' === $name ? $GLOBALS['fl_cover_state']['catalogue'] ?? $default : $default;
 }
 
 function sanitize_key( $value ): string {
@@ -128,8 +127,7 @@ function sanitize_key( $value ): string {
 }
 
 function apply_filters( $hook, $value ) {
-	unset( $hook );
-	return $value;
+	return 'free_library_uploads_closed' === $hook ? $GLOBALS['fl_cover_state']['uploads_closed'] ?? $value : $value;
 }
 
 function add_action( $hook, $callback, $priority = 10, $accepted_args = 1 ): void {
@@ -343,6 +341,8 @@ function fl_cover_reset(): void {
 	$GLOBALS['fl_cover_state']['capability_token'] = null;
 	$GLOBALS['fl_cover_state']['lms_actions']      = array();
 	$GLOBALS['fl_cover_state']['lms_allow']        = true;
+	$GLOBALS['fl_cover_state']['uploads_closed']   = false;
+	$GLOBALS['fl_cover_state']['catalogue']        = 'public';
 	$GLOBALS['wpdb']                               = new FL_Cover_Policy_DB();
 }
 
@@ -454,6 +454,15 @@ fl_cover_reset();
 $public_protected = free_library_get_item_cover_url( fl_cover_item( array( 'thumbnail_path' => 'private://cover' ) ) );
 fl_cover_assert( 'https://library.invalid/wp-json/free-library/v1/media/items/17/cover/thumbnail?media_cap=cover-capability' === $public_protected, 'public protected cover uses the protected REST URL' );
 fl_cover_assert( array( array( 'item_id' => 17, 'action' => 'cover', 'resource_type' => 'cover', 'resource_id' => 'thumbnail' ) ) === $GLOBALS['fl_cover_state']['capability_calls'], 'public protected cover uses exact thumbnail scope' );
+
+fl_cover_reset();
+// Where the web server keeps the uploads folder from this person, the plain address would show nothing.
+$GLOBALS['fl_cover_state']['uploads_closed'] = true;
+fl_cover_assert( 'https://library.invalid/wp-json/free-library/v1/media/items/17/cover/thumbnail?media_cap=cover-capability' === free_library_get_item_cover_url( fl_cover_item() ), 'closed uploads give a public cover the protected REST URL' );
+fl_cover_reset();
+$GLOBALS['fl_cover_state']['uploads_closed'] = true;
+$GLOBALS['fl_cover_state']['catalogue']      = 'members_only';
+fl_cover_assert( '' === free_library_get_item_cover_url( fl_cover_item( array( 'access_level' => 'default' ) ) ) && array() === $GLOBALS['fl_cover_state']['capability_calls'], 'closed uploads give no address of a cover this person may not see' );
 
 fl_cover_reset();
 $private = fl_cover_item( array( 'visibility' => 'private', 'access_level' => 'default', 'thumbnail_path' => 'private://cover' ) );

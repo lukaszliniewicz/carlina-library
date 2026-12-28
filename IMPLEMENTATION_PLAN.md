@@ -131,8 +131,8 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 and moving files between places ([ADR-0197](docs/adr/0197-stored-files.md) to [ADR-0201](docs/adr/0201-moving-stored-files.md)) | Released in 1.7.192 |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md) to [ADR-0208](docs/adr/0208-what-an-entry-is.md)) | Released in 1.7.193 |
 | 5. Derived editions through agents | EPUBs made from scans and audiobooks attached safely, with lineage and a player; a translated book is an item of its own | Released in 1.7.194: the way back, waiting, publishing and the player ([ADR-0209](docs/adr/0209-editions-made-by-machine.md), [ADR-0210](docs/adr/0210-listening.md)) |
-| 6. A library of its own | One thing to start, a browser, and a library, with WordPress as the back end: a container image, a Compose file, a small theme and an account menu; books in a folder or on a Nextcloud, read where they are | Parts 1 to 3 built and part of the next release; the container runs on the maintainer's own server, where its trial comes next |
-| 7. Sharing | Hashed and expiring links ([ADR-0213](docs/adr/0213-links-for-people-without-an-account.md)), comments by choice, invitations ([ADR-0214](docs/adr/0214-people-come-in-by-invitation.md)) | Built; part of the next release |
+| 6. A library of its own | One thing to start, a browser, and a library, with WordPress as the back end: a container image, a Compose file, a small theme and an account menu; books in a folder or on a Nextcloud, read where they are | Parts 1 to 3 are released in 1.7.195, with the covers of a closed library behind its login and one command for each thing an owner does; a ready-made image comes next |
+| 7. Sharing | Hashed and expiring links ([ADR-0213](docs/adr/0213-links-for-people-without-an-account.md)), comments by choice, invitations ([ADR-0214](docs/adr/0214-people-come-in-by-invitation.md)) | Released in 1.7.195 |
 | 8. Agents | MCP on WordPress abilities, if the trial succeeds | Later |
 | 9. WordPress.org | A listing in the plugin directory | Later, after step 7 |
 
@@ -312,7 +312,7 @@ settings, a theme and a start script ([ADR-0211](docs/adr/0211-a-library-of-its-
 
 1. **The app's own look.** A theme that gives the application the whole window, an account menu in
    the application, and a command that upgrades the tables without the administration. It works on
-   any empty WordPress, with or without containers. *Built; part of the next release.*
+   any empty WordPress, with or without containers. *Released in 1.7.195.*
 2. **It runs.** An image with WordPress, the plugin, the theme and the PDF tools; a Compose file
    with a database and a worker for background jobs; settings for the address, the folders with books
    and hosts on a private network. The first start leaves out WordPress's sample content, closes what
@@ -323,13 +323,14 @@ settings, a theme and a start script ([ADR-0211](docs/adr/0211-a-library-of-its-
 3. **The first five minutes.** For a library of one's own, two questions and one button; a login
    page that belongs to the Library; the setup as a command and as a tool; on ordinary sites a
    notice after activation that leads to it, and the catalogue as the site's front page
-   ([ADR-0215](docs/adr/0215-a-setup-in-one-go.md)). *Built; part of the next release.*
+   ([ADR-0215](docs/adr/0215-a-setup-in-one-go.md)). *Released in 1.7.195.*
 4. **For others.** The image from the release workflow, for amd64 and arm64, attested like the ZIP
    and rebuilt for security releases of WordPress and PHP; updating, going back and moving to another
-   machine as one command each; moving between this form and an ordinary WordPress site; a one-page
-   quick start; notices of new versions; the theme as a ZIP of its own. Before that, covers and
-   other pictures of a closed library go behind the login too, without losing them in reading apps;
-   until then whoever knows the exact address of one can fetch it.
+   machine as one command each ([ADR-0217](docs/adr/0217-an-image-that-follows-wordpress.md)); covers
+   and other pictures of a closed library behind the login
+   ([ADR-0216](docs/adr/0216-uploads-of-a-closed-library.md)). *Built; the image is not published
+   yet.* Notices of new versions on ordinary sites, among WordPress's own updates. *Built.* Still to
+   come: moving between this form and an ordinary WordPress site.
 
 Between parts 2 and 3 comes a wish of its own: an assistant should be able to do all of this for a
 person, from installing to checked details. So everything the Sources screens do became a tool, and an
@@ -343,7 +344,7 @@ Step 7 came after that, before part 3, and brought the settings for a mail serve
 Left out on purpose: a desktop program without containers, a single binary, SQLite (the plugin
 relies on MySQL's locks), packages for each app store, and several libraries in one installation.
 
-**7. Sharing.** *Built; part of the next release.* A link for one person, with a name and a last day,
+**7. Sharing.** *Released in 1.7.195.* A link for one person, with a name and a last day,
 to a work, a collection or a list of bookmarks; only its hash is stored, it can be ended at any time,
 and it opens a page of its own even in a closed library. Links from before keep working until
 somebody ends them. Comments are open, wait for approval, or are off. An administrator can invite

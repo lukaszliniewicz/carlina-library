@@ -4320,7 +4320,7 @@ class Free_Library_Item_Read_Service {
 	 */
 	private function get_source_url( $type, $value, $is_encrypted = 0, $id = 0, $entity_type = 'item', $share_token = '', $visibility = 'public', $force_delivery = false, $item = null ) {
 		$delegated         = class_exists( 'Free_Library_OAuth_Context' ) && null !== Free_Library_OAuth_Context::current();
-		$requires_delivery = $delegated || $force_delivery || 'private' === $visibility || $is_encrypted || ( 'local_file' === $type && Free_Library_Local_Storage::is_protected_reference( $value ) )
+		$requires_delivery = $delegated || $force_delivery || free_library_uploads_are_closed() || 'private' === $visibility || $is_encrypted || ( 'local_file' === $type && Free_Library_Local_Storage::is_protected_reference( $value ) )
 			// A linked file has no address of its own.
 			|| 'source_object' === $type
 			|| $this->routes_members_only_file( $item );

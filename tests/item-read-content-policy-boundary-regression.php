@@ -325,6 +325,18 @@ item_read_content_assert( 'https://provider.invalid/object' === $provider_url, '
 item_read_content_assert( array() === $GLOBALS['item_read_policy_state']['capability_calls'] && 0 === (int) $GLOBALS['item_read_policy_state']['principal_reads'], 'a provider URL fallback evaluates no content decision and mints no unused capability' );
 item_read_content_run_without_capability();
 
+// Where the web server keeps the uploads folder from this person, a plain file needs a delivery URL too.
+item_read_policy_reset();
+$plain_file  = array( 'local_file', 'books/plain.epub', 0, 405, 'version', '', 'public', false, item_read_policy_item( array( 'id' => 94 ) ) );
+$library_file = array_replace( $plain_file, array( 'media_library_id', '77' ) );
+item_read_content_assert( 'https://library.invalid/files/books%2Fplain.epub' === item_read_policy_invoke( $service, 'get_source_url', $plain_file ), 'a plain file has its own address' );
+$GLOBALS['item_read_policy_state']['uploads_closed'] = true;
+foreach ( array( $plain_file, $library_file ) as $file ) {
+	$closed = item_read_policy_invoke( $service, 'get_source_url', $file );
+	item_read_content_assert( str_starts_with( $closed, 'https://library.invalid/wp-json/free-library/v1/downloads/version/405?' ) && str_contains( $closed, 'media_cap=' ), 'closed uploads give a plain file a delivery URL: ' . $closed );
+}
+$GLOBALS['item_read_policy_state']['uploads_closed'] = false;
+
 // A public catalogue row with member-only acquisition remains visible while
 // versions and all derived locators are withheld from an anonymous reader.
 item_read_policy_reset();

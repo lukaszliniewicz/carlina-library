@@ -47,7 +47,7 @@ Then set, in the same file:
   network, and `LIBRARY_AUTHORITY`, if a browser there only trusts it because of
   a certificate they installed: the file of that certificate.
 
-Start it with `docker compose up -d --wait`.
+Start it with `./library start`.
 
 The library keeps its own files in Docker volumes. Tell the person that a backup
 is one command, and where they find it (CONTAINER.md, Backups).

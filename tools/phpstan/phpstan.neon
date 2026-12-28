@@ -326,6 +326,7 @@ parameters:
 		- ../../free-library/includes/class-free-library-sources-cli.php
 		- ../../free-library/includes/class-free-library-setup-cli.php
 		- ../../free-library/includes/class-free-library-setup-notice.php
+		- ../../free-library/includes/class-free-library-update-notice.php
 		- ../../free-library/includes/core/class-free-library-source-link-store.php
 		- ../../free-library/includes/core/class-free-library-source-secret-key.php
 		- ../../free-library/includes/core/class-free-library-source-egress.php

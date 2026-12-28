@@ -1,0 +1,30 @@
+# ADR-0216: The uploads of a closed library open with a key of the day
+
+**Status:** Accepted.\
+**Date:** 2026-12-28\
+**Depends on:** ADR-0202, ADR-0211, ADR-0213
+
+## Context
+
+In a library of its own (ADR-0211) books are behind the login, but covers were not. WordPress keeps pictures in its uploads folder and the web server gives them out without asking anybody, so whoever knew the address of a cover could fetch it, and a cover's address contains the title. Asking WordPress for each picture would close that, at the price of starting WordPress a hundred times for one page of the catalogue, on machines that are often small.
+
+## Decision
+
+1. **The web server compares, WordPress decides.** Whoever is logged in gets a cookie with the key of the day. Apache looks the key up in a list, without starting PHP, and gives out the folder or refuses. The key is made from the site's own secrets and the date, so nothing is stored for it.
+2. **The key of yesterday still opens,** for pages that stay open over midnight. Any page or request afterwards brings the new one.
+3. **A public library has no keys.** The list says `public`, and everybody sees the pictures as before.
+4. **When in doubt, closed.** The list is empty after a start, is compared at every request that reaches WordPress, and is removed when it cannot be written.
+5. **Whoever has no key gets another address.** A site can say through the filter `free_library_uploads_closed` that the web server keeps the uploads from this person. The Library then gives covers and files the addresses that ask for themselves, which it had already for private works. So a link shows the cover of its book until the link ends. Reading apps always had an address of their own for covers.
+
+## Consequences
+
+- One key opens every upload whose address somebody knows, not only what this person may see. It keeps strangers out; it does not separate the members of a library from each other. Private works never had a plain address.
+- An account that is taken away can still fetch pictures it knows the address of, for two days at most.
+- A program that logs in with a password of its own gets the addresses that ask for themselves.
+- An ordinary WordPress site stays as it is: there the web server belongs to somebody else.
+
+## Alternatives considered
+
+- **WordPress for every picture.** Simple and exact, and too slow for a page full of covers.
+- **Signed addresses for every cover.** Each answer would carry other addresses, so a browser could keep nothing, and the web server would need a module to check them.
+- **Keeping the covers with the private files.** The same cost as asking WordPress, and every place that shows a cover would have to change.

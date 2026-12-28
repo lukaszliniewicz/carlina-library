@@ -47,6 +47,7 @@ COPY mu-plugins /srv/library/wp-content/mu-plugins
 COPY etc/configuration.php /srv/library/wp-config.php
 COPY etc/php.ini /usr/local/etc/php/conf.d/zz-library.ini
 COPY etc/apache.conf /etc/apache2/sites-available/000-default.conf
+RUN a2enmod -q headers
 COPY bin/library /usr/local/bin/library
 
 # What is kept: public files, and everything else (keys, private files, copies made before an update).

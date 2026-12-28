@@ -98,15 +98,15 @@ The next steps, roughly in order:
    editions, produced by external tools and brought back with a record of how
    they were made. An EPUB made from a PDF and an audiobook made from a text
    can be brought back, looked at and published, and recordings can be listened
-   to in the browser. This is new in 1.7.194; translated editions come later.
+   to in the browser. This came with 1.7.194; translated editions come later.
 6. **A library of its own.** A container image and a Docker Compose file with
    everything in it, for people without a WordPress site. It can be
-   [built from this repository](docs/CONTAINER.md) and comes with the next
-   release, with a setup of two questions for one person; a ready-made image
+   [built from this repository](docs/CONTAINER.md) and asks one person two
+   questions before it is ready. This is new in 1.7.195; a ready-made image
    follows, later a listing on WordPress.org.
 7. **Sharing.** Links with a name and an end for people without an account,
-   invitations, and comments that can wait for approval or be off. This comes
-   with the next release.
+   invitations, and comments that can wait for approval or be off. This is new
+   in 1.7.195.
 8. **Assistants on WordPress's own foundations.** Moving the MCP server onto
    the WordPress Abilities API, if a trial shows it works as well.
 
@@ -152,6 +152,10 @@ If the site is only a library, also install `carlina-library-app.zip` from the
 same release under **Appearance > Themes**. With this theme the Library fills
 the window, the start address and the login lead to the catalogue, and the bar
 gets a menu with your profile, the way into WordPress and **Log out**.
+
+New versions appear among WordPress's own updates, with the same button. For
+that WordPress asks GitHub twice a day for the latest release
+([what is sent, and how to stop it](docs/EXTERNAL_SERVICES.md)).
 
 After updating the plugin, `wp free-library upgrade` brings its tables up to date
 at once. Without it this happens when somebody next opens wp-admin.

@@ -13,12 +13,12 @@ msgstr ""
 "X-Domain: free-library\n"
 
 #. translators: 1: product name, 2: installed WordPress version, 3: required WordPress version.
-#: free-library/free-library.php:40
+#: free-library/free-library.php:41
 #, php-format
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:652
+#: free-library/free-library.php:655
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:337
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:750
+#: free-library/free-library.php:753
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:751
+#: free-library/free-library.php:754
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:763
+#: free-library/free-library.php:766
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:783
+#: free-library/free-library.php:786
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:799
+#: free-library/free-library.php:802
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -1907,19 +1907,19 @@ msgstr ""
 msgid "by"
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:459
+#: free-library/includes/free-library-helpers.php:476
 msgid "PDF cover generation requires Imagick or a usable Poppler installation on the server."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:462
+#: free-library/includes/free-library-helpers.php:479
 msgid "The PDF file could not be found."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:570
+#: free-library/includes/free-library-helpers.php:587
 msgid "Could not generate any preview images."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:581
+#: free-library/includes/free-library-helpers.php:598
 msgid "Could not generate PDF preview images."
 msgstr ""
 

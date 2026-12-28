@@ -1,0 +1,174 @@
+name: Image
+
+# The image of container/ for a release: built and tried on Intel/AMD and ARM, then published. The plugin and the
+# theme in it are the ZIPs of that release. Every day it looks whether the WordPress image beneath was repaired
+# (WordPress itself, PHP or the system), and then makes the image of the latest release again.
+#
+# Nothing is published until the repository variable PUBLISH_IMAGE is `yes`. Until then a release only tries it.
+on:
+    workflow_call:
+        inputs:
+            tag:
+                required: true
+                type: string
+    schedule:
+        - cron: '17 4 * * *'
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: 'Release, for example v1.7.195. The latest without it.'
+                required: false
+                type: string
+
+permissions:
+    contents: read
+
+concurrency:
+    group: image
+    cancel-in-progress: false
+
+env:
+    IMAGE: ghcr.io/lukaszliniewicz/carlina-library
+    GH_TOKEN: ${{ github.token }}
+
+jobs:
+    look:
+        name: Look whether there is something to build
+        if: github.repository == 'lukaszliniewicz/carlina-library' && (vars.PUBLISH_IMAGE == 'yes' || github.event_name != 'schedule')
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            packages: read
+        outputs:
+            tag: ${{ steps.look.outputs.tag }}
+            latest: ${{ steps.look.outputs.latest }}
+            base: ${{ steps.look.outputs.base }}
+            build: ${{ steps.look.outputs.build }}
+
+        steps:
+            - name: Compare the published image with the WordPress image of today
+              id: look
+              env:
+                  ASKED: ${{ inputs.tag }}
+              run: |
+                  set -Eeuo pipefail
+                  newest="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+                  tag="${ASKED:-$newest}"
+                  [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a release: $tag" >&2; exit 1; }
+                  # A release names an exact version (7.2.0). Its repairs come under the short name (7.2).
+                  series="$(gh api -H 'Accept: application/vnd.github.raw' "repos/$GITHUB_REPOSITORY/contents/container/Dockerfile?ref=$tag" \
+                    | sed -nE 's/^FROM (wordpress:[0-9]+\.[0-9]+)(\.[0-9]+)?(-[a-z0-9.-]+)@.* AS base$/\1\3/p')"
+                  [ -n "$series" ] || { echo "$tag does not say which WordPress it is built on." >&2; exit 1; }
+                  digest="$(docker buildx imagetools inspect "$series" --format '{{.Manifest.Digest}}')"
+                  echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+                  published="$(docker buildx imagetools inspect "$IMAGE:${tag#v}" --format '{{json .Image}}' 2>/dev/null \
+                    | jq -r '."linux/amd64".config.Labels."org.opencontainers.image.base.digest" // ""' || true)"
+                  build=yes
+                  if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$published" = "$digest" ]; then build=no; fi
+                  {
+                    echo "tag=$tag"
+                    echo "latest=$([ "$tag" = "$newest" ] && echo yes || echo no)"
+                    echo "base=$series@$digest"
+                    echo "build=$build"
+                  } | tee -a "$GITHUB_OUTPUT"
+
+    build:
+        name: Build and try it (${{ matrix.architecture }})
+        needs: look
+        if: needs.look.outputs.build == 'yes'
+        runs-on: ${{ matrix.runner }}
+        timeout-minutes: 40
+        permissions:
+            contents: read
+            packages: write
+            attestations: read
+        strategy:
+            matrix:
+                include:
+                    - architecture: amd64
+                      runner: ubuntu-24.04
+                    - architecture: arm64
+                      runner: ubuntu-24.04-arm
+        env:
+            TAG: ${{ needs.look.outputs.tag }}
+            BASE: ${{ needs.look.outputs.base }}
+
+        steps:
+            - name: Check out the release
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ needs.look.outputs.tag }}
+                  persist-credentials: false
+
+            - name: Fetch the plugin and the theme of the release
+              run: |
+                  set -Eeuo pipefail
+                  gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist --pattern free-library.zip --pattern carlina-library-app.zip
+                  for file in dist/*.zip; do
+                    gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+                  done
+
+            - name: Build the image
+              run: |
+                  set -Eeuo pipefail
+                  sed -i "s|^FROM wordpress:.* AS base\$|FROM $BASE AS base|" container/Dockerfile
+                  grep -qxF "FROM $BASE AS base" container/Dockerfile
+                  docker build --tag carlina-library:test --build-context packages=dist \
+                    --label "org.opencontainers.image.title=Carlina Library" \
+                    --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+                    --label "org.opencontainers.image.version=${TAG#v}" \
+                    --label "org.opencontainers.image.licenses=GPL-2.0-or-later" \
+                    --label "org.opencontainers.image.base.name=${BASE%@*}" \
+                    --label "org.opencontainers.image.base.digest=${BASE#*@}" \
+                    container
+
+            - name: Use the image as its owner would
+              run: container/test.sh carlina-library:test playground/demo
+
+            - name: Send this half to the registry
+              if: vars.PUBLISH_IMAGE == 'yes'
+              env:
+                  HALF: ${{ needs.look.outputs.tag }}-${{ matrix.architecture }}
+              run: |
+                  set -Eeuo pipefail
+                  echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+                  docker tag carlina-library:test "$IMAGE:${HALF#v}"
+                  docker push "$IMAGE:${HALF#v}"
+
+    publish:
+        name: Publish it
+        needs: [look, build]
+        if: vars.PUBLISH_IMAGE == 'yes'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+        env:
+            TAG: ${{ needs.look.outputs.tag }}
+            LATEST: ${{ needs.look.outputs.latest }}
+
+        steps:
+            - name: Join the two halves under the names people use
+              id: join
+              run: |
+                  set -Eeuo pipefail
+                  echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+                  version="${TAG#v}"
+                  # "1.7.195 with WordPress 7.2.1". Going back after an update of WordPress alone needs both.
+                  program="$(docker run --rm "$IMAGE:$version-amd64" version)"
+                  names=(--tag "$IMAGE:$version" --tag "$IMAGE:$version-wp${program##* }")
+                  if [ "$LATEST" = yes ]; then names+=(--tag "$IMAGE:latest"); fi
+                  docker buildx imagetools create "${names[@]}" "$IMAGE:$version-amd64" "$IMAGE:$version-arm64"
+                  echo "digest=$(docker buildx imagetools inspect "$IMAGE:$version" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
+
+            - name: Attest the image
+              uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+              with:
+                  subject-name: ${{ env.IMAGE }}
+                  subject-digest: ${{ steps.join.outputs.digest }}
+                  push-to-registry: true
+                  create-storage-record: false

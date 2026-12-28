@@ -257,6 +257,23 @@ if ( ! function_exists( 'free_library_decode_input' ) ) {
 	}
 }
 
+if ( ! function_exists( 'free_library_uploads_are_closed' ) ) {
+	/**
+	 * Whether the web server refuses this person the files of the uploads folder.
+	 *
+	 * Then a cover or a file needs an address of the Library's own, which asks
+	 * who may see it.
+	 */
+	function free_library_uploads_are_closed(): bool {
+		/**
+		 * Filters whether the web server keeps the uploads folder from the person of this request.
+		 *
+		 * @param bool $closed False: whoever knows a file's address can fetch it, as WordPress does it.
+		 */
+		return (bool) apply_filters( 'free_library_uploads_closed', false );
+	}
+}
+
 if ( ! function_exists( 'free_library_get_local_file_url' ) ) {
 	/**
 	 * Resolve a public local-file URL without exposing protected references.
@@ -345,7 +362,7 @@ if ( ! function_exists( 'free_library_get_item_cover_url' ) ) {
 		}
 		$is_protected = class_exists( 'Free_Library_Local_Storage' ) && Free_Library_Local_Storage::is_protected_reference( $reference );
 		$delegated    = class_exists( 'Free_Library_OAuth_Context' ) && null !== Free_Library_OAuth_Context::current();
-		if ( 'private' !== ( $item->visibility ?? 'public' ) && ! $is_protected && ! $delegated ) {
+		if ( 'private' !== ( $item->visibility ?? 'public' ) && ! $is_protected && ! $delegated && ! free_library_uploads_are_closed() ) {
 			return free_library_get_local_file_url( $reference );
 		}
 

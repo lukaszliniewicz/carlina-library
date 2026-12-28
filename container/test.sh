@@ -165,7 +165,34 @@ until_is 'the worker finds every book' "$books" found 8146
 curl -sS -u "owner:$APP" -H 'Content-Disposition: attachment; filename="kept.png"' -H 'Content-Type: image/png' \
 	--data-binary "@$HERE/../theme/carlina-library-app/assets/icon-192.png" "$U/wp-json/wp/v2/media" >"$WORK/media.json"
 picture="$(jq -r .source_url "$WORK/media.json")"
-is 'an upload can be seen' 200 "$(status "$picture")"
+
+echo '-- Covers and other uploads, in the closed library'
+is 'a stranger who knows the address gets nothing' 403 "$(status "$picture")"
+is 'nor with a key made up' 403 "$(status -b "library_pictures=$(printf 'a%.0s' {1..64})" "$picture")"
+is 'nor with a word from the list' 403 "$(status -b 'library_pictures=public' "$picture")"
+path="${picture#"$U/wp-content/uploads"}"
+for way in //wp-content/uploads /wp-content//uploads /wp-content/./uploads /wp-content/plugins/../uploads /wp-content/%75ploads /wp-content%2Fuploads /index.php/../wp-content/uploads '/?x=1/../wp-content/uploads'; do
+	is "however it is written: $way" shut "$(curl -s --path-as-is "$U$way$path" | cmp -s - "$HERE/../theme/carlina-library-app/assets/icon-192.png" && echo open || echo shut)"
+done
+visit() { curl -s -o /dev/null -b "$WORK/owner" -c "$WORK/owner" "$U/library/"; }
+visit
+is 'a browser that is logged in sees it' 200 "$(status -b "$WORK/owner" "$picture")"
+is 'and keeps it from others on the way' private "$(curl -s -o /dev/null -w '%header{cache-control}' -b "$WORK/owner" "$picture")"
+is 'the key alone opens no page' 302 "$(status -b "library_pictures=$(sed -n 's/^.*library_pictures\t//p' "$WORK/owner")" "$U/library/")"
+api 8146 PUT /free-library/v1/items/1 '{"title":"A hidden book","status":"publish","thumbnail_path":"'"${path#/}"'"}' >/dev/null
+link="$(api 8146 POST /free-library/v1/share-links '{"type":"item","id":1,"name":"Another friend"}')"
+token="X-Free-Library-Share-Token: $(jq -r .token <<<"$link")"
+cover="$(shared | jq -r .item.thumbnail_url)"
+is 'a link shows the cover of its book' '200 image/png' "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$cover")"
+api 8146 DELETE "/free-library/v1/share-links/$(jq -r .link.id <<<"$link")" >/dev/null
+is 'until it is ended' 403 "$(status "$cover")"
+audience() { one exec -T library library wp option update free_library_catalogue_visibility "$1" --quiet; }
+audience public
+is 'a public library shows it to everybody' 200 "$(status "$picture")"
+audience members_only
+is 'and a closed one shuts at once' 403 "$(status "$picture")"
+visit
+is 'but not to its readers' 200 "$(status -b "$WORK/owner" "$picture")"
 
 echo '-- Invitations, in the closed library'
 is 'without a mail server, mail answers no at once' 'no' "$(one exec -T library library wp eval 'echo wp_mail( "a@example.org", "x", "y" ) ? "yes" : "no";')"
@@ -231,18 +258,33 @@ is 'the password is in no log of the library' 0 "$(one logs library worker 2>&1 
 docker rm --force library-test-mail >/dev/null
 one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 
-echo '-- An update'
-RUN_IMAGE="$IMAGE-next" one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+echo '-- An update, and back, as the owner does it'
+mkdir "$WORK/shelf"
+cp "$HERE/compose.yaml" "$HERE/library" "$WORK/shelf/"
+cat >"$WORK/shelf/.env" <<-SETTINGS
+	LIBRARY_IMAGE=$IMAGE
+	LIBRARY_ADDRESS=http://localhost:8146
+	LIBRARY_LISTEN=127.0.0.1:8146
+	LIBRARY_DB_PASSWORD=library-test
+	LIBRARY_BOOKS=$BOOKS
+	LIBRARY_LANGUAGE=en_GB
+	LIBRARY_AUTHORITY=$WORK/authority.crt
+	LIBRARY_MAIL_USER=library
+	LIBRARY_MAIL_FROM=library@example.org
+	LIBRARY_MAIL_PASSWORD_FILE=$WORK/mail-password
+SETTINGS
+owner() { COMPOSE_PROJECT_NAME=library-test "$WORK/shelf/library" "$@" 2>&1; }
+is 'an image that is nowhere changes nothing' "There is no image $IMAGE-nowhere on this computer. Nothing was changed." "$(owner update "$IMAGE-nowhere")"
+owner update "$IMAGE-next" >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'it says what it did' 1 "$(grep -c '^Updated from .* to 99.0.0 with WordPress' "$WORK/up.log")"
 is 'the new version runs' 99.0.0 "$(one exec -T library library wp option get free_library_version)"
 is 'the database before it is kept' 1 "$(one exec -T library sh -c 'ls /var/lib/library/before-updates | wc -l')"
 is 'the books are still there' "$books" "$(found 8146)"
-copy="$(one exec -T library library before-update)"
-one stop --timeout 5 library worker 2>/dev/null
-RUN_IMAGE='' one run --rm -T library before-update "$copy" 2>/dev/null
-RUN_IMAGE='' one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+is 'going back asks first' 1 "$(owner back "$IMAGE" </dev/null | grep -c 'What was added or changed since is lost. Add --yes to agree.')"
+owner back "$IMAGE" --yes >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 is 'the old version can come back' no "$([ "$(one exec -T library library wp option get free_library_version)" = 99.0.0 ] && echo yes || echo no)"
 is 'with its books' "$books" "$(found 8146)"
-RUN_IMAGE="$IMAGE-next" one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+owner update "$IMAGE-next" >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 
 echo '-- A first start that broke off, on another server'
 others() { two exec -T database mariadb -ulibrary -plibrary-test-two library --skip-column-names -e "$1"; }
@@ -274,7 +316,8 @@ two run --rm -T library restore <"$WORK/library.tar" 2>"$WORK/restore.log" || { 
 two up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 is 'the keys came along' "$keys" "$(two exec -T library sha256sum /var/lib/library/keys.php)"
 is 'the owner can log in at the new address' owner "$(api 8147 GET /wp/v2/users/me | jq -r .slug)"
-is 'the picture is there' 200 "$(status "${picture/8146/8147}")"
+for _ in 1 2; do curl -s -o /dev/null -L -c "$WORK/second" -b "$WORK/second" --data-urlencode log=owner --data-urlencode "pwd=$PASSWORD" http://localhost:8147/wp-login.php; done
+is 'the picture is there, for who is logged in' '200 403' "$(status -b "$WORK/second" "${picture/8146/8147}") $(status "${picture/8146/8147}")"
 is 'the books are there' "$books" "$(found 8147)"
 is 'a full library is not overwritten by mistake' 1 "$(two run --rm -T library restore <"$WORK/library.tar" 2>&1 | grep -c 'restore --replace')"
 

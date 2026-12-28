@@ -362,6 +362,9 @@ function free_library_variant_player_feature_enabled(): bool {
  * @param string $value Stored reference.
  * @return string Public URL or protected refusal.
  */
+function free_library_uploads_are_closed(): bool {
+	return ! empty( $GLOBALS['item_read_policy_state']['uploads_closed'] );
+}
 function free_library_get_local_file_url( $value ): string {
 	return Free_Library_Local_Storage::is_protected_reference( $value ) ? '' : 'https://library.invalid/files/' . rawurlencode( (string) $value );
 }

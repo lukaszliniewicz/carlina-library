@@ -364,6 +364,39 @@ test('the container workflow only reads, is pinned, and tries the image that it 
     assert.match(container, /container\/test\.sh carlina-library:test playground\/demo/);
 });
 
+test('the image is made of a release, tried on both architectures, and published only when that is switched on', async () => {
+    const image = await readFile(join(root, '.github/workflows/image.yml'), 'utf8');
+    const release = await readFile(join(root, '.github/workflows/release.yml'), 'utf8');
+    const dockerfile = await readFile(join(root, 'container/Dockerfile'), 'utf8');
+
+    assert.match(image, /^permissions:\s*\n\s+contents: read$/m);
+    assert.doesNotMatch(image, /pull_request|secrets\./);
+    for (const [, action] of image.matchAll(/^\s*uses: (\S+)/gm)) {
+        assert.match(action, /@[0-9a-f]{40}$/);
+    }
+    assert.match(release, /needs: release[\s\S]*uses: \.\/\.github\/workflows\/image\.yml/);
+    assert.match(image, /gh attestation verify "\$file"[^\n]*--signer-workflow/);
+    assert.match(image, /runner: ubuntu-24\.04\n/);
+    assert.match(image, /runner: ubuntu-24\.04-arm\n/);
+
+    // Every step or job that writes to the registry asks first, and the image is tried before.
+    const parts = image.split(/\n(?= {4}\w+:\n| {12}- name:)/);
+    const writing = parts.filter((part) => /docker push|imagetools create/.test(part));
+    assert.equal(writing.length, 2);
+    assert.match(writing[0], /if: vars\.PUBLISH_IMAGE == 'yes'/);
+    assert.match(
+        image,
+        /name: Publish it\n\s+needs: \[look, build\]\n\s+if: vars\.PUBLISH_IMAGE == 'yes'/,
+    );
+    assert.ok(image.indexOf('container/test.sh') < image.indexOf('docker push'));
+
+    // The workflow finds the repairs of WordPress by the form of this line.
+    assert.match(
+        dockerfile,
+        /^FROM wordpress:[0-9]+\.[0-9]+(\.[0-9]+)?-[a-z0-9.-]+@sha256:[0-9a-f]{64} AS base$/m,
+    );
+});
+
 test('the image pins its base and keeps the program out of the volume it inherits', async () => {
     const dockerfile = await readFile(join(root, 'container/Dockerfile'), 'utf8');
     const kept = /^VOLUME (\[.*\])$/m.exec(dockerfile);
