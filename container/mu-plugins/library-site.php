@@ -193,15 +193,18 @@ add_action(
 	-10
 );
 
-// The login page of a closed library does not say whose it is.
+// The login page of a closed library does not say whose it is, and has no way to a library that would only lead back.
 add_action(
 	'login_init',
 	static function (): void {
 		if ( ! is_user_logged_in() && ! library_site_is_public() ) {
 			add_filter( 'pre_option_blogname', static fn(): string => 'Library' );
+			add_filter( 'login_site_html_link', '__return_empty_string' );
 		}
 	}
 );
+// WordPress asks its own servers for the names of languages, which this site does not, so the choice would show bare codes.
+add_filter( 'login_display_language_dropdown', '__return_false' );
 
 /*
  * The login page does not tell which accounts exist.

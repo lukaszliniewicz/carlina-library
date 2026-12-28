@@ -585,7 +585,7 @@ setup_adoption_assert( ! is_wp_error( $status ) && null === $status['active_oper
 
 $controller = new Free_Library_REST_Setup_Controller();
 $controller->register_routes();
-setup_adoption_assert( 23 === count( $GLOBALS['setup_adoption_routes'] ), 'Setup controller must register state, presentation, preset, exposure, page/role-candidate, status, preview, staged-adoption, catalogue-page, role preparation, drift-recovery, finalization, abandonment, and resume route families.' );
+setup_adoption_assert( 24 === count( $GLOBALS['setup_adoption_routes'] ), 'Setup controller must register state, presentation, preset, exposure, page/role-candidate, status, preview, staged-adoption, catalogue-page, role preparation, drift-recovery, finalization, abandonment, and resume route families.' );
 $route_shapes = array();
 foreach ( $GLOBALS['setup_adoption_routes'] as $registration ) {
     foreach ( $registration[2] as $definition ) {
@@ -619,6 +619,8 @@ setup_adoption_assert(
         array( '/setup/adoption/resume-visibility', 'POST', 'resume_adoption_visibility', 'permissions_check' ),
         array( '/setup/adoption/resume-catalogue-page', 'POST', 'resume_adoption_catalogue_page', 'permissions_check' ),
         array( '/setup/adoption/resume-role-capabilities', 'POST', 'resume_adoption_role_capabilities', 'permissions_check' ),
+        array( '/setup/run', 'GET', 'get_run', 'permissions_check' ),
+        array( '/setup/run', 'POST', 'run_setup', 'permissions_check' ),
     ) === $route_shapes,
     'Setup route order and protected handlers must remain exact, including drift recovery and resume.'
 );

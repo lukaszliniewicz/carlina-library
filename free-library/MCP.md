@@ -43,27 +43,28 @@ existing Library REST controllers, so REST validation, permissions,
 visibility rules, cache invalidation, and side effects remain authoritative.
 Derived results such as collection shortcodes retain the same REST read authority.
 
-| Tool                         | Purpose                                           | Key variants                                                                                                                                                                 |
-| ---------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `library_get`                | Fetch one record or configuration                 | item, editable item, slug lookup, bibliography, document-resource descriptor, homepage highlights, author, collection, sharing, reader version, user settings, quick filters, Library Doctor findings |
-| `library_shortcode`          | Generate embed source without writing             | accessible collection, layout, card style, viewport width, heading                                                                                                           |
-| `library_sources`            | Connect and manage folders of books               | overview, setup, connect and folders, add, scan and schedule, copying, removal                                                                                               |
-| `library_source_review`      | Review what the folders hold                      | list, correct, merge, split, skip, ignore, restore, add, attach, publish                                                                                                     |
-| `library_source_checks`      | Check what a scan found           | start, claim, submit, release, status, runs, undo, picture                                                                                                                   |
-| `library_share_links`        | Share by link                                     | list, create, end, end_earlier                                                                                                                                              |
-| `library_invitations`        | Invite people                                     | list, create, end                                                                                                                                                            |
-| `library_toc`                | Read, replace, and publish a version TOC          | editable state, complete draft replacement, reviewed publication, what entries are and where else they are printed                                                           |
-| `library_translation_runs`   | Run passive metadata translation                  | start, overview, list, status, claim, get_batch, renew, release, submit, cancel, delete                                                                                      |
-| `library_translation_review` | Review translated items by hand                   | summary, items, item, save, publish, check, withdraw, discard, history, version, confirm, accept, return, restore, suggestions, decide_suggestion                                                              |
-| `library_list`               | Paginated and filtered lists                      | items, authors, collections, taxonomies/terms, comments, reading state, annotations, digest, bookmarks, shared records, waiting editions                                                       |
-| `library_search`             | Internal and external discovery                   | items, authors, users, contents entries, books, articles                                                                                                                     |
-| `library_preview`            | Side-effect-free mutation planning                | create, update, delete, ensure, upload, TOC, translation-run start/delete, translation-review write actions, source changes                                                  |
-| `library_private_pdf_import` | Durable owner-bound private PDF workflow          | preflight, stage, process, finalize, status                                                                                                                                  |
-| `library_create`             | Create or import records                          | item, author, collection, term, comment, annotation, book import, shares, issues of periodicals                                                                              |
-| `library_ensure`             | Idempotently resolve linked records               | canonical Library author for a WordPress user                                                                                                                                |
-| `library_update`             | Update and workflow actions                       | metadata PATCH, relation commands, bibliography sections, activity publication, legacy records, ordering, merges, reading state, bookmarks, moderation                       |
-| `library_delete`             | Permanent deletion or unsharing                   | items, authors, collections, terms, comments, annotations, shares                                                                                                            |
-| `library_upload`             | Prepare/process remote media, attach EPUB formats | Google Drive, YouTube, PDF previews, existing-PDF first-page covers, staged EPUB attach, taking in and publishing editions made by machine                                                                                      |
+| Tool | Purpose | Key variants |
+| --- | --- | --- |
+| `library_get` | Fetch one record or configuration | item, editable item, slug lookup, bibliography, document-resource descriptor, homepage highlights, author, collection, sharing, reader version, user settings, quick filters, Library Doctor findings |
+| `library_shortcode` | Generate embed source without writing | accessible collection, layout, card style, viewport width, heading |
+| `library_sources` | Connect and manage folders of books | overview, setup, connect and folders, add, scan and schedule, copying, removal |
+| `library_source_review` | Review what the folders hold | list, correct, merge, split, skip, ignore, restore, add, attach, publish |
+| `library_source_checks` | Check what a scan found | start, claim, submit, release, status, runs, undo, picture |
+| `library_share_links` | Share by link | list, create, end, end_earlier |
+| `library_invitations` | Invite people | list, create, end |
+| `library_setup` | Set up a new library in one go | status, run |
+| `library_toc` | Read, replace, and publish a version TOC | editable state, complete draft replacement, reviewed publication, what entries are and where else they are printed |
+| `library_translation_runs` | Run passive metadata translation | start, overview, list, status, claim, get_batch, renew, release, submit, cancel, delete |
+| `library_translation_review` | Review translated items by hand | summary, items, item, save, publish, check, withdraw, discard, history, version, confirm, accept, return, restore, suggestions, decide_suggestion |
+| `library_list` | Paginated and filtered lists | items, authors, collections, taxonomies/terms, comments, reading state, annotations, digest, bookmarks, shared records, waiting editions |
+| `library_search` | Internal and external discovery | items, authors, users, contents entries, books, articles |
+| `library_preview` | Side-effect-free mutation planning | create, update, delete, ensure, upload, TOC, translation-run start/delete, translation-review write actions, source changes |
+| `library_private_pdf_import` | Durable owner-bound private PDF workflow | preflight, stage, process, finalize, status |
+| `library_create` | Create or import records | item, author, collection, term, comment, annotation, book import, shares, issues of periodicals |
+| `library_ensure` | Idempotently resolve linked records | canonical Library author for a WordPress user |
+| `library_update` | Update and workflow actions | metadata PATCH, relation commands, bibliography sections, activity publication, legacy records, ordering, merges, reading state, bookmarks, moderation |
+| `library_delete` | Permanent deletion or unsharing | items, authors, collections, terms, comments, annotations, shares |
+| `library_upload` | Prepare/process remote media, attach EPUB formats | Google Drive, YouTube, PDF previews, existing-PDF first-page covers, staged EPUB attach, taking in and publishing editions made by machine |
 
 Optional integrations shape the listing, never the contract: `library_upload` shows only the Google Drive and YouTube actions this installation is authorized for, `library_private_pdf_import` is listed only with Google Drive, and item activity is listed only where the host can publish it. The `free-library/contract` metadata still describes the complete static tool set; the legacy `net.iarf.free-library/contract` key carries the same value.
 
@@ -147,14 +148,14 @@ The successful result includes `data.shortcode` and the complete normalized
 [free_library_collection id="42" display="carousel" view="compact" width="90vw" show_header="false"]
 ```
 
-| Argument      | Accepted values                | Default   |
-| ------------- | ------------------------------ | --------- |
-| `resource`    | `collection`                   | Required  |
-| `id`          | Positive integer collection ID | Required  |
-| `display`     | `list`, `carousel`             | `list`    |
-| `view`        | `default`, `compact`           | `default` |
-| `width`       | `content`, `90vw`              | `content` |
-| `show_header` | JSON boolean                   | `true`    |
+| Argument | Accepted values | Default |
+| --- | --- | --- |
+| `resource` | `collection` | Required |
+| `id` | Positive integer collection ID | Required |
+| `display` | `list`, `carousel` | `list` |
+| `view` | `default`, `compact` | `default` |
+| `width` | `content`, `90vw` | `content` |
+| `show_header` | JSON boolean | `true` |
 
 `content` stays within the containing column. `90vw` centres the embed across
 90 percent of the usable viewport, allowing it to extend beyond a narrow article

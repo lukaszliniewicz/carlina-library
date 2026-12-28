@@ -475,6 +475,16 @@ final class Free_Library_Setup_Adoption_Role_Capability {
 	}
 
 	/**
+	 * Every role that prepare() takes.
+	 *
+	 * @return list<string>|WP_Error
+	 */
+	public static function role_slugs(): array|WP_Error {
+		$roles = self::read_roles( false );
+		return is_wp_error( $roles ) ? $roles : array_column( $roles['roles'], 'role_slug' );
+	}
+
+	/**
 	 * Read, validate and sort existing roles, optionally bounding the result.
 	 *
 	 * A role the DTO cannot represent is skipped: one plugin-registered oddity

@@ -22,6 +22,7 @@ import {
     validatePresetSchema,
     validatePublicPresentationState,
     validateRoleCapabilityCandidates,
+    validateSetupRun,
     validateSetupState,
 } from './validators';
 
@@ -51,6 +52,7 @@ const SETUP_ENDPOINTS = {
     adoptionResumeRoleCapabilities: 'setup/adoption/resume-role-capabilities',
     adoptionFinalize: 'setup/adoption/finalize',
     adoptionAbandon: 'setup/adoption/abandon',
+    run: 'setup/run',
 } as const;
 type SetupEndpoint = (typeof SETUP_ENDPOINTS)[keyof typeof SETUP_ENDPOINTS];
 const SETUP_ENDPOINT_VALUES = new Set<string>(Object.values(SETUP_ENDPOINTS));
@@ -154,6 +156,18 @@ export const createSetupApiClient = (
     };
     return {
         isCurrent,
+        getRun: async () => {
+            const run = validateSetupRun(await ownedRequest(SETUP_ENDPOINTS.run));
+            if (!run) throw invalidSetupResponseError();
+            return run;
+        },
+        runSetup: async (answers) => {
+            const run = validateSetupRun(
+                await ownedRequest(SETUP_ENDPOINTS.run, { method: 'POST', data: answers }),
+            );
+            if (!run) throw invalidSetupResponseError();
+            return run;
+        },
         getState: async () => {
             const state = validateSetupState(await ownedRequest(SETUP_ENDPOINTS.state));
             if (!state) throw invalidSetupResponseError();

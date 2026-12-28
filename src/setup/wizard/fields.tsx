@@ -70,3 +70,43 @@ export function Options({ legend, children }: { legend: string; children: ReactN
 
 export const inputClass =
     'block min-h-[44px] w-full rounded-md border fl-border-control-border fl-bg-surface px-3 text-base fl-text-text';
+
+/** One line of text that is needed. */
+export function TextField({
+    label,
+    value,
+    error,
+    readOnly = false,
+    onChange,
+}: {
+    label: string;
+    value: string;
+    error: string;
+    readOnly?: boolean;
+    onChange: (value: string) => void;
+}) {
+    const id = useId();
+    return (
+        <div>
+            <label htmlFor={id} className="mb-1.5 block font-bold fl-text-text">
+                {label}
+            </label>
+            <input
+                id={id}
+                type="text"
+                className={inputClass}
+                value={value}
+                readOnly={readOnly}
+                required
+                aria-invalid={error !== ''}
+                aria-describedby={error ? `${id}-error` : undefined}
+                onChange={(event) => onChange(event.target.value)}
+            />
+            {error && (
+                <p id={`${id}-error`} className="m-0 mt-1.5 text-sm fl-text-danger">
+                    {error}
+                </p>
+            )}
+        </div>
+    );
+}

@@ -18,7 +18,7 @@ import {
     type SettledAnswers,
     type Step,
 } from './answers';
-import { canFinish, CHANGES, type Change, type Progress } from './changes';
+import { canFinish, CHANGES, type Change, type Progress, type Work } from './changes';
 import { stepName } from './stepNames';
 
 interface Props {
@@ -30,7 +30,7 @@ interface Props {
     operation: AdoptionOperationAny | null;
     /** The first question without an answer, or null. */
     incomplete: Step | null;
-    working: Change | 'undo' | 'finish' | null;
+    working: Work | null;
     go: (step: Step) => void;
     onApply: (change: Change) => void;
     onUndo: () => void;

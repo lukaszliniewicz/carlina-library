@@ -235,6 +235,16 @@ final class Free_Library_Public_Presentation {
 	}
 
 	/**
+	 * Whether a text would be stored as it is, for a caller that checks before it writes.
+	 *
+	 * @param string $value          Candidate name or summary.
+	 * @param int    $maximum_length One of the two maximum lengths.
+	 */
+	public static function accepts_text( string $value, int $maximum_length ): bool {
+		return ! is_wp_error( self::validate_plain_text( $value, $maximum_length ) );
+	}
+
+	/**
 	 * Validate without applying lossy sanitization. The value must already be
 	 * trimmed, valid UTF-8, single-line plain text, and contain no URL scheme
 	 * or markup delimiter.

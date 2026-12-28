@@ -19,6 +19,7 @@ export function failureSentence(error: unknown): string {
                 'free-library',
             );
         case 'free_library_setup_adoption_operation_busy':
+        case 'free_library_setup_busy':
             return __(
                 'Another setup is under way, perhaps in another window. Load this page again.',
                 'free-library',

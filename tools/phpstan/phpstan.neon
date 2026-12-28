@@ -269,6 +269,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-setup-adoption-plan-contract.php
 		- ../../free-library/includes/core/class-free-library-setup-adoption-role-capability.php
 		- ../../free-library/includes/core/class-free-library-setup-adoption-service.php
+		- ../../free-library/includes/core/class-free-library-setup-run.php
 		- ../../free-library/includes/core/class-free-library-setup-adoption-lifecycle.php
 		- ../../free-library/includes/core/class-free-library-setup-adoption-role-executor.php
 		- ../../free-library/includes/core/class-free-library-setup-adoption-visibility.php
@@ -323,6 +324,8 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-source-copying.php
 		- ../../free-library/includes/core/trait-free-library-source-job.php
 		- ../../free-library/includes/class-free-library-sources-cli.php
+		- ../../free-library/includes/class-free-library-setup-cli.php
+		- ../../free-library/includes/class-free-library-setup-notice.php
 		- ../../free-library/includes/core/class-free-library-source-link-store.php
 		- ../../free-library/includes/core/class-free-library-source-secret-key.php
 		- ../../free-library/includes/core/class-free-library-source-egress.php
@@ -386,6 +389,7 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-invitation-acceptance.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-invitations-controller.php
 		- ../../free-library/includes/mcp/class-free-library-mcp-invitation-tools.php
+		- ../../free-library/includes/mcp/class-free-library-mcp-setup-tools.php
 		- ../../free-library/includes/core/class-free-library-source-work-payload.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-handler-registry.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-store.php

@@ -801,6 +801,32 @@
         }
       },
       {
+        "type": "filter",
+        "hook": "page_link",
+        "target": null,
+        "callback": "Free_Library_Start_Page::filter_page_link",
+        "priority": 10,
+        "accepted_args": 2,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/class-free-library-start-page.php",
+          "anchor": "Free_Library_Start_Page::register_hooks"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "redirect_canonical",
+        "target": null,
+        "callback": "Free_Library_Start_Page::filter_canonical",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/class-free-library-start-page.php",
+          "anchor": "Free_Library_Start_Page::register_hooks"
+        }
+      },
+      {
         "type": "action",
         "hook": "wp_loaded",
         "target": null,
@@ -1461,6 +1487,32 @@
         "source": {
           "path": "free-library/includes/class-free-library-settings.php",
           "anchor": "Free_Library_Settings::__construct"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "admin_notices",
+        "target": null,
+        "callback": "Free_Library_Setup_Notice::render",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/class-free-library-setup-notice.php",
+          "anchor": "Free_Library_Setup_Notice::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "admin_post_free_library_setup_later",
+        "target": null,
+        "callback": "Free_Library_Setup_Notice::put_away",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/class-free-library-setup-notice.php",
+          "anchor": "Free_Library_Setup_Notice::register_hooks"
         }
       },
       {
@@ -4964,6 +5016,15 @@
       }
     },
     {
+      "key": "_free_library_setup_later",
+      "classification": "administrator_notice_preference",
+      "public_exposure": "none",
+      "source": {
+        "path": "free-library/includes/class-free-library-setup-notice.php",
+        "anchor": "Free_Library_Setup_Notice"
+      }
+    },
+    {
       "key": "notification_free_library_sharing",
       "classification": "notification_preference",
       "public_exposure": "current_user_settings_only",
@@ -6692,6 +6753,28 @@
           "route_template": "/setup/adoption/resume-role-capabilities",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "resume_adoption_role_capabilities",
+          "permission_callback": "permissions_check",
+          "controller": "Free_Library_REST_Setup_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-setup-controller.php",
+            "anchor": "Free_Library_REST_Setup_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/setup/run",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_run",
+          "permission_callback": "permissions_check",
+          "controller": "Free_Library_REST_Setup_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-setup-controller.php",
+            "anchor": "Free_Library_REST_Setup_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/setup/run",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "run_setup",
           "permission_callback": "permissions_check",
           "controller": "Free_Library_REST_Setup_Controller",
           "source": {
@@ -17315,6 +17398,24 @@
           ]
         },
         "default_posture": "work runs the bounded durable-job worker loop only when the source schema is verified at version 13 and prints its finite counts; status prints bounded job counts by kind and state; neither runs without the verified schema.",
+        "status": "verified"
+      },
+      {
+        "command": "setup",
+        "method": "Free_Library_Setup_CLI",
+        "source": {
+          "path": "free-library/includes/class-free-library-setup-cli.php",
+          "anchor": "Free_Library_Setup_CLI"
+        },
+        "arguments": {
+          "positional": [],
+          "flags": [
+            "--type, --name, --summary, --audience, --page, --role=<assignment>:<role> (repeatable)",
+            "--dry-run (checks and completes the answers, writes nothing)",
+            "--user (required to read or run; manage_options)"
+          ]
+        },
+        "default_posture": "without --type prints where the setup stands; with answers runs the whole setup through the adoption services, only where it is open or begun; every answer is checked before the first write.",
         "status": "verified"
       },
       {

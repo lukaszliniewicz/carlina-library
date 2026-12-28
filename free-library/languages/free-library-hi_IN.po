@@ -23615,3 +23615,180 @@ msgstr "रुका हुआ: यह प्रकाशित नहीं ह
 #: src/components/manage/PendingComments.tsx:105
 msgid "The comment has changed in the meantime. Read it again before you approve it."
 msgstr "टिप्पणी इस बीच बदल गई है। स्वीकृत करने से पहले इसे फिर से पढ़ें।"
+
+#: free-library/includes/class-free-library-setup-cli.php:63
+msgid "Say which kind of library it is with --type."
+msgstr "--type से बताएँ कि यह किस प्रकार की लाइब्रेरी है।"
+
+#: free-library/includes/class-free-library-setup-cli.php:75
+msgid "Give each role as assignment:role, and each assignment once."
+msgstr "हर भूमिका assignment:role के रूप में दें, और हर assignment सिर्फ़ एक बार।"
+
+#: free-library/includes/class-free-library-setup-cli.php:86
+msgid "The library is set up."
+msgstr "लाइब्रेरी का सेटअप पूरा हो गया।"
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:47
+#, php-format
+msgid "%s is installed. A short setup makes the page for your books and decides who can see them."
+msgstr "%s इंस्टॉल हो गया है। एक छोटे-से सेटअप में आपकी पुस्तकों के लिए पेज बन जाता है और तय हो जाता है कि उन्हें कौन देख सकता है।"
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:49
+#, php-format
+msgid "The setup of %s is not finished."
+msgstr "%s का सेटअप पूरा नहीं हुआ है।"
+
+#: free-library/includes/class-free-library-setup-notice.php:56
+msgid "Not now"
+msgstr "अभी नहीं"
+
+#: free-library/includes/core/class-free-library-setup-run.php:240
+msgid "This is not an answer the setup takes."
+msgstr "सेटअप यह जवाब स्वीकार नहीं करता।"
+
+#. translators: %s: the kinds of library, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:249
+#, php-format
+msgid "Say which kind of library it is: %s."
+msgstr "बताएँ कि यह किस प्रकार की लाइब्रेरी है: %s।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:252
+msgid "The setup was begun for another kind of library. Go on with that kind, or undo it on the advanced setup screen."
+msgstr "सेटअप किसी और प्रकार की लाइब्रेरी के लिए शुरू किया गया था। उसी प्रकार के साथ आगे बढ़ें, या उन्नत सेटअप स्क्रीन पर उसे पूर्ववत करें।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:257
+msgid "Give the library a name of up to 190 characters, in plain text without links."
+msgstr "लाइब्रेरी को अधिकतम 190 वर्णों का नाम दें, सादे पाठ में और बिना लिंक के।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:260
+msgid "The setup went on under another name. Give that name; it can be changed afterwards in Settings."
+msgstr "सेटअप किसी और नाम के साथ आगे बढ़ चुका है। वही नाम दें; उसे बाद में सेटिंग्स में बदला जा सकता है।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:273
+msgid "A private library."
+msgstr "एक निजी लाइब्रेरी।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:277
+msgid "Describe the library in a sentence of up to 500 characters, in plain text without links."
+msgstr "लाइब्रेरी के बारे में अधिकतम 500 वर्णों का एक वाक्य लिखें, सादे पाठ में और बिना लिंक के।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:280
+msgid "The setup went on with another description. Leave it out; it can be changed afterwards in Settings."
+msgstr "सेटअप किसी और विवरण के साथ आगे बढ़ चुका है। विवरण न दें; उसे बाद में सेटिंग्स में बदला जा सकता है।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:287
+#: free-library/includes/core/class-free-library-setup-run.php:292
+msgid "Say who can see it: everyone, readers_sign_in or members."
+msgstr "बताएँ कि इसे कौन देख सकता है: everyone, readers_sign_in या members।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:295
+msgid "This kind of library does not leave that choice. Leave the audience out."
+msgstr "इस प्रकार की लाइब्रेरी में यह विकल्प नहीं होता। यह न बताएँ कि इसे कौन देख सकता है।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:297
+msgid "The setup already set who can see the library. Leave the audience out; it can be changed afterwards in Settings."
+msgstr "सेटअप में पहले ही तय हो चुका है कि लाइब्रेरी कौन देख सकता है। इसे दोबारा न बताएँ; इसे बाद में सेटिंग्स में बदला जा सकता है।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:346
+msgid "Give \"new\" or the number of a published page that shows the catalogue."
+msgstr "\"new\" लिखें, या कैटलॉग दिखाने वाले किसी प्रकाशित पेज का नंबर दें।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:352
+msgid "The setup already chose the page. Leave it out; it can be changed afterwards in Settings."
+msgstr "सेटअप में पेज पहले ही चुना जा चुका है। पेज न दें; इसे बाद में सेटिंग्स में बदला जा सकता है।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:372
+msgid "You may not publish pages here. Give the number of a page that shows the catalogue."
+msgstr "आपको यहाँ पेज प्रकाशित करने की अनुमति नहीं है। कैटलॉग दिखाने वाले किसी पेज का नंबर दें।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:401
+msgid "Give the roles as assignment and role."
+msgstr "भूमिकाएँ assignment और role के रूप में दें।"
+
+#. translators: %s: what somebody does in the library, such as "managers".
+#: free-library/includes/core/class-free-library-setup-run.php:409
+#, php-format
+msgid "Choose a role that this site has for \"%s\"."
+msgstr "\"%s\" के लिए कोई ऐसी भूमिका चुनें जो इस साइट पर मौजूद हो।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:412
+msgid "The setup already gave the roles. Leave them out."
+msgstr "सेटअप में भूमिकाएँ पहले ही दी जा चुकी हैं। भूमिकाएँ न दें।"
+
+#. translators: %s: assignment names, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:419
+#, php-format
+msgid "This kind of library has no: %s."
+msgstr "इस प्रकार की लाइब्रेरी में ये नहीं हैं: %s।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:776
+msgid "This library is set up already. Change it in Settings."
+msgstr "यह लाइब्रेरी पहले ही सेट अप हो चुकी है। बदलाव सेटिंग्स में करें।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:779
+msgid "The setup is not available on this site."
+msgstr "इस साइट पर सेटअप उपलब्ध नहीं है।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:792
+msgid "The setup stopped in a state that cannot be continued from here. Settle it on the advanced setup screen."
+msgstr "सेटअप ऐसी स्थिति में रुक गया है जहाँ से उसे यहाँ आगे नहीं बढ़ाया जा सकता। इसे उन्नत सेटअप स्क्रीन पर सुलझाएँ।"
+
+#: free-library/includes/core/class-free-library-setup-run.php:799
+msgid "Only an administrator of the site can set up the library."
+msgstr "सिर्फ़ साइट का व्यवस्थापक ही लाइब्रेरी सेट अप कर सकता है।"
+
+#: src/setup/wizard/GuidedSetup.tsx:108
+msgid "Your library"
+msgstr "आपकी लाइब्रेरी"
+
+#: src/setup/wizard/GuidedSetup.tsx:109
+msgid "Two questions, and it is ready."
+msgstr "बस दो सवाल, और लाइब्रेरी तैयार।"
+
+#: src/setup/wizard/GuidedSetup.tsx:342
+msgid "My library"
+msgstr "मेरी लाइब्रेरी"
+
+#: src/setup/wizard/Quick.tsx:52
+msgid "Where are your books?"
+msgstr "आपकी पुस्तकें कहाँ हैं?"
+
+#. translators: %s: title of a page.
+#: src/setup/wizard/Quick.tsx:59
+#, js-format
+msgid "The catalogue opens on the page “%s”."
+msgstr "कैटलॉग “%s” पेज पर खुलता है।"
+
+#: src/setup/wizard/Quick.tsx:62
+msgid "The library gets a page of its own, “Catalogue”."
+msgstr "लाइब्रेरी को अपना एक अलग पेज मिलता है, “कैटलॉग”।"
+
+#: src/setup/wizard/Quick.tsx:63
+msgid "Visitors are asked to sign in and see no titles. Comments are off. You can change all of it later in Settings."
+msgstr "आगंतुकों से साइन इन करने को कहा जाता है और उन्हें कोई शीर्षक नहीं दिखता। टिप्पणियाँ बंद हैं। यह सब आप बाद में सेटिंग्स में बदल सकते हैं।"
+
+#: src/setup/wizard/Quick.tsx:86
+msgid "Setting up…"
+msgstr "सेट अप हो रहा है…"
+
+#: src/setup/wizard/Quick.tsx:87
+msgid "Set up my library"
+msgstr "मेरी लाइब्रेरी सेट अप करें"
+
+#: src/setup/wizard/Quick.tsx:95
+msgid "Decide everything myself"
+msgstr "सब कुछ खुद तय करें"
+
+#: src/setup/wizard/stepNames.ts:5
+msgid "Name and books"
+msgstr "नाम और पुस्तकें"
+
+#: free-library/includes/class-free-library-setup-notice.php:54
+msgid "Continue the setup"
+msgstr "सेटअप जारी रखें"
+
+#: free-library/includes/core/class-free-library-setup-run.php:133
+msgid "Another setup is under way. Try again in a moment."
+msgstr "एक और सेटअप चल रहा है। थोड़ी देर में फिर कोशिश करें।"

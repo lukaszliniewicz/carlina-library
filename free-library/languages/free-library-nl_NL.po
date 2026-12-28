@@ -23615,3 +23615,180 @@ msgstr "rust: dit is niet gepubliceerd, of de maker van de link mag het niet mee
 #: src/components/manage/PendingComments.tsx:105
 msgid "The comment has changed in the meantime. Read it again before you approve it."
 msgstr "De reactie is intussen gewijzigd. Lees de nieuwe tekst voordat je de reactie goedkeurt."
+
+#: free-library/includes/class-free-library-setup-cli.php:63
+msgid "Say which kind of library it is with --type."
+msgstr "Geef met --type op om welk soort bibliotheek het gaat."
+
+#: free-library/includes/class-free-library-setup-cli.php:75
+msgid "Give each role as assignment:role, and each assignment once."
+msgstr "Geef elke rol op als assignment:role, en elke taak maar één keer."
+
+#: free-library/includes/class-free-library-setup-cli.php:86
+msgid "The library is set up."
+msgstr "De bibliotheek is ingesteld."
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:47
+#, php-format
+msgid "%s is installed. A short setup makes the page for your books and decides who can see them."
+msgstr "%s is geïnstalleerd. In een paar stappen maak je de pagina voor je boeken aan en bepaal je wie ze kan zien."
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:49
+#, php-format
+msgid "The setup of %s is not finished."
+msgstr "De installatie van %s is nog niet afgerond."
+
+#: free-library/includes/class-free-library-setup-notice.php:56
+msgid "Not now"
+msgstr "Nu niet"
+
+#: free-library/includes/core/class-free-library-setup-run.php:240
+msgid "This is not an answer the setup takes."
+msgstr "Met dit antwoord kan de installatie niets."
+
+#. translators: %s: the kinds of library, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:249
+#, php-format
+msgid "Say which kind of library it is: %s."
+msgstr "Geef op om welk soort bibliotheek het gaat: %s."
+
+#: free-library/includes/core/class-free-library-setup-run.php:252
+msgid "The setup was begun for another kind of library. Go on with that kind, or undo it on the advanced setup screen."
+msgstr "De installatie is begonnen voor een ander soort bibliotheek. Ga verder met dat soort, of maak de installatie ongedaan op het scherm voor geavanceerde installatie."
+
+#: free-library/includes/core/class-free-library-setup-run.php:257
+msgid "Give the library a name of up to 190 characters, in plain text without links."
+msgstr "Geef de bibliotheek een naam van maximaal 190 tekens, in platte tekst zonder links."
+
+#: free-library/includes/core/class-free-library-setup-run.php:260
+msgid "The setup went on under another name. Give that name; it can be changed afterwards in Settings."
+msgstr "De installatie loopt al onder een andere naam. Geef die naam op; je kunt hem later wijzigen in Instellingen."
+
+#: free-library/includes/core/class-free-library-setup-run.php:273
+msgid "A private library."
+msgstr "Een privébibliotheek."
+
+#: free-library/includes/core/class-free-library-setup-run.php:277
+msgid "Describe the library in a sentence of up to 500 characters, in plain text without links."
+msgstr "Beschrijf de bibliotheek in een zin van maximaal 500 tekens, in platte tekst zonder links."
+
+#: free-library/includes/core/class-free-library-setup-run.php:280
+msgid "The setup went on with another description. Leave it out; it can be changed afterwards in Settings."
+msgstr "De installatie loopt al met een andere beschrijving. Geef geen beschrijving op; je kunt die later wijzigen in Instellingen."
+
+#: free-library/includes/core/class-free-library-setup-run.php:287
+#: free-library/includes/core/class-free-library-setup-run.php:292
+msgid "Say who can see it: everyone, readers_sign_in or members."
+msgstr "Geef op wie de bibliotheek kan zien: everyone, readers_sign_in of members."
+
+#: free-library/includes/core/class-free-library-setup-run.php:295
+msgid "This kind of library does not leave that choice. Leave the audience out."
+msgstr "Bij dit soort bibliotheek valt daarin niets te kiezen. Geef geen doelgroep op."
+
+#: free-library/includes/core/class-free-library-setup-run.php:297
+msgid "The setup already set who can see the library. Leave the audience out; it can be changed afterwards in Settings."
+msgstr "Bij de installatie is al bepaald wie de bibliotheek kan zien. Geef geen doelgroep op; je kunt dit later wijzigen in Instellingen."
+
+#: free-library/includes/core/class-free-library-setup-run.php:346
+msgid "Give \"new\" or the number of a published page that shows the catalogue."
+msgstr "Geef ‘new’ op of het nummer van een gepubliceerde pagina die de catalogus toont."
+
+#: free-library/includes/core/class-free-library-setup-run.php:352
+msgid "The setup already chose the page. Leave it out; it can be changed afterwards in Settings."
+msgstr "Bij de installatie is de pagina al gekozen. Geef geen pagina op; je kunt die later wijzigen in Instellingen."
+
+#: free-library/includes/core/class-free-library-setup-run.php:372
+msgid "You may not publish pages here. Give the number of a page that shows the catalogue."
+msgstr "Je mag hier geen pagina’s publiceren. Geef het nummer op van een pagina die de catalogus toont."
+
+#: free-library/includes/core/class-free-library-setup-run.php:401
+msgid "Give the roles as assignment and role."
+msgstr "Geef de rollen op als taak en rol."
+
+#. translators: %s: what somebody does in the library, such as "managers".
+#: free-library/includes/core/class-free-library-setup-run.php:409
+#, php-format
+msgid "Choose a role that this site has for \"%s\"."
+msgstr "Kies voor ‘%s’ een rol die op deze site bestaat."
+
+#: free-library/includes/core/class-free-library-setup-run.php:412
+msgid "The setup already gave the roles. Leave them out."
+msgstr "Bij de installatie zijn de rollen al toegekend. Geef geen rollen op."
+
+#. translators: %s: assignment names, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:419
+#, php-format
+msgid "This kind of library has no: %s."
+msgstr "Dit soort bibliotheek kent het volgende niet: %s."
+
+#: free-library/includes/core/class-free-library-setup-run.php:776
+msgid "This library is set up already. Change it in Settings."
+msgstr "Deze bibliotheek is al ingesteld. Wijzigingen maak je in Instellingen."
+
+#: free-library/includes/core/class-free-library-setup-run.php:779
+msgid "The setup is not available on this site."
+msgstr "De installatie is op deze site niet beschikbaar."
+
+#: free-library/includes/core/class-free-library-setup-run.php:792
+msgid "The setup stopped in a state that cannot be continued from here. Settle it on the advanced setup screen."
+msgstr "De installatie is blijven steken in een toestand van waaruit het hier niet verder kan. Los dit op via het scherm voor geavanceerde installatie."
+
+#: free-library/includes/core/class-free-library-setup-run.php:799
+msgid "Only an administrator of the site can set up the library."
+msgstr "Alleen een beheerder van de site kan de bibliotheek instellen."
+
+#: src/setup/wizard/GuidedSetup.tsx:108
+msgid "Your library"
+msgstr "Je bibliotheek"
+
+#: src/setup/wizard/GuidedSetup.tsx:109
+msgid "Two questions, and it is ready."
+msgstr "Twee vragen en klaar."
+
+#: src/setup/wizard/GuidedSetup.tsx:342
+msgid "My library"
+msgstr "Mijn bibliotheek"
+
+#: src/setup/wizard/Quick.tsx:52
+msgid "Where are your books?"
+msgstr "Waar zijn je boeken?"
+
+#. translators: %s: title of a page.
+#: src/setup/wizard/Quick.tsx:59
+#, js-format
+msgid "The catalogue opens on the page “%s”."
+msgstr "De catalogus opent op de pagina ‘%s’."
+
+#: src/setup/wizard/Quick.tsx:62
+msgid "The library gets a page of its own, “Catalogue”."
+msgstr "De bibliotheek krijgt een eigen pagina, ‘Catalogus’."
+
+#: src/setup/wizard/Quick.tsx:63
+msgid "Visitors are asked to sign in and see no titles. Comments are off. You can change all of it later in Settings."
+msgstr "Bezoekers wordt gevraagd in te loggen; titels zien ze niet. Reacties staan uit. Je kunt dit allemaal later wijzigen in Instellingen."
+
+#: src/setup/wizard/Quick.tsx:86
+msgid "Setting up…"
+msgstr "Bezig met instellen…"
+
+#: src/setup/wizard/Quick.tsx:87
+msgid "Set up my library"
+msgstr "Mijn bibliotheek instellen"
+
+#: src/setup/wizard/Quick.tsx:95
+msgid "Decide everything myself"
+msgstr "Alles zelf bepalen"
+
+#: src/setup/wizard/stepNames.ts:5
+msgid "Name and books"
+msgstr "Naam en boeken"
+
+#: free-library/includes/class-free-library-setup-notice.php:54
+msgid "Continue the setup"
+msgstr "Installatie afronden"
+
+#: free-library/includes/core/class-free-library-setup-run.php:133
+msgid "Another setup is under way. Try again in a moment."
+msgstr "Er loopt al een andere installatie. Probeer het zo meteen opnieuw."

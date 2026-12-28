@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:649
+#: free-library/free-library.php:652
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:337
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:747
+#: free-library/free-library.php:750
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:748
+#: free-library/free-library.php:751
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:760
+#: free-library/free-library.php:763
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:780
+#: free-library/free-library.php:783
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:796
+#: free-library/free-library.php:799
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -158,25 +158,26 @@ msgstr ""
 msgid "Google authorization changed. Reload and try again."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:254
-#: free-library/includes/class-free-library-mcp-server.php:262
+#: free-library/includes/class-free-library-mcp-server.php:255
+#: free-library/includes/class-free-library-mcp-server.php:263
 msgid "A WordPress Application Password is required."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:270
+#: free-library/includes/class-free-library-mcp-server.php:271
 msgid "Editorial permissions are required to use the Free Library MCP server."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:3068
+#: free-library/includes/class-free-library-mcp-server.php:3087
 msgid "Translation runs are unavailable."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:4093
+#: free-library/includes/class-free-library-mcp-server.php:4112
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:795
 msgid "The bulk text item workflow has been retired. Use revisioned item relation commands for categories and the complete item edit form for tags."
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:110
+#: free-library/includes/class-free-library-setup-notice.php:54
 msgid "Set up"
 msgstr ""
 
@@ -209,6 +210,38 @@ msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:204
 msgid "You do not have permission to migrate Google OAuth credentials."
+msgstr ""
+
+#: free-library/includes/class-free-library-setup-cli.php:63
+msgid "Say which kind of library it is with --type."
+msgstr ""
+
+#: free-library/includes/class-free-library-setup-cli.php:75
+msgid "Give each role as assignment:role, and each assignment once."
+msgstr ""
+
+#: free-library/includes/class-free-library-setup-cli.php:86
+msgid "The library is set up."
+msgstr ""
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:47
+#, php-format
+msgid "%s is installed. A short setup makes the page for your books and decides who can see them."
+msgstr ""
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:49
+#, php-format
+msgid "The setup of %s is not finished."
+msgstr ""
+
+#: free-library/includes/class-free-library-setup-notice.php:54
+msgid "Continue the setup"
+msgstr ""
+
+#: free-library/includes/class-free-library-setup-notice.php:56
+msgid "Not now"
 msgstr ""
 
 #: free-library/includes/class-free-library-shortcode.php:355
@@ -634,8 +667,9 @@ msgstr ""
 #: src/components/my-library/CreateCollectionDialog.tsx:76
 #: src/components/toc/VersionTocEditor.tsx:474
 #: src/setup/SetupAssistant.tsx:451
-#: src/setup/wizard/Questions.tsx:174
-#: src/setup/wizard/stepNames.ts:9
+#: src/setup/wizard/Questions.tsx:173
+#: src/setup/wizard/Quick.tsx:45
+#: src/setup/wizard/stepNames.ts:12
 msgid "Name"
 msgstr ""
 
@@ -896,19 +930,19 @@ msgstr ""
 msgid "Free Library could not complete this privacy request."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-public-presentation.php:530
+#: free-library/includes/core/class-free-library-public-presentation.php:540
 msgid "The public catalogue presentation command is invalid."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-public-presentation.php:544
+#: free-library/includes/core/class-free-library-public-presentation.php:554
 msgid "The public catalogue presentation changed. Reload it and try again."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-public-presentation.php:553
+#: free-library/includes/core/class-free-library-public-presentation.php:563
 msgid "The public catalogue presentation is malformed and requires administrator attention."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-public-presentation.php:562
+#: free-library/includes/core/class-free-library-public-presentation.php:572
 msgid "The public catalogue presentation could not be safely verified."
 msgstr ""
 
@@ -1099,15 +1133,15 @@ msgstr ""
 msgid "The selected role capabilities changed. Reload and create a fresh adoption preview."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:939
+#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:949
 msgid "Role preparation is unavailable for the host-managed installation profile."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:949
+#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:959
 msgid "The role capability preparation command is invalid."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:958
+#: free-library/includes/core/class-free-library-setup-adoption-role-capability.php:968
 msgid "The setup adoption role state could not be safely verified."
 msgstr ""
 
@@ -1210,6 +1244,110 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-setup-adoption-service.php:2149
 msgid "The selected role capability state changed and cannot be safely continued."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:133
+msgid "Another setup is under way. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:270
+msgid "This is not an answer the setup takes."
+msgstr ""
+
+#. translators: %s: the kinds of library, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:279
+#, php-format
+msgid "Say which kind of library it is: %s."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:282
+msgid "The setup was begun for another kind of library. Go on with that kind, or undo it on the advanced setup screen."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:287
+msgid "Give the library a name of up to 190 characters, in plain text without links."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:290
+msgid "The setup went on under another name. Give that name; it can be changed afterwards in Settings."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:303
+msgid "A private library."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:307
+msgid "Describe the library in a sentence of up to 500 characters, in plain text without links."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:310
+msgid "The setup went on with another description. Leave it out; it can be changed afterwards in Settings."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:317
+#: free-library/includes/core/class-free-library-setup-run.php:322
+msgid "Say who can see it: everyone, readers_sign_in or members."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:325
+msgid "This kind of library does not leave that choice. Leave the audience out."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:327
+msgid "The setup already set who can see the library. Leave the audience out; it can be changed afterwards in Settings."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:377
+msgid "Give \"new\" or the number of a published page that shows the catalogue."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:383
+msgid "The setup already chose the page. Leave it out; it can be changed afterwards in Settings."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:403
+msgid "You may not publish pages here. Give the number of a page that shows the catalogue."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:436
+msgid "Give the roles as assignment and role."
+msgstr ""
+
+#. translators: %s: what somebody does in the library, such as "managers".
+#: free-library/includes/core/class-free-library-setup-run.php:444
+#, php-format
+msgid "Choose a role that this site has for \"%s\"."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:447
+msgid "The setup already gave the roles. Leave them out."
+msgstr ""
+
+#. translators: %s: assignment names, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:454
+#, php-format
+msgid "This kind of library has no: %s."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:457
+#: src/setup/wizard/GuidedSetup.tsx:314
+msgid "Choose a different role for each."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:815
+msgid "This library is set up already. Change it in Settings."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:818
+msgid "The setup is not available on this site."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:831
+msgid "The setup stopped in a state that cannot be continued from here. Settle it on the advanced setup screen."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-setup-run.php:838
+msgid "Only an administrator of the site can set up the library."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-setup-state.php:575
@@ -1344,11 +1482,11 @@ msgstr ""
 #: src/index.tsx:661
 #: src/index.tsx:747
 #: src/setup/SetupAssistant.tsx:352
-#: src/setup/wizard/GuidedSetup.tsx:264
-#: src/setup/wizard/GuidedSetup.tsx:302
-#: src/setup/wizard/GuidedSetup.tsx:308
-#: src/setup/wizard/Questions.tsx:291
-#: src/setup/wizard/Questions.tsx:359
+#: src/setup/wizard/GuidedSetup.tsx:272
+#: src/setup/wizard/GuidedSetup.tsx:310
+#: src/setup/wizard/GuidedSetup.tsx:316
+#: src/setup/wizard/Questions.tsx:290
+#: src/setup/wizard/Questions.tsx:358
 msgid "Loading…"
 msgstr ""
 
@@ -2149,7 +2287,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:910
 #: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:658
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:90
-#: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:316
+#: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:332
 #: free-library/includes/rest-api/class-free-library-rest-share-links-controller.php:106
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:134
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:700
@@ -3402,7 +3540,7 @@ msgstr ""
 msgid "You are not allowed to manage Library settings."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:319
+#: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:335
 msgid "You are not allowed to manage setup."
 msgstr ""
 
@@ -8208,8 +8346,8 @@ msgstr ""
 #: src/components/toc/ItemTableOfContents.tsx:174
 #: src/components/translation/SourceVersionSelect.tsx:147
 #: src/components/translation/TranslationBibliographyPanel.tsx:632
-#: src/setup/wizard/GuidedSetup.tsx:260
-#: src/setup/wizard/GuidedSetup.tsx:455
+#: src/setup/wizard/GuidedSetup.tsx:268
+#: src/setup/wizard/GuidedSetup.tsx:491
 msgid "Try again"
 msgstr ""
 
@@ -10984,7 +11122,7 @@ msgstr ""
 
 #: src/components/invitations/InvitationsManager.tsx:21
 #: src/components/sharing/ShareLinks.tsx:20
-#: src/setup/wizard/failures.ts:44
+#: src/setup/wizard/failures.ts:45
 msgid "That did not work. Try again in a moment."
 msgstr ""
 
@@ -11880,7 +12018,8 @@ msgstr ""
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
 #: src/components/sharing/SharedWork.tsx:75
-#: src/setup/wizard/GuidedSetup.tsx:510
+#: src/setup/wizard/GuidedSetup.tsx:561
+#: src/setup/wizard/Quick.tsx:77
 msgid "Back"
 msgstr ""
 
@@ -12284,7 +12423,7 @@ msgstr ""
 
 #: src/components/manage/CataloguePresentation.tsx:91
 #: src/setup/SetupAssistant.tsx:329
-#: src/setup/wizard/GuidedSetup.tsx:243
+#: src/setup/wizard/GuidedSetup.tsx:251
 msgid "The session changed. Reload before managing setup."
 msgstr ""
 
@@ -18763,7 +18902,7 @@ msgstr ""
 #: src/components/my-library/readingLocator.ts:80
 #: src/components/reader/PdfDisplaySections.tsx:75
 #: src/components/reader/PdfDisplaySections.tsx:122
-#: src/setup/wizard/Questions.tsx:326
+#: src/setup/wizard/Questions.tsx:325
 msgid "Page"
 msgstr ""
 
@@ -19804,7 +19943,7 @@ msgstr ""
 #: src/components/my-library/ContinueReadingStrip.tsx:172
 #: src/components/my-library/SavedBookRow.tsx:126
 #: src/components/my-library/SavedReadingResourceContext.tsx:117
-#: src/setup/wizard/GuidedSetup.tsx:514
+#: src/setup/wizard/GuidedSetup.tsx:565
 msgid "Continue"
 msgstr ""
 
@@ -19818,7 +19957,7 @@ msgstr ""
 
 #: src/components/my-library/CreateCollectionDialog.tsx:103
 #: src/setup/wizard/Questions.tsx:145
-#: src/setup/wizard/stepNames.ts:8
+#: src/setup/wizard/stepNames.ts:11
 msgid "Who can see it"
 msgstr ""
 
@@ -23600,8 +23739,8 @@ msgstr ""
 
 #: src/setup/AdoptionPanel.tsx:595
 #: src/setup/labels.ts:105
-#: src/setup/wizard/Questions.tsx:295
-#: src/setup/wizard/stepNames.ts:11
+#: src/setup/wizard/Questions.tsx:294
+#: src/setup/wizard/stepNames.ts:14
 msgid "Catalogue page"
 msgstr ""
 
@@ -24458,130 +24597,130 @@ msgstr ""
 msgid "Public catalogue copy saved."
 msgstr ""
 
-#: src/setup/validators.ts:1850
+#: src/setup/validators.ts:1851
 msgid "Enter a single-line plain-text public catalogue name without links (maximum 190 bytes)."
 msgstr ""
 
-#: src/setup/validators.ts:1856
+#: src/setup/validators.ts:1857
 msgid "Enter a single-line plain-text public catalogue summary without links (maximum 500 bytes)."
 msgstr ""
 
-#: src/setup/validators.ts:1885
+#: src/setup/validators.ts:1886
 msgid "Choose whether this installation represents a person or an organization."
 msgstr ""
 
-#: src/setup/validators.ts:1890
+#: src/setup/validators.ts:1891
 msgid "Enter a name for this installation."
 msgstr ""
 
-#: src/setup/validators.ts:1892
+#: src/setup/validators.ts:1893
 msgid "Choose a compatibility profile."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:126
+#: src/setup/wizard/answers.ts:129
 msgid "Just for me"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:127
+#: src/setup/wizard/answers.ts:130
 msgid "Private shelves for your own reading."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:131
+#: src/setup/wizard/answers.ts:134
 msgid "For me and people I let in"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:132
+#: src/setup/wizard/answers.ts:135
 msgid "For family, friends or a small group. Each of them needs an account on this site."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:139
+#: src/setup/wizard/answers.ts:142
 msgid "I publish for anyone"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:140
+#: src/setup/wizard/answers.ts:143
 msgid "Your own books and papers, open to the public."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:144
+#: src/setup/wizard/answers.ts:147
 msgid "For an organisation"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:145
+#: src/setup/wizard/answers.ts:148
 msgid "Staff look after it. Members or the public read it."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:154
+#: src/setup/wizard/answers.ts:157
 msgid "Anyone can find and read the books"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:155
+#: src/setup/wizard/answers.ts:158
 msgid "The catalogue and the books are open to everyone."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:159
+#: src/setup/wizard/answers.ts:162
 msgid "Anyone can find the books, and people who sign in read them"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:163
+#: src/setup/wizard/answers.ts:166
 msgid "Visitors see titles and covers. Reading needs an account on this site."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:170
+#: src/setup/wizard/answers.ts:173
 msgid "Only people who sign in can find and read the books"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:171
+#: src/setup/wizard/answers.ts:174
 msgid "Visitors are asked to sign in and see no titles."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:178
+#: src/setup/wizard/answers.ts:181
 msgid "Does everything in the library. Its settings are for administrators of the site."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:185
+#: src/setup/wizard/answers.ts:188
 msgid "Who owns the library"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:190
+#: src/setup/wizard/answers.ts:193
 msgid "Who runs the library"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:195
+#: src/setup/wizard/answers.ts:198
 msgid "Who looks after the catalogue"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:196
+#: src/setup/wizard/answers.ts:199
 msgid "Adds, edits, publishes and removes any book, private ones too, and moderates. Not the settings."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:203
+#: src/setup/wizard/answers.ts:206
 msgid "Who adds their own books"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:204
+#: src/setup/wizard/answers.ts:207
 msgid "Adds books and edits their own. Somebody else publishes them."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:211
+#: src/setup/wizard/answers.ts:214
 msgid "Who takes part"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:212
+#: src/setup/wizard/answers.ts:215
 msgid "Writes notes and comments on what they read."
 msgstr ""
 
 #: src/setup/wizard/Apply.tsx:95
-#: src/setup/wizard/Questions.tsx:242
+#: src/setup/wizard/Questions.tsx:228
 msgid "Folders on this server"
 msgstr ""
 
 #: src/setup/wizard/Apply.tsx:97
-#: src/setup/wizard/Questions.tsx:254
+#: src/setup/wizard/Questions.tsx:240
 msgid "A Nextcloud"
 msgstr ""
 
 #: src/setup/wizard/Apply.tsx:98
-#: src/setup/wizard/Questions.tsx:266
+#: src/setup/wizard/Questions.tsx:252
 msgid "S3 storage"
 msgstr ""
 
@@ -24677,12 +24816,12 @@ msgid "Finishing…"
 msgstr ""
 
 #: src/setup/wizard/Apply.tsx:310
-#: src/setup/wizard/GuidedSetup.tsx:372
+#: src/setup/wizard/GuidedSetup.tsx:410
 msgid "Finish"
 msgstr ""
 
 #: src/setup/wizard/Apply.tsx:322
-#: src/setup/wizard/GuidedSetup.tsx:362
+#: src/setup/wizard/GuidedSetup.tsx:400
 msgid "Undo the changes"
 msgstr ""
 
@@ -24728,130 +24867,138 @@ msgstr ""
 msgid "The guided setup does not work in a network of sites. Use Settings instead."
 msgstr ""
 
-#: src/setup/wizard/failures.ts:22
+#: src/setup/wizard/failures.ts:23
 msgid "Another setup is under way, perhaps in another window. Load this page again."
 msgstr ""
 
-#: src/setup/wizard/failures.ts:34
+#: src/setup/wizard/failures.ts:35
 msgid "Somebody changed these settings in the meantime. The advanced setup shows what is different."
 msgstr ""
 
-#: src/setup/wizard/failures.ts:40
+#: src/setup/wizard/failures.ts:41
 msgid "The setup changed in another window. What you see now is how it stands. Try again."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:66
+#: src/setup/wizard/GuidedSetup.tsx:69
 msgid "What kind of library is this?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:67
+#: src/setup/wizard/GuidedSetup.tsx:70
 msgid "Choose the one that comes closest. It decides what is asked next."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:73
+#: src/setup/wizard/GuidedSetup.tsx:76
 msgid "Who can see it?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:74
+#: src/setup/wizard/GuidedSetup.tsx:77
 msgid "You can change this later in Settings."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:77
+#: src/setup/wizard/GuidedSetup.tsx:80
 msgid "What is it called?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:78
+#: src/setup/wizard/GuidedSetup.tsx:81
 msgid "The name stands at the top of the catalogue."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:81
+#: src/setup/wizard/GuidedSetup.tsx:84
 msgid "Do you have books already?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:82
+#: src/setup/wizard/GuidedSetup.tsx:85
 msgid "Tick what applies, or nothing if you start with an empty library."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:88
+#: src/setup/wizard/GuidedSetup.tsx:91
 msgid "Where does the catalogue live?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:89
+#: src/setup/wizard/GuidedSetup.tsx:92
 msgid "People browse and search the books on a page of your site."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:92
+#: src/setup/wizard/GuidedSetup.tsx:95
 msgid "Who looks after it?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:93
+#: src/setup/wizard/GuidedSetup.tsx:96
 msgid "People keep their accounts. The role they have on this site gains what it may do in the library."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:99
-#: src/setup/wizard/stepNames.ts:13
+#: src/setup/wizard/GuidedSetup.tsx:102
+#: src/setup/wizard/stepNames.ts:16
 msgid "Check and apply"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:277
+#: src/setup/wizard/GuidedSetup.tsx:108
+msgid "Your library"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:109
+msgid "Two questions, and it is ready."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:285
 msgid "Give the library a name."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:279
+#: src/setup/wizard/GuidedSetup.tsx:287
 msgid "This name is too long."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:280
-#: src/setup/wizard/GuidedSetup.tsx:287
+#: src/setup/wizard/GuidedSetup.tsx:288
+#: src/setup/wizard/GuidedSetup.tsx:295
 msgid "Use plain text without links."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:284
+#: src/setup/wizard/GuidedSetup.tsx:292
 msgid "Describe the library in a sentence."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:286
+#: src/setup/wizard/GuidedSetup.tsx:294
 msgid "This description is too long."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:294
+#: src/setup/wizard/GuidedSetup.tsx:302
 msgid "Choose a library type."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:298
+#: src/setup/wizard/GuidedSetup.tsx:306
 msgid "Choose who can see it."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:303
+#: src/setup/wizard/GuidedSetup.tsx:311
 msgid "Choose a role for each."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:306
-msgid "Choose a different role for each."
+#: src/setup/wizard/GuidedSetup.tsx:342
+msgid "My library"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:351
+#: src/setup/wizard/GuidedSetup.tsx:389
 msgid "This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The library type, the name and the description stay. You can then change your answers and apply them again."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:357
+#: src/setup/wizard/GuidedSetup.tsx:395
 msgid "One change was interrupted. It is completed first, and then taken back with the others."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:368
+#: src/setup/wizard/GuidedSetup.tsx:406
 msgid "After this the setup can no longer take its changes back. You change them in Settings instead."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:392
+#: src/setup/wizard/GuidedSetup.tsx:430
 msgid "Setup steps"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:431
+#: src/setup/wizard/GuidedSetup.tsx:467
 msgid "Advanced setup"
 msgstr ""
 
 #: src/setup/wizard/Questions.tsx:40
-#: src/setup/wizard/stepNames.ts:7
+#: src/setup/wizard/stepNames.ts:10
 msgid "Library type"
 msgstr ""
 
@@ -24892,63 +25039,97 @@ msgstr ""
 msgid "A library just for you is private: visitors are asked to sign in and see no titles. For anything else, choose another library type."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:194
+#: src/setup/wizard/Questions.tsx:180
 msgid "Short description"
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:214
+#: src/setup/wizard/Questions.tsx:200
 msgid "One or two sentences for visitors: what is in it?"
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:231
-msgid "Books that you add one by one are kept on this site, in a folder that the library looks after."
-msgstr ""
-
-#: src/setup/wizard/Questions.tsx:236
+#: src/setup/wizard/Questions.tsx:222
 msgid "Where you have books already"
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:243
+#: src/setup/wizard/Questions.tsx:229
 msgid "The library reads the files where they are and suggests what to add."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:255
+#: src/setup/wizard/Questions.tsx:241
 msgid "You sign in to it and choose folders. The books stay there."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:267
+#: src/setup/wizard/Questions.tsx:253
 msgid "A bucket at Amazon, Backblaze, Hetzner or another provider, or on your own server."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:278
+#: src/setup/wizard/Questions.tsx:269
+msgid "Books that you add one by one are kept on this site, in a folder that the library looks after."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:277
 msgid "You choose the folders right after the setup."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:299
+#: src/setup/wizard/Questions.tsx:298
 msgid "Create a new page"
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:300
+#: src/setup/wizard/Questions.tsx:299
 msgid "It is called “Catalogue”. You can rename it like any other page."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:310
+#: src/setup/wizard/Questions.tsx:309
 msgid "Use a page that shows the catalogue already"
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:314
+#: src/setup/wizard/Questions.tsx:313
 msgid "Choose one of your pages."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:391
+#: src/setup/wizard/Questions.tsx:390
 msgid "Choose a role"
 msgstr ""
 
-#: src/setup/wizard/stepNames.ts:10
+#: src/setup/wizard/Quick.tsx:53
+msgid "Where are your books?"
+msgstr ""
+
+#. translators: %s: title of a page.
+#: src/setup/wizard/Quick.tsx:60
+#, js-format
+msgid "The catalogue opens on the page “%s”."
+msgstr ""
+
+#: src/setup/wizard/Quick.tsx:63
+msgid "The library gets a page of its own, “Catalogue”."
+msgstr ""
+
+#: src/setup/wizard/Quick.tsx:64
+msgid "Visitors are asked to sign in and see no titles. Comments are off. You can change all of it later in Settings."
+msgstr ""
+
+#: src/setup/wizard/Quick.tsx:87
+msgid "Setting up…"
+msgstr ""
+
+#: src/setup/wizard/Quick.tsx:88
+msgid "Set up my library"
+msgstr ""
+
+#: src/setup/wizard/Quick.tsx:96
+msgid "Decide everything myself"
+msgstr ""
+
+#: src/setup/wizard/stepNames.ts:5
+msgid "Name and books"
+msgstr ""
+
+#: src/setup/wizard/stepNames.ts:13
 msgid "Where the books are"
 msgstr ""
 
-#: src/setup/wizard/stepNames.ts:12
+#: src/setup/wizard/stepNames.ts:15
 msgid "Who looks after it"
 msgstr ""
 

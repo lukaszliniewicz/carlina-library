@@ -95,7 +95,7 @@ mcp_oauth_manifest_same(
 );
 mcp_oauth_manifest_same( array( 'library.read' ), $class::initial_scopes(), 'Initial consent requests read only.' );
 mcp_oauth_manifest_same(
-	array( 'library_create', 'library_delete', 'library_ensure', 'library_get', 'library_shortcode', 'library_sources', 'library_source_review', 'library_source_checks', 'library_share_links', 'library_invitations', 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_list', 'library_preview', 'library_private_pdf_import', 'library_search', 'library_update', 'library_upload' ),
+	array( 'library_create', 'library_delete', 'library_ensure', 'library_get', 'library_shortcode', 'library_sources', 'library_source_review', 'library_source_checks', 'library_share_links', 'library_invitations', 'library_setup', 'library_toc', 'library_translation_runs', 'library_translation_review', 'library_list', 'library_preview', 'library_private_pdf_import', 'library_search', 'library_update', 'library_upload' ),
 	$class::tool_names(),
 	'Tool names preserve the current advertised set and order.'
 );
@@ -117,6 +117,7 @@ $expected_selectors = array(
 	'library_source_checks'      => array( 'start', 'claim', 'submit', 'release', 'status', 'runs', 'undo', 'picture' ),
 	'library_share_links'        => array( 'list', 'create', 'end', 'end_earlier' ),
 	'library_invitations'        => array( 'list', 'create', 'end' ),
+	'library_setup'              => array( 'status', 'run' ),
 	'library_private_pdf_import' => array( 'preflight', 'stage', 'process', 'finalize', 'status' ),
 );
 $definitions        = $class::definitions();

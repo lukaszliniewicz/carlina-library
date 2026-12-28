@@ -102,8 +102,8 @@ The next steps, roughly in order:
 6. **A library of its own.** A container image and a Docker Compose file with
    everything in it, for people without a WordPress site. It can be
    [built from this repository](docs/CONTAINER.md) and comes with the next
-   release; a ready-made image and a shorter setup follow, later a listing on
-   WordPress.org.
+   release, with a setup of two questions for one person; a ready-made image
+   follows, later a listing on WordPress.org.
 7. **Sharing.** Links with a name and an end for people without an account,
    invitations, and comments that can wait for approval or be off. This comes
    with the next release.
@@ -158,23 +158,38 @@ at once. Without it this happens when somebody next opens wp-admin.
 
 ### Setting it up
 
-After activation, follow the plugin's **Set up** link in the list of plugins (or
-go to `/?free_library_manage=1&tab=settings&section=setup` on your site).
+After activation, a notice on the Dashboard and in the list of plugins leads to
+the setup. (It is also at `/?free_library_manage=1&tab=settings&section=setup` on
+your site.)
 
 ![The guided setup asking for the library type](docs/images/setup.png)
 
-Seven short questions cover the library type, who can see it, its name, where
-you have books already, the catalogue page and the roles that look after it.
-Nothing on your site changes before the last one, where each change has its own
-button. You can stop and come back later, and until you finish you can take back
-everything but the library type, the name and the description.
+For a library **just for you** it asks for the name and where your books are, and
+one button does the rest: visitors have to sign in, comments are off, and the
+catalogue gets a page. All of it can be changed in the settings, and "Decide
+everything myself" leads to every question.
+
+For the other types, seven short questions cover the library type, who can see
+it, its name, where you have books already, the catalogue page and the roles that
+look after it. Nothing on your site changes before the last one, where each
+change has its own button. You can stop and come back later, and until you finish
+you can take back everything but the library type, the name and the description.
+
+The same setup in one command, for scripts and assistants, while a library is
+not set up yet:
+
+```bash
+wp free-library setup --type=personal_vault --name="My library" --user=<administrator>
+```
 
 **Advanced setup** shows the same changes in full, with what each preset does and
 where a change stands. Running the setup again on a library that is already set
 up adjusts it without replacing anything.
 
 The catalogue lives on an ordinary page with the `[free_library]` shortcode; the
-setup can create that page or use one you already have. Then add your first
+setup can create that page or use one you already have. It can also be your
+site's front page: it keeps its own address then, and the start address leads
+there. Then add your first
 items, or look books up by ISBN, and arrange them in collections. A new library
 publishes nothing until you open something up.
 

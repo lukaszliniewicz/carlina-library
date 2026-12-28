@@ -213,6 +213,9 @@ php_tests=(
   tests/source-secret-native-primitive-regression.php
   tests/source-registry.test.php
   tests/setup-state-contract.test.php
+  tests/setup-run.test.php
+  tests/setup-cli.test.php
+  tests/setup-notice.test.php
   tests/public-presentation-contract.test.php
   tests/catalogue-site-text.test.php
   tests/setup-preview-rest-contract.test.php

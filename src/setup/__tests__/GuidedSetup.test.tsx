@@ -10,6 +10,7 @@ import type {
     PresetDescriptor,
     PresetSchema,
     SetupApiClient,
+    SetupRun,
     SetupState,
     Visibility,
 } from '../types';
@@ -170,9 +171,41 @@ class Site {
         return spent.command_version === 3 ? { ...spent, issued_action: null } : spent;
     }
 
+    /** Whether the setup was finished, or is in a state nobody knows. */
+    end: 'finished' | 'stuck' | null = null;
+    /** What was asked of the setup in one go. */
+    asked: unknown[] = [];
+    /** Until when the setup in one go takes. */
+    busy: Promise<void> = Promise.resolve();
+
+    private standing(): SetupRun {
+        const begun = this.operation || this.state.installation.setup_status === 'configured';
+        const pages = this.pages.map(({ page_id: id, title }) => ({ id, title }));
+        return {
+            status: this.end ?? (begun ? 'begun' : 'open'),
+            type: this.operation?.preset_id ?? null,
+            name: this.presentation?.catalogue_name ?? null,
+            page: this.end === 'finished' ? { id: 40, title: 'Catalogue' } : null,
+            defaultPage: pages.find(({ id }) => id === this.catalogue) ?? pages[0] ?? null,
+        };
+    }
+
     client(): SetupApiClient {
         const served: Partial<SetupApiClient> = {
             isCurrent: () => true,
+            getRun: async () => this.standing(),
+            runSetup: async (answers) => {
+                this.asked.push(answers);
+                await this.busy;
+                this.state = {
+                    ...this.state,
+                    installation: { ...this.state.installation, setup_status: 'configured' },
+                };
+                this.presentation = { catalogue_name: answers.name, catalogue_summary: 'Private.' };
+                this.called('run');
+                this.end = 'finished';
+                return this.standing();
+            },
             getState: async () => this.state,
             getPresets: async () => PRESETS,
             getPresentation: async () => ({
@@ -606,10 +639,115 @@ test('every answer is asked for before anything changes, and each change is appl
     expect(window.sessionStorage.length).toBe(0);
 });
 
-test('a kind that leaves no choice is told, and sent as the default of the server', async () => {
+const links = () => [...host.querySelectorAll('a')].map((each) => each.textContent);
+/** Every question, for a library that needs only two. */
+const decideAll = async () => {
+    await pick('Just for me');
+    await press('Continue');
+    await press('Decide everything myself');
+};
+
+test('a library for one person is ready after two questions and one button', async () => {
     await open();
     await pick('Just for me');
     await press('Continue');
+    expect(title()).toBe('Your library');
+    expect(host.querySelectorAll('nav li')).toHaveLength(2);
+    expect(host.textContent).toContain('a page of its own, “Catalogue”');
+    await type('Name', '');
+    await press('Set up my library');
+    expect(host.textContent).toContain('Give the library a name.');
+    expect(host.querySelector('input')?.matches(':focus')).toBe(true);
+    expect(site.asked).toEqual([]);
+    await type('Name', 'Mine');
+    await pick('A Nextcloud');
+    await press('Set up my library');
+    expect(site.asked).toEqual([{ type: 'personal_vault', name: 'Mine' }]);
+    expect(site.calls).toEqual(['run']);
+    expect(mockConfirm).not.toHaveBeenCalled();
+    expect(title()).toBe('Mine is ready');
+    expect(buttons().map((each) => each.textContent)).toEqual(['Connect your Nextcloud']);
+    expect(links()).toEqual(['Open the catalogue']);
+    expect(finished).toHaveBeenCalledTimes(1);
+    expect(window.sessionStorage.length).toBe(0);
+});
+
+test('it has a name to begin with, and says which page the catalogue has', async () => {
+    site.pages = PAGES;
+    await open();
+    await pick('Just for me');
+    await press('Continue');
+    expect(host.querySelector('input')?.value).toBe('My library');
+    expect(host.textContent).toContain(`The catalogue opens on the page “${PAGES[0]!.title}”.`);
+    site.catalogue = PAGES[1]!.page_id;
+    await reopen();
+    expect(host.textContent).toContain(`The catalogue opens on the page “${PAGES[1]!.title}”.`);
+});
+
+test('the name stands still while the library is set up', async () => {
+    let ready = () => {};
+    site.busy = new Promise((resolve) => (ready = resolve));
+    await open();
+    await pick('Just for me');
+    await press('Continue');
+    await press('Set up my library');
+    expect(buttons().some((each) => each.textContent === 'Setting up…')).toBe(true);
+    expect(host.querySelector('input')?.readOnly).toBe(true);
+    await act(async () => ready());
+    expect(title()).toBe('My library is ready');
+});
+
+test('answers from before there was a short way keep all of their questions', async () => {
+    await open();
+    await pick('Just for me');
+    await press('Continue');
+    const kept = JSON.parse(window.sessionStorage.getItem('free-library-guided-setup')!);
+    delete kept.answers.detailed;
+    window.sessionStorage.setItem('free-library-guided-setup', JSON.stringify(kept));
+    await reopen();
+    expect(host.querySelectorAll('nav li')).toHaveLength(7);
+});
+
+test('a setup that broke off goes on with the same button, also after the page was left', async () => {
+    await open();
+    await pick('Just for me');
+    await press('Continue');
+    await type('Name', 'Mine');
+    site.fail = { call: 'run', error: refuse('down', 503) };
+    await press('Set up my library');
+    expect(alerts()).toBe('That did not work. Try again in a moment.');
+    expect(title()).toBe('Your library');
+    await reopen();
+    expect(title()).toBe('Your library');
+    expect(host.querySelector('input')?.value).toBe('Mine');
+    await press('Set up my library');
+    expect(site.asked).toHaveLength(2);
+    expect(title()).toBe('Mine is ready');
+});
+
+test('a state that nobody knows leads to the advanced setup', async () => {
+    await open();
+    await pick('Just for me');
+    await press('Continue');
+    site.fail = { call: 'run', error: refuse('free_library_setup_stuck') };
+    site.end = 'stuck';
+    await press('Set up my library');
+    await press('Open the advanced setup');
+    expect(advanced).toHaveBeenCalled();
+});
+
+test('a library that is set up already is asked everything', async () => {
+    site.end = 'finished';
+    await open();
+    await pick('Just for me');
+    await press('Continue');
+    expect(title()).toBe('Who can see it?');
+    expect(host.querySelectorAll('nav li')).toHaveLength(7);
+});
+
+test('a kind that leaves no choice is told, and sent as the default of the server', async () => {
+    await open();
+    await decideAll();
     expect(host.querySelectorAll('input[type="radio"]')).toHaveLength(0);
     expect(host.textContent).toContain('A library just for you is private');
     expect(host.textContent).toContain('Sign in to see the books.');
@@ -637,9 +775,9 @@ test.each([
 
 test('a name is needed, in plain text', async () => {
     await open();
-    await pick('Just for me');
+    await decideAll();
     await press('Continue');
-    await press('Continue');
+    await type('Name', '');
     await press('Continue');
     expect(title()).toBe('What is it called?');
     expect(host.textContent).toContain('Give the library a name.');
@@ -972,8 +1110,7 @@ test('a page that did not load is told, and loaded on request', async () => {
 test('the end leads to the books somebody has, or says what the host has to allow first', async () => {
     const finish = async () => {
         await open();
-        await pick('Just for me');
-        await press('Continue');
+        await decideAll();
         await press('Continue');
         await type('Name', 'Mine');
         await type('Short description', 'Novels.');

@@ -1,6 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import type { Step } from './answers';
 
+/** What the short way asks in one page. */
+export const quickName = (): string => __('Name and books', 'free-library');
+
 /** What a question is called in the list of steps and among the answers. */
 export const stepName = (step: Step): string =>
     ({

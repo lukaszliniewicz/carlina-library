@@ -541,7 +541,8 @@ can declare with `add_theme_support()`:
 - `carlina-library-account-menu`: the application's bar gets the person's own links
   (`Free_Library_Account_Menu`, `AccountMenu.tsx`), or "Log in" for a visitor.
 - `carlina-library-start-page`: the bare start address and a login without a destination lead to
-  the catalogue (`Free_Library_Start_Page`).
+  the catalogue (`Free_Library_Start_Page`). Where the catalogue is the site's front page, the same
+  class keeps the page's own address and leads the start address there, under any theme (ADR-0215).
 
 Without these declarations nothing changes, so a site with a header of its own never shows two
 menus. The theme is not part of the plugin ZIP; `npm run zip:theme` packs it from the commit.

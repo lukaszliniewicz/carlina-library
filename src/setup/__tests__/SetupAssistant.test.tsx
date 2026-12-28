@@ -731,6 +731,8 @@ const deferred = <T,>() => {
 
 const createClient = (overrides: Partial<SetupApiClient> = {}): SetupApiClient => ({
     isCurrent: () => true,
+    getRun: async () => ({ status: 'open', type: null, name: null, page: null, defaultPage: null }),
+    runSetup: async () => Promise.reject(new Error('The advanced setup goes step by step.')),
     getState: async () => state(),
     getPresentation: async () => publicPresentationState(),
     getPresets: async () => presets(),

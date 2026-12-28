@@ -23615,3 +23615,180 @@ msgstr "szünetel: ez nincs közzétéve, vagy a hivatkozás készítője már n
 #: src/components/manage/PendingComments.tsx:105
 msgid "The comment has changed in the meantime. Read it again before you approve it."
 msgstr "A hozzászólás időközben megváltozott. Olvassa el újra, mielőtt jóváhagyja."
+
+#: free-library/includes/class-free-library-setup-cli.php:63
+msgid "Say which kind of library it is with --type."
+msgstr "A --type kapcsolóval adja meg, milyen típusú a könyvtár."
+
+#: free-library/includes/class-free-library-setup-cli.php:75
+msgid "Give each role as assignment:role, and each assignment once."
+msgstr "Minden szerepkört assignment:role alakban adjon meg, és minden assignment csak egyszer szerepeljen."
+
+#: free-library/includes/class-free-library-setup-cli.php:86
+msgid "The library is set up."
+msgstr "A könyvtár beállítása elkészült."
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:47
+#, php-format
+msgid "%s is installed. A short setup makes the page for your books and decides who can see them."
+msgstr "%s telepítve. Egy rövid beállítás létrehozza a könyvei oldalát, és eldönti, ki láthatja őket."
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:49
+#, php-format
+msgid "The setup of %s is not finished."
+msgstr "Még nem fejeződött be a beállítás: %s."
+
+#: free-library/includes/class-free-library-setup-notice.php:56
+msgid "Not now"
+msgstr "Most nem"
+
+#: free-library/includes/core/class-free-library-setup-run.php:240
+msgid "This is not an answer the setup takes."
+msgstr "Ezt a választ a beállítás nem fogadja el."
+
+#. translators: %s: the kinds of library, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:249
+#, php-format
+msgid "Say which kind of library it is: %s."
+msgstr "Adja meg, milyen típusú a könyvtár: %s."
+
+#: free-library/includes/core/class-free-library-setup-run.php:252
+msgid "The setup was begun for another kind of library. Go on with that kind, or undo it on the advanced setup screen."
+msgstr "A beállítás másik könyvtártípussal indult. Folytassa azzal a típussal, vagy vonja vissza a haladó beállítási képernyőn."
+
+#: free-library/includes/core/class-free-library-setup-run.php:257
+msgid "Give the library a name of up to 190 characters, in plain text without links."
+msgstr "Adjon a könyvtárnak legfeljebb 190 karakteres nevet, egyszerű szövegként, linkek nélkül."
+
+#: free-library/includes/core/class-free-library-setup-run.php:260
+msgid "The setup went on under another name. Give that name; it can be changed afterwards in Settings."
+msgstr "A beállítás más névvel haladt tovább. Azt a nevet adja meg; később a Beállításokban módosítható."
+
+#: free-library/includes/core/class-free-library-setup-run.php:273
+msgid "A private library."
+msgstr "Magánkönyvtár."
+
+#: free-library/includes/core/class-free-library-setup-run.php:277
+msgid "Describe the library in a sentence of up to 500 characters, in plain text without links."
+msgstr "Írja le a könyvtárat egy legfeljebb 500 karakteres mondatban, egyszerű szövegként, linkek nélkül."
+
+#: free-library/includes/core/class-free-library-setup-run.php:280
+msgid "The setup went on with another description. Leave it out; it can be changed afterwards in Settings."
+msgstr "A beállítás más leírással haladt tovább. Ne adjon meg leírást; később a Beállításokban módosítható."
+
+#: free-library/includes/core/class-free-library-setup-run.php:287
+#: free-library/includes/core/class-free-library-setup-run.php:292
+msgid "Say who can see it: everyone, readers_sign_in or members."
+msgstr "Adja meg, ki láthatja: everyone, readers_sign_in vagy members."
+
+#: free-library/includes/core/class-free-library-setup-run.php:295
+msgid "This kind of library does not leave that choice. Leave the audience out."
+msgstr "Ennél a könyvtártípusnál ez nem választható. Ne adja meg, ki láthatja."
+
+#: free-library/includes/core/class-free-library-setup-run.php:297
+msgid "The setup already set who can see the library. Leave the audience out; it can be changed afterwards in Settings."
+msgstr "A beállítás során már eldőlt, ki láthatja a könyvtárat. Ezt ne adja meg újra; később a Beállításokban módosítható."
+
+#: free-library/includes/core/class-free-library-setup-run.php:346
+msgid "Give \"new\" or the number of a published page that shows the catalogue."
+msgstr "Adja meg a \"new\" értéket, vagy egy olyan közzétett oldal számát, amely megjeleníti a katalógust."
+
+#: free-library/includes/core/class-free-library-setup-run.php:352
+msgid "The setup already chose the page. Leave it out; it can be changed afterwards in Settings."
+msgstr "A beállítás során már kiválasztották az oldalt. Ne adja meg újra; később a Beállításokban módosítható."
+
+#: free-library/includes/core/class-free-library-setup-run.php:372
+msgid "You may not publish pages here. Give the number of a page that shows the catalogue."
+msgstr "Itt nem tehet közzé oldalakat. Adja meg egy olyan oldal számát, amely megjeleníti a katalógust."
+
+#: free-library/includes/core/class-free-library-setup-run.php:401
+msgid "Give the roles as assignment and role."
+msgstr "A szerepköröket assignment és role párokban adja meg."
+
+#. translators: %s: what somebody does in the library, such as "managers".
+#: free-library/includes/core/class-free-library-setup-run.php:409
+#, php-format
+msgid "Choose a role that this site has for \"%s\"."
+msgstr "Válasszon ehhez olyan szerepkört, amely létezik ezen a webhelyen: „%s”."
+
+#: free-library/includes/core/class-free-library-setup-run.php:412
+msgid "The setup already gave the roles. Leave them out."
+msgstr "A beállítás során már kiosztották a szerepköröket. Ne adja meg őket újra."
+
+#. translators: %s: assignment names, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:419
+#, php-format
+msgid "This kind of library has no: %s."
+msgstr "Ennél a könyvtártípusnál nincs ilyen: %s."
+
+#: free-library/includes/core/class-free-library-setup-run.php:776
+msgid "This library is set up already. Change it in Settings."
+msgstr "Ez a könyvtár már be van állítva. A Beállításokban módosíthatja."
+
+#: free-library/includes/core/class-free-library-setup-run.php:779
+msgid "The setup is not available on this site."
+msgstr "A beállítás ezen a webhelyen nem érhető el."
+
+#: free-library/includes/core/class-free-library-setup-run.php:792
+msgid "The setup stopped in a state that cannot be continued from here. Settle it on the advanced setup screen."
+msgstr "A beállítás olyan állapotban állt le, amelyből itt nem folytatható. Rendezze a haladó beállítási képernyőn."
+
+#: free-library/includes/core/class-free-library-setup-run.php:799
+msgid "Only an administrator of the site can set up the library."
+msgstr "A könyvtárat csak a webhely rendszergazdája állíthatja be."
+
+#: src/setup/wizard/GuidedSetup.tsx:108
+msgid "Your library"
+msgstr "Az Ön könyvtára"
+
+#: src/setup/wizard/GuidedSetup.tsx:109
+msgid "Two questions, and it is ready."
+msgstr "Két kérdés, és kész is."
+
+#: src/setup/wizard/GuidedSetup.tsx:342
+msgid "My library"
+msgstr "Saját könyvtár"
+
+#: src/setup/wizard/Quick.tsx:52
+msgid "Where are your books?"
+msgstr "Hol vannak a könyvei?"
+
+#. translators: %s: title of a page.
+#: src/setup/wizard/Quick.tsx:59
+#, js-format
+msgid "The catalogue opens on the page “%s”."
+msgstr "A katalógus ezen az oldalon nyílik meg: „%s”."
+
+#: src/setup/wizard/Quick.tsx:62
+msgid "The library gets a page of its own, “Catalogue”."
+msgstr "A könyvtár saját oldalt kap „Katalógus” címmel."
+
+#: src/setup/wizard/Quick.tsx:63
+msgid "Visitors are asked to sign in and see no titles. Comments are off. You can change all of it later in Settings."
+msgstr "A látogatóknak be kell jelentkezniük, addig egyetlen címet sem látnak. A hozzászólások ki vannak kapcsolva. Mindezt később a Beállításokban módosíthatja."
+
+#: src/setup/wizard/Quick.tsx:86
+msgid "Setting up…"
+msgstr "Beállítás folyamatban…"
+
+#: src/setup/wizard/Quick.tsx:87
+msgid "Set up my library"
+msgstr "Könyvtáram beállítása"
+
+#: src/setup/wizard/Quick.tsx:95
+msgid "Decide everything myself"
+msgstr "Mindent magam döntök el"
+
+#: src/setup/wizard/stepNames.ts:5
+msgid "Name and books"
+msgstr "Név és könyvek"
+
+#: free-library/includes/class-free-library-setup-notice.php:54
+msgid "Continue the setup"
+msgstr "Beállítás folytatása"
+
+#: free-library/includes/core/class-free-library-setup-run.php:133
+msgid "Another setup is under way. Try again in a moment."
+msgstr "Már folyamatban van egy másik beállítás. Próbálja meg újra egy kis idő múlva."

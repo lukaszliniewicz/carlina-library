@@ -55,7 +55,7 @@ foreach ( array( 'library_update', 'library_upload', 'library_toc', 'library_tra
 mcp_assert( false === $tools_by_name['library_get']['annotations']['destructiveHint'], 'Read-only tools stay non-destructive.' );
 
 // LIB-R-182 / LIB-R-183 / LIB-R-372 / LIB-R-500: preview targets come from one manifest list.
-mcp_assert( 13 === count( Free_Library_MCP_Operation_Manifest::preview_targets() ), 'The preview target constant should include translation review writes.' );
+mcp_assert( 14 === count( Free_Library_MCP_Operation_Manifest::preview_targets() ), 'The preview target constant should include translation review writes.' );
 mcp_assert( in_array( 'library_translation_review', $tools_by_name['library_preview']['inputSchema']['properties']['tool']['enum'], true ), 'library_preview should advertise translation-review write previews.' );
 $review_preview = $r2_call( 'library_preview', array(
 	'tool'      => 'library_translation_review',

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "hi_IN",
-  "po_sha256": "861f742aea1b920ca0411b5c7f30cf9cdddf28aa912fab77a1787fb87e29d30e",
+  "po_sha256": "67a834825c722d802129e9f8bb1b86c27d2bd6db144e733b75d5bc721bbce96b",
   "nplurals": 2,
   "entries": [
     {
@@ -2127,6 +2127,23 @@
         "js-format"
       ],
       "msgstr": "लिंक “%s” बंद करें? जिनके पास यह है, वे इससे अब कुछ नहीं खोल पाएँगे।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "09d27c92eb",
+      "msgctxt": null,
+      "msgid": "Choose a role that this site has for \"%s\".",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: what somebody does in the library, such as \"managers\"."
+      ],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "\"%s\" के लिए कोई ऐसी भूमिका चुनें जो इस साइट पर मौजूद हो।",
       "msgstr_plural": null
     },
     {
@@ -4835,6 +4852,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "171b04949e",
+      "msgctxt": null,
+      "msgid": "Give the library a name of up to 190 characters, in plain text without links.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "लाइब्रेरी को अधिकतम 190 वर्णों का नाम दें, सादे पाठ में और बिना लिंक के।",
+      "msgstr_plural": null
+    },
+    {
       "id": "1744b96470",
       "msgctxt": null,
       "msgid": "Network",
@@ -5628,6 +5658,19 @@
       ],
       "flags": [],
       "msgstr": "लाइब्रेरी आइटम पर नई समीक्षा जोड़ी गई",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1ad8428627",
+      "msgctxt": null,
+      "msgid": "Your library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/GuidedSetup.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपकी लाइब्रेरी",
       "msgstr_plural": null
     },
     {
@@ -7820,6 +7863,19 @@
       ],
       "flags": [],
       "msgstr": "पृष्ठ सीमा",
+      "msgstr_plural": null
+    },
+    {
+      "id": "25a2a59b74",
+      "msgctxt": null,
+      "msgid": "The setup already chose the page. Leave it out; it can be changed afterwards in Settings.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "सेटअप में पेज पहले ही चुना जा चुका है। पेज न दें; इसे बाद में सेटिंग्स में बदला जा सकता है।",
       "msgstr_plural": null
     },
     {
@@ -13131,6 +13187,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3c9d1626da",
+      "msgctxt": null,
+      "msgid": "The setup was begun for another kind of library. Go on with that kind, or undo it on the advanced setup screen.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "सेटअप किसी और प्रकार की लाइब्रेरी के लिए शुरू किया गया था। उसी प्रकार के साथ आगे बढ़ें, या उन्नत सेटअप स्क्रीन पर उसे पूर्ववत करें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "3cc097d2df",
       "msgctxt": null,
       "msgid": "The collection list could not be refreshed.",
@@ -15788,6 +15857,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "48c6fe4bb4",
+      "msgctxt": null,
+      "msgid": "Give each role as assignment:role, and each assignment once.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/class-free-library-setup-cli.php"
+      ],
+      "flags": [],
+      "msgstr": "हर भूमिका assignment:role के रूप में दें, और हर assignment सिर्फ़ एक बार।",
+      "msgstr_plural": null
+    },
+    {
       "id": "48dc76dfa2",
       "msgctxt": null,
       "msgid": "Issue",
@@ -16636,6 +16718,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4d916e7323",
+      "msgctxt": null,
+      "msgid": "This kind of library does not leave that choice. Leave the audience out.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "इस प्रकार की लाइब्रेरी में यह विकल्प नहीं होता। यह न बताएँ कि इसे कौन देख सकता है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "4d92f2dcb6",
       "msgctxt": null,
       "msgid": "Search library…",
@@ -17039,6 +17134,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4f04a62302",
+      "msgctxt": null,
+      "msgid": "Decide everything myself",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/Quick.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सब कुछ खुद तय करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "4f11658d7f",
       "msgctxt": null,
       "msgid": "You can invite people with a link.",
@@ -17374,6 +17482,23 @@
       ],
       "flags": [],
       "msgstr": "लोकल स्टोरेज संदर्भ अमान्य है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5077cb60e3",
+      "msgctxt": null,
+      "msgid": "The catalogue opens on the page “%s”.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of a page."
+      ],
+      "files": [
+        "src/setup/wizard/Quick.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "कैटलॉग “%s” पेज पर खुलता है।",
       "msgstr_plural": null
     },
     {
@@ -18779,6 +18904,36 @@
       ],
       "flags": [],
       "msgstr": "बुकमार्क अनुरोध अमान्य है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "579126270c",
+      "msgctxt": null,
+      "msgid": "Give \"new\" or the number of a published page that shows the catalogue.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "\"new\" लिखें, या कैटलॉग दिखाने वाले किसी प्रकाशित पेज का नंबर दें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5794f8ce19",
+      "msgctxt": null,
+      "msgid": "%s is installed. A short setup makes the page for your books and decides who can see them.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the product."
+      ],
+      "files": [
+        "free-library/includes/class-free-library-setup-notice.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "%s इंस्टॉल हो गया है। एक छोटे-से सेटअप में आपकी पुस्तकों के लिए पेज बन जाता है और तय हो जाता है कि उन्हें कौन देख सकता है।",
       "msgstr_plural": null
     },
     {
@@ -20509,6 +20664,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6055259b7a",
+      "msgctxt": null,
+      "msgid": "Set up my library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/Quick.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मेरी लाइब्रेरी सेट अप करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "60605e45ec",
       "msgctxt": null,
       "msgid": "Save Draft",
@@ -20565,6 +20733,19 @@
       ],
       "flags": [],
       "msgstr": "यह फ़ील्ड यहाँ संपादित नहीं की जा सकती।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "609c338169",
+      "msgctxt": null,
+      "msgid": "Visitors are asked to sign in and see no titles. Comments are off. You can change all of it later in Settings.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/Quick.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आगंतुकों से साइन इन करने को कहा जाता है और उन्हें कोई शीर्षक नहीं दिखता। टिप्पणियाँ बंद हैं। यह सब आप बाद में सेटिंग्स में बदल सकते हैं।",
       "msgstr_plural": null
     },
     {
@@ -21647,6 +21828,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "64ec322c6b",
+      "msgctxt": null,
+      "msgid": "This is not an answer the setup takes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "सेटअप यह जवाब स्वीकार नहीं करता।",
+      "msgstr_plural": null
+    },
+    {
       "id": "64ef99266d",
       "msgctxt": null,
       "msgid": "Taken from the list “%1$s” by %2$s on %3$s.",
@@ -22681,6 +22875,19 @@
       ],
       "flags": [],
       "msgstr": "EPUB mimetype अमान्य है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6a10472e57",
+      "msgctxt": null,
+      "msgid": "Describe the library in a sentence of up to 500 characters, in plain text without links.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "लाइब्रेरी के बारे में अधिकतम 500 वर्णों का एक वाक्य लिखें, सादे पाठ में और बिना लिंक के।",
       "msgstr_plural": null
     },
     {
@@ -25480,6 +25687,19 @@
       ],
       "flags": [],
       "msgstr": "टिप्पणी की सामग्री",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7649caef38",
+      "msgctxt": null,
+      "msgid": "The setup is not available on this site.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "इस साइट पर सेटअप उपलब्ध नहीं है।",
       "msgstr_plural": null
     },
     {
@@ -28603,6 +28823,19 @@
       ]
     },
     {
+      "id": "84648c6f2f",
+      "msgctxt": null,
+      "msgid": "A private library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "एक निजी लाइब्रेरी।",
+      "msgstr_plural": null
+    },
+    {
       "id": "848277b11a",
       "msgctxt": null,
       "msgid": "We will securely inspect the book package, fill empty fields, add its authors, and use its cover when available. Anything you already entered stays untouched.",
@@ -29130,6 +29363,19 @@
       ],
       "flags": [],
       "msgstr": "वीडियो प्लेयर लोड हो रहा है…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "87afc5b7ba",
+      "msgctxt": null,
+      "msgid": "Two questions, and it is ready.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/GuidedSetup.tsx"
+      ],
+      "flags": [],
+      "msgstr": "बस दो सवाल, और लाइब्रेरी तैयार।",
       "msgstr_plural": null
     },
     {
@@ -30199,6 +30445,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8cd870fe38",
+      "msgctxt": null,
+      "msgid": "You may not publish pages here. Give the number of a page that shows the catalogue.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "आपको यहाँ पेज प्रकाशित करने की अनुमति नहीं है। कैटलॉग दिखाने वाले किसी पेज का नंबर दें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "8cf8a7f7ab",
       "msgctxt": "translation review",
       "msgid": "Closed.",
@@ -30988,6 +31247,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "90aa4f3812",
+      "msgctxt": null,
+      "msgid": "The setup stopped in a state that cannot be continued from here. Settle it on the advanced setup screen.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "सेटअप ऐसी स्थिति में रुक गया है जहाँ से उसे यहाँ आगे नहीं बढ़ाया जा सकता। इसे उन्नत सेटअप स्क्रीन पर सुलझाएँ।",
+      "msgstr_plural": null
+    },
+    {
       "id": "90b04aca17",
       "msgctxt": null,
       "msgid": "Saved location",
@@ -31300,6 +31572,19 @@
       ],
       "flags": [],
       "msgstr": "जाँचे जाने वाले संस्करण",
+      "msgstr_plural": null
+    },
+    {
+      "id": "925c3c1133",
+      "msgctxt": null,
+      "msgid": "The setup already set who can see the library. Leave the audience out; it can be changed afterwards in Settings.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "सेटअप में पहले ही तय हो चुका है कि लाइब्रेरी कौन देख सकता है। इसे दोबारा न बताएँ; इसे बाद में सेटिंग्स में बदला जा सकता है।",
       "msgstr_plural": null
     },
     {
@@ -31665,6 +31950,19 @@
       ],
       "flags": [],
       "msgstr": "लोकेटर JSON डेटा होना चाहिए।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "94017bbe5d",
+      "msgctxt": null,
+      "msgid": "Say who can see it: everyone, readers_sign_in or members.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "बताएँ कि इसे कौन देख सकता है: everyone, readers_sign_in या members।",
       "msgstr_plural": null
     },
     {
@@ -32749,6 +33047,19 @@
       ],
       "flags": [],
       "msgstr": "चयनित पैरेंट से आइटम पदानुक्रम में चक्र बन जाएगा।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "99347a5280",
+      "msgctxt": null,
+      "msgid": "Name and books",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/stepNames.ts"
+      ],
+      "flags": [],
+      "msgstr": "नाम और पुस्तकें",
       "msgstr_plural": null
     },
     {
@@ -34265,6 +34576,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a0881abd14",
+      "msgctxt": null,
+      "msgid": "The library is set up.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/class-free-library-setup-cli.php"
+      ],
+      "flags": [],
+      "msgstr": "लाइब्रेरी का सेटअप पूरा हो गया।",
+      "msgstr_plural": null
+    },
+    {
       "id": "a0a36760b7",
       "msgctxt": null,
       "msgid": "%d file",
@@ -34347,6 +34671,19 @@
       ],
       "flags": [],
       "msgstr": "सुरक्षित किया गया स्टेज कवर सत्यापित नहीं किया जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a0e63d7c71",
+      "msgctxt": null,
+      "msgid": "Not now",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/class-free-library-setup-notice.php"
+      ],
+      "flags": [],
+      "msgstr": "अभी नहीं",
       "msgstr_plural": null
     },
     {
@@ -34598,6 +34935,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a22aad7ba1",
+      "msgctxt": null,
+      "msgid": "This library is set up already. Change it in Settings.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "यह लाइब्रेरी पहले ही सेट अप हो चुकी है। बदलाव सेटिंग्स में करें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "a23ceee9c0",
       "msgctxt": null,
       "msgid": "Your session changed. Reload before choosing an image.",
@@ -34634,6 +34984,19 @@
       ],
       "flags": [],
       "msgstr": "हो सकता है कि लिंक गलत टाइप हुआ हो, या आइटम कहीं और ले जाया गया हो या हटा दिया गया हो। कैटलॉग में खोजकर देखें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a251f4439c",
+      "msgctxt": null,
+      "msgid": "Say which kind of library it is with --type.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/class-free-library-setup-cli.php"
+      ],
+      "flags": [],
+      "msgstr": "--type से बताएँ कि यह किस प्रकार की लाइब्रेरी है।",
       "msgstr_plural": null
     },
     {
@@ -35626,6 +35989,19 @@
       ],
       "flags": [],
       "msgstr": "उदाहरण के लिए: Kobo, या फ़ोन",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a6e2cf2be5",
+      "msgctxt": null,
+      "msgid": "Give the roles as assignment and role.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "भूमिकाएँ assignment और role के रूप में दें।",
       "msgstr_plural": null
     },
     {
@@ -37030,6 +37406,23 @@
       ],
       "flags": [],
       "msgstr": "खोज रुक गई।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "acf7e6858b",
+      "msgctxt": null,
+      "msgid": "This kind of library has no: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: assignment names, separated by commas."
+      ],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "इस प्रकार की लाइब्रेरी में ये नहीं हैं: %s।",
       "msgstr_plural": null
     },
     {
@@ -40337,6 +40730,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "bd7ab2ea32",
+      "msgctxt": null,
+      "msgid": "The setup already gave the roles. Leave them out.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "सेटअप में भूमिकाएँ पहले ही दी जा चुकी हैं। भूमिकाएँ न दें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "bd813980d8",
       "msgctxt": "translation review",
       "msgid": "%1$s, part %2$d of %3$d",
@@ -42568,6 +42974,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c894bba9c3",
+      "msgctxt": null,
+      "msgid": "Setting up…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/Quick.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सेट अप हो रहा है…",
+      "msgstr_plural": null
+    },
+    {
       "id": "c89aedaa46",
       "msgctxt": "translation review",
       "msgid": "Waiting to be applied",
@@ -42919,6 +43338,19 @@
       ],
       "flags": [],
       "msgstr": "यह प्रोफ़ाइल सहेजने की पुष्टि नहीं हो सकी। फिर से लोड करके जाँचें, फिर सहेजें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ca5488bb68",
+      "msgctxt": null,
+      "msgid": "Where are your books?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/Quick.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपकी पुस्तकें कहाँ हैं?",
       "msgstr_plural": null
     },
     {
@@ -44571,6 +45003,19 @@
       ],
       "flags": [],
       "msgstr": "Google प्राधिकरण कॉलबैक अमान्य है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d28e48a217",
+      "msgctxt": null,
+      "msgid": "The setup went on under another name. Give that name; it can be changed afterwards in Settings.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "सेटअप किसी और नाम के साथ आगे बढ़ चुका है। वही नाम दें; उसे बाद में सेटिंग्स में बदला जा सकता है।",
       "msgstr_plural": null
     },
     {
@@ -46848,6 +47293,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "dcd687ec8f",
+      "msgctxt": null,
+      "msgid": "The setup of %s is not finished.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the product."
+      ],
+      "files": [
+        "free-library/includes/class-free-library-setup-notice.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "%s का सेटअप पूरा नहीं हुआ है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "dce07fb888",
       "msgctxt": null,
       "msgid": "Translation editor: %s",
@@ -47469,6 +47931,19 @@
       ],
       "flags": [],
       "msgstr": "शब्द का नाम और विवरण स्ट्रिंग होने चाहिए।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e0939244d9",
+      "msgctxt": null,
+      "msgid": "The library gets a page of its own, “Catalogue”.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/Quick.tsx"
+      ],
+      "flags": [],
+      "msgstr": "लाइब्रेरी को अपना एक अलग पेज मिलता है, “कैटलॉग”।",
       "msgstr_plural": null
     },
     {
@@ -48614,6 +49089,19 @@
       ],
       "flags": [],
       "msgstr": "आइटम सहेजा गया, लेकिन इसकी प्रतिक्रिया लोड नहीं हो सकी।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e69be22863",
+      "msgctxt": null,
+      "msgid": "Continue the setup",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/class-free-library-setup-notice.php"
+      ],
+      "flags": [],
+      "msgstr": "सेटअप जारी रखें",
       "msgstr_plural": null
     },
     {
@@ -49933,6 +50421,19 @@
       ],
       "flags": [],
       "msgstr": "स्रोत और मूल",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ebd4d5c664",
+      "msgctxt": null,
+      "msgid": "The setup went on with another description. Leave it out; it can be changed afterwards in Settings.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "सेटअप किसी और विवरण के साथ आगे बढ़ चुका है। विवरण न दें; उसे बाद में सेटिंग्स में बदला जा सकता है।",
       "msgstr_plural": null
     },
     {
@@ -52248,6 +52749,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f7f2975059",
+      "msgctxt": null,
+      "msgid": "Only an administrator of the site can set up the library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "सिर्फ़ साइट का व्यवस्थापक ही लाइब्रेरी सेट अप कर सकता है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "f802fc22ae",
       "msgctxt": null,
       "msgid": "Confirming...",
@@ -52745,6 +53259,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "f9eef0ce4a",
+      "msgctxt": null,
+      "msgid": "Say which kind of library it is: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the kinds of library, separated by commas."
+      ],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "बताएँ कि यह किस प्रकार की लाइब्रेरी है: %s।",
+      "msgstr_plural": null
+    },
+    {
       "id": "f9f7d3b4bd",
       "msgctxt": null,
       "msgid": "Dubbed audio",
@@ -53107,6 +53638,19 @@
       ],
       "flags": [],
       "msgstr": "कवर जोड़ने से पहले PDF स्रोत की जाँच नहीं की जा सकी।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fbc3b89e6a",
+      "msgctxt": null,
+      "msgid": "My library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/GuidedSetup.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मेरी लाइब्रेरी",
       "msgstr_plural": null
     },
     {
@@ -53698,6 +54242,19 @@
       ],
       "flags": [],
       "msgstr": "बिना शीर्षक सेक्शन",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe813558b4",
+      "msgctxt": null,
+      "msgid": "Another setup is under way. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-setup-run.php"
+      ],
+      "flags": [],
+      "msgstr": "एक और सेटअप चल रहा है। थोड़ी देर में फिर कोशिश करें।",
       "msgstr_plural": null
     },
     {

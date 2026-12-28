@@ -20,7 +20,7 @@ import {
     type SettledAnswers,
     type SourceKind,
 } from './answers';
-import { inputClass, Option, Options } from './fields';
+import { inputClass, Option, Options, TextField } from './fields';
 
 interface QuestionProps {
     answers: SettledAnswers;
@@ -169,26 +169,12 @@ export function NameQuestion({
     const id = useId();
     return (
         <div className="max-w-xl space-y-6">
-            <div>
-                <label htmlFor={`${id}-name`} className="mb-1.5 block font-bold fl-text-text">
-                    {__('Name', 'free-library')}
-                </label>
-                <input
-                    id={`${id}-name`}
-                    type="text"
-                    className={inputClass}
-                    value={answers.name}
-                    required
-                    aria-invalid={errors.name !== ''}
-                    aria-describedby={errors.name ? `${id}-name-error` : undefined}
-                    onChange={(event) => change({ name: event.target.value })}
-                />
-                {errors.name && (
-                    <p id={`${id}-name-error`} className="m-0 mt-1.5 text-sm fl-text-danger">
-                        {errors.name}
-                    </p>
-                )}
-            </div>
+            <TextField
+                label={__('Name', 'free-library')}
+                value={answers.name}
+                error={errors.name}
+                onChange={(name) => change({ name })}
+            />
             <div>
                 <label htmlFor={`${id}-summary`} className="mb-1.5 block font-bold fl-text-text">
                     {__('Short description', 'free-library')}
@@ -218,13 +204,65 @@ export function NameQuestion({
     );
 }
 
-export function BooksQuestion({ answers, change }: QuestionProps) {
+/** Kinds of places that hold books already. */
+export function BookPlaces({
+    answers,
+    change,
+}: {
+    answers: Pick<Answers, 'sources'>;
+    change: QuestionProps['change'];
+}) {
     const toggle = (source: SourceKind) => (checked: boolean) =>
         change({
             sources: checked
                 ? [...answers.sources, source]
                 : answers.sources.filter((each) => each !== source),
         });
+    return (
+        <Options legend={__('Where you have books already', 'free-library')}>
+            <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Option
+                    type="checkbox"
+                    group="fl-setup-sources"
+                    icon="folder"
+                    title={__('Folders on this server', 'free-library')}
+                    line={__(
+                        'The library reads the files where they are and suggests what to add.',
+                        'free-library',
+                    )}
+                    checked={answers.sources.includes('folder')}
+                    onChange={toggle('folder')}
+                />
+                <Option
+                    type="checkbox"
+                    group="fl-setup-sources"
+                    icon="share"
+                    title={__('A Nextcloud', 'free-library')}
+                    line={__(
+                        'You sign in to it and choose folders. The books stay there.',
+                        'free-library',
+                    )}
+                    checked={answers.sources.includes('server')}
+                    onChange={toggle('server')}
+                />
+                <Option
+                    type="checkbox"
+                    group="fl-setup-sources"
+                    icon="database"
+                    title={__('S3 storage', 'free-library')}
+                    line={__(
+                        'A bucket at Amazon, Backblaze, Hetzner or another provider, or on your own server.',
+                        'free-library',
+                    )}
+                    checked={answers.sources.includes('bucket')}
+                    onChange={toggle('bucket')}
+                />
+            </div>
+        </Options>
+    );
+}
+
+export function BooksQuestion({ answers, change }: QuestionProps) {
     return (
         <>
             <p className="m-0 mb-5 max-w-2xl fl-text-text">
@@ -233,46 +271,7 @@ export function BooksQuestion({ answers, change }: QuestionProps) {
                     'free-library',
                 )}
             </p>
-            <Options legend={__('Where you have books already', 'free-library')}>
-                <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <Option
-                        type="checkbox"
-                        group="fl-setup-sources"
-                        icon="folder"
-                        title={__('Folders on this server', 'free-library')}
-                        line={__(
-                            'The library reads the files where they are and suggests what to add.',
-                            'free-library',
-                        )}
-                        checked={answers.sources.includes('folder')}
-                        onChange={toggle('folder')}
-                    />
-                    <Option
-                        type="checkbox"
-                        group="fl-setup-sources"
-                        icon="share"
-                        title={__('A Nextcloud', 'free-library')}
-                        line={__(
-                            'You sign in to it and choose folders. The books stay there.',
-                            'free-library',
-                        )}
-                        checked={answers.sources.includes('server')}
-                        onChange={toggle('server')}
-                    />
-                    <Option
-                        type="checkbox"
-                        group="fl-setup-sources"
-                        icon="database"
-                        title={__('S3 storage', 'free-library')}
-                        line={__(
-                            'A bucket at Amazon, Backblaze, Hetzner or another provider, or on your own server.',
-                            'free-library',
-                        )}
-                        checked={answers.sources.includes('bucket')}
-                        onChange={toggle('bucket')}
-                    />
-                </div>
-            </Options>
+            <BookPlaces answers={answers} change={change} />
             {answers.sources.length > 0 && (
                 <p className="m-0 mt-5 max-w-2xl text-sm fl-text-muted">
                     {__('You choose the folders right after the setup.', 'free-library')}

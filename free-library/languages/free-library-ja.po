@@ -23465,3 +23465,180 @@ msgstr "停止中：公開されていないか、リンクの作成者が共有
 #: src/components/manage/PendingComments.tsx:105
 msgid "The comment has changed in the meantime. Read it again before you approve it."
 msgstr "コメントはその間に変更されました。承認する前にもう一度お読みください。"
+
+#: free-library/includes/class-free-library-setup-cli.php:63
+msgid "Say which kind of library it is with --type."
+msgstr "--type でライブラリの種類を指定してください。"
+
+#: free-library/includes/class-free-library-setup-cli.php:75
+msgid "Give each role as assignment:role, and each assignment once."
+msgstr "役割は assignment:role の形式で指定し、各 assignment は一度だけにしてください。"
+
+#: free-library/includes/class-free-library-setup-cli.php:86
+msgid "The library is set up."
+msgstr "ライブラリのセットアップが完了しました。"
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:47
+#, php-format
+msgid "%s is installed. A short setup makes the page for your books and decides who can see them."
+msgstr "%s をインストールしました。短いセットアップで、本のためのページを作り、誰が見られるかを決めます。"
+
+#. translators: %s: name of the product.
+#: free-library/includes/class-free-library-setup-notice.php:49
+#, php-format
+msgid "The setup of %s is not finished."
+msgstr "%s のセットアップはまだ完了していません。"
+
+#: free-library/includes/class-free-library-setup-notice.php:56
+msgid "Not now"
+msgstr "今はしない"
+
+#: free-library/includes/core/class-free-library-setup-run.php:240
+msgid "This is not an answer the setup takes."
+msgstr "セットアップでは受け付けられない項目です。"
+
+#. translators: %s: the kinds of library, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:249
+#, php-format
+msgid "Say which kind of library it is: %s."
+msgstr "ライブラリの種類を指定してください: %s。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:252
+msgid "The setup was begun for another kind of library. Go on with that kind, or undo it on the advanced setup screen."
+msgstr "セットアップは別の種類のライブラリとして開始されています。その種類のまま続けるか、詳細セットアップ画面で取り消してください。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:257
+msgid "Give the library a name of up to 190 characters, in plain text without links."
+msgstr "ライブラリの名前を190文字以内で入力してください。リンクを含まないプレーンテキストにしてください。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:260
+msgid "The setup went on under another name. Give that name; it can be changed afterwards in Settings."
+msgstr "セットアップは別の名前で進んでいます。その名前を指定してください。名前は後で「設定」で変更できます。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:273
+msgid "A private library."
+msgstr "非公開のライブラリです。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:277
+msgid "Describe the library in a sentence of up to 500 characters, in plain text without links."
+msgstr "ライブラリの説明を500文字以内の一文で入力してください。リンクを含まないプレーンテキストにしてください。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:280
+msgid "The setup went on with another description. Leave it out; it can be changed afterwards in Settings."
+msgstr "セットアップは別の説明で進んでいます。説明は指定しないでください。後で「設定」で変更できます。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:287
+#: free-library/includes/core/class-free-library-setup-run.php:292
+msgid "Say who can see it: everyone, readers_sign_in or members."
+msgstr "公開範囲を指定してください: everyone、readers_sign_in、members のいずれかです。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:295
+msgid "This kind of library does not leave that choice. Leave the audience out."
+msgstr "この種類のライブラリでは公開範囲を選べません。公開範囲は指定しないでください。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:297
+msgid "The setup already set who can see the library. Leave the audience out; it can be changed afterwards in Settings."
+msgstr "公開範囲はセットアップですでに設定されています。公開範囲は指定しないでください。後で「設定」で変更できます。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:346
+msgid "Give \"new\" or the number of a published page that shows the catalogue."
+msgstr "\"new\" か、カタログを表示している公開済みページの番号を指定してください。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:352
+msgid "The setup already chose the page. Leave it out; it can be changed afterwards in Settings."
+msgstr "ページはセットアップですでに選ばれています。ページは指定しないでください。後で「設定」で変更できます。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:372
+msgid "You may not publish pages here. Give the number of a page that shows the catalogue."
+msgstr "ここではページを公開する権限がありません。カタログを表示しているページの番号を指定してください。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:401
+msgid "Give the roles as assignment and role."
+msgstr "役割は assignment と role の組で指定してください。"
+
+#. translators: %s: what somebody does in the library, such as "managers".
+#: free-library/includes/core/class-free-library-setup-run.php:409
+#, php-format
+msgid "Choose a role that this site has for \"%s\"."
+msgstr "「%s」には、このサイトにある役割を選んでください。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:412
+msgid "The setup already gave the roles. Leave them out."
+msgstr "役割はセットアップですでに割り当てられています。役割は指定しないでください。"
+
+#. translators: %s: assignment names, separated by commas.
+#: free-library/includes/core/class-free-library-setup-run.php:419
+#, php-format
+msgid "This kind of library has no: %s."
+msgstr "この種類のライブラリには次のものはありません: %s。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:776
+msgid "This library is set up already. Change it in Settings."
+msgstr "このライブラリはすでにセットアップ済みです。変更は「設定」で行ってください。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:779
+msgid "The setup is not available on this site."
+msgstr "このサイトではセットアップを利用できません。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:792
+msgid "The setup stopped in a state that cannot be continued from here. Settle it on the advanced setup screen."
+msgstr "セットアップは、ここからは続行できない状態で停止しました。詳細セットアップ画面で解決してください。"
+
+#: free-library/includes/core/class-free-library-setup-run.php:799
+msgid "Only an administrator of the site can set up the library."
+msgstr "ライブラリをセットアップできるのは、サイトの管理者だけです。"
+
+#: src/setup/wizard/GuidedSetup.tsx:108
+msgid "Your library"
+msgstr "あなたのライブラリ"
+
+#: src/setup/wizard/GuidedSetup.tsx:109
+msgid "Two questions, and it is ready."
+msgstr "2つの質問に答えれば、準備完了です。"
+
+#: src/setup/wizard/GuidedSetup.tsx:342
+msgid "My library"
+msgstr "マイライブラリ"
+
+#: src/setup/wizard/Quick.tsx:52
+msgid "Where are your books?"
+msgstr "本はどこにありますか？"
+
+#. translators: %s: title of a page.
+#: src/setup/wizard/Quick.tsx:59
+#, js-format
+msgid "The catalogue opens on the page “%s”."
+msgstr "カタログは「%s」ページで開きます。"
+
+#: src/setup/wizard/Quick.tsx:62
+msgid "The library gets a page of its own, “Catalogue”."
+msgstr "ライブラリ専用のページ「カタログ」が作られます。"
+
+#: src/setup/wizard/Quick.tsx:63
+msgid "Visitors are asked to sign in and see no titles. Comments are off. You can change all of it later in Settings."
+msgstr "訪問者にはサインインが求められ、タイトルは表示されません。コメントはオフです。これらはすべて後で「設定」で変更できます。"
+
+#: src/setup/wizard/Quick.tsx:86
+msgid "Setting up…"
+msgstr "セットアップ中…"
+
+#: src/setup/wizard/Quick.tsx:87
+msgid "Set up my library"
+msgstr "ライブラリをセットアップ"
+
+#: src/setup/wizard/Quick.tsx:95
+msgid "Decide everything myself"
+msgstr "すべて自分で決める"
+
+#: src/setup/wizard/stepNames.ts:5
+msgid "Name and books"
+msgstr "名前と本"
+
+#: free-library/includes/class-free-library-setup-notice.php:54
+msgid "Continue the setup"
+msgstr "セットアップを続ける"
+
+#: free-library/includes/core/class-free-library-setup-run.php:133
+msgid "Another setup is under way. Try again in a moment."
+msgstr "別のセットアップが進行中です。しばらくしてからもう一度お試しください。"

@@ -3868,9 +3868,9 @@ $setup_route_records = array_values(
 	)
 );
 phase0_contract_inventory_assert(
-	25 === count( $setup_route_records )
-	&& array( 'get_state', 'replace_state', 'get_presentation', 'replace_presentation', 'get_presets', 'preview_exposure', 'get_catalogue_page_candidates', 'get_role_capability_candidates', 'get_adoption_status', 'preview_adoption', 'confirm_adoption', 'apply_adoption_visibility', 'rollback_adoption_visibility', 'prepare_adoption_catalogue_page', 'prepare_adoption_role_capabilities', 'apply_adoption_role_capabilities', 'rollback_adoption_role_capabilities', 'abandon_adoption', 'apply_adoption_catalogue_page', 'rollback_adoption_catalogue_page', 'archive_drifted_adoption', 'finalize_adoption', 'resume_adoption_visibility', 'resume_adoption_catalogue_page', 'resume_adoption_role_capabilities' ) === array_column( $setup_route_records, 'callback' )
-	&& array( 'WP_REST_Server::READABLE', 'PUT', 'WP_REST_Server::READABLE', 'PUT', 'WP_REST_Server::READABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::READABLE', 'WP_REST_Server::READABLE', 'WP_REST_Server::READABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE' ) === array_column( $setup_route_records, 'method' ),
+	27 === count( $setup_route_records )
+	&& array( 'get_state', 'replace_state', 'get_presentation', 'replace_presentation', 'get_presets', 'preview_exposure', 'get_catalogue_page_candidates', 'get_role_capability_candidates', 'get_adoption_status', 'preview_adoption', 'confirm_adoption', 'apply_adoption_visibility', 'rollback_adoption_visibility', 'prepare_adoption_catalogue_page', 'prepare_adoption_role_capabilities', 'apply_adoption_role_capabilities', 'rollback_adoption_role_capabilities', 'abandon_adoption', 'apply_adoption_catalogue_page', 'rollback_adoption_catalogue_page', 'archive_drifted_adoption', 'finalize_adoption', 'resume_adoption_visibility', 'resume_adoption_catalogue_page', 'resume_adoption_role_capabilities', 'get_run', 'run_setup' ) === array_column( $setup_route_records, 'callback' )
+	&& array( 'WP_REST_Server::READABLE', 'PUT', 'WP_REST_Server::READABLE', 'PUT', 'WP_REST_Server::READABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::READABLE', 'WP_REST_Server::READABLE', 'WP_REST_Server::READABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::CREATABLE', 'WP_REST_Server::READABLE', 'WP_REST_Server::CREATABLE' ) === array_column( $setup_route_records, 'method' ),
 	'Setup state and staged-adoption routes must retain exact order and methods.'
 );
 
@@ -3928,7 +3928,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 163 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 163.' );
+phase0_contract_inventory_assert( 167 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 167.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3940,12 +3940,12 @@ $runtime_hook_counts = array_count_values(
 ksort( $runtime_hook_counts );
 phase0_contract_inventory_assert(
 	array(
-		'action'       => 98,
+		'action'       => 100,
 		'activation'   => 1,
 		'deactivation' => 1,
-		'filter'       => 63,
+		'filter'       => 65,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 98 actions, 63 filters, one activation hook, and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 100 actions, 65 filters, one activation hook, and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(
@@ -7563,7 +7563,7 @@ foreach ( $cli_methods as $cli_method ) {
 	phase0_contract_inventory_assert( 1 === $cli_definitions[ $cli_method ], "WP-CLI {$cli_method} must retain one method definition." );
 }
 phase0_contract_inventory_assert(
-	array( 'localization-migration', 'youtube-conversion-plan', 'reading-workspace-migration', 'migrate_storage', 'generate_thumbnails', 'process_cover_queue', 'periodical-cover-collages', 'reconcile_media_storage', 'audit_video_storage', 'catalogue-export', 'youtube-conversion', 'translation-retirement', 'jobs', 'sources' ) === array_map(
+	array( 'localization-migration', 'youtube-conversion-plan', 'reading-workspace-migration', 'migrate_storage', 'generate_thumbnails', 'process_cover_queue', 'periodical-cover-collages', 'reconcile_media_storage', 'audit_video_storage', 'catalogue-export', 'youtube-conversion', 'translation-retirement', 'jobs', 'setup', 'sources' ) === array_map(
 		static function ( $command ) {
 			return $command['command'];
 		},
@@ -7601,7 +7601,7 @@ $youtube_transport_source = phase0_contract_inventory_source( $youtube_transport
 phase0_contract_inventory_assert( false === strpos( $youtube_transport_source, 'add_command(' ) && false !== strpos( $cli_source, 'class-free-library-youtube-conversion-cli.php' ) && false === strpos( phase0_contract_inventory_source( 'free-library/free-library.php' ), 'class-free-library-youtube-conversion-cli.php' ), 'Only the existing CLI bootstrap may load and register the selected transport.' );
 phase0_contract_inventory_assert_order( phase0_contract_inventory_compact_source( $cli_source ), array( "if(defined('WP_CLI')&&WP_CLI)", "WP_CLI::add_command('free-library','Free_Library_CLI')", "require_once__DIR__.'/class-free-library-youtube-conversion-cli.php'", "WP_CLI::add_command('free-libraryyoutube-conversion','Free_Library_YouTube_Conversion_CLI')" ), 'Selected conversion CLI registration order' );
 phase0_contract_inventory_assert( false !== strpos( phase0_contract_inventory_compact_source( $cli_source ), "require_once__DIR__.'/class-free-library-jobs-cli.php'" ) && false !== strpos( phase0_contract_inventory_compact_source( $cli_source ), "WP_CLI::add_command('free-libraryjobs','Free_Library_Jobs_CLI')" ), 'The existing CLI bootstrap must load and register the durable-job jobs commands.' );
-phase0_contract_inventory_assert_order( phase0_contract_inventory_compact_source( $cli_source ), array( "WP_CLI::add_command('free-library','Free_Library_CLI')", "require_once__DIR__.'/class-free-library-jobs-cli.php'", "WP_CLI::add_command('free-libraryjobs','Free_Library_Jobs_CLI')", "require_once__DIR__.'/class-free-library-sources-cli.php'", "WP_CLI::add_command('free-librarysources','Free_Library_Sources_CLI')" ), 'Durable-job jobs and sources CLI registration order' );
+phase0_contract_inventory_assert_order( phase0_contract_inventory_compact_source( $cli_source ), array( "WP_CLI::add_command('free-library','Free_Library_CLI')", "require_once__DIR__.'/class-free-library-jobs-cli.php'", "WP_CLI::add_command('free-libraryjobs','Free_Library_Jobs_CLI')", "require_once__DIR__.'/class-free-library-setup-cli.php'", "WP_CLI::add_command('free-librarysetup','Free_Library_Setup_CLI')", "require_once__DIR__.'/class-free-library-sources-cli.php'", "WP_CLI::add_command('free-librarysources','Free_Library_Sources_CLI')" ), 'Durable-job jobs and sources CLI registration order' );
 phase0_contract_inventory_assert( array( 'operation: apply|restore' ) === $cli_inventory_by_command['youtube-conversion']['arguments']['positional'] && array( '--manifest=<absolute private file path> (required)', '--manifest-sha256=<exact lowercase file SHA256> (required)', '--yes (required)' ) === $cli_inventory_by_command['youtube-conversion']['arguments']['flags'], 'Registered conversion inventory must retain exact reviewed operation arguments.' );
 phase0_contract_inventory_assert( false === strpos( $apply, 'backfill_youtube_versions(' ) && false === strpos( $apply, 'project_youtube_versions(' ) && false === strpos( $reconciliation_source, 'function backfill_youtube_versions(' ) && false === strpos( $reconciliation_source, 'function project_youtube_versions(' ), 'Global YouTube write passes must be retired while normalization remains.' );
 phase0_contract_inventory_assert( false !== strpos( $cli_source, 'class-free-library-private-maintenance-manifest-file.php' ) && false === strpos( $cli_source, 'private static function youtube_conversion_persist_manifest' ), 'Planner artifact I/O must have one shared manifest-file owner.' );

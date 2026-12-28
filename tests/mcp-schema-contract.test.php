@@ -109,6 +109,6 @@ foreach ( $invalid_extra_calls as $index => $invalid_call ) {
 	mcp_assert( true === $invalid_result['isError'] && 'free_library_mcp_invalid_arguments' === $invalid_result['structuredContent']['data']['code'], 'Unused top-level arguments should be rejected with invalid_arguments for ' . $invalid_call[0] . '.' );
 }
 
-mcp_assert( 13 === count( Free_Library_MCP_Operation_Manifest::file_commands() ) && 14 === count( Free_Library_MCP_Operation_Manifest::file_actions() ) && 13 === count( Free_Library_MCP_Operation_Manifest::preview_targets() ), 'File-command and preview-target lists should come from the single manifest constants.' );
+mcp_assert( 13 === count( Free_Library_MCP_Operation_Manifest::file_commands() ) && 14 === count( Free_Library_MCP_Operation_Manifest::file_actions() ) && 14 === count( Free_Library_MCP_Operation_Manifest::preview_targets() ), 'File-command and preview-target lists should come from the single manifest constants.' );
 
 fwrite( STDOUT, "MCP schema contract tests passed.\n" );
