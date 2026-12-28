@@ -131,7 +131,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 and moving files between places ([ADR-0197](docs/adr/0197-stored-files.md) to [ADR-0201](docs/adr/0201-moving-stored-files.md)) | Released in 1.7.192 |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor ([ADR-0203](docs/adr/0203-contents-entries-in-search-and-the-people-they-name.md) to [ADR-0208](docs/adr/0208-what-an-entry-is.md)) | Released in 1.7.193 |
 | 5. Derived editions through agents | EPUBs made from scans and audiobooks attached safely, with lineage and a player; a translated book is an item of its own | Released in 1.7.194: the way back, waiting, publishing and the player ([ADR-0209](docs/adr/0209-editions-made-by-machine.md), [ADR-0210](docs/adr/0210-listening.md)) |
-| 6. A library of its own | One thing to start, a browser, and a library, with WordPress as the back end: a container image, a Compose file, a small theme and an account menu; books in a folder or on a Nextcloud, read where they are | Parts 1 to 3 are released in 1.7.195, with the covers of a closed library behind its login and one command for each thing an owner does; moving a library to or from an ordinary WordPress site in 1.7.196; a ready-made image comes next |
+| 6. A library of its own | One thing to start, a browser, and a library, with WordPress as the back end: a container image, a Compose file, a small theme and an account menu; books in a folder or on a Nextcloud, read where they are | Parts 1 to 3 are released in 1.7.195, with the covers of a closed library behind its login and one command for each thing an owner does; moving a library to or from an ordinary WordPress site and a ready-made image in 1.7.196 |
 | 7. Sharing | Hashed and expiring links ([ADR-0213](docs/adr/0213-links-for-people-without-an-account.md)), comments by choice, invitations ([ADR-0214](docs/adr/0214-people-come-in-by-invitation.md)) | Released in 1.7.195 |
 | 8. Agents | MCP on WordPress abilities, if the trial succeeds | Later |
 | 9. WordPress.org | A listing in the plugin directory | Later, after step 7 |
@@ -328,10 +328,10 @@ settings, a theme and a start script ([ADR-0211](docs/adr/0211-a-library-of-its-
    and rebuilt for security releases of WordPress and PHP; updating, going back and moving to another
    machine as one command each ([ADR-0217](docs/adr/0217-an-image-that-follows-wordpress.md)); covers
    and other pictures of a closed library behind the login
-   ([ADR-0216](docs/adr/0216-uploads-of-a-closed-library.md)). *Built; the image is not published
-   yet.* Notices of new versions on ordinary sites, among WordPress's own updates; moving a library
-   between this form and an ordinary WordPress site, with its accounts and keys
-   ([ADR-0218](docs/adr/0218-a-library-moves-with-its-accounts.md)). *Released in 1.7.195 and 1.7.196.*
+   ([ADR-0216](docs/adr/0216-uploads-of-a-closed-library.md)). Notices of new versions on ordinary
+   sites, among WordPress's own updates; moving a library between this form and an ordinary WordPress
+   site, with its accounts and keys ([ADR-0218](docs/adr/0218-a-library-moves-with-its-accounts.md)).
+   *Released in 1.7.195 and 1.7.196; the image is public since 28 December 2026.*
 
 Between parts 2 and 3 comes a wish of its own: an assistant should be able to do all of this for a
 person, from installing to checked details. So everything the Sources screens do became a tool, and an
