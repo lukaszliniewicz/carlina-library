@@ -215,6 +215,7 @@ php_tests=(
   tests/setup-state-contract.test.php
   tests/setup-run.test.php
   tests/setup-cli.test.php
+  tests/move-cli.test.php
   tests/setup-notice.test.php
   tests/plugin-requirements.test.php
   tests/update-notice.test.php

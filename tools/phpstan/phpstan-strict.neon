@@ -20,6 +20,7 @@ parameters:
 		- bootstrap.php
 	scanFiles:
 		- class-wp-cli.php
+		- wp-cli-config.php
 		- share-notification-hosts.stub
 		- network-search-hosts.stub
 		- mcp-connect-hosts.stub
@@ -42,6 +43,7 @@ parameters:
 		- ../../free-library/includes/free-library-public-discovery.php
 		- ../../free-library/includes/free-library-encryption.php
 		- ../../free-library/includes/core/class-free-library-router.php
+		- ../../free-library/includes/class-free-library-move-cli.php
 		- ../../free-library/includes/class-free-library-public-equivalents.php
 		- ../../free-library/includes/equivalents-v1/class-public-equivalents-v1.php
 		- ../../free-library/includes/class-free-library-settings.php

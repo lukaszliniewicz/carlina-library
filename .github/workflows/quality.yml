@@ -68,6 +68,7 @@ jobs:
                     container/bin/library \
                     container/library \
                     container/test.sh \
+                    container/test-move.sh \
                     scripts/build-release-archive.sh \
                     scripts/release-gate.sh \
                     scripts/run-php-contracts.sh \

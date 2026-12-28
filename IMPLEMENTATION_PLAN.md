@@ -329,8 +329,9 @@ settings, a theme and a start script ([ADR-0211](docs/adr/0211-a-library-of-its-
    machine as one command each ([ADR-0217](docs/adr/0217-an-image-that-follows-wordpress.md)); covers
    and other pictures of a closed library behind the login
    ([ADR-0216](docs/adr/0216-uploads-of-a-closed-library.md)). *Built; the image is not published
-   yet.* Notices of new versions on ordinary sites, among WordPress's own updates. *Built.* Still to
-   come: moving between this form and an ordinary WordPress site.
+   yet.* Notices of new versions on ordinary sites, among WordPress's own updates; moving a library
+   between this form and an ordinary WordPress site, with its accounts and keys
+   ([ADR-0218](docs/adr/0218-a-library-moves-with-its-accounts.md)). *Built.*
 
 Between parts 2 and 3 comes a wish of its own: an assistant should be able to do all of this for a
 person, from installing to checked details. So everything the Sources screens do became a tool, and an

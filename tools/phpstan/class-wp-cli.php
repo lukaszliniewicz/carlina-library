@@ -34,6 +34,39 @@ class WP_CLI {
 	}
 
 	/**
+	 * Run a program of the system.
+	 *
+	 * @param string $command         Command line, its arguments already quoted.
+	 * @param bool   $exit_on_error   Whether a failure ends this command too.
+	 * @param bool   $return_detailed Whether to return the output and not only the status.
+	 * @return ($return_detailed is true ? object{return_code:int,stdout:string,stderr:string} : int)
+	 */
+	public static function launch( $command, $exit_on_error = true, $return_detailed = false ) {
+		unset( $command, $exit_on_error );
+		return $return_detailed ? (object) array(
+			'return_code' => 0,
+			'stdout'      => '',
+			'stderr'      => '',
+		) : 0;
+	}
+
+	/**
+	 * Run a WP-CLI command, in this process or another. Only the detailed form is used here.
+	 *
+	 * @param string              $command Command without `wp`.
+	 * @param array<string,mixed> $options Options; `return` is `all`.
+	 * @return object{return_code:int,stdout:string,stderr:string}
+	 */
+	public static function runcommand( $command, $options = array() ) {
+		unset( $command, $options );
+		return (object) array(
+			'return_code' => 0,
+			'stdout'      => '',
+			'stderr'      => '',
+		);
+	}
+
+	/**
 	 * Print one success message.
 	 *
 	 * @param string $message Message to write to STDOUT.
