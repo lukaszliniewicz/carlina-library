@@ -709,7 +709,7 @@ final class Free_Library_Move_CLI {
 				pcntl_signal( $signal, static function (): void { exit( 130 ); } );
 			}
 		} else {
-			WP_CLI::log( 'If this is interrupted, delete ' . $this->work . ' by hand: it holds the library. If a wp-config.php lies in it, that is the one of this site as it was: put it back first.' );
+			WP_CLI::log( 'If this is interrupted, delete ' . $this->work . ' by hand: it holds the library. A new WordPress that was to take a library is then best made anew.' );
 		}
 	}
 
