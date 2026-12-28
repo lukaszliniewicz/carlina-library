@@ -34,6 +34,7 @@ test('anonymous noscript browsing uses existing least-data public indexes', () =
     const authors = read(
         'free-library/includes/rest-api/class-free-library-rest-authors-controller.php',
     );
+    const policy = read('free-library/includes/core/class-free-library-policy-service.php');
     const shortcode = read('free-library/includes/class-free-library-shortcode.php');
 
     assert.match(discovery, /function free_library_get_public_catalogue_items_for_seo/);
@@ -44,8 +45,10 @@ test('anonymous noscript browsing uses existing least-data public indexes', () =
     assert.match(fallback, /free_library_get_public_authors_for_seo_result/);
     assert.match(fallback, /free_library_get_public_collections_for_seo/);
     assert.doesNotMatch(router, /free_library_render_\w+_ssr/);
-    assert.match(authors, /Free_Library_Policy_Service::begin_anonymous_index_query/);
-    assert.match(authors, /author_exists_predicate/);
+    // The list asks the policy, which answers strangers from the anonymous index.
+    assert.match(authors, /Free_Library_Policy_Service::authors_sql/);
+    assert.match(policy, /begin_anonymous_index_query/);
+    assert.match(policy, /author_exists_predicate/);
     assert.match(
         authors,
         /array_intersect_key\( \$data, array_fill_keys\( \$public_fields, true \) \)/,
@@ -140,7 +143,7 @@ test('visibility, listing, and subsidiary taxonomy rules govern crawlable conten
     assert.match(anonymousSpec, /p_author_parent/);
     assert.match(sitemap, /begin_anonymous_index_query/);
     assert.match(sitemap, /item_sitemap_query/);
-    assert.match(authors, /author_exists_predicate/);
+    assert.match(authors, /Free_Library_Policy_Service::authors_sql/);
     // Public term query ownership and visibility are exercised by the taxonomy
     // REST fixture; the native read scope verifies the moved query executes.
 });

@@ -33,7 +33,9 @@ const HighlightManager = lazy(() => import('./highlights/HighlightManager'));
 const Manage = () => {
     const [params, setParams] = useSearchParams();
     const location = useLocation();
-    const activeTab = params.get('tab') || 'moderation';
+    const askedTab = params.get('tab') || 'moderation';
+    // Its name until invitations and accounts came together on one screen.
+    const activeTab = askedTab === 'invitations' ? 'people' : askedTab;
     const [settingsDirty, setSettingsDirty] = useState(false);
     /** The settings of this page are from before the setup that was finished on it. */
     const [setUp, setSetUp] = useState(false);

@@ -87,6 +87,15 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * The account that the address names, whatever else a request says.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 */
+	private static function account_of( $request ): int {
+		return (int) ( $request->get_url_params()['id'] ?? 0 );
+	}
+
+	/**
 	 * The same permission, and the right to edit that account.
 	 *
 	 * @param WP_REST_Request $request Current request.
@@ -97,7 +106,7 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 		if ( true !== $allowed ) {
 			return $allowed;
 		}
-		if ( ! current_user_can( 'edit_user', (int) $request['id'] ) ) {
+		if ( ! current_user_can( 'edit_user', self::account_of( $request ) ) ) {
 			return Free_Library_Invitations::error( 'forbidden' );
 		}
 		return true;
@@ -180,21 +189,9 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 		if ( ! is_array( $json ) || array( 'reach' ) !== array_keys( $json ) ) {
 			return Free_Library_Invitations::error( 'invalid' );
 		}
-		$sent = $json['reach'];
-		$id   = (int) $request['id'];
-		$user = get_userdata( $id );
-		if ( ! is_object( $user ) ) {
-			return new WP_Error( 'free_library_account_not_found', __( 'This account is no longer there.', 'free-library' ), array( 'status' => 404 ) );
-		}
-		if ( ( user_can( $id, 'edit_others_posts' ) || user_can( $id, 'manage_options' ) ) && null !== $sent ) {
-			return new WP_Error( 'free_library_reach_role', __( 'Librarians and administrators always see everything.', 'free-library' ), array( 'status' => 409 ) );
-		}
-		$checked = Free_Library_Account_Reach::checked( $sent );
-		if ( is_wp_error( $checked ) ) {
-			return $checked;
-		}
-		if ( ! Free_Library_Account_Reach::set( $id, $checked ) ) {
-			return new WP_Error( 'free_library_reach_unavailable', __( 'The collections and categories could not be read. Try again.', 'free-library' ), array( 'status' => 503 ) );
+		$user = Free_Library_Invitations::limit_account( (int) get_current_user_id(), self::account_of( $request ), $json['reach'] );
+		if ( is_wp_error( $user ) ) {
+			return $user;
 		}
 		$account = self::present( $user );
 		return is_wp_error( $account ) ? $account : new WP_REST_Response( $account, 200 );

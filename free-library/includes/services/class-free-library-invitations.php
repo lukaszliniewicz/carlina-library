@@ -413,6 +413,35 @@ final class Free_Library_Invitations {
 	}
 
 	/**
+	 * Choose what an account sees.
+	 *
+	 * @param int   $actor Administrator who chooses.
+	 * @param int   $user  Account.
+	 * @param mixed $sent  Choice as it was sent, or null for everything.
+	 * @return WP_User|WP_Error The account.
+	 */
+	public static function limit_account( int $actor, int $user, $sent ) {
+		if ( ! self::may_invite( $actor ) || ! user_can( $actor, 'edit_users' ) || ! user_can( $actor, 'edit_user', $user ) ) {
+			return self::error( 'forbidden' );
+		}
+		$account = get_userdata( $user );
+		if ( ! is_object( $account ) ) {
+			return new WP_Error( 'free_library_account_not_found', __( 'This account is no longer there.', 'free-library' ), array( 'status' => 404 ) );
+		}
+		if ( null !== $sent && ( user_can( $user, 'edit_others_posts' ) || user_can( $user, 'manage_options' ) ) ) {
+			return new WP_Error( 'free_library_reach_role', __( 'Librarians and administrators always see everything.', 'free-library' ), array( 'status' => 409 ) );
+		}
+		$reach = Free_Library_Account_Reach::checked( $sent );
+		if ( is_wp_error( $reach ) ) {
+			return $reach;
+		}
+		if ( ! Free_Library_Account_Reach::set( $user, $reach ) ) {
+			return new WP_Error( 'free_library_reach_unavailable', __( 'The collections and categories could not be read. Try again.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		return $account;
+	}
+
+	/**
 	 * One row by its number; null when there is none. It asks nobody who reads.
 	 *
 	 * @param int $id Invitation.

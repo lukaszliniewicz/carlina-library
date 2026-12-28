@@ -93,6 +93,14 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
     const [open, setOpen] = useState(0);
     const [said, setSaid] = useState('');
     const reads = useRef(0);
+    const list = useRef<HTMLUListElement>(null);
+    // The editor that is open by now, for a save that ends later.
+    const opened = useRef(0);
+    useEffect(() => {
+        opened.current = open;
+    }, [open]);
+    // What was saved, and the newest read at that time, which may still say what was before.
+    const kept = useRef(new Map<number, { account: Account; read: number }>());
 
     // Only the newest read counts: an older one may answer after it.
     const read = useCallback(async () => {
@@ -100,19 +108,31 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
         const answered = await client.accounts(page, search).catch(() => null);
         if (mine !== reads.current) return;
         setUnread(!answered);
-        if (answered) setAnswer(answered);
+        if (!answered) return;
+        setAnswer({
+            ...answered,
+            accounts: answered.accounts.map((each) => {
+                const later = kept.current.get(each.id);
+                return later && later.read >= mine ? later.account : each;
+            }),
+        });
     }, [client, page, search]);
     useEffect(() => void read(), [read]);
 
     const close = (account: Account) => {
+        // Another one may have been opened while this one was saved.
+        if (opened.current !== account.id) return;
         setOpen(0);
         // The button is there again once this is drawn.
         window.requestAnimationFrame(() =>
-            document.getElementById(`${id}-change-${account.id}`)?.focus(),
+            list.current
+                ?.querySelector<HTMLButtonElement>(`[data-change="${account.id}"]`)
+                ?.focus(),
         );
     };
     const saved = (account: Account) => {
         close(account);
+        kept.current.set(account.id, { account, read: reads.current });
         setAnswer(
             (now) =>
                 now && {
@@ -175,7 +195,7 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                 </p>
             )}
             {answer && answer.accounts.length > 0 && (
-                <ul className="m-0 mt-2 list-none divide-y fl-border-border p-0">
+                <ul ref={list} className="m-0 mt-2 list-none divide-y fl-border-border p-0">
                     {answer.accounts.map((account) => (
                         <li
                             key={account.id}
@@ -199,7 +219,7 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                             </span>
                             {!account.sees_all_by_role && open !== account.id && (
                                 <button
-                                    id={`${id}-change-${account.id}`}
+                                    data-change={account.id}
                                     type="button"
                                     className={quietButtonClass}
                                     aria-label={sprintf(

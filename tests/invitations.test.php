@@ -159,8 +159,12 @@ final class WP_REST_Request implements ArrayAccess {
 	public function offsetExists( mixed $offset ): bool {
 		return isset( $this->url_params[ $offset ] );
 	}
+	/** As WordPress does it: what a query says goes before the address. */
 	public function offsetGet( mixed $offset ): mixed {
-		return $this->url_params[ $offset ] ?? null;
+		return $this->params[ $offset ] ?? $this->url_params[ $offset ] ?? null;
+	}
+	public function get_url_params(): array {
+		return $this->url_params;
 	}
 	public function offsetSet( mixed $offset, mixed $value ): void {
 		$this->url_params[ $offset ] = $value;
@@ -197,7 +201,11 @@ function get_current_user_id(): int {
 function is_user_logged_in(): bool {
 	return Invite_World::$current > 0;
 }
-function user_can( int $user, string $capability ): bool {
+function user_can( int $user, string $capability, ...$arguments ): bool {
+	if ( 'edit_user' === $capability ) {
+		$id = (int) ( $arguments[0] ?? 0 );
+		return Invite_World::$cannot_edit_user !== $id && user_can( $user, 'edit_users' ) && $id > 0;
+	}
 	$data = Invite_World::$users[ $user ] ?? null;
 	if ( null === $data ) {
 		return in_array( $user, Invite_World::$administrators, true ) && in_array( $capability, Invite_World::$roles['administrator'], true );
@@ -210,11 +218,7 @@ function user_can( int $user, string $capability ): bool {
 	return false;
 }
 function current_user_can( string $capability, ...$arguments ): bool {
-	if ( 'edit_user' === $capability ) {
-		$id = (int) ( $arguments[0] ?? 0 );
-		return Invite_World::$cannot_edit_user !== $id && user_can( Invite_World::$current, 'edit_users' ) && $id > 0;
-	}
-	return user_can( Invite_World::$current, $capability );
+	return user_can( Invite_World::$current, $capability, ...$arguments );
 }
 function get_userdata( int $user ) {
 	$data = Invite_World::$users[ $user ] ?? null;
@@ -992,6 +996,14 @@ invite_same(
 invite_same( array( 'collections' => array( 1, 2 ), 'categories' => array( 10 ) ), Free_Library_Account_Reach::of( 20 ), 'PUT stores the sorted reach' );
 $cleared = $put( 20, array( 'reach' => null ) );
 invite_assert( $cleared instanceof WP_REST_Response && null === $cleared->get_data()['reach'] && null === Free_Library_Account_Reach::of( 20 ), 'PUT with null lets the account see everything' );
+$aside = new WP_REST_Request( '/free-library/v1/accounts/20/reach', array( 'id' => 21 ), array( 'reach' => array( 'collections' => array( 1 ), 'categories' => array() ) ), true, array(), array(), array( 'id' => 20 ) );
+invite_same( 20, call_user_func( $put_reach['callback'], $aside )->get_data()['id'], 'the account is the one in the address, whatever the query says' );
+invite_same( array( array( 'collections' => array( 1 ), 'categories' => array() ), null ), array( Free_Library_Account_Reach::of( 20 ), Free_Library_Account_Reach::of( 21 ) ), 'and no other one is limited' );
+foreach ( array( 0, 20, Invite_World::EDITOR ) as $actor ) {
+	$refusal = Free_Library_Invitations::limit_account( $actor, 20, null );
+	invite_assert( $refusal instanceof WP_Error && 'invitation_forbidden' === $refusal->code && null !== Free_Library_Account_Reach::of( 20 ), 'a limit is lifted by administrators only, whoever calls' );
+}
+Free_Library_Account_Reach::set( 20, null );
 $nothing = $put( 21, array( 'reach' => array( 'collections' => array(), 'categories' => array() ) ) );
 invite_same( array( 'collections' => array(), 'categories' => array() ), $nothing->get_data()['reach'], 'a limit to nothing is shown as empty lists' );
 invite_same( array( 'collections' => array(), 'categories' => array() ), Free_Library_Account_Reach::of( 21 ), 'a limit to nothing is kept' );

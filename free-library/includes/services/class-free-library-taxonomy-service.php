@@ -179,9 +179,9 @@ class Free_Library_Taxonomy_Service {
 	 *
 	 * @param list<int> $terms Terms of any taxonomy.
 	 * @param int       $item  Work that is filed under them, or zero for a new one.
-	 * @return list<int>
+	 * @return list<int>|null Null when the database could not say.
 	 */
-	public function untold_categories( array $terms, int $item ): array {
+	public function untold_categories( array $terms, int $item ): ?array {
 		global $wpdb;
 		if ( array() === $terms || ! Free_Library_Account_Reach::is_limited() ) {
 			return array();
@@ -189,10 +189,12 @@ class Free_Library_Taxonomy_Service {
 		$told     = $this->get_public_terms_result( 'content_category' );
 		$database = Free_Library_Database::instance();
 		$places   = implode( ',', array_fill( 0, count( $terms ), '%d' ) );
+
+		$wpdb->last_error = '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Generated placeholders.
 		$filed = $wpdb->get_col( $wpdb->prepare( "SELECT t.term_id FROM %i t WHERE t.term_id IN ({$places}) AND t.taxonomy = 'content_category' AND t.term_id NOT IN (SELECT own.term_id FROM %i own WHERE own.item_id = %d)", array_merge( array( $database->get_table_name( 'terms' ) ), $terms, array( $database->get_table_name( 'term_relationships' ), $item ) ) ) );
 		if ( $told['query_failed'] || ! is_array( $filed ) || ! empty( $wpdb->last_error ) ) {
-			return $terms;
+			return null;
 		}
 		return array_values( array_diff( array_map( 'intval', $filed ), array_map( static fn( $term ) => (int) $term->id, $told['terms'] ) ) );
 	}

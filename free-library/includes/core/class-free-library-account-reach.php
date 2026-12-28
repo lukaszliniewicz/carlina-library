@@ -38,6 +38,12 @@ final class Free_Library_Account_Reach {
 	 * @var array<int,list<int>>
 	 */
 	private static $given = array();
+	/**
+	 * Whether something that a limit consists of could not be read since this was last reset.
+	 *
+	 * @var bool
+	 */
+	private static $unread = false;
 
 	/**
 	 * What an account is limited to, as it was chosen.
@@ -73,7 +79,9 @@ final class Free_Library_Account_Reach {
 	}
 
 	/**
-	 * Limit an account, or let it see everything again.
+	 * Keep the limit of an account, or let it see everything again. Whoever
+	 * calls this has asked whether that may be: Free_Library_Invitations does,
+	 * for the screen and for an invitation that is accepted.
 	 *
 	 * @param int                                                    $user  Account.
 	 * @param array{collections:list<int>,categories:list<int>}|null $reach Null for everything.
@@ -243,7 +251,8 @@ final class Free_Library_Account_Reach {
 	}
 
 	/**
-	 * Whether a work is within reach of an account.
+	 * Whether a work that is not private is within reach of an account. Private
+	 * ones open to the people who were named for them, which the caller asks.
 	 *
 	 * @param int  $item      Work.
 	 * @param int  $user      Account.
@@ -251,22 +260,36 @@ final class Free_Library_Account_Reach {
 	 */
 	public static function opens( int $item, int $user, bool &$available ): bool {
 		global $wpdb;
-		$available = true;
-		$works     = self::works_sql( 'i', $user, array() );
+		$available    = true;
+		self::$unread = false;
+		$works        = self::works_sql( 'i', $user, array() );
 		if ( null === $works ) {
 			return true;
+		}
+		if ( self::was_unread() ) {
+			$available = false;
+			return false;
 		}
 		if ( $item < 1 ) {
 			return false;
 		}
 		$wpdb->last_error = '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition is made above from fixed names and placeholders. A permission is read as it is now.
-		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i i WHERE i.id = %d AND {$works['sql']}", array_merge( array( Free_Library_Database::instance()->get_table_name( 'items' ), $item ), $works['query_params'] ) ) );
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i i WHERE i.id = %d AND i.visibility = 'public' AND {$works['sql']}", array_merge( array( Free_Library_Database::instance()->get_table_name( 'items' ), $item ), $works['query_params'] ) ) );
 		if ( ! empty( $wpdb->last_error ) ) {
 			$available = false;
 			return false;
 		}
 		return null !== $found;
+	}
+
+	/**
+	 * Whether something that the limit consists of could not be read just now.
+	 *
+	 * @phpstan-impure
+	 */
+	private static function was_unread(): bool {
+		return self::$unread;
 	}
 
 	/**
@@ -335,10 +358,15 @@ final class Free_Library_Account_Reach {
 		global $wpdb;
 		if ( ! isset( self::$given[ $user ] ) ) {
 			$database = Free_Library_Database::instance();
+			$wpdb->last_error = '';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A permission is read as it is now, once in a request.
 			$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT c.id, c.author_id FROM %i c INNER JOIN %i g ON g.entity_id = c.id WHERE g.entity_type = 'collection' AND g.user_id = %d", $database->get_table_name( 'collections' ), $database->get_table_name( 'shared_access' ), $user ) );
 			$given = array();
-			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+				self::$unread = true;
+				return $given;
+			}
+			foreach ( $rows as $row ) {
 				if ( (int) $row->author_id > 0 && free_library_is_editor_or_admin( (int) $row->author_id ) ) {
 					$given[] = (int) $row->id;
 				}
@@ -370,11 +398,17 @@ final class Free_Library_Account_Reach {
 		$column = $table['id'];
 		for ( $level = 0; $level <= self::DEPTH && array() !== $next; $level++ ) {
 			$places = implode( ',', array_fill( 0, count( $next ), '%d' ) );
+
+			$wpdb->last_error = '';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Fixed names of columns and generated placeholders.
 			$found = $wpdb->get_col( $wpdb->prepare( "SELECT {$table['id']} FROM %i WHERE {$column} IN ({$places}){$table['only']}", array_merge( array( $table['table'] ), $next ) ) );
+			if ( ! is_array( $found ) || ! empty( $wpdb->last_error ) ) {
+				self::$unread = true;
+				return array();
+			}
 			$next   = array();
 			$column = $table['parent'];
-			foreach ( is_array( $found ) ? $found : array() as $number ) {
+			foreach ( $found as $number ) {
 				if ( ! isset( $all[ (int) $number ] ) ) {
 					$all[ (int) $number ] = true;
 					$next[]               = (int) $number;

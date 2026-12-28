@@ -58,14 +58,16 @@ function reach_ask( array $urls, array $headers ): array {
 	return $answers;
 }
 
-/** The addresses whose answer has the word, beyond what the question itself said. */
+/**
+ * The addresses whose answer has the word, beyond the question said back. Said
+ * back, it stands by itself; in a title there are other words beside it.
+ */
 function reach_told( array $answers ): array {
 	$told = array();
 	foreach ( $answers as $url => list( , $said ) ) {
 		preg_match_all( '/' . REACH_WORD . '[\w-]*/i', rawurldecode( $url ), $own );
-		usort( $own[0], static fn( $left, $right ) => strlen( $right ) <=> strlen( $left ) );
 		foreach ( $own[0] as $mine ) {
-			$said = preg_replace( '/' . preg_quote( $mine, '/' ) . '(?![\w-])/i', '', $said );
+			$said = preg_replace( '/(?<![\w-])(?<![\w,.] )' . preg_quote( $mine, '/' ) . '(?![\w-])(?! \w)/i', '', $said );
 		}
 		if ( preg_match( '/.{0,60}' . REACH_WORD . '.{0,60}/i', $said, $found ) ) {
 			$told[ $url ] = $found[0];
@@ -73,6 +75,20 @@ function reach_told( array $answers ): array {
 	}
 	return $told;
 }
+
+reach_assert(
+	array( 'https://x/?search=zebra', 'https://x/item/zebra-law/' ) === array_keys(
+		reach_told(
+			array(
+				'https://x/?search=zebra'   => array( 200, '{"title":"Zebra De Anima"}' ),
+				'https://x/?term=zebra'     => array( 200, '{"term":"zebra","items":[]}' ),
+				'https://x/item/zebra-law/' => array( 404, '<link href="/item/zebra-law/"><h1>Zebra Law</h1>' ),
+				'https://x/item/zebra-old/' => array( 404, '<link href="/item/zebra-old/"><h1>Nothing here</h1>' ),
+			)
+		)
+	),
+	'a title is told from the question said back'
+);
 
 global $wpdb;
 $now    = current_time( 'mysql', true );

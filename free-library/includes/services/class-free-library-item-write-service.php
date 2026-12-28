@@ -231,10 +231,13 @@ class Free_Library_Item_Write_Service {
 		if ( is_wp_error( $author_preflight ) ) {
 			return $author_preflight;
 		}
+		$told = $this->assert_authors_told( $data['authors'] ?? null, (int) $item_id );
+		if ( is_wp_error( $told ) ) {
+			return $told;
+		}
 		if ( ! empty( $data['authors'] ) ) {
 			global $wpdb;
 			$authors_table = Free_Library_Database::instance()->get_table_name( 'authors' );
-			$untold        = Free_Library_Policy_Service::untold_authors( array_values( array_filter( array_map( array( $this, 'author_payload_id' ), $data['authors'] ) ) ), (int) $item_id );
 			foreach ( $data['authors'] as $index => $author ) {
 				$author_id = $this->author_payload_id( $author );
 
@@ -246,7 +249,7 @@ class Free_Library_Item_Write_Service {
 							$author_id
 						)
 					);
-					if ( ! $exists || in_array( $author_id, $untold, true ) ) {
+					if ( ! $exists ) {
 						return new WP_Error(
 							'rest_author_not_found',
 							__( 'A referenced Library author does not exist.', 'free-library' ),
@@ -333,6 +336,36 @@ class Free_Library_Item_Write_Service {
 			$this->oldest_namesake
 		);
 		return is_wp_error( $found ) ? $found : $found + array( 'name' => $name );
+	}
+
+	/**
+	 * Answer for people whom a limited account is not told of as for nobody (ADR-0220).
+	 *
+	 * @param mixed $authors Checked author entries, or null for none.
+	 * @param int   $item_id Work that names them, or zero for a new one.
+	 * @param int   $whole   Work that it is saved as a part of, or zero.
+	 * @return true|WP_Error
+	 */
+	private function assert_authors_told( $authors, int $item_id, int $whole = 0 ) {
+		$named = array_values( array_filter( array_map( array( $this, 'author_payload_id' ), is_array( $authors ) ? $authors : array() ) ) );
+		if ( array() === $named ) {
+			return true;
+		}
+		$untold = Free_Library_Policy_Service::untold_authors( $named, $item_id, $whole );
+		if ( null === $untold ) {
+			return $this->relationship_failure( 'save' );
+		}
+		if ( array() === $untold ) {
+			return true;
+		}
+		return new WP_Error(
+			'rest_author_not_found',
+			__( 'A referenced Library author does not exist.', 'free-library' ),
+			array(
+				'status'    => 400,
+				'author_id' => $untold[0],
+			)
+		);
 	}
 
 	/**
@@ -2241,6 +2274,13 @@ class Free_Library_Item_Write_Service {
 
 		$item_id       = isset( $item_data_raw['item_id'] ) ? intval( $item_data_raw['item_id'] ) : 0;
 		$existing_item = null;
+
+		// Asked here as well, because the parts that come with a work are saved
+		// without a check of their own. They may name whoever stands on the whole.
+		$told = $this->assert_authors_told( $item_data_raw['authors'] ?? null, $item_id, (int) ( $item_data_raw['parent_id'] ?? 0 ) );
+		if ( is_wp_error( $told ) ) {
+			return $told;
+		}
 		if ( $item_id > 0 ) {
 			$existing_item_read = $this->checked_database_call(
 				static function () use ( $wpdb, $items_table, $item_id ) {
@@ -5477,7 +5517,11 @@ class Free_Library_Item_Write_Service {
 					}
 				}
 			}
-			$term_ids = array_diff_key( $term_ids, array_flip( Free_Library_Policy_Service::untold_categories( array_values( $term_ids ), (int) $item_id ) ) );
+			$untold   = Free_Library_Policy_Service::untold_categories( array_values( $term_ids ), (int) $item_id );
+			if ( null === $untold ) {
+				return $this->relationship_failure( 'save' );
+			}
+			$term_ids = array_diff_key( $term_ids, array_flip( $untold ) );
 		}
 
 		return $this->run_relationship_transaction(

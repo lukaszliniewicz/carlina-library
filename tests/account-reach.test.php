@@ -257,6 +257,10 @@ $check( 'authors are those of its works', array( 1, 2, 3, 5, 6, 7, 8, 11, 14, 15
 $check( 'a shelf that is not told of is asked for as if it were not there', array( 1, 6 ), Free_Library_Account_Reach::told( array( 1, 3, 5, 6, 99 ) ) );
 $check( 'also when none of them is told of', array( 0 ), Free_Library_Account_Reach::told( array( 5 ) ) );
 $check( 'authors out of reach are not there when named by number, unless they stand on the work', array( array( 4, 99 ), array( 99 ) ), array( Free_Library_Policy_Service::untold_authors( array( 1, 4, 99 ), 0 ), Free_Library_Policy_Service::untold_authors( array( 1, 4, 99 ), 4 ) ) );
+$check( 'a part may name whoever stands on the whole', array( 99 ), Free_Library_Policy_Service::untold_authors( array( 4, 99 ), 0, 4 ) );
+$wpdb->exec( "UPDATE wp_free_library_items SET visibility = 'private' WHERE id = 4" );
+$check( 'a work made private while it is asked for does not open by that', false, Free_Library_Policy_Service::decide_item_metadata_view( $rows[4] )['allowed'] );
+$wpdb->exec( "UPDATE wp_free_library_items SET visibility = 'public' WHERE id = 4" );
 $check( 'nor are categories', array( array( 28 ), array() ), array( ( new Free_Library_Taxonomy_Service() )->untold_categories( array( 1, 25, 26, 28 ), 0 ), ( new Free_Library_Taxonomy_Service() )->untold_categories( array( 1, 25, 26 ), 4 ) ) );
 $attaches = static fn( int $item ): bool => free_library_user_can_attach_item_to_collection( $rows[ $item ], 11, 3 );
 $check( 'the account puts on a shelf of its own what it sees, and nothing else', array( true, true, false, false ), array( $attaches( 1 ), $attaches( 7 ), $attaches( 4 ), $attaches( 19 ) ) );
@@ -266,6 +270,8 @@ $terms = static fn(): array => array_column( array_map( static fn( $term ) => (a
 $check( 'categories: its own, also empty ones, and those of its works, with its numbers', array( 'Children', 'Law', 'Picture books' ), array_keys( $terms() ) );
 $wpdb->exec( 'DELETE FROM wp_free_library_term_relationships WHERE item_id IN (7, 8) AND term_id = 26' );
 $check( 'a category of hidden works only is not named', array( 'Children', 'Picture books' ), array_keys( $terms() ) );
+$GLOBALS['now'] = 2;
+$check( 'whoever writes for a limited account is not asked in its place', array( null, null ), array( Free_Library_Policy_Service::untold_authors( array( 1 ), 0, 0, 3 ), Free_Library_Policy_Service::untold_categories( array( 25 ), 0, 3 ) ) );
 $GLOBALS['now'] = 4;
 $check( 'others name, attach and ask for what they like', array( array(), array(), true, false, array( 5, 99 ) ), array( Free_Library_Policy_Service::untold_authors( array( 4, 99 ), 0 ), ( new Free_Library_Taxonomy_Service() )->untold_categories( array( 28 ), 0 ), free_library_user_can_attach_item_to_collection( $rows[4], 11, 4 ), Free_Library_Policy_Service::conceals_item( $rows[10] ), Free_Library_Account_Reach::told( array( 5, 99 ) ) ) );
 $check( 'while others read it', array( 'Children', 'Empty', 'Law', 'Picture books' ), array_keys( $terms() ) );
@@ -285,6 +291,18 @@ Free_Library_Account_Reach::set( 3, $reach );
 $wpdb->fault = 'SELECT 1 FROM `wp_free_library_items` i WHERE i.id';
 $answer      = Free_Library_Policy_Service::decide_item_metadata_view( $rows[1] );
 $check( 'without an answer of the database nothing opens', array( false, 'legacy_item_metadata_unavailable' ), array( $answer['allowed'], $answer['reason']['code'] ) );
+foreach ( array( 'what lies beneath a shelf' => 'SELECT id FROM `wp_free_library_collections`', 'what was given' => 'SELECT c.id, c.author_id' ) as $what => $fault ) {
+	Free_Library_Account_Reach::set( 3, $reach );
+	$wpdb->fault = $fault;
+	$answer      = Free_Library_Policy_Service::decide_item_metadata_view( $rows[4] );
+	$check( "that {$what} could not be read is said, not taken for a no", 'legacy_item_metadata_unavailable', $answer['reason']['code'] );
+	$wpdb->fault = '';
+	$check( 'and is asked again', array( 'legacy_item_metadata_denied', true ), array( Free_Library_Policy_Service::decide_item_metadata_view( $rows[4] )['reason']['code'], Free_Library_Policy_Service::decide_item_metadata_view( $rows[1] )['allowed'] ) );
+}
+$wpdb->fault = 'FROM `wp_free_library_authors` a';
+$check( 'without an answer nobody is called unknown, so that nothing is taken off a work', null, Free_Library_Policy_Service::untold_authors( array( 1 ), 0 ) );
+$wpdb->fault = 'FROM `wp_free_library_terms` t WHERE';
+$check( 'nor a category', null, Free_Library_Policy_Service::untold_categories( array( 25 ), 0 ) );
 $wpdb->fault = 'FROM `wp_free_library_collections`';
 $check( 'nor is a choice kept unseen', 'free_library_reach_unavailable', Free_Library_Account_Reach::checked( $reach )->get_error_code() );
 $wpdb->fault = '';

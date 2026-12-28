@@ -6,6 +6,7 @@ import {
     inOrder,
     peopleClient,
     type Account,
+    type Accounts,
     type Choice,
     type Choices,
     type PeopleClient,
@@ -139,6 +140,40 @@ test('an account is limited to what is ticked, and what lies beneath comes with 
     expect(host.querySelector('form')).toBeNull();
     expect(host.textContent).toContain('Saved: Anna sees only Family shelf, Children.');
     expect(host.querySelector('li')!.textContent).toContain('sees only Family shelf, Children');
+});
+
+test('a save that ends later leaves another open choice alone, and is not undone by an older read', async () => {
+    const client = people([account(), account({ id: 5, name: 'Ben', login: 'ben' })], 60);
+    let save!: (saved: Account) => void;
+    client.limit.mockReturnValueOnce(new Promise((resolve) => (save = resolve)));
+    await show(<AccountsList client={client} />);
+    let answer!: (found: Accounts) => void;
+    client.accounts.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await press('Next');
+    await press('Change what Anna sees');
+    await press('Save');
+    await press('Change what Ben sees');
+    const limited = account({ reach: { collections: [{ id: 1, name: 'Shelf' }], categories: [] } });
+    await act(async () => save(limited));
+    expect(host.querySelector('form[aria-label="What Ben sees"]')).not.toBeNull();
+    expect(host.textContent).toContain('sees only Shelf');
+    await act(async () => answer({ accounts: [account()], total: 60, page: 2, per_page: 50 }));
+    expect(host.querySelector('li')?.textContent).toContain('sees only Shelf');
+});
+
+test('the keyboard goes back to the button, also inside a shadow root', async () => {
+    const shadow = host.attachShadow({ mode: 'open' });
+    act(() => root.unmount());
+    root = createRoot(shadow.appendChild(document.createElement('div')));
+    await show(<AccountsList client={people([account()])} />);
+    const button = (name: string) =>
+        [...shadow.querySelectorAll('button')].find(
+            (each) => (each.getAttribute('aria-label') ?? each.textContent) === name,
+        )!;
+    await act(async () => button('Change what Anna sees').click());
+    await act(async () => button('Cancel').click());
+    await act(() => new Promise<void>((done) => window.requestAnimationFrame(() => done())));
+    expect(shadow.activeElement).toBe(button('Change what Anna sees'));
 });
 
 test('a limit is taken away, and a refusal keeps what was entered', async () => {
