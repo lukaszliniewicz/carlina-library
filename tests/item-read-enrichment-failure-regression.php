@@ -354,7 +354,7 @@ final class Item_Read_Enrichment_DB {
 					);
 				}
 			}
-		} elseif ( preg_match( '/^SELECT r\.parent_item_id, i\.id, i\.title, i\.slug, i\.thumbnail_path, i\.visibility, i\.sharing_token, i\.access_level, i\.author_id, i\.lms_mode, i\.extra_data, r\.relation_type, r\.menu_order FROM wp_free_library_item_relations r JOIN wp_free_library_items i ON r\.child_item_id = i\.id WHERE r\.parent_item_id IN \(([1-9][0-9]*(?:,[1-9][0-9]*)*)\) AND i\.status = \'publish\' AND r\.relation_type IN \(\'reference\', \'lms_linked\'\) ORDER BY r\.menu_order ASC, i\.id ASC$/', $sql, $m ) ) {
+		} elseif ( preg_match( '/^SELECT r\.parent_item_id, i\.id, i\.title, i\.slug, i\.thumbnail_path, i\.visibility, i\.sharing_token, i\.access_level, i\.author_id, i\.lms_mode, i\.extra_data, i\.status, i\.content_revision, i\.date_modified, r\.relation_type, r\.menu_order FROM wp_free_library_item_relations r JOIN wp_free_library_items i ON r\.child_item_id = i\.id WHERE r\.parent_item_id IN \(([1-9][0-9]*(?:,[1-9][0-9]*)*)\) AND i\.status = \'publish\' AND r\.relation_type IN \(\'reference\', \'lms_linked\'\) ORDER BY r\.menu_order ASC, i\.id ASC$/', $sql, $m ) ) {
 			$label = 'references:' . $m[1];
 		} elseif ( preg_match( '/^SELECT \* FROM wp_free_library_items WHERE translation_group_id = \'synthetic-group\' AND id != ([14]) AND status = \'publish\'$/', $sql, $m ) ) {
 			$label = 'siblings:' . $m[1];

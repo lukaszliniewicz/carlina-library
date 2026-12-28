@@ -2,8 +2,9 @@
 /**
  * Plugin Name: Carlina Library
  * Plugin URI:  https://github.com/lukaszliniewicz/carlina-library
+ * Update URI:  https://github.com/lukaszliniewicz/carlina-library
  * Description: Carlina Library is a configurable WordPress library, reader, and research workspace with optional host integrations. Frontend via [free_library].
- * Version:     1.7.194
+ * Version:     1.7.195
  * Requires at least: 6.9
  * Requires PHP: 8.2
  * Author:      Lukasz Liniewicz
@@ -53,7 +54,7 @@ if ( version_compare( (string) ( $GLOBALS['wp_version'] ?? '0' ), '6.9', '<' ) )
 	return;
 }
 
-define( 'FREE_LIBRARY_VERSION', '1.7.194' );
+define( 'FREE_LIBRARY_VERSION', '1.7.195' );
 define( 'FREE_LIBRARY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FREE_LIBRARY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'FREE_LIBRARY_PREFIX', 'free_library' ); // Note: using underscore for CPT/Tax/meta, hyphen for CSS/JS/functions.
@@ -101,6 +102,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-recomme
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-settings.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-start-page.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-setup-notice.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-update-notice.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-google-oauth-credentials.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-google-authorization.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-google-token-coordinator.php';
@@ -460,6 +462,7 @@ class Free_Library {
 		Free_Library_Catalogue_Site_Text::register_hooks();
 		Free_Library_Start_Page::register_hooks();
 		Free_Library_Setup_Notice::register_hooks();
+		Free_Library_Update_Notice::register_hooks();
 
 		// Activation/Deactivation.
 		register_activation_hook( __FILE__, array( $this, 'activate' ) );

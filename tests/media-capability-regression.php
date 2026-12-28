@@ -367,6 +367,12 @@ fl_capability_assert( ! Free_Library_Media_Capability::verify( $token, $item, 'r
 fl_capability_assert( ! Free_Library_Media_Capability::verify( $token, $item, 'download', 'version', 92, 1001 ), 'Capabilities must be resource-scoped.' );
 fl_capability_assert( ! Free_Library_Media_Capability::verify( $token . 'x', $item, 'download', 'version', 91, 1001 ), 'Tampered capabilities must fail closed.' );
 fl_capability_assert( ! Free_Library_Media_Capability::verify( $token, $item, 'download', 'version', 91, 1301 ), 'Expired capabilities must fail closed.' );
+$day   = Free_Library_Media_Capability::COVER_TTL;
+$cover = Free_Library_Media_Capability::issue( $item, 'cover', 'cover', 'thumbnail', $day, 1000 );
+fl_capability_assert( Free_Library_Media_Capability::verify( $cover, $item, 'cover', 'cover', 'thumbnail', 1000 + $day ), 'A cover may be fetched for a day.' );
+fl_capability_assert( ! Free_Library_Media_Capability::verify( $cover, $item, 'cover', 'cover', 'thumbnail', 1001 + $day ), 'And no longer.' );
+$file = Free_Library_Media_Capability::issue( $item, 'download', 'version', 91, $day, 1000 );
+fl_capability_assert( Free_Library_Media_Capability::verify( $file, $item, 'download', 'version', 91, 1900 ) && ! Free_Library_Media_Capability::verify( $file, $item, 'download', 'version', 91, 1901 ), 'A file keeps its fifteen minutes at most.' );
 
 $changed_item = clone $item;
 $changed_item->visibility = 'public';

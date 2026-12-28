@@ -148,3 +148,16 @@ jobs:
                     dist/carlina-library-app.zip \
                     dist/SHA256SUMS.txt \
                     dist/free-library.sbom.cdx.json
+
+    # The image for a library of its own. When this fails, the release is out all the same.
+    image:
+        name: Image
+        needs: release
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+        uses: ./.github/workflows/image.yml
+        with:
+            tag: ${{ inputs.tag || github.ref_name }}

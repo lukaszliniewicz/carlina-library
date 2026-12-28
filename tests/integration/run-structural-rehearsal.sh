@@ -224,6 +224,7 @@ EOF
 		done
 		printf '%s\n' 'Updated committed contract response fixtures.' >&2
 	else
+		drift=0
 		for response_file in "${output_dir}"/*.json; do
 			[ -e "${response_file}" ] || continue
 			committed="${RESPONSES_DIR}/$(basename -- "${response_file}")"
@@ -231,11 +232,12 @@ EOF
 				printf 'Missing committed contract response fixture: %s\n' "${committed}" >&2
 				return 1
 			fi
-			if ! diff -u -- "${committed}" "${response_file}"; then
-				printf 'Contract response drift: regenerate with FL_STRUCTURAL_UPDATE_RESPONSES=1.\n' >&2
-				return 1
-			fi
+			diff -u -- "${committed}" "${response_file}" || drift=1
 		done
+		if [ "${drift}" != 0 ]; then
+			printf 'Contract response drift: regenerate with FL_STRUCTURAL_UPDATE_RESPONSES=1.\n' >&2
+			return 1
+		fi
 	fi
 	printf 'Structural rehearsal passed (%s).\n' "${database}"
 )

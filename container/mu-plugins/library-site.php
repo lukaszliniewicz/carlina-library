@@ -36,9 +36,12 @@ function library_site_front_door(): void {
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only says that the site runs.
 	if ( isset( $_GET['library-health'] ) ) {
+		// Twice a minute, also when nobody opens a page: then the key of an earlier day ends on time.
+		$closed = library_site_set_doors();
 		nocache_headers();
+		status_header( $closed ? 200 : 503 );
 		header( 'Content-Type: text/plain' );
-		echo 'ok';
+		echo $closed ? 'ok' : 'The list for the uploads cannot be changed.';
 		exit;
 	}
 	if ( ! library_site_has_owner() ) {
@@ -192,6 +195,111 @@ add_action(
 	},
 	-10
 );
+
+/*
+ * Covers and other uploads. The web server gives them out by itself, without asking WordPress, so it can only
+ * compare: somebody who is logged in carries the key of the day in a cookie, and the file `doors` lists the keys
+ * that open. The key of the day before still does, for pages that stay open over midnight. For a public library
+ * the file says `public` instead. A visitor with a link gets addresses of the Library's own, which ask who may see
+ * a picture.
+ */
+const LIBRARY_SITE_DOORS = '/var/lib/library/doors';
+// The start script names it after the address, and Apache looks for the same name.
+define( 'LIBRARY_SITE_KEY_COOKIE', (string) getenv( 'LIBRARY_PICTURES' ) );
+
+/**
+ * The key that opens the uploads on a day.
+ *
+ * @param int $day Days since 1970.
+ */
+function library_site_day_key( int $day ): string {
+	return hash_hmac( 'sha256', "uploads of day {$day}", wp_salt( 'logged_in' ) );
+}
+
+/** Whether this person's browser has, or gets, the key of the day. A program with a password of its own does not. */
+function library_site_has_day_key(): bool {
+	return (bool) wp_validate_auth_cookie( '', 'logged_in' );
+}
+
+/** What the web server's list has to say today. */
+function library_site_doors(): string {
+	$today = intdiv( time(), DAY_IN_SECONDS );
+	return library_site_is_public() ? "public open\n" : library_site_day_key( $today - 1 ) . " open\n" . library_site_day_key( $today ) . " open\n";
+}
+
+/** Whether the web server's list says this. */
+function library_site_doors_are( string $doors ): bool {
+	clearstatcache( true, LIBRARY_SITE_DOORS );
+	return is_readable( LIBRARY_SITE_DOORS ) && file_get_contents( LIBRARY_SITE_DOORS ) === $doors;
+}
+
+/**
+ * Bring the web server's list up to date. When that fails, the uploads are closed.
+ *
+ * @return bool False when an old list could not be taken away either.
+ */
+function library_site_set_doors(): bool {
+	if ( library_site_doors_are( library_site_doors() ) ) {
+		return true;
+	}
+	// One at a time, and by what the database says now: a request that began before the library was closed must not open it again.
+	$turn = @fopen( LIBRARY_SITE_DOORS . '.turn', 'c' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- What follows closes the uploads.
+	if ( $turn && flock( $turn, LOCK_EX ) ) {
+		wp_cache_flush();
+		$doors = library_site_doors();
+		$new   = LIBRARY_SITE_DOORS . '.new';
+		if ( library_site_doors_are( $doors ) || ( strlen( $doors ) === @file_put_contents( $new, $doors ) && @rename( $new, LIBRARY_SITE_DOORS ) ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- As above.
+			fclose( $turn );
+			return true;
+		}
+	}
+	// Without the right list, none: in a folder that takes no changes the file itself may still do.
+	$closed = @unlink( LIBRARY_SITE_DOORS ) || 0 === @file_put_contents( LIBRARY_SITE_DOORS, '' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink -- The answer counts.
+	error_log( $closed ? 'The list for the uploads could not be written, so covers cannot be seen.' : 'The list for the uploads can be neither written nor removed. Until /var/lib/library takes changes, uploads may be open that should be closed.' );
+	return $closed;
+}
+
+/**
+ * Give the browser of this person a key, or take it away.
+ *
+ * @param string $key Empty to take it away.
+ */
+function library_site_send_day_key( string $key ): void {
+	if ( '' === LIBRARY_SITE_KEY_COOKIE ) {
+		return; // A command, not a browser.
+	}
+	setcookie(
+		LIBRARY_SITE_KEY_COOKIE,
+		$key,
+		array(
+			'expires'  => '' === $key ? 1 : 0,
+			'path'     => '/',
+			'secure'   => is_ssl(),
+			'httponly' => true,
+			'samesite' => 'Lax',
+		)
+	);
+}
+
+add_action(
+	'init',
+	static function (): void {
+		if ( wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return;
+		}
+		library_site_set_doors();
+		if ( ! library_site_is_public() && library_site_has_day_key() ) {
+			$key = library_site_day_key( intdiv( time(), DAY_IN_SECONDS ) );
+			if ( ( $_COOKIE[ LIBRARY_SITE_KEY_COOKIE ] ?? '' ) !== $key ) {
+				library_site_send_day_key( $key );
+			}
+		}
+	},
+	1
+);
+add_action( 'update_option_free_library_catalogue_visibility', 'library_site_set_doors', 10, 0 );
+add_action( 'clear_auth_cookie', static fn() => library_site_send_day_key( '' ) );
+add_filter( 'free_library_uploads_closed', static fn(): bool => ! library_site_is_public() && ! library_site_has_day_key() );
 
 // The login page of a closed library does not say whose it is, and has no way to a library that would only lead back.
 add_action(
@@ -366,7 +474,9 @@ if ( null === library_site_mail_server() ) {
 /**
  * Leave WordPress's own REST addresses to people who are logged in.
  *
- * The Library's addresses decide for themselves, by its audience and by keys.
+ * The Library's addresses decide for themselves, by its audience and by keys. In a closed library only those answer a
+ * visitor that a link, an invitation or an address with a key of its own leads to. The others would refuse every
+ * book, but tell the names of collections and categories.
  *
  * @param mixed $result Result of the authentication so far.
  * @return mixed
@@ -377,7 +487,8 @@ function library_site_guard_rest( $result ) {
 		return $result;
 	}
 	$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
-	return str_starts_with( $route, '/free-library/' ) ? $result : new WP_Error( 'rest_not_logged_in', 'Please log in.', array( 'status' => 401 ) );
+	$open  = library_site_is_public() ? '#^/free-library/#' : '#^/free-library/v1/(?:shared|invitation|items|media|reader|downloads)(?:/|$)#';
+	return 1 === preg_match( $open, $route ) ? $result : new WP_Error( 'rest_not_logged_in', 'Please log in.', array( 'status' => 401 ) );
 }
 add_filter( 'rest_authentication_errors', 'library_site_guard_rest', 1000 );
 
@@ -412,6 +523,7 @@ add_filter(
 		return $arguments;
 	}
 );
+add_filter( 'free_library_update_check', '__return_false' );
 foreach ( array( 'update_core', 'update_plugins', 'update_themes' ) as $library_site_transient ) {
 	add_filter(
 		"pre_site_transient_{$library_site_transient}",
