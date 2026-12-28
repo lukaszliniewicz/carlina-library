@@ -1060,6 +1060,26 @@ All answers are `private, no-store`, and so is every answer to a request whose h
 - `DELETE /share-links/{uuid}` ends a link at once and answers `{ link }`; ending an ended link is not an error. `DELETE /share-links/earlier?type=&id=` removes the older link and answers `{ ended }`.
 - `GET /shared` answers `{ type, ends_at, last_day, title, description, item, items, total }`: `item` as `GET /items/{id}?hierarchy=omit` answers this visitor, or `items` as list cards, 200 a `page`. Every link that opens nothing answers `404` `share_link_closed`.
 
+### Invitations
+
+An invitation lets somebody make an account with a link that works once, within seven days. It gives the site's `subscriber` (Reader), `contributor` (Contributor) or `editor` (Librarian) role and never another. It does not exist where BuddyPress is active, where a host takes members in, or on multisite: there the routes answer `404` and the settings carry no `invitations_enabled`. Elsewhere it is off until that setting is on, and while it is off the administrator routes answer `404` `invitation_off` and no token opens anything.
+
+| Methods     | Path                | Who may call it                                   |
+| ----------- | ------------------- | ------------------------------------------------- |
+| `GET, POST` | `/invitations`      | Administrators (`manage_options`, `create_users`) |
+| `DELETE`    | `/invitations/{id}` | Administrators                                    |
+| `GET, POST` | `/invitation`       | Somebody without a login who holds the token      |
+
+All answers are `private, no-store` with `Referrer-Policy: no-referrer`.
+
+- `GET /invitations?page=&per_page=` (50 a page, at most 100) answers `{ invitations, total, page, per_page, mail_works }`. An invitation is `{ id, name, email, role, created_at, by_name, ends_at, state, used_at, user_name, mail }`, times in UTC, `state` one of `open`, `used`, `ended`, `over` or `resting` (its maker is no longer an administrator) and `mail` one of `none`, `sent` or `failed`. `mail_works` says how the last invitation mail went, `null` when none is known.
+- `POST /invitations` takes `{ name, role, email? }` and answers 201 with the invitation, `token` and `url` (`<library>/invited/#fi_…`). The token is stored only as a hash and is never answered again. With an address the invitation is mailed; it stands when the mail fails.
+- `DELETE /invitations/{id}` ends an invitation and answers it. A used one answers `409` `invitation_used`.
+- `GET /invitation`, with the token in `X-Free-Library-Invitation-Token`, answers `{ library, name, email, ends_at }` and uses nothing up. Every token that opens nothing answers `410` `invitation_closed`.
+- `POST /invitation`, with the same header, takes `{ login, email, password, display_name? }`, makes the account, sets its login cookie and answers `{ url }`. A `400` `invitation_fields` names every failed rule in `data.fields`. A logged-in caller gets `409` `invitation_logged_in`.
+
+Used and ended invitations are deleted 90 days later, as are those that ran out.
+
 ### Stored files
 
 The files the library has stored, on its server, in Google Drive, in a bucket and in the Media Library, with what names each one (ADR-0197), the deletion of those that a person asks for (ADR-0199) and the moving of them to another place (ADR-0201). The list is as old as the last look, which runs daily and on request and changes no file. All routes are for administrators and are `private, no-store`.
@@ -1355,7 +1375,9 @@ Retrieve sharing information for an item (visibility, sharing token, list of exp
 Malformed replies, unavailable recipient replies and reported read/provider
 failures return `500 db_error` without partial sharing data. Healthy item absence remains 404; an empty recipient list
 is valid. Deleted WordPress users are omitted, `avatar: false` remains valid, and
-stored null/empty tokens are preserved. POST and DELETE use the same response
+stored null/empty tokens are preserved. Each listed person has `notice`: what
+became of the mail that told them, `sent`, `waiting`, `failed` or `null` when
+none was queued. POST and DELETE use the same response
 reader after mutation: a failed refresh does not establish that the write was
 rolled back. Read the current sharing state before deciding to retry.
 
@@ -1548,7 +1570,8 @@ Retrieve collections shared explicitly with the current user.
 ### `GET /collections/{id}/share` | `POST /share` | `DELETE /share`
 
 The collection sharing contract is close to the item one but not identical.
-GET returns the current sharing state. POST accepts only `user_ids` (a list of
+GET returns the current sharing state, with the same `notice` for each person
+as an item. POST accepts only `user_ids` (a list of
 at most 200 supplied positive JSON integer IDs), `rotate_token` and
 `revoke_token` (booleans); other fields are ignored rather than refused.
 `rotate_token` creates or replaces the collection link, `revoke_token` removes

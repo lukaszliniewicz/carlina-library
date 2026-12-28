@@ -22,6 +22,7 @@ import { primaryButtonClass } from './ui/buttonStyles';
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
 const LinksManager = lazy(() => import('./manage/LinksManager'));
+const InvitationsManager = lazy(() => import('./invitations/InvitationsManager'));
 const SourcesManager = lazy(() => import('./manage/SourcesManager'));
 const FilesManager = lazy(() => import('./manage/FilesManager'));
 const LibraryDoctor = lazy(() => import('./manage/LibraryDoctor'));
@@ -91,6 +92,15 @@ const Manage = () => {
                             id: 'doctor',
                             label: __('Library Doctor', 'free-library'),
                             icon: 'stethoscope',
+                        },
+                    ]
+                  : []),
+              ...(settings.invitations === true
+                  ? [
+                        {
+                            id: 'invitations',
+                            label: __('Invitations', 'free-library'),
+                            icon: 'admin-users',
                         },
                     ]
                   : []),
@@ -296,6 +306,12 @@ const Manage = () => {
                 {selectedTab === 'links' && (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
                         <LinksManager />
+                    </Suspense>
+                )}
+
+                {selectedTab === 'invitations' && (
+                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                        <InvitationsManager />
                     </Suspense>
                 )}
 

@@ -114,6 +114,7 @@ class Free_Library_Database {
 			'stored_files'              => $wpdb->prefix . 'free_library_stored_files',
 			'stored_file_uses'          => $wpdb->prefix . 'free_library_stored_file_uses',
 			'share_links'               => $wpdb->prefix . 'free_library_share_links',
+			'invitations'               => $wpdb->prefix . 'free_library_invitations',
 		);
 		return isset( $tables[ $name ] ) ? $tables[ $name ] : null;
 	}
@@ -710,6 +711,7 @@ class Free_Library_Database {
 
 		$this->create_source_check_tables( $charset_collate );
 		$this->create_share_links_table( $charset_collate );
+		$this->create_invitations_table( $charset_collate );
 
 		// One row per unit of one item's field: the run's finest state. State
 		// is pending, leased or problem until the unit ends, then the ending.
@@ -1095,6 +1097,45 @@ class Free_Library_Database {
             KEY maker (created_by, id)
         ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_share_links );
+	}
+
+	/**
+	 * Invitations: who each one is for, the hash of its token, its role and its days. Times are UTC.
+	 *
+	 * @param string $charset_collate WordPress database charset and collation suffix.
+	 * @return void
+	 */
+	private function create_invitations_table( string $charset_collate ): void {
+		$table           = $this->get_table_name( 'invitations' );
+		$sql_invitations = "CREATE TABLE $table (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            token_hash CHAR(64) NOT NULL,
+            name VARCHAR(100) NOT NULL,
+            email VARCHAR(100) NOT NULL DEFAULT '',
+            role VARCHAR(32) NOT NULL,
+            created_by BIGINT(20) UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL,
+            expires_at DATETIME NOT NULL,
+            used_at DATETIME DEFAULT NULL,
+            used_by BIGINT(20) UNSIGNED DEFAULT NULL,
+            ended_at DATETIME DEFAULT NULL,
+            ended_by BIGINT(20) UNSIGNED DEFAULT NULL,
+            mail VARCHAR(8) NOT NULL DEFAULT 'none',
+            tries SMALLINT(5) UNSIGNED NOT NULL DEFAULT 0,
+            PRIMARY KEY (id),
+            UNIQUE KEY token_hash (token_hash),
+            KEY email (email),
+            KEY maker (created_by, id)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_invitations );
+	}
+
+	/** Whether the table of invitations is there, for the upgrade to ask. */
+	public function invitations_table_exists(): bool {
+		global $wpdb;
+		$table = (string) $this->get_table_name( 'invitations' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One upgrade probe.
+		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 	}
 
 	/** Whether the table of share links is there, for the upgrade to ask. */

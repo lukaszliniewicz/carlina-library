@@ -8,6 +8,7 @@ import UserAutocomplete from '../form/UserAutocomplete';
 import { useSettings } from '../../contexts/SettingsContext';
 import { isWorkspaceRecord } from '../my-library/workspaceRecords';
 import {
+    type Notice,
     SharingDetails,
     readSharingDetails,
     isSharingFollowupFailure,
@@ -38,6 +39,14 @@ interface ShareModalProps {
     /** The control to focus when the dialog closes, when it is not the active element. */
     returnFocus?: React.RefObject<HTMLElement | null>;
 }
+
+/** Whoever shared something should know when nobody was told. */
+const noticeSentence = (notice: Notice): string => {
+    if (notice === 'failed')
+        return __('The message about it could not be sent. Tell them yourself.', 'free-library');
+    if (notice === 'waiting') return __('The message about it is not sent yet.', 'free-library');
+    return '';
+};
 
 const readShareContentRevision = (
     value: unknown,
@@ -859,7 +868,14 @@ const ShareModal = ({
                                                         key={user.id}
                                                         className="flex items-center justify-between gap-2 text-sm"
                                                     >
-                                                        <span>{user.name}</span>
+                                                        <span>
+                                                            {user.name}
+                                                            {noticeSentence(user.notice) && (
+                                                                <span className="block text-xs fl-text-muted">
+                                                                    {noticeSentence(user.notice)}
+                                                                </span>
+                                                            )}
+                                                        </span>
                                                         <button
                                                             type="button"
                                                             disabled={isSaving}

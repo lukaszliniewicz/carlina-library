@@ -923,6 +923,31 @@ foreach ( array( 'personal_vault' => true, 'private_circle' => false ) as $comme
 	setup_adoption_assert( ! is_wp_error( $comments_undone ) && ! isset( $wpdb->rows['free_library_comments'] ), 'Undoing restores the absent comments setting.' );
 }
 
+// "For me and people I let in" switches invitations on where the site can have them,
+// takes that back with the rest, and leaves every other preset alone.
+if ( ! class_exists( 'Free_Library_Invitations', false ) ) {
+	/** Invitations that can exist; the real rules have their own test. */
+	class Free_Library_Invitations {
+		public static function available(): bool {
+			return true;
+		}
+	}
+}
+foreach ( array( 'private_circle' => '1', 'personal_vault' => null ) as $invitation_preset => $invitations_set ) {
+	setup_adoption_reset();
+	$wpdb->rows['free_library_catalogue_visibility'] = 'public';
+	$wpdb->rows['free_library_access_visibility'] = 'public';
+	$invitation_exposure = 'private_circle' === $invitation_preset ? array( 'catalogue_visibility' => 'members_only', 'access_visibility' => 'members_only' ) : array();
+	$invitation_preview = Free_Library_Setup_Adoption_Service::preview( setup_adoption_command( $invitation_preset, 0, $invitation_exposure ) );
+	setup_adoption_assert( ! is_wp_error( $invitation_preview ), $invitation_preset . ': ' . ( is_wp_error( $invitation_preview ) ? $invitation_preview->get_error_code() : '' ) );
+	$invitation_confirm = Free_Library_Setup_Adoption_Service::confirm( setup_adoption_stage_command( $invitation_preview, 'confirm', 'apply_visibility' ) );
+	$invitation_apply = Free_Library_Setup_Adoption_Service::apply_visibility( setup_adoption_stage_command( $invitation_confirm, 'apply_visibility', $invitation_confirm['confirmation_token'] ) );
+	setup_adoption_assert( ! is_wp_error( $invitation_apply ) && $invitations_set === ( $wpdb->rows['free_library_invitations_enabled'] ?? null ), 'Only a library for people let in switches invitations on.' );
+	$invitation_undo = Free_Library_Setup_Adoption_Service::confirm( setup_adoption_stage_command( $invitation_apply, 'confirm', 'rollback_visibility' ) );
+	$invitation_undone = Free_Library_Setup_Adoption_Service::rollback_visibility( setup_adoption_stage_command( $invitation_undo, 'rollback_visibility', $invitation_undo['confirmation_token'] ) );
+	setup_adoption_assert( ! is_wp_error( $invitation_undone ) && ! isset( $wpdb->rows['free_library_invitations_enabled'] ), 'Undoing restores the absent invitations setting.' );
+}
+
 // The visibility stage keeps immutable plan reasons separate from execution
 // outcomes.  A no-op apply therefore remains a valid journal transition and
 // status exposes the verified/no-change result through verification.

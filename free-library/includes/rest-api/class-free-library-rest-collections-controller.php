@@ -17,6 +17,10 @@ if ( ! class_exists( 'Free_Library_Sharing_Removal_Input' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-sharing-removal-input.php';
 }
 
+if ( ! class_exists( 'Free_Library_Share_Notification_Store', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-share-notification-store.php';
+}
+
 if ( ! class_exists( 'Free_Library_Policy_Service' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-policy-service.php';
 }
@@ -2262,7 +2266,7 @@ class Free_Library_REST_Collections_Controller {
 					'id'            => $collection_id,
 					'visibility'    => $collection->visibility,
 					'sharing_token' => $collection->sharing_token,
-					'shared_users'  => $users_data,
+					'shared_users'  => Free_Library_Share_Notification_Store::with_notices( $users_data, 'collection', (int) $collection_id ),
 				),
 				200
 			);

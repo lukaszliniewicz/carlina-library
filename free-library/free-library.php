@@ -274,6 +274,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opd
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds-feed.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-shared-page.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-invited-page.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-reading-sync.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-item-write-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-bibliography-service.php';
@@ -382,6 +383,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-links-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-share-links.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-share-links-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-invitations.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-invitations-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-stored-files-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-doctor-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-editions-controller.php';
@@ -441,6 +444,7 @@ class Free_Library {
 		Free_Library_Cover_Derivatives::register_hooks();
 		Free_Library_OPDS::register_hooks();
 		Free_Library_Shared_Page::register_hooks();
+		Free_Library_Invited_Page::register_hooks();
 		Free_Library_Reading_Sync::register_hooks();
 		Free_Library_Document_Fingerprints::register_hooks();
 		Free_Library_Contents_Index::register_hooks();
@@ -464,6 +468,8 @@ class Free_Library {
 		Free_Library_REST_API::instance();
 		Free_Library_Privacy_Service::register_hooks();
 		Free_Library_Share_Notification_Queue::register_hooks();
+		// Old invitations go with the sweep that runs anyway.
+		add_action( 'free_library_process_share_notifications', array( Free_Library_Invitations::class, 'purge' ) );
 		Free_Library_Share_Notification_BP_Adapter::register_hooks();
 		Free_Library_Durable_Job_Runner_Trigger::register_hooks();
 		add_action( 'init', array( $this, 'ensure_share_notification_schedule' ) );
@@ -1704,6 +1710,11 @@ class Free_Library {
 			if ( ! Free_Library_Database::instance()->share_links_table_exists() ) {
 				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
 				error_log( 'Free Library upgrade: the table of share links is missing; retrying after a short backoff.' );
+				return;
+			}
+			if ( ! Free_Library_Database::instance()->invitations_table_exists() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the table of invitations is missing; retrying after a short backoff.' );
 				return;
 			}
 			// Files that are there already are looked up in the background, also

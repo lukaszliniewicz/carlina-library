@@ -77,6 +77,46 @@ Books are behind the login. Covers and other pictures are not: whoever knows the
 exact address of one can fetch it without logging in, and a cover's address
 contains the title. Keep a library on your own network if that matters to you.
 
+## Mail
+
+Without a mail server the library sends nothing, and there is no link for a
+forgotten password. With one, it mails invitations and notices about shared
+books, and "Lost your password?" appears on the login page.
+
+Set these in `.env`, then run `docker compose up -d` again:
+
+```bash
+LIBRARY_MAIL_SERVER=mail.example.org:587
+LIBRARY_MAIL_USER=library@example.org
+LIBRARY_MAIL_FROM=library@example.org
+LIBRARY_MAIL_PASSWORD_FILE=./mail-password
+```
+
+Port 465 is encrypted from the start. Any other port has to offer STARTTLS;
+the library never sends without encryption. A server with a certificate of your
+own authority is trusted when `LIBRARY_AUTHORITY` names that authority.
+
+The password stands alone in the file. The library runs as the user with the
+number 33, which has to be able to read it: keep the file in a folder that only
+you can open and give it `chmod 644`, or give it to that user. With SELinux,
+label it as books are labelled (`chcon -t container_file_t mail-password`).
+
+To try the settings:
+
+```bash
+docker compose exec library library mail you@example.org
+```
+
+It shows what the mail server answered, without the password.
+
+## Inviting people
+
+An administrator can invite somebody with a link that works once, within seven
+days, and makes a Reader, a Contributor or a Librarian. The setup switches this
+on for "For me and people I let in"; otherwise it is a switch in the settings.
+The page of an invitation is open to somebody without an account, also in a
+closed library. Everything else stays closed.
+
 ## Updates
 
 A new version is a new image:

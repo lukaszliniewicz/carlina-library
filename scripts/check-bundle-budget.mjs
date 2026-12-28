@@ -72,7 +72,8 @@ const budgets = {
     // measured 5,491,061 raw / 1,509,703 gzip.
     // Links for people without an account: their page with the parts of the item page it shows, and the list of
     // links in Manage, all in lazy chunks; measured 5,617,335 raw / 1,547,746 gzip.
-    total: { raw: 5_674_000, gzip: 1_563_000 },
+    // Comments that wait, and invitations with their page; measured 5,643,904 raw / 1,557,448 gzip.
+    total: { raw: 5_700_000, gzip: 1_573_000 },
 };
 
 const measured = (path) => {

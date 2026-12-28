@@ -16,7 +16,7 @@ import type {
 import { GuidedSetup } from '../wizard/GuidedSetup';
 
 const mockConfirm = jest.fn<(asked: { message: string }) => Promise<boolean>>();
-const mockSettings = {
+const mockSettings: Record<string, unknown> = {
     can_manage_settings: true,
     can_manage_sources: false,
     settings_url: 'http://localhost/site/?free_library_manage=1&tab=settings',
@@ -516,9 +516,9 @@ const type = async (label: string, value: string) => {
         );
     });
 };
-/** Answer everything for an organisation, up to the last page. */
-const answerAll = async () => {
-    await pick('For an organisation');
+/** Answer everything, up to the last page. */
+const answerAll = async (kind = 'For an organisation') => {
+    await pick(kind);
     await press('Continue');
     await pick('Anyone can find the books, and people who sign in read them');
     await press('Continue');
@@ -545,6 +545,7 @@ beforeEach(() => {
     window.sessionStorage.clear();
     advanced.mockReset();
     finished.mockReset();
+    delete mockSettings.invitations;
     mockConfirm.mockReset().mockResolvedValue(true);
     host = document.body.appendChild(document.createElement('div'));
     root = createRoot(host);
@@ -619,6 +620,19 @@ test('a kind that leaves no choice is told, and sent as the default of the serve
     await press(APPLY[0]!);
     await press(APPLY[1]!);
     expect(site.exposure).toEqual({});
+});
+
+test.each([
+    ['For me and people I let in', false, true],
+    // BuddyPress, a host or a network of sites takes people in there.
+    ['For me and people I let in', undefined, false],
+    ['For an organisation', false, false],
+])('%s, invitations %s: told that people can be invited: %s', async (kind, possible, told) => {
+    if (possible !== undefined) mockSettings.invitations = possible;
+    await open();
+    await answerAll(kind);
+    expect(title()).toBe('Check and apply');
+    expect(host.textContent?.includes('You can invite people with a link.')).toBe(told);
 });
 
 test('a name is needed, in plain text', async () => {

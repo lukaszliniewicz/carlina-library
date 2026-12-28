@@ -10,6 +10,7 @@ BOOKS="$(realpath -- "${2:?Which folder of books?}")"
 HERE="$(dirname -- "$(realpath -- "$0")")"
 WORK="$(mktemp -d)"
 PASSWORD='only for "this" test'"'"'s \sake'
+MAIL_PASSWORD='mail-only-for-this-test'
 FAILED=0
 
 one() { compose library-test 8146 "$@"; }
@@ -19,6 +20,7 @@ compose() { # project port arguments
 	shift 2
 	LIBRARY_IMAGE="${RUN_IMAGE:-$IMAGE}" LIBRARY_ADDRESS="http://localhost:$port" LIBRARY_LISTEN="127.0.0.1:$port" \
 		LIBRARY_DB_PASSWORD="$project" LIBRARY_BOOKS="$BOOKS" LIBRARY_LANGUAGE=en_GB LIBRARY_AUTHORITY="$WORK/authority.crt" \
+		LIBRARY_MAIL_SERVER="${MAIL_SERVER:-}" LIBRARY_MAIL_USER=library LIBRARY_MAIL_FROM=library@example.org LIBRARY_MAIL_PASSWORD_FILE="$WORK/mail-password" \
 		docker compose --env-file /dev/null --project-name "$project" --file "$HERE/compose.yaml" "$@"
 }
 # shellcheck disable=SC2329 # The trap calls it.
@@ -27,6 +29,7 @@ finish() {
 		one logs --tail 40 library worker || true
 		two logs --tail 40 library worker || true
 	fi
+	docker rm --force library-test-mail >/dev/null 2>&1 || true
 	one down --volumes --timeout 5 >/dev/null 2>&1 || true
 	two down --volumes --timeout 5 >/dev/null 2>&1 || true
 	docker image rm "$IMAGE-next" >/dev/null 2>&1 || true
@@ -64,6 +67,10 @@ for name in authority stranger; do
 	chcon -t container_file_t "$WORK/$name.crt" 2>/dev/null || true
 done
 chmod 755 "$WORK"
+# The password file has to be there before the first start mounts it.
+printf '%s\n' "$MAIL_PASSWORD" >"$WORK/mail-password"
+chmod 644 "$WORK/mail-password"
+chcon -t container_file_t "$WORK/mail-password" 2>/dev/null || true
 answers() { # name of the certificate
 	tar --create --file=- --directory="$WORK" "$1.key" "$1.crt" | one exec -T library tar --extract --file=- --directory=/tmp
 	one exec -T --detach library timeout 30 openssl s_server -quiet -www -accept 4433 -key "/tmp/$1.key" -cert "/tmp/$1.crt"
@@ -140,6 +147,71 @@ curl -sS -u "owner:$APP" -H 'Content-Disposition: attachment; filename="kept.png
 	--data-binary "@$HERE/../theme/carlina-library-app/assets/icon-192.png" "$U/wp-json/wp/v2/media" >"$WORK/media.json"
 picture="$(jq -r .source_url "$WORK/media.json")"
 is 'an upload can be seen' 200 "$(status "$picture")"
+
+echo '-- Invitations, in the closed library'
+is 'without a mail server, mail answers no at once' 'no' "$(one exec -T library library wp eval 'echo wp_mail( "a@example.org", "x", "y" ) ? "yes" : "no";')"
+is 'and the test says so' 1 "$(one exec -T library library mail a@example.org | grep -c 'No mail server is set')"
+is 'and there is no forgotten password to ask for' 302 "$(status "$U/wp-login.php?action=lostpassword")"
+is 'switched off, the page of invitations is shut like the rest' 302 "$(status "$U/library/invited/")"
+# The setup names the page of the library and switches invitations on.
+page="$(one exec -T library library wp post list --post_type=page --name=library --field=ID)"
+one exec -T library library wp option update free_library_page_id "$page" --quiet
+one exec -T library library wp rewrite flush --quiet
+one exec -T library library wp option update free_library_invitations_enabled 1 --quiet
+is 'switched on, a stranger can open it' 200 "$(status "$U/library/invited/")"
+for path in / /library/ /library/item/a/ /library/invitedx /library/manage/ /feed/; do is "and nothing else: $path" 302 "$(status "$U$path")"; done
+is 'the list of invitations is for administrators' 401 "$(status "$U/wp-json/free-library/v1/invitations")"
+is 'no token opens nothing' 410 "$(status "$U/wp-json/free-library/v1/invitation")"
+
+# A mail server of the test's own, with a certificate only the owner's authority knows.
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=mail" -addext 'subjectAltName=DNS:mail' \
+	-keyout "$WORK/mail.key" -out "$WORK/mail.crt" 2>/dev/null
+cat "$WORK/mail.crt" >>"$WORK/authority.crt"
+cp "$HERE/test-mail-server.php" "$WORK/mail-server.php"
+chmod 644 "$WORK/mail.key" "$WORK/mail.crt" "$WORK/mail-server.php"
+chcon -t container_file_t "$WORK/mail.key" "$WORK/mail.crt" "$WORK/mail-server.php" 2>/dev/null || true
+mail_server() { # port mode
+	docker rm --force library-test-mail >/dev/null 2>&1 || true
+	docker run --detach --name library-test-mail --network library-test_default --network-alias mail \
+		--volume "$WORK:/mail:ro" --entrypoint php "$IMAGE" /mail/mail-server.php "$1" "$2" "$MAIL_PASSWORD" >/dev/null
+	MAIL_SERVER="mail:$1" one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
+}
+try_mail() { MAIL_SERVER="$1" one exec -T library library mail somebody@example.org 2>&1 || true; }
+received() { docker logs library-test-mail 2>&1 | grep -c "$1"; }
+
+mail_server 587 starttls
+said="$(try_mail mail:587)"
+is 'the server takes the test message' 1 "$(grep -c 'The server took the message' <<<"$said")"
+is 'it shows what the server answered' 1 "$(grep -c 'SERVER -> CLIENT: 235' <<<"$said")"
+is 'without the password' 0 "$(grep -c -e "$MAIL_PASSWORD" -e "$(printf %s "$MAIL_PASSWORD" | base64)" <<<"$said")"
+is 'which the server received, encrypted' 1 "$(received '^login over TLS ok')"
+is 'the password is not in the environment' 0 "$(one exec -T library env | grep -c "$MAIL_PASSWORD")"
+is 'and there is a forgotten password to ask for' 200 "$(status "$U/wp-login.php?action=lostpassword")"
+lost() { curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --data-urlencode "user_login=$1" "$U/wp-login.php?action=lostpassword"; }
+is 'the form does not tell who exists' "$(lost nobody)" "$(lost owner)"
+is 'nor whose address it is' "$(lost nobody)" "$(lost nobody@example.org)"
+is 'the link to it was mailed' 1 "$(received 'action=3Drp\|action=rp')"
+
+invited="$(api 8146 POST /free-library/v1/invitations '{"name":"Ada","role":"subscriber","email":"ada@example.org"}')"
+is 'an invitation is mailed' sent "$(jq -r .mail <<<"$invited")"
+token="$(jq -r .token <<<"$invited")"
+accept() { # login token
+	curl -s -c "$WORK/cookies" -o /dev/null -w '%{http_code}' -H "X-Free-Library-Invitation-Token: $2" -H 'Content-Type: application/json' \
+		--data "$(jq -n --arg name "$1" --arg password "$PASSWORD" '{login: $name, email: "\($name)@example.org", password: $password}')" "$U/wp-json/free-library/v1/invitation"
+}
+is 'a stranger accepts it' 200 "$(accept ada "$token")"
+is 'and is in' 200 "$(status -b "$WORK/cookies" "$U/library/")"
+is 'it works once' 410 "$(accept ben "$token")"
+is 'the token is in no log of the library' 0 "$(one logs library worker 2>&1 | grep -c "$token")"
+
+mail_server 465 tls
+is 'port 465 is encrypted from the start' 1 "$(try_mail mail:465 | grep -c 'The server took the message')"
+mail_server 25 plain
+is 'a server without encryption gets nothing' 1 "$(try_mail mail:25 | grep -c 'The message was not sent')"
+is 'not even the password' 0 "$(received 'login')"
+is 'the password is in no log of the library' 0 "$(one logs library worker 2>&1 | grep -c "$MAIL_PASSWORD")"
+docker rm --force library-test-mail >/dev/null
+one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 
 echo '-- An update'
 RUN_IMAGE="$IMAGE-next" one up --detach --wait 2>"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }

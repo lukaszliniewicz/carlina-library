@@ -118,6 +118,10 @@ class Free_Library_Privacy_Service {
 			'exporter_friendly_name' => __( 'Free Library share links', 'free-library' ),
 			'callback'               => array( __CLASS__, 'export_share_links' ),
 		);
+		$exporters['free-library-invitations']         = array(
+			'exporter_friendly_name' => __( 'Free Library invitations', 'free-library' ),
+			'callback'               => array( __CLASS__, 'export_invitations' ),
+		);
 
 		return $exporters;
 	}
@@ -171,6 +175,10 @@ class Free_Library_Privacy_Service {
 		$erasers['free-library-share-links']         = array(
 			'eraser_friendly_name' => __( 'Free Library share links', 'free-library' ),
 			'callback'             => array( __CLASS__, 'erase_share_links' ),
+		);
+		$erasers['free-library-invitations']         = array(
+			'eraser_friendly_name' => __( 'Free Library invitations', 'free-library' ),
+			'callback'             => array( __CLASS__, 'erase_invitations' ),
 		);
 		return $erasers;
 	}
@@ -770,6 +778,102 @@ class Free_Library_Privacy_Service {
 	}
 
 	/**
+	 * Export the invitations sent to an address, and those a person made or used.
+	 * An address needs no account for this. The hash of a token is not exported.
+	 *
+	 * @param mixed $email_address Request email.
+	 * @param mixed $page Page number.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function export_invitations( $email_address, $page ) {
+		$page_result = self::normalize_page( $page );
+		if ( is_wp_error( $page_result ) ) {
+			return $page_result;
+		}
+		$user_id = self::resolve_user_id( $email_address );
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+		// Many invitations carry no address, so an empty one must match nothing.
+		if ( ! is_string( $email_address ) || ! is_email( $email_address ) ) {
+			return self::empty_export();
+		}
+		$table = self::owned_table( 'invitations' );
+		if ( is_wp_error( $table ) ) {
+			return $table;
+		}
+		$rows = self::query_rows(
+			"SELECT id, name, email, role, created_at, expires_at, used_at, ended_at FROM {$table} WHERE email = %s OR created_by = %d OR used_by = %d ORDER BY id ASC LIMIT %d OFFSET %d",
+			array( $email_address, $user_id, $user_id, self::PAGE_SIZE, ( $page_result - 1 ) * self::PAGE_SIZE ),
+			self::PAGE_SIZE
+		);
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
+		$labels = array(
+			'name'       => __( 'Name', 'free-library' ),
+			'email'      => __( 'Email', 'free-library' ),
+			'role'       => __( 'Role', 'free-library' ),
+			'created_at' => __( 'Created at', 'free-library' ),
+			'expires_at' => __( 'Ends at', 'free-library' ),
+			'used_at'    => __( 'Used at', 'free-library' ),
+			'ended_at'   => __( 'Ended at', 'free-library' ),
+		);
+		$data   = array();
+		foreach ( $rows as $row ) {
+			if ( ! self::valid_positive_id( $row['id'] ?? null ) ) {
+				return self::privacy_error();
+			}
+			$fields = array();
+			foreach ( $labels as $key => $label ) {
+				$fields[] = array(
+					'name'  => $label,
+					'value' => (string) ( $row[ $key ] ?? '' ),
+				);
+			}
+			$data[] = self::export_item( 'free-library-invitations', __( 'Free Library invitations', 'free-library' ), 'invitation-' . (int) $row['id'], $fields );
+		}
+		return array(
+			'data' => $data,
+			'done' => count( $rows ) < self::PAGE_SIZE,
+		);
+	}
+
+	/**
+	 * Delete the invitations sent to an address, and those a person made or used.
+	 *
+	 * @param mixed $email_address Request email.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function erase_invitations( $email_address ) {
+		$user_id = self::resolve_user_id( $email_address );
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+		if ( ! is_string( $email_address ) || ! is_email( $email_address ) ) {
+			return self::empty_eraser();
+		}
+		$table = self::owned_table( 'invitations' );
+		if ( is_wp_error( $table ) ) {
+			return $table;
+		}
+		$removed = self::query_write(
+			"DELETE FROM {$table} WHERE email = %s OR created_by = %d OR used_by = %d ORDER BY id ASC LIMIT %d",
+			array( $email_address, $user_id, $user_id, self::PAGE_SIZE ),
+			self::PAGE_SIZE
+		);
+		if ( is_wp_error( $removed ) ) {
+			return $removed;
+		}
+		return array(
+			'items_removed'  => $removed > 0,
+			'items_retained' => false,
+			'messages'       => array(),
+			'done'           => $removed < self::PAGE_SIZE,
+		);
+	}
+
+	/**
 	 * Delete the share links a person made and those to their bookmark list.
 	 *
 	 * @param mixed $email_address Request email.
@@ -978,6 +1082,9 @@ class Free_Library_Privacy_Service {
 		}
 		if ( class_exists( 'Free_Library_Share_Links', false ) ) {
 			Free_Library_Share_Links::delete_of_user( $user_id );
+		}
+		if ( class_exists( 'Free_Library_Invitations', false ) ) {
+			Free_Library_Invitations::delete_of_user( $user_id );
 		}
 		foreach ( array( 'reading_progress', 'reading_annotations', 'app_connections', 'app_positions' ) as $workspace ) {
 			while ( true ) {

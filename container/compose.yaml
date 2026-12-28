@@ -15,6 +15,9 @@ services:
             LIBRARY_PRIVATE_HOSTS: ${LIBRARY_PRIVATE_HOSTS:-}
             LIBRARY_LANGUAGE: ${LIBRARY_LANGUAGE:-}
             LIBRARY_NEW_KEYS: ${LIBRARY_NEW_KEYS:-}
+            LIBRARY_MAIL_SERVER: ${LIBRARY_MAIL_SERVER:-}
+            LIBRARY_MAIL_USER: ${LIBRARY_MAIL_USER:-}
+            LIBRARY_MAIL_FROM: ${LIBRARY_MAIL_FROM:-}
             TZ: ${TZ:-UTC}
         ports:
             - '${LIBRARY_LISTEN:-127.0.0.1:8080}:80'
@@ -23,6 +26,7 @@ services:
             - uploads:/srv/library/wp-content/uploads
             - ${LIBRARY_BOOKS:-./books}:/books:ro
             - ${LIBRARY_AUTHORITY:-/dev/null}:/etc/library-authority.crt:ro
+            - ${LIBRARY_MAIL_PASSWORD_FILE:-/dev/null}:/run/library-mail-password:ro
         security_opt: &locked
             - no-new-privileges:true
 

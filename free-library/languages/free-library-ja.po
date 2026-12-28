@@ -22526,7 +22526,7 @@ msgstr[0] ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:276
 msgid "The request is incomplete or a value in it is not valid."
-msgstr ""
+msgstr "リクエストが不完全か、無効な値が含まれています。"
 
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:278
 msgid "This run belongs to somebody else. Start your own."
@@ -22568,7 +22568,7 @@ msgstr ""
 
 #: src/components/form/OriginNotes.tsx:101
 msgid "An agent, from the first pages"
-msgstr ""
+msgstr "エージェント（冒頭のページから）"
 
 #: src/components/manage/sources/CheckRuns.tsx:11
 msgid "Taken back."
@@ -22686,425 +22686,782 @@ msgstr ""
 #: free-library/includes/core/class-free-library-privacy-service.php:172
 #: free-library/includes/core/class-free-library-privacy-service.php:764
 msgid "Free Library share links"
-msgstr ""
+msgstr "ライブラリの共有リンク"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:746
 msgid "Number"
-msgstr ""
+msgstr "番号"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:748
 msgid "Ends at"
-msgstr ""
+msgstr "終了予定日時"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:749
 msgid "Ended at"
-msgstr ""
+msgstr "終了日時"
 
 #: free-library/includes/core/class-free-library-shared-page.php:74
 msgid "Enable JavaScript to open this link."
-msgstr ""
+msgstr "このリンクを開くにはJavaScriptを有効にしてください。"
 
 #: free-library/includes/rest-api/class-free-library-rest-share-links-controller.php:110
 msgid "You do not have permission to share links."
-msgstr ""
+msgstr "リンクを共有する権限がありません。"
 
 #: free-library/includes/services/class-free-library-share-links.php:823
 msgid "Choose a last day from tomorrow to ten years ahead."
-msgstr ""
+msgstr "最終日は、明日から10年後までの間で選んでください。"
 
 #: free-library/includes/services/class-free-library-share-links.php:824
 msgid "You do not have permission to make a link to this."
-msgstr ""
+msgstr "これへのリンクを作る権限がありません。"
 
 #: free-library/includes/services/class-free-library-share-links.php:825
 msgid "This link or what it names does not exist."
-msgstr ""
+msgstr "このリンク、またはリンク先は存在しません。"
 
 #: free-library/includes/services/class-free-library-share-links.php:826
 msgid "Links need a published page for the catalogue and readable addresses (Settings > Permalinks)."
-msgstr ""
+msgstr "リンクには、公開されたカタログページと読みやすいURL（設定 > パーマリンク）が必要です。"
 
 #: free-library/includes/services/class-free-library-share-links.php:827
 msgid "This link does not open anything any more. Ask the person who sent it."
-msgstr ""
+msgstr "このリンクではもう何も開けません。送ってくれた人に問い合わせてください。"
 
 #: free-library/includes/services/class-free-library-share-links.php:828
 msgid "The links could not be read or changed just now. Try again in a moment."
-msgstr ""
+msgstr "今はリンクの読み込みや変更ができませんでした。しばらくしてからもう一度お試しください。"
 
 #: src/components/Manage.tsx:88 src/components/manage/LinksManager.tsx:93
 msgid "Links"
-msgstr ""
+msgstr "リンク"
 
 #. translators: %s: title.
 #: src/components/manage/LinksManager.tsx:19
 #, js-format
 msgid "Collection: %s"
-msgstr ""
+msgstr "コレクション：%s"
 
 #. translators: %s: name of a person.
 #: src/components/manage/LinksManager.tsx:22
 #: src/components/sharing/SharedPage.tsx:103
 #, js-format
 msgid "Bookmarks of %s"
-msgstr ""
+msgstr "%sさんのブックマーク"
 
 #. translators: %d: number of links.
 #: src/components/manage/LinksManager.tsx:30
 #, js-format
 msgid "%d earlier link still opens something. It has no name and no end; you can end it where the book, collection or list is shared."
 msgid_plural "%d earlier links still open something. They have no name and no end; you can end each where the book, collection or list is shared."
-msgstr[0] ""
+msgstr[0] "以前のリンクが%d件、まだ有効です。名前も終了日もありません。本、コレクション、リストを共有する画面で、それぞれ終了できます。"
 
 #: src/components/manage/LinksManager.tsx:57
 msgid "The links could not be read just now."
-msgstr ""
+msgstr "今はリンクを読み込めませんでした。"
 
 #. translators: 1: what the link is called, for example "For Anna", 2: title.
 #: src/components/manage/LinksManager.tsx:66
 #, js-format
 msgid "End the link “%1$s” to “%2$s”? Whoever has it cannot open anything with it any more."
-msgstr ""
+msgstr "「%2$s」へのリンク「%1$s」を終了しますか？このリンクを持つ人は、もう何も開けなくなります。"
 
 #: src/components/manage/LinksManager.tsx:73
 #: src/components/sharing/ShareLinks.tsx:128
 #: src/components/sharing/ShareLinks.tsx:142
 msgid "End it"
-msgstr ""
+msgstr "終了する"
 
 #: src/components/manage/LinksManager.tsx:80
 #: src/components/sharing/ShareLinks.tsx:133
 msgid "The link has ended."
-msgstr ""
+msgstr "リンクを終了しました。"
 
 #: src/components/manage/LinksManager.tsx:82
 msgid "The link could not be ended. Try again in a moment."
-msgstr ""
+msgstr "リンクを終了できませんでした。しばらくしてからもう一度お試しください。"
 
 #: src/components/manage/LinksManager.tsx:96
 msgid "Who can open a book, a collection or a list of bookmarks without an account. New links are made where the book is shared."
-msgstr ""
+msgstr "アカウントなしで本、コレクション、ブックマークのリストを開ける人の一覧です。新しいリンクは、本を共有する画面で作ります。"
 
 #: src/components/manage/LinksManager.tsx:119
 msgid "Show the links that ended, too"
-msgstr ""
+msgstr "終了したリンクも表示"
 
 #: src/components/manage/LinksManager.tsx:133
 msgid "Loading links…"
-msgstr ""
+msgstr "リンクを読み込み中…"
 
 #: src/components/manage/LinksManager.tsx:137
 msgid "No link is open."
-msgstr ""
+msgstr "有効なリンクはありません。"
 
 #: src/components/manage/LinksManager.tsx:138
 msgid "There are no links yet."
-msgstr ""
+msgstr "リンクはまだありません。"
 
 #. translators: %s: name of a person.
 #: src/components/manage/LinksManager.tsx:162
 #: src/components/sharing/ShareLinks.tsx:164
 #, js-format
 msgid "made by %s"
-msgstr ""
+msgstr "作成者：%s"
 
 #. translators: 1: what the link is called, 2: title.
 #: src/components/manage/LinksManager.tsx:177
 #, js-format
 msgid "End the link: %1$s, %2$s"
-msgstr ""
+msgstr "リンクを終了：%1$s、%2$s"
 
 #: src/components/manage/LinksManager.tsx:182
 #: src/components/sharing/ShareLinks.tsx:181
 #: src/components/sharing/ShareLinks.tsx:235
 msgid "End"
-msgstr ""
+msgstr "終了"
 
 #: src/components/modals/ShareModal.tsx:550
 msgid "This opens for you and the people you invited. For anybody else, make a link below."
-msgstr ""
+msgstr "開けるのは、あなたと招待した人です。それ以外の人には、下でリンクを作ってください。"
 
 #: src/components/sharing/linkWords.ts:7
 msgid "Without a name"
-msgstr ""
+msgstr "名前なし"
 
 #. translators: %s: date.
 #: src/components/sharing/linkWords.ts:13
 #, js-format
 msgid "ended on %s"
-msgstr ""
+msgstr "%sに終了"
 
 #. translators: %s: date.
 #: src/components/sharing/linkWords.ts:16
 #, js-format
 msgid "ran out on %s"
-msgstr ""
+msgstr "%sに期限切れ"
 
 #: src/components/sharing/linkWords.ts:21
 #, js-format
 msgid "until %s"
-msgstr ""
+msgstr "%sまで"
 
 #: src/components/sharing/linkWords.ts:22
 msgid "without an end"
-msgstr ""
+msgstr "終了日なし"
 
 #: src/components/sharing/linkWords.ts:28
 #, js-format
 msgid "last opened on %s"
-msgstr ""
+msgstr "最後に開いた日：%s"
 
 #: src/components/sharing/linkWords.ts:29
 msgid "not opened yet"
-msgstr ""
+msgstr "まだ開かれていません"
 
 #: src/components/sharing/NewAddress.tsx:24
 msgid "Could not copy. The link is selected, so you can copy it yourself."
-msgstr ""
+msgstr "コピーできませんでした。リンクは選択されているので、ご自分でコピーできます。"
 
 #. translators: %s: date.
 #: src/components/sharing/SharedPage.tsx:34
 #, js-format
 msgid "You can open this until %s."
-msgstr ""
+msgstr "%sまで開けます。"
 
 #: src/components/sharing/SharedPage.tsx:65
 msgid "This link does not open anything any more"
-msgstr ""
+msgstr "このリンクではもう何も開けません"
 
 #: src/components/sharing/SharedPage.tsx:67
 msgid "Ask the person who sent it to you for a new one."
-msgstr ""
+msgstr "送ってくれた人に、新しいリンクを頼んでください。"
 
 #: src/components/sharing/SharedPage.tsx:74
 msgid "That did not work"
-msgstr ""
+msgstr "うまくいきませんでした"
 
 #: src/components/sharing/SharedPage.tsx:76
 msgid "The link could not be opened just now."
-msgstr ""
+msgstr "今はリンクを開けませんでした。"
 
 #: src/components/sharing/SharedPage.tsx:137
 msgid "The rest could not be loaded just now. Try again."
-msgstr ""
+msgstr "今は残りを読み込めませんでした。もう一度お試しください。"
 
 #: src/components/sharing/SharedPage.tsx:154
 msgid "This link is not complete"
-msgstr ""
+msgstr "このリンクは不完全です"
 
 #: src/components/sharing/SharedPage.tsx:156
 msgid "Its last part is missing, the one after the # sign. Open the whole link, as it was sent to you."
-msgstr ""
+msgstr "末尾の「#」より後の部分が欠けています。送られてきたリンク全体を開いてください。"
 
 #: src/components/sharing/SharedPage.tsx:203
 msgid "There is nothing here"
-msgstr ""
+msgstr "ここには何もありません"
 
 #: src/components/sharing/SharedPage.tsx:205
 msgid "Open what was shared with you"
-msgstr ""
+msgstr "共有されたものを開く"
 
 #: src/components/sharing/SharedWork.tsx:46
 msgid "This work could not be opened with your link."
-msgstr ""
+msgstr "この作品は、あなたのリンクでは開けませんでした。"
 
 #: src/components/sharing/ShareLinks.tsx:25
 msgid "Whoever has a link can read what is in this collection without an account, until the link ends. Each person can have a link of their own."
-msgstr ""
+msgstr "リンクを持つ人は、リンクが終了するまで、アカウントなしでこのコレクションの中身を読めます。一人ひとりに別のリンクを作れます。"
 
 #: src/components/sharing/ShareLinks.tsx:30
 msgid "Whoever has a link can see your bookmarks without an account, until the link ends. Each person can have a link of their own."
-msgstr ""
+msgstr "リンクを持つ人は、リンクが終了するまで、アカウントなしであなたのブックマークを見られます。一人ひとりに別のリンクを作れます。"
 
 #: src/components/sharing/ShareLinks.tsx:34
 msgid "Whoever has a link can read this without an account, until the link ends. Each person can have a link of their own."
-msgstr ""
+msgstr "リンクを持つ人は、リンクが終了するまで、アカウントなしでこれを読めます。一人ひとりに別のリンクを作れます。"
 
 #. translators: %s: what the link is called, for example "For Anna".
 #: src/components/sharing/ShareLinks.tsx:122
 #, js-format
 msgid "End the link “%s”? Whoever has it cannot open anything with it any more."
-msgstr ""
+msgstr "リンク「%s」を終了しますか？このリンクを持つ人は、もう何も開けなくなります。"
 
 #: src/components/sharing/ShareLinks.tsx:138
 msgid "End the earlier link? It is the same for everybody who was sent it, and nobody can open anything with it any more."
-msgstr ""
+msgstr "以前のリンクを終了しますか？送られた全員が同じリンクを使っていて、終了すると誰も何も開けなくなります。"
 
 #: src/components/sharing/ShareLinks.tsx:147
 msgid "The earlier link has ended."
-msgstr ""
+msgstr "以前のリンクを終了しました。"
 
 #. translators: %s: what the link is called.
 #: src/components/sharing/ShareLinks.tsx:177
 #, js-format
 msgid "End the link: %s"
-msgstr ""
+msgstr "リンクを終了：%s"
 
 #: src/components/sharing/ShareLinks.tsx:190
 msgid "Links for people without an account"
-msgstr ""
+msgstr "アカウントのない人向けのリンク"
 
 #: src/components/sharing/ShareLinks.tsx:195
 msgid "What lies at another address, such as a video, stays open there."
-msgstr ""
+msgstr "動画など、別のアドレスにあるものは、そちらでは引き続き開けます。"
 
 #. translators: 1: number of works a link shows, 2: number of all works.
 #: src/components/sharing/ShareLinks.tsx:201
 #, js-format
 msgid "A link of yours shows %1$d of %2$d: only what you may pass on."
-msgstr ""
+msgstr "あなたのリンクで表示されるのは%2$d件中%1$d件です。あなたが人に渡せるものだけが表示されます。"
 
 #: src/components/sharing/ShareLinks.tsx:222
 msgid "Earlier link"
-msgstr ""
+msgstr "以前のリンク"
 
 #: src/components/sharing/ShareLinks.tsx:225
 msgid "one for everybody, without an end"
-msgstr ""
+msgstr "全員共通の1つ、終了日なし"
 
 #: src/components/sharing/ShareLinks.tsx:233
 msgid "End the earlier link"
-msgstr ""
+msgstr "以前のリンクを終了"
 
 #. translators: %s: what the link is called, for example "For Anna".
 #: src/components/sharing/ShareLinks.tsx:248
 #, js-format
 msgid "The link “%s”. Copy it now: it is not shown again."
-msgstr ""
+msgstr "リンク「%s」です。二度と表示されないので、今コピーしてください。"
 
 #: src/components/sharing/ShareLinks.tsx:254
 msgid "Your link. Copy it now: it is not shown again."
-msgstr ""
+msgstr "あなたのリンクです。二度と表示されないので、今コピーしてください。"
 
 #: src/components/sharing/ShareLinks.tsx:271
 msgid "Who is it for?"
-msgstr ""
+msgstr "誰に渡しますか？"
 
 #: src/components/sharing/ShareLinks.tsx:278
 msgid "For example Anna"
-msgstr ""
+msgstr "例：陽子"
 
 #: src/components/sharing/ShareLinks.tsx:287
 msgid "Last day"
-msgstr ""
+msgstr "最終日"
 
 #: src/components/sharing/ShareLinks.tsx:308
 msgid "Without an end"
-msgstr ""
+msgstr "終了日なし"
 
 #: src/components/sharing/ShareLinks.tsx:313
 msgid "Make the link"
-msgstr ""
+msgstr "リンクを作成"
 
 #: src/components/sharing/ShareLinks.tsx:337
 msgid "New link"
-msgstr ""
+msgstr "新しいリンク"
 
 #: src/components/sharing/ShareLinks.tsx:349
 msgid "Hide the links that ended"
-msgstr ""
+msgstr "終了したリンクを隠す"
 
 #: src/components/sharing/ShareLinks.tsx:350
 msgid "Show the links that ended"
-msgstr ""
+msgstr "終了したリンクを表示"
 
 #: free-library/includes/core/class-free-library-comment-policy.php:81
 #: src/components/comments/useCommentForm.ts:108
 msgid "Comments are switched off in this library."
-msgstr ""
+msgstr "このライブラリではコメントはオフになっています。"
+
+#: free-library/includes/core/class-free-library-invited-page.php:42
+msgid "Your invitation"
+msgstr "あなたへの招待"
+
+#: free-library/includes/core/class-free-library-invited-page.php:42
+msgid "Enable JavaScript to open this invitation."
+msgstr "この招待を開くにはJavaScriptを有効にしてください。"
+
+#: free-library/includes/core/class-free-library-privacy-service.php:122
+#: free-library/includes/core/class-free-library-privacy-service.php:180
+#: free-library/includes/core/class-free-library-privacy-service.php:834
+msgid "Free Library invitations"
+msgstr "ライブラリの招待"
+
+#: free-library/includes/core/class-free-library-privacy-service.php:816
+msgid "Role"
+msgstr "役割"
+
+#: free-library/includes/core/class-free-library-privacy-service.php:819
+msgid "Used at"
+msgstr "使用日時"
 
 #: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:147
 msgid "You are not allowed to moderate comments."
-msgstr ""
+msgstr "コメントをモデレーションする権限がありません。"
 
-#: free-library/includes/services/class-free-library-settings-service.php:799
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:135
+msgid "Use up to 60 plain letters, digits, hyphens, underscores or full stops."
+msgstr "半角の英数字、ハイフン、アンダースコア、ピリオドを60文字以内で入力してください。"
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:137
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:179
+msgid "This user name is taken."
+msgstr "このユーザー名はすでに使われています。"
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:140
+#: free-library/includes/services/class-free-library-invitations.php:286
+msgid "This is not an email address."
+msgstr "これはメールアドレスではありません。"
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:142
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:181
+msgid "There is an account with this address already."
+msgstr "このアドレスのアカウントはすでにあります。"
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:146
+msgid "Use at least 12 characters."
+msgstr "12文字以上で入力してください。"
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:148
+msgid "This password is too long."
+msgstr "このパスワードは長すぎます。"
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:151
+msgid "Use up to 100 characters."
+msgstr "100文字以内で入力してください。"
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:180
+msgid "This user name cannot be used."
+msgstr "このユーザー名は使用できません。"
+
+#: free-library/includes/services/class-free-library-invitations.php:62
+#: src/components/invitations/invitationWords.ts:9
+msgctxt "role of an account"
+msgid "Reader"
+msgstr "読者"
+
+#: free-library/includes/services/class-free-library-invitations.php:64
+#: src/components/invitations/invitationWords.ts:22
+msgid "Librarian"
+msgstr "司書"
+
+#: free-library/includes/services/class-free-library-invitations.php:282
+msgid "Only administrators can invite people."
+msgstr "人を招待できるのは管理者だけです。"
+
+#: free-library/includes/services/class-free-library-invitations.php:284
+msgid "Say who the invitation is for, in up to 100 characters."
+msgstr "誰への招待かを100文字以内で入力してください。"
+
+#: free-library/includes/services/class-free-library-invitations.php:285
+msgid "An invitation can make a Reader, a Contributor or a Librarian."
+msgstr "招待で作れるのは、読者、協力者、司書のいずれかです。"
+
+#: free-library/includes/services/class-free-library-invitations.php:287
+msgid "Invitations need a published page for the catalogue and readable addresses (Settings > Permalinks)."
+msgstr "招待には、公開されたカタログページと読みやすいURL（設定 > パーマリンク）が必要です。"
+
+#: free-library/includes/services/class-free-library-invitations.php:288
+msgid "There is no such invitation."
+msgstr "その招待はありません。"
+
+#: free-library/includes/services/class-free-library-invitations.php:289
+msgid "This invitation has been used. Its account is managed with the other accounts."
+msgstr "この招待は使用済みです。作られたアカウントは、ほかのアカウントと一緒に管理します。"
+
+#: free-library/includes/services/class-free-library-invitations.php:290
+msgid "This invitation does not work any more. Ask the person who sent it."
+msgstr "この招待はもう使えません。送ってくれた人に問い合わせてください。"
+
+#: free-library/includes/services/class-free-library-invitations.php:291
+msgid "You are logged in already. Log out to use an invitation."
+msgstr "すでにログインしています。招待を使うにはログアウトしてください。"
+
+#: free-library/includes/services/class-free-library-invitations.php:292
+msgid "Some of what you entered cannot be used."
+msgstr "入力内容の一部は使用できません。"
+
+#: free-library/includes/services/class-free-library-invitations.php:293
+msgid "Invitations are switched off."
+msgstr "招待はオフになっています。"
+
+#: free-library/includes/services/class-free-library-invitations.php:294
+msgid "This could not be done just now. Try again in a moment."
+msgstr "今は実行できませんでした。しばらくしてからもう一度お試しください。"
+
+#. translators: %s: name of the library.
+#: free-library/includes/services/class-free-library-invitations.php:329
+#, php-format
+msgid "An invitation to %s"
+msgstr "%sへの招待"
+
+#. translators: %s: the name of the person invited.
+#: free-library/includes/services/class-free-library-invitations.php:334
+#, php-format
+msgid "Hello %s,"
+msgstr "%sさん、こんにちは。"
+
+#. translators: %s: name of the library.
+#: free-library/includes/services/class-free-library-invitations.php:336
+#, php-format
+msgid "you are invited to %s. Open this address to make your account:"
+msgstr "%sに招待されました。次のアドレスを開いてアカウントを作成してください。"
+
+#. translators: %s: a date.
+#: free-library/includes/services/class-free-library-invitations.php:339
+#, php-format
+msgid "The link works once, until %s."
+msgstr "このリンクは%sまで、1回だけ使えます。"
+
+#: free-library/includes/services/class-free-library-settings-service.php:812
 msgid "The selected comments setting is invalid."
-msgstr ""
+msgstr "選択されたコメント設定は無効です。"
 
 #: src/components/comments/CommentItem.tsx:344
 msgid "Only you and the editors can see this until an editor has approved it."
-msgstr ""
+msgstr "編集者が承認するまで、表示されるのはあなたと編集者だけです。"
 
 #: src/components/comments/CommentItem.tsx:348
 msgid "Waits for approval."
-msgstr ""
+msgstr "承認待ちです。"
 
 #: src/components/comments/CommentsSection.tsx:82
 msgid "New comments are switched off."
-msgstr ""
+msgstr "新しいコメントの受け付けはオフになっています。"
+
+#. translators: 1: name of a person, 2: mail address.
+#: src/components/invitations/InvitationsManager.tsx:29
+#, js-format
+msgid "The invitation for %1$s is on its way to %2$s. You can also pass it on yourself; it is not shown again."
+msgstr "%1$sさんへの招待を%2$sに送信しています。ご自分で渡すこともできます。招待は二度と表示されません。"
+
+#. translators: %s: name of a person.
+#: src/components/invitations/InvitationsManager.tsx:39
+#, js-format
+msgid "The mail could not be sent. Copy the invitation for %s and pass it on yourself; it is not shown again."
+msgstr "メールを送信できませんでした。%sさんへの招待をコピーして、ご自分で渡してください。招待は二度と表示されません。"
+
+#. translators: %s: name of a person.
+#: src/components/invitations/InvitationsManager.tsx:47
+#, js-format
+msgid "The invitation for %s. Copy it now: it is not shown again."
+msgstr "%sさんへの招待です。二度と表示されないので、今コピーしてください。"
+
+#: src/components/invitations/InvitationsManager.tsx:75
+msgid "The invitations could not be read just now."
+msgstr "今は招待を読み込めませんでした。"
+
+#. translators: %s: name of a person.
+#: src/components/invitations/InvitationsManager.tsx:108
+#, js-format
+msgid "Take back the invitation for %s? The link does not work any more then."
+msgstr "%sさんへの招待を取り消しますか？取り消すと、リンクは使えなくなります。"
+
+#: src/components/invitations/InvitationsManager.tsx:114
+msgid "Take it back"
+msgstr "取り消す"
+
+#: src/components/invitations/InvitationsManager.tsx:120
+msgid "The invitation is taken back."
+msgstr "招待を取り消しました。"
+
+#: src/components/invitations/InvitationsManager.tsx:131
+msgid "An invitation is a link with which one person makes one account here, within seven days."
+msgstr "招待とは、1人が7日以内にここでアカウントを1つ作れるリンクです。"
+
+#: src/components/invitations/InvitationsManager.tsx:171
+msgid "What can they do?"
+msgstr "その人ができることは？"
+
+#: src/components/invitations/InvitationsManager.tsx:203
+msgid "Mail address, if you want it sent"
+msgstr "メールアドレス（送信する場合）"
+
+#: src/components/invitations/InvitationsManager.tsx:218
+msgid "The last mail from this library could not be sent. Without one, you copy the link and pass it on yourself."
+msgstr "このライブラリから最後に送ったメールは送信できませんでした。アドレスを入力しない場合は、リンクをコピーしてご自分で渡します。"
+
+#: src/components/invitations/InvitationsManager.tsx:222
+msgid "Without one, you copy the link and pass it on yourself."
+msgstr "入力しない場合は、リンクをコピーしてご自分で渡します。"
+
+#: src/components/invitations/InvitationsManager.tsx:230
+msgid "Make the invitation"
+msgstr "招待を作成"
+
+#: src/components/invitations/InvitationsManager.tsx:252
+msgid "Invite somebody"
+msgstr "誰かを招待"
+
+#: src/components/invitations/InvitationsManager.tsx:256
+msgid "Loading invitations…"
+msgstr "招待を読み込み中…"
+
+#: src/components/invitations/InvitationsManager.tsx:260
+msgid "Nobody has been invited yet."
+msgstr "まだ誰も招待していません。"
+
+#. translators: %s: name of a person.
+#: src/components/invitations/InvitationsManager.tsx:292
+#, js-format
+msgid "Take back the invitation for %s"
+msgstr "%sさんへの招待を取り消す"
+
+#: src/components/invitations/invitationWords.ts:10
+msgid "Reads, keeps bookmarks and makes notes."
+msgstr "読む、ブックマークを保存する、ノートを取る。"
+
+#: src/components/invitations/invitationWords.ts:15
+msgid "Also suggests works, which a librarian looks at before others see them."
+msgstr "さらに作品を提案できます。提案は、ほかの人に表示される前に司書が確認します。"
+
+#: src/components/invitations/invitationWords.ts:23
+msgid "Also adds, changes and publishes everything in the library, and everything else that this site publishes."
+msgstr "さらに、ライブラリのすべての追加・変更・公開と、このサイトで公開するその他すべての操作ができます。"
+
+#. translators: 1: name of a person, 2: date.
+#: src/components/invitations/invitationWords.ts:40
+#, js-format
+msgid "used by %1$s on %2$s"
+msgstr "%2$sに%1$sさんが使用"
+
+#: src/components/invitations/invitationWords.ts:45
+#, js-format
+msgid "used on %s"
+msgstr "%sに使用"
+
+#: src/components/invitations/invitationWords.ts:46
+msgid "taken back"
+msgstr "取り消し済み"
+
+#: src/components/invitations/invitationWords.ts:51
+msgid "rests: whoever made it is no administrator any more"
+msgstr "停止中：作成者が管理者ではなくなりました"
+
+#. translators: %s: date.
+#: src/components/invitations/invitationWords.ts:53
+#, js-format
+msgid "open until %s"
+msgstr "%sまで有効"
+
+#. translators: %s: mail address.
+#: src/components/invitations/invitationWords.ts:59
+#, js-format
+msgid "sent to %s"
+msgstr "%sに送信済み"
+
+#. translators: %s: mail address.
+#: src/components/invitations/invitationWords.ts:62
+#, js-format
+msgid "could not be sent to %s"
+msgstr "%sに送信できませんでした"
+
+#: src/components/invitations/InvitedPage.tsx:31
+msgid "This invitation is not complete"
+msgstr "この招待は不完全です"
+
+#: src/components/invitations/InvitedPage.tsx:42
+msgid "This invitation is not open any more"
+msgstr "この招待はもう受け付けていません"
+
+#: src/components/invitations/InvitedPage.tsx:44
+msgid "An invitation works once and for seven days. If you have your account already, log in with it. Otherwise ask the person who invited you for a new one."
+msgstr "招待は7日間、1回だけ使えます。すでにアカウントがある場合は、そのアカウントでログインしてください。ない場合は、招待してくれた人に新しい招待を頼んでください。"
+
+#: src/components/invitations/InvitedPage.tsx:50
+#: src/components/invitations/InvitedPage.tsx:64
+msgid "Go to the library"
+msgstr "ライブラリへ"
+
+#: src/components/invitations/InvitedPage.tsx:56
+msgid "You are logged in already"
+msgstr "すでにログインしています"
+
+#: src/components/invitations/InvitedPage.tsx:58
+msgid "An invitation makes a new account. If it is for somebody else, log out first and open it again."
+msgstr "招待は新しいアカウントを作るものです。ほかの人への招待の場合は、いったんログアウトしてから開き直してください。"
+
+#: src/components/invitations/InvitedPage.tsx:71
+msgid "The invitation could not be opened just now."
+msgstr "今は招待を開けませんでした。"
+
+#: src/components/invitations/InvitedPage.tsx:152
+msgid "The account could not be made just now. Try again."
+msgstr "今はアカウントを作成できませんでした。もう一度お試しください。"
+
+#. translators: 1: name of a person, 2: date.
+#: src/components/invitations/InvitedPage.tsx:192
+#, js-format
+msgid "Welcome, %1$s. Make your account for this library here. The invitation is open until %2$s."
+msgstr "ようこそ、%1$sさん。ここでこのライブラリのアカウントを作成してください。招待は%2$sまで有効です。"
+
+#: src/components/invitations/InvitedPage.tsx:210
+msgid "Name to log in with"
+msgstr "ログイン名"
+
+#: src/components/invitations/InvitedPage.tsx:217
+msgid "Letters without accents, digits, and the signs - _ ."
+msgstr "アクセント記号のない英字、数字、記号（- _ .）"
+
+#: src/components/invitations/InvitedPage.tsx:222
+msgid "Mail address"
+msgstr "メールアドレス"
+
+#. translators: %d: number of characters.
+#: src/components/invitations/InvitedPage.tsx:237
+#, js-format
+msgid "At least %d characters."
+msgstr "%d文字以上。"
+
+#: src/components/invitations/InvitedPage.tsx:251
+msgid "Show the password"
+msgstr "パスワードを表示"
+
+#: src/components/invitations/InvitedPage.tsx:264
+msgid "Make my account"
+msgstr "アカウントを作成"
 
 #: src/components/manage/LibrarySettings.tsx:479
 msgid "Comments and reviews"
-msgstr ""
+msgstr "コメントとレビュー"
 
 #: src/components/manage/LibrarySettings.tsx:480
 msgid "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable."
-msgstr ""
+msgstr "各アイテムの下に、感想を書くことができます。オフにしても、すでにあるコメントは読めます。"
 
 #: src/components/manage/LibrarySettings.tsx:484
 msgid "Who can comment"
-msgstr ""
+msgstr "コメントできる人"
 
 #: src/components/manage/LibrarySettings.tsx:485
 msgid "Everybody who logs in"
-msgstr ""
+msgstr "ログインした全員"
 
 #: src/components/manage/LibrarySettings.tsx:488
 msgid "Everybody who logs in, once an editor has approved it"
-msgstr ""
+msgstr "ログインした全員（編集者の承認後に表示）"
 
 #: src/components/manage/LibrarySettings.tsx:493
 msgid "Nobody"
-msgstr ""
+msgstr "誰もできない"
+
+#: src/components/manage/LibrarySettings.tsx:499
+msgid "An invitation is a link with which one person makes one account in this library."
+msgstr "招待とは、1人がこのライブラリでアカウントを1つ作れるリンクです。"
+
+#: src/components/manage/LibrarySettings.tsx:505
+msgid "Let administrators invite people"
+msgstr "管理者が人を招待できるようにする"
+
+#: src/components/manage/LibrarySettings.tsx:506
+msgid "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works."
+msgstr "招待には専用のタブがあり、ページを再読み込みすると表示されます。オフにすると、どの招待も使えなくなります。"
 
 #: src/components/manage/PendingComments.tsx:45
 msgid "Comments that wait for approval could not be read."
-msgstr ""
+msgstr "承認待ちのコメントを読み込めませんでした。"
 
 #: src/components/manage/PendingComments.tsx:54
 msgid "Delete this comment? This cannot be undone."
-msgstr ""
+msgstr "このコメントを削除しますか？元に戻すことはできません。"
 
 #: src/components/manage/PendingComments.tsx:70
 msgid "Approved. Everybody can see it now."
-msgstr ""
+msgstr "承認しました。全員に表示されます。"
 
 #: src/components/manage/PendingComments.tsx:71
 msgid "Deleted."
-msgstr ""
+msgstr "削除しました。"
 
 #: src/components/manage/PendingComments.tsx:76
 msgid "That did not work. Look at the list and try again."
-msgstr ""
+msgstr "うまくいきませんでした。一覧を確認して、もう一度お試しください。"
 
 #: src/components/manage/PendingComments.tsx:86
 msgid "Comments"
-msgstr ""
+msgstr "コメント"
 
 #. translators: %d: number of comments.
 #: src/components/manage/PendingComments.tsx:94
 #, js-format
 msgid "%d comment waits for approval."
 msgid_plural "%d comments wait for approval."
-msgstr[0] ""
+msgstr[0] "%d件のコメントが承認待ちです。"
 
 #: src/components/manage/PendingComments.tsx:102
 msgid "No comment waits for approval."
-msgstr ""
+msgstr "承認待ちのコメントはありません。"
 
 #: src/components/manage/PendingComments.tsx:137
 msgid "It was approved before, and its author has changed it."
-msgstr ""
+msgstr "以前に承認されたあと、投稿者が変更しました。"
 
-#: src/setup/wizard/Apply.tsx:140
+#: src/components/modals/ShareModal.tsx:46
+msgid "The message about it could not be sent. Tell them yourself."
+msgstr "お知らせを送信できませんでした。ご自分で伝えてください。"
+
+#: src/components/modals/ShareModal.tsx:47
+msgid "The message about it is not sent yet."
+msgstr "お知らせはまだ送信されていません。"
+
+#: src/components/ScrollToTop.tsx:72
+msgctxt "page on which a work is read"
+msgid "Reader"
+msgstr "リーダー"
+
+#: src/setup/wizard/Apply.tsx:142
 msgid "Comments are switched off."
-msgstr ""
+msgstr "コメントはオフになっています。"
+
+#: src/setup/wizard/Apply.tsx:148
+msgid "You can invite people with a link."
+msgstr "リンクで人を招待できます。"
 
 #: src/components/sharing/linkWords.ts:18
 msgid "rests: this is not published, or whoever made the link may not share it any more"
-msgstr ""
+msgstr "停止中：公開されていないか、リンクの作成者が共有できなくなりました"
 
 #: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:304
 #: src/components/manage/PendingComments.tsx:105
 msgid "The comment has changed in the meantime. Read it again before you approve it."
-msgstr ""
+msgstr "コメントはその間に変更されました。承認する前にもう一度お読みください。"

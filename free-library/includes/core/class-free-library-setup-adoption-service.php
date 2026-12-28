@@ -80,12 +80,21 @@ final class Free_Library_Setup_Adoption_Service {
 		// A library for one person needs no comments. Operations recorded before this carry neither key.
 		$exposure_target = $exposure['exposure_target'];
 		if ( 'personal_vault' === $validated['preset_id'] ) {
-			$comments = Free_Library_Setup_Adoption_Visibility::read_states( true );
+			$comments = Free_Library_Setup_Adoption_Visibility::read_states( array( 'comments' => true ) );
 			if ( is_wp_error( $comments ) ) {
 				return $comments;
 			}
 			$visibility['comments']      = $comments['comments'];
 			$exposure_target['comments'] = 'off';
+		}
+		// A library for people the owner lets in needs a way to let them in.
+		if ( 'private_circle' === $validated['preset_id'] && class_exists( 'Free_Library_Invitations', false ) && Free_Library_Invitations::available() ) {
+			$invitations = Free_Library_Setup_Adoption_Visibility::read_states( array( 'invitations' => true ) );
+			if ( is_wp_error( $invitations ) ) {
+				return $invitations;
+			}
+			$visibility['invitations']      = $invitations['invitations'];
+			$exposure_target['invitations'] = '1';
 		}
 
 		$actor_user_id = self::actor_user_id();

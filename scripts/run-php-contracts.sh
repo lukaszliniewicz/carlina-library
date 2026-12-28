@@ -308,6 +308,7 @@ php_tests=(
   tests/mcp-schema-contract.test.php
   tests/mcp-source-tools.test.php
   tests/share-links.test.php
+  tests/invitations.test.php
   tests/mcp-translation-forwarding.test.php
   tests/mcp-actor-resolution.test.php
   tests/mcp-rate-limit.test.php

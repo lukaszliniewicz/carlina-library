@@ -95,6 +95,10 @@ export interface FreeLibrarySettings {
     management_entry?: boolean;
     /** The page that a link opens for somebody without an account. */
     shared?: boolean;
+    /** The page on which somebody invited makes their account. */
+    invited?: boolean;
+    /** Whether invitations are switched on; absent where they cannot be, and for people who may not invite. */
+    invitations?: boolean;
     settings_notice?: Record<string, unknown>;
     locale?: string;
     localeContext?: LocaleContext | null;

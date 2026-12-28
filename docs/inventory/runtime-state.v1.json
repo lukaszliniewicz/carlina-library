@@ -1101,6 +1101,58 @@
       },
       {
         "type": "action",
+        "hook": "parse_request",
+        "target": null,
+        "callback": "Free_Library_Invited_Page::parse_request",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-invited-page.php",
+          "anchor": "Free_Library_Invited_Page::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "add_user_role",
+        "target": null,
+        "callback": "dynamic:$note",
+        "priority": 0,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-invitation-acceptance.php",
+          "anchor": "Free_Library_Invitation_Acceptance::accept"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "set_user_role",
+        "target": null,
+        "callback": "dynamic:$note",
+        "priority": 0,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-invitation-acceptance.php",
+          "anchor": "Free_Library_Invitation_Acceptance::accept"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "user_register",
+        "target": null,
+        "callback": "dynamic:$note",
+        "priority": 0,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-invitation-acceptance.php",
+          "anchor": "Free_Library_Invitation_Acceptance::accept"
+        }
+      },
+      {
+        "type": "action",
         "hook": "delete_option_free_library_catalogue_visibility",
         "target": null,
         "callback": "free_library_invalidate_public_cache",
@@ -1646,6 +1698,19 @@
         }
       },
       {
+        "type": "action",
+        "hook": "free_library_process_share_notifications",
+        "target": null,
+        "callback": "dynamic:array(Free_Library_Invitations::class,'purge')",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/free-library.php",
+          "anchor": "Free_Library::__construct"
+        }
+      },
+      {
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
@@ -1708,6 +1773,19 @@
         "source": {
           "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php",
           "anchor": "Free_Library_REST_Share_Links_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
+        "callback": "Free_Library_REST_Invitations_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php",
+          "anchor": "Free_Library_REST_Invitations_Controller::register_routes"
         }
       },
       {
@@ -4128,6 +4206,16 @@
         "anchor": "Free_Library_Database"
       },
       "ownership": "What names each stored file, found by the look and rebuilt with it."
+    },
+    {
+      "key": "invitations",
+      "suffix": "free_library_invitations",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "Who was invited, the hash of each token and what became of it."
     }
   ],
   "options": {
@@ -4448,6 +4536,17 @@
       "source": {
         "path": "free-library/includes/core/class-free-library-comment-policy.php",
         "anchor": "Free_Library_Comment_Policy::mode"
+      }
+    },
+    "free_library_invitations_enabled": {
+      "domain": "behavioral_configuration",
+      "type": "boolean",
+      "sensitivity": "behavioral",
+      "public_exposure": "protected_admin",
+      "legacy_default": false,
+      "source": {
+        "path": "free-library/includes/services/class-free-library-settings-service.php",
+        "anchor": "Free_Library_Settings_Service::values"
       }
     },
     "free_library_reading_apps_enabled": {
@@ -5228,6 +5327,11 @@
             "class": "Free_Library_REST_Share_Links_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php",
             "anchor": "Free_Library_REST_Share_Links_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Invitations_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php",
+            "anchor": "Free_Library_REST_Invitations_Controller::register_routes"
           },
           {
             "class": "Free_Library_REST_Source_Links_Controller",
@@ -7650,6 +7754,61 @@
           }
         },
         {
+          "route_template": "/invitations",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "list_invitations",
+          "permission_callback": "administrator_permissions_check",
+          "controller": "Free_Library_REST_Invitations_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php",
+            "anchor": "Free_Library_REST_Invitations_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/invitations",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "create_invitation",
+          "permission_callback": "administrator_permissions_check",
+          "controller": "Free_Library_REST_Invitations_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php",
+            "anchor": "Free_Library_REST_Invitations_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/invitations/(?P<id>[1-9][0-9]*)",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "end_invitation",
+          "permission_callback": "administrator_permissions_check",
+          "controller": "Free_Library_REST_Invitations_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php",
+            "anchor": "Free_Library_REST_Invitations_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/invitation",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "read_invitation",
+          "permission_callback": "__return_true",
+          "controller": "Free_Library_REST_Invitations_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php",
+            "anchor": "Free_Library_REST_Invitations_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/invitation",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "accept_invitation",
+          "permission_callback": "__return_true",
+          "controller": "Free_Library_REST_Invitations_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php",
+            "anchor": "Free_Library_REST_Invitations_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/source-links",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_links",
@@ -8020,6 +8179,10 @@
       {
         "class": "Free_Library_REST_Share_Links_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Invitations_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-invitations-controller.php"
       },
       {
         "class": "Free_Library_REST_Source_Links_Controller",
@@ -12532,7 +12695,8 @@
       "upload_files",
       "activate_plugins",
       "list_users",
-      "free_library_manage_sources"
+      "free_library_manage_sources",
+      "create_users"
     ],
     "source": {
       "path": "free-library/includes/free-library-permissions.php",
@@ -14656,8 +14820,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 41,
-        "table_mapping_count": 42,
+        "literal_create_table_count": 42,
+        "table_mapping_count": 43,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14700,7 +14864,8 @@
           "document_fingerprints",
           "stored_files",
           "stored_file_uses",
-          "share_links"
+          "share_links",
+          "invitations"
         ],
         "literal_ddl_tables": [
           "items",
@@ -14743,7 +14908,8 @@
           "document_fingerprints",
           "stored_files",
           "stored_file_uses",
-          "share_links"
+          "share_links",
+          "invitations"
         ],
         "omitted_mapping_keys": [],
         "automatic": true,

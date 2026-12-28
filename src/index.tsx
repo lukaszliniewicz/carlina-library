@@ -24,6 +24,7 @@ const CollectionView = lazy(() => import('./components/CollectionView'));
 const Manage = lazy(() => import('./components/Manage'));
 const MyLibrary = lazy(() => import('./components/MyLibrary'));
 const SharedPage = lazy(() => import('./components/sharing/SharedPage'));
+const InvitedPage = lazy(() => import('./components/invitations/InvitedPage'));
 const EmbedItem = lazy(() => import('./components/EmbedItem'));
 const EmbedCollection = lazy(() => import('./components/EmbedCollection'));
 
@@ -49,7 +50,7 @@ const settings = window.freeLibrarySettings;
 if (settings) {
     // Books kept for another person, or for nobody signed in, go on every load. The page of a link
     // takes everybody for a visitor, so it does not know whose the kept books are.
-    if (!settings.shared) scheduleBookCacheSweep(settings.user_id);
+    if (!settings.shared && !settings.invited) scheduleBookCacheSweep(settings.user_id);
     // A sign-out link on this page clears the kept books before it navigates.
     installBookCacheSignOutCleanup();
     // A visitor's page has none: with an empty one WordPress would refuse every request.
@@ -636,6 +637,19 @@ const App = ({
 
     const myLibraryUserId =
         initialState?.route === 'my-library' ? initialState.params?.user_id : undefined;
+
+    if (settings?.invited) {
+        return (
+            <div className="free-library-react-app free-library-app font-sans fl-text-text fl-bg-surface free-library-app-scope">
+                <InitialViewReady />
+                <ErrorBoundary>
+                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                        <InvitedPage home={settings.library_page_url} />
+                    </Suspense>
+                </ErrorBoundary>
+            </div>
+        );
+    }
 
     if (settings?.shared) {
         return (

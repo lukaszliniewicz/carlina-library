@@ -53,7 +53,7 @@ and course permissions still determine what that account can read or change.
 | `library.read`           | Permitted catalogue, document and reader data; discovery and prompts                 |
 | `library.personal.write` | Own progress, bookmarks, annotations, permitted comments and self settings           |
 | `library.content.write`  | Content and media changes allowed by native permissions                              |
-| `library.sharing`        | Explicit sharing operations and audience-changing content fields                     |
+| `library.sharing`        | Sharing, links, invitations to new accounts, and audience-changing content fields    |
 | `library.import`         | Provider upload initiation and private-PDF import, together with content-write scope |
 
 Consent starts with read scope. A client may request additional scopes when an

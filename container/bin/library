@@ -372,6 +372,11 @@ case "${1:-help}" in
 		[ -n "${2:-}" ] || die 'Whose? library password <user name>'
 		wp user update "$2" --prompt=user_pass --skip-email
 		;;
+	mail)
+		[ -n "${2:-}" ] || die 'To whom? library mail <address>'
+		wait_for_database
+		LIBRARY_MAIL_TEST="$2" wp eval 'exit( library_site_mail_test( (string) getenv( "LIBRARY_MAIL_TEST" ) ) );'
+		;;
 	wp)
 		shift
 		wp "$@"
@@ -386,6 +391,7 @@ case "${1:-help}" in
 			before-update [copy]
 			                   list the copies made before updates, or put one back
 			password <name>    give somebody a new password
+			mail <address>     send a test message and show what the mail server answers
 			wp <command>       WordPress's command line
 		HELP
 		;;
