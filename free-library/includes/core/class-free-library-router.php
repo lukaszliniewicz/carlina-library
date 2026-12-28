@@ -839,7 +839,7 @@ class Free_Library_Router {
 						'data' => $collection,
 					);
 					$entity_found                = true;
-				} elseif ( $collection ) {
+				} elseif ( $collection && ! Free_Library_Account_Reach::is_limited() ) {
 					$free_library_current_entity = array(
 						'type' => 'view',
 						'data' => array( 'view' => 'collection' ),

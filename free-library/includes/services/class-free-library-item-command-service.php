@@ -698,6 +698,16 @@ class Free_Library_Item_Command_Service {
 				$current['map'][ $id ] = $collection_rows[ $id ];
 			}
 		}
+		// Whom a limited account is not told of is not there for it (ADR-0220).
+		$untold = array();
+		if ( 'authors' === $family ) {
+			$untold = Free_Library_Policy_Service::untold_authors( array_map( static fn( $entry ) => (int) $entry['author_id'], $normalized['values'] ), (int) $row->id );
+		} elseif ( 'taxonomies' === $family ) {
+			$untold = Free_Library_Policy_Service::untold_categories( array_map( 'intval', $normalized['values'] ), (int) $row->id );
+		}
+		if ( array() !== $untold ) {
+			return self::relation_target_error( 'item_command_relation_target_not_found', __( 'A requested relation target does not exist.', 'free-library' ) );
+		}
 		$targets = $this->relation_targets( $normalized, $for_update, $collection_rows );
 		if ( is_wp_error( $targets ) ) {
 			return $targets;

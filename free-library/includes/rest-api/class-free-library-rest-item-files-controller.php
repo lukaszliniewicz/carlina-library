@@ -243,6 +243,9 @@ class Free_Library_REST_Item_Files_Controller {
 			$can = false;
 		}
 		if ( ! $can ) {
+			if ( Free_Library_Policy_Service::conceals_item( free_library_get_item_for_permissions( $item_id ) ) ) {
+				return new WP_Error( 'rest_item_not_found', __( 'The Library item does not exist.', 'free-library' ), array( 'status' => 404 ) );
+			}
 			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to edit this item.', 'free-library' ), array( 'status' => 403 ) );
 		}
 		return true;

@@ -103,6 +103,10 @@ final class Free_Library_Database {
 }
 
 final class Free_Library_Policy_Service {
+	/** Nobody is limited here (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return false;
+	}
 	private static function granted( $item, $share_token ) {
 		$item = is_array( $item ) ? (object) $item : $item;
 		if ( ! empty( $item->lms_owned ) ) {

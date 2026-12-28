@@ -140,7 +140,8 @@ $wpdb->exec(
 	INSERT INTO wp_free_library_terms (term_id, name) VALUES (25, 'Children'), (26, 'Law'), (28, 'Empty');
 	INSERT INTO wp_free_library_terms (term_id, name, parent) VALUES (27, 'Picture books', 25);
 	INSERT INTO wp_free_library_terms (term_id, taxonomy, name, is_subsidiary) VALUES (1, 'type', 'Book', 0), (2, 'type', 'Chapter', 1);
-	INSERT INTO wp_free_library_collections (id, title, parent_id, visibility) VALUES (1, 'Family', 0, 'public'), (2, 'Office', 0, 'public'), (3, 'Chosen quietly', 0, 'private'), (4, 'Bedtime', 1, 'public'), (5, 'Beneath the office', 2, 'public'), (6, 'Given', 0, 'private'), (7, 'Kept private', 1, 'private'), (8, 'Round', 9, 'public'), (9, 'And round', 8, 'public');"
+	INSERT INTO wp_free_library_collections (id, title, parent_id, visibility) VALUES (1, 'Family', 0, 'public'), (2, 'Office', 0, 'public'), (3, 'Chosen quietly', 0, 'private'), (4, 'Bedtime', 1, 'public'), (5, 'Beneath the office', 2, 'public'), (6, 'Given', 0, 'private'), (7, 'Kept private', 1, 'private'), (8, 'Round', 9, 'public'), (9, 'And round', 8, 'public');
+	INSERT INTO wp_free_library_collections (id, title, visibility, author_id) VALUES (10, 'Shelf of a member', 'private', 7), (11, 'Shelf of the account', 'private', 3);"
 );
 // Each work, and why the limited account sees it or not.
 $works = array(
@@ -160,6 +161,9 @@ $works = array(
 	14 => array( 'private, given to the account', '', 0, 'visibility' => 'private' ),
 	15 => array( 'on a private shelf that was chosen', '3' ),
 	16 => array( 'part of a work out of reach', '', 0, 'parent_id' => 4 ),
+	17 => array( 'part of a part of a work within reach', '', 0, 'parent_id' => 11 ),
+	18 => array( 'part of a part of a part', '', 0, 'parent_id' => 17 ),
+	19 => array( 'on shelves that members shared, one of them the account itself', '10,11', 26 ),
 );
 foreach ( $works as $id => $work ) {
 	$fields = array_filter( $work, 'is_string', ARRAY_FILTER_USE_KEY ) + array( 'id' => $id, 'title' => $work[0], 'slug' => "work-$id" );
@@ -170,7 +174,7 @@ foreach ( $works as $id => $work ) {
 	$wpdb->exec( 'INSERT INTO wp_free_library_term_relationships VALUES (' . $id . ', ' . ( isset( $fields['parent_id'] ) ? 2 : 1 ) . ')' . ( empty( $work[2] ) ? '' : ", ($id, {$work[2]})" ) );
 	$wpdb->exec( "INSERT INTO wp_free_library_authors VALUES ($id, 'Author of $id'); INSERT INTO wp_free_library_item_author_relationships VALUES ($id, $id)" );
 }
-$wpdb->exec( "INSERT INTO wp_free_library_shared_access VALUES ('item', 5, 3), ('item', 14, 3), ('collection', 6, 3)" );
+$wpdb->exec( "INSERT INTO wp_free_library_shared_access VALUES ('item', 5, 3), ('item', 14, 3), ('collection', 6, 3), ('collection', 10, 3), ('collection', 11, 3)" );
 
 $reach = array( 'collections' => array( 1, 3 ), 'categories' => array( 25 ) );
 $none  = array( 'collections' => array(), 'categories' => array() );
@@ -239,23 +243,31 @@ foreach ( array( 'public', 'members_only' ) as $catalogue ) {
 
 $GLOBALS['options'] = array( 'free_library_catalogue_visibility' => 'members_only', 'free_library_access_visibility' => 'members_only' );
 $GLOBALS['now']     = 4;
-$check( 'without a limit a member sees all that is not private', array( 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15, 16 ), $listed() );
-$check( 'and all authors of these, also in a catalogue for members', 14, count( $wpdb->get_col( ( static fn( $sql ) => $wpdb->prepare( "SELECT a.id FROM wp_free_library_authors a WHERE {$sql['sql']}", $sql['query_params'] ) )( Free_Library_Policy_Service::authors_sql( 'a' ) ) ) ) );
+$check( 'without a limit a member sees all that is not private', array( 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 18, 19 ), $listed() );
+$check( 'and all authors of these and of their direct parts, also in a catalogue for members', 15, count( $wpdb->get_col( ( static fn( $sql ) => $wpdb->prepare( "SELECT a.id FROM wp_free_library_authors a WHERE {$sql['sql']}", $sql['query_params'] ) )( Free_Library_Policy_Service::authors_sql( 'a' ) ) ) ) );
 $GLOBALS['now'] = 2;
-$check( 'an editor has no limit', 16, count( $listed() ) );
+$check( 'an editor has no limit', 19, count( $listed() ) );
 $check( 'also with one that was kept from before', false, Free_Library_Account_Reach::is_limited() );
 $GLOBALS['now'] = 3;
-$check( 'the limited account sees what was chosen, what lies beneath, what was given and what is open', array( 1, 2, 3, 5, 6, 7, 8, 11, 12, 14, 15 ), $listed() );
-$check( 'files only of what is within reach, or open', array( 1, 2, 3, 5, 6, 7, 11, 12, 14, 15 ), $decided( 'decide_item_content_download' ) );
-$check( 'it reads the names of its shelves, and of no private one that was chosen for it', array( 1, 4, 6 ), array_values( array_diff( $named(), array( 2 ) ) ) );
+$check( 'the limited account sees what was chosen, what lies beneath, what was given and what is open', array( 1, 2, 3, 5, 6, 7, 8, 11, 12, 14, 15, 17, 18 ), $listed() );
+$check( 'files only of what is within reach, or open', array( 1, 2, 3, 5, 6, 7, 11, 12, 14, 15, 17, 18 ), $decided( 'decide_item_content_download' ) );
+$check( 'it reads the names of its shelves, and of no private one that was chosen for it', array( 1, 4, 6, 10, 11 ), array_values( array_diff( $named(), array( 2 ) ) ) );
 $check( 'and of a shelf that holds a work open to everybody', true, in_array( 2, $named(), true ) );
 $check( 'authors are those of its works', array( 1, 2, 3, 5, 6, 7, 8, 11, 14, 15 ), array_map( 'intval', $wpdb->get_col( ( static fn( $sql ) => $wpdb->prepare( "SELECT a.id FROM wp_free_library_authors a WHERE {$sql['sql']} ORDER BY a.id", $sql['query_params'] ) )( Free_Library_Policy_Service::authors_sql( 'a' ) ) ) ) );
+$check( 'a shelf that is not told of is asked for as if it were not there', array( 1, 6 ), Free_Library_Account_Reach::told( array( 1, 3, 5, 6, 99 ) ) );
+$check( 'also when none of them is told of', array( 0 ), Free_Library_Account_Reach::told( array( 5 ) ) );
+$check( 'authors out of reach are not there when named by number, unless they stand on the work', array( array( 4, 99 ), array( 99 ) ), array( Free_Library_Policy_Service::untold_authors( array( 1, 4, 99 ), 0 ), Free_Library_Policy_Service::untold_authors( array( 1, 4, 99 ), 4 ) ) );
+$check( 'nor are categories', array( array( 28 ), array() ), array( ( new Free_Library_Taxonomy_Service() )->untold_categories( array( 1, 25, 26, 28 ), 0 ), ( new Free_Library_Taxonomy_Service() )->untold_categories( array( 1, 25, 26 ), 4 ) ) );
+$attaches = static fn( int $item ): bool => free_library_user_can_attach_item_to_collection( $rows[ $item ], 11, 3 );
+$check( 'the account puts on a shelf of its own what it sees, and nothing else', array( true, true, false, false ), array( $attaches( 1 ), $attaches( 7 ), $attaches( 4 ), $attaches( 19 ) ) );
+$check( 'a refusal is hidden for what it does not see', array( false, true ), array( Free_Library_Policy_Service::conceals_item( $rows[1] ), Free_Library_Policy_Service::conceals_item( $rows[4] ) ) );
 $check( 'one author at a time', array( true, false ), array( Free_Library_Policy_Service::finds_author( 1 ), Free_Library_Policy_Service::finds_author( 4 ) ) );
 $terms = static fn(): array => array_column( array_map( static fn( $term ) => (array) $term, ( new Free_Library_Taxonomy_Service() )->get_public_terms_result( 'content_category' )['terms'] ), 'item_count', 'name' );
 $check( 'categories: its own, also empty ones, and those of its works, with its numbers', array( 'Children', 'Law', 'Picture books' ), array_keys( $terms() ) );
 $wpdb->exec( 'DELETE FROM wp_free_library_term_relationships WHERE item_id IN (7, 8) AND term_id = 26' );
 $check( 'a category of hidden works only is not named', array( 'Children', 'Picture books' ), array_keys( $terms() ) );
 $GLOBALS['now'] = 4;
+$check( 'others name, attach and ask for what they like', array( array(), array(), true, false, array( 5, 99 ) ), array( Free_Library_Policy_Service::untold_authors( array( 4, 99 ), 0 ), ( new Free_Library_Taxonomy_Service() )->untold_categories( array( 28 ), 0 ), free_library_user_can_attach_item_to_collection( $rows[4], 11, 4 ), Free_Library_Policy_Service::conceals_item( $rows[10] ), Free_Library_Account_Reach::told( array( 5, 99 ) ) ) );
 $check( 'while others read it', array( 'Children', 'Empty', 'Law', 'Picture books' ), array_keys( $terms() ) );
 
 $GLOBALS['now'] = 3;

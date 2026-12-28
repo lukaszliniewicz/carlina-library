@@ -238,6 +238,53 @@ final class Free_Library_Policy_Service {
 	}
 
 	/**
+	 * Whether a refusal has to sound as if there were no such work: a limited
+	 * account is not told that there is one (ADR-0220).
+	 *
+	 * @param mixed $item Raw item row that was refused.
+	 * @param int   $user Account, or zero for the one that asks now.
+	 */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return Free_Library_Account_Reach::is_limited( $user ) && empty( self::decide_item_metadata_view( $item, '', $user > 0 ? $user : null )['allowed'] );
+	}
+
+	/**
+	 * Of these people, those whom a limited account is not told of. Naming one
+	 * by number is answered as if there were nobody. Whoever stands on the work
+	 * already may stay there.
+	 *
+	 * @param list<int> $authors People.
+	 * @param int       $item    Work that names them, or zero for a new one.
+	 * @return list<int>
+	 */
+	public static function untold_authors( array $authors, int $item ): array {
+		global $wpdb;
+		if ( array() === $authors || ! Free_Library_Account_Reach::is_limited() ) {
+			return array();
+		}
+		$found = self::authors_sql( 'a' );
+		if ( null === $found ) {
+			return $authors;
+		}
+		$database = Free_Library_Database::instance();
+		$places   = implode( ',', array_fill( 0, count( $authors ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition is the policy's own; its values are prepared here.
+		$told = $wpdb->get_col( $wpdb->prepare( "SELECT a.id FROM %i a WHERE a.id IN ({$places}) AND ({$found['sql']} OR a.id IN (SELECT own.author_id FROM %i own WHERE own.item_id = %d))", array_merge( array( $database->get_table_name( 'authors' ) ), $authors, $found['query_params'], array( $database->get_table_name( 'item_author_relationships' ), $item ) ) ) );
+		return array_values( array_diff( $authors, array_map( 'intval', is_array( $told ) ? $told : array() ) ) );
+	}
+
+	/**
+	 * The same for categories.
+	 *
+	 * @param list<int> $terms Terms of any taxonomy.
+	 * @param int       $item  Work that is filed under them, or zero for a new one.
+	 * @return list<int>
+	 */
+	public static function untold_categories( array $terms, int $item ): array {
+		return Free_Library_Account_Reach::is_limited() ? ( new Free_Library_Taxonomy_Service() )->untold_categories( $terms, $item ) : array();
+	}
+
+	/**
 	 * Whether the current reader finds a work of this person.
 	 *
 	 * @param int $author Person.

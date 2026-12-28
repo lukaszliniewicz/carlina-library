@@ -136,6 +136,9 @@ class Free_Library_Document_Resource_Service {
 			return self::item_unavailable_error();
 		}
 		if ( ! self::decision_allows( $metadata_decision ) ) {
+			if ( Free_Library_Policy_Service::conceals_item( $item ) ) {
+				return new WP_Error( 'document_resource_not_found', __( 'The Library item does not exist.', 'free-library' ), array( 'status' => 404 ) );
+			}
 			return new WP_Error( 'document_resource_forbidden', __( 'You do not have permission to view this item.', 'free-library' ), array( 'status' => 403 ) );
 		}
 

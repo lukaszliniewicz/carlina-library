@@ -159,7 +159,7 @@ class Free_Library_REST_Media_Controller {
 		if ( ! $has_capability || $requires_current_lms_authority ) {
 			$metadata_view_decision = Free_Library_Policy_Service::decide_item_metadata_view( $item, $share_token, $delegated_actor );
 			if ( empty( $metadata_view_decision['allowed'] ) ) {
-				if ( $requires_current_lms_authority && ! free_library_is_editor_or_admin() ) {
+				if ( ( $requires_current_lms_authority && ! free_library_is_editor_or_admin() ) || Free_Library_Policy_Service::conceals_item( $item, (int) $delegated_actor ) ) {
 					return new WP_Error( 'cover_not_found', __( 'Cover not found.', 'free-library' ), array( 'status' => 404 ) );
 				}
 				return new WP_Error( 'rest_forbidden', __( 'You do not have permission to view this cover.', 'free-library' ), array( 'status' => 403 ) );

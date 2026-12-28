@@ -144,6 +144,10 @@ final class Free_Library_Database {
 }
 
 final class Free_Library_Policy_Service {
+	/** Nobody is limited here (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return false;
+	}
 	public static function decide_item_metadata_view( $item ) {
 		$id = is_object( $item ) ? (int) ( $item->id ?? 0 ) : (int) ( $item['id'] ?? 0 );
 		if ( $id > 0 && $id === $GLOBALS['rt_db']->policy_stale_error_item_id ) {

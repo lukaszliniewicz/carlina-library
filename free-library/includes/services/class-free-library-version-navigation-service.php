@@ -123,6 +123,9 @@ final class Free_Library_Version_Navigation_Service {
 				? Free_Library_Policy_Service::decide_item_content_read( $item )
 				: Free_Library_Policy_Service::decide_item_content_read( $item, '', $actor );
 			$content_allowed = ! empty( $content_policy['allowed'] );
+			if ( ! $content_allowed && Free_Library_Policy_Service::conceals_item( $item, $actor ) ) {
+				return $this->not_found();
+			}
 			if ( ! class_exists( 'Free_Library_LMS_Projection_Classifier' ) ) {
 				return $this->error( 'navigation_authority_unavailable', 503 );
 			}

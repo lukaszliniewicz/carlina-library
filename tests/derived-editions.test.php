@@ -206,6 +206,7 @@ function free_library_get_item_public_url( $item ) { return 'https://library.exa
 function free_library_assert_item_library_writable() { return true; }
 /** User 1 is an editor, user 2 looks after items with their own author_id. */
 function free_library_is_editor_or_admin( $user = 0 ) { return 1 === ( (int) $user ?: $GLOBALS['user'] ); }
+function free_library_get_item_for_permissions( $item ) { return $GLOBALS['wpdb']->get_row( 'SELECT * FROM wp_free_library_items WHERE id = ' . (int) $item ); }
 function free_library_user_can_edit_item( $item, $params = array(), $user = 0 ) {
 	unset( $params );
 	$user = (int) $user ?: $GLOBALS['user'];

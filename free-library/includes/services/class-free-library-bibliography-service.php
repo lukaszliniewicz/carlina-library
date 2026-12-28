@@ -129,6 +129,9 @@ class Free_Library_Bibliography_Service {
 				return new WP_Error( 'bibliography_item_unavailable', __( 'The item could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
 			}
 			if ( ! self::decision_allows( $metadata ) ) {
+				if ( Free_Library_Policy_Service::conceals_item( $item ) ) {
+					return new WP_Error( 'bibliography_item_not_found', __( 'The Library item does not exist.', 'free-library' ), array( 'status' => 404 ) );
+				}
 				return new WP_Error( 'bibliography_forbidden', __( 'You do not have permission to view this item.', 'free-library' ), array( 'status' => 403 ) );
 			}
 		}
@@ -344,7 +347,7 @@ class Free_Library_Bibliography_Service {
 			if ( ! empty( $wpdb->last_error ) ) {
 				return new WP_Error( 'bibliography_source_unavailable', __( 'A source item could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
 			}
-			if ( ! $source ) {
+			if ( ! $source || Free_Library_Policy_Service::conceals_item( $source ) ) {
 				return new WP_Error( 'bibliography_source_not_found', __( 'A selected source item does not exist.', 'free-library' ), array( 'status' => 400 ) );
 			}
 			if ( ! self::source_metadata_readable( $source ) ) {

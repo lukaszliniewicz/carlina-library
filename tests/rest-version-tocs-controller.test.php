@@ -379,6 +379,10 @@ if ( 'policy-absent' !== $toc_fixture_policy_mode ) {
 	} else {
 		/** Full policy boundary fake for metadata and content decisions. */
 		class TOC_Full_Policy_Service {
+			/** Nobody is limited here (ADR-0220). */
+			public static function conceals_item( $item, int $user = 0 ): bool {
+				return false;
+			}
 			/**
 			 * Record and return the metadata policy decision.
 			 *

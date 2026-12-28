@@ -1139,6 +1139,9 @@ class Free_Library_REST_Reading_Controller {
 		$share_token           = $this->get_share_token( $request );
 		$content_read_decision = Free_Library_Policy_Service::decide_item_content_read( $item, $share_token );
 		if ( empty( $content_read_decision['allowed'] ) ) {
+			if ( Free_Library_Policy_Service::conceals_item( $item ) ) {
+				return new WP_Error( 'reader_item_not_found', __( 'Item not found.', 'free-library' ), array( 'status' => 404 ) );
+			}
 			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to read this item.', 'free-library' ), array( 'status' => 403 ) );
 		}
 

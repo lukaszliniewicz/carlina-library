@@ -7,6 +7,10 @@
 
 /** Keep policy availability distinct from its allowed/denied decision. */
 final class Free_Library_Policy_Service {
+	/** Nobody is limited here (ADR-0220). */
+	public static function conceals_item( $item, int $user = 0 ): bool {
+		return false;
+	}
 
 	/**
 	 * Selected metadata decision for the current fixture case.

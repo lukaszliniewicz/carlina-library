@@ -173,6 +173,31 @@ class Free_Library_Taxonomy_Service {
 	}
 
 	/**
+	 * Of these terms, the categories that a limited account is not told of, so
+	 * that naming one by number tells no name (ADR-0220). What stands on the
+	 * work already may stay there.
+	 *
+	 * @param list<int> $terms Terms of any taxonomy.
+	 * @param int       $item  Work that is filed under them, or zero for a new one.
+	 * @return list<int>
+	 */
+	public function untold_categories( array $terms, int $item ): array {
+		global $wpdb;
+		if ( array() === $terms || ! Free_Library_Account_Reach::is_limited() ) {
+			return array();
+		}
+		$told     = $this->get_public_terms_result( 'content_category' );
+		$database = Free_Library_Database::instance();
+		$places   = implode( ',', array_fill( 0, count( $terms ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Generated placeholders.
+		$filed = $wpdb->get_col( $wpdb->prepare( "SELECT t.term_id FROM %i t WHERE t.term_id IN ({$places}) AND t.taxonomy = 'content_category' AND t.term_id NOT IN (SELECT own.term_id FROM %i own WHERE own.item_id = %d)", array_merge( array( $database->get_table_name( 'terms' ) ), $terms, array( $database->get_table_name( 'term_relationships' ), $item ) ) ) );
+		if ( $told['query_failed'] || ! is_array( $filed ) || ! empty( $wpdb->last_error ) ) {
+			return $terms;
+		}
+		return array_values( array_diff( array_map( 'intval', $filed ), array_map( static fn( $term ) => (int) $term->id, $told['terms'] ) ) );
+	}
+
+	/**
 	 * Return a term's archetype with independent database-read status.
 	 *
 	 * The raw value and query failure are independent facts; both flags can be true.

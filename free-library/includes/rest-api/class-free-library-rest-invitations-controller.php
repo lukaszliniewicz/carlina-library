@@ -159,15 +159,15 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_invitation( $request ) {
+		/** @var mixed $json WordPress hands over whatever the JSON says, a single word too. */
 		$json  = $request->get_json_params();
 		$reach = null;
-		$plain = null;
-		if ( is_array( $json ) && array_key_exists( 'reach', $json ) ) {
-			$reach = $json['reach'];
+		if ( is_array( $json ) ) {
+			// The one field that is no text.
+			$reach = $json['reach'] ?? null;
 			unset( $json['reach'] );
-			$plain = $json;
 		}
-		$body = null !== $plain ? self::body( $request, array( 'name', 'role', 'email' ), $plain ) : self::body( $request, array( 'name', 'role', 'email' ) );
+		$body = self::body( $request, array( 'name', 'role', 'email' ), $json );
 		if ( null === $body ) {
 			return Free_Library_Invitations::error( 'invalid' );
 		}
@@ -273,12 +273,12 @@ class Free_Library_REST_Invitations_Controller extends WP_REST_Controller {
 	 *
 	 * @param WP_REST_Request $request Current request.
 	 * @param list<string>    $names   Accepted fields.
-	 * @param array|null      $plain   JSON body with the fields already taken out, when given.
+	 * @param mixed           $json    Its JSON body, or null for the one that was sent.
 	 * @return array<string,string>|null
 	 */
-	private static function body( $request, array $names, ?array $plain = null ): ?array {
+	private static function body( $request, array $names, $json = null ): ?array {
 		/** @var mixed $json WordPress hands over whatever the JSON says, a single word too. */
-		$json = func_num_args() >= 3 ? $plain : $request->get_json_params();
+		$json = $json ?? $request->get_json_params();
 		if ( null !== $json && ! is_array( $json ) ) {
 			return null;
 		}

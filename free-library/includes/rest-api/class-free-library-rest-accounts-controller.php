@@ -146,7 +146,7 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 
 		$query = new WP_User_Query( $args );
 		$users = $query->get_results();
-		$total = method_exists( $query, 'get_total' ) ? (int) $query->get_total() : count( $users );
+		$total = (int) $query->get_total();
 
 		$accounts = array();
 		foreach ( $users as $user ) {
@@ -175,6 +175,7 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function set_reach( $request ) {
+		/** @var mixed $json WordPress hands over whatever the JSON says, a single word too. */
 		$json = $request->get_json_params();
 		if ( ! is_array( $json ) || array( 'reach' ) !== array_keys( $json ) ) {
 			return Free_Library_Invitations::error( 'invalid' );

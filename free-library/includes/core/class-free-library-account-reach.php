@@ -32,6 +32,12 @@ final class Free_Library_Account_Reach {
 	 * @var array<string,list<int>>
 	 */
 	private static $beneath = array();
+	/**
+	 * Collections that librarians shared with an account, by account, for this request.
+	 *
+	 * @var array<int,list<int>>
+	 */
+	private static $given = array();
 
 	/**
 	 * What an account is limited to, as it was chosen.
@@ -57,9 +63,13 @@ final class Free_Library_Account_Reach {
 		);
 	}
 
-	/** Whether the account that asks now is limited. */
-	public static function is_limited(): bool {
-		return null !== self::of( (int) get_current_user_id() ) && ! free_library_is_editor_or_admin();
+	/**
+	 * Whether an account is limited.
+	 *
+	 * @param int $user Account, or zero for the one that asks now.
+	 */
+	public static function is_limited( int $user = 0 ): bool {
+		return null !== self::of( $user > 0 ? $user : (int) get_current_user_id() ) && ! free_library_is_editor_or_admin( $user );
 	}
 
 	/**
@@ -79,6 +89,7 @@ final class Free_Library_Account_Reach {
 			update_user_meta( $user, self::KEY, $reach );
 		}
 		self::$beneath = array();
+		self::$given   = array();
 		return self::of( $user ) === $reach;
 	}
 
@@ -180,7 +191,9 @@ final class Free_Library_Account_Reach {
 	 *
 	 * The caller asks for visibility as before; this stands beside it. A work
 	 * that is not public opens only to people who were named for it, so it needs
-	 * no choice. A part goes with its whole.
+	 * no choice. A part goes with its whole, also a part of a part. A work can be
+	 * shared by its owner and by librarians. Anybody can put works on a shelf of
+	 * their own and share that, so only a librarian's counts here.
 	 *
 	 * @param string       $alias Alias of the items table in the caller's query.
 	 * @param int          $user  Account.
@@ -193,25 +206,33 @@ final class Free_Library_Account_Reach {
 			return null;
 		}
 		$database = Free_Library_Database::instance();
-		$held     = $database->get_table_name( 'collection_relationships' );
-		$subjects = $database->get_table_name( 'term_relationships' );
-		$gifts    = $database->get_table_name( 'shared_access' );
-		$these    = "({$alias}.id, {$alias}.parent_id)";
+		$items    = $database->get_table_name( 'items' );
 		$either   = array( "{$alias}.visibility <> 'public'", "{$alias}.author_id = %d" );
 		$values   = array( $user );
 		if ( array() !== $open ) {
 			$either[] = "COALESCE({$alias}.access_level, '') IN ('" . implode( "','", array_map( 'esc_sql', $open ) ) . "')";
 		}
-		$either[] = "EXISTS (SELECT 1 FROM {$gifts} reach_gift WHERE reach_gift.user_id = %d AND ((reach_gift.entity_type = 'item' AND reach_gift.entity_id IN {$these}) OR (reach_gift.entity_type = 'collection' AND EXISTS (SELECT 1 FROM {$held} reach_given WHERE reach_given.collection_id = reach_gift.entity_id AND reach_given.item_id IN {$these}))))";
-		$values[] = $user;
+		$sources = array(
+			array( 'SELECT entity_id FROM ' . $database->get_table_name( 'shared_access' ) . " WHERE entity_type = 'item' AND user_id = %d", array( $user ) ),
+		);
+		$shelves = array_values( array_unique( array_merge( self::with_beneath( 'collections', $reach['collections'] ), self::given( $user ) ) ) );
 		foreach ( array(
-			'collections' => array( $held, 'collection_id' ),
-			'categories'  => array( $subjects, 'term_id' ),
-		) as $kind => list( $table, $column ) ) {
-			$numbers = self::with_beneath( $kind, $reach[ $kind ] );
+			array( 'collection_relationships', 'collection_id', $shelves ),
+			array( 'term_relationships', 'term_id', self::with_beneath( 'categories', $reach['categories'] ) ),
+		) as list( $table, $column, $numbers ) ) {
 			if ( array() !== $numbers ) {
-				$places   = implode( ',', array_fill( 0, count( $numbers ), '%d' ) );
-				$either[] = "EXISTS (SELECT 1 FROM {$table} reach_in WHERE reach_in.item_id IN {$these} AND reach_in.{$column} IN ({$places}))";
+				$sources[] = array( 'SELECT item_id FROM ' . $database->get_table_name( $table ) . " WHERE {$column} IN (" . implode( ',', array_fill( 0, count( $numbers ), '%d' ) ) . ')', $numbers );
+			}
+		}
+		// The work, what it is a part of, and so on: as many levels as a work can have.
+		foreach ( array(
+			"{$alias}.id",
+			"{$alias}.parent_id",
+			"(SELECT reach_up.parent_id FROM {$items} reach_up WHERE reach_up.id = {$alias}.parent_id)",
+			"(SELECT reach_top.parent_id FROM {$items} reach_up INNER JOIN {$items} reach_top ON reach_top.id = reach_up.parent_id WHERE reach_up.id = {$alias}.parent_id)",
+		) as $work ) {
+			foreach ( $sources as list( $source, $numbers ) ) {
+				$either[] = "{$work} IN ({$source})";
 				array_push( $values, ...$numbers );
 			}
 		}
@@ -282,6 +303,49 @@ final class Free_Library_Account_Reach {
 		}
 		// Where this is loaded without the helpers, nothing is told.
 		return function_exists( 'free_library_collection_is_open' ) ? free_library_collection_is_open( $collection ) : false;
+	}
+
+	/**
+	 * Of these collections, those that an account may know of, by whatever way it lists them.
+	 *
+	 * @param list<int> $collections Numbers that somebody asked for.
+	 * @return list<int> All of them for an account without a limit.
+	 */
+	public static function told( array $collections ): array {
+		global $wpdb;
+		if ( array() === $collections || ! self::is_limited() ) {
+			return $collections;
+		}
+		$listed = Free_Library_Policy_Service::begin_collection_discovery()->initial_predicates();
+		$places = implode( ',', array_fill( 0, count( $collections ), '%d' ) );
+		$where  = implode( ' AND ', array_merge( array( "c.id IN ({$places})" ), $listed['where'] ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition is the policy's own; its values are prepared here.
+		$found = $wpdb->get_col( $wpdb->prepare( "SELECT c.id FROM %i c WHERE {$where}", array_merge( array( Free_Library_Database::instance()->get_table_name( 'collections' ) ), $collections, $listed['query_params'] ) ) );
+		// Zero is no collection: a question about none that is told finds nothing.
+		return is_array( $found ) && array() !== $found ? array_values( array_map( 'intval', $found ) ) : array( 0 );
+	}
+
+	/**
+	 * Collections of librarians that were shared with an account.
+	 *
+	 * @param int $user Account.
+	 * @return list<int>
+	 */
+	private static function given( int $user ): array {
+		global $wpdb;
+		if ( ! isset( self::$given[ $user ] ) ) {
+			$database = Free_Library_Database::instance();
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A permission is read as it is now, once in a request.
+			$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT c.id, c.author_id FROM %i c INNER JOIN %i g ON g.entity_id = c.id WHERE g.entity_type = 'collection' AND g.user_id = %d", $database->get_table_name( 'collections' ), $database->get_table_name( 'shared_access' ), $user ) );
+			$given = array();
+			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+				if ( (int) $row->author_id > 0 && free_library_is_editor_or_admin( (int) $row->author_id ) ) {
+					$given[] = (int) $row->id;
+				}
+			}
+			self::$given[ $user ] = $given;
+		}
+		return self::$given[ $user ];
 	}
 
 	/**

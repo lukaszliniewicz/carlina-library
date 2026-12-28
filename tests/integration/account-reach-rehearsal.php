@@ -103,13 +103,14 @@ $work    = static function ( string $title, array $shelves, array $subjects = ar
 	}
 	$slugs['items'][ $id ]       = sanitize_title( $title );
 	$slugs['authors'][ $person ] = sanitize_title( "{$title} Writer" );
-	$files[]                     = reach_row( 'item_versions', array( 'item_id' => $id, 'author_id' => $owner, 'file_type' => 'pdf', 'source_type' => 'local', 'source_value' => 'reach/' . sanitize_title( $title ) . '.pdf', 'original_filename' => sanitize_title( $title ) . '.pdf', 'is_primary' => 1, 'date_created' => $now ) );
+	$files[]                     = reach_row( 'item_versions', array( 'item_id' => $id, 'author_id' => $owner, 'file_type' => 'pdf', 'source_type' => 'local_file', 'source_value' => 'reach/' . sanitize_title( $title ) . '.pdf', 'original_filename' => sanitize_title( $title ) . '.pdf', 'is_primary' => 1, 'date_created' => $now ) );
 	return $id;
 };
 
 $children = $subject( 'Children' );
 $pictures = $subject( 'Picture books', $children );
 $law      = $subject( 'Zebra Law' );
+$letters  = $subject( 'Letters' ); // Not chosen, but told, since the gift stands in it.
 $family   = $shelf( 'Family shelf' );
 $bedtime  = $shelf( 'Bedtime', $family );
 $office   = $shelf( 'Zebra shelf' );
@@ -121,7 +122,7 @@ $winter = $work( 'Winter Bread', array( $family, $office ) );
 $river  = $work( 'River Stones', array( $bedtime ) );
 $marsh  = $work( 'Marsh Birds', array(), array( $pictures ) );
 $signs  = $work( 'Interpreting Signatures', array( $quiet ) );
-$gift   = $work( 'Experiencing Becoming', array( $office ), array( $law ) );
+$gift   = $work( 'Experiencing Becoming', array( $office ), array( $letters ) );
 reach_row( 'shared_access', array( 'entity_type' => 'item', 'entity_id' => $gift, 'user_id' => $reader, 'date_shared' => $now ) );
 // Out of reach, and tied to what is within in every way there is.
 $soul  = $work( 'Zebra De Anima', array( $office ), array( $law ) );
@@ -140,9 +141,18 @@ $shelves = $wpdb->get_results( $wpdb->prepare( 'SELECT id, slug FROM %i', $datab
 $rest    = static fn( string $route, string $query = '' ): string => REACH_SITE . '?rest_route=' . rawurlencode( $route ) . ( '' === $query ? '' : '&' . $query );
 $urls    = array();
 $base    = '/free-library/v1';
-$fill    = static function ( string $route ) use ( &$slugs, $shelves, $files, $owner, $reader ): array {
-	$ids = str_contains( $route, '/versions/' ) || str_contains( $route, '/downloads/' ) ? $files : ( str_contains( $route, '/collections/' ) ? array_keys( $shelves ) : ( str_contains( $route, '/users/' ) || str_contains( $route, '/accounts/' ) ? array( $owner, $reader ) : array_keys( $slugs['items'] ) ) );
-	$own = str_contains( $route, '/authors/' ) ? $slugs['authors'] : ( str_contains( $route, '/collections/' ) ? array_column( $shelves, 'slug' ) : $slugs['items'] );
+// What a route is about, by its address.
+$about = static function ( string $route ): string {
+	foreach ( array( 'versions' => array( '/versions/', '/downloads/' ), 'collections' => array( '/collections/' ), 'accounts' => array( '/users/', '/accounts/' ), 'authors' => array( '/authors/' ) ) as $kind => $signs ) {
+		foreach ( $signs as $sign ) {
+			if ( str_contains( $route, $sign ) ) {
+				return $kind;
+			}
+		}
+	}
+	return 'items';
+};
+$fill  = static function ( string $route, array $ids, array $own ): array {
 	$all = array( $route );
 	foreach ( array( 'id' => $ids, 'slug' => $own, 'type' => array( 'item', 'version' ), 'profile' => array( 'thumbnail', 'og' ), 'taxonomy' => array( 'type', 'content_category', 'collection_type' ), 'language' => array( 'de' ) ) as $name => $values ) {
 		$next = array();
@@ -161,13 +171,20 @@ $fill    = static function ( string $route ) use ( &$slugs, $shelves, $files, $o
 	}
 	return array_filter( $all, static fn( $one ) => ! str_contains( $one, '(?P<' ) );
 };
+$all_ids  = array( 'versions' => $files, 'collections' => array_keys( $shelves ), 'accounts' => array( $owner, $reader ), 'authors' => array_keys( $slugs['authors'] ), 'items' => array_keys( $slugs['items'] ) );
+$all_own  = array( 'versions' => $slugs['items'], 'collections' => array_column( $shelves, 'slug' ), 'accounts' => array(), 'authors' => $slugs['authors'], 'items' => $slugs['items'] );
+$pairs    = array();
 $readable = 0;
 foreach ( rest_get_server()->get_routes( 'free-library/v1' ) as $route => $handlers ) {
 	foreach ( $handlers as $handler ) {
 		if ( ! empty( $handler['methods']['GET'] ) ) {
 			++$readable;
-			foreach ( $fill( $route ) as $one ) {
+			$kind = $about( $route );
+			foreach ( $fill( $route, $all_ids[ $kind ], $all_own[ $kind ] ) as $one ) {
 				$urls[] = $rest( $one );
+			}
+			if ( 'accounts' !== $kind && preg_match( '/\(\?P<(?:id|slug)>/', $route ) ) {
+				$pairs[ $route ] = $kind;
 			}
 			break;
 		}
@@ -220,7 +237,7 @@ $free  = $crawl();
 $known = array_keys( reach_told( $free ) );
 foreach ( array( 'rest_route=%2Ffree-library%2Fv1%2Fitems%2Fslug' => 5, 'rest_route=%2Ffree-library%2Fv1%2Fauthors' => 5, 'rest_route=%2Ffree-library%2Fv1%2Fcollections' => 4, 'rest_route=%2Ffree-library%2Fv1%2Ftaxonomies' => 1, 'rest_route=%2Ffree-library%2Fv1%2Fcomments' => 1, '/library/item/' => 4, '/library/collection/' => 2, '/library/author/' => 4, '/library/opds/' => 5 ) as $where => $least ) {
 	$found = count( array_filter( $known, static fn( $url ) => str_contains( $url, $where ) ) );
-	reach_assert( $found >= $least, "without a limit the word is found at {$where}: {$found} times. " . implode( ' ', array_keys( array_filter( $free, static fn( $answer, $url ) => str_contains( $url, $where ), ARRAY_FILTER_USE_BOTH ) ) ) );
+	reach_assert( $found >= $least, "without a limit the word is found at {$where}: {$found} times. " . wp_json_encode( array_map( static fn( $answer ) => $answer[0], array_filter( $free, static fn( $url ) => str_contains( $url, $where ), ARRAY_FILTER_USE_KEY ) ) ) );
 }
 
 reach_assert( Free_Library_Account_Reach::set( $reader, array( 'collections' => array( $family, $quiet ), 'categories' => array( $children ) ) ), 'the account is limited' );
@@ -232,14 +249,51 @@ $status = static fn( string $url ): int => $limited[ $url ][0];
 foreach ( array( $winter, $river, $marsh, $signs, $gift, $part ) as $id ) {
 	reach_assert( 200 === $status( $rest( "{$base}/items/{$id}" ) ) && 200 === $status( $rest( "{$base}/items/slug/{$slugs['items'][ $id ]}" ) ), "what is within reach opens: {$slugs['items'][ $id ]}" );
 }
-// Out of reach is answered as what is not there.
-$gone = reach_ask( array( $rest( "{$base}/items/999999" ), $rest( "{$base}/items/slug/nothing" ), $rest( "{$base}/collections/999999" ), $rest( "{$base}/collections/slug/nothing" ), REACH_SITE . '/library/item/nothing/', REACH_SITE . '/library/collection/nothing/' ), array( 'Authorization: Basic ' . base64_encode( "reach_reader:{$password}" ) ) );
-$body = static fn( array $answer ): string => (string) substr( $answer[1], (int) strrpos( $answer[1], "\r\n\r\n" ) );
-foreach ( array( "items/{$loose}" => 'items/999999', "items/slug/{$slugs['items'][ $loose ]}" => 'items/slug/nothing', "collections/{$office}" => 'collections/999999', 'collections/slug/zebra-shelf' => 'collections/slug/nothing' ) as $there => $nowhere ) {
-	$hidden  = $limited[ $rest( "{$base}/{$there}" ) ];
-	$missing = $gone[ $rest( "{$base}/{$nowhere}" ) ];
-	reach_assert( 404 === $hidden[0] && $hidden[0] === $missing[0] && $body( $hidden ) === $body( $missing ), "{$there} is answered like {$nowhere}: {$hidden[0]} " . $body( $hidden ) . " / {$missing[0]} " . $body( $missing ) );
+// Out of reach is answered as what is not there, on every route.
+$login  = array( 'Authorization: Basic ' . base64_encode( "reach_reader:{$password}" ) );
+$hidden = array(
+	'versions'    => array( $files[ array_search( $loose, array_keys( $slugs['items'] ), true ) ], $slugs['items'][ $loose ] ),
+	'collections' => array( $office, 'zebra-shelf' ),
+	'authors'     => array( array_search( 'zebra-loose-leaves-writer', $slugs['authors'], true ), 'zebra-loose-leaves-writer' ),
+	'items'       => array( $loose, $slugs['items'][ $loose ] ),
+);
+$there  = array();
+$gone   = array();
+foreach ( $pairs as $route => $kind ) {
+	list( $id, $slug ) = $hidden[ $kind ];
+	array_push( $there, ...array_map( $rest, array_values( $fill( $route, array( $id ), array( $slug ) ) ) ) );
+	array_push( $gone, ...array_map( $rest, array_values( $fill( $route, array( 999999 ), array( 'nothing' ) ) ) ) );
 }
+$told = reach_ask( $there, $login ) + reach_ask( $gone, $login );
+$tell = array();
+foreach ( $there as $place => $url ) {
+	$body = static fn( string $one ): string => (string) preg_replace( '/999999|nothing|zebra-[a-z-]+|(?<![0-9])(?:' . implode( '|', array_unique( array_column( $hidden, 0 ) ) ) . ')(?![0-9])/', '*', substr( $told[ $one ][1], (int) strrpos( $told[ $one ][1], "\r\n\r\n" ) ) );
+	if ( $told[ $url ][0] !== $told[ $gone[ $place ] ][0] || $body( $url ) !== $body( $gone[ $place ] ) ) {
+		$tell[ $url ] = array( $told[ $url ][0], substr( $body( $url ), 0, 160 ), $told[ $gone[ $place ] ][0], substr( $body( $gone[ $place ] ), 0, 160 ) );
+	}
+}
+reach_assert( count( $there ) > 25 && array() === $tell, count( $there ) . ' routes answer for the hidden as for what is not there: ' . wp_json_encode( $tell, JSON_PRETTY_PRINT ) );
+
+// Nor can the account let itself in, or learn a name by giving its number.
+$do = static function ( string $method, string $route, array $body ) use ( $base, $reader ): array {
+	wp_set_current_user( $reader );
+	$ask = new WP_REST_Request( $method, "{$base}/{$route}" );
+	$ask->set_header( 'Content-Type', 'application/json' );
+	$ask->set_body( (string) wp_json_encode( $body ) );
+	$answer = rest_do_request( $ask );
+	wp_set_current_user( 0 );
+	return array( $answer->get_status(), json_decode( (string) wp_json_encode( $answer->get_data() ), true ) );
+};
+list( , $mine ) = $do( 'POST', 'collections', array( 'title' => 'My own shelf', 'visibility' => 'private' ) );
+$put            = static fn( int $id ): array => $do( 'PATCH', 'collections/' . (int) ( $mine['id'] ?? 0 ) . '/items', array( 'add_item_ids' => array( $id ) ) );
+reach_assert( 200 === $put( $winter )[0], 'the account keeps a shelf of its own: ' . wp_json_encode( array( $mine, $put( $winter ) ) ) );
+reach_assert( 200 !== $put( $loose )[0] && $put( $loose ) === $put( 999999 ), 'but puts nothing on it that it does not see: ' . wp_json_encode( $put( $loose ) ) );
+$suggest = static fn( array $more ): array => $do( 'POST', 'items', $more + array( 'title' => 'Suggestion', 'is_recommendation' => 1, 'versions' => array( array( 'source_type' => 'url', 'source_value' => 'https://example.org/book', 'is_primary' => 1 ) ) ) );
+$by      = static fn( int $id ): array => $suggest( array( 'authors' => array( array( 'author_id' => $id, 'role' => 'author' ) ) ) );
+reach_assert( 400 === $by( $hidden['authors'][0] )[0] && ( $by( $hidden['authors'][0] )[1]['code'] ?? '' ) === ( $by( 999999 )[1]['code'] ?? null ), 'a hidden author is nobody: ' . wp_json_encode( $by( $hidden['authors'][0] ) ) );
+$filed = $suggest( array( 'taxonomies' => array( 'content_category' => array( $law, $children ) ) ) );
+reach_assert( 201 === $filed[0] && ! str_contains( strtolower( (string) wp_json_encode( $filed ) ), REACH_WORD ) && str_contains( (string) wp_json_encode( $filed ), 'Children' ), 'a hidden category is none: ' . wp_json_encode( $filed ) );
+
 foreach ( array( "item/{$slugs['items'][ $loose ]}/", 'collection/zebra-shelf/', 'collection/zebra-private-choice/' ) as $page ) {
 	reach_assert( 404 === $status( REACH_SITE . '/library/' . $page ), "the page of {$page} is not there: " . $status( REACH_SITE . '/library/' . $page ) );
 }
@@ -248,4 +302,4 @@ $fresh = $work( 'Fresh Snow', array( $bedtime ) );
 $seen  = reach_ask( array( $rest( "{$base}/items/{$fresh}" ) ), array( 'Authorization: Basic ' . base64_encode( "reach_reader:{$password}" ) ) );
 reach_assert( 200 === reset( $seen )[0], 'a new work beneath a chosen shelf opens' );
 
-printf( "Account reach: %d addresses, %d told of the hidden without a limit and none with it.\n", count( $limited ), count( $known ) );
+printf( "Account reach: %d addresses, %d told of the hidden without a limit and none with it; %d answer for it as for what is not there.\n", count( $limited ), count( $known ), count( $there ) );

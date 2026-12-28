@@ -240,7 +240,7 @@ class Free_Library_REST_TOCs_Controller {
 				return $allowed;
 			}
 			if ( ! $allowed ) {
-				return $this->error( 'toc_edit_forbidden', __( 'You do not have permission to edit this version TOC.', 'free-library' ), 403 );
+				return $this->edit_forbidden( $version );
 			}
 			return $this->service->editor_state( $version_id );
 		}
@@ -281,7 +281,7 @@ class Free_Library_REST_TOCs_Controller {
 			return $allowed;
 		}
 		if ( ! $allowed ) {
-			return $this->error( 'toc_edit_forbidden', __( 'You do not have permission to edit this version TOC.', 'free-library' ), 403 );
+			return $this->edit_forbidden( $version );
 		}
 		if ( (int) ( $version->item_id ?? 0 ) > 0 ) {
 			$writable = free_library_assert_item_library_writable( (int) $version->item_id );
@@ -352,6 +352,20 @@ class Free_Library_REST_TOCs_Controller {
 	}
 
 	/**
+	 * The refusal to edit, which does not tell a limited account of a work that
+	 * is out of its reach (ADR-0220).
+	 *
+	 * @param mixed $version Raw version record from the TOC service.
+	 */
+	private function edit_forbidden( $version ): WP_Error {
+		$item = $this->service->get_item_record( (int) ( $version->item_id ?? 0 ) );
+		if ( $item && ! is_wp_error( $item ) && Free_Library_Policy_Service::conceals_item( $item ) ) {
+			return $this->error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), 404 );
+		}
+		return $this->error( 'toc_edit_forbidden', __( 'You do not have permission to edit this version TOC.', 'free-library' ), 403 );
+	}
+
+	/**
 	 * Whether the version is an edition that waits to be published and that the
 	 * current user may not know of (ADR-0209).
 	 *
@@ -395,6 +409,9 @@ class Free_Library_REST_TOCs_Controller {
 		}
 		$decision = Free_Library_Policy_Service::decide_item_metadata_view( $item, $this->share_token( $request ) );
 		if ( empty( $decision['allowed'] ) ) {
+			if ( Free_Library_Policy_Service::conceals_item( $item ) ) {
+				return $this->error( 'toc_version_not_found', __( 'The media version was not found.', 'free-library' ), 404 );
+			}
 			return $this->error( 'toc_item_not_found', __( 'The item was not found.', 'free-library' ), 404 );
 		}
 		return true;

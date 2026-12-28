@@ -234,6 +234,7 @@ class Free_Library_Item_Write_Service {
 		if ( ! empty( $data['authors'] ) ) {
 			global $wpdb;
 			$authors_table = Free_Library_Database::instance()->get_table_name( 'authors' );
+			$untold        = Free_Library_Policy_Service::untold_authors( array_values( array_filter( array_map( array( $this, 'author_payload_id' ), $data['authors'] ) ) ), (int) $item_id );
 			foreach ( $data['authors'] as $index => $author ) {
 				$author_id = $this->author_payload_id( $author );
 
@@ -245,7 +246,7 @@ class Free_Library_Item_Write_Service {
 							$author_id
 						)
 					);
-					if ( ! $exists ) {
+					if ( ! $exists || in_array( $author_id, $untold, true ) ) {
 						return new WP_Error(
 							'rest_author_not_found',
 							__( 'A referenced Library author does not exist.', 'free-library' ),
@@ -544,7 +545,7 @@ class Free_Library_Item_Write_Service {
 					$parent_id
 				)
 			);
-			if ( ! $parent ) {
+			if ( ! $parent || Free_Library_Policy_Service::conceals_item( $parent ) ) {
 				return new WP_Error( 'rest_parent_not_found', __( 'The selected parent item does not exist.', 'free-library' ), array( 'status' => 400 ) );
 			}
 			if ( ! free_library_user_can_edit_item( $parent ) ) {
@@ -582,7 +583,7 @@ class Free_Library_Item_Write_Service {
 			if ( ! $source_read_succeeded ) {
 				return $this->relationship_failure( 'save' );
 			}
-			if ( ! $translation_target ) {
+			if ( ! $translation_target || Free_Library_Policy_Service::conceals_item( $translation_target ) ) {
 				return new WP_Error( 'rest_translation_not_found', __( 'The selected translation source does not exist.', 'free-library' ), array( 'status' => 400 ) );
 			}
 			if ( $translation_of_id === $item_id ) {
@@ -5476,6 +5477,7 @@ class Free_Library_Item_Write_Service {
 					}
 				}
 			}
+			$term_ids = array_diff_key( $term_ids, array_flip( Free_Library_Policy_Service::untold_categories( array_values( $term_ids ), (int) $item_id ) ) );
 		}
 
 		return $this->run_relationship_transaction(

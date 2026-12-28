@@ -944,7 +944,8 @@ $response = $controller->create_annotation( new Reading_Workspace_Request( array
 reading_workspace_assert( reading_workspace_error_is( $response, 'rest_forbidden', 403 ), 'reading-workspace-denies-annotation-creation-without-item-download-authority' );
 reading_workspace_assert( 'canonical' === $GLOBALS['reading_workspace_access_calls'][0]['operation'], 'reading-workspace-enters-the-canonical-download-policy-evaluator' );
 reading_workspace_assert( 1 === count( $GLOBALS['reading_workspace_access_calls'] ), 'reading-workspace-policy-enters-the-canonical-evaluator-once' );
-reading_workspace_assert( 3 === $GLOBALS['reading_workspace_principal_reads'], 'reading-workspace-policy-preserves-private-item-principal-read order before its envelope read' );
+// Once more than the policy asks: whether the refusal has to hide the work from a limited account.
+reading_workspace_assert( 4 === $GLOBALS['reading_workspace_principal_reads'], 'reading-workspace-policy-preserves-private-item-principal-read order before its envelope read' );
 reading_workspace_assert( array() === $GLOBALS['wpdb']->insert_calls, 'reading-workspace-policy-denial-never-writes-an-annotation' );
 
 reading_workspace_reset();
@@ -952,7 +953,7 @@ $GLOBALS['reading_workspace_access_allowed'] = false;
 $response = $controller->update_progress( new Reading_Workspace_Request( array( 'version_id' => 91, 'progress_percent' => 25 ) ) );
 reading_workspace_assert( reading_workspace_error_is( $response, 'rest_forbidden', 403 ), 'reading-workspace-denies-progress-update-without-item-download-authority' );
 reading_workspace_assert( array() === $GLOBALS['wpdb']->insert_calls && array() === $GLOBALS['wpdb']->update_calls, 'reading-workspace-policy-denial-never-writes-progress' );
-reading_workspace_assert( 1 === count( $GLOBALS['reading_workspace_access_calls'] ) && 3 === $GLOBALS['reading_workspace_principal_reads'], 'reading-workspace-progress-denial-enters-the-canonical-evaluator-once' );
+reading_workspace_assert( 1 === count( $GLOBALS['reading_workspace_access_calls'] ) && 4 === $GLOBALS['reading_workspace_principal_reads'], 'reading-workspace-progress-denial-enters-the-canonical-evaluator-once' );
 
 reading_workspace_reset();
 $GLOBALS['reading_workspace_schema']['ready'] = false;
