@@ -202,6 +202,7 @@ is 'nor with a word for a link' '' "$(names -H 'X-Free-Library-Share-Token: fl_m
 audience() { one exec -T library library wp option update free_library_catalogue_visibility "$1" --quiet; }
 audience public
 is 'a public library shows it to everybody' 200 "$(status "$picture")"
+is 'and a browser asks again, because it may be closed by then' 'private, no-cache' "$(curl -s -o /dev/null -w '%header{cache-control}' "$picture")"
 is 'and the names too' 'A hidden shelf+A hidden subject' "$(names)"
 audience members_only
 is 'and a closed one shuts at once' 403 "$(status "$picture")"
@@ -306,6 +307,11 @@ first="$(running_image)"
 # Docker names the images of a project in any order.
 is 'the script knows the image of the library, each time' "$IMAGE" "$(cd "$WORK/shelf" && eval "$(sed -n '/^image()/p' library)" && for _ in $(seq 15); do image; done | sort -u)"
 is 'without an update there is nothing to go back to' 1 "$(owner back --yes | grep -c 'nothing to go back to')"
+mkdir "$WORK/broken"
+printf '#!/bin/sh\ncase "$*" in *before-update*) exit 1 ;; esac\nexec %s "$@"\n' "$(command -v docker)" >"$WORK/broken/docker"
+chmod +x "$WORK/broken/docker"
+is 'an update stops when the copies cannot be listed' "$first 1" "$(PATH="$WORK/broken:$PATH" owner update "$IMAGE-repaired" | grep -c 'cannot be listed. Nothing was changed.' | sed "s/^/$(running_image) /")"
+is 'one change at a time' 1 "$(flock "$WORK/shelf" "$WORK/shelf/library" update "$IMAGE-repaired" 2>&1 | grep -c 'Another command is changing this library')"
 is 'the same image is no update' 1 "$(owner update "$IMAGE" | grep -c '^This is the newest already')"
 owner update "$IMAGE-repaired" >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 is 'a repaired image of the same version says so' 1 "$(grep -c '^Repaired: ' "$WORK/up.log")"
@@ -320,6 +326,8 @@ is 'it says what it did' 1 "$(grep -c '^Updated from .* to 99.0.0 with WordPress
 is 'the new version runs' 99.0.0 "$(one exec -T library library wp option get free_library_version)"
 is 'the database before it is kept' 1 "$(one exec -T library sh -c 'ls /var/lib/library/before-updates | wc -l')"
 is 'the books are still there' "$books" "$(found 8146)"
+is 'going back stops when the copies cannot be listed' 1 "$(PATH="$WORK/broken:$PATH" owner back --yes | grep -c 'cannot be listed. Nothing was changed.')"
+is 'and the new version still runs' 99.0.0 "$(one exec -T library library wp option get free_library_version)"
 is 'going back asks first' 1 "$(owner back </dev/null | grep -c 'What was added or changed since is lost. Add --yes to agree.')"
 owner back --yes >"$WORK/up.log" || { FAILED=1; cat "$WORK/up.log"; exit 1; }
 is 'the old version can come back' "$first no" "$(running_image) $([ "$(one exec -T library library wp option get free_library_version)" = 99.0.0 ] && echo yes || echo no)"

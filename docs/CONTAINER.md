@@ -151,9 +151,10 @@ before, with the database as it was then:
 ./library back
 ```
 
-What was added to the catalogue since is gone then; files stay. If the update
-only repaired WordPress or PHP, the database was not changed and nothing is
-lost. The library stays on that image until the next `./library update`. A
+What was added to the catalogue since is gone then; files stay. Only an update
+that kept the version of the library and of WordPress, such as a repair of PHP,
+leaves the database alone, and going back from it loses nothing. The command
+says which of the two it is and asks first. The library stays on that image until the next `./library update`. A
 version can also be named: `./library update 1.7.195`.
 
 Repairs of WordPress and PHP come as an image too, usually within a day, under

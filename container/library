@@ -16,9 +16,16 @@ running() { docker compose ps --status running --services 2>/dev/null | grep -qx
 number() { docker image inspect --format '{{.Id}}' "$1" 2>/dev/null; } # of an image
 # The copy of the database from before the last update that changed it, or "none".
 newest_copy() {
-	local copy
-	copy="$("$@" before-update 2>/dev/null | tail -n 1 || true)"
-	printf '%s' "${copy:-none}"
+	local copies
+	copies="$("$@" before-update)" || die 'The copies of the database cannot be listed. Nothing was changed.'
+	copies="$(tail -n 1 <<<"$copies")"
+	printf '%s' "${copies:-none}"
+}
+# One change at a time. An update by the clock during one by hand would mix up what `back` returns to.
+alone() {
+	command -v flock >/dev/null || return 0 # macOS has none.
+	exec 9<.
+	flock --nonblock 9 || die 'Another command is changing this library. Try again when it has finished.'
 }
 # The name under which the image from before the last update stays on this computer.
 kept_image() { printf '%s:before-%s' "$1" "$(docker compose config | sed -n 's/^name: //p')"; }
@@ -63,7 +70,7 @@ start() {
 }
 
 update() { # version or image, the newest without one
-	local now wanted before old
+	local now wanted before old copy
 	now="$(image)"
 	case "${1:-}" in
 		'') wanted="$now"; [[ "$now" != */* ]] || wanted="${now%:*}:latest" ;;
@@ -82,8 +89,9 @@ update() { # version or image, the newest without one
 	# What `back` returns to: this image, and the copy of the database that the update makes, if it changes it. LIBRARY_BEFORE
 	# is the newest copy until now. After an update that did not finish, it stays the library from before that one.
 	if ! inside test -s /var/lib/library/before-updates/unfinished; then
+		copy="$(newest_copy inside)"
 		docker image tag "$old" "$(kept_image "${wanted%:*}")"
-		keep_setting LIBRARY_BEFORE "$(newest_copy inside)"
+		keep_setting LIBRARY_BEFORE "$copy"
 	fi
 	keep_setting LIBRARY_IMAGE "$wanted"
 	go_up || die "The update did not finish. The library as it was before comes back with: ./library back"
@@ -159,6 +167,7 @@ case "${1:-help}" in
 	start | update | back | backup | restore)
 		task="$1"
 		shift
+		[ "$task" = backup ] || alone
 		"$task" "$@"
 		;;
 	stop) docker compose stop ;;
