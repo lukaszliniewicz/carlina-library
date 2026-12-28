@@ -102,11 +102,12 @@ The next steps, roughly in order:
 6. **A library of its own.** A container image and a Docker Compose file with
    everything in it, for people without a WordPress site. It can be
    [built from this repository](docs/CONTAINER.md) and asks one person two
-   questions before it is ready. This is new in 1.7.195; a ready-made image
+   questions before it is ready. This came with 1.7.195. Since 1.7.196 a library
+   can move between it and an ordinary WordPress site; a ready-made image
    follows, later a listing on WordPress.org.
 7. **Sharing.** Links with a name and an end for people without an account,
-   invitations, and comments that can wait for approval or be off. This is new
-   in 1.7.195.
+   invitations, and comments that can wait for approval or be off. This came
+   with 1.7.195.
 8. **Assistants on WordPress's own foundations.** Moving the MCP server onto
    the WordPress Abilities API, if a trial shows it works as well.
 
