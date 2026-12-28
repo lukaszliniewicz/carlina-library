@@ -575,7 +575,9 @@ final class Free_Library_Catalogue_Discovery_Scope {
 				// The policy decides the same about one work (ADR-0220).
 				$reach = Free_Library_Account_Reach::works_sql( 'i', $current_user_id, self::open_levels( $catalogue_visibility, ! empty( $params['downloadable'] ) ) );
 				if ( Free_Library_Account_Reach::was_unread() ) {
-					$state->valid = false;
+					// Nothing at all, should somebody use the condition without asking whether it is valid.
+					$state->where[] = '0 = 1';
+					$state->valid   = false;
 					return;
 				}
 				if ( null !== $reach ) {

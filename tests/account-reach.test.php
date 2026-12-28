@@ -314,6 +314,7 @@ $check(
 		( new Free_Library_Taxonomy_Service() )->get_public_terms_result( 'content_category' )['query_failed'],
 	)
 );
+$check( 'and finds nothing for whoever does not ask', true, in_array( '0 = 1', Free_Library_Policy_Service::begin_catalogue_discovery( array() )->initial_predicates()['where'], true ) );
 $wpdb->fault = '';
 $check( 'and is asked for again', array( true, true, array( 1 ) ), array( Free_Library_Policy_Service::begin_catalogue_discovery( array() )->is_valid(), Free_Library_Policy_Service::begin_collection_discovery()->is_valid(), Free_Library_Account_Reach::told( array( 1 ) ) ) );
 
