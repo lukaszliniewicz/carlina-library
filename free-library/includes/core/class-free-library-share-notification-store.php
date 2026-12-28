@@ -130,6 +130,55 @@ final class Free_Library_Share_Notification_Store {
 	}
 
 	/**
+	 * Add to each person of a share list what became of the notice to them:
+	 * `sent`, `waiting`, `failed`, or null where there is nothing to say. A list
+	 * is still answered when this cannot be read.
+	 *
+	 * @param list<array<string,mixed>> $users People, each with `id`.
+	 * @param string                    $entity_type `item` or `collection`.
+	 * @param int                       $id Entity.
+	 * @return list<array<string,mixed>>
+	 */
+	public static function with_notices( array $users, string $entity_type, int $id ): array {
+		global $wpdb;
+		$notices = array();
+		if ( $users ) {
+			try {
+				$database = Free_Library_Database::instance();
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The current state of delivery, never cached.
+				$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT a.user_id, n.state, n.email_status FROM %i a JOIN %i n ON n.id = a.id WHERE a.entity_type = %s AND a.entity_id = %d', $database->get_table_name( 'shared_access' ), $database->get_table_name( 'share_notifications' ), $entity_type, $id ) );
+				foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+					$notices[ (int) $row->user_id ] = self::notice( (string) $row->state, (string) $row->email_status );
+				}
+				$wpdb->last_error = '';
+			} catch ( Throwable $error ) {
+				$notices = array();
+			}
+		}
+		return array_map( static fn( array $user ): array => $user + array( 'notice' => $notices[ (int) $user['id'] ] ?? null ), $users );
+	}
+
+	/**
+	 * What became of the email of one event.
+	 *
+	 * @param string $state State of the event.
+	 * @param string $email Status of its email channel.
+	 * @return string|null
+	 */
+	private static function notice( string $state, string $email ): ?string {
+		if ( 'sent' === $email ) {
+			return 'sent';
+		}
+		if ( 'pending' !== $email ) {
+			return null;
+		}
+		if ( 'failed' === $state ) {
+			return 'failed';
+		}
+		return in_array( $state, array( 'pending', 'processing' ), true ) ? 'waiting' : null;
+	}
+
+	/**
 	 * Insert and prove an exact event inside the sharing owner's transaction.
 	 *
 	 * @param wpdb   $db Captured owner.

@@ -440,4 +440,99 @@ foreach (
 }
 mcp_assert( array( 'library.read', 'library.sharing' ) === Free_Library_MCP_Operation_Manifest::definitions()['library_share_links.create']['base_scopes'], 'Lending needs the sharing grant.' );
 
+// The invitation tool: listed only where invitations are on, and the address is answered once.
+$listed_tools = static function () use ( $server ): array {
+	$response = $server->handle_post(
+		mcp_request(
+			array(
+				'jsonrpc' => '2.0',
+				'id'      => 'tools',
+				'method'  => 'tools/list',
+			)
+		)
+	);
+	return array_column( $response->get_data()['result']['tools'], 'name' );
+};
+mcp_assert( ! in_array( 'library_invitations', $listed_tools(), true ), 'Without invitations there is no tool for them.' );
+$call = $source_call( 'library_invitations', array( 'action' => 'list' ) );
+mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && str_contains( $call['text'], 'invitations_forbidden' ), 'And a call of it is refused: ' . $call['text'] );
+// Declared late on purpose: the list above is read without it.
+if ( ! class_exists( 'Free_Library_Invitations', false ) ) {
+	/** Invitations that are on; the real rules have their own test. */
+	class Free_Library_Invitations {
+		public static function on(): bool {
+			return $GLOBALS['mcp_test_invitations'];
+		}
+		public static function may_invite(): bool {
+			return true;
+		}
+		/** @return array<string,string>|WP_Error */
+		public static function checked( int $actor, string $name ) {
+			return '' === trim( $name ) ? new WP_Error( 'invitation_name', 'Say who it is for.', array( 'status' => 400 ) ) : array( 'name' => $name );
+		}
+		/** @return object|WP_Error|null */
+		public static function row( int $id ) {
+			if ( 7 !== $id ) {
+				return 8 === $id ? new WP_Error( 'invitation_unavailable', 'Not just now.', array( 'status' => 503 ) ) : null;
+			}
+			return (object) array(
+				'used_at'  => null,
+				'ended_at' => null,
+			);
+		}
+	}
+}
+$GLOBALS['mcp_test_invitations'] = false;
+mcp_assert( ! in_array( 'library_invitations', $listed_tools(), true ), 'Switched off, the tool is not listed.' );
+$GLOBALS['mcp_test_invitations'] = true;
+mcp_assert( in_array( 'library_invitations', $listed_tools(), true ), 'Switched on, an administrator sees it.' );
+
+$GLOBALS['mcp_test_rest_fixtures'] = array();
+$GLOBALS['mcp_test_rest_fixture']  = array(
+	'id'         => 7,
+	'token'      => 'fi_secret-token',
+	'url'        => 'https://library.invalid/invited/#fi_secret-token',
+	'mail_works' => true,
+);
+foreach (
+	array(
+		array( array( 'action' => 'list', 'page' => 2 ), 'GET', '/invitations', array( 'page' => 2 ), null ),
+		array( array( 'action' => 'create', 'name' => 'Ada', 'role' => 'editor' ), 'POST', '/invitations', array(), array( 'name' => 'Ada', 'role' => 'editor' ) ),
+		array( array( 'action' => 'end', 'invitation' => 7 ), 'DELETE', '/invitations/7', array(), null ),
+	) as list( $arguments, $method, $path, $query, $body )
+) {
+	$call    = $source_call( 'library_invitations', $arguments );
+	$request = $call['requests'][0] ?? null;
+	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ), 'invitations ' . $arguments['action'] . ' dispatches once: ' . $call['text'] );
+	mcp_assert( $method === $request->get_method() && '/free-library/v1' . $path === $request->get_route() && $query === $request->query_params && $body === $request->get_json_params(), 'invitations ' . $arguments['action'] . ' sends what its route takes: ' . $request->get_method() . ' ' . $request->get_route() );
+	mcp_assert( ( 'create' === $arguments['action'] ) === str_contains( $call['text'], 'fi_secret-token' ), 'Only create answers the address: ' . $call['text'] );
+}
+foreach ( array( array( 'action' => 'create', 'name' => 'Ada', 'role' => 'editor' ), array( 'action' => 'end', 'invitation' => 7 ) ) as $arguments ) {
+	$call = $source_call( 'library_invitations', $arguments + array( 'dry_run' => true ) );
+	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && ! str_contains( $call['text'], 'fi_secret' ), 'A preview of ' . $arguments['action'] . ' only reads: ' . $call['text'] );
+}
+foreach (
+	array(
+		array( array( 'action' => 'create', 'name' => ' ', 'role' => 'editor' ), 'Say who it is for' ),
+		array( array( 'action' => 'end', 'invitation' => 8 ), 'Not just now' ),
+	) as list( $arguments, $expected )
+) {
+	$call = $source_call( 'library_invitations', $arguments + array( 'dry_run' => true ) );
+	mcp_assert( true === $call['result']['isError'] && str_contains( $call['text'], $expected ), 'A preview says what the change would meet: ' . $call['text'] );
+}
+$call = $source_call( 'library_invitations', array( 'action' => 'end', 'invitation' => 9, 'dry_run' => true ) );
+mcp_assert( false === $call['result']['isError'] && str_contains( $call['text'], '"found":false' ), 'Only a read that found nothing says so: ' . $call['text'] );
+foreach (
+	array(
+		array( array( 'action' => 'create', 'name' => 'Ada' ), 'needs role' ),
+		array( array( 'action' => 'create', 'name' => 'Ada', 'role' => 'administrator' ), 'role is not an accepted value' ),
+		array( array( 'action' => 'end', 'invitation' => '7' ), 'invitation is not an accepted value' ),
+		array( array( 'action' => 'list', 'token' => 'x' ), 'does not take: token' ),
+	) as list( $arguments, $expected )
+) {
+	$call = $source_call( 'library_invitations', $arguments );
+	mcp_assert( true === $call['result']['isError'] && array() === $call['requests'] && str_contains( (string) ( $call['reply']['message'] ?? '' ), $expected ), 'Refused with "' . $expected . '": ' . $call['text'] );
+}
+mcp_assert( array( 'library.read', 'library.sharing' ) === Free_Library_MCP_Operation_Manifest::definitions()['library_invitations.create']['base_scopes'], 'Inviting needs the sharing grant.' );
+
 fwrite( STDOUT, "MCP source tools tests passed.\n" );

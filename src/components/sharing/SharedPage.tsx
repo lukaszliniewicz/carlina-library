@@ -8,20 +8,12 @@ import AppearanceSurface from '../appearance/AppearanceSurface';
 import { ListenView, ReaderView } from '../readingViews';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { secondaryButtonClass } from '../ui/buttonStyles';
+import { PageMessage } from './PageMessage';
 import { readShared, type Shared } from './sharedRead';
 import { SharedRow } from './SharedRow';
 import { SharedWork } from './SharedWork';
 
 const PER_PAGE = 200;
-
-function Message({ title, children }: { title: string; children: React.ReactNode }) {
-    return (
-        <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col justify-center px-6 py-16">
-            <h1 className="m-0 text-3xl font-bold fl-text-text">{title}</h1>
-            <div className="mt-3 text-base leading-relaxed fl-text-muted">{children}</div>
-        </div>
-    );
-}
 
 /** Until when the link opens anything. */
 function Until({ day }: { day: string | null }) {
@@ -64,16 +56,16 @@ function SharedHome({ token }: { token: string }) {
 
     if (failed === 'closed')
         return (
-            <Message title={__('This link does not open anything any more', 'free-library')}>
+            <PageMessage title={__('This link does not open anything any more', 'free-library')}>
                 <p className="m-0">
                     {__('Ask the person who sent it to you for a new one.', 'free-library')}
                 </p>
-            </Message>
+            </PageMessage>
         );
     const first = read?.pages[0];
     if (!first || !read)
         return failed ? (
-            <Message title={__('That did not work', 'free-library')}>
+            <PageMessage title={__('That did not work', 'free-library')}>
                 <p className="m-0">
                     {__('The link could not be opened just now.', 'free-library')}
                 </p>
@@ -84,7 +76,7 @@ function SharedHome({ token }: { token: string }) {
                 >
                     {__('Try again', 'free-library')}
                 </button>
-            </Message>
+            </PageMessage>
         ) : (
             <LoadingStatus label={__('Loading…', 'free-library')} />
         );
@@ -154,14 +146,14 @@ export default function SharedPage() {
     if (!token)
         return (
             <AppearanceSurface className="min-h-screen">
-                <Message title={__('This link is not complete', 'free-library')}>
+                <PageMessage title={__('This link is not complete', 'free-library')}>
                     <p className="m-0">
                         {__(
                             'Its last part is missing, the one after the # sign. Open the whole link, as it was sent to you.',
                             'free-library',
                         )}
                     </p>
-                </Message>
+                </PageMessage>
             </AppearanceSurface>
         );
     const home = withShareTokenFragment('/', token);
@@ -203,11 +195,11 @@ export default function SharedPage() {
                 path="*"
                 element={
                     <AppearanceSurface className="min-h-screen">
-                        <Message title={__('There is nothing here', 'free-library')}>
+                        <PageMessage title={__('There is nothing here', 'free-library')}>
                             <Link to={home} className="font-semibold fl-text-link">
                                 {__('Open what was shared with you', 'free-library')}
                             </Link>
-                        </Message>
+                        </PageMessage>
                     </AppearanceSurface>
                 }
             />

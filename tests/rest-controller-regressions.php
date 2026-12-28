@@ -4423,11 +4423,13 @@ rest_controller_regression_assert(
 				'id'     => 2,
 				'name'   => 'User 2',
 				'avatar' => false,
+				'notice' => null,
 			),
 			array(
 				'id'     => 3,
 				'name'   => 'Canonical user',
 				'avatar' => 'https://example.org/avatar/3',
+				'notice' => null,
 			),
 		),
 		'content_revision' => 4,

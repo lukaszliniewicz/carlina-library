@@ -22,16 +22,29 @@ final class Free_Library_Setup_Adoption_Visibility {
 	const ACCESS_OPTION    = 'free_library_access_visibility';
 	const COMMENTS_OPTION  = 'free_library_comments';
 	const COMMENT_VALUES   = array( 'open', 'approval', 'off' );
+	const INVITATIONS_OPTION = 'free_library_invitations_enabled';
+	/** How WordPress stores a switch: on, or off in either of two ways. */
+	const INVITATION_VALUES = array( '1', '0', '' );
+	/** Options that only some operations own, by their key in the record. */
+	const OPTIONAL = array(
+		'comments'    => self::COMMENTS_OPTION,
+		'invitations' => self::INVITATIONS_OPTION,
+	);
+	/** The one target each optional option can have. */
+	const OPTIONAL_TARGETS = array(
+		'comments'    => 'off',
+		'invitations' => '1',
+	);
 
 	/**
 	 * Read the options an operation owns while retaining absent-row distinctions.
 	 *
-	 * @param bool $with_comments Whether the operation also sets who may comment.
+	 * @param array<string,mixed> $owned Optional keys the operation also sets, as array keys.
 	 * @return array<string,array{exists:bool,value:string|null}>|WP_Error
 	 */
-	public static function read_states( bool $with_comments = false ) {
+	public static function read_states( array $owned = array() ) {
 		$states = array();
-		foreach ( self::ordered_options( $with_comments ) as $key => $option_name ) {
+		foreach ( self::ordered_options( $owned ) as $key => $option_name ) {
 			$row = self::read_option( $option_name );
 			if ( is_wp_error( $row ) ) {
 				return $row;
@@ -49,7 +62,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 	 * @return array<string,array{exists:bool,value:string|null}>|WP_Error
 	 */
 	private static function current_states( array $operation ) {
-		return self::read_states( isset( $operation['target']['exposure_target']['comments'] ) );
+		return self::read_states( $operation['target']['exposure_target'] );
 	}
 
 	/**
@@ -69,7 +82,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		if ( 'preserve_current' === $target['kind'] ) {
 			return $current === $preimage ? true : self::drift_error( 'state_drifted' );
 		}
-		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
+		foreach ( self::ordered_options( $target ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -99,7 +112,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		if ( 'preserve_current' === $target['kind'] ) {
 			return self::drift_error( 'rollback_drifted' );
 		}
-		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
+		foreach ( self::ordered_options( $target ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -129,7 +142,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		if ( 'preserve_current' === $target['kind'] ) {
 			return self::drift_error( 'rollback_drifted' );
 		}
-		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
+		foreach ( self::ordered_options( $target ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -182,7 +195,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		// Validate every owned option as preimage-or-target before the first
 		// conditional write, so a third state in the second option cannot be
 		// discovered only after the first one changed.
-		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
+		foreach ( self::ordered_options( $target ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -193,7 +206,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		}
 
 		$changed = false;
-		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
+		foreach ( self::ordered_options( $target ) as $key => $option_name ) {
 			$desired = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -250,7 +263,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		// Validate the complete target before mutating either option.  This
 		// prevents a preimage or mixed state from being mistaken for a safe
 		// no-op after an external settings change races the executor.
-		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
+		foreach ( self::ordered_options( $target ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -261,7 +274,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		}
 
 		$changed = false;
-		$options = array_reverse( self::ordered_options( isset( $target['comments'] ) ), true );
+		$options = array_reverse( self::ordered_options( $target ), true );
 		foreach ( $options as $key => $option_name ) {
 			$desired = $preimage[ $key ];
 			if ( $current[ $key ] === $desired ) {
@@ -307,7 +320,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 			return self::result( 'drifted', 'rollback_drifted' );
 		}
 
-		foreach ( self::ordered_options( isset( $target['comments'] ) ) as $key => $option_name ) {
+		foreach ( self::ordered_options( $target ) as $key => $option_name ) {
 			$target_state = array(
 				'exists' => true,
 				'value'  => $target[ $key ],
@@ -318,7 +331,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 		}
 
 		$changed = false;
-		$options = array_reverse( self::ordered_options( isset( $target['comments'] ) ), true );
+		$options = array_reverse( self::ordered_options( $target ), true );
 		foreach ( $options as $key => $option_name ) {
 			$desired = $preimage[ $key ];
 			if ( $current[ $key ] === $desired ) {
@@ -355,18 +368,28 @@ final class Free_Library_Setup_Adoption_Visibility {
 	/**
 	 * Return the fixed option order used by visibility execution.
 	 *
-	 * @param bool $with_comments Whether the operation also sets who may comment.
+	 * @param array<string,mixed> $owned Optional keys the operation also sets, as array keys.
 	 * @return array<string,string>
 	 */
-	private static function ordered_options( bool $with_comments ): array {
+	private static function ordered_options( array $owned ): array {
 		$options = array(
 			'catalogue_visibility' => self::CATALOGUE_OPTION,
 			'access_visibility'    => self::ACCESS_OPTION,
 		);
-		if ( $with_comments ) {
-			$options['comments'] = self::COMMENTS_OPTION;
+		return $options + array_intersect_key( self::OPTIONAL, $owned );
+	}
+
+	/**
+	 * The values an option may hold.
+	 *
+	 * @param string $key Key in the record; empty for the two visibility options.
+	 * @return list<string>
+	 */
+	public static function values_of( string $key ): array {
+		if ( 'comments' === $key ) {
+			return self::COMMENT_VALUES;
 		}
-		return $options;
+		return 'invitations' === $key ? self::INVITATION_VALUES : array( 'public', 'members_only' );
 	}
 
 	/**
@@ -393,7 +416,7 @@ final class Free_Library_Setup_Adoption_Visibility {
 				'value'  => null,
 			);
 		}
-		if ( ! is_array( $row ) || ! array_key_exists( 'option_value', $row ) || ! is_string( $row['option_value'] ) || ! in_array( $row['option_value'], self::COMMENTS_OPTION === $option_name ? self::COMMENT_VALUES : array( 'public', 'members_only' ), true ) ) {
+		if ( ! is_array( $row ) || ! array_key_exists( 'option_value', $row ) || ! is_string( $row['option_value'] ) || ! in_array( $row['option_value'], self::values_of( (string) array_search( $option_name, self::OPTIONAL, true ) ), true ) ) {
 			return self::unavailable();
 		}
 		return array(

@@ -4,6 +4,8 @@ export interface LibrarySettingsValues {
     catalogue_visibility: string;
     access_visibility: string;
     comments: string;
+    /** Missing where the site has its own way to take in members. */
+    invitations_enabled?: boolean;
     reading_apps_enabled: boolean;
     localization_enabled: boolean;
     variant_player_enabled: boolean;

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import { productName } from '../utils/productName';
 
@@ -69,7 +69,7 @@ const routeLabel = (pathname: string): string => {
         case 'collection':
             return __('Collection', 'free-library');
         case 'reader':
-            return __('Reader', 'free-library');
+            return _x('Reader', 'page on which a work is read', 'free-library');
         case 'listen':
             return __('Recording', 'free-library');
         case 'my-library':

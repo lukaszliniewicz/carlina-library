@@ -43,6 +43,9 @@ function values(value: unknown): LibrarySettingsValues {
         catalogue_visibility: text(row.catalogue_visibility),
         access_visibility: text(row.access_visibility),
         comments: text(row.comments),
+        ...(row.invitations_enabled === undefined
+            ? {}
+            : { invitations_enabled: flag(row.invitations_enabled) }),
         reading_apps_enabled: flag(row.reading_apps_enabled),
         localization_enabled: flag(row.localization_enabled),
         variant_player_enabled: flag(row.variant_player_enabled),

@@ -1026,7 +1026,7 @@ final class Free_Library_Setup_Adoption_Journal {
 	 * @return bool
 	 */
 	private static function valid_preconditions( $value, int $command_version = 1 ): bool {
-		if ( ! is_array( $value ) || ! in_array( self::sorted_keys( $value ), array( array( 'setup', 'visibility' ), array( 'catalogue_page', 'setup', 'visibility' ), array( 'role_capability', 'setup', 'visibility' ), array( 'catalogue_page', 'role_capability', 'setup', 'visibility' ) ), true ) || ! is_array( $value['setup'] ) || array( 'compatibility_profile', 'identity_kind', 'revision', 'setup_status' ) !== self::sorted_keys( $value['setup'] ) || ! in_array( $value['setup']['compatibility_profile'], array( 'legacy', 'neutral', 'iarf' ), true ) || ! in_array( $value['setup']['setup_status'], array( 'legacy', 'unconfigured', 'configured' ), true ) || ( null !== $value['setup']['identity_kind'] && ! in_array( $value['setup']['identity_kind'], array( 'personal', 'organization' ), true ) ) || self::normalize_nonnegative_integer( $value['setup']['revision'] ) < 0 || ! is_array( $value['visibility'] ) || ! in_array( self::sorted_keys( $value['visibility'] ), array( array( 'access_visibility', 'catalogue_visibility' ), array( 'access_visibility', 'catalogue_visibility', 'comments' ) ), true ) ) {
+		if ( ! is_array( $value ) || ! in_array( self::sorted_keys( $value ), array( array( 'setup', 'visibility' ), array( 'catalogue_page', 'setup', 'visibility' ), array( 'role_capability', 'setup', 'visibility' ), array( 'catalogue_page', 'role_capability', 'setup', 'visibility' ) ), true ) || ! is_array( $value['setup'] ) || array( 'compatibility_profile', 'identity_kind', 'revision', 'setup_status' ) !== self::sorted_keys( $value['setup'] ) || ! in_array( $value['setup']['compatibility_profile'], array( 'legacy', 'neutral', 'iarf' ), true ) || ! in_array( $value['setup']['setup_status'], array( 'legacy', 'unconfigured', 'configured' ), true ) || ( null !== $value['setup']['identity_kind'] && ! in_array( $value['setup']['identity_kind'], array( 'personal', 'organization' ), true ) ) || self::normalize_nonnegative_integer( $value['setup']['revision'] ) < 0 || ! is_array( $value['visibility'] ) || array( 'access_visibility', 'catalogue_visibility' ) !== array_values( array_diff( self::sorted_keys( $value['visibility'] ), array_keys( Free_Library_Setup_Adoption_Visibility::OPTIONAL ) ) ) ) {
 			return false;
 		}
 		if ( 1 === $command_version && array( 'setup', 'visibility' ) !== self::sorted_keys( $value ) ) {
@@ -1040,7 +1040,7 @@ final class Free_Library_Setup_Adoption_Journal {
 		}
 		foreach ( self::sorted_keys( $value['visibility'] ) as $key ) {
 			$entry = $value['visibility'][ $key ];
-			if ( ! is_array( $entry ) || array( 'exists', 'value' ) !== self::sorted_keys( $entry ) || ! is_bool( $entry['exists'] ) || ( ! $entry['exists'] && null !== $entry['value'] ) || ( $entry['exists'] && ( ! is_string( $entry['value'] ) || ! in_array( $entry['value'], 'comments' === $key ? Free_Library_Setup_Adoption_Visibility::COMMENT_VALUES : array( 'public', 'members_only' ), true ) ) ) ) {
+			if ( ! is_array( $entry ) || array( 'exists', 'value' ) !== self::sorted_keys( $entry ) || ! is_bool( $entry['exists'] ) || ( ! $entry['exists'] && null !== $entry['value'] ) || ( $entry['exists'] && ( ! is_string( $entry['value'] ) || ! in_array( $entry['value'], Free_Library_Setup_Adoption_Visibility::values_of( $key ), true ) ) ) ) {
 				return false;
 			}
 		}
@@ -1055,11 +1055,13 @@ final class Free_Library_Setup_Adoption_Journal {
 	 * @return bool
 	 */
 	private static function valid_target( $value, int $command_version = 1 ): bool {
-		if ( is_array( $value ) && is_array( $value['exposure_target'] ?? null ) && array_key_exists( 'comments', $value['exposure_target'] ) ) {
-			if ( 'off' !== $value['exposure_target']['comments'] ) {
-				return false;
+		foreach ( Free_Library_Setup_Adoption_Visibility::OPTIONAL_TARGETS as $key => $only ) {
+			if ( is_array( $value ) && is_array( $value['exposure_target'] ?? null ) && array_key_exists( $key, $value['exposure_target'] ) ) {
+				if ( $only !== $value['exposure_target'][ $key ] ) {
+					return false;
+				}
+				unset( $value['exposure_target'][ $key ] );
 			}
-			unset( $value['exposure_target']['comments'] );
 		}
 		if ( ! is_array( $value ) || ! in_array( self::sorted_keys( $value ), array( array( 'compatibility_profile', 'exposure_target', 'identity_kind', 'preset_id', 'setup_status' ), array( 'catalogue_page', 'compatibility_profile', 'exposure_target', 'identity_kind', 'preset_id', 'setup_status' ), array( 'compatibility_profile', 'exposure_target', 'identity_kind', 'preset_id', 'role_capability', 'setup_status' ), array( 'catalogue_page', 'compatibility_profile', 'exposure_target', 'identity_kind', 'preset_id', 'role_capability', 'setup_status' ) ), true ) || ! in_array( $value['compatibility_profile'], array( 'neutral', 'iarf' ), true ) || ! in_array( $value['identity_kind'], array( 'personal', 'organization' ), true ) || ! in_array( $value['preset_id'], self::preset_ids(), true ) || 'configured' !== $value['setup_status'] || ! is_array( $value['exposure_target'] ) || array( 'access_visibility', 'catalogue_visibility', 'kind' ) !== self::sorted_keys( $value['exposure_target'] ) || ! in_array( $value['exposure_target']['kind'], array( 'explicit_choice', 'explicit_default', 'preserve_current' ), true ) ) {
 			return false;

@@ -1,9 +1,15 @@
 import { isWorkspaceRecord } from '../components/my-library/workspaceRecords';
 
+/** What became of the message that somebody was given access; null when none is known. */
+export type Notice = 'sent' | 'waiting' | 'failed' | null;
+
+const readNotice = (value: unknown): Notice =>
+    value === 'sent' || value === 'waiting' || value === 'failed' ? value : null;
+
 export interface SharingDetails {
     visibility: string | null;
     sharing_token: string | null;
-    shared_users: { id: number; name: string; avatar: string }[];
+    shared_users: { id: number; name: string; avatar: string; notice: Notice }[];
 }
 
 /** Validate access metadata before it can supply a link or recipient action. */
@@ -43,6 +49,7 @@ export function readSharingDetails(
             id: user.id,
             name: user.name,
             avatar: typeof user.avatar === 'string' ? user.avatar : '',
+            notice: readNotice(user.notice),
         });
     }
     return {

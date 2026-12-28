@@ -22671,7 +22671,7 @@ msgstr[1] ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:276
 msgid "The request is incomplete or a value in it is not valid."
-msgstr ""
+msgstr "Het verzoek is onvolledig of een waarde erin is ongeldig."
 
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:278
 msgid "This run belongs to somebody else. Start your own."
@@ -22713,7 +22713,7 @@ msgstr ""
 
 #: src/components/form/OriginNotes.tsx:101
 msgid "An agent, from the first pages"
-msgstr ""
+msgstr "Een agent, op basis van de eerste pagina’s"
 
 #: src/components/manage/sources/CheckRuns.tsx:11
 msgid "Taken back."
@@ -22834,427 +22834,784 @@ msgstr ""
 #: free-library/includes/core/class-free-library-privacy-service.php:172
 #: free-library/includes/core/class-free-library-privacy-service.php:764
 msgid "Free Library share links"
-msgstr ""
+msgstr "Deellinks van de Bibliotheek"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:746
 msgid "Number"
-msgstr ""
+msgstr "Nummer"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:748
 msgid "Ends at"
-msgstr ""
+msgstr "Loopt af op"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:749
 msgid "Ended at"
-msgstr ""
+msgstr "Beëindigd op"
 
 #: free-library/includes/core/class-free-library-shared-page.php:74
 msgid "Enable JavaScript to open this link."
-msgstr ""
+msgstr "Schakel JavaScript in om deze link te openen."
 
 #: free-library/includes/rest-api/class-free-library-rest-share-links-controller.php:110
 msgid "You do not have permission to share links."
-msgstr ""
+msgstr "Je hebt geen toestemming om deellinks te maken."
 
 #: free-library/includes/services/class-free-library-share-links.php:823
 msgid "Choose a last day from tomorrow to ten years ahead."
-msgstr ""
+msgstr "Kies een laatste dag tussen morgen en tien jaar vanaf nu."
 
 #: free-library/includes/services/class-free-library-share-links.php:824
 msgid "You do not have permission to make a link to this."
-msgstr ""
+msgstr "Je hebt geen toestemming om hiervoor een link te maken."
 
 #: free-library/includes/services/class-free-library-share-links.php:825
 msgid "This link or what it names does not exist."
-msgstr ""
+msgstr "Deze link of datgene waar hij naar verwijst, bestaat niet."
 
 #: free-library/includes/services/class-free-library-share-links.php:826
 msgid "Links need a published page for the catalogue and readable addresses (Settings > Permalinks)."
-msgstr ""
+msgstr "Voor links zijn een gepubliceerde pagina voor de catalogus en leesbare adressen nodig (Instellingen > Permalinks)."
 
 #: free-library/includes/services/class-free-library-share-links.php:827
 msgid "This link does not open anything any more. Ask the person who sent it."
-msgstr ""
+msgstr "Deze link opent niets meer. Vraag het aan degene die hem heeft gestuurd."
 
 #: free-library/includes/services/class-free-library-share-links.php:828
 msgid "The links could not be read or changed just now. Try again in a moment."
-msgstr ""
+msgstr "De links konden even niet worden gelezen of gewijzigd. Probeer het zo meteen opnieuw."
 
 #: src/components/Manage.tsx:88 src/components/manage/LinksManager.tsx:93
 msgid "Links"
-msgstr ""
+msgstr "Links"
 
 #. translators: %s: title.
 #: src/components/manage/LinksManager.tsx:19
 #, js-format
 msgid "Collection: %s"
-msgstr ""
+msgstr "Collectie: %s"
 
 #. translators: %s: name of a person.
 #: src/components/manage/LinksManager.tsx:22
 #: src/components/sharing/SharedPage.tsx:103
 #, js-format
 msgid "Bookmarks of %s"
-msgstr ""
+msgstr "Bladwijzers van %s"
 
 #. translators: %d: number of links.
 #: src/components/manage/LinksManager.tsx:30
 #, js-format
 msgid "%d earlier link still opens something. It has no name and no end; you can end it where the book, collection or list is shared."
 msgid_plural "%d earlier links still open something. They have no name and no end; you can end each where the book, collection or list is shared."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d eerdere link opent nog iets. Hij heeft geen naam en geen einde; je kunt hem beëindigen waar het boek, de collectie of de lijst wordt gedeeld."
+msgstr[1] "%d eerdere links openen nog iets. Ze hebben geen naam en geen einde; je kunt elke link beëindigen waar het boek, de collectie of de lijst wordt gedeeld."
 
 #: src/components/manage/LinksManager.tsx:57
 msgid "The links could not be read just now."
-msgstr ""
+msgstr "De links konden even niet worden gelezen."
 
 #. translators: 1: what the link is called, for example "For Anna", 2: title.
 #: src/components/manage/LinksManager.tsx:66
 #, js-format
 msgid "End the link “%1$s” to “%2$s”? Whoever has it cannot open anything with it any more."
-msgstr ""
+msgstr "De link “%1$s” naar “%2$s” beëindigen? Wie hem heeft, kan er niets meer mee openen."
 
 #: src/components/manage/LinksManager.tsx:73
 #: src/components/sharing/ShareLinks.tsx:128
 #: src/components/sharing/ShareLinks.tsx:142
 msgid "End it"
-msgstr ""
+msgstr "Beëindigen"
 
 #: src/components/manage/LinksManager.tsx:80
 #: src/components/sharing/ShareLinks.tsx:133
 msgid "The link has ended."
-msgstr ""
+msgstr "De link is beëindigd."
 
 #: src/components/manage/LinksManager.tsx:82
 msgid "The link could not be ended. Try again in a moment."
-msgstr ""
+msgstr "De link kon niet worden beëindigd. Probeer het zo meteen opnieuw."
 
 #: src/components/manage/LinksManager.tsx:96
 msgid "Who can open a book, a collection or a list of bookmarks without an account. New links are made where the book is shared."
-msgstr ""
+msgstr "Wie een boek, collectie of bladwijzerlijst zonder account kan openen. Nieuwe links maak je waar het boek wordt gedeeld."
 
 #: src/components/manage/LinksManager.tsx:119
 msgid "Show the links that ended, too"
-msgstr ""
+msgstr "Ook beëindigde links tonen"
 
 #: src/components/manage/LinksManager.tsx:133
 msgid "Loading links…"
-msgstr ""
+msgstr "Links laden…"
 
 #: src/components/manage/LinksManager.tsx:137
 msgid "No link is open."
-msgstr ""
+msgstr "Er staat geen link open."
 
 #: src/components/manage/LinksManager.tsx:138
 msgid "There are no links yet."
-msgstr ""
+msgstr "Er zijn nog geen links."
 
 #. translators: %s: name of a person.
 #: src/components/manage/LinksManager.tsx:162
 #: src/components/sharing/ShareLinks.tsx:164
 #, js-format
 msgid "made by %s"
-msgstr ""
+msgstr "gemaakt door %s"
 
 #. translators: 1: what the link is called, 2: title.
 #: src/components/manage/LinksManager.tsx:177
 #, js-format
 msgid "End the link: %1$s, %2$s"
-msgstr ""
+msgstr "Link beëindigen: %1$s, %2$s"
 
 #: src/components/manage/LinksManager.tsx:182
 #: src/components/sharing/ShareLinks.tsx:181
 #: src/components/sharing/ShareLinks.tsx:235
 msgid "End"
-msgstr ""
+msgstr "Beëindigen"
 
 #: src/components/modals/ShareModal.tsx:550
 msgid "This opens for you and the people you invited. For anybody else, make a link below."
-msgstr ""
+msgstr "Dit gaat open voor jou en de mensen die je hebt uitgenodigd. Maak voor anderen hieronder een link."
 
 #: src/components/sharing/linkWords.ts:7
 msgid "Without a name"
-msgstr ""
+msgstr "Zonder naam"
 
 #. translators: %s: date.
 #: src/components/sharing/linkWords.ts:13
 #, js-format
 msgid "ended on %s"
-msgstr ""
+msgstr "beëindigd op %s"
 
 #. translators: %s: date.
 #: src/components/sharing/linkWords.ts:16
 #, js-format
 msgid "ran out on %s"
-msgstr ""
+msgstr "verlopen op %s"
 
 #: src/components/sharing/linkWords.ts:21
 #, js-format
 msgid "until %s"
-msgstr ""
+msgstr "tot %s"
 
 #: src/components/sharing/linkWords.ts:22
 msgid "without an end"
-msgstr ""
+msgstr "zonder einde"
 
 #: src/components/sharing/linkWords.ts:28
 #, js-format
 msgid "last opened on %s"
-msgstr ""
+msgstr "laatst geopend op %s"
 
 #: src/components/sharing/linkWords.ts:29
 msgid "not opened yet"
-msgstr ""
+msgstr "nog niet geopend"
 
 #: src/components/sharing/NewAddress.tsx:24
 msgid "Could not copy. The link is selected, so you can copy it yourself."
-msgstr ""
+msgstr "Kopiëren lukte niet. De link is geselecteerd, dus je kunt hem zelf kopiëren."
 
 #. translators: %s: date.
 #: src/components/sharing/SharedPage.tsx:34
 #, js-format
 msgid "You can open this until %s."
-msgstr ""
+msgstr "Je kunt dit openen tot %s."
 
 #: src/components/sharing/SharedPage.tsx:65
 msgid "This link does not open anything any more"
-msgstr ""
+msgstr "Deze link opent niets meer"
 
 #: src/components/sharing/SharedPage.tsx:67
 msgid "Ask the person who sent it to you for a new one."
-msgstr ""
+msgstr "Vraag degene die hem je heeft gestuurd om een nieuwe."
 
 #: src/components/sharing/SharedPage.tsx:74
 msgid "That did not work"
-msgstr ""
+msgstr "Dat is niet gelukt"
 
 #: src/components/sharing/SharedPage.tsx:76
 msgid "The link could not be opened just now."
-msgstr ""
+msgstr "De link kon even niet worden geopend."
 
 #: src/components/sharing/SharedPage.tsx:137
 msgid "The rest could not be loaded just now. Try again."
-msgstr ""
+msgstr "De rest kon even niet worden geladen. Probeer het opnieuw."
 
 #: src/components/sharing/SharedPage.tsx:154
 msgid "This link is not complete"
-msgstr ""
+msgstr "Deze link is niet compleet"
 
 #: src/components/sharing/SharedPage.tsx:156
 msgid "Its last part is missing, the one after the # sign. Open the whole link, as it was sent to you."
-msgstr ""
+msgstr "Het laatste deel ontbreekt, na het teken #. Open de hele link, zoals die naar je is gestuurd."
 
 #: src/components/sharing/SharedPage.tsx:203
 msgid "There is nothing here"
-msgstr ""
+msgstr "Hier is niets"
 
 #: src/components/sharing/SharedPage.tsx:205
 msgid "Open what was shared with you"
-msgstr ""
+msgstr "Openen wat met je is gedeeld"
 
 #: src/components/sharing/SharedWork.tsx:46
 msgid "This work could not be opened with your link."
-msgstr ""
+msgstr "Dit werk kon niet met je link worden geopend."
 
 #: src/components/sharing/ShareLinks.tsx:25
 msgid "Whoever has a link can read what is in this collection without an account, until the link ends. Each person can have a link of their own."
-msgstr ""
+msgstr "Wie een link heeft, kan zonder account lezen wat in deze collectie staat, totdat de link eindigt. Iedereen kan een eigen link krijgen."
 
 #: src/components/sharing/ShareLinks.tsx:30
 msgid "Whoever has a link can see your bookmarks without an account, until the link ends. Each person can have a link of their own."
-msgstr ""
+msgstr "Wie een link heeft, kan zonder account je bladwijzers zien, totdat de link eindigt. Iedereen kan een eigen link krijgen."
 
 #: src/components/sharing/ShareLinks.tsx:34
 msgid "Whoever has a link can read this without an account, until the link ends. Each person can have a link of their own."
-msgstr ""
+msgstr "Wie een link heeft, kan dit zonder account lezen, totdat de link eindigt. Iedereen kan een eigen link krijgen."
 
 #. translators: %s: what the link is called, for example "For Anna".
 #: src/components/sharing/ShareLinks.tsx:122
 #, js-format
 msgid "End the link “%s”? Whoever has it cannot open anything with it any more."
-msgstr ""
+msgstr "De link “%s” beëindigen? Wie hem heeft, kan er niets meer mee openen."
 
 #: src/components/sharing/ShareLinks.tsx:138
 msgid "End the earlier link? It is the same for everybody who was sent it, and nobody can open anything with it any more."
-msgstr ""
+msgstr "De eerdere link beëindigen? Die is dezelfde voor iedereen die hem heeft gekregen, en niemand kan er dan nog iets mee openen."
 
 #: src/components/sharing/ShareLinks.tsx:147
 msgid "The earlier link has ended."
-msgstr ""
+msgstr "De eerdere link is beëindigd."
 
 #. translators: %s: what the link is called.
 #: src/components/sharing/ShareLinks.tsx:177
 #, js-format
 msgid "End the link: %s"
-msgstr ""
+msgstr "Link beëindigen: %s"
 
 #: src/components/sharing/ShareLinks.tsx:190
 msgid "Links for people without an account"
-msgstr ""
+msgstr "Links voor mensen zonder account"
 
 #: src/components/sharing/ShareLinks.tsx:195
 msgid "What lies at another address, such as a video, stays open there."
-msgstr ""
+msgstr "Wat op een ander adres staat, zoals een video, blijft daar toegankelijk."
 
 #. translators: 1: number of works a link shows, 2: number of all works.
 #: src/components/sharing/ShareLinks.tsx:201
 #, js-format
 msgid "A link of yours shows %1$d of %2$d: only what you may pass on."
-msgstr ""
+msgstr "Een link van jou toont er %1$d van %2$d: alleen wat je mag doorgeven."
 
 #: src/components/sharing/ShareLinks.tsx:222
 msgid "Earlier link"
-msgstr ""
+msgstr "Eerdere link"
 
 #: src/components/sharing/ShareLinks.tsx:225
 msgid "one for everybody, without an end"
-msgstr ""
+msgstr "één voor iedereen, zonder einde"
 
 #: src/components/sharing/ShareLinks.tsx:233
 msgid "End the earlier link"
-msgstr ""
+msgstr "Eerdere link beëindigen"
 
 #. translators: %s: what the link is called, for example "For Anna".
 #: src/components/sharing/ShareLinks.tsx:248
 #, js-format
 msgid "The link “%s”. Copy it now: it is not shown again."
-msgstr ""
+msgstr "De link “%s”. Kopieer hem nu: hij wordt niet opnieuw getoond."
 
 #: src/components/sharing/ShareLinks.tsx:254
 msgid "Your link. Copy it now: it is not shown again."
-msgstr ""
+msgstr "Je link. Kopieer hem nu: hij wordt niet opnieuw getoond."
 
 #: src/components/sharing/ShareLinks.tsx:271
 msgid "Who is it for?"
-msgstr ""
+msgstr "Voor wie is het?"
 
 #: src/components/sharing/ShareLinks.tsx:278
 msgid "For example Anna"
-msgstr ""
+msgstr "Bijvoorbeeld Anna"
 
 #: src/components/sharing/ShareLinks.tsx:287
 msgid "Last day"
-msgstr ""
+msgstr "Laatste dag"
 
 #: src/components/sharing/ShareLinks.tsx:308
 msgid "Without an end"
-msgstr ""
+msgstr "Zonder einde"
 
 #: src/components/sharing/ShareLinks.tsx:313
 msgid "Make the link"
-msgstr ""
+msgstr "Link maken"
 
 #: src/components/sharing/ShareLinks.tsx:337
 msgid "New link"
-msgstr ""
+msgstr "Nieuwe link"
 
 #: src/components/sharing/ShareLinks.tsx:349
 msgid "Hide the links that ended"
-msgstr ""
+msgstr "Beëindigde links verbergen"
 
 #: src/components/sharing/ShareLinks.tsx:350
 msgid "Show the links that ended"
-msgstr ""
+msgstr "Beëindigde links tonen"
 
 #: free-library/includes/core/class-free-library-comment-policy.php:81
 #: src/components/comments/useCommentForm.ts:108
 msgid "Comments are switched off in this library."
-msgstr ""
+msgstr "Reacties staan uit in deze bibliotheek."
+
+#: free-library/includes/core/class-free-library-invited-page.php:42
+msgid "Your invitation"
+msgstr "Je uitnodiging"
+
+#: free-library/includes/core/class-free-library-invited-page.php:42
+msgid "Enable JavaScript to open this invitation."
+msgstr "Schakel JavaScript in om deze uitnodiging te openen."
+
+#: free-library/includes/core/class-free-library-privacy-service.php:122
+#: free-library/includes/core/class-free-library-privacy-service.php:180
+#: free-library/includes/core/class-free-library-privacy-service.php:834
+msgid "Free Library invitations"
+msgstr "Uitnodigingen van de Bibliotheek"
+
+#: free-library/includes/core/class-free-library-privacy-service.php:816
+msgid "Role"
+msgstr "Rol"
+
+#: free-library/includes/core/class-free-library-privacy-service.php:819
+msgid "Used at"
+msgstr "Gebruikt op"
 
 #: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:147
 msgid "You are not allowed to moderate comments."
-msgstr ""
+msgstr "Je mag reacties niet modereren."
 
-#: free-library/includes/services/class-free-library-settings-service.php:799
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:135
+msgid "Use up to 60 plain letters, digits, hyphens, underscores or full stops."
+msgstr "Gebruik maximaal 60 gewone letters, cijfers, koppeltekens, onderstrepingstekens of punten."
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:137
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:179
+msgid "This user name is taken."
+msgstr "Deze gebruikersnaam is al bezet."
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:140
+#: free-library/includes/services/class-free-library-invitations.php:286
+msgid "This is not an email address."
+msgstr "Dit is geen e-mailadres."
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:142
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:181
+msgid "There is an account with this address already."
+msgstr "Er bestaat al een account met dit adres."
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:146
+msgid "Use at least 12 characters."
+msgstr "Gebruik minstens 12 tekens."
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:148
+msgid "This password is too long."
+msgstr "Dit wachtwoord is te lang."
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:151
+msgid "Use up to 100 characters."
+msgstr "Gebruik maximaal 100 tekens."
+
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:180
+msgid "This user name cannot be used."
+msgstr "Deze gebruikersnaam kan niet worden gebruikt."
+
+#: free-library/includes/services/class-free-library-invitations.php:62
+#: src/components/invitations/invitationWords.ts:9
+msgctxt "role of an account"
+msgid "Reader"
+msgstr "Lezer"
+
+#: free-library/includes/services/class-free-library-invitations.php:64
+#: src/components/invitations/invitationWords.ts:22
+msgid "Librarian"
+msgstr "Bibliothecaris"
+
+#: free-library/includes/services/class-free-library-invitations.php:282
+msgid "Only administrators can invite people."
+msgstr "Alleen beheerders kunnen mensen uitnodigen."
+
+#: free-library/includes/services/class-free-library-invitations.php:284
+msgid "Say who the invitation is for, in up to 100 characters."
+msgstr "Zeg voor wie de uitnodiging is, in maximaal 100 tekens."
+
+#: free-library/includes/services/class-free-library-invitations.php:285
+msgid "An invitation can make a Reader, a Contributor or a Librarian."
+msgstr "Met een uitnodiging kun je een Lezer, een Bijdrager of een Bibliothecaris maken."
+
+#: free-library/includes/services/class-free-library-invitations.php:287
+msgid "Invitations need a published page for the catalogue and readable addresses (Settings > Permalinks)."
+msgstr "Voor uitnodigingen zijn een gepubliceerde pagina voor de catalogus en leesbare adressen nodig (Instellingen > Permalinks)."
+
+#: free-library/includes/services/class-free-library-invitations.php:288
+msgid "There is no such invitation."
+msgstr "Zo’n uitnodiging bestaat niet."
+
+#: free-library/includes/services/class-free-library-invitations.php:289
+msgid "This invitation has been used. Its account is managed with the other accounts."
+msgstr "Deze uitnodiging is al gebruikt. Het account beheer je bij de andere accounts."
+
+#: free-library/includes/services/class-free-library-invitations.php:290
+msgid "This invitation does not work any more. Ask the person who sent it."
+msgstr "Deze uitnodiging werkt niet meer. Vraag het aan degene die haar heeft gestuurd."
+
+#: free-library/includes/services/class-free-library-invitations.php:291
+msgid "You are logged in already. Log out to use an invitation."
+msgstr "Je bent al ingelogd. Log uit om een uitnodiging te gebruiken."
+
+#: free-library/includes/services/class-free-library-invitations.php:292
+msgid "Some of what you entered cannot be used."
+msgstr "Een deel van wat je hebt ingevuld, kan niet worden gebruikt."
+
+#: free-library/includes/services/class-free-library-invitations.php:293
+msgid "Invitations are switched off."
+msgstr "Uitnodigingen staan uit."
+
+#: free-library/includes/services/class-free-library-invitations.php:294
+msgid "This could not be done just now. Try again in a moment."
+msgstr "Dit lukte even niet. Probeer het zo meteen opnieuw."
+
+#. translators: %s: name of the library.
+#: free-library/includes/services/class-free-library-invitations.php:329
+#, php-format
+msgid "An invitation to %s"
+msgstr "Een uitnodiging voor %s"
+
+#. translators: %s: the name of the person invited.
+#: free-library/includes/services/class-free-library-invitations.php:334
+#, php-format
+msgid "Hello %s,"
+msgstr "Hallo %s,"
+
+#. translators: %s: name of the library.
+#: free-library/includes/services/class-free-library-invitations.php:336
+#, php-format
+msgid "you are invited to %s. Open this address to make your account:"
+msgstr "Je bent uitgenodigd voor %s. Open dit adres om je account te maken:"
+
+#. translators: %s: a date.
+#: free-library/includes/services/class-free-library-invitations.php:339
+#, php-format
+msgid "The link works once, until %s."
+msgstr "De link werkt één keer, tot %s."
+
+#: free-library/includes/services/class-free-library-settings-service.php:812
 msgid "The selected comments setting is invalid."
-msgstr ""
+msgstr "De gekozen instelling voor reacties is ongeldig."
 
 #: src/components/comments/CommentItem.tsx:344
 msgid "Only you and the editors can see this until an editor has approved it."
-msgstr ""
+msgstr "Alleen jij en de redacteuren zien dit totdat een redacteur het heeft goedgekeurd."
 
 #: src/components/comments/CommentItem.tsx:348
 msgid "Waits for approval."
-msgstr ""
+msgstr "Wacht op goedkeuring."
 
 #: src/components/comments/CommentsSection.tsx:82
 msgid "New comments are switched off."
-msgstr ""
+msgstr "Nieuwe reacties staan uit."
+
+#. translators: 1: name of a person, 2: mail address.
+#: src/components/invitations/InvitationsManager.tsx:29
+#, js-format
+msgid "The invitation for %1$s is on its way to %2$s. You can also pass it on yourself; it is not shown again."
+msgstr "De uitnodiging voor %1$s is onderweg naar %2$s. Je kunt haar ook zelf doorgeven; ze wordt niet opnieuw getoond."
+
+#. translators: %s: name of a person.
+#: src/components/invitations/InvitationsManager.tsx:39
+#, js-format
+msgid "The mail could not be sent. Copy the invitation for %s and pass it on yourself; it is not shown again."
+msgstr "De e-mail kon niet worden verzonden. Kopieer de uitnodiging voor %s en geef haar zelf door; ze wordt niet opnieuw getoond."
+
+#. translators: %s: name of a person.
+#: src/components/invitations/InvitationsManager.tsx:47
+#, js-format
+msgid "The invitation for %s. Copy it now: it is not shown again."
+msgstr "De uitnodiging voor %s. Kopieer haar nu: ze wordt niet opnieuw getoond."
+
+#: src/components/invitations/InvitationsManager.tsx:75
+msgid "The invitations could not be read just now."
+msgstr "De uitnodigingen konden even niet worden gelezen."
+
+#. translators: %s: name of a person.
+#: src/components/invitations/InvitationsManager.tsx:108
+#, js-format
+msgid "Take back the invitation for %s? The link does not work any more then."
+msgstr "De uitnodiging voor %s intrekken? De link werkt dan niet meer."
+
+#: src/components/invitations/InvitationsManager.tsx:114
+msgid "Take it back"
+msgstr "Intrekken"
+
+#: src/components/invitations/InvitationsManager.tsx:120
+msgid "The invitation is taken back."
+msgstr "De uitnodiging is ingetrokken."
+
+#: src/components/invitations/InvitationsManager.tsx:131
+msgid "An invitation is a link with which one person makes one account here, within seven days."
+msgstr "Een uitnodiging is een link waarmee één persoon binnen zeven dagen hier één account maakt."
+
+#: src/components/invitations/InvitationsManager.tsx:171
+msgid "What can they do?"
+msgstr "Wat mag deze persoon doen?"
+
+#: src/components/invitations/InvitationsManager.tsx:203
+msgid "Mail address, if you want it sent"
+msgstr "E-mailadres, als je het wilt laten sturen"
+
+#: src/components/invitations/InvitationsManager.tsx:218
+msgid "The last mail from this library could not be sent. Without one, you copy the link and pass it on yourself."
+msgstr "De laatste e-mail van deze bibliotheek kon niet worden verzonden. Zonder adres kopieer je de link en geef je hem zelf door."
+
+#: src/components/invitations/InvitationsManager.tsx:222
+msgid "Without one, you copy the link and pass it on yourself."
+msgstr "Zonder adres kopieer je de link en geef je hem zelf door."
+
+#: src/components/invitations/InvitationsManager.tsx:230
+msgid "Make the invitation"
+msgstr "Uitnodiging maken"
+
+#: src/components/invitations/InvitationsManager.tsx:252
+msgid "Invite somebody"
+msgstr "Iemand uitnodigen"
+
+#: src/components/invitations/InvitationsManager.tsx:256
+msgid "Loading invitations…"
+msgstr "Uitnodigingen laden…"
+
+#: src/components/invitations/InvitationsManager.tsx:260
+msgid "Nobody has been invited yet."
+msgstr "Er is nog niemand uitgenodigd."
+
+#. translators: %s: name of a person.
+#: src/components/invitations/InvitationsManager.tsx:292
+#, js-format
+msgid "Take back the invitation for %s"
+msgstr "Uitnodiging voor %s intrekken"
+
+#: src/components/invitations/invitationWords.ts:10
+msgid "Reads, keeps bookmarks and makes notes."
+msgstr "Leest, bewaart bladwijzers en maakt notities."
+
+#: src/components/invitations/invitationWords.ts:15
+msgid "Also suggests works, which a librarian looks at before others see them."
+msgstr "Stelt ook werken voor, die een bibliothecaris bekijkt voordat anderen ze zien."
+
+#: src/components/invitations/invitationWords.ts:23
+msgid "Also adds, changes and publishes everything in the library, and everything else that this site publishes."
+msgstr "Voegt ook alles in de bibliotheek toe, wijzigt en publiceert het, net als al het andere dat deze site publiceert."
+
+#. translators: 1: name of a person, 2: date.
+#: src/components/invitations/invitationWords.ts:40
+#, js-format
+msgid "used by %1$s on %2$s"
+msgstr "gebruikt door %1$s op %2$s"
+
+#: src/components/invitations/invitationWords.ts:45
+#, js-format
+msgid "used on %s"
+msgstr "gebruikt op %s"
+
+#: src/components/invitations/invitationWords.ts:46
+msgid "taken back"
+msgstr "ingetrokken"
+
+#: src/components/invitations/invitationWords.ts:51
+msgid "rests: whoever made it is no administrator any more"
+msgstr "rust: de maker is geen beheerder meer"
+
+#. translators: %s: date.
+#: src/components/invitations/invitationWords.ts:53
+#, js-format
+msgid "open until %s"
+msgstr "open tot %s"
+
+#. translators: %s: mail address.
+#: src/components/invitations/invitationWords.ts:59
+#, js-format
+msgid "sent to %s"
+msgstr "verzonden naar %s"
+
+#. translators: %s: mail address.
+#: src/components/invitations/invitationWords.ts:62
+#, js-format
+msgid "could not be sent to %s"
+msgstr "kon niet naar %s worden verzonden"
+
+#: src/components/invitations/InvitedPage.tsx:31
+msgid "This invitation is not complete"
+msgstr "Deze uitnodiging is niet compleet"
+
+#: src/components/invitations/InvitedPage.tsx:42
+msgid "This invitation is not open any more"
+msgstr "Deze uitnodiging staat niet meer open"
+
+#: src/components/invitations/InvitedPage.tsx:44
+msgid "An invitation works once and for seven days. If you have your account already, log in with it. Otherwise ask the person who invited you for a new one."
+msgstr "Een uitnodiging werkt één keer en zeven dagen lang. Heb je je account al, log er dan mee in. Vraag anders degene die je heeft uitgenodigd om een nieuwe."
+
+#: src/components/invitations/InvitedPage.tsx:50
+#: src/components/invitations/InvitedPage.tsx:64
+msgid "Go to the library"
+msgstr "Naar de bibliotheek"
+
+#: src/components/invitations/InvitedPage.tsx:56
+msgid "You are logged in already"
+msgstr "Je bent al ingelogd"
+
+#: src/components/invitations/InvitedPage.tsx:58
+msgid "An invitation makes a new account. If it is for somebody else, log out first and open it again."
+msgstr "Een uitnodiging maakt een nieuw account. Is ze voor iemand anders, log dan eerst uit en open haar opnieuw."
+
+#: src/components/invitations/InvitedPage.tsx:71
+msgid "The invitation could not be opened just now."
+msgstr "De uitnodiging kon even niet worden geopend."
+
+#: src/components/invitations/InvitedPage.tsx:152
+msgid "The account could not be made just now. Try again."
+msgstr "Het account kon even niet worden gemaakt. Probeer het opnieuw."
+
+#. translators: 1: name of a person, 2: date.
+#: src/components/invitations/InvitedPage.tsx:192
+#, js-format
+msgid "Welcome, %1$s. Make your account for this library here. The invitation is open until %2$s."
+msgstr "Welkom, %1$s. Maak hier je account voor deze bibliotheek. De uitnodiging staat open tot %2$s."
+
+#: src/components/invitations/InvitedPage.tsx:210
+msgid "Name to log in with"
+msgstr "Naam om mee in te loggen"
+
+#: src/components/invitations/InvitedPage.tsx:217
+msgid "Letters without accents, digits, and the signs - _ ."
+msgstr "Letters zonder accenten, cijfers en de tekens - _ ."
+
+#: src/components/invitations/InvitedPage.tsx:222
+msgid "Mail address"
+msgstr "E-mailadres"
+
+#. translators: %d: number of characters.
+#: src/components/invitations/InvitedPage.tsx:237
+#, js-format
+msgid "At least %d characters."
+msgstr "Minstens %d tekens."
+
+#: src/components/invitations/InvitedPage.tsx:251
+msgid "Show the password"
+msgstr "Wachtwoord tonen"
+
+#: src/components/invitations/InvitedPage.tsx:264
+msgid "Make my account"
+msgstr "Mijn account maken"
 
 #: src/components/manage/LibrarySettings.tsx:479
 msgid "Comments and reviews"
-msgstr ""
+msgstr "Reacties en recensies"
 
 #: src/components/manage/LibrarySettings.tsx:480
 msgid "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable."
-msgstr ""
+msgstr "Onder elk item kunnen mensen zeggen wat ze ervan vinden. Staat dit uit, dan blijven bestaande reacties leesbaar."
 
 #: src/components/manage/LibrarySettings.tsx:484
 msgid "Who can comment"
-msgstr ""
+msgstr "Wie mag reageren"
 
 #: src/components/manage/LibrarySettings.tsx:485
 msgid "Everybody who logs in"
-msgstr ""
+msgstr "Iedereen die inlogt"
 
 #: src/components/manage/LibrarySettings.tsx:488
 msgid "Everybody who logs in, once an editor has approved it"
-msgstr ""
+msgstr "Iedereen die inlogt, na goedkeuring door een redacteur"
 
 #: src/components/manage/LibrarySettings.tsx:493
 msgid "Nobody"
-msgstr ""
+msgstr "Niemand"
+
+#: src/components/manage/LibrarySettings.tsx:499
+msgid "An invitation is a link with which one person makes one account in this library."
+msgstr "Een uitnodiging is een link waarmee één persoon één account in deze bibliotheek maakt."
+
+#: src/components/manage/LibrarySettings.tsx:505
+msgid "Let administrators invite people"
+msgstr "Beheerders mensen laten uitnodigen"
+
+#: src/components/manage/LibrarySettings.tsx:506
+msgid "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works."
+msgstr "Uitnodigingen hebben een eigen tabblad, dat verschijnt als de pagina opnieuw wordt geladen. Staat dit uit, dan werkt geen enkele uitnodiging."
 
 #: src/components/manage/PendingComments.tsx:45
 msgid "Comments that wait for approval could not be read."
-msgstr ""
+msgstr "De reacties die op goedkeuring wachten, konden niet worden gelezen."
 
 #: src/components/manage/PendingComments.tsx:54
 msgid "Delete this comment? This cannot be undone."
-msgstr ""
+msgstr "Deze reactie verwijderen? Dit kan niet ongedaan worden gemaakt."
 
 #: src/components/manage/PendingComments.tsx:70
 msgid "Approved. Everybody can see it now."
-msgstr ""
+msgstr "Goedgekeurd. Iedereen kan de reactie nu zien."
 
 #: src/components/manage/PendingComments.tsx:71
 msgid "Deleted."
-msgstr ""
+msgstr "Verwijderd."
 
 #: src/components/manage/PendingComments.tsx:76
 msgid "That did not work. Look at the list and try again."
-msgstr ""
+msgstr "Dat is niet gelukt. Bekijk de lijst en probeer het opnieuw."
 
 #: src/components/manage/PendingComments.tsx:86
 msgid "Comments"
-msgstr ""
+msgstr "Reacties"
 
 #. translators: %d: number of comments.
 #: src/components/manage/PendingComments.tsx:94
 #, js-format
 msgid "%d comment waits for approval."
 msgid_plural "%d comments wait for approval."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d reactie wacht op goedkeuring."
+msgstr[1] "%d reacties wachten op goedkeuring."
 
 #: src/components/manage/PendingComments.tsx:102
 msgid "No comment waits for approval."
-msgstr ""
+msgstr "Er wacht geen reactie op goedkeuring."
 
 #: src/components/manage/PendingComments.tsx:137
 msgid "It was approved before, and its author has changed it."
-msgstr ""
+msgstr "De reactie was al goedgekeurd en is daarna door de schrijver gewijzigd."
 
-#: src/setup/wizard/Apply.tsx:140
+#: src/components/modals/ShareModal.tsx:46
+msgid "The message about it could not be sent. Tell them yourself."
+msgstr "Het bericht hierover kon niet worden verzonden. Laat het zelf even weten."
+
+#: src/components/modals/ShareModal.tsx:47
+msgid "The message about it is not sent yet."
+msgstr "Het bericht hierover is nog niet verzonden."
+
+#: src/components/ScrollToTop.tsx:72
+msgctxt "page on which a work is read"
+msgid "Reader"
+msgstr "Lezer"
+
+#: src/setup/wizard/Apply.tsx:142
 msgid "Comments are switched off."
-msgstr ""
+msgstr "Reacties staan uit."
+
+#: src/setup/wizard/Apply.tsx:148
+msgid "You can invite people with a link."
+msgstr "Je kunt mensen uitnodigen met een link."
 
 #: src/components/sharing/linkWords.ts:18
 msgid "rests: this is not published, or whoever made the link may not share it any more"
-msgstr ""
+msgstr "rust: dit is niet gepubliceerd, of de maker van de link mag het niet meer delen"
 
 #: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:304
 #: src/components/manage/PendingComments.tsx:105
 msgid "The comment has changed in the meantime. Read it again before you approve it."
-msgstr ""
+msgstr "De reactie is intussen gewijzigd. Lees de nieuwe tekst voordat je de reactie goedkeurt."

@@ -198,8 +198,10 @@ Rules worth knowing:
 save what they are given, so each new route or tool is a possible bypass. The direction is
 "writers enforce, controllers translate": publication, visibility and access changes are
 checked inside the writer or the policy service, and service-level tests with a principal who
-is not an editor prove it. Share links are still long-lived stored tokens; hashed, scoped and
-expiring links are planned.
+is not an editor prove it. Share links are stored as hashes, name one object and one person, can
+end by themselves and are checked anew at every use
+([ADR-0213](docs/adr/0213-links-for-people-without-an-account.md)). The long-lived token that an
+object may still have from before keeps working until somebody ends it.
 
 ## Data and writes
 

@@ -100,9 +100,13 @@ The next steps, roughly in order:
    can be brought back, looked at and published, and recordings can be listened
    to in the browser. This is new in 1.7.194; translated editions come later.
 6. **A library of its own.** A container image and a Docker Compose file with
-   everything in it, for people without a WordPress site; later a listing on
+   everything in it, for people without a WordPress site. It can be
+   [built from this repository](docs/CONTAINER.md) and comes with the next
+   release; a ready-made image and a shorter setup follow, later a listing on
    WordPress.org.
-7. **Sharing.** Expiring links, invitations and moderation settings.
+7. **Sharing.** Links with a name and an end for people without an account,
+   invitations, and comments that can wait for approval or be off. This comes
+   with the next release.
 8. **Assistants on WordPress's own foundations.** Moving the MCP server onto
    the WordPress Abilities API, if a trial shows it works as well.
 

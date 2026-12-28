@@ -8,6 +8,7 @@ import UserAutocomplete from '../form/UserAutocomplete';
 import { useSettings } from '../../contexts/SettingsContext';
 import { isWorkspaceRecord } from '../my-library/workspaceRecords';
 import {
+    type Notice,
     SharingDetails,
     readSharingDetails,
     isSharingFollowupFailure,
@@ -38,6 +39,17 @@ interface ShareModalProps {
     /** The control to focus when the dialog closes, when it is not the active element. */
     returnFocus?: React.RefObject<HTMLElement | null>;
 }
+
+/** How often the open dialogue asks again about a message that has not left yet. */
+const NOTICE_INTERVAL = 20_000;
+
+/** Whoever shared something should know when nobody was told. */
+const noticeSentence = (notice: Notice): string => {
+    if (notice === 'failed')
+        return __('The message about it could not be sent. Tell them yourself.', 'free-library');
+    if (notice === 'waiting') return __('The message about it is not sent yet.', 'free-library');
+    return '';
+};
 
 const readShareContentRevision = (
     value: unknown,
@@ -201,6 +213,36 @@ const ShareModal = ({
             });
         return () => controller.abort();
     }, [scope, manageOpen, reload]);
+
+    // A message that was on its way may have left or failed by now.
+    const waiting = (sharingInfo?.shared_users || []).some((user) => user.notice === 'waiting');
+    useEffect(() => {
+        if (!waiting || !scope.isOpen) return undefined;
+        const controller = new AbortController();
+        const timer = window.setInterval(() => {
+            if (pending.current) return;
+            void apiFetch<unknown>({
+                path: `${scope.entityType}s/${scope.entityId}/share`,
+                signal: controller.signal,
+            })
+                .then((data) => {
+                    const info = readSharingDetails(data, scope.entityType, scope.entityId);
+                    const revision = readShareContentRevision(data, scope.entityType);
+                    if (!controller.signal.aborted && !pending.current)
+                        setAccess((before) =>
+                            before.info === sharingInfo
+                                ? { scope, info, error: '', revision }
+                                : before,
+                        );
+                })
+                // What is on the screen stays until a read succeeds.
+                .catch(() => undefined);
+        }, NOTICE_INTERVAL);
+        return () => {
+            window.clearInterval(timer);
+            controller.abort();
+        };
+    }, [scope, sharingInfo, waiting]);
 
     const configuredBase = String(settings.library_page_url || '').trim();
     const base = configuredBase ? configuredBase.replace(/\/?$/, '/') : '';
@@ -859,7 +901,14 @@ const ShareModal = ({
                                                         key={user.id}
                                                         className="flex items-center justify-between gap-2 text-sm"
                                                     >
-                                                        <span>{user.name}</span>
+                                                        <span>
+                                                            {user.name}
+                                                            {noticeSentence(user.notice) && (
+                                                                <span className="block text-xs fl-text-muted">
+                                                                    {noticeSentence(user.notice)}
+                                                                </span>
+                                                            )}
+                                                        </span>
                                                         <button
                                                             type="button"
                                                             disabled={isSaving}

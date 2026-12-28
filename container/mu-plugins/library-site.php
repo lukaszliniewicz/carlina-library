@@ -204,8 +204,7 @@ add_action(
 );
 
 /*
- * The login page does not tell which accounts exist. Nor is there a mail server
- * yet to send a forgotten password with: `library password <name>` sets a new one.
+ * The login page does not tell which accounts exist.
  */
 add_filter(
 	'wp_login_errors',
@@ -218,17 +217,148 @@ add_filter(
 		return $errors;
 	}
 );
-add_filter( 'lost_password_html_link', '__return_empty_string' );
-foreach ( array( 'lostpassword', 'retrievepassword' ) as $library_site_form ) {
+/*
+ * Mail goes to the server of the settings, always encrypted. Without one nothing
+ * is sent, and there is no forgotten password to ask for: `library password
+ * <name>` sets a new one.
+ */
+
+/** Where the host's password file is mounted. It is read when mail is sent and kept nowhere else. */
+const LIBRARY_SITE_MAIL_PASSWORD = '/run/library-mail-password';
+
+/**
+ * The mail server of the settings.
+ *
+ * @return array{string,int}|null Host and port.
+ */
+function library_site_mail_server(): ?array {
+	$server = getenv( 'LIBRARY_MAIL_SERVER' );
+	return is_string( $server ) && 1 === preg_match( '/^(.+):([0-9]{1,5})$/D', trim( $server ), $parts ) ? array( $parts[1], (int) $parts[2] ) : null;
+}
+
+/** The password of the mail account, without the line end an editor leaves. */
+function library_site_mail_password(): string {
+	return is_readable( LIBRARY_SITE_MAIL_PASSWORD ) ? rtrim( (string) file_get_contents( LIBRARY_SITE_MAIL_PASSWORD ), "\r\n" ) : '';
+}
+
+/**
+ * Send through the server of the settings: port 465 is encrypted from the
+ * start, any other has to offer STARTTLS.
+ *
+ * @param PHPMailer\PHPMailer\PHPMailer $mail The message about to be sent.
+ */
+function library_site_mail_transport( $mail ): void {
+	$server = library_site_mail_server();
+	if ( null === $server ) {
+		return;
+	}
+	$mail->isSMTP();
+	list( $mail->Host, $mail->Port ) = $server;
+	$mail->SMTPSecure                = 465 === $server[1] ? 'ssl' : 'tls';
+	$mail->Username                  = (string) getenv( 'LIBRARY_MAIL_USER' );
+	$mail->SMTPAuth                  = '' !== $mail->Username;
+	$mail->Password                  = $mail->SMTPAuth ? library_site_mail_password() : '';
+	$mail->Timeout                   = 20;
+	// A mail server at home may have a certificate of the owner's own authority.
+	$authorities = '/var/lib/library/authorities.crt';
+	if ( is_file( $authorities ) ) {
+		$mail->SMTPOptions = array( 'ssl' => array( 'cafile' => $authorities ) );
+	}
+}
+
+/**
+ * Send a message to try the settings, and print what the server answered.
+ *
+ * @param string $to Address.
+ * @return int 0 when the server took it.
+ */
+function library_site_mail_test( string $to ): int {
+	if ( null === library_site_mail_server() ) {
+		echo "No mail server is set. Set LIBRARY_MAIL_SERVER in .env, as host:port.\n";
+		return 1;
+	}
+	$user     = (string) getenv( 'LIBRARY_MAIL_USER' );
+	$password = library_site_mail_password();
+	if ( '' !== $user && '' === $password ) {
+		echo "There is no password. LIBRARY_MAIL_PASSWORD_FILE has to name a file that the user number 33 can read.\n";
+		return 1;
+	}
+	$secrets = '' === $password ? array() : array( $password, base64_encode( $password ), base64_encode( "\0{$user}\0{$password}" ) );
+	$said    = static function ( string $text ) use ( $secrets ): void {
+		echo str_replace( $secrets, '(hidden)', trim( $text ) ), "\n";
+	};
 	add_action(
-		"login_form_{$library_site_form}",
-		static function (): void {
-			wp_safe_redirect( wp_login_url() );
-			exit;
+		'phpmailer_init',
+		static function ( $mail ) use ( $said ): void {
+			$mail->SMTPDebug   = 2;
+			$mail->Debugoutput = static function ( string $line ) use ( $said ): void {
+				// Only the server's side: what is sent to it holds the password.
+				if ( str_starts_with( $line, 'SERVER -> CLIENT:' ) || str_starts_with( $line, 'SMTP ERROR:' ) ) {
+					$said( $line );
+				}
+			};
+		},
+		20
+	);
+	add_action(
+		'wp_mail_failed',
+		static function ( WP_Error $error ) use ( $said ): void {
+			$said( $error->get_error_message() );
 		}
 	);
+	$sent = wp_mail( $to, 'A test from your library', "If you can read this, your library can send mail.\n" );
+	echo $sent ? "The server took the message.\n" : "The message was not sent.\n";
+	return $sent ? 0 : 1;
 }
-unset( $library_site_form );
+
+if ( null === library_site_mail_server() ) {
+	add_filter( 'pre_wp_mail', '__return_false' );
+	add_filter( 'lost_password_html_link', '__return_empty_string' );
+	foreach ( array( 'lostpassword', 'retrievepassword' ) as $library_site_form ) {
+		add_action(
+			"login_form_{$library_site_form}",
+			static function (): void {
+				wp_safe_redirect( wp_login_url() );
+				exit;
+			}
+		);
+	}
+	unset( $library_site_form );
+} else {
+	add_action( 'phpmailer_init', 'library_site_mail_transport' );
+	add_filter(
+		'wp_mail_from',
+		static function ( string $from ): string {
+			foreach ( array( 'LIBRARY_MAIL_FROM', 'LIBRARY_MAIL_USER' ) as $name ) {
+				$address = (string) getenv( $name );
+				if ( is_email( $address ) ) {
+					return $address;
+				}
+			}
+			return $from;
+		}
+	);
+	add_filter( 'wp_mail_from_name', static fn(): string => class_exists( 'Free_Library_Invitations' ) ? Free_Library_Invitations::library_name() : 'Library' );
+	// The form for a forgotten password has one answer, whoever is asked for and whatever became of the mail.
+	foreach ( array( 'lostpassword', 'retrievepassword' ) as $library_site_form ) {
+		add_action(
+			"login_form_{$library_site_form}",
+			static function (): void {
+				$asked = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && is_string( $_POST['user_login'] ?? null ) ? trim( $_POST['user_login'] ) : '';
+				if ( '' === $asked ) {
+					return;
+				}
+				$sent = retrieve_password();
+				if ( is_wp_error( $sent ) && 'retrieve_password_email_failure' === $sent->get_error_code() ) {
+					error_log( 'A mail for a forgotten password could not be sent. "library mail <address>" shows why.' );
+				}
+				wp_safe_redirect( add_query_arg( 'checkemail', 'confirm', wp_login_url() ) );
+				exit;
+			}
+		);
+	}
+	unset( $library_site_form );
+}
 
 /**
  * Leave WordPress's own REST addresses to people who are logged in.

@@ -3,6 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import type { ReactNode } from 'react';
 import Icon from '../../components/Icon';
 import { primaryButtonClass, secondaryButtonClass } from '../../components/ui/buttonStyles';
+import { useSettings } from '../../contexts/SettingsContext';
 import type {
     AdoptionOperationAny,
     CataloguePageCandidates,
@@ -52,6 +53,7 @@ export function Apply({
     onFinish,
     onAdvanced,
 }: Props) {
+    const { invitations } = useSettings();
     const audience = audienceOf(answers, presets);
     /** Roles as the site calls them: those of the server once they are applied. */
     const applied = operation?.command_version === 3 ? operation.role_capability.assignments : null;
@@ -138,6 +140,12 @@ export function Apply({
                         <>
                             <br />
                             {__('Comments are switched off.', 'free-library')}
+                        </>
+                    )}
+                    {answers.kind === 'private_circle' && invitations !== undefined && (
+                        <>
+                            <br />
+                            {__('You can invite people with a link.', 'free-library')}
                         </>
                     )}
                 </>

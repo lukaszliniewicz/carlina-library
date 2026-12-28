@@ -16,6 +16,7 @@ require_once __DIR__ . '/mcp/class-free-library-mcp-oauth-projection.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-tool-result.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-source-tools.php';
 require_once __DIR__ . '/mcp/class-free-library-mcp-share-tools.php';
+require_once __DIR__ . '/mcp/class-free-library-mcp-invitation-tools.php';
 require_once __DIR__ . '/services/class-free-library-contributions.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-authority.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-service.php';
@@ -605,6 +606,7 @@ class Free_Library_MCP_Server {
 			),
 			...Free_Library_MCP_Source_Tools::definitions( $this->get_mutation_tool_meta() ),
 			Free_Library_MCP_Share_Tools::definition( $this->get_mutation_tool_meta() ),
+			Free_Library_MCP_Invitation_Tools::definition( $this->get_mutation_tool_meta() ),
 			array(
 				'name'         => 'library_toc',
 				'title'        => 'Read or edit a version table of contents',
@@ -760,6 +762,17 @@ class Free_Library_MCP_Server {
 					$tools,
 					static function ( array $tool ): bool {
 						return ! Free_Library_MCP_Source_Tools::handles( $tool['name'] );
+					}
+				)
+			);
+		}
+		// Invitations are listed only to administrators and only where they are on.
+		if ( ! $this->full_tool_set && ! Free_Library_MCP_Invitation_Tools::available( $this->resolve_actor_id() ) ) {
+			$tools = array_values(
+				array_filter(
+					$tools,
+					static function ( array $tool ): bool {
+						return ! Free_Library_MCP_Invitation_Tools::handles( $tool['name'] );
 					}
 				)
 			);
@@ -1001,8 +1014,8 @@ class Free_Library_MCP_Server {
 		$prior_sharing    = $this->allow_sharing_credentials;
 		$prior_upload     = $this->delegated_upload;
 		$prior_data_only  = $this->data_only_tool_result;
-		// The translation, source and share tools return one compact data-only text part.
-		$this->data_only_tool_result = in_array( $params['name'], array( 'library_translation_runs', 'library_translation_review' ), true ) || Free_Library_MCP_Source_Tools::handles( $params['name'] ) || Free_Library_MCP_Share_Tools::handles( $params['name'] );
+		// The translation, source, share and invitation tools return one compact data-only text part.
+		$this->data_only_tool_result = in_array( $params['name'], array( 'library_translation_runs', 'library_translation_review' ), true ) || Free_Library_MCP_Source_Tools::handles( $params['name'] ) || Free_Library_MCP_Share_Tools::handles( $params['name'] ) || Free_Library_MCP_Invitation_Tools::handles( $params['name'] );
 		try {
 			$dry_run_check = $this->validate_dry_run_argument( $params['name'], $arguments );
 			if ( is_wp_error( $dry_run_check ) ) {
@@ -1019,6 +1032,9 @@ class Free_Library_MCP_Server {
 			Free_Library_MCP_Connect_Adapter::instance()->admit( $invocation['name'], $invocation['arguments'] );
 			if ( Free_Library_MCP_Source_Tools::handles( $invocation['tool'] ) && ! Free_Library_MCP_Source_Tools::available( $this->resolve_actor_id() ) ) {
 				return $this->jsonrpc_result( $id, $this->tool_error_result( new WP_Error( 'sources_forbidden', 'You do not have permission to manage sources.', array( 'status' => 403 ) ) ) );
+			}
+			if ( Free_Library_MCP_Invitation_Tools::handles( $invocation['tool'] ) && ! Free_Library_MCP_Invitation_Tools::available( $this->resolve_actor_id() ) ) {
+				return $this->jsonrpc_result( $id, $this->tool_error_result( new WP_Error( 'invitations_forbidden', 'Invitations are not available to you.', array( 'status' => 403 ) ) ) );
 			}
 			$tool                            = $invocation['tool'];
 			$arguments                       = $invocation['arguments'];
@@ -1880,6 +1896,8 @@ class Free_Library_MCP_Server {
 				return Free_Library_MCP_Source_Tools::resolve( $tool, $arguments, '/' . $this->namespace );
 			case Free_Library_MCP_Share_Tools::LINKS:
 				return Free_Library_MCP_Share_Tools::resolve( $arguments, '/' . $this->namespace );
+			case Free_Library_MCP_Invitation_Tools::INVITATIONS:
+				return Free_Library_MCP_Invitation_Tools::resolve( $arguments, '/' . $this->namespace );
 			default:
 				return $this->invalid_arguments( 'Unsupported tool.' );
 		}

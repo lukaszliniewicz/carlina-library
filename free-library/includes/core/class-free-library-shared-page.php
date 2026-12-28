@@ -40,16 +40,19 @@ final class Free_Library_Shared_Page {
 		if ( '' === $slug || null === $url || ! is_object( $wp ) || Free_Library_Router::shared_rule( $slug ) !== ( $wp->matched_rule ?? '' ) ) {
 			return;
 		}
-		self::send( $url );
+		self::send( $url, 'shared', __( 'Shared with you', 'free-library' ), __( 'Enable JavaScript to open this link.', 'free-library' ) );
 		exit;
 	}
 
 	/**
-	 * Print the page.
+	 * Print a page for somebody without an account: this one, or an invitation's.
 	 *
-	 * @param string $url Its address.
+	 * @param string $url      Its address.
+	 * @param string $route    What the application shows: `shared` or `invited`.
+	 * @param string $title    Title of the document.
+	 * @param string $noscript What to say without JavaScript.
 	 */
-	private static function send( string $url ): void {
+	public static function send( string $url, string $route, string $title, string $noscript ): void {
 		status_header( 200 );
 		nocache_headers();
 		send_frame_options_header();
@@ -58,20 +61,20 @@ final class Free_Library_Shared_Page {
 		header( 'Referrer-Policy: no-referrer', true );
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 		Free_Library::instance()->enqueue_app_assets();
-		wp_add_inline_script( 'free-library-react', 'Object.assign( freeLibrarySettings, ' . wp_json_encode( self::settings( $url, $path ), JSON_HEX_TAG | JSON_HEX_AMP ) . ' );', 'before' );
+		wp_add_inline_script( 'free-library-react', 'Object.assign( freeLibrarySettings, ' . wp_json_encode( self::settings( $url, $path, $route ), JSON_HEX_TAG | JSON_HEX_AMP ) . ' );', 'before' );
 		?><!doctype html>
 		<html <?php language_attributes(); ?>>
 		<head>
 			<meta charset="<?php echo esc_attr( get_bloginfo( 'charset' ) ); ?>">
 			<meta name="viewport" content="width=device-width, initial-scale=1">
 			<meta name="robots" content="noindex, nofollow">
-			<title><?php esc_html_e( 'Shared with you', 'free-library' ); ?></title>
-			<?php wp_print_styles( array_filter( array( 'free-library-react', wp_style_is( 'free-library-host-adapter', 'enqueued' ) ? 'free-library-host-adapter' : '' ) ) ); ?>
+			<title><?php echo esc_html( $title ); ?></title>
+			<?php wp_print_styles( wp_style_is( 'free-library-host-adapter', 'enqueued' ) ? array( 'free-library-react', 'free-library-host-adapter' ) : array( 'free-library-react' ) ); ?>
 			<style>html,body{margin:0;min-height:100%}body{min-height:100vh;min-height:100dvh}</style>
 		</head>
-		<body class="free-library-shared-page">
-			<main id="free-library-app-root" data-free-library-route="shared" data-free-library-router-base="<?php echo esc_attr( $path ); ?>"><p class="free-library-loading"><?php esc_html_e( 'Loading…', 'free-library' ); ?></p></main>
-			<noscript><?php esc_html_e( 'Enable JavaScript to open this link.', 'free-library' ); ?></noscript>
+		<body class="free-library-<?php echo esc_attr( $route ); ?>-page">
+			<main id="free-library-app-root" data-free-library-route="<?php echo esc_attr( $route ); ?>" data-free-library-router-base="<?php echo esc_attr( $path ); ?>"><p class="free-library-loading"><?php esc_html_e( 'Loading…', 'free-library' ); ?></p></main>
+			<noscript><?php echo esc_html( $noscript ); ?></noscript>
 			<?php wp_print_scripts( 'free-library-react' ); ?>
 		</body>
 		</html>
@@ -82,15 +85,17 @@ final class Free_Library_Shared_Page {
 	 * What the page has otherwise than the Library: whoever opens it is a visitor
 	 * there, also when they have an account, and every address leads back to it.
 	 *
-	 * @param string $url  Address of the page.
-	 * @param string $path Its path.
+	 * @param string $url   Address of the page.
+	 * @param string $path  Its path.
+	 * @param string $route `shared` or `invited`.
 	 * @return array<string,mixed>
 	 */
-	private static function settings( string $url, string $path ): array {
+	private static function settings( string $url, string $path, string $route ): array {
 		return array(
-			'shared'                     => true,
+			$route                       => true,
 			'app_base_path'              => $path,
 			'library_page_url'           => $url,
+			'catalogue_url'              => (string) get_permalink( (int) get_option( 'free_library_page_id', 0 ) ),
 			'urls'                       => (object) array(),
 			'rest_nonce'                 => '',
 			'login_url'                  => '',

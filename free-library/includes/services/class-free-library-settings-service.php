@@ -46,6 +46,7 @@ final class Free_Library_Settings_Service {
 		'variant_player_enabled'  => 'free_library_variant_player_enabled',
 		'reading_apps_enabled'    => 'free_library_reading_apps_enabled',
 		'comments'                => 'free_library_comments',
+		'invitations_enabled'     => 'free_library_invitations_enabled',
 		'video_stream_provider'   => 'free_library_video_stream_provider',
 		'video_archive_provider'  => 'free_library_video_archive_provider',
 		'google_oauth_client_id'  => 'free_library_google_oauth_client_id',
@@ -440,6 +441,9 @@ final class Free_Library_Settings_Service {
 	private static function snapshot() {
 		$state        = self::internal_state();
 		$values       = $state['values'];
+		if ( ! self::has_invitations() ) {
+			unset( $values['invitations_enabled'] );
+		}
 		$raw_secrets  = $state['raw_secrets'];
 		$secret_flags = array();
 		foreach ( array_merge( self::$editable_secrets, array( 'encryption_key' ) ) as $key ) {
@@ -530,6 +534,7 @@ final class Free_Library_Settings_Service {
 			'variant_player_enabled'  => self::truth( get_option( 'free_library_variant_player_enabled', false ) ),
 			'reading_apps_enabled'    => self::truth( get_option( 'free_library_reading_apps_enabled', false ) ),
 			'comments'                => Free_Library_Comment_Policy::mode(),
+			'invitations_enabled'     => self::truth( get_option( 'free_library_invitations_enabled', false ) ),
 			'video_stream_provider'   => (string) get_option( 'free_library_video_stream_provider', 'youtube' ),
 			'video_archive_provider'  => (string) get_option( 'free_library_video_archive_provider', 'google_drive' ),
 			'google_oauth_client_id'  => (string) get_option( 'free_library_google_oauth_client_id', '' ),
@@ -731,6 +736,9 @@ final class Free_Library_Settings_Service {
 		$secret_changes  = array();
 		$changes         = $payload['changes'];
 		$allowed_changes = array_merge( array_keys( self::$value_options ), self::$editable_secrets );
+		if ( ! self::has_invitations() ) {
+			$allowed_changes = array_diff( $allowed_changes, array( 'invitations_enabled' ) );
+		}
 		foreach ( $changes as $key => $value ) {
 			if ( ! is_string( $key ) || ! in_array( $key, $allowed_changes, true ) ) {
 				return self::error( 'invalid_settings_field', __( 'The settings request contains an unknown field.', 'free-library' ), 400 );
@@ -769,6 +777,11 @@ final class Free_Library_Settings_Service {
 		);
 	}
 
+	/** Whether this site has the invitations switch at all. */
+	private static function has_invitations(): bool {
+		return class_exists( 'Free_Library_Invitations', false ) && Free_Library_Invitations::available();
+	}
+
 	/**
 	 * Validate one editable non-secret field.
 	 *
@@ -789,7 +802,7 @@ final class Free_Library_Settings_Service {
 			}
 			return $value;
 		}
-		if ( in_array( $key, array( 'localization_enabled', 'variant_player_enabled', 'reading_apps_enabled', 'gdrive_only_uploads', 'encryption_enable' ), true ) ) {
+		if ( in_array( $key, array( 'localization_enabled', 'variant_player_enabled', 'reading_apps_enabled', 'invitations_enabled', 'gdrive_only_uploads', 'encryption_enable' ), true ) ) {
 			return is_bool( $value ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid boolean.', 'free-library' ), 400 );
 		}
 		if ( in_array( $key, array( 'catalogue_visibility', 'access_visibility' ), true ) ) {

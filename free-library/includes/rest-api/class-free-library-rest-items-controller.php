@@ -34,6 +34,10 @@ if ( ! class_exists( 'Free_Library_Sharing_Removal_Input' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-sharing-removal-input.php';
 }
 
+if ( ! class_exists( 'Free_Library_Share_Notification_Store', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-share-notification-store.php';
+}
+
 if ( ! class_exists( 'Free_Library_Item_Order_Service' ) ) {
 	require_once dirname( __DIR__ ) . '/services/class-free-library-item-order-service.php';
 }
@@ -3217,7 +3221,7 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 				array(
 					'visibility'            => $item->visibility,
 					'sharing_token'         => $item->sharing_token,
-					'shared_users'          => $users_data,
+					'shared_users'          => Free_Library_Share_Notification_Store::with_notices( $users_data, 'item', $item_id ),
 					'content_revision'      => $content_revision,
 					'can_issue_secret_link' => $can_issue_secret_link,
 				),

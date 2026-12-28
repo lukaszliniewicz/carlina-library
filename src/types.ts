@@ -95,6 +95,10 @@ export interface FreeLibrarySettings {
     management_entry?: boolean;
     /** The page that a link opens for somebody without an account. */
     shared?: boolean;
+    /** The page on which somebody invited makes their account. */
+    invited?: boolean;
+    /** Whether invitations are switched on; absent where they cannot be, and for people who may not invite. */
+    invitations?: boolean;
     settings_notice?: Record<string, unknown>;
     locale?: string;
     localeContext?: LocaleContext | null;
@@ -104,6 +108,8 @@ export interface FreeLibrarySettings {
     user_id: number;
     access_visibility: 'public' | 'members_only';
     library_page_url: string;
+    /** The library itself, on a page whose own address is `library_page_url`. */
+    catalogue_url?: string;
     login_url: string;
     /** Set when the theme asks the application for the person's own links (ADR-0211). */
     account_menu?: FreeLibraryAccountMenu | null;

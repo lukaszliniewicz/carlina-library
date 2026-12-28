@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.194",
   "locale": "ja",
-  "po_sha256": "e4ce288c316a87fa8fa59f10e5cd361690dfb6484ce8a3fd4a94b39a5c975ed8",
+  "po_sha256": "f6eebb5a4dd5a2280d79dd3c6fa9a064e3737ddbfd1fb1b8380ad3c6db96002b",
   "nplurals": 1,
   "entries": [
     {
@@ -336,6 +336,19 @@
       ],
       "flags": [],
       "msgstr": "タイトルまたはDOIを入力...",
+      "msgstr_plural": null
+    },
+    {
+      "id": "011e62a6a8",
+      "msgctxt": null,
+      "msgid": "Approved. Everybody can see it now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [],
+      "msgstr": "承認しました。全員に表示されます。",
       "msgstr_plural": null
     },
     {
@@ -1463,6 +1476,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "062fd4074e",
+      "msgctxt": null,
+      "msgid": "Mail address",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "メールアドレス",
+      "msgstr_plural": null
+    },
+    {
       "id": "0643f79af1",
       "msgctxt": null,
       "msgid": "The LMS reference check failed, so deletion was stopped.",
@@ -1594,6 +1620,36 @@
       ],
       "flags": [],
       "msgstr": "正確なソース字幕バージョンが見つかりませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "06f3001c4f",
+      "msgctxt": null,
+      "msgid": "There is no such invitation.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "その招待はありません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "07005ab4fa",
+      "msgctxt": null,
+      "msgid": "Take back the invitation for %s? The link does not work any more then.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a person."
+      ],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sさんへの招待を取り消しますか？取り消すと、リンクは使えなくなります。",
       "msgstr_plural": null
     },
     {
@@ -2052,6 +2108,23 @@
       ],
       "flags": [],
       "msgstr": "このリソースの言語を選択してください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "09cf791149",
+      "msgctxt": null,
+      "msgid": "End the link “%s”? Whoever has it cannot open anything with it any more.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: what the link is called, for example \"For Anna\"."
+      ],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "リンク「%s」を終了しますか？このリンクを持つ人は、もう何も開けなくなります。",
       "msgstr_plural": null
     },
     {
@@ -2592,6 +2665,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0c55855d59",
+      "msgctxt": null,
+      "msgid": "Loading invitations…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "招待を読み込み中…",
+      "msgstr_plural": null
+    },
+    {
       "id": "0c59c869e6",
       "msgctxt": null,
       "msgid": "Publish items",
@@ -3017,6 +3103,19 @@
       ],
       "flags": [],
       "msgstr": "このライブラリアドレスは利用可能な表示と一致しません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0e3d89e842",
+      "msgctxt": null,
+      "msgid": "An invitation is a link with which one person makes one account here, within seven days.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "招待とは、1人が7日以内にここでアカウントを1つ作れるリンクです。",
       "msgstr_plural": null
     },
     {
@@ -3519,6 +3618,19 @@
       ],
       "flags": [],
       "msgstr": "このライブラリがこれを公開できる理由は何ですか？",
+      "msgstr_plural": null
+    },
+    {
+      "id": "11014c2270",
+      "msgctxt": null,
+      "msgid": "This user name cannot be used.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitation-acceptance.php"
+      ],
+      "flags": [],
+      "msgstr": "このユーザー名は使用できません。",
       "msgstr_plural": null
     },
     {
@@ -4322,6 +4434,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "14736a2eb9",
+      "msgctxt": null,
+      "msgid": "Role",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "役割",
+      "msgstr_plural": null
+    },
+    {
       "id": "14777b70d1",
       "msgctxt": null,
       "msgid": "Users could not be loaded. Please try again.",
@@ -4450,6 +4575,19 @@
       ],
       "flags": [],
       "msgstr": "ここでは現在、翻訳のレビューを利用できません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "153f771506",
+      "msgctxt": null,
+      "msgid": "Without one, you copy the link and pass it on yourself.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "入力しない場合は、リンクをコピーしてご自分で渡します。",
       "msgstr_plural": null
     },
     {
@@ -4806,6 +4944,19 @@
       ],
       "flags": [],
       "msgstr": "著者プロフィールを読み込み中...",
+      "msgstr_plural": null
+    },
+    {
+      "id": "17d3618f06",
+      "msgctxt": null,
+      "msgid": "Say who the invitation is for, in up to 100 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "誰への招待かを100文字以内で入力してください。",
       "msgstr_plural": null
     },
     {
@@ -5612,6 +5763,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1b6f7b9004",
+      "msgctxt": null,
+      "msgid": "Links for people without an account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "アカウントのない人向けのリンク",
+      "msgstr_plural": null
+    },
+    {
       "id": "1b8960be79",
       "msgctxt": null,
       "msgid": "The deferred provider cleanup queue could not be verified.",
@@ -5696,6 +5860,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1bffc3f8a5",
+      "msgctxt": null,
+      "msgid": "Open what was shared with you",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "共有されたものを開く",
+      "msgstr_plural": null
+    },
+    {
       "id": "1c13cd153f",
       "msgctxt": null,
       "msgid": "Use date_display and publisher for catalogue metadata, and date_end for course end dates.",
@@ -5719,6 +5896,19 @@
       ],
       "flags": [],
       "msgstr": "他の言語版：",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1c1a3e8435",
+      "msgctxt": null,
+      "msgid": "Choose a last day from tomorrow to ten years ahead.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-share-links.php"
+      ],
+      "flags": [],
+      "msgstr": "最終日は、明日から10年後までの間で選んでください。",
       "msgstr_plural": null
     },
     {
@@ -6120,6 +6310,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1e2384adc1",
+      "msgctxt": null,
+      "msgid": "End the earlier link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "以前のリンクを終了",
+      "msgstr_plural": null
+    },
+    {
       "id": "1e420e803e",
       "msgctxt": "translation review",
       "msgid": "The English was rearranged, and your text was put where it now belongs.",
@@ -6143,6 +6346,19 @@
       ],
       "flags": [],
       "msgstr": "ライブラリのメディアバリアントが有効になっていません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e58389dcb",
+      "msgctxt": null,
+      "msgid": "There is an account with this address already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitation-acceptance.php"
+      ],
+      "flags": [],
+      "msgstr": "このアドレスのアカウントはすでにあります。",
       "msgstr_plural": null
     },
     {
@@ -6716,6 +6932,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "20a11d6884",
+      "msgctxt": null,
+      "msgid": "Collection: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title."
+      ],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "コレクション：%s",
+      "msgstr_plural": null
+    },
+    {
       "id": "20aab60b1b",
       "msgctxt": "translation review",
       "msgid": "Show this version",
@@ -7004,6 +7237,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "227e413705",
+      "msgctxt": null,
+      "msgid": "Go to the library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ライブラリへ",
+      "msgstr_plural": null
+    },
+    {
       "id": "228434cffd",
       "msgctxt": null,
       "msgid": "Authors & Contributors",
@@ -7109,6 +7355,19 @@
       ],
       "flags": [],
       "msgstr": "ロケーターは64 KB以内にしてください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2302b8cb0f",
+      "msgctxt": null,
+      "msgid": "Name to log in with",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ログイン名",
       "msgstr_plural": null
     },
     {
@@ -7265,6 +7524,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "244a91a5e8",
+      "msgctxt": null,
+      "msgid": "Only you and the editors can see this until an editor has approved it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/comments/CommentItem.tsx"
+      ],
+      "flags": [],
+      "msgstr": "編集者が承認するまで、表示されるのはあなたと編集者だけです。",
+      "msgstr_plural": null
+    },
+    {
       "id": "2453f9e72c",
       "msgctxt": null,
       "msgid": "Actions for this %s",
@@ -7371,6 +7643,20 @@
       ],
       "flags": [],
       "msgstr": "ライブラリは、匿名のカタログ読み取りをWordPressのオブジェクトキャッシュに保存します。RedisやMemcachedなどの永続オブジェクトキャッシュがない場合、リクエストのたびに空のキャッシュから始まり、クエリのコストがすべてかかります。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "24f5758140",
+      "msgctxt": null,
+      "msgid": "Librarian",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php",
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "司書",
       "msgstr_plural": null
     },
     {
@@ -7556,6 +7842,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "25e49eaf81",
+      "msgctxt": null,
+      "msgid": "Ended at",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "終了日時",
+      "msgstr_plural": null
+    },
+    {
       "id": "25f7b37211",
       "msgctxt": null,
       "msgid": "Collapse all",
@@ -7644,6 +7943,19 @@
       ],
       "flags": [],
       "msgstr": "公開するものはありません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "26acad153b",
+      "msgctxt": null,
+      "msgid": "End the earlier link? It is the same for everybody who was sent it, and nobody can open anything with it any more.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "以前のリンクを終了しますか？送られた全員が同じリンクを使っていて、終了すると誰も何も開けなくなります。",
       "msgstr_plural": null
     },
     {
@@ -8344,6 +8656,19 @@
       ],
       "flags": [],
       "msgstr": "ライブラリを読み込み中...",
+      "msgstr_plural": null
+    },
+    {
+      "id": "297db64a44",
+      "msgctxt": null,
+      "msgid": "Deleted.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [],
+      "msgstr": "削除しました。",
       "msgstr_plural": null
     },
     {
@@ -9303,6 +9628,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "2ddfb7bbb2",
+      "msgctxt": null,
+      "msgid": "Comments are switched off in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-comment-policy.php",
+        "src/components/comments/useCommentForm.ts"
+      ],
+      "flags": [],
+      "msgstr": "このライブラリではコメントはオフになっています。",
+      "msgstr_plural": null
+    },
+    {
       "id": "2dea2e67f8",
       "msgctxt": null,
       "msgid": "Copy shortcode",
@@ -9654,6 +9993,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "2f42368736",
+      "msgctxt": null,
+      "msgid": "The comment has changed in the meantime. Read it again before you approve it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-comments-controller.php",
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [],
+      "msgstr": "コメントはその間に変更されました。承認する前にもう一度お読みください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "2f42d2d912",
       "msgctxt": null,
       "msgid": "Pages/Duration",
@@ -9801,6 +10154,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2fe2093a06",
+      "msgctxt": null,
+      "msgid": "Enable JavaScript to open this link.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-shared-page.php"
+      ],
+      "flags": [],
+      "msgstr": "このリンクを開くにはJavaScriptを有効にしてください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "2fe5d7fa1c",
       "msgctxt": null,
       "msgid": "another device",
@@ -9865,6 +10231,24 @@
       ],
       "flags": [],
       "msgstr": "幅",
+      "msgstr_plural": null
+    },
+    {
+      "id": "301cc35306",
+      "msgctxt": null,
+      "msgid": "Bookmarks of %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a person."
+      ],
+      "files": [
+        "src/components/manage/LinksManager.tsx",
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sさんのブックマーク",
       "msgstr_plural": null
     },
     {
@@ -10226,6 +10610,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "313566c505",
+      "msgctxt": null,
+      "msgid": "This invitation has been used. Its account is managed with the other accounts.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "この招待は使用済みです。作られたアカウントは、ほかのアカウントと一緒に管理します。",
+      "msgstr_plural": null
+    },
+    {
       "id": "3146b92bce",
       "msgctxt": null,
       "msgid": "The source item changed.",
@@ -10263,6 +10660,19 @@
       ],
       "flags": [],
       "msgstr": "ウォーム",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3172de3ff0",
+      "msgctxt": null,
+      "msgid": "Whoever has a link can see your bookmarks without an account, until the link ends. Each person can have a link of their own.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンクを持つ人は、リンクが終了するまで、アカウントなしであなたのブックマークを見られます。一人ひとりに別のリンクを作れます。",
       "msgstr_plural": null
     },
     {
@@ -11056,6 +11466,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "34fb15d857",
+      "msgctxt": null,
+      "msgid": "Use up to 60 plain letters, digits, hyphens, underscores or full stops.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitation-acceptance.php"
+      ],
+      "flags": [],
+      "msgstr": "半角の英数字、ハイフン、アンダースコア、ピリオドを60文字以内で入力してください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "350ad433c4",
       "msgctxt": null,
       "msgid": "Contributors",
@@ -11153,6 +11576,19 @@
       ],
       "flags": [],
       "msgstr": "アップロードされたファイルは、設定されたサーバーアップロード上限を超えています。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "355f79f29d",
+      "msgctxt": null,
+      "msgid": "Comments",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [],
+      "msgstr": "コメント",
       "msgstr_plural": null
     },
     {
@@ -11442,6 +11878,19 @@
       ],
       "flags": [],
       "msgstr": "作業に含まれています",
+      "msgstr_plural": null
+    },
+    {
+      "id": "36a3b8f54f",
+      "msgctxt": null,
+      "msgid": "Enable JavaScript to open this invitation.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-invited-page.php"
+      ],
+      "flags": [],
+      "msgstr": "この招待を開くにはJavaScriptを有効にしてください。",
       "msgstr_plural": null
     },
     {
@@ -11865,6 +12314,19 @@
       ],
       "flags": [],
       "msgstr": "保存したノートはコース公開後に利用できます",
+      "msgstr_plural": null
+    },
+    {
+      "id": "38abd072aa",
+      "msgctxt": null,
+      "msgid": "Reads, keeps bookmarks and makes notes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "読む、ブックマークを保存する、ノートを取る。",
       "msgstr_plural": null
     },
     {
@@ -12361,6 +12823,23 @@
       ],
       "flags": [],
       "msgstr": "セットアップ適用の確認が無効か、期限切れです。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3afc7befd8",
+      "msgctxt": null,
+      "msgid": "The link works once, until %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: a date."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "このリンクは%sまで、1回だけ使えます。",
       "msgstr_plural": null
     },
     {
@@ -12899,6 +13378,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "3e40dfbad2",
+      "msgctxt": null,
+      "msgid": "sent to %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: mail address."
+      ],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sに送信済み",
+      "msgstr_plural": null
+    },
+    {
       "id": "3e468ffcab",
       "msgctxt": null,
       "msgid": "Manage Items",
@@ -13089,6 +13585,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3f54baf633",
+      "msgctxt": null,
+      "msgid": "Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "招待には専用のタブがあり、ページを再読み込みすると表示されます。オフにすると、どの招待も使えなくなります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "3f673c23db",
       "msgctxt": null,
       "msgid": "They have the same identifier",
@@ -13191,6 +13700,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3fad99b521",
+      "msgctxt": null,
+      "msgid": "Nobody",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "誰もできない",
+      "msgstr_plural": null
+    },
+    {
       "id": "3fc1940b09",
       "msgctxt": null,
       "msgid": "Tagging...",
@@ -13214,6 +13736,19 @@
       ],
       "flags": [],
       "msgstr": "メモ（任意）",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3fda43b065",
+      "msgctxt": null,
+      "msgid": "Could not copy. The link is selected, so you can copy it yourself.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/NewAddress.tsx"
+      ],
+      "flags": [],
+      "msgstr": "コピーできませんでした。リンクは選択されているので、ご自分でコピーできます。",
       "msgstr_plural": null
     },
     {
@@ -13799,6 +14334,19 @@
       ],
       "flags": [],
       "msgstr": "書誌の保存領域がまだ準備できていません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "428ec14665",
+      "msgctxt": null,
+      "msgid": "No link is open.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "有効なリンクはありません。",
       "msgstr_plural": null
     },
     {
@@ -14414,6 +14962,19 @@
       ],
       "flags": [],
       "msgstr": "詳細",
+      "msgstr_plural": null
+    },
+    {
+      "id": "45a2120939",
+      "msgctxt": null,
+      "msgid": "You do not have permission to make a link to this.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-share-links.php"
+      ],
+      "flags": [],
+      "msgstr": "これへのリンクを作る権限がありません。",
       "msgstr_plural": null
     },
     {
@@ -15527,6 +16088,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4ada913654",
+      "msgctxt": null,
+      "msgid": "The earlier link has ended.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "以前のリンクを終了しました。",
+      "msgstr_plural": null
+    },
+    {
       "id": "4adbb1b740",
       "msgctxt": null,
       "msgid": "Remove %d book from My Books?",
@@ -15544,6 +16118,19 @@
       "msgstr_plural": [
         "マイブックから%d冊を削除しますか？"
       ]
+    },
+    {
+      "id": "4adf07d212",
+      "msgctxt": null,
+      "msgid": "Invite somebody",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "誰かを招待",
+      "msgstr_plural": null
     },
     {
       "id": "4ae648cf50",
@@ -15909,6 +16496,19 @@
       ],
       "flags": [],
       "msgstr": "翻訳タイトル",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4d199e763b",
+      "msgctxt": null,
+      "msgid": "This link or what it names does not exist.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-share-links.php"
+      ],
+      "flags": [],
+      "msgstr": "このリンク、またはリンク先は存在しません。",
       "msgstr_plural": null
     },
     {
@@ -16418,6 +17018,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4f11658d7f",
+      "msgctxt": null,
+      "msgid": "You can invite people with a link.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/Apply.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンクで人を招待できます。",
+      "msgstr_plural": null
+    },
+    {
       "id": "4f51551074",
       "msgctxt": null,
       "msgid": "Nothing was merged. Look again before you merge.",
@@ -16523,6 +17136,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "4fb483e8a1",
+      "msgctxt": null,
+      "msgid": "The invitation for %s. Copy it now: it is not shown again.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a person."
+      ],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sさんへの招待です。二度と表示されないので、今コピーしてください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "4fc52a3c4c",
       "msgctxt": null,
       "msgid": "Duration",
@@ -16561,6 +17191,19 @@
       ],
       "flags": [],
       "msgstr": "Facebookはリンクのみを共有します。その他のオプションではメッセージのプレビューも含まれます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4fdfe28a76",
+      "msgctxt": null,
+      "msgid": "Its last part is missing, the one after the # sign. Open the whole link, as it was sent to you.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "末尾の「#」より後の部分が欠けています。送られてきたリンク全体を開いてください。",
       "msgstr_plural": null
     },
     {
@@ -17039,6 +17682,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "523339fc66",
+      "msgctxt": null,
+      "msgid": "The invitation could not be opened just now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "今は招待を開けませんでした。",
+      "msgstr_plural": null
+    },
+    {
       "id": "5247142ed5",
       "msgctxt": null,
       "msgid": "The setup adoption operation is already in progress.",
@@ -17154,6 +17810,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "52bad17735",
+      "msgctxt": null,
+      "msgid": "Some of what you entered cannot be used.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "入力内容の一部は使用できません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "52ce8380da",
       "msgctxt": null,
       "msgid": "The original Google Drive object could not be journalled safely.",
@@ -17256,6 +17925,19 @@
       ],
       "flags": [],
       "msgstr": "コメントを保存できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "539967af66",
+      "msgctxt": null,
+      "msgid": "This work could not be opened with your link.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedWork.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この作品は、あなたのリンクでは開けませんでした。",
       "msgstr_plural": null
     },
     {
@@ -17754,6 +18436,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "56309dc45b",
+      "msgctxt": null,
+      "msgid": "End the link “%1$s” to “%2$s”? Whoever has it cannot open anything with it any more.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: what the link is called, for example \"For Anna\", 2: title."
+      ],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "「%2$s」へのリンク「%1$s」を終了しますか？このリンクを持つ人は、もう何も開けなくなります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "563e3fd98c",
       "msgctxt": null,
       "msgid": "This media version belongs to another item.",
@@ -17846,6 +18545,19 @@
       ],
       "flags": [],
       "msgstr": "別のAIモデルによるチェック（%1$s）：%2$s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "569f7b7de8",
+      "msgctxt": null,
+      "msgid": "You do not have permission to share links.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-share-links-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "リンクを共有する権限がありません。",
       "msgstr_plural": null
     },
     {
@@ -18237,6 +18949,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "585c397c30",
+      "msgctxt": null,
+      "msgid": "The links could not be read just now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "今はリンクを読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
       "id": "586c4dd59f",
       "msgctxt": null,
       "msgid": "Author with provided ID not found.",
@@ -18290,6 +19015,23 @@
       ],
       "flags": [],
       "msgstr": "移行した表紙をアイテムに添付できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "58b60e1894",
+      "msgctxt": null,
+      "msgid": "Take back the invitation for %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a person."
+      ],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sさんへの招待を取り消す",
       "msgstr_plural": null
     },
     {
@@ -19988,6 +20730,45 @@
       "msgstr_plural": null
     },
     {
+      "id": "6126e4f390",
+      "msgctxt": null,
+      "msgid": "The link could not be ended. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンクを終了できませんでした。しばらくしてからもう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "613e43fe4f",
+      "msgctxt": null,
+      "msgid": "Also adds, changes and publishes everything in the library, and everything else that this site publishes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "さらに、ライブラリのすべての追加・変更・公開と、このサイトで公開するその他すべての操作ができます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "613e48a21d",
+      "msgctxt": null,
+      "msgid": "You are logged in already. Log out to use an invitation.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "すでにログインしています。招待を使うにはログアウトしてください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "614feea5d8",
       "msgctxt": null,
       "msgid": "Added by an agent for %1$s on %2$s.",
@@ -20067,6 +20848,19 @@
       ],
       "flags": [],
       "msgstr": "アイテムの構成を読み取れませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "618b57689f",
+      "msgctxt": null,
+      "msgid": "Use at least 12 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitation-acceptance.php"
+      ],
+      "flags": [],
+      "msgstr": "12文字以上で入力してください。",
       "msgstr_plural": null
     },
     {
@@ -20302,6 +21096,19 @@
       ],
       "flags": [],
       "msgstr": "有効なHTTPまたはHTTPSのおすすめリンクを入力してください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "62918e1f67",
+      "msgctxt": null,
+      "msgid": "rests: whoever made it is no administrator any more",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "停止中：作成者が管理者ではなくなりました",
       "msgstr_plural": null
     },
     {
@@ -20659,6 +21466,23 @@
       ],
       "flags": [],
       "msgstr": "開催日",
+      "msgstr_plural": null
+    },
+    {
+      "id": "643def8cc4",
+      "msgctxt": null,
+      "msgid": "could not be sent to %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: mail address."
+      ],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sに送信できませんでした",
       "msgstr_plural": null
     },
     {
@@ -21113,6 +21937,19 @@
       ],
       "flags": [],
       "msgstr": "EPUBにアーカイブのエントリが多すぎます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "669fe76275",
+      "msgctxt": null,
+      "msgid": "This invitation is not complete",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この招待は不完全です",
       "msgstr_plural": null
     },
     {
@@ -21749,6 +22586,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "69bbafb1e6",
+      "msgctxt": null,
+      "msgid": "used on %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sに使用",
+      "msgstr_plural": null
+    },
+    {
       "id": "69d58ab031",
       "msgctxt": null,
       "msgid": "Filter collections by author ID.",
@@ -22140,6 +22992,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6ba2d08568",
+      "msgctxt": null,
+      "msgid": "End the link: %1$s, %2$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: what the link is called, 2: title."
+      ],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "リンクを終了：%1$s、%2$s",
+      "msgstr_plural": null
+    },
+    {
       "id": "6bad8163f5",
       "msgctxt": null,
       "msgid": "This is a Recommendation",
@@ -22163,6 +23032,19 @@
       ],
       "flags": [],
       "msgstr": "ノートを追加（任意）",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6bbb0edf2c",
+      "msgctxt": null,
+      "msgid": "Use up to 100 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitation-acceptance.php"
+      ],
+      "flags": [],
+      "msgstr": "100文字以内で入力してください。",
       "msgstr_plural": null
     },
     {
@@ -22369,6 +23251,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6cc8d7408e",
+      "msgctxt": null,
+      "msgid": "Welcome, %1$s. Make your account for this library here. The invitation is open until %2$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a person, 2: date."
+      ],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "ようこそ、%1$sさん。ここでこのライブラリのアカウントを作成してください。招待は%2$sまで有効です。",
+      "msgstr_plural": null
+    },
+    {
       "id": "6ce2505733",
       "msgctxt": null,
       "msgid": "Related to",
@@ -22379,6 +23278,23 @@
       ],
       "flags": [],
       "msgstr": "関連",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6ce6ea5fba",
+      "msgctxt": null,
+      "msgid": "You can open this until %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sまで開けます。",
       "msgstr_plural": null
     },
     {
@@ -23071,6 +23987,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "70a6cf0953",
+      "msgctxt": null,
+      "msgid": "At least %d characters.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: number of characters."
+      ],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d文字以上。",
+      "msgstr_plural": null
+    },
+    {
       "id": "70a706c900",
       "msgctxt": null,
       "msgid": "EPUB validation is unavailable on this server.",
@@ -23176,6 +24109,23 @@
       ],
       "flags": [],
       "msgstr": "検索クエリに含められる肯定条件のフラグメントは10個までです。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "71071e8592",
+      "msgctxt": null,
+      "msgid": "The invitation for %1$s is on its way to %2$s. You can also pass it on yourself; it is not shown again.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a person, 2: mail address."
+      ],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$sさんへの招待を%2$sに送信しています。ご自分で渡すこともできます。招待は二度と表示されません。",
       "msgstr_plural": null
     },
     {
@@ -24328,6 +25278,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "75615eaee4",
+      "msgctxt": null,
+      "msgid": "There is nothing here",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ここには何もありません",
+      "msgstr_plural": null
+    },
+    {
       "id": "7565e4480e",
       "msgctxt": null,
       "msgid": "carousel",
@@ -24436,6 +25399,19 @@
       ],
       "flags": [],
       "msgstr": "プレビュー：",
+      "msgstr_plural": null
+    },
+    {
+      "id": "75d1116619",
+      "msgctxt": null,
+      "msgid": "This could not be done just now. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "今は実行できませんでした。しばらくしてからもう一度お試しください。",
       "msgstr_plural": null
     },
     {
@@ -25099,6 +26075,36 @@
       ],
       "flags": [],
       "msgstr": "コントロール",
+      "msgstr_plural": null
+    },
+    {
+      "id": "79a368fe14",
+      "msgctxt": null,
+      "msgid": "Whoever has a link can read this without an account, until the link ends. Each person can have a link of their own.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンクを持つ人は、リンクが終了するまで、アカウントなしでこれを読めます。一人ひとりに別のリンクを作れます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "79a607492b",
+      "msgctxt": null,
+      "msgid": "you are invited to %s. Open this address to make your account:",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the library."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "%sに招待されました。次のアドレスを開いてアカウントを作成してください。",
       "msgstr_plural": null
     },
     {
@@ -25940,6 +26946,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "7d7360f864",
+      "msgctxt": null,
+      "msgid": "open until %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sまで有効",
+      "msgstr_plural": null
+    },
+    {
       "id": "7d79bcdfbf",
       "msgctxt": null,
       "msgid": "Translation suggestions were anonymised instead of deleted because they belong to an item's translation record.",
@@ -26347,6 +27370,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7f13312947",
+      "msgctxt": null,
+      "msgid": "Ask the person who sent it to you for a new one.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "送ってくれた人に、新しいリンクを頼んでください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "7f1c111e96",
       "msgctxt": null,
       "msgid": "With notes",
@@ -26512,6 +27548,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7fc4275c26",
+      "msgctxt": null,
+      "msgid": "Make the link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンクを作成",
+      "msgstr_plural": null
+    },
+    {
       "id": "8018209b28",
       "msgctxt": null,
       "msgid": "You do not have permission to delete one or more files from this item.",
@@ -26575,6 +27624,19 @@
       ],
       "flags": [],
       "msgstr": "この公開範囲の操作を確認しました",
+      "msgstr_plural": null
+    },
+    {
+      "id": "805b798c7f",
+      "msgctxt": null,
+      "msgid": "This password is too long.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitation-acceptance.php"
+      ],
+      "flags": [],
+      "msgstr": "このパスワードは長すぎます。",
       "msgstr_plural": null
     },
     {
@@ -26724,6 +27786,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "80e1718725",
+      "msgctxt": null,
+      "msgid": "without an end",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/linkWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "終了日なし",
+      "msgstr_plural": null
+    },
+    {
       "id": "80e8657368",
       "msgctxt": null,
       "msgid": "Managed caption bindings could not be loaded for cleanup.",
@@ -26840,6 +27915,23 @@
       ],
       "flags": [],
       "msgstr": "関連図書",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8165e55e7d",
+      "msgctxt": null,
+      "msgid": "An invitation to %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the library."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "%sへの招待",
       "msgstr_plural": null
     },
     {
@@ -27193,6 +28285,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "832e68c1a0",
+      "msgctxt": null,
+      "msgid": "That did not work. Look at the list and try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [],
+      "msgstr": "うまくいきませんでした。一覧を確認して、もう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "8344ec22f0",
       "msgctxt": null,
       "msgid": "The setup state could not be safely verified.",
@@ -27333,6 +28438,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "83ef0444e1",
+      "msgctxt": null,
+      "msgid": "Comments and reviews",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "コメントとレビュー",
+      "msgstr_plural": null
+    },
+    {
       "id": "83f839fec8",
       "msgctxt": null,
       "msgid": "Log in to save bookmarks",
@@ -27397,6 +28515,19 @@
       ],
       "flags": [],
       "msgstr": "利用可能な場合は翻訳された掲載情報を選択します。リソースの言語は変わりません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8424f4cab2",
+      "msgctxt": null,
+      "msgid": "one for everybody, without an end",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "全員共通の1つ、終了日なし",
       "msgstr_plural": null
     },
     {
@@ -27632,6 +28763,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "85e86f2a36",
+      "msgctxt": "role of an account",
+      "msgid": "Reader",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php",
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "読者",
+      "msgstr_plural": null
+    },
+    {
       "id": "85ebcfaba0",
       "msgctxt": null,
       "msgid": "Some contents could not be loaded.",
@@ -27711,6 +28856,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8643891e9c",
+      "msgctxt": null,
+      "msgid": "You are logged in already",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "すでにログインしています",
+      "msgstr_plural": null
+    },
+    {
       "id": "864c855e3d",
       "msgctxt": null,
       "msgid": "Someone",
@@ -27736,6 +28894,19 @@
       ],
       "flags": [],
       "msgstr": "期間",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8662575b9c",
+      "msgctxt": null,
+      "msgid": "Loading links…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンクを読み込み中…",
       "msgstr_plural": null
     },
     {
@@ -28033,6 +29204,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "889e5f437c",
+      "msgctxt": null,
+      "msgid": "taken back",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "取り消し済み",
+      "msgstr_plural": null
+    },
+    {
       "id": "88b3e0e19f",
       "msgctxt": null,
       "msgid": "The author save could not be confirmed.",
@@ -28251,6 +29435,35 @@
       "msgstr_plural": null
     },
     {
+      "id": "898ed9f942",
+      "msgctxt": null,
+      "msgid": "until %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/linkWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sまで",
+      "msgstr_plural": null
+    },
+    {
+      "id": "899bb63164",
+      "msgctxt": null,
+      "msgid": "The link has ended.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx",
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンクを終了しました。",
+      "msgstr_plural": null
+    },
+    {
       "id": "89ae6d4185",
       "msgctxt": null,
       "msgid": "This file is not available right now.",
@@ -28355,6 +29568,19 @@
       ],
       "flags": [],
       "msgstr": "Google Books",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a558095da",
+      "msgctxt": null,
+      "msgid": "Nobody has been invited yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "まだ誰も招待していません。",
       "msgstr_plural": null
     },
     {
@@ -28519,6 +29745,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8aa6da8a30",
+      "msgctxt": null,
+      "msgid": "You are not allowed to moderate comments.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-comments-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "コメントをモデレーションする権限がありません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "8aeff6dfee",
       "msgctxt": null,
       "msgid": "Community recommendation",
@@ -28601,6 +29840,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8b9ebd78c8",
+      "msgctxt": null,
+      "msgid": "Who can open a book, a collection or a list of bookmarks without an account. New links are made where the book is shared.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "アカウントなしで本、コレクション、ブックマークのリストを開ける人の一覧です。新しいリンクは、本を共有する画面で作ります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "8b9ffadf49",
       "msgctxt": null,
       "msgid": "Page %1$s of %2$s",
@@ -28675,6 +29927,25 @@
       "msgstr_plural": null
     },
     {
+      "id": "8bb900fcc6",
+      "msgctxt": null,
+      "msgid": "%d comment waits for approval.",
+      "msgid_plural": "%d comments wait for approval.",
+      "comments": [
+        "translators: %d: number of comments."
+      ],
+      "files": [
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d件のコメントが承認待ちです。"
+      ]
+    },
+    {
       "id": "8bc26db75b",
       "msgctxt": null,
       "msgid": "Catalogue filters",
@@ -28698,6 +29969,20 @@
       ],
       "flags": [],
       "msgstr": "範囲を限定した実行者監査コンテキストが必要です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8bcac4563e",
+      "msgctxt": null,
+      "msgid": "This is not an email address.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitation-acceptance.php",
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "これはメールアドレスではありません。",
       "msgstr_plural": null
     },
     {
@@ -28750,6 +30035,19 @@
       ],
       "flags": [],
       "msgstr": "ISBNにはidentifier_1を使用してください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c0d00058e",
+      "msgctxt": null,
+      "msgid": "This link is not complete",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このリンクは不完全です",
       "msgstr_plural": null
     },
     {
@@ -28955,6 +30253,19 @@
       ],
       "flags": [],
       "msgstr": "コピーしました",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8d5405f947",
+      "msgctxt": null,
+      "msgid": "This invitation does not work any more. Ask the person who sent it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "この招待はもう使えません。送ってくれた人に問い合わせてください。",
       "msgstr_plural": null
     },
     {
@@ -29202,6 +30513,38 @@
       "msgstr_plural": null
     },
     {
+      "id": "8ea6ea0ba7",
+      "msgctxt": null,
+      "msgid": "It was approved before, and its author has changed it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [],
+      "msgstr": "以前に承認されたあと、投稿者が変更しました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8eb11561b0",
+      "msgctxt": null,
+      "msgid": "%d earlier link still opens something. It has no name and no end; you can end it where the book, collection or list is shared.",
+      "msgid_plural": "%d earlier links still open something. They have no name and no end; you can end each where the book, collection or list is shared.",
+      "comments": [
+        "translators: %d: number of links."
+      ],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "以前のリンクが%d件、まだ有効です。名前も終了日もありません。本、コレクション、リストを共有する画面で、それぞれ終了できます。"
+      ]
+    },
+    {
       "id": "8eb7d33444",
       "msgctxt": null,
       "msgid": "%1$s shared the collection “%2$s” with you.",
@@ -29216,6 +30559,19 @@
         "php-format"
       ],
       "msgstr": "%1$sがコレクション「%2$s」をあなたと共有しました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8ec019bcac",
+      "msgctxt": null,
+      "msgid": "Waits for approval.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/comments/CommentItem.tsx"
+      ],
+      "flags": [],
+      "msgstr": "承認待ちです。",
       "msgstr_plural": null
     },
     {
@@ -29412,6 +30768,20 @@
       ],
       "flags": [],
       "msgstr": "書誌関連を読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9024c197d8",
+      "msgctxt": null,
+      "msgid": "Links",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/Manage.tsx",
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンク",
       "msgstr_plural": null
     },
     {
@@ -29770,6 +31140,19 @@
       ],
       "flags": [],
       "msgstr": "目次のリクエストが無効か、期限切れです。目次を更新して、もう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "919fa3384f",
+      "msgctxt": null,
+      "msgid": "The message about it could not be sent. Tell them yourself.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/ShareModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "お知らせを送信できませんでした。ご自分で伝えてください。",
       "msgstr_plural": null
     },
     {
@@ -30150,6 +31533,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "937ac930b0",
+      "msgctxt": null,
+      "msgid": "Show the links that ended",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "終了したリンクを表示",
+      "msgstr_plural": null
+    },
+    {
       "id": "9395d826de",
       "msgctxt": null,
       "msgid": "The item hierarchy changed during deletion. Please retry.",
@@ -30160,6 +31556,19 @@
       ],
       "flags": [],
       "msgstr": "削除中にアイテム階層が変更されました。もう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "93a20328f1",
+      "msgctxt": null,
+      "msgid": "That did not work",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "うまくいきませんでした",
       "msgstr_plural": null
     },
     {
@@ -30476,6 +31885,19 @@
       ],
       "flags": [],
       "msgstr": "このテキストはそのままでは確認できません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9582f97424",
+      "msgctxt": null,
+      "msgid": "The account could not be made just now. Try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "今はアカウントを作成できませんでした。もう一度お試しください。",
       "msgstr_plural": null
     },
     {
@@ -30820,6 +32242,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "96ddb8a4c4",
+      "msgctxt": null,
+      "msgid": "Who is it for?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "誰に渡しますか？",
+      "msgstr_plural": null
+    },
+    {
       "id": "96ea0f423c",
       "msgctxt": null,
       "msgid": "The selected role capabilities changed. Reload and create a fresh adoption preview.",
@@ -30858,6 +32293,19 @@
       ],
       "flags": [],
       "msgstr": "読み込んでいます…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "97133ba0b9",
+      "msgctxt": null,
+      "msgid": "The invitation is taken back.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "招待を取り消しました。",
       "msgstr_plural": null
     },
     {
@@ -30905,6 +32353,23 @@
         "js-format"
       ],
       "msgstr": "最初の%d件を表示しています。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "97697ca120",
+      "msgctxt": null,
+      "msgid": "End the link: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: what the link is called."
+      ],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "リンクを終了：%s",
       "msgstr_plural": null
     },
     {
@@ -31204,6 +32669,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "98ee0dfb33",
+      "msgctxt": null,
+      "msgid": "New link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "新しいリンク",
+      "msgstr_plural": null
+    },
+    {
       "id": "99198b2920",
       "msgctxt": null,
       "msgid": "You do not have permission to change quick filters.",
@@ -31312,6 +32790,19 @@
       "msgstr_plural": [
         "レビュー済み%d件"
       ]
+    },
+    {
+      "id": "999ccdb2b9",
+      "msgctxt": null,
+      "msgid": "Your invitation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-invited-page.php"
+      ],
+      "flags": [],
+      "msgstr": "あなたへの招待",
+      "msgstr_plural": null
     },
     {
       "id": "99a62e3fb1",
@@ -31523,6 +33014,32 @@
       ],
       "flags": [],
       "msgstr": "返却済み",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9ae11106e4",
+      "msgctxt": null,
+      "msgid": "Mail address, if you want it sent",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "メールアドレス（送信する場合）",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9aeb042284",
+      "msgctxt": null,
+      "msgid": "An invitation is a link with which one person makes one account in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "招待とは、1人がこのライブラリでアカウントを1つ作れるリンクです。",
       "msgstr_plural": null
     },
     {
@@ -31926,6 +33443,19 @@
       ],
       "flags": [],
       "msgstr": "ブックマークを削除しました",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9cb35afa28",
+      "msgctxt": null,
+      "msgid": "Let administrators invite people",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "管理者が人を招待できるようにする",
       "msgstr_plural": null
     },
     {
@@ -32735,6 +34265,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a0b45d957f",
+      "msgctxt": null,
+      "msgid": "The rest could not be loaded just now. Try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "今は残りを読み込めませんでした。もう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "a0d631fc38",
       "msgctxt": null,
       "msgid": "This encrypted file is too large to download safely.",
@@ -32784,6 +34327,19 @@
       ],
       "flags": [],
       "msgstr": "翻訳を読み込み中",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a1112d9862",
+      "msgctxt": null,
+      "msgid": "Hide the links that ended",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "終了したリンクを隠す",
       "msgstr_plural": null
     },
     {
@@ -33236,6 +34792,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "a3742bd658",
+      "msgctxt": null,
+      "msgid": "End it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx",
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "終了する",
+      "msgstr_plural": null
+    },
+    {
       "id": "a3b00c4cc7",
       "msgctxt": null,
       "msgid": "The contents exceed the limits for a complete response.",
@@ -33490,6 +35060,19 @@
       ],
       "flags": [],
       "msgstr": "アイテムを自身の翻訳にすることはできません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a4e24bc476",
+      "msgctxt": null,
+      "msgid": "Last day",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "最終日",
       "msgstr_plural": null
     },
     {
@@ -34543,6 +36126,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a8efb8e7c5",
+      "msgctxt": null,
+      "msgid": "This opens for you and the people you invited. For anybody else, make a link below.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/ShareModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "開けるのは、あなたと招待した人です。それ以外の人には、下でリンクを作ってください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "a905119c07",
       "msgctxt": null,
       "msgid": "Your session could not be verified. Reload the library to continue.",
@@ -34785,6 +36381,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "aa05efe220",
+      "msgctxt": null,
+      "msgid": "An invitation works once and for seven days. If you have your account already, log in with it. Otherwise ask the person who invited you for a new one.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "招待は7日間、1回だけ使えます。すでにアカウントがある場合は、そのアカウントでログインしてください。ない場合は、招待してくれた人に新しい招待を頼んでください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "aa1c3eb6fc",
       "msgctxt": null,
       "msgid": "Conflicting canonical and legacy term fields.",
@@ -34847,6 +36456,19 @@
       ],
       "flags": [],
       "msgstr": "ソース字幕の言語またはタイムラインが一致しなくなりました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "aa6fabbaf7",
+      "msgctxt": null,
+      "msgid": "The invitations could not be read just now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "今は招待を読み込めませんでした。",
       "msgstr_plural": null
     },
     {
@@ -34915,6 +36537,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "aab65cf987",
+      "msgctxt": null,
+      "msgid": "The selected comments setting is invalid.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-settings-service.php"
+      ],
+      "flags": [],
+      "msgstr": "選択されたコメント設定は無効です。",
+      "msgstr_plural": null
+    },
+    {
       "id": "aac30aa66d",
       "msgctxt": "kind of contents entry: a speech",
       "msgid": "Address",
@@ -34951,6 +36586,19 @@
       ],
       "flags": [],
       "msgstr": "ラベル/バリアント",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ab0651a75d",
+      "msgctxt": null,
+      "msgid": "Without a name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/linkWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "名前なし",
       "msgstr_plural": null
     },
     {
@@ -35045,6 +36693,23 @@
       ],
       "flags": [],
       "msgstr": "募集する",
+      "msgstr_plural": null
+    },
+    {
+      "id": "abdc39d968",
+      "msgctxt": null,
+      "msgid": "Hello %s,",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name of the person invited."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "%sさん、こんにちは。",
       "msgstr_plural": null
     },
     {
@@ -35359,6 +37024,32 @@
       "msgstr_plural": null
     },
     {
+      "id": "ad26826ac3",
+      "msgctxt": null,
+      "msgid": "The links could not be read or changed just now. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-share-links.php"
+      ],
+      "flags": [],
+      "msgstr": "今はリンクの読み込みや変更ができませんでした。しばらくしてからもう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ad459be23e",
+      "msgctxt": null,
+      "msgid": "Without an end",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "終了日なし",
+      "msgstr_plural": null
+    },
+    {
       "id": "ad4f54072e",
       "msgctxt": null,
       "msgid": "Search resources to add",
@@ -35538,6 +37229,23 @@
       ],
       "flags": [],
       "msgstr": "タグ（カンマ区切り）",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ae7b8ed954",
+      "msgctxt": null,
+      "msgid": "A link of yours shows %1$d of %2$d: only what you may pass on.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of works a link shows, 2: number of all works."
+      ],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "あなたのリンクで表示されるのは%2$d件中%1$d件です。あなたが人に渡せるものだけが表示されます。",
       "msgstr_plural": null
     },
     {
@@ -35744,6 +37452,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "af4af36c6d",
+      "msgctxt": null,
+      "msgid": "Free Library invitations",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "ライブラリの招待",
+      "msgstr_plural": null
+    },
+    {
       "id": "af50e64e8b",
       "msgctxt": null,
       "msgid": "Please provide a valid ISBN-10 or ISBN-13.",
@@ -35940,6 +37661,19 @@
       ],
       "flags": [],
       "msgstr": "「%s」に戻る",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b04f8768bd",
+      "msgctxt": null,
+      "msgid": "Show the links that ended, too",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "終了したリンクも表示",
       "msgstr_plural": null
     },
     {
@@ -36341,6 +38075,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b1e3bd91aa",
+      "msgctxt": null,
+      "msgid": "Make my account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "アカウントを作成",
+      "msgstr_plural": null
+    },
+    {
       "id": "b1e9a2cecc",
       "msgctxt": null,
       "msgid": "Made with %1$s, model %2$s.",
@@ -36468,6 +38215,21 @@
         "js-format"
       ],
       "msgstr": "%2$sにソース「%1$s」から取り込まれました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b281fc12b4",
+      "msgctxt": null,
+      "msgid": "last opened on %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/linkWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "最後に開いた日：%s",
       "msgstr_plural": null
     },
     {
@@ -36792,6 +38554,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b47a77bc92",
+      "msgctxt": null,
+      "msgid": "An agent, from the first pages",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "エージェント（冒頭のページから）",
+      "msgstr_plural": null
+    },
+    {
       "id": "b48ff39c2e",
       "msgctxt": null,
       "msgid": "Deleted",
@@ -36921,6 +38696,19 @@
       ],
       "flags": [],
       "msgstr": "シリーズ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b5224ae74e",
+      "msgctxt": null,
+      "msgid": "An invitation can make a Reader, a Contributor or a Librarian.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "招待で作れるのは、読者、協力者、司書のいずれかです。",
       "msgstr_plural": null
     },
     {
@@ -37530,6 +39318,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b8c7cf2eee",
+      "msgctxt": null,
+      "msgid": "Links need a published page for the catalogue and readable addresses (Settings > Permalinks).",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-share-links.php"
+      ],
+      "flags": [],
+      "msgstr": "リンクには、公開されたカタログページと読みやすいURL（設定 > パーマリンク）が必要です。",
+      "msgstr_plural": null
+    },
+    {
       "id": "b8e757a5ae",
       "msgctxt": null,
       "msgid": "A managed caption binding could not be deleted.",
@@ -37831,6 +39632,19 @@
       ],
       "flags": [],
       "msgstr": "役割を選択",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba5c892b13",
+      "msgctxt": null,
+      "msgid": "Used at",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "使用日時",
       "msgstr_plural": null
     },
     {
@@ -38345,6 +40159,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "bcdbc6e672",
+      "msgctxt": null,
+      "msgid": "The last mail from this library could not be sent. Without one, you copy the link and pass it on yourself.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このライブラリから最後に送ったメールは送信できませんでした。アドレスを入力しない場合は、リンクをコピーしてご自分で渡します。",
+      "msgstr_plural": null
+    },
+    {
       "id": "bce8f4b024",
       "msgctxt": null,
       "msgid": "Passive translation runs are not enabled.",
@@ -38468,6 +40295,19 @@
       ],
       "flags": [],
       "msgstr": "%1$s、全%3$d部分のうち%2$d番目",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bd82cf1669",
+      "msgctxt": null,
+      "msgid": "Number",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "番号",
       "msgstr_plural": null
     },
     {
@@ -39195,6 +41035,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c1c6883456",
+      "msgctxt": null,
+      "msgid": "The message about it is not sent yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/modals/ShareModal.tsx"
+      ],
+      "flags": [],
+      "msgstr": "お知らせはまだ送信されていません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "c1d7b8db1c",
       "msgctxt": null,
       "msgid": "The EPUB exceeds the expanded-size limit.",
@@ -39342,6 +41195,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c272741e21",
+      "msgctxt": null,
+      "msgid": "Everybody who logs in",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ログインした全員",
+      "msgstr_plural": null
+    },
+    {
       "id": "c272afb2e9",
       "msgctxt": null,
       "msgid": "The visibility settings changed. Reload and create a fresh adoption preview.",
@@ -39366,6 +41232,19 @@
       ],
       "flags": [],
       "msgstr": "YouTubeから、処理の成功と、正の再生時間を示す証拠が提供されていません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c284e6a90b",
+      "msgctxt": null,
+      "msgid": "For example Anna",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "例：陽子",
       "msgstr_plural": null
     },
     {
@@ -39695,6 +41574,19 @@
       ],
       "flags": [],
       "msgstr": "ステージングされた表紙を非公開ストレージ用に保護できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c4065448d7",
+      "msgctxt": null,
+      "msgid": "Ends at",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "終了予定日時",
       "msgstr_plural": null
     },
     {
@@ -41206,6 +43098,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "cbdc782e23",
+      "msgctxt": null,
+      "msgid": "The mail could not be sent. Copy the invitation for %s and pass it on yourself; it is not shown again.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a person."
+      ],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "メールを送信できませんでした。%sさんへの招待をコピーして、ご自分で渡してください。招待は二度と表示されません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "cc2aad1e52",
       "msgctxt": null,
       "msgid": "No books found.",
@@ -41428,6 +43337,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "cccd38d66e",
+      "msgctxt": null,
+      "msgid": "The link could not be opened just now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "今はリンクを開けませんでした。",
+      "msgstr_plural": null
+    },
+    {
       "id": "ccd27acc81",
       "msgctxt": null,
       "msgid": "Upload PDF/DOC transcripts.",
@@ -41644,6 +43566,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ce04630dc7",
+      "msgctxt": null,
+      "msgid": "No comment waits for approval.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [],
+      "msgstr": "承認待ちのコメントはありません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "ce0985e4fb",
       "msgctxt": null,
       "msgid": "The video description must be text.",
@@ -41789,6 +43724,19 @@
       ],
       "flags": [],
       "msgstr": "選択を解除",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ceb8565ed6",
+      "msgctxt": null,
+      "msgid": "This link does not open anything any more",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/SharedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このリンクではもう何も開けません",
       "msgstr_plural": null
     },
     {
@@ -42123,6 +44071,23 @@
       ],
       "flags": [],
       "msgstr": "選択した階層の投影が無効です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d09632b662",
+      "msgctxt": null,
+      "msgid": "ran out on %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/sharing/linkWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sに期限切れ",
       "msgstr_plural": null
     },
     {
@@ -42572,6 +44537,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d2b1ba400b",
+      "msgctxt": null,
+      "msgid": "This invitation is not open any more",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この招待はもう受け付けていません",
+      "msgstr_plural": null
+    },
+    {
       "id": "d2c55958e5",
       "msgctxt": null,
       "msgid": "This is a read-only course projection. Open its LMS course editor to translate or review it.",
@@ -42608,6 +44586,19 @@
       ],
       "flags": [],
       "msgstr": "表紙の生成中にPDFソースが変更されました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d2d7bb7cd8",
+      "msgctxt": null,
+      "msgid": "What can they do?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "その人ができることは？",
       "msgstr_plural": null
     },
     {
@@ -43570,6 +45561,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d755959871",
+      "msgctxt": null,
+      "msgid": "Who can comment",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "コメントできる人",
+      "msgstr_plural": null
+    },
+    {
       "id": "d764d42592",
       "msgctxt": null,
       "msgid": "Organization",
@@ -43849,6 +45853,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d85df58eec",
+      "msgctxt": null,
+      "msgid": "Invitations are switched off.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "招待はオフになっています。",
+      "msgstr_plural": null
+    },
+    {
       "id": "d86be117af",
       "msgctxt": null,
       "msgid": "The catalogue export could not be completed safely.",
@@ -43955,6 +45972,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d8c047f6e1",
+      "msgctxt": null,
+      "msgid": "Delete this comment? This cannot be undone.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このコメントを削除しますか？元に戻すことはできません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "d8da2c49df",
       "msgctxt": null,
       "msgid": "Note",
@@ -44033,6 +46063,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d93d2f1640",
+      "msgctxt": null,
+      "msgid": "rests: this is not published, or whoever made the link may not share it any more",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/linkWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "停止中：公開されていないか、リンクの作成者が共有できなくなりました",
+      "msgstr_plural": null
+    },
+    {
       "id": "d94c588e2b",
       "msgctxt": null,
       "msgid": "You do not have permission to attach collections to this group.",
@@ -44062,6 +46105,19 @@
       ],
       "flags": [],
       "msgstr": "著者",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d9563cb2e6",
+      "msgctxt": null,
+      "msgid": "Everybody who logs in, once an editor has approved it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ログインした全員（編集者の承認後に表示）",
       "msgstr_plural": null
     },
     {
@@ -44237,6 +46293,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "da4c5ed7bf",
+      "msgctxt": null,
+      "msgid": "Only administrators can invite people.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "人を招待できるのは管理者だけです。",
+      "msgstr_plural": null
+    },
+    {
       "id": "da6ccf83f3",
       "msgctxt": null,
       "msgid": "The Drive document size does not match its staged declaration.",
@@ -44380,6 +46449,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "db653faa63",
+      "msgctxt": null,
+      "msgid": "The request is incomplete or a value in it is not valid.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "リクエストが不完全か、無効な値が含まれています。",
+      "msgstr_plural": null
+    },
+    {
       "id": "db67605c93",
       "msgctxt": null,
       "msgid": "Free Library translation suggestions",
@@ -44403,6 +46485,19 @@
       ],
       "flags": [],
       "msgstr": "この適用プレビューは期限切れです。新しいプレビューを作成してください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "db7b915270",
+      "msgctxt": null,
+      "msgid": "Comments are switched off.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/Apply.tsx"
+      ],
+      "flags": [],
+      "msgstr": "コメントはオフになっています。",
       "msgstr_plural": null
     },
     {
@@ -44458,6 +46553,19 @@
       ],
       "flags": [],
       "msgstr": "ライト",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dbce119cd7",
+      "msgctxt": null,
+      "msgid": "Letters without accents, digits, and the signs - _ .",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "アクセント記号のない英字、数字、記号（- _ .）",
       "msgstr_plural": null
     },
     {
@@ -44747,6 +46855,23 @@
       ],
       "flags": [],
       "msgstr": "すべてのリソース",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dd121aeb9d",
+      "msgctxt": null,
+      "msgid": "The link “%s”. Copy it now: it is not shown again.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: what the link is called, for example \"For Anna\"."
+      ],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "リンク「%s」です。二度と表示されないので、今コピーしてください。",
       "msgstr_plural": null
     },
     {
@@ -45113,6 +47238,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "df6b457955",
+      "msgctxt": null,
+      "msgid": "Your link. Copy it now: it is not shown again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "あなたのリンクです。二度と表示されないので、今コピーしてください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "df7de3795e",
       "msgctxt": null,
       "msgid": "This author has changed. Check the profile before saving to it again.",
@@ -45282,6 +47420,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "e0da3d9be7",
+      "msgctxt": null,
+      "msgid": "used by %1$s on %2$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a person, 2: date."
+      ],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%2$sに%1$sさんが使用",
+      "msgstr_plural": null
+    },
+    {
       "id": "e0da3f604f",
       "msgctxt": null,
       "msgid": "Free Library reading positions from reading apps",
@@ -45397,6 +47552,19 @@
       ],
       "flags": [],
       "msgstr": "ハイライト",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e1d6478163",
+      "msgctxt": null,
+      "msgid": "Whoever has a link can read what is in this collection without an account, until the link ends. Each person can have a link of their own.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンクを持つ人は、リンクが終了するまで、アカウントなしでこのコレクションの中身を読めます。一人ひとりに別のリンクを作れます。",
       "msgstr_plural": null
     },
     {
@@ -45714,6 +47882,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "e30ed6703f",
+      "msgctxt": null,
+      "msgid": "ended on %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/sharing/linkWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sに終了",
+      "msgstr_plural": null
+    },
+    {
       "id": "e310c03ad7",
       "msgctxt": null,
       "msgid": "This browser cannot play the file. You can download it from its page.",
@@ -45984,6 +48169,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e41fc18218",
+      "msgctxt": null,
+      "msgid": "Comments that wait for approval could not be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/PendingComments.tsx"
+      ],
+      "flags": [],
+      "msgstr": "承認待ちのコメントを読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
       "id": "e43f8ebdce",
       "msgctxt": null,
       "msgid": "Library sharing",
@@ -46062,6 +48260,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e4bcf2b6cc",
+      "msgctxt": null,
+      "msgid": "not opened yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/linkWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "まだ開かれていません",
+      "msgstr_plural": null
+    },
+    {
       "id": "e4c6ad2d00",
       "msgctxt": null,
       "msgid": "The LMS author identity authority is unavailable.",
@@ -46112,6 +48323,24 @@
       ],
       "flags": [],
       "msgstr": "Google Driveが予期しないコンテンツ長を返しました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e53188f4cb",
+      "msgctxt": null,
+      "msgid": "made by %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a person."
+      ],
+      "files": [
+        "src/components/manage/LinksManager.tsx",
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "作成者：%s",
       "msgstr_plural": null
     },
     {
@@ -46706,6 +48935,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e7dd2b1962",
+      "msgctxt": null,
+      "msgid": "Take it back",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "取り消す",
+      "msgstr_plural": null
+    },
+    {
       "id": "e7f4fe2631",
       "msgctxt": null,
       "msgid": "Bengali",
@@ -46856,6 +49098,32 @@
       ],
       "flags": [],
       "msgstr": "書誌の保存を確認できませんでした。もう一度保存する前に、アイテムを開き直してください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e898600d72",
+      "msgctxt": null,
+      "msgid": "Also suggests works, which a librarian looks at before others see them.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/invitationWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "さらに作品を提案できます。提案は、ほかの人に表示される前に司書が確認します。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e89ee213d8",
+      "msgctxt": null,
+      "msgid": "Free Library share links",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "ライブラリの共有リンク",
       "msgstr_plural": null
     },
     {
@@ -48028,6 +50296,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ee50101982",
+      "msgctxt": null,
+      "msgid": "This link does not open anything any more. Ask the person who sent it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-share-links.php"
+      ],
+      "flags": [],
+      "msgstr": "このリンクではもう何も開けません。送ってくれた人に問い合わせてください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "ee6757c7f3",
       "msgctxt": null,
       "msgid": "We hold the rights ourselves",
@@ -48262,6 +50543,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "efb206e353",
+      "msgctxt": null,
+      "msgid": "Invitations need a published page for the catalogue and readable addresses (Settings > Permalinks).",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [],
+      "msgstr": "招待には、公開されたカタログページと読みやすいURL（設定 > パーマリンク）が必要です。",
+      "msgstr_plural": null
+    },
+    {
       "id": "efb52e7172",
       "msgctxt": null,
       "msgid": "Theme",
@@ -48427,6 +50721,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f098730aae",
+      "msgctxt": null,
+      "msgid": "Make the invitation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitationsManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "招待を作成",
+      "msgstr_plural": null
+    },
+    {
       "id": "f0b2c44f54",
       "msgctxt": "translation review",
       "msgid": "Give this page to…",
@@ -48506,6 +50813,19 @@
       ],
       "flags": [],
       "msgstr": "許諾の証拠（公開表示）",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f1113601cf",
+      "msgctxt": null,
+      "msgid": "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "各アイテムの下に、感想を書くことができます。オフにしても、すでにあるコメントは読めます。",
       "msgstr_plural": null
     },
     {
@@ -48681,6 +51001,19 @@
       ],
       "flags": [],
       "msgstr": "正の整数のexpected_revisionだけを指定してください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f1d444cc72",
+      "msgctxt": null,
+      "msgid": "There are no links yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リンクはまだありません。",
       "msgstr_plural": null
     },
     {
@@ -49123,6 +51456,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f46ca9a89e",
+      "msgctxt": null,
+      "msgid": "New comments are switched off.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/comments/CommentsSection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "新しいコメントの受け付けはオフになっています。",
+      "msgstr_plural": null
+    },
+    {
       "id": "f46fcb1ac7",
       "msgctxt": null,
       "msgid": "Add a tag, e.g. en, fr, zh-Hant",
@@ -49200,6 +51546,20 @@
       ],
       "flags": [],
       "msgstr": "ありがとうございます。提案を編集者に送りました。採用された場合は、ページが変更されます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f4db1e4847",
+      "msgctxt": null,
+      "msgid": "End",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LinksManager.tsx",
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "終了",
       "msgstr_plural": null
     },
     {
@@ -50087,6 +52447,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f90f6f8a1e",
+      "msgctxt": null,
+      "msgid": "Earlier link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "以前のリンク",
+      "msgstr_plural": null
+    },
+    {
       "id": "f918118eb3",
       "msgctxt": "translation review",
       "msgid": "That was the last one. Thank you.",
@@ -50097,6 +52470,19 @@
       ],
       "flags": [],
       "msgstr": "これで最後です。ありがとうございました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f923d5b70d",
+      "msgctxt": null,
+      "msgid": "What lies at another address, such as a video, stays open there.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/ShareLinks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "動画など、別のアドレスにあるものは、そちらでは引き続き開けます。",
       "msgstr_plural": null
     },
     {
@@ -50365,6 +52751,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "fa70c5c163",
+      "msgctxt": null,
+      "msgid": "An invitation makes a new account. If it is for somebody else, log out first and open it again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "招待は新しいアカウントを作るものです。ほかの人への招待の場合は、いったんログアウトしてから開き直してください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "fa75dc1b89",
       "msgctxt": null,
       "msgid": "Read part",
@@ -50456,6 +52855,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "fae349ead3",
+      "msgctxt": "page on which a work is read",
+      "msgid": "Reader",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/ScrollToTop.tsx"
+      ],
+      "flags": [],
+      "msgstr": "リーダー",
+      "msgstr_plural": null
+    },
+    {
       "id": "fae668c13b",
       "msgctxt": null,
       "msgid": "Extracted from EPUB 3 navigation",
@@ -50514,6 +52926,19 @@
       "msgstr_plural": [
         "%d件の作業を作成します。"
       ]
+    },
+    {
+      "id": "fb1fb2c84f",
+      "msgctxt": null,
+      "msgid": "Show the password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/invitations/InvitedPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "パスワードを表示",
+      "msgstr_plural": null
     },
     {
       "id": "fb29df05ab",
@@ -50635,6 +53060,19 @@
       ],
       "flags": [],
       "msgstr": "選択した親を読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fbe2739e6f",
+      "msgctxt": null,
+      "msgid": "This user name is taken.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-invitation-acceptance.php"
+      ],
+      "flags": [],
+      "msgstr": "このユーザー名はすでに使われています。",
       "msgstr_plural": null
     },
     {

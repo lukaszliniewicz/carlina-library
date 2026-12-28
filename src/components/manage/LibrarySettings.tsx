@@ -493,6 +493,22 @@ export default function LibrarySettings({
                                 ['off', __('Nobody', 'free-library')],
                             ]),
                         )}
+                        {draft.invitations_enabled !== undefined &&
+                            card(
+                                __('Invitations', 'free-library'),
+                                __(
+                                    'An invitation is a link with which one person makes one account in this library.',
+                                    'free-library',
+                                ),
+                                toggle(
+                                    'invitations_enabled',
+                                    __('Let administrators invite people', 'free-library'),
+                                    __(
+                                        'Invitations have a tab of their own, which appears when the page is loaded again. Switched off, none of them works.',
+                                        'free-library',
+                                    ),
+                                ),
+                            )}
                         {card(
                             __('Reading apps', 'free-library'),
                             __(

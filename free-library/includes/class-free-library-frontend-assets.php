@@ -233,6 +233,10 @@ final class Free_Library_Frontend_Assets {
 			),
 		);
 
+		if ( current_user_can( 'manage_options' ) && current_user_can( 'create_users' ) && Free_Library_Invitations::available() ) {
+			$localized_data['invitations'] = Free_Library_Invitations::on();
+		}
+
 		// This is application configuration: localization casts top-level scalars
 		// to strings, which breaks the authenticated UI's typed identity checks.
 		wp_add_inline_script(
@@ -279,7 +283,7 @@ final class Free_Library_Frontend_Assets {
 	 *
 	 * @return string 'iarf' or 'none'.
 	 */
-	private static function host_adapter(): string {
+	public static function host_adapter(): string {
 		$adapter = apply_filters(
 			'free_library_host_adapter',
 			get_option( 'free_library_host_adapter', 'iarf' )

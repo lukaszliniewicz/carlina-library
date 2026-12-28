@@ -381,6 +381,11 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-share-links.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-share-links-controller.php
 		- ../../free-library/includes/mcp/class-free-library-mcp-share-tools.php
+		- ../../free-library/includes/core/class-free-library-invited-page.php
+		- ../../free-library/includes/services/class-free-library-invitations.php
+		- ../../free-library/includes/services/class-free-library-invitation-acceptance.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-invitations-controller.php
+		- ../../free-library/includes/mcp/class-free-library-mcp-invitation-tools.php
 		- ../../free-library/includes/core/class-free-library-source-work-payload.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-handler-registry.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-store.php

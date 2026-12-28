@@ -435,11 +435,12 @@ final class Free_Library_Setup_Adoption_Plan_Contract {
 		}
 		$visibility = $preconditions['visibility'];
 		$keys = self::sorted_keys( $visibility );
-		if ( ! in_array( $keys, array( array( 'access_visibility', 'catalogue_visibility' ), array( 'access_visibility', 'catalogue_visibility', 'comments' ) ), true ) ) {
+		$base = array_values( array_diff( $keys, array_keys( Free_Library_Setup_Adoption_Visibility::OPTIONAL ) ) );
+		if ( array( 'access_visibility', 'catalogue_visibility' ) !== $base ) {
 			return false;
 		}
 		foreach ( $keys as $key ) {
-			if ( ! is_array( $visibility[ $key ] ) || array( 'exists', 'value' ) !== self::sorted_keys( $visibility[ $key ] ) || ! is_bool( $visibility[ $key ]['exists'] ) || ( ! $visibility[ $key ]['exists'] && null !== $visibility[ $key ]['value'] ) || ( $visibility[ $key ]['exists'] && ( ! is_string( $visibility[ $key ]['value'] ) || ! in_array( $visibility[ $key ]['value'], 'comments' === $key ? Free_Library_Setup_Adoption_Visibility::COMMENT_VALUES : array( 'public', 'members_only' ), true ) ) ) ) {
+			if ( ! is_array( $visibility[ $key ] ) || array( 'exists', 'value' ) !== self::sorted_keys( $visibility[ $key ] ) || ! is_bool( $visibility[ $key ]['exists'] ) || ( ! $visibility[ $key ]['exists'] && null !== $visibility[ $key ]['value'] ) || ( $visibility[ $key ]['exists'] && ( ! is_string( $visibility[ $key ]['value'] ) || ! in_array( $visibility[ $key ]['value'], Free_Library_Setup_Adoption_Visibility::values_of( $key ), true ) ) ) ) {
 				return false;
 			}
 		}
@@ -453,11 +454,13 @@ final class Free_Library_Setup_Adoption_Plan_Contract {
 	 * @return bool
 	 */
 	private static function valid_exposure_target( array $target ): bool {
-		if ( array_key_exists( 'comments', $target ) ) {
-			if ( 'off' !== $target['comments'] ) {
-				return false;
+		foreach ( Free_Library_Setup_Adoption_Visibility::OPTIONAL_TARGETS as $key => $only ) {
+			if ( array_key_exists( $key, $target ) ) {
+				if ( $only !== $target[ $key ] ) {
+					return false;
+				}
+				unset( $target[ $key ] );
 			}
-			unset( $target['comments'] );
 		}
 		if ( array( 'access_visibility', 'catalogue_visibility', 'kind' ) !== self::sorted_keys( $target ) || ! in_array( $target['kind'], array( 'explicit_choice', 'explicit_default', 'preserve_current' ), true ) ) {
 			return false;

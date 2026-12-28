@@ -35,7 +35,7 @@ class Free_Library_Router {
 	/**
 	 * Registered rewrite-rule version; a stored mismatch flushes once.
 	 */
-	const REWRITE_RULES_VERSION = 6;
+	const REWRITE_RULES_VERSION = 7;
 
 	/**
 	 * The prefix language of a served prefixed request: the listing, an item,
@@ -197,6 +197,7 @@ class Free_Library_Router {
 			if ( $page_slug ) {
 				add_rewrite_rule( self::opds_rule( $page_slug ), 'index.php?' . FREE_LIBRARY_PREFIX . '_opds=$matches[1]', 'top' );
 				add_rewrite_rule( self::shared_rule( $page_slug ), 'index.php?' . FREE_LIBRARY_PREFIX . '_shared=1', 'top' );
+				add_rewrite_rule( self::invited_rule( $page_slug ), 'index.php?' . FREE_LIBRARY_PREFIX . '_invited=1', 'top' );
 				add_rewrite_rule( self::sync_rule( $page_slug ), 'index.php?' . FREE_LIBRARY_PREFIX . '_sync=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/item/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_item_slug=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/edit-item/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=edit-item', 'top' );
@@ -238,6 +239,15 @@ class Free_Library_Router {
 	 */
 	public static function shared_url(): ?string {
 		return self::app_url( 'shared' );
+	}
+
+	/**
+	 * Address of the page that invitations open.
+	 *
+	 * @return string|null As opds_url().
+	 */
+	public static function invited_url(): ?string {
+		return self::app_url( 'invited' );
 	}
 
 	/**
@@ -284,6 +294,16 @@ class Free_Library_Router {
 	 */
 	public static function shared_rule( string $page_slug ): string {
 		return '^' . $page_slug . '/shared(?:/.*)?$';
+	}
+
+	/**
+	 * The rewrite rule for the page that invitations open.
+	 *
+	 * @param string $page_slug Catalogue page slug.
+	 * @return string
+	 */
+	public static function invited_rule( string $page_slug ): string {
+		return '^' . $page_slug . '/invited(?:/.*)?$';
 	}
 
 	/**
@@ -442,6 +462,7 @@ class Free_Library_Router {
 		$vars[] = FREE_LIBRARY_PREFIX . '_item_slug';
 		$vars[] = FREE_LIBRARY_PREFIX . '_opds';
 		$vars[] = FREE_LIBRARY_PREFIX . '_shared';
+		$vars[] = FREE_LIBRARY_PREFIX . '_invited';
 		$vars[] = FREE_LIBRARY_PREFIX . '_sync';
 		$vars[] = FREE_LIBRARY_PREFIX . '_author_slug';
 		$vars[] = FREE_LIBRARY_PREFIX . '_collection_slug';
