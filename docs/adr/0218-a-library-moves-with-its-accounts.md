@@ -12,7 +12,7 @@ Somebody who began with the plugin on an ordinary WordPress may want the image l
 
 1. **One kind of file in both directions.** `wp free-library move pack` writes a site's library in the form of the image's backup, and `./library restore` takes it. `wp free-library move unpack` takes such a file, or a backup of the image, into a WordPress.
 2. **What moves:** WordPress's own tables and the Library's, with all accounts, pages and settings; everything in the uploads folder and in the private folder; the keys of `wp-config.php`, because logins, share links and stored passwords depend on them. What stays: the tables of other plugins, other plugins and the theme themselves, and folders of books on the old server.
-3. **Everything is made ready beside the site, and changes places in one step.** The tables are read in under names of the run, so nothing of the site, or of another WordPress in the same database, is touched. There they get the prefix and the server's own settings. Then the files are copied and the keys written and read back, and one `RENAME TABLE` puts all tables in place. Whatever fails before that leaves the site as it was.
+3. **Everything is made ready beside the site, and changes places in one step.** The tables are read in under names of the run, so nothing of the site, or of another WordPress in the same database, is touched. There they get the prefix and the server's own settings. Then the files are copied and the keys written and read back, and one `RENAME TABLE` puts all tables in place. Whatever fails before that leaves the site as it was, its keys and uploads included. It cannot be interrupted between the keys and the tables.
 4. **A site is only replaced when it is new:** one account, and no works, texts or private files of its own. The database as it was is kept beside the file.
 5. **The packed file opens everything,** so it cannot lie in the website's folder, and only its owner can read it. Keys are read as text, written without being part of a command, and accepted by the image only in the one form that a library writes.
 6. **Only a file one made oneself should be taken in.** The database client runs nothing but SQL, a table that is not a library's is refused, and links are not followed. But the file still brings its own administrators, as any backup does.
@@ -23,7 +23,7 @@ Somebody who began with the plugin on an ordinary WordPress may want the image l
 - An ordinary site brings all its accounts and pages, also those that have nothing to do with the Library. They can be deleted afterwards.
 - What lies behind a link in the uploads comes along as files, because on the new server the link would lead nowhere.
 - It takes WP-CLI, GNU `tar` and `mysqldump` on the ordinary site. Where a host offers none of them, a copy of the site on another computer can be packed.
-- A network of sites cannot be packed, because its accounts and keys belong to all of them.
+- A network of sites cannot be packed, because its accounts and keys belong to all of them. Nor can a site whose accounts lie in tables with names of their own, which another site may share.
 
 ## Alternatives considered
 

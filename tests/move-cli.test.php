@@ -99,10 +99,9 @@ final class Free_Library_Database {
 final class Move_Test_Database {
 	public string $prefix     = 'mine_';
 	public string $users      = 'mine_users';
+	public string $usermeta   = 'mine_usermeta';
 	public string $posts      = 'mine_posts';
 	public string $options    = 'mine_options';
-	/** @var list<string> */
-	public array $core = array( 'mine_users', 'mine_posts', 'mine_options' );
 	public string $last_error = '';
 	/** @var array<string,int|string|null> */
 	public array $answers = array();
@@ -112,11 +111,6 @@ final class Move_Test_Database {
 			$query = (string) preg_replace_callback( '/%[isd]/', static fn(): string => (string) $value, $query, 1 );
 		}
 		return str_replace( '%%', '%', $query );
-	}
-	/** @return list<string> */
-	public function tables( string $scope ): array {
-		unset( $scope );
-		return $this->core;
 	}
 	public function esc_like( string $text ): string {
 		return $text;
@@ -164,6 +158,9 @@ function get_bloginfo( string $what ): string {
 }
 function wp_delete_file( string $file ): void {
 	unlink( $file );
+}
+function wp_mkdir_p( string $folder ): bool {
+	return is_dir( $folder ) || mkdir( $folder, 0700, true );
 }
 
 require_once dirname( __DIR__ ) . '/free-library/includes/class-free-library-move-cli.php';
@@ -231,9 +228,13 @@ move_says( 'belongs to the website', static fn() => $move->pack( array( $root . 
 touch( $root . '/there.tar' );
 move_says( 'is there already', static fn() => $move->pack( array( $root . '/there.tar' ) ), 'nothing is overwritten' );
 move_says( 'Say where to write', static fn() => $move->pack( array() ), 'a file has to be named' );
-$wpdb->core[] = 'shared_users';
-move_says( 'keeps accounts in the table shared_users', static fn() => $move->pack( array( $root . '/x.tar' ) ), 'accounts in a table that others share are not left out in silence' );
-array_pop( $wpdb->core );
+foreach ( array( 'users' => 'shared_users', 'usermeta' => 'mine_accounts' ) as $name => $table ) {
+	$usual       = $wpdb->$name;
+	$wpdb->$name = $table;
+	move_says( 'keeps accounts in the table ' . $table, static fn() => $move->pack( array( $root . '/x.tar' ) ), 'accounts in a table with a name of its own are not left out in silence' );
+	move_says( 'keeps accounts in the table ' . $table, $unpack( move_file() ), 'nor put where this site does not look for them' );
+	$wpdb->$name = $usual;
+}
 $wpdb->answers = array( 'protected-local://' => 3 );
 move_says( 'has private files, but their folder cannot be read here: ' . $private, static fn() => $move->pack( array( $root . '/x.tar' ) ), 'nor are private files that this account cannot see' );
 $wpdb->answers = $empty;
@@ -353,6 +354,21 @@ move_same( true, is_file( $root . '/files/2026/deep/a picture.txt' ), 'cleaning 
 ( new ReflectionProperty( $move, 'filled' ) )->setValue( $move, $root . '/files/private' );
 move_says( 'later step', static fn() => $call( 'stop', 'A later step failed.' ), 'a step after the private files were copied may fail' );
 move_same( array( true, false ), array( is_dir( $root . '/files/private' ), is_dir( $root . '/files/private/books' ) ), 'then their folder is empty again, as it was, so that a second try is possible' );
+mkdir( $root . '/new/2026', 0700, true );
+file_put_contents( $root . '/new/2026/a.txt', 'the library\'s' );
+file_put_contents( $root . '/new/2026/b.txt', 'only in the library' );
+mkdir( $root . '/content/uploads/2026' );
+file_put_contents( $root . '/content/uploads/2026/a.txt', 'the site\'s' );
+file_put_contents( $root . '/content/uploads/2026/c.txt', 'only in the site' );
+$call( 'open_folder', $root );
+$call( 'note_files', $root . '/new', $root . '/content/uploads' );
+$call( 'copy_folder', $root . '/new', $root . '/content/uploads' );
+$held = static fn(): array => array_map( static fn( string $file ): string => basename( $file ) . ' ' . file_get_contents( $file ), glob( $root . '/content/uploads/2026/*' ) );
+move_same( array( "a.txt the library's", 'b.txt only in the library', 'c.txt only in the site' ), $held(), 'the uploads of the library come beside those of the site' );
+move_says( 'later step', static fn() => $call( 'stop', 'A later step failed.' ), 'after that a step may fail too' );
+move_same( array( "a.txt the site's", 'c.txt only in the site' ), $held(), 'then every file of the site is as it was' );
+exec( 'rm -rf -- ' . escapeshellarg( $root . '/content/uploads' ) );
+move_same( $root . '/content/uploads', $call( 'folders' )[0], 'uploads that WordPress has not begun yet have their place all the same' );
 
 exec( 'rm -rf -- ' . escapeshellarg( $root ) );
 echo "Move command: {$checks} checks passed.\n";

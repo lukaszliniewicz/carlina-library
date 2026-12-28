@@ -56,7 +56,11 @@ docker network create library-test-move-sites >/dev/null
 docker run --detach --name library-test-move-tables --network library-test-move-sites --env MARIADB_ROOT_PASSWORD=library-test-move mariadb:11.8 >/dev/null
 docker run --detach --name library-test-move-sites --network library-test-move-sites --entrypoint sleep "$IMAGE" 3000 >/dev/null
 image up --detach --quiet-pull database 2>/dev/null
-until docker exec library-test-move-tables mariadb -h127.0.0.1 -uroot -plibrary-test-move -e 'SELECT 1' >/dev/null 2>&1; do sleep 1; done
+for try in $(seq 90); do
+	docker exec library-test-move-tables mariadb -h127.0.0.1 -uroot -plibrary-test-move -e 'SELECT 1' >/dev/null 2>&1 && break
+	[ "$try" -lt 90 ] || { echo 'The database for the test does not answer.'; exit 1; }
+	sleep 1
+done
 
 echo '-- An ordinary WordPress'
 new_site one mine_
@@ -71,6 +75,11 @@ site one eval 'foreach ( array( "De Anima", "Ethics" ) as $title ) { $request = 
 sites sh -c 'mkdir -p /tmp/one/www/wp-content/uploads/2026 /tmp/one/free-library-private/deep; echo public >/tmp/one/www/wp-content/uploads/2026/a.txt; echo private >/tmp/one/free-library-private/deep/b.txt; mkdir /tmp/far; echo far >/tmp/far/c.txt; ln -s /tmp/far /tmp/one/www/wp-content/uploads/far'
 site one option update upload_url_path http://one.example/files --quiet
 tables one -e 'CREATE TABLE mine_other_plugin (a INT)'
+# As if its tables had once had the names that they get in the image.
+old_rights() { # prefix: rights that must not come back
+	echo "INSERT INTO $2options (option_name, option_value) VALUES ('$1user_roles', 'a:0:{}'); INSERT INTO $2usermeta (user_id, meta_key, meta_value) SELECT ID, '$1capabilities', 'a:1:{s:13:\"administrator\";b:1;}' FROM $2users;"
+}
+tables one -e "$(old_rights wp_ mine_)"
 is 'its library is not packed into the website' 1 "$(site one free-library move pack /tmp/one/www/library.tar 2>&1 | grep -c 'belongs to the website')"
 site one free-library move pack /tmp/library.tar || FAILED=1
 is 'the setup is over' 1 "$(site one free-library setup --user=admin-one | grep -c finished)"
@@ -98,6 +107,7 @@ is 'its owner logs in with the old password, and a stranger does not get in' '20
 is 'the start address leads to its catalogue' "$page" "$(curl -s -o /dev/null -w '%{redirect_url}' -b "$WORK/owner" "$U/")"
 
 echo '-- And in a new WordPress'
+inside db query "$(old_rights wp_two_ wp_)"
 image exec -T library library backup 2>/dev/null | sites sh -c 'umask 077; cat >/tmp/back.tar'
 is 'a site in use is not replaced' 1 "$(site one free-library move unpack /tmp/back.tar --yes 2>&1 | grep -c 'in use')"
 # It shares its database with another WordPress, whose names begin alike.
@@ -105,6 +115,7 @@ new_site two wp_two_
 tables two -e 'CREATE TABLE wp_options (a INT); INSERT INTO wp_options VALUES (7); CREATE TABLE wp_two_other (a INT)'
 sites sed -i '/stop editing/d' /tmp/two/www/wp-config.php
 own="$(site two eval "$keys")"
+sites sh -c 'mkdir /tmp/two/www/wp-content/uploads/2026; echo own >/tmp/two/www/wp-content/uploads/2026/a.txt'
 as_it_was() { # what: the site and its neighbour, and nothing left over
 	is "$1" "admin-two 7 $own 0 0" "$(site two user list --field=user_login) $(tables two --skip-column-names -e 'SELECT a FROM wp_options') $(site two eval "$keys") $(tables information_schema --skip-column-names -e "SELECT COUNT(*) FROM tables WHERE table_schema = 'two' AND table_name NOT LIKE 'wp\\_%'") $(sites sh -c 'ls -d /tmp/.library-* /tmp/before-the-library-* 2>/dev/null | wc -l')"
 }
@@ -122,6 +133,14 @@ is 'a command for the server is not run' '1 0' "$(spoilt '\! touch /tmp/ran' | g
 # shellcheck disable=SC2016 # The signs around the names are MariaDB's.
 is 'nor is a table of somebody else touched' 1 "$(spoilt 'DROP TABLE `wp_two_options`;' | grep -c 'holds more than a library')"
 as_it_was 'and again nothing has changed'
+# Somebody reads in a table for so long that it cannot change its name. By then the keys and the files have come.
+tables two -e 'START TRANSACTION; SELECT COUNT(*) FROM wp_two_links; SELECT SLEEP(300)' >/dev/null 2>&1 &
+reader=$!
+is 'a table that is held is not waited for without end' 1 "$(site two free-library move unpack /tmp/back.tar --yes 2>&1 | grep -c 'could not be put in place. The site is as it was')"
+tables information_schema --skip-column-names -e "SELECT CONCAT('KILL ', id) FROM processlist WHERE info LIKE '%SLEEP(300)' AND id <> CONNECTION_ID()" | docker exec --interactive library-test-move-tables mariadb -uroot -plibrary-test-move
+wait "$reader" || true
+as_it_was 'and once more nothing has changed'
+is 'nor have its files' 'own 0 0' "$(sites sh -c 'cat /tmp/two/www/wp-content/uploads/2026/a.txt; ls /tmp/two/www/wp-content/uploads/far /tmp/two/free-library-private 2>/dev/null | grep -c txt; ls /tmp/two/free-library-private 2>/dev/null | wc -l' | paste -sd' ')"
 site two free-library move unpack /tmp/back.tar --yes || FAILED=1
 is 'the works are there' 2 "$(site two db query 'SELECT COUNT(*) FROM wp_two_free_library_items' --skip-column-names)"
 is 'the accounts have their roles' 'admin-one:administrator reader:subscriber' "$(accounts site two)"

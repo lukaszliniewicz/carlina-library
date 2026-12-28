@@ -334,6 +334,9 @@ take_over() { # prefix of its tables, its program
 		for table in $tables; do
 			query "RENAME TABLE \`$table\` TO \`wp_${table:$length}\`"
 		done
+		# Rights under the new name are of another site, or of a time when this one had other names. Nobody may get them here.
+		query "DELETE FROM wp_options WHERE option_name = 'wp_user_roles'"
+		query "DELETE FROM wp_usermeta WHERE meta_key IN ('wp_capabilities', 'wp_user_level')"
 		query "UPDATE wp_options SET option_name = 'wp_user_roles' WHERE option_name = '$1user_roles'"
 		query "UPDATE wp_usermeta SET meta_key = CONCAT('wp_', SUBSTRING(meta_key, $length + 1)) WHERE LEFT(meta_key, $length) = '$1'"
 	fi

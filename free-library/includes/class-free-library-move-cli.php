@@ -30,13 +30,6 @@ final class Free_Library_Move_CLI {
 	private $work = '';
 
 	/**
-	 * The file that is being written, removed unless it is finished.
-	 *
-	 * @var string
-	 */
-	private $part = '';
-
-	/**
 	 * Name of this run in the database: tables that begin with m or o and this name are removed at its end.
 	 *
 	 * @var string
@@ -49,6 +42,13 @@ final class Free_Library_Move_CLI {
 	 * @var string
 	 */
 	private $filled = '';
+
+	/**
+	 * Files that this run brings into the uploads, each with a copy of the one it replaces or with nothing. Undone like the folder above.
+	 *
+	 * @var array<string,string>
+	 */
+	private $brought = array();
 
 	/**
 	 * Pack this site's library into one file.
@@ -99,9 +99,10 @@ final class Free_Library_Move_CLI {
 		touch( $this->work . '/last/library/complete' );
 		wp_mkdir_p( $this->work . '/none' );
 
-		$this->part = $file . '.part';
+		// In the folder of this run nobody else can have put a file or a link of that name.
+		$whole = $this->work . '/whole.tar';
 		// What lies behind a link comes along: on the new server the link would lead nowhere.
-		$command = 'tar --create --dereference --file=' . escapeshellarg( $this->part )
+		$command = 'tar --create --dereference --file=' . escapeshellarg( $whole )
 			. ' --directory=' . escapeshellarg( $this->work ) . ' library'
 			. $this->folder_for_tar( $uploads, 'uploads', $private )
 			. $this->folder_for_tar( $private, 'private' )
@@ -110,7 +111,7 @@ final class Free_Library_Move_CLI {
 		$status  = $this->run( $command );
 		umask( $before );
 		// Status 1 says that a file changed while it was read.
-		if ( $status > 1 || ! rename( $this->part, $file ) ) {
+		if ( $status > 1 || ! rename( $whole, $file ) ) {
 			$this->stop( 'The files could not be packed.', true );
 		}
 		$this->close_folder();
@@ -167,18 +168,27 @@ final class Free_Library_Move_CLI {
 		// Everything is made ready beside the site. Until the tables change places, it goes on as it was.
 		$tables = $this->load( $from . '/database.sql.gz', $about['prefix'] );
 		$this->make_ready( $about['prefix'], $wpdb->prefix );
+		$this->note_files( $from . '/uploads', $uploads );
 		$this->copy_folder( $from . '/uploads', $uploads );
 		$this->filled = $private;
 		$this->copy_folder( $from . '/private', $private );
 		$copy = dirname( $file ) . '/before-the-library-' . gmdate( 'Ymd\THis\Z' ) . '.sql';
-		$this->dump( $this->tables( $wpdb->prefix ), $copy );
+		$this->dump( $this->tables( $wpdb->prefix ), $this->work . '/before.sql' );
+		// Large files take a while, and the site was open.
+		$this->need_empty_site( '' );
+		// Keys, tables and files belong together, so from here on nobody can interrupt it halfway.
+		if ( function_exists( 'pcntl_async_signals' ) ) {
+			pcntl_async_signals( false );
+		}
 		$before = (string) file_get_contents( $config );
 		$this->write_keys( $config, $keys, $before );
 		if ( ! $this->change_places( $tables, $wpdb->prefix ) ) {
 			file_put_contents( $config, $before, LOCK_EX );
 			$this->stop( 'The tables could not be put in place. The site is as it was.' );
 		}
-		$this->filled = '';
+		$this->filled  = '';
+		$this->brought = array();
+		rename( $this->work . '/before.sql', $copy );
 		// In processes of their own, which read the new keys and tables.
 		foreach ( array( 'core update-db', 'free-library upgrade', 'rewrite flush' ) as $command ) {
 			if ( 0 !== $this->command( $command . ' --quiet' )->return_code ) {
@@ -190,13 +200,19 @@ final class Free_Library_Move_CLI {
 	}
 
 	/**
-	 * Refuse a network of sites, whose accounts and keys belong to all of them.
+	 * Refuse a site whose accounts belong to others too.
 	 *
 	 * @return void
 	 */
 	private function need_one_site(): void {
+		global $wpdb;
 		if ( is_multisite() ) {
 			$this->stop( 'This works for a WordPress with one site. A network shares its accounts and keys between sites.' );
+		}
+		foreach ( array( 'users' => $wpdb->users, 'usermeta' => $wpdb->usermeta ) as $name => $table ) {
+			if ( $wpdb->prefix . $name !== $table ) {
+				$this->stop( sprintf( 'This WordPress keeps accounts in the table %s, which another one may share. Such a site cannot be moved.', $table ) );
+			}
 		}
 	}
 
@@ -233,12 +249,7 @@ final class Free_Library_Move_CLI {
 	 */
 	private function need_everything( string $uploads, string $private ): void {
 		global $wpdb;
-		foreach ( $wpdb->tables( 'all' ) as $table ) {
-			if ( ! str_starts_with( $table, $wpdb->prefix ) ) {
-				$this->stop( sprintf( 'This WordPress keeps accounts in the table %s, which another one may share. Such a site cannot be packed.', $table ) );
-			}
-		}
-		if ( '' !== $uploads && ! is_readable( $uploads ) ) {
+		if ( is_dir( $uploads ) && ! is_readable( $uploads ) ) {
 			$this->stop( 'The uploads cannot be read. Run this as the user of the website.' );
 		}
 		if ( ! is_readable( $private ) ) {
@@ -359,21 +370,35 @@ final class Free_Library_Move_CLI {
 		global $wpdb;
 		$options = 'm' . $this->aside . 'options';
 		$people  = 'm' . $this->aside . 'usermeta';
+		// Every query forgets the error of the one before it.
+		$errors = array();
 		if ( $from !== $to ) {
+			// Rights under the new name are of another site, or of a time when this one had other names. Nobody may get them here.
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s', $options, $to . 'user_roles' ) );
+			$errors[] = $wpdb->last_error;
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE meta_key IN (%s, %s)', $people, $to . 'capabilities', $to . 'user_level' ) );
+			$errors[] = $wpdb->last_error;
 			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET option_name = %s WHERE option_name = %s', $options, $to . 'user_roles', $from . 'user_roles' ) );
+			$errors[] = $wpdb->last_error;
 			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET meta_key = CONCAT(%s, SUBSTRING(meta_key, %d)) WHERE LEFT(meta_key, %d) = %s', $people, $to, strlen( $from ) + 1, strlen( $from ), $from ) );
+			$errors[] = $wpdb->last_error;
 		}
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name LIKE %s', $options, $wpdb->esc_like( 'library_site_' ) . '%' ) );
+		$errors[] = $wpdb->last_error;
 		foreach ( array_merge( self::OF_THE_SERVER, $this->has_theme( $options ) ? array() : array( 'template', 'stylesheet' ) ) as $name ) {
-			$value = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $name ) );
+			$value    = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $name ) );
+			$errors[] = $wpdb->last_error;
 			$wpdb->delete( $options, array( 'option_name' => $name ) );
+			$errors[] = $wpdb->last_error;
 			if ( null !== $value ) {
 				$wpdb->insert( $options, array( 'option_name' => $name, 'option_value' => $value ) );
+				$errors[] = $wpdb->last_error;
 			}
 		}
 		$known = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name IN (%s, %s)', $options, $to . 'user_roles', 'siteurl' ) );
-		if ( '' !== $wpdb->last_error || 2 !== (int) $known ) {
-			$this->stop( 'The database in the file does not fit this site. The site is as it was. ' . $wpdb->last_error );
+		$errors[] = $wpdb->last_error;
+		if ( '' !== implode( '', $errors ) || 2 !== (int) $known ) {
+			$this->stop( 'The database in the file does not fit this site. The site is as it was. ' . implode( ' ', array_filter( $errors ) ) );
 		}
 	}
 
@@ -395,6 +420,8 @@ final class Free_Library_Move_CLI {
 			$steps[] = '%i TO %i';
 			array_push( $names, 'm' . $this->aside . $table, $prefix . $table );
 		}
+		// Whoever holds one of the tables for longer than this keeps the site as it is. By itself the database would wait for a day.
+		$wpdb->query( 'SET SESSION lock_wait_timeout = 20' );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One pair of placeholders for each pair of names.
 		$done = $wpdb->query( $wpdb->prepare( 'RENAME TABLE ' . implode( ', ', $steps ), $names ) );
 		wp_cache_flush();
@@ -539,7 +566,9 @@ final class Free_Library_Move_CLI {
 	private function folders(): array {
 		$uploads = wp_upload_dir( null, false );
 		$private = ( new Free_Library_Local_Storage() )->protected_root_status();
-		return array( (string) realpath( (string) $uploads['basedir'] ), $private['path'] );
+		$folder  = realpath( (string) $uploads['basedir'] );
+		// WordPress makes the folder with the first upload.
+		return array( false === $folder ? (string) $uploads['basedir'] : $folder, $private['path'] );
 	}
 
 	/**
@@ -556,6 +585,27 @@ final class Free_Library_Move_CLI {
 		return ( '' !== $without && str_starts_with( $without, $inside ) ? ' --exclude=' . escapeshellarg( 'site-' . $name . '/./' . substr( $without, strlen( $inside ) ) ) : '' )
 			. ' --transform=' . escapeshellarg( 's,^site-' . $name . '/\\.,library/' . $name . ',' )
 			. ' ' . escapeshellarg( 'site-' . $name . '/.' );
+	}
+
+	/**
+	 * Remember what a copy will bring, and keep the files that it replaces.
+	 *
+	 * @param string $from Folder in the file.
+	 * @param string $to   Folder of the site.
+	 * @return void
+	 */
+	private function note_files( string $from, string $to ): void {
+		if ( ! is_dir( $from ) ) {
+			return;
+		}
+		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $from, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$name = substr( $file->getPathname(), strlen( $from ) );
+			$kept = file_exists( $to . $name ) ? $this->work . '/replaced' . $name : '';
+			if ( '' !== $kept && ( ! wp_mkdir_p( dirname( $kept ) ) || ! copy( $to . $name, $kept ) ) ) {
+				$this->stop( 'A file of this site could not be kept: ' . $to . $name . '. The site is as it was.' );
+			}
+			$this->brought[ $to . $name ] = $kept;
+		}
 	}
 
 	/**
@@ -666,10 +716,14 @@ final class Free_Library_Move_CLI {
 			WP_CLI::launch( 'find ' . escapeshellarg( $this->filled ) . ' -mindepth 1 -delete', false );
 		}
 		$this->filled = '';
-		if ( '' !== $this->part && file_exists( $this->part ) ) {
-			wp_delete_file( $this->part );
+		foreach ( $this->brought as $file => $kept ) {
+			if ( '' !== $kept ) {
+				copy( $kept, $file );
+			} elseif ( file_exists( $file ) ) {
+				wp_delete_file( $file );
+			}
 		}
-		$this->part = '';
+		$this->brought = array();
 		if ( '' !== $this->work ) {
 			WP_CLI::launch( 'rm -rf -- ' . escapeshellarg( $this->work ), false );
 			$this->work = '';
