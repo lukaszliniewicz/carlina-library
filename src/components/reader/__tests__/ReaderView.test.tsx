@@ -320,6 +320,36 @@ test('the search shortcut names the command key only on Apple platforms', async 
     }
 });
 
+test('single keys open and close Display and the side panel at the right place', async () => {
+    await act(async () => root.render(<ReaderView />));
+    const press = (key: string) =>
+        act(async () => {
+            window.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+        });
+    const display = () =>
+        [...host.querySelectorAll('button')]
+            .find(({ textContent }) => textContent === 'Display')
+            ?.getAttribute('aria-expanded');
+    const sidebar = () =>
+        host.querySelector('button[title="Contents and notes (S)"]')?.getAttribute('aria-pressed');
+    expect(display()).toBe('false');
+    await press('d');
+    expect(display()).toBe('true');
+    await press('d');
+    expect(display()).toBe('false');
+    const before = sidebar();
+    await press('s');
+    expect(sidebar()).not.toBe(before);
+    if (sidebar() === 'true') await press('s');
+    await press('m');
+    expect(sidebar()).toBe('true');
+    // Another place in the open panel; the same key again closes it.
+    await press('c');
+    expect(sidebar()).toBe('true');
+    await press('c');
+    expect(sidebar()).toBe('false');
+});
+
 test('the reader shell is a labelled region, not an application role', async () => {
     await act(async () => {
         root.render(<ReaderView />);

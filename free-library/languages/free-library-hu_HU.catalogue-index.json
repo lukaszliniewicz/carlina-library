@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.198",
   "locale": "hu_HU",
-  "po_sha256": "304a755b68b8fa31537f01094b233eb62084b2ec8311ae8e3b977ca37f602ecb",
+  "po_sha256": "766ba8b3203a4d89d95c0cba29be5cb2d582dda0426a14e0d47940106aa92c3b",
   "nplurals": 2,
   "entries": [
     {
@@ -1316,6 +1316,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült betölteni a gyűjteménytípust.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "059c3f8bc5",
+      "msgctxt": null,
+      "msgid": "Display: theme, page and text (D)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Megjelenítés: téma, oldal és szöveg (D)",
       "msgstr_plural": null
     },
     {
@@ -20348,6 +20361,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5d7bee8c0e",
+      "msgctxt": null,
+      "msgid": "Highlight the selected text",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A kijelölt szöveg kiemelése",
+      "msgstr_plural": null
+    },
+    {
       "id": "5d9ab77b20",
       "msgctxt": null,
       "msgid": "Available parts",
@@ -26751,6 +26777,19 @@
       ],
       "flags": [],
       "msgstr": "Olvasás megkezdése",
+      "msgstr_plural": null
+    },
+    {
+      "id": "79f424c937",
+      "msgctxt": null,
+      "msgid": "Switch them off if you dictate, or if letters you type by accident get in the way.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kapcsolja ki őket, ha diktál, vagy ha a véletlenül leütött betűk zavarják.",
       "msgstr_plural": null
     },
     {
@@ -49975,6 +50014,19 @@
       ],
       "flags": [],
       "msgstr": "Írjon be címet a kiegészítő elemek kereséséhez…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e70a999659",
+      "msgctxt": null,
+      "msgid": "Use single keys too",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Egyetlen billentyűk használata is",
       "msgstr_plural": null
     },
     {

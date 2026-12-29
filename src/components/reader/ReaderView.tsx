@@ -2,7 +2,7 @@ import { getLibraryCopyLabel } from '../../utils/libraryFiles';
 import { itemPath as itemPagePath } from '../../utils/itemPath';
 import EpubReader from './ReaderEpubEngine';
 import PdfReader from './ReaderPdfEngine';
-import { READER_ACTION_SHORTCUT_EVENT, isReaderKeyboardEventEditable } from './readerKeyboard';
+import { useReaderActionKeys } from './readerKeyboard';
 import type { ReaderTextSelectionState } from './readerSelection';
 import {
     ReaderWorkspaceSidebar,
@@ -642,74 +642,6 @@ const ReaderView = () => {
         readerShellRef,
     });
 
-    useEffect(() => {
-        const runReaderActionShortcut = (shortcut: string) => {
-            if (shortcut === 'b' && canPersistReadingState && currentLocation) {
-                handleToggleBookmark();
-                return true;
-            }
-            if (shortcut === '?') {
-                setShortcutsOpen(true);
-                return true;
-            }
-            if (shortcut === 'n' && canPersistReadingState && currentLocation) {
-                handleStartLocationNote();
-                return true;
-            }
-            if (shortcut === 'f') {
-                handleToggleFullscreen();
-                return true;
-            }
-            if (shortcut === 's') {
-                if (isCompactViewport) {
-                    if (!mobileSidebarOpen.current) rememberMobileSidebarOpener();
-                    setIsMobileSidebarOpen((previous) => !previous);
-                } else setIsSidebarOpen((previous) => !previous);
-                return true;
-            }
-            return false;
-        };
-        const handleReaderActionShortcut = (event: KeyboardEvent) => {
-            if (
-                event.defaultPrevented ||
-                event.altKey ||
-                event.ctrlKey ||
-                event.metaKey ||
-                (event.shiftKey && event.key !== '?') ||
-                event.repeat ||
-                isSelectionComposerOpen ||
-                isReaderKeyboardEventEditable(event)
-            )
-                return;
-
-            const shortcut = event.key.toLocaleLowerCase();
-            if (runReaderActionShortcut(shortcut)) event.preventDefault();
-        };
-        const handleEpubReaderActionShortcut = (event: Event) => {
-            const shortcut = String((event as CustomEvent).detail || '').toLocaleLowerCase();
-            runReaderActionShortcut(shortcut);
-        };
-
-        window.addEventListener('keydown', handleReaderActionShortcut);
-        window.addEventListener(READER_ACTION_SHORTCUT_EVENT, handleEpubReaderActionShortcut);
-        return () => {
-            window.removeEventListener('keydown', handleReaderActionShortcut);
-            window.removeEventListener(
-                READER_ACTION_SHORTCUT_EVENT,
-                handleEpubReaderActionShortcut,
-            );
-        };
-    }, [
-        canPersistReadingState,
-        currentLocation,
-        handleToggleFullscreen,
-        handleToggleBookmark,
-        handleStartLocationNote,
-        isCompactViewport,
-        isSelectionComposerOpen,
-        rememberMobileSidebarOpener,
-    ]);
-
     useLayoutEffect(() => {
         lastLocationRef.current = null;
         setCurrentLocation(null);
@@ -857,6 +789,62 @@ const ReaderView = () => {
         }),
         [displayOpen, displaySlot, isCompactViewport, registerDisplayReset, registerPager],
     );
+
+    const toggleDisplay = () => {
+        setMoreOpen(false);
+        setDisplayOpen((open) => !open);
+    };
+    const toggleMore = () => {
+        setDisplayOpen(false);
+        setMoreOpen((open) => !open);
+    };
+    const showSidebar = (show: boolean) => {
+        if (!isCompactViewport) setIsSidebarOpen(show);
+        else {
+            if (show && !isMobileSidebarOpen) rememberMobileSidebarOpener();
+            setIsMobileSidebarOpen(show);
+        }
+    };
+    const sidebarShown = isCompactViewport ? isMobileSidebarOpen : isSidebarOpen;
+    const toggleSidebarTab = (tab: ReaderSidebarTab) => {
+        showSidebar(!sidebarShown || activeSidebarTab !== tab);
+        setActiveSidebarTab(tab);
+    };
+    // The page field may be hidden with the other controls, which come back first.
+    const goToPageField = () => {
+        const field = () =>
+            readerShellRef.current?.querySelector<HTMLElement>('[data-reader-page-field]');
+        if (!field()) return false;
+        showReaderControls();
+        window.requestAnimationFrame(() => field()?.focus());
+        return true;
+    };
+    useReaderActionKeys((key) => {
+        // Nothing to act on while a book loads, or when it could not be opened.
+        if (!readerShellRef.current || isSelectionComposerOpen) return false;
+        const actions: Record<string, (() => unknown) | false> = {
+            b: canPersistReadingState && currentLocation !== null && handleToggleBookmark,
+            c: () => toggleSidebarTab('contents'),
+            d: toggleDisplay,
+            f: handleToggleFullscreen,
+            g: goToPageField,
+            h:
+                canPersistReadingState &&
+                pendingTextSelection !== null &&
+                !isSavingSelection &&
+                (() => void handleCreateSelectionAnnotation('').catch(() => undefined)),
+            m: () => toggleSidebarTab('annotations'),
+            n:
+                canPersistReadingState &&
+                (pendingTextSelection
+                    ? handleStartSelectionAnnotation
+                    : currentLocation !== null && handleStartLocationNote),
+            s: () => showSidebar(!sidebarShown),
+            '?': () => setShortcutsOpen(true),
+        };
+        const action = actions[key];
+        return action ? action() !== false : false;
+    });
 
     if (isLoading) return <ReaderLoading status={__('Loading reader...', 'free-library')} />;
 
@@ -1091,14 +1079,6 @@ const ReaderView = () => {
         readerChromeHidden || (isCompactViewport && Boolean(pendingTextSelection));
     // Manual mode hidden: the bars leave the layout altogether, not just fade.
     const readerBarsLayoutHidden = isManualControls && !readerControlsVisible;
-    const toggleDisplay = () => {
-        setMoreOpen(false);
-        setDisplayOpen((open) => !open);
-    };
-    const toggleMore = () => {
-        setDisplayOpen(false);
-        setMoreOpen((open) => !open);
-    };
     const headerButton = (active = false) =>
         `inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium leading-none disabled:cursor-not-allowed disabled:opacity-45 ${
             active ? 'fl-bg-selection fl-text-link' : 'fl-text-text hover:fl-bg-sunken'
@@ -1459,7 +1439,7 @@ const ReaderView = () => {
                             onClick={toggleDisplay}
                             aria-expanded={displayOpen}
                             aria-haspopup="dialog"
-                            title={__('Display: theme, page and text', 'free-library')}
+                            title={__('Display: theme, page and text (D)', 'free-library')}
                             className={headerButton(displayOpen)}
                         >
                             <Icon name={ALargeSmall} className="h-4 w-4" />

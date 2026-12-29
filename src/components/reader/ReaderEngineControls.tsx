@@ -133,6 +133,7 @@ export const ReaderPageField = ({
             </label>
             <input
                 id={fieldId}
+                data-reader-page-field=""
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"

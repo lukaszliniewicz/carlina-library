@@ -1,3 +1,6 @@
+import { useEffect, useRef } from '@wordpress/element';
+import { readReaderSingleKeys } from './readerPreferences';
+
 export const isReaderKeyboardEventEditable = (event: KeyboardEvent) =>
     (typeof event.composedPath === 'function' ? event.composedPath() : [event.target]).some(
         (target) => {
@@ -27,3 +30,62 @@ export const isReaderKeyboardEventControl = (event: KeyboardEvent) =>
     );
 
 export const READER_ACTION_SHORTCUT_EVENT = 'free-library-reader-action-shortcut';
+
+/** The keys that do something in the reader by themselves, without Ctrl or ⌘. */
+const LETTERS = 'bcdfghmns';
+/** On many keyboards a sign stands behind Shift. A letter with Shift is left alone. */
+const SIGNS = '/+-?';
+
+const elementsUnder = (event: KeyboardEvent): HTMLElement[] =>
+    (typeof event.composedPath === 'function' ? event.composedPath() : [event.target]).filter(
+        (target): target is HTMLElement =>
+            typeof (target as HTMLElement | null)?.matches === 'function',
+    );
+
+/** The key somebody pressed for the reader, or '' when it was meant for something else. */
+export const readerActionKey = (event: KeyboardEvent): string => {
+    const key = event.key === '=' ? '+' : event.key.toLocaleLowerCase();
+    const letter = key.length === 1 && LETTERS.includes(key);
+    if (!letter && !(key.length === 1 && SIGNS.includes(key))) return '';
+    if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        (event.shiftKey && letter) ||
+        (event.repeat && key !== '+' && key !== '-') ||
+        !readReaderSingleKeys()
+    )
+        return '';
+    const under = elementsUnder(event);
+    // The key that opened a panel closes it again, also from within.
+    const own = under.some((element) => element.dataset.readerKey === key);
+    const typing = own
+        ? under.some((element) =>
+              element.matches('input:not([type="checkbox"], [type="radio"]), textarea, select'),
+          )
+        : isReaderKeyboardEventEditable(event);
+    return typing ? '' : key;
+};
+
+/** Listens for those keys, here and in the frame of a book. `run` says whether it had a use for the key. */
+export function useReaderActionKeys(run: (key: string) => boolean) {
+    const latest = useRef(run);
+    latest.current = run;
+    useEffect(() => {
+        const pressed = (event: KeyboardEvent) => {
+            const key = readerActionKey(event);
+            if (key && latest.current(key)) event.preventDefault();
+        };
+        const handedOn = (event: Event) => {
+            latest.current(String((event as CustomEvent).detail || ''));
+        };
+        window.addEventListener('keydown', pressed);
+        window.addEventListener(READER_ACTION_SHORTCUT_EVENT, handedOn);
+        return () => {
+            window.removeEventListener('keydown', pressed);
+            window.removeEventListener(READER_ACTION_SHORTCUT_EVENT, handedOn);
+        };
+    }, []);
+}

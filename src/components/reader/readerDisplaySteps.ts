@@ -33,6 +33,14 @@ export function nearestStep<T extends string>(
 }
 
 /** Phones and tablets held upright get the phone layout: a top bar, a bottom bar and sheets. */
+/** The text size of an EPUB, in per cent. */
+export const EPUB_FONT_SIZE = { min: 80, max: 180, step: 10 } as const;
+export const stepEpubFontSize = (size: number, direction: -1 | 1): number =>
+    Math.min(
+        EPUB_FONT_SIZE.max,
+        Math.max(EPUB_FONT_SIZE.min, size + direction * EPUB_FONT_SIZE.step),
+    );
+
 export const READER_COMPACT_QUERY = '(max-width: 899px)';
 
 export function isCompactReaderScreen(): boolean {

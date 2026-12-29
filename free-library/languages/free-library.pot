@@ -824,8 +824,8 @@ msgstr ""
 #: src/components/reader/ReaderNote.tsx:297
 #: src/components/reader/ReaderNotesPanel.tsx:626
 #: src/components/reader/ReaderSelectionToolbar.tsx:275
-#: src/components/reader/ReaderView.tsx:1443
-#: src/components/reader/ReaderView.tsx:1696
+#: src/components/reader/ReaderView.tsx:1423
+#: src/components/reader/ReaderView.tsx:1676
 msgid "Note"
 msgstr ""
 
@@ -2120,16 +2120,16 @@ msgstr ""
 
 #: free-library/includes/free-library-public-fallback.php:235
 #: src/components/reader/ReaderEngineControls.tsx:57
-#: src/components/reader/ReaderEngineControls.tsx:221
-#: src/components/reader/ReaderView.tsx:1121
+#: src/components/reader/ReaderEngineControls.tsx:222
+#: src/components/reader/ReaderView.tsx:1101
 msgid "Previous page"
 msgstr ""
 
 #: free-library/includes/free-library-public-fallback.php:236
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
-#: src/components/reader/ReaderEngineControls.tsx:229
-#: src/components/reader/ReaderView.tsx:1120
+#: src/components/reader/ReaderEngineControls.tsx:230
+#: src/components/reader/ReaderView.tsx:1100
 msgid "Next page"
 msgstr ""
 
@@ -6955,7 +6955,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-network-search-provider.php:300
 #: src/components/form/FileFormats.tsx:122
-#: src/components/reader/EpubDisplaySections.tsx:143
+#: src/components/reader/EpubDisplaySections.tsx:138
 #: src/components/wizard/TypeStep.tsx:14
 #: src/utils/typeLabels.ts:41
 msgid "Other"
@@ -8297,24 +8297,24 @@ msgid "Log out"
 msgstr ""
 
 #: src/components/appearance/AppearanceControl.tsx:23
-#: src/components/reader/ReaderDisplayPanel.tsx:410
-#: src/components/reader/ReaderDisplayPanel.tsx:417
+#: src/components/reader/ReaderDisplayPanel.tsx:411
+#: src/components/reader/ReaderDisplayPanel.tsx:418
 msgid "Theme"
 msgstr ""
 
 #: src/components/appearance/AppearanceControl.tsx:25
-#: src/components/reader/ReaderDisplayPanel.tsx:434
+#: src/components/reader/ReaderDisplayPanel.tsx:435
 msgid "System"
 msgstr ""
 
 #: src/components/appearance/AppearanceControl.tsx:26
-#: src/components/reader/ReaderDisplayPanel.tsx:424
+#: src/components/reader/ReaderDisplayPanel.tsx:425
 msgid "Light"
 msgstr ""
 
 #: src/components/appearance/AppearanceControl.tsx:27
 #: src/components/reader/PdfDisplaySections.tsx:61
-#: src/components/reader/ReaderDisplayPanel.tsx:429
+#: src/components/reader/ReaderDisplayPanel.tsx:430
 msgid "Dark"
 msgstr ""
 
@@ -8464,7 +8464,7 @@ msgstr ""
 #: src/components/people/AccountsList.tsx:190
 #: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:227
-#: src/components/reader/ReaderPdfEngine.tsx:1570
+#: src/components/reader/ReaderPdfEngine.tsx:1580
 #: src/components/reader/ReaderUnavailable.tsx:57
 #: src/components/reader/useReaderAnnotationActions.ts:381
 #: src/components/reader/useReaderAnnotationActions.ts:416
@@ -8617,7 +8617,7 @@ msgstr ""
 #: src/components/manage/ModerationQueue.tsx:217
 #: src/components/manage/sources/Pages.tsx:23
 #: src/components/people/AccountsList.tsx:267
-#: src/components/reader/BookSearch.tsx:289
+#: src/components/reader/BookSearch.tsx:296
 msgid "Previous"
 msgstr ""
 
@@ -8632,7 +8632,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:237
 #: src/components/modals/BookSearchModal.tsx:338
 #: src/components/people/AccountsList.tsx:281
-#: src/components/reader/BookSearch.tsx:311
+#: src/components/reader/BookSearch.tsx:318
 msgid "Next"
 msgstr ""
 
@@ -8689,7 +8689,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:111
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:148
-#: src/components/reader/ReaderView.tsx:1541
+#: src/components/reader/ReaderView.tsx:1521
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
@@ -8721,7 +8721,7 @@ msgid "Prev"
 msgstr ""
 
 #: src/components/Browse.tsx:793
-#: src/components/reader/BookSearch.tsx:323
+#: src/components/reader/BookSearch.tsx:330
 msgid "Show results"
 msgstr ""
 
@@ -8812,7 +8812,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/people/AccountsList.tsx:182
-#: src/components/reader/ReaderView.tsx:1182
+#: src/components/reader/ReaderView.tsx:1162
 msgid "Search"
 msgstr ""
 
@@ -8918,7 +8918,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:171
 #: src/components/reader/ReaderNotesPanel.tsx:577
 #: src/components/reader/ReaderSelectionToolbar.tsx:246
-#: src/components/reader/ReaderView.tsx:1453
+#: src/components/reader/ReaderView.tsx:1433
 msgid "Share"
 msgstr ""
 
@@ -9372,7 +9372,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:95
 #: src/components/modals/BookSearchModal.tsx:162
 #: src/components/modals/BookSearchModal.tsx:204
-#: src/components/reader/BookSearch.tsx:199
+#: src/components/reader/BookSearch.tsx:206
 msgid "Searching…"
 msgstr ""
 
@@ -10016,8 +10016,8 @@ msgstr ""
 #: src/components/folders/CollectFolder.tsx:386
 #: src/components/modals/CitationModal.tsx:132
 #: src/components/modals/ShareModal.tsx:942
-#: src/components/reader/ReaderOverlayPanel.tsx:102
-#: src/components/reader/ReaderOverlayPanel.tsx:103
+#: src/components/reader/ReaderOverlayPanel.tsx:105
+#: src/components/reader/ReaderOverlayPanel.tsx:106
 #: src/components/reader/ReaderPopover.tsx:242
 #: src/components/reader/ReaderPopover.tsx:243
 msgid "Close"
@@ -11274,7 +11274,7 @@ msgid "%s View"
 msgstr ""
 
 #: src/components/form/StructureBuilder.tsx:654
-#: src/components/reader/EpubDisplaySections.tsx:106
+#: src/components/reader/EpubDisplaySections.tsx:101
 msgid "Default"
 msgstr ""
 
@@ -11513,7 +11513,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:154
 #: src/components/highlights/HighlightManager.tsx:208
 #: src/components/modals/EditCollectionModal.tsx:293
-#: src/components/reader/BookSearch.tsx:179
+#: src/components/reader/BookSearch.tsx:186
 msgid "Search failed. Please try again."
 msgstr ""
 
@@ -11637,7 +11637,7 @@ msgstr ""
 #: src/components/my-library/ReadingAppsTab.tsx:251
 #: src/components/my-library/SelectionBar.tsx:57
 #: src/components/my-library/WorkspaceToolbar.tsx:183
-#: src/components/reader/ReaderOverlayPanel.tsx:95
+#: src/components/reader/ReaderOverlayPanel.tsx:98
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:266
 #: src/setup/wizard/Apply.tsx:269
 msgid "Done"
@@ -12204,17 +12204,17 @@ msgid "Continue listening"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:214
-#: src/components/reader/ReaderView.tsx:1017
+#: src/components/reader/ReaderView.tsx:1005
 msgid "Read the EPUB instead"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:215
-#: src/components/reader/ReaderView.tsx:1016
+#: src/components/reader/ReaderView.tsx:1004
 msgid "Read the PDF instead"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:223
-#: src/components/reader/ReaderView.tsx:1029
+#: src/components/reader/ReaderView.tsx:1017
 msgid "Listen instead"
 msgstr ""
 
@@ -12592,7 +12592,8 @@ msgid "Available parts"
 msgstr ""
 
 #: src/components/ItemView.tsx:275
-#: src/components/reader/ReaderView.tsx:1674
+#: src/components/reader/ReaderShortcutsDialog.tsx:78
+#: src/components/reader/ReaderView.tsx:1654
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:55
 #: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
@@ -12720,7 +12721,7 @@ msgstr ""
 #. translators: 1: number of the chapter, 2: number of all chapters.
 #. translators: %1$d: active match; %2$d: match count.
 #: src/components/listen/Player.tsx:167
-#: src/components/reader/BookSearch.tsx:300
+#: src/components/reader/BookSearch.tsx:307
 #, js-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -19494,7 +19495,7 @@ msgid "Enter Title, Author, or ISBN..."
 msgstr ""
 
 #: src/components/modals/BookSearchModal.tsx:129
-#: src/components/reader/EpubDisplaySections.tsx:256
+#: src/components/reader/EpubDisplaySections.tsx:251
 #: src/components/reader/PdfDisplaySections.tsx:43
 msgid "Automatic"
 msgstr ""
@@ -19589,8 +19590,8 @@ msgstr ""
 #: src/components/modals/ShareModal.tsx:267
 #: src/components/my-library/readingLabels.ts:87
 #: src/components/reader/readerAnnotationPresentation.ts:51
-#: src/components/reader/ReaderPdfEngine.tsx:996
-#: src/components/reader/ReaderPdfEngine.tsx:1174
+#: src/components/reader/ReaderPdfEngine.tsx:1006
+#: src/components/reader/ReaderPdfEngine.tsx:1184
 #: src/components/reader/readerPdfOutline.ts:90
 #: src/components/reader/readerPlace.ts:223
 #, js-format
@@ -19840,8 +19841,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1466
-#: src/components/reader/ReaderView.tsx:1707
+#: src/components/reader/ReaderView.tsx:1446
+#: src/components/reader/ReaderView.tsx:1687
 msgid "Display"
 msgstr ""
 
@@ -20005,7 +20006,7 @@ msgid "Choose how this collection appears, then copy the shortcode into your pos
 msgstr ""
 
 #: src/components/modals/EmbedCollectionModal.tsx:70
-#: src/components/reader/EpubDisplaySections.tsx:247
+#: src/components/reader/EpubDisplaySections.tsx:242
 msgid "Layout"
 msgstr ""
 
@@ -20871,7 +20872,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1197
+#: src/components/reader/ReaderView.tsx:1177
 msgid "Bookmark"
 msgstr ""
 
@@ -21215,7 +21216,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceSidebar.tsx:154
 #: src/components/my-library/WorkspaceSidebar.tsx:192
 #: src/components/Navigation.tsx:32
-#: src/components/reader/ReaderView.tsx:953
+#: src/components/reader/ReaderView.tsx:941
 #: src/components/ScrollToTop.tsx:78
 msgid "My Library"
 msgstr ""
@@ -21755,74 +21756,74 @@ msgstr ""
 msgid "Load more collections"
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:178
+#: src/components/reader/BookSearch.tsx:185
 msgid "Waiting for the book to open…"
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:180
+#: src/components/reader/BookSearch.tsx:187
 msgid "Search stopped."
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:182
+#: src/components/reader/BookSearch.tsx:189
 msgid "Showing the first 200 matches. Refine your search for more specific results."
 msgstr ""
 
 #. translators: %1$d: pages or sections searched so far; %2$d: all pages or sections.
-#: src/components/reader/BookSearch.tsx:190
+#: src/components/reader/BookSearch.tsx:197
 #, js-format
 msgid "%1$d of %2$d searched"
 msgid_plural "%1$d of %2$d searched"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/reader/BookSearch.tsx:200
+#: src/components/reader/BookSearch.tsx:207
 msgid "No matches found."
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:205
-#: src/components/reader/BookSearch.tsx:222
+#: src/components/reader/BookSearch.tsx:212
+#: src/components/reader/BookSearch.tsx:229
 msgid "Search book text"
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:249
+#: src/components/reader/BookSearch.tsx:256
 msgid "Find"
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:254
+#: src/components/reader/BookSearch.tsx:261
 msgid "Close book search"
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:272
+#: src/components/reader/BookSearch.tsx:279
 msgid "Stop searching"
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:280
+#: src/components/reader/BookSearch.tsx:287
 msgid "Previous match"
 msgstr ""
 
 #. translators: %d: number of matches.
-#: src/components/reader/BookSearch.tsx:295
+#: src/components/reader/BookSearch.tsx:302
 #, js-format
 msgid "%d match"
 msgid_plural "%d matches"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/reader/BookSearch.tsx:308
+#: src/components/reader/BookSearch.tsx:315
 msgid "Next match"
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:324
+#: src/components/reader/BookSearch.tsx:331
 msgid "Hide results"
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:348
+#: src/components/reader/BookSearch.tsx:355
 msgid "Scanned pages need a text layer to be searchable."
 msgstr ""
 
-#: src/components/reader/BookSearch.tsx:361
 #: src/components/reader/BookSearch.tsx:368
-#: src/components/reader/BookSearch.tsx:369
+#: src/components/reader/BookSearch.tsx:375
+#: src/components/reader/BookSearch.tsx:376
 msgid "Search book"
 msgstr ""
 
@@ -21838,126 +21839,128 @@ msgstr ""
 msgid "Section %d"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:90
-#: src/components/reader/EpubDisplaySections.tsx:97
+#: src/components/reader/EpubDisplaySections.tsx:85
+#: src/components/reader/EpubDisplaySections.tsx:92
 msgid "Page colour"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:93
+#: src/components/reader/EpubDisplaySections.tsx:88
 msgid "White paper while E-ink is on."
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:107
+#: src/components/reader/EpubDisplaySections.tsx:102
 msgid "White"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:112
+#: src/components/reader/EpubDisplaySections.tsx:107
 #: src/components/reader/PdfDisplaySections.tsx:56
 msgid "Warm"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:117
+#: src/components/reader/EpubDisplaySections.tsx:112
 msgid "Cool"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:122
+#: src/components/reader/EpubDisplaySections.tsx:117
 msgid "Night"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:156
+#: src/components/reader/EpubDisplaySections.tsx:151
 msgid "Choose another page colour"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:163
+#: src/components/reader/EpubDisplaySections.tsx:158
 msgid "Text"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:164
-#: src/components/reader/EpubDisplaySections.tsx:166
+#: src/components/reader/EpubDisplaySections.tsx:159
+#: src/components/reader/EpubDisplaySections.tsx:161
 msgid "Text size"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:169
+#: src/components/reader/EpubDisplaySections.tsx:164
+#: src/components/reader/ReaderShortcutsDialog.tsx:75
 msgid "Smaller text"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:175
+#: src/components/reader/EpubDisplaySections.tsx:170
+#: src/components/reader/ReaderShortcutsDialog.tsx:71
 msgid "Larger text"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:184
+#: src/components/reader/EpubDisplaySections.tsx:179
 msgid "Font"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:197
+#: src/components/reader/EpubDisplaySections.tsx:192
 msgid "System sans-serif"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:210
+#: src/components/reader/EpubDisplaySections.tsx:205
 msgid "Loading font…"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:218
-#: src/components/reader/EpubDisplaySections.tsx:220
+#: src/components/reader/EpubDisplaySections.tsx:213
+#: src/components/reader/EpubDisplaySections.tsx:215
 msgid "Line spacing"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:224
+#: src/components/reader/EpubDisplaySections.tsx:219
 msgid "Tight"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:225
-#: src/components/reader/EpubDisplaySections.tsx:237
-#: src/components/reader/EpubDisplaySections.tsx:269
+#: src/components/reader/EpubDisplaySections.tsx:220
+#: src/components/reader/EpubDisplaySections.tsx:232
+#: src/components/reader/EpubDisplaySections.tsx:264
 msgid "Normal"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:226
+#: src/components/reader/EpubDisplaySections.tsx:221
 msgid "Loose"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:230
-#: src/components/reader/EpubDisplaySections.tsx:232
+#: src/components/reader/EpubDisplaySections.tsx:225
+#: src/components/reader/EpubDisplaySections.tsx:227
 msgid "Margins"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:236
+#: src/components/reader/EpubDisplaySections.tsx:231
 msgid "Narrow"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:240
+#: src/components/reader/EpubDisplaySections.tsx:235
 msgctxt "reader setting: margins"
 msgid "Wide"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:249
-#: src/components/reader/EpubDisplaySections.tsx:251
+#: src/components/reader/EpubDisplaySections.tsx:244
+#: src/components/reader/EpubDisplaySections.tsx:246
 msgid "Columns"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:257
+#: src/components/reader/EpubDisplaySections.tsx:252
 msgid "One"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:258
+#: src/components/reader/EpubDisplaySections.tsx:253
 msgid "Two"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:263
-#: src/components/reader/EpubDisplaySections.tsx:265
+#: src/components/reader/EpubDisplaySections.tsx:258
+#: src/components/reader/EpubDisplaySections.tsx:260
 msgid "Line length"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:272
+#: src/components/reader/EpubDisplaySections.tsx:267
 msgctxt "reader setting: line length"
 msgid "Wide"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:278
+#: src/components/reader/EpubDisplaySections.tsx:273
 msgid "Full"
 msgstr ""
 
-#: src/components/reader/EpubDisplaySections.tsx:284
+#: src/components/reader/EpubDisplaySections.tsx:279
 msgid "Two columns need a wider window."
 msgstr ""
 
@@ -22059,7 +22062,7 @@ msgstr ""
 #. translators: 1: first visible page number, 2: last visible page number.
 #. translators: 1: first selected page number, 2: last selected page number.
 #: src/components/reader/readerAnnotationPresentation.ts:45
-#: src/components/reader/ReaderPdfEngine.tsx:990
+#: src/components/reader/ReaderPdfEngine.tsx:1000
 #, js-format
 msgid "Pages %1$s-%2$s"
 msgstr ""
@@ -22131,134 +22134,137 @@ msgstr ""
 msgid "Expand all"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:398
+#: src/components/reader/ReaderDisplayPanel.tsx:399
 msgid "Reset to default"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:402
+#: src/components/reader/ReaderDisplayPanel.tsx:403
 msgid "Saved on this device"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:403
+#: src/components/reader/ReaderDisplayPanel.tsx:404
 msgid "For this visit only"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:436
+#: src/components/reader/ReaderDisplayPanel.tsx:437
 msgid "Follow this device’s setting"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:442
+#: src/components/reader/ReaderDisplayPanel.tsx:443
 msgid "Theme is paused while E-ink mode is on."
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:452
+#: src/components/reader/ReaderDisplayPanel.tsx:453
 #: src/display/DisplayControl.tsx:21
 msgid "E-ink mode"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:453
+#: src/components/reader/ReaderDisplayPanel.tsx:454
 msgid "Black on white with fewer screen updates. Applies to the Library's pages only."
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:462
+#: src/components/reader/ReaderDisplayPanel.tsx:463
 msgid "Screen"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:466
-#: src/components/reader/ReaderShortcutsDialog.tsx:35
-#: src/components/reader/ReaderView.tsx:1476
-#: src/components/reader/ReaderView.tsx:1481
+#: src/components/reader/ReaderDisplayPanel.tsx:467
+#: src/components/reader/ReaderShortcutsDialog.tsx:77
+#: src/components/reader/ReaderView.tsx:1456
+#: src/components/reader/ReaderView.tsx:1461
 msgid "Full screen"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:469
+#: src/components/reader/ReaderDisplayPanel.tsx:470
 msgid "The book fills the whole screen."
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:471
+#: src/components/reader/ReaderDisplayPanel.tsx:472
 msgid "Press F to toggle."
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:479
+#: src/components/reader/ReaderDisplayPanel.tsx:480
 msgid "Controls"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:483
+#: src/components/reader/ReaderDisplayPanel.tsx:484
 msgid "Hide controls while I read"
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:486
+#: src/components/reader/ReaderDisplayPanel.tsx:487
 msgid "In E-ink mode they stay until you tap the middle of the page."
 msgstr ""
 
-#: src/components/reader/ReaderDisplayPanel.tsx:490
+#: src/components/reader/ReaderDisplayPanel.tsx:491
 msgid "A tap in the middle of the page brings them back."
 msgstr ""
 
 #: src/components/reader/ReaderEngineControls.tsx:132
+#: src/components/reader/ReaderShortcutsDialog.tsx:81
 msgid "Go to page"
 msgstr ""
 
 #. translators: %d: number of pages in the document.
-#: src/components/reader/ReaderEngineControls.tsx:160
+#: src/components/reader/ReaderEngineControls.tsx:161
 #, js-format
 msgid "Page 1 to %d"
 msgstr ""
 
-#: src/components/reader/ReaderEngineControls.tsx:262
+#: src/components/reader/ReaderEngineControls.tsx:263
 msgid "Zoom"
 msgstr ""
 
-#: src/components/reader/ReaderEngineControls.tsx:267
-#: src/components/reader/ReaderShortcutsDialog.tsx:39
+#: src/components/reader/ReaderEngineControls.tsx:268
+#: src/components/reader/ReaderShortcutsDialog.tsx:61
+#: src/components/reader/ReaderShortcutsDialog.tsx:75
 msgid "Zoom out"
 msgstr ""
 
-#: src/components/reader/ReaderEngineControls.tsx:279
-#: src/components/reader/ReaderShortcutsDialog.tsx:38
+#: src/components/reader/ReaderEngineControls.tsx:280
+#: src/components/reader/ReaderShortcutsDialog.tsx:60
+#: src/components/reader/ReaderShortcutsDialog.tsx:71
 msgid "Zoom in"
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:254
+#: src/components/reader/ReaderEpubEngine.tsx:257
 msgid "Unable to load the EPUB reader."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:348
+#: src/components/reader/ReaderEpubEngine.tsx:356
 msgid "This font could not be loaded. Your previous font is still in use. Please try again."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:511
+#: src/components/reader/ReaderEpubEngine.tsx:519
 msgid "Unable to initialize the EPUB reader."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:623
+#: src/components/reader/ReaderEpubEngine.tsx:631
 msgid "This font could not be loaded. Please choose another font."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:987
+#: src/components/reader/ReaderEpubEngine.tsx:994
 msgid "The selected reading position could not be opened."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:993
-#: src/components/reader/ReaderEpubEngine.tsx:997
+#: src/components/reader/ReaderEpubEngine.tsx:1000
+#: src/components/reader/ReaderEpubEngine.tsx:1004
 msgid "Unable to load this EPUB."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1077
+#: src/components/reader/ReaderEpubEngine.tsx:1084
 msgid "Unable to restore this reading position. Please choose a section from the contents."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1305
+#: src/components/reader/ReaderEpubEngine.tsx:1312
 msgid "EPUB reader controls"
 msgstr ""
 
 #. translators: %d: downloaded percentage.
-#: src/components/reader/ReaderEpubEngine.tsx:1377
+#: src/components/reader/ReaderEpubEngine.tsx:1384
 #, js-format
 msgid "Loading book… %d%%"
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1382
+#: src/components/reader/ReaderEpubEngine.tsx:1389
 msgid "Opening book…"
 msgstr ""
 
@@ -22307,15 +22313,15 @@ msgid "Languages and editions"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:274
-#: src/components/reader/ReaderView.tsx:1333
-#: src/components/reader/ReaderView.tsx:1334
-#: src/components/reader/ReaderView.tsx:1496
-#: src/components/reader/ReaderView.tsx:1497
+#: src/components/reader/ReaderView.tsx:1313
+#: src/components/reader/ReaderView.tsx:1314
+#: src/components/reader/ReaderView.tsx:1476
+#: src/components/reader/ReaderView.tsx:1477
 msgid "More"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:285
-#: src/components/reader/ReaderView.tsx:1449
+#: src/components/reader/ReaderView.tsx:1429
 msgid "Share this place"
 msgstr ""
 
@@ -22333,7 +22339,7 @@ msgid "Open the file"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:315
-#: src/components/reader/ReaderShortcutsDialog.tsx:47
+#: src/components/reader/ReaderShortcutsDialog.tsx:89
 msgid "Keyboard shortcuts"
 msgstr ""
 
@@ -22455,55 +22461,55 @@ msgstr ""
 
 #. translators: 1: physical page number, 2: the page's printed label.
 #. translators: 1: physical page number, 2: the page's printed label. Sentence case.
-#: src/components/reader/ReaderPdfEngine.tsx:1182
+#: src/components/reader/ReaderPdfEngine.tsx:1192
 #: src/components/reader/readerPlace.ts:195
 #, js-format
 msgid "Page %1$s (%2$s)"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1218
+#: src/components/reader/ReaderPdfEngine.tsx:1228
 msgid "The selected reading position is outside this PDF. It opened at the last page."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1228
+#: src/components/reader/ReaderPdfEngine.tsx:1238
 #: src/components/reader/ReaderPopover.tsx:273
 #: src/components/ui/ReaderToast.tsx:102
 #: src/components/ui/ReaderToast.tsx:103
 msgid "Dismiss"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1234
+#: src/components/reader/ReaderPdfEngine.tsx:1244
 msgid "PDF reader controls"
 msgstr ""
 
 #. translators: %d: downloaded percentage.
-#: src/components/reader/ReaderPdfEngine.tsx:1300
+#: src/components/reader/ReaderPdfEngine.tsx:1310
 #, js-format
 msgid "Loading PDF… %d%%"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1303
+#: src/components/reader/ReaderPdfEngine.tsx:1313
 msgid "Loading PDF…"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1312
+#: src/components/reader/ReaderPdfEngine.tsx:1322
 msgid "PDF document"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1374
+#: src/components/reader/ReaderPdfEngine.tsx:1384
 msgid "Unable to load this PDF."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1518
-#: src/components/reader/ReaderPdfEngine.tsx:1544
+#: src/components/reader/ReaderPdfEngine.tsx:1528
+#: src/components/reader/ReaderPdfEngine.tsx:1554
 msgid "Unable to render this PDF page."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1530
+#: src/components/reader/ReaderPdfEngine.tsx:1540
 msgid "Loading page..."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1591
+#: src/components/reader/ReaderPdfEngine.tsx:1601
 msgid "Saved highlight"
 msgstr ""
 
@@ -22577,36 +22583,58 @@ msgstr ""
 msgid "Clear selection"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:30
+#: src/components/reader/ReaderShortcutsDialog.tsx:56
 msgid "Previous or next page"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:31
+#: src/components/reader/ReaderShortcutsDialog.tsx:57
+#: src/components/reader/ReaderShortcutsDialog.tsx:82
 msgid "Search the book"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:32
-msgid "Bookmark this place"
-msgstr ""
-
-#: src/components/reader/ReaderShortcutsDialog.tsx:33
-msgid "Add a note here"
-msgstr ""
-
-#: src/components/reader/ReaderShortcutsDialog.tsx:34
-msgid "Show or hide the side panel"
-msgstr ""
-
-#: src/components/reader/ReaderShortcutsDialog.tsx:40
+#: src/components/reader/ReaderShortcutsDialog.tsx:62
 msgid "Reset zoom"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:43
+#: src/components/reader/ReaderShortcutsDialog.tsx:65
 msgid "Close a panel or menu"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:44
+#: src/components/reader/ReaderShortcutsDialog.tsx:68
+msgid "Display: theme, page and text"
+msgstr ""
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:79
+#: src/components/reader/ReaderWorkspaceSidebar.tsx:55
+msgid "My notes"
+msgstr ""
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:80
+msgid "Show or hide the side panel"
+msgstr ""
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:83
+msgid "Bookmark this place"
+msgstr ""
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:84
+msgid "Add a note here"
+msgstr ""
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:85
+msgid "Highlight the selected text"
+msgstr ""
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:86
 msgid "This list"
+msgstr ""
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:105
+msgid "Use single keys too"
+msgstr ""
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:109
+msgid "Switch them off if you dictate, or if letters you type by accident get in the way."
 msgstr ""
 
 #: src/components/reader/ReaderUnavailable.tsx:22
@@ -22617,148 +22645,144 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:745
+#: src/components/reader/ReaderView.tsx:677
 msgid "Could not save reading progress. It will retry when you reconnect or continue reading."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:829
+#: src/components/reader/ReaderView.tsx:761
 msgid "Could not copy the citation."
 msgstr ""
 
 #. translators: %s: page number.
-#: src/components/reader/ReaderView.tsx:836
+#: src/components/reader/ReaderView.tsx:768
 #, js-format
 msgid "Citation copied with page %s and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:840
+#: src/components/reader/ReaderView.tsx:772
 msgid "Citation copied with the chapter and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:845
+#: src/components/reader/ReaderView.tsx:777
 msgid "Citation copied with the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:846
+#: src/components/reader/ReaderView.tsx:778
 msgid "Citation copied"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:861
+#: src/components/reader/ReaderView.tsx:849
 #: src/index.tsx:209
 msgid "Loading reader..."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:866
+#: src/components/reader/ReaderView.tsx:854
 msgid "Reader data was not available."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:950
+#: src/components/reader/ReaderView.tsx:938
 msgid "Back to My Library"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:951
+#: src/components/reader/ReaderView.tsx:939
 msgid "Back to the book page"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:954
+#: src/components/reader/ReaderView.tsx:942
 msgid "Book page"
 msgstr ""
 
 #. translators: %s: another reading copy, such as "PDF · Deutsch".
-#: src/components/reader/ReaderView.tsx:1020
+#: src/components/reader/ReaderView.tsx:1008
 #, js-format
 msgid "Switch to %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1046
+#: src/components/reader/ReaderView.tsx:1034
 msgid "Bookmarks are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1048
+#: src/components/reader/ReaderView.tsx:1036
 msgid "Log in to save bookmarks"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1050
+#: src/components/reader/ReaderView.tsx:1038
 msgid "Remove this bookmark (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1051
+#: src/components/reader/ReaderView.tsx:1039
 msgid "Bookmark this place (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1053
+#: src/components/reader/ReaderView.tsx:1041
 msgid "Saved notes are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1055
+#: src/components/reader/ReaderView.tsx:1043
 msgid "Log in to save notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1056
+#: src/components/reader/ReaderView.tsx:1044
 msgid "Add a note here (N)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1142
-#: src/components/reader/ReaderView.tsx:1143
-#: src/components/reader/ReaderView.tsx:1156
+#: src/components/reader/ReaderView.tsx:1122
+#: src/components/reader/ReaderView.tsx:1123
+#: src/components/reader/ReaderView.tsx:1136
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1196
+#: src/components/reader/ReaderView.tsx:1176
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1243
+#: src/components/reader/ReaderView.tsx:1223
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1256
+#: src/components/reader/ReaderView.tsx:1236
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1267
+#: src/components/reader/ReaderView.tsx:1247
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1370
+#: src/components/reader/ReaderView.tsx:1350
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:66
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:167
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:244
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1371
+#: src/components/reader/ReaderView.tsx:1351
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1384
+#: src/components/reader/ReaderView.tsx:1364
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1387
-#: src/components/reader/ReaderView.tsx:1397
+#: src/components/reader/ReaderView.tsx:1367
+#: src/components/reader/ReaderView.tsx:1377
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1462
-msgid "Display: theme, page and text"
+#: src/components/reader/ReaderView.tsx:1442
+msgid "Display: theme, page and text (D)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1475
-#: src/components/reader/ReaderView.tsx:1480
+#: src/components/reader/ReaderView.tsx:1455
+#: src/components/reader/ReaderView.tsx:1460
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1536
+#: src/components/reader/ReaderView.tsx:1516
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1618
+#: src/components/reader/ReaderView.tsx:1598
 msgid "Reader controls"
-msgstr ""
-
-#: src/components/reader/ReaderWorkspaceSidebar.tsx:55
-msgid "My notes"
 msgstr ""
 
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:145

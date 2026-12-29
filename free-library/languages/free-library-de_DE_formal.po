@@ -24450,3 +24450,19 @@ msgstr "Personen, deren Name keiner ist"
 #: src/components/manage/doctor/doctorWords.ts:68
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "Wo der Name stehen sollte, steht ein Zeichen, ein verlorener Buchstabe oder ein Wort wie „Administrator“. Korrigieren Sie das unter „Autoren“."
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:85
+msgid "Highlight the selected text"
+msgstr "Markierten Text hervorheben"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:105
+msgid "Use single keys too"
+msgstr "Auch einzelne Tasten verwenden"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:109
+msgid "Switch them off if you dictate, or if letters you type by accident get in the way."
+msgstr "Schalten Sie sie aus, wenn Sie diktieren oder wenn versehentlich getippte Buchstaben stören."
+
+#: src/components/reader/ReaderView.tsx:1442
+msgid "Display: theme, page and text (D)"
+msgstr "Anzeige: Design, Seite und Text (D)"

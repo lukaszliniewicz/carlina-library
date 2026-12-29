@@ -24294,3 +24294,19 @@ msgstr "名前になっていない人"
 #: src/components/manage/doctor/doctorWords.ts:68
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "名前があるべき場所に、記号や文字化け、または「Administrator」のような語が入っています。「著者」で修正してください。"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:85
+msgid "Highlight the selected text"
+msgstr "選択したテキストをハイライト"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:105
+msgid "Use single keys too"
+msgstr "1文字のキーも使う"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:109
+msgid "Switch them off if you dictate, or if letters you type by accident get in the way."
+msgstr "音声入力を使うときや、誤って押した文字が邪魔になるときはオフにしてください。"
+
+#: src/components/reader/ReaderView.tsx:1442
+msgid "Display: theme, page and text (D)"
+msgstr "表示：テーマ、ページ、テキスト（D）"

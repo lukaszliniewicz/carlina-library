@@ -644,7 +644,8 @@ test('Free Library reader shortcuts navigate pages and never hijack typing', () 
         reader,
         /handleEpubWindowKeyDown[\s\S]*renditionRef\.current\?\.prev\(\)[\s\S]*renditionRef\.current\?\.next\(\)/,
     );
-    assert.match(reader, /\['b', 'n', 'f', 's', '\?'\]\.includes/);
+    assert.match(reader, /const LETTERS = 'bcdfghmns';/);
+    assert.match(reader, /handleEpubKeyDown[\s\S]*const action = readerActionKey\(event\);/);
     assert.match(reader, /READER_ACTION_SHORTCUT_EVENT/);
     assert.match(reader, /Bookmark this place \(B\)/);
     assert.match(reader, /Add a note here \(N\)/);

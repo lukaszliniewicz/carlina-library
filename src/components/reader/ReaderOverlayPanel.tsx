@@ -20,6 +20,7 @@ export const ReaderOverlayPanel = ({
     children,
     footer,
     width = 'md',
+    actionKey,
 }: {
     open: boolean;
     sheet: boolean;
@@ -31,6 +32,8 @@ export const ReaderOverlayPanel = ({
     children: ReactNode;
     footer?: ReactNode;
     width?: 'sm' | 'md';
+    /** The key that opened the panel, and closes it. */
+    actionKey?: string;
 }) => {
     const titleId = useId();
     const panelRef = useRef<HTMLDivElement | null>(null);
@@ -124,6 +127,7 @@ export const ReaderOverlayPanel = ({
                 aria-labelledby={titleId}
                 tabIndex={-1}
                 data-reader-overlay-panel=""
+                data-reader-key={actionKey}
                 data-reader-overlay-sheet={sheet ? '' : undefined}
                 className={
                     sheet

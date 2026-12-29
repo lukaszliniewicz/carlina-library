@@ -24450,3 +24450,19 @@ msgstr "Mensen van wie de naam geen naam is"
 #: src/components/manage/doctor/doctorWords.ts:68
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "Waar de naam zou moeten staan, staat een teken, een verloren letter of een woord als ‘Administrator’. Verbeter dit onder Auteurs."
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:85
+msgid "Highlight the selected text"
+msgstr "De geselecteerde tekst markeren"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:105
+msgid "Use single keys too"
+msgstr "Ook losse toetsen gebruiken"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:109
+msgid "Switch them off if you dictate, or if letters you type by accident get in the way."
+msgstr "Zet ze uit als je dicteert of als per ongeluk getypte letters in de weg zitten."
+
+#: src/components/reader/ReaderView.tsx:1442
+msgid "Display: theme, page and text (D)"
+msgstr "Weergave: thema, pagina en tekst (D)"
