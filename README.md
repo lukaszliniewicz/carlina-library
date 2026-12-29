@@ -85,7 +85,8 @@ The next steps, roughly in order:
    storage can be scanned and added as drafts; this is experimental and has to be
    proven on large libraries. Since 1.7.198 everything found can be added and
    published in one go, the library can be looked at by its folders, and a
-   folder can be made a collection.
+   folder can be made a collection. Since 1.7.199 DjVu, MOBI and AZW3 files are
+   taken too; reading them in the browser comes next.
 2. **Moving a catalogue.** Reading apps can use the Library, and lists of books
    exported by other programs can be imported; the import is experimental.
 3. **Storage.** Administrators can see every stored file and what uses it, keep
