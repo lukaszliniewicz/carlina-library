@@ -220,7 +220,7 @@ final class Sources_CLI_Test_Analysis_Store {
 }
 
 final class Sources_CLI_Test_Proposal_Store {
-    public array $result = array('schema_version' => 1, 'state' => 'ok', 'counts' => array('new_work' => 4, 'known_work' => 1, 'new_version' => 0, 'duplicate_file' => 2, 'deferred' => 0, 'folders_waiting' => 1), 'reason_code' => 'accepted');
+    public array $result = array('schema_version' => 1, 'state' => 'ok', 'counts' => array('new_work' => 4, 'known_work' => 1, 'new_version' => 0, 'duplicate_file' => 2, 'other_format' => 0, 'deferred' => 0, 'folders_waiting' => 1), 'reason_code' => 'accepted');
     public array $requests = array();
 
     public function counts(array $request): array {

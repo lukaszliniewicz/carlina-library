@@ -58,7 +58,7 @@ $review->file( 11, 'shelf/later.epub', 'Later Story' );
 $review->scan();
 proposal_store_same( 'ok', $review->decide( 'skip', array( $review->row( 'Later Story' ) ) )['state'], 'one is skipped' );
 $counts = $review->list()['counts'];
-proposal_store_same( array( 'to_review' => 8, 'in_library' => 1, 'copies' => 1, 'check' => 2, 'skipped' => 1, 'all_open' => 10, 'added' => 0, 'by_agent' => 0, 'drafts' => 0 ), $counts, 'the counts of the filters' );
+proposal_store_same( array( 'to_review' => 8, 'other_format' => 0, 'in_library' => 1, 'copies' => 1, 'check' => 2, 'skipped' => 1, 'all_open' => 10, 'added' => 0, 'by_agent' => 0, 'drafts' => 0 ), $counts, 'the counts of the filters' );
 foreach ( array( '', 'story', 'shelf', 'ann held' ) as $search ) {
 	$counted = $review->list( 'all_open', $search )['counts'];
 	foreach ( Free_Library_Source_Review_Store::FILTERS as $filter ) {
@@ -425,5 +425,65 @@ foreach ( array( 0, 1 ) as $after ) {
 	proposal_store_same( $before, array( $reservation(), $review->world->states() ), "nothing is kept when write {$after} fails" );
 }
 $db->fail_after = -1;
+
+// Works whose files are all in another format are kept apart from those to review.
+$review = new Review_World();
+$review->file( 1, 'formats/only.cbz', 'Only comic' );
+$review->file( 2, 'formats/mixed.cbz', 'Mixed Book' );
+$review->file( 3, 'formats/mixed.pdf', 'Mixed Book' );
+$review->file( 4, 'formats/known.cbz', 'Known comic' );
+$review->file( 5, 'formats/normal.epub', 'Normal Book' );
+$review->world->file(
+	6,
+	'formats/meta.cbz',
+	array(
+		'metadata' => array(
+			'title'       => 'Meta comic',
+			'authors'     => array( array( 'name' => 'Ann Author' ) ),
+			'description' => 'The metadata says "format":"pdf" in its text.',
+			'origins'     => array( 'title' => 'epub', 'authors' => 'epub', 'description' => 'epub' ),
+		),
+	)
+);
+$imported = Free_Library_Source_Work_Payload::build(
+	'',
+	array(),
+	array(
+		'kind'           => 'new_work',
+		'arrangement'    => 'automatic',
+		'item_id'        => null,
+		'item_type'      => 'book',
+		'fields'         => array(
+			'title'       => 'Imported List Work',
+			'description' => 'A list record mentions "format":"cbz" in its text.',
+		),
+		'origins'        => array( 'title' => 'catalogue', 'description' => 'catalogue' ),
+		'file_title'     => '',
+		'files'          => array(),
+		'metadata_files' => array(),
+		'cover'          => null,
+	),
+	array()
+);
+$imported['record'] = 1;
+$encoded            = Free_Library_Source_Work_Payload::encode( $imported, array() );
+$review->world->db->exec( "INSERT INTO wp_free_library_source_proposals (proposal_uuid, source_id, proposal_kind, proposal_state, revision, payload, payload_fingerprint, first_scan_id, last_scan_id, created_at, updated_at) VALUES ('44444444-4444-4444-8444-444444444444', 1, 'new_work', 'open', 1, '" . SQLite3::escapeString( $encoded['payload'] ) . "', '{$encoded['fingerprint']}', 0, 0, '2026-02-03 04:05:06', '2026-02-03 04:05:06')" );
+$review->scan();
+$review->world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_kind = 'known_work' WHERE proposal_kind = 'new_work' AND payload LIKE '%\"title\":\"Known comic\"%'" );
+$review->edit( $review->row( 'Only comic' ), array( 'title' => 'Only comic "format":"pdf"' ) );
+$titles = static fn( string $filter ): array => array_map( static fn( array $row ): string => $row['payload']['edits']['title'] ?? $row['payload']['fields']['title'], $review->list( $filter )['rows'] );
+proposal_store_same( array( 'Meta comic', 'Only comic "format":"pdf"' ), $titles( 'other_format' ), 'only works whose files are all in another format' );
+proposal_store_same( array( 'Imported List Work', 'Mixed Book', 'Normal Book' ), $titles( 'to_review' ), 'to review keeps normal, mixed and imported works' );
+proposal_store_same( array( 'Known comic' ), $titles( 'in_library' ), 'a known work in another format stays in the Library' );
+$formats = $review->list()['counts'];
+proposal_store_same( array( 3, 2, 1, 6 ), array( $formats['to_review'], $formats['other_format'], $formats['in_library'], $formats['all_open'] ), 'the counts separate another format and still add up' );
+proposal_store_same( $formats['all_open'], $formats['to_review'] + $formats['other_format'] + $formats['in_library'] + $formats['copies'], 'every open work is counted once' );
+$up_to = $review->list( 'to_review' )['up_to_id'];
+proposal_store_same( 3, $review->decide_all( 'accept', 'to_review', $up_to )['done'], 'accepting all to review takes only those' );
+$left = $titles( 'other_format' );
+proposal_store_same( array( 'Meta comic', 'Only comic "format":"pdf"' ), $left, 'the works in another format stay open' );
+$comic = $review->row( 'Only comic "format":"pdf"', 'other_format' );
+proposal_store_same( 'open', $comic['state'], 'one of them is still open' );
+proposal_store_same( 1, $review->decide( 'accept', array( $comic ) )['done'], 'one can still be accepted by hand' );
 
 echo "PASS: source review store\n";

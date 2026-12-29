@@ -348,6 +348,7 @@ parameters:
 		- ../../free-library/includes/core/interface-free-library-source-scan-enumerator.php
 		- ../../free-library/includes/core/interface-free-library-source-files.php
 		- ../../free-library/includes/core/class-free-library-source-scan-session-enumerator.php
+		- ../../free-library/includes/core/class-free-library-kindle-file.php
 		- ../../free-library/includes/core/class-free-library-local-source-files.php
 		- ../../free-library/includes/core/class-free-library-webdav-scan-enumerator.php
 		- ../../free-library/includes/core/class-free-library-s3-scan-enumerator.php

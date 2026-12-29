@@ -347,11 +347,19 @@ try {
 	}
 
 	$allowed_extensions = Free_Library_Local_Storage::allowed_extensions();
-	upload_check( in_array( 'pdf', $allowed_extensions, true ) && in_array( 'docx', $allowed_extensions, true ) && ! in_array( 'mobi', $allowed_extensions, true ) && ! in_array( 'pptx', $allowed_extensions, true ) && ! in_array( 'odt', $allowed_extensions, true ), 'client allowlist reports accepted extensions without unsupported document types' );
-	$unsupported_source = $root . '/sample.mobi';
+	upload_check( in_array( 'pdf', $allowed_extensions, true ) && in_array( 'docx', $allowed_extensions, true ) && array( 'mobi', 'azw3', 'djvu' ) === array_values( array_intersect( $allowed_extensions, array( 'djvu', 'mobi', 'azw3' ) ) ) && ! in_array( 'cbz', $allowed_extensions, true ) && ! in_array( 'pptx', $allowed_extensions, true ) && ! in_array( 'odt', $allowed_extensions, true ), 'client allowlist reports accepted extensions without unsupported document types' );
+	$unsupported_source = $root . '/sample.cbz';
 	upload_fixture_file( $unsupported_source, 'Synthetic unsupported document bytes' );
-	$result = $storage->upload_file( upload_input( $unsupported_source ), 'unsupported', 'sample.mobi' );
+	$result = $storage->upload_file( upload_input( $unsupported_source ), 'unsupported', 'sample.cbz' );
 	upload_check( upload_error( $result, 'security_error' ), 'unsupported local document type is refused with security_error' );
+	$kindle = str_pad( 'Book', 60, "\0" ) . 'BOOKMOBI' . str_repeat( "\0", 200 );
+	foreach ( array( 'book.mobi' => $kindle, 'book.azw3' => $kindle, 'scan.djvu' => "AT&TFORM\0\0\1\0DJVMDIRM" . str_repeat( "\0", 200 ) ) as $name => $bytes ) {
+		upload_fixture_file( $root . '/' . $name, $bytes );
+		$result = $storage->upload_file( upload_input( $root . '/' . $name ), 'formats', $name );
+		upload_check( upload_matches( $storage, $result, $root . '/' . $name ), $name . ' is taken' );
+		upload_fixture_file( $root . '/' . $name, '<html>not a book</html>' );
+		upload_check( upload_error( $storage->upload_file( upload_input( $root . '/' . $name ), 'formats', $name ), 'security_error' ), $name . ' is refused when it is something else' );
+	}
 
 	$collision = ABSPATH . 'uploads/free-library/collision/payload.txt';
 	upload_fixture_file( $collision, 'existing retained bytes' );

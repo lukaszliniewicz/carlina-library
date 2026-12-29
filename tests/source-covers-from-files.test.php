@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/fixtures/source-reconciliation-world.php';
 require __DIR__ . '/fixtures/source-cover-storage.php';
+require __DIR__ . '/fixtures/kindle-book.php';
 $includes = dirname( __DIR__ ) . '/free-library/includes/';
 require_once $includes . 'free-library-language-normalization.php';
 require_once $includes . 'core/class-free-library-source-analysis-job-handler.php';
@@ -213,6 +214,30 @@ $waiting = $world->analyses->pending(
 	)
 );
 covers_same( 2, count( $waiting['objects'] ), 'the analyser version was raised' );
+
+// A Kindle book on another server has its cover kept as an EPUB does; in a server folder it is read each time.
+file_put_contents( "{$temp}/kindle", kindle_book( array( 201 => pack( 'N', 0 ) ), array( $picture( 20 ) ) ) );
+foreach ( array( 'mobi', 'azw3' ) as $format ) {
+	covers_same( array( $picture( 20 ), null ), array( $covers->make( $format, "{$temp}/kindle", true, str_repeat( 'a', 32 ) ), $covers->make( $format, "{$temp}/kindle", false, str_repeat( 'a', 32 ) ) ), "the cover of a {$format}" );
+}
+covers_same( null, $covers->make( 'djvu', "{$temp}/kindle", true, str_repeat( 'a', 32 ) ), 'no other format is looked into' );
+
+// One of which nothing was found is read again at the next scan, though its bytes are the same.
+copy( "{$temp}/kindle", "{$temp}/tree/books/old.mobi" );
+$analyse( $covers );
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET metadata = '[]', metadata_fingerprint = '" . Free_Library_Source_Canonical_JSON::encode( array() )['fingerprint'] . "' WHERE format = 'mobi'" );
+covers_same( false, $has( 'books/old.mobi' ), 'as it was before' );
+$command = Free_Library_Source_Analysis_Job_Handler::build_command( MODEL_SOURCE, 1, $world->scan, null, 100 );
+$handler = new Free_Library_Source_Analysis_Job_Handler( $opener, $registry, $world->analyses, static fn(): array => array( 'state' => 'ok', 'reason_code' => 'accepted' ), null, null, null, $covers );
+$handler->handle(
+	array(
+		'command'      => $command,
+		'attempt'      => 1,
+		'max_attempts' => $command['max_attempts'],
+	)
+);
+covers_same( true, $has( 'books/old.mobi' ), 'now it has a cover' );
+unlink( "{$temp}/tree/books/old.mobi" );
 
 // A renamed file keeps its cover.
 rename( "{$temp}/tree/books/a.pdf", "{$temp}/tree/books/renamed.pdf" );

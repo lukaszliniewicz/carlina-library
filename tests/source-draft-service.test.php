@@ -432,7 +432,7 @@ $world->file(
 		'origins'     => array_fill_keys( array( 'title', 'authors', 'isbn', 'publisher', 'published', 'language', 'description', 'series', 'series_index' ), 'epub' ),
 	)
 );
-$world->file( 3, 'books/a.djvu', 'A "Tale"' );
+$world->file( 3, 'books/a.cbz', 'A "Tale"' );
 $world->review->scan();
 $id = $world->accept( 'A "Tale"' );
 proposal_store_same( 'done', $world->run( $id )['state'], 'the draft is made' );
@@ -545,8 +545,10 @@ foreach ( array( 'no right' => false, 'no account' => true ) as $label => $delet
 
 // Only a format the editor takes makes a draft.
 $world = new Draft_World();
-$world->file( 1, 'books/a.djvu', 'Tale' );
+$world->file( 1, 'books/a.cbz', 'Tale' );
 $world->review->scan();
+proposal_store_same( array( 0, 1 ), array( $world->review->list( 'to_review' )['total'], $world->review->list( 'other_format' )['total'] ), 'a work with only a comic waits in another format' );
+proposal_store_same( 'Tale', $world->review->row( 'Tale', 'other_format' )['payload']['fields']['title'], 'and is listed there' );
 $id = $world->accept( 'Tale' );
 $world->run( $id );
 proposal_store_same( 'no_usable_file', $world->reservation( $id )['progress']['reason'], 'a work without a usable file is returned' );

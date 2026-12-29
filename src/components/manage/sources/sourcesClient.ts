@@ -47,6 +47,7 @@ export interface Source {
         known_work: number;
         new_version: number;
         duplicate_file: number;
+        other_format: number;
         deferred: number;
         accepted: number;
         applied: number;

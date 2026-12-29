@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { MemoryRouter } from 'react-router-dom';
 import SourcesManager from '../SourcesManager';
+import { filterLabel } from '../sources/proposalWords';
 import type { FolderAnswer, Source, SourcesAnswer } from '../sources/sourcesClient';
 import {
     blockedSentence,
@@ -66,6 +67,7 @@ const source = (changes: Partial<Source> = {}): Source => ({
         known_work: 113,
         new_version: 2,
         duplicate_file: 9,
+        other_format: 0,
         deferred: 0,
         accepted: 0,
         applied: 0,
@@ -212,6 +214,7 @@ test('what a scan found is told once the source is at rest', () => {
         known_work: 0,
         new_version: 0,
         duplicate_file: 0,
+        other_format: 0,
         deferred: 3,
         accepted: 0,
         applied: 0,
@@ -221,8 +224,15 @@ test('what a scan found is told once the source is at rest', () => {
     expect(foundSentence(source({ proposals: { ...none, new_work: 1 } }))).toBe(
         'Found: 1 work to add.',
     );
+    expect(foundSentence(source({ proposals: { ...none, other_format: 1 } }))).toBe(
+        'Found: 1 in a format that the Library does not take.',
+    );
+    expect(foundSentence(source({ proposals: { ...none, known_work: 2, other_format: 4 } }))).toBe(
+        'Found: 2 that the Library may already have and 4 in formats that the Library does not take.',
+    );
     expect(foundSentence(source({ proposals: none }))).toBe('');
     expect(foundSentence(source(activity('grouping')))).toBe('');
+    expect(filterLabel('other_format')).toBe('In another format');
 });
 
 test('reading files can be paused but not stopped', async () => {

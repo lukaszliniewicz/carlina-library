@@ -53,6 +53,26 @@ final class Free_Library_Document_Files {
 	const ROLES = array( 'main', 'translated_document' );
 
 	/**
+	 * What a file is, by its content.
+	 *
+	 * @param string $path Readable file.
+	 * @return string Lower-case MIME type, or an empty string when PHP cannot say.
+	 */
+	public static function detected_type( string $path ): string {
+		$type = function_exists( 'mime_content_type' ) ? mime_content_type( $path ) : false;
+		if ( ! $type && class_exists( 'finfo' ) ) {
+			$finfo = new finfo( FILEINFO_MIME_TYPE );
+			$type  = $finfo->file( $path );
+		}
+		$type = strtolower( trim( (string) $type ) );
+		// Older versions of PHP do not know Kindle books, which carry their own mark.
+		if ( 'application/octet-stream' === $type && 'BOOKMOBI' === file_get_contents( $path, false, null, 60, 8 ) ) {
+			return 'application/x-mobipocket-ebook';
+		}
+		return $type;
+	}
+
+	/**
 	 * The document format of a stored file.
 	 *
 	 * @param string $file_type Stored file type: an extension or a media type.

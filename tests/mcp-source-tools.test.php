@@ -73,6 +73,7 @@ $routes = array(
 	array( 'library_sources', array( 'action' => 'remove', 'source' => MCP_SOURCE, 'stay' => 0 ), 'DELETE', '/sources/' . MCP_SOURCE, array(), array( 'stay' => 0 ) ),
 	array( 'library_source_review', array( 'action' => 'list' ), 'GET', '/source-proposals', array( 'per_page' => 25 ), null ),
 	array( 'library_source_review', array( 'action' => 'list', 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'page' => 2, 'per_page' => 100 ), 'GET', '/source-proposals', array( 'source' => MCP_SOURCE, 'filter' => 'added', 'search' => 'x', 'page' => 2, 'per_page' => 100 ), null ),
+	array( 'library_source_review', array( 'action' => 'list', 'source' => MCP_SOURCE, 'filter' => 'other_format', 'search' => 'x', 'page' => 2, 'per_page' => 100 ), 'GET', '/source-proposals', array( 'source' => MCP_SOURCE, 'filter' => 'other_format', 'search' => 'x', 'page' => 2, 'per_page' => 100 ), null ),
 	array( 'library_source_review', array( 'action' => 'correct', 'id' => MCP_WORK, 'revision' => 3, 'edits' => array( 'title' => 'T', 'authors' => array( 'A' ), 'published' => null ) ), 'POST', '/source-proposals/' . MCP_WORK, array(), array( 'revision' => 3, 'edits' => array( 'title' => 'T', 'authors' => array( 'A' ), 'published' => null ) ) ),
 	array( 'library_source_review', array( 'action' => 'merge', 'rows' => $pair ), 'POST', '/source-proposals/merge', array(), array( 'rows' => $pair ) ),
 	array( 'library_source_review', array( 'action' => 'split', 'id' => MCP_WORK, 'revision' => 3 ), 'POST', '/source-proposals/' . MCP_WORK . '/split', array(), array( 'revision' => 3 ) ),
@@ -137,6 +138,7 @@ foreach ( array( array( 'action' => 'start' ), array( 'action' => 'undo', 'run' 
 	mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method(), 'A preview of ' . $arguments['action'] . ' only reads: ' . $call['text'] );
 }
 
+mcp_assert( in_array( 'other_format', $tools_by_name['library_source_review']['inputSchema']['properties']['filter']['enum'], true ) && in_array( 'other_format', $tools_by_name['library_source_review']['inputSchema']['properties']['all']['properties']['filter']['enum'], true ), 'The source review schema offers the filter for works in another format.' );
 // Unknown, missing and wrong arguments are refused by name, before anything is dispatched.
 $refusals = array(
 	array( 'library_sources', array( 'action' => 'scan' ), 'needs source' ),

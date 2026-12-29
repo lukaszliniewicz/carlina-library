@@ -12,6 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_EPUB_Extractor', false ) ) {
 	require_once __DIR__ . '/class-free-library-epub-extractor.php';
 }
+if ( ! class_exists( 'Free_Library_Kindle_File', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-kindle-file.php';
+}
 if ( ! class_exists( 'Free_Library_Poppler_PDF_Renderer', false ) ) {
 	require_once __DIR__ . '/class-free-library-poppler-pdf-renderer.php';
 }
@@ -27,7 +30,7 @@ final class Free_Library_Source_Cover_Store {
 	const MAX_BYTES = 20971520;
 	/** Most pixels of an image given out. */
 	const MAX_PIXELS = 40000000;
-	/** Largest image kept from inside an EPUB. */
+	/** Largest image kept from inside an e-book. */
 	const MAX_EPUB_BYTES = 2097152;
 	/** Deadline for rendering the first page of a PDF. */
 	const PAGE_TIMEOUT_MS = 10000;
@@ -89,6 +92,17 @@ final class Free_Library_Source_Cover_Store {
 	}
 
 	/**
+	 * Take the cover out of an e-book, whichever kind it is.
+	 *
+	 * @param string $path Native path of a proven file.
+	 * @return string|null Bytes that nobody has proven to be an image, or null.
+	 */
+	public static function inside( string $path ): ?string {
+		$bytes = Free_Library_Kindle_File::cover( $path ) ?? Free_Library_EPUB_Extractor::read_cover( $path )['bytes'] ?? null;
+		return is_string( $bytes ) ? $bytes : null;
+	}
+
+	/**
 	 * Render the first page of a PDF.
 	 *
 	 * @param string $path Native path of a proven file.
@@ -101,7 +115,7 @@ final class Free_Library_Source_Cover_Store {
 	/**
 	 * Make the cover that is worth keeping of a file being analysed.
 	 *
-	 * That is the first page of a PDF, and the image inside an EPUB that would
+	 * That is the first page of a PDF, and the image inside an e-book that would
 	 * otherwise be fetched from another server each time it is shown.
 	 *
 	 * @param string|null $format Format of the file.
@@ -111,7 +125,7 @@ final class Free_Library_Source_Cover_Store {
 	 * @return string|null Bytes of an image that may be given out, or null for none.
 	 */
 	public function make( ?string $format, string $path, bool $remote, string $hash ): ?string {
-		if ( 'pdf' !== $format && ( 'epub' !== $format || ! $remote ) ) {
+		if ( 'pdf' !== $format && ( ! $remote || ! in_array( $format, array( 'epub', 'mobi', 'azw3' ), true ) ) ) {
 			return null;
 		}
 		return self::quietly(
@@ -124,8 +138,8 @@ final class Free_Library_Source_Cover_Store {
 				if ( 'pdf' === $format ) {
 					$bytes = $this->page( $path );
 				} else {
-					$bytes = Free_Library_EPUB_Extractor::read_cover( $path )['bytes'] ?? null;
-					$bytes = is_string( $bytes ) && strlen( $bytes ) <= self::MAX_EPUB_BYTES ? $bytes : null;
+					$bytes = self::inside( $path );
+					$bytes = null !== $bytes && strlen( $bytes ) <= self::MAX_EPUB_BYTES ? $bytes : null;
 				}
 				return self::describe( $bytes )['bytes'] ?? null;
 			}

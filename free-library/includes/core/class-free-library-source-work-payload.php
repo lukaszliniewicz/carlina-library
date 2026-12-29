@@ -12,6 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_Source_Canonical_JSON' ) ) {
 	require_once __DIR__ . '/class-free-library-source-canonical-json.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Work_Grouper' ) ) {
+	require_once __DIR__ . '/class-free-library-source-work-grouper.php';
+}
 
 /**
  * Turn a grouped work and its catalogue matches into what is stored.
@@ -89,6 +92,25 @@ final class Free_Library_Source_Work_Payload {
 			'needs_check'    => $needs_check,
 			'kind'           => $kind,
 		);
+	}
+
+	/**
+	 * SQL condition for a work whose files are all in formats that the Library does not take.
+	 *
+	 * Only the entries of `files` have a key `format`: text in the fields, in the edits or in the record
+	 * of an imported list has its quotes escaped, and a work of an imported list has no files at all.
+	 *
+	 * @param string $column Payload column.
+	 */
+	public static function other_format_condition( string $column ): string {
+		if ( ! class_exists( 'Free_Library_Local_Storage' ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-local-storage.php';
+		}
+		$condition = "INSTR( {$column}, '\"files\":[{\"' ) > 0";
+		foreach ( array_intersect( Free_Library_Source_Work_Grouper::BOOK_FORMATS, Free_Library_Local_Storage::allowed_extensions() ) as $format ) {
+			$condition .= " AND INSTR( {$column}, '\"format\":\"{$format}\"' ) = 0";
+		}
+		return $condition;
 	}
 
 	/**

@@ -92,6 +92,16 @@ analysis_store_same( array( 1, 2, 3, 5, 6, 7, 10 ), $ids( $pending( $store, $sec
 analysis_store_same( array( 1, 2, 3, 5, 6, 7, 9, 10 ), $ids( $pending( $store, $second, 0, 100, true ) ), 'it waits once they are there' );
 analysis_store_same( array( 1, 2, 3, 5 ), $ids( $pending( $store, $first, 0, 100, true ) ), 'though not in the scan that read it' );
 $db->exec( 'UPDATE wp_free_library_source_object_analyses SET reason_code = NULL WHERE source_object_id = 9' );
+// A Kindle book of which nothing was found, from before these were read.
+$db->add_object( 12, 'books/old.mobi' );
+$start( $store, $first, 12 );
+$finish( $store, $first, 12, $outcome( array( 'format' => 'mobi', 'metadata' => array() ) ) );
+analysis_store_same( array( 1, 2, 3, 5, 12 ), $ids( $pending( $store, $first ) ), 'a Kindle book of which nothing was found is read once more' );
+$start( $store, $first, 12 );
+$finish( $store, $first, 12, $outcome( array( 'format' => 'mobi', 'metadata' => array( 'has_cover' => false ) ) ) );
+analysis_store_same( array( 1, 2, 3, 5 ), $ids( $pending( $store, $first ) ), 'and not again when something was' );
+$db->exec( 'DELETE FROM wp_free_library_source_object_analyses WHERE source_object_id = 12' );
+$db->exec( 'DELETE FROM wp_free_library_source_objects WHERE id = 12' );
 $page = $pending( $store, $second, 2, 2 );
 analysis_store_same( array( 3, 5 ), $ids( $page ), 'a page starts after the cursor' );
 analysis_store_same( 5, $page['next_after_id'], 'a full page names its cursor' );

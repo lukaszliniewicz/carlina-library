@@ -480,7 +480,7 @@ foreach (
 }
 
 // Formats without metadata, and unknown formats. The files only need to exist.
-foreach ( array( 'djvu', 'mobi', 'azw3', 'cbz', 'cbr', 'fb2', 'image', 'text' ) as $format ) {
+foreach ( array( 'djvu', 'cbz', 'cbr', 'fb2', 'image', 'text' ) as $format ) {
 	metadata_assert_same(
 		array(
 			'state'       => 'analysed',
@@ -500,6 +500,104 @@ metadata_assert_same(
 	$extract( null, 'x' ),
 	'An unknown format.'
 );
+
+// MOBI and AZW3.
+require __DIR__ . '/fixtures/kindle-book.php';
+$png  = (string) base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC' );
+$told = array(
+	100 => array( 'Author, Ann', 'Bo Writer', 'Unknown' ),
+	101 => 'Press',
+	103 => '<p>About &amp; it</p>',
+	104 => '0-306-40615-2',
+	106 => '2001-02-03T00:00:00+00:00',
+	113 => 'B00ABCD123',
+	201 => pack( 'N', 1 ),
+	503 => 'A Title',
+	524 => 'eng',
+);
+$book = kindle_book( $told, array( 'an image', $png ) );
+foreach ( array( 'mobi', 'azw3' ) as $format ) {
+	$result = $extract( $format, $book );
+	metadata_assert_same(
+		array(
+			'title'       => 'A Title',
+			'authors'     => array( array( 'name' => 'Ann Author' ), array( 'name' => 'Bo Writer' ) ),
+			'language'    => 'en',
+			'publisher'   => 'Press',
+			'published'   => '2001-02-03',
+			'description' => 'About & it',
+			'isbn'        => array( '9780306406157' ),
+			'identifiers' => array(
+				array(
+					'scheme' => 'isbn',
+					'value'  => '0-306-40615-2',
+				),
+				array(
+					'scheme' => 'mobi-asin',
+					'value'  => 'B00ABCD123',
+				),
+			),
+			'has_cover'   => true,
+		),
+		array_diff_key( $result['metadata'], array( 'origins' => 1 ) ),
+		"What a {$format} says of itself."
+	);
+	metadata_assert_same( array( 'epub' ), array_values( array_unique( $result['metadata']['origins'] ) ), 'As of any e-book.' );
+}
+file_put_contents( "{$root}/book.mobi", $book );
+metadata_assert_same( $png, Free_Library_Kindle_File::cover( "{$root}/book.mobi" ), 'Its cover.' );
+
+$only = static fn( string $bytes ): array => $extract( 'mobi', $bytes )['metadata'];
+metadata_assert_same(
+	array(
+		'title'     => 'Header name',
+		'origins'   => array(
+			'title'     => 'epub',
+			'has_cover' => 'epub',
+		),
+		'has_cover' => false,
+	),
+	$only( kindle_book( $told, array(), array( 'exth' => false ) ) ),
+	'Without fields there is the name in the header, and it is said that there is no cover.'
+);
+foreach ( array( 0x0415 => 'pl', 0x0809 => 'en', 0 => null, 0x7F => null ) as $locale => $language_of_book ) {
+	metadata_assert_same( $language_of_book, $only( kindle_book( array( 503 => 'T' ), array(), array( 'locale' => $locale ) ) )['language'] ?? null, "The older number of a language: {$locale}." );
+}
+metadata_assert_same( 'en', $only( kindle_book( $told, array(), array( 'locale' => 0x0415 ) ) )['language'], 'A language that is named goes first.' );
+metadata_assert_same( 'Zażółć', $only( kindle_book( array( 503 => 'Zażółć' ) ) )['title'], 'A title in UTF-8.' );
+metadata_assert_same( 'Müller’s', $only( kindle_book( array( 503 => "M\xFCller\x92s" ), array(), array( 'encoding' => 1252 ) ) )['title'], 'A title in the older encoding.' );
+metadata_assert_same( false, isset( $only( kindle_book( array( 113 => '123e4567-e89b-12d3-a456-426614174000' ) ) )['identifiers'] ), 'A number that a program made up is no identifier.' );
+foreach ( array( 1, 2 ) as $encryption ) {
+	metadata_assert_same( array( 'failed', 'encrypted', null ), array_values( $extract( 'azw3', kindle_book( $told, array(), array( 'encryption' => $encryption ) ) ) ), 'A copy-protected book is said to be one.' );
+}
+
+// Nothing in the file is believed before it is checked.
+foreach (
+	array(
+		'none is named'                    => array( pack( 'N', 0xFFFFFFFF ), array( 'an image', $png ) ),
+		'a record that is not there'       => array( pack( 'N', 7 ), array( 'an image', $png ) ),
+		'a number of the wrong length'     => array( "\1", array( 'an image', $png ) ),
+		'a cover larger than any is'       => array( pack( 'N', 1 ), array( 'an image', str_repeat( 'x', Free_Library_Kindle_File::MAX_COVER_BYTES + 1 ) ) ),
+	) as $what => list( $number, $records )
+) {
+	metadata_assert_same( false, $only( kindle_book( array( 201 => $number ), $records ) )['has_cover'], "No cover: {$what}." );
+}
+metadata_assert_same( array( 'failed', 'invalid_file', null ), array_values( $extract( 'mobi', 'x' ) ), 'No such file.' );
+metadata_assert_same( array( 'failed', 'invalid_file', null ), array_values( $extract( 'mobi', str_repeat( "\xFF", 500 ) ) ), 'Lengths beyond the file.' );
+for ( $length = 0, $all = strlen( $book ); $length < $all; $length += 7 ) {
+	$result = $extract( 'mobi', substr( $book, 0, $length ) );
+	metadata_assert_same( true, in_array( $result['state'], array( 'analysed', 'failed' ), true ), "A file cut at {$length}." );
+}
+mt_srand( 7 );
+for ( $round = 0; $round < 400; $round++ ) {
+	$damaged = $book;
+	for ( $byte = 0; $byte < 6; $byte++ ) {
+		$damaged[ mt_rand( 60, 700 ) ] = chr( mt_rand( 0, 255 ) );
+	}
+	$result = $extract( 'mobi', $damaged );
+	metadata_assert_same( true, in_array( $result['state'], array( 'analysed', 'failed' ), true ), 'A damaged file.' );
+}
+unlink( "{$root}/book.mobi" );
 
 // A real EPUB with a cover: nothing is stored.
 $epub     = static function ( string $package ) use ( $root ): string {

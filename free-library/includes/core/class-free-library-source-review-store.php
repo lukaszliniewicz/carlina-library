@@ -44,7 +44,7 @@ final class Free_Library_Source_Review_Store {
 	const MAX_SEARCH_LENGTH     = 200;
 	const SEARCH_CHUNK          = 500;
 	const DECIDE_SECONDS        = 10;
-	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added', 'by_agent', 'drafts' );
+	const FILTERS               = array( 'to_review', 'other_format', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added', 'by_agent', 'drafts' );
 	const ACTIONS               = array( 'skip', 'ignore', 'restore', 'accept', 'attach', 'take_back', 'publish' );
 	/** Actions that lead to items, and so ask for the right to create them. */
 	const ITEM_ACTIONS = array( 'accept', 'attach', 'take_back' );
@@ -1100,15 +1100,17 @@ final class Free_Library_Source_Review_Store {
 	 * @return array<string,string>
 	 */
 	private static function static_filters(): array {
-		$open = "p.proposal_state = 'open'";
+		$open         = "p.proposal_state = 'open'";
+		$other_format = Free_Library_Source_Work_Payload::other_format_condition( 'p.payload' );
 		return array(
-			'to_review'  => "{$open} AND p.proposal_kind IN ( 'new_work', 'new_version' )",
-			'in_library' => "{$open} AND p.proposal_kind = 'known_work'",
-			'copies'     => "{$open} AND p.proposal_kind = 'duplicate_file'",
-			'check'      => "{$open} AND INSTR( p.payload, '\"needs_check\":true' ) > 0",
-			'skipped'    => "p.proposal_state = 'deferred'",
-			'all_open'   => $open,
-			'added'      => "p.proposal_state IN ( 'accepted', 'applied' )",
+			'to_review'    => "{$open} AND p.proposal_kind IN ( 'new_work', 'new_version' ) AND NOT ( {$other_format} )",
+			'other_format' => "{$open} AND p.proposal_kind IN ( 'new_work', 'new_version' ) AND ( {$other_format} )",
+			'in_library'   => "{$open} AND p.proposal_kind = 'known_work'",
+			'copies'       => "{$open} AND p.proposal_kind = 'duplicate_file'",
+			'check'        => "{$open} AND INSTR( p.payload, '\"needs_check\":true' ) > 0",
+			'skipped'      => "p.proposal_state = 'deferred'",
+			'all_open'     => $open,
+			'added'        => "p.proposal_state IN ( 'accepted', 'applied' )",
 		);
 	}
 

@@ -16,6 +16,7 @@ foreach (
 		'Free_Library_Bounded_Native_Command'    => dirname( __DIR__ ) . '/services/class-free-library-bounded-native-command.php',
 		'Free_Library_PDF_Outline_Extractor'     => dirname( __DIR__ ) . '/services/class-free-library-pdf-outline-extractor.php',
 		'Free_Library_EPUB_Extractor'            => dirname( __DIR__ ) . '/services/class-free-library-epub-extractor.php',
+		'Free_Library_Kindle_File'               => __DIR__ . '/class-free-library-kindle-file.php',
 		'Free_Library_Person_Name'               => __DIR__ . '/class-free-library-person-name.php',
 		'Free_Library_Source_Page_Text'          => __DIR__ . '/class-free-library-source-page-text.php',
 		'Free_Library_Source_Page_Excerpt'       => __DIR__ . '/class-free-library-source-page-excerpt.php',
@@ -35,6 +36,8 @@ unset( $free_library_class, $free_library_file );
  * nor tool messages reach the result.
  */
 final class Free_Library_Source_File_Metadata {
+	/** Formats of a Kindle, which describe a book alike. */
+	const KINDLE_FORMATS = array( 'mobi', 'azw3' );
 	/** Largest stand-alone OPF read. */
 	const MAX_OPF_BYTES = Free_Library_EPUB_Extractor::MAX_XML_BYTES;
 	/** Most members an EPUB may list. */
@@ -108,6 +111,9 @@ final class Free_Library_Source_File_Metadata {
 			if ( 'pdf' === $format ) {
 				return self::from_pdf( $path, $runner );
 			}
+			if ( in_array( $format, self::KINDLE_FORMATS, true ) ) {
+				return self::from_kindle( $path );
+			}
 			return self::result( 'analysed', null, array() );
 		} catch ( Throwable $exception ) {
 			return self::result( 'failed', 'invalid_file' );
@@ -144,6 +150,27 @@ final class Free_Library_Source_File_Metadata {
 		$has_cover = in_array( 'cover_storage_unavailable', array_column( $extracted['warnings'], 'code' ), true );
 		$metadata  = self::put( $metadata, 'has_cover', $has_cover, 'epub' );
 		$metadata  = self::excerpt( $metadata, Free_Library_EPUB_Extractor::read_text( $path ) );
+		return self::result( 'analysed', null, self::bounded( $metadata ) );
+	}
+
+	/**
+	 * Read what a MOBI or AZW3 says of itself.
+	 *
+	 * The origin is that of an EPUB: the e-book itself. Whether there is a cover is always
+	 * said, which tells a file that was read from one of the time when these were not.
+	 *
+	 * @param string $path Native path.
+	 * @return array{state:string,reason_code:string|null,metadata:array<string,mixed>|null}
+	 */
+	private static function from_kindle( string $path ): array {
+		$book = Free_Library_Kindle_File::read( $path );
+		if ( null === $book ) {
+			return self::result( 'failed', 'invalid_file' );
+		}
+		if ( $book['protected'] ) {
+			return self::result( 'failed', 'encrypted' );
+		}
+		$metadata = self::put( self::from_package( $book['metadata'], 'epub' ), 'has_cover', null !== $book['cover'], 'epub' );
 		return self::result( 'analysed', null, self::bounded( $metadata ) );
 	}
 

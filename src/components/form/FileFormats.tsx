@@ -117,6 +117,8 @@ const FileFormats = ({
               { value: 'pdf', label: 'PDF' },
               { value: 'epub', label: 'EPUB' },
               { value: 'mobi', label: 'MOBI' },
+              { value: 'azw3', label: 'AZW3' },
+              { value: 'djvu', label: 'DjVu' },
               { value: 'audio', label: __('Audio', 'free-library') },
               { value: 'video', label: __('Video', 'free-library') },
               { value: 'other', label: __('Other', 'free-library') },
