@@ -1834,7 +1834,7 @@ msgstr ""
 
 #: free-library/includes/free-library-activity-presentation.php:211
 #: free-library/includes/services/class-free-library-translation-review-item-view.php:127
-#: src/components/browse/CatalogueBar.tsx:160
+#: src/components/browse/CatalogueBar.tsx:161
 #: src/components/details/details.ts:145
 #: src/components/form/RelatedMaterials.tsx:480
 #: src/components/form/StructureBuilder.tsx:404
@@ -7813,7 +7813,7 @@ msgid "There is no such version."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-translation-review-item-view.php:127
-#: src/components/browse/CatalogueBar.tsx:158
+#: src/components/browse/CatalogueBar.tsx:159
 #: src/components/CollectionView.tsx:318
 #: src/components/details/details.ts:123
 #: src/components/form/StructureBuilder.tsx:381
@@ -8509,7 +8509,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/AuthorProfile.tsx:306
-#: src/components/AuthorsList.tsx:187
+#: src/components/AuthorsList.tsx:189
 #: src/components/item-view/ItemContributors.tsx:63
 msgid "View profile"
 msgstr ""
@@ -8546,8 +8546,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/AuthorsList.tsx:78
-#: src/components/browse/CatalogueBar.tsx:179
-#: src/components/browse/CatalogueBar.tsx:184
+#: src/components/browse/CatalogueBar.tsx:180
+#: src/components/browse/CatalogueBar.tsx:185
 msgid "Sort"
 msgstr ""
 
@@ -8574,7 +8574,7 @@ msgstr ""
 
 #. translators: %d: number of works.
 #. translators: %d: number of works that credit a person.
-#: src/components/AuthorsList.tsx:171
+#: src/components/AuthorsList.tsx:172
 #: src/components/modals/merge/MergeChanges.tsx:97
 #: src/components/sharing/SharedPage.tsx:111
 #, js-format
@@ -8583,15 +8583,15 @@ msgid_plural "%d works"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/AuthorsList.tsx:179
+#: src/components/AuthorsList.tsx:180
 msgid "No works"
 msgstr ""
 
-#: src/components/AuthorsList.tsx:198
+#: src/components/AuthorsList.tsx:200
 msgid "No authors found matching your search."
 msgstr ""
 
-#: src/components/AuthorsList.tsx:205
+#: src/components/AuthorsList.tsx:207
 msgid "Author pages"
 msgstr ""
 
@@ -8599,7 +8599,7 @@ msgstr ""
 #. translators: 1: this page, 2: number of pages.
 #. translators: 1: current pending page, 2: total pages.
 #. translators: 1: current page number, 2: total number of pages.
-#: src/components/AuthorsList.tsx:211
+#: src/components/AuthorsList.tsx:213
 #: src/components/invitations/InvitationsManager.tsx:335
 #: src/components/manage/LinksManager.tsx:213
 #: src/components/manage/ModerationQueue.tsx:222
@@ -8610,7 +8610,7 @@ msgstr ""
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: src/components/AuthorsList.tsx:223
+#: src/components/AuthorsList.tsx:225
 #: src/components/editions/WaitingEditions.tsx:210
 #: src/components/invitations/InvitationsManager.tsx:331
 #: src/components/manage/LinksManager.tsx:209
@@ -8621,7 +8621,7 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: src/components/AuthorsList.tsx:231
+#: src/components/AuthorsList.tsx:233
 #: src/components/Browse.tsx:758
 #: src/components/editions/WaitingEditions.tsx:224
 #: src/components/invitations/InvitationsManager.tsx:345
@@ -8725,75 +8725,75 @@ msgstr ""
 msgid "Show results"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:59
+#: src/components/browse/CatalogueBar.tsx:60
 msgid "How to search"
 msgstr ""
 
 #. translators: %s: keys such as Ctrl+K.
-#: src/components/browse/CatalogueBar.tsx:87
+#: src/components/browse/CatalogueBar.tsx:88
 #, js-format
 msgid "%s brings you to the search field."
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:113
+#: src/components/browse/CatalogueBar.tsx:114
 msgid "Relevance"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:114
+#: src/components/browse/CatalogueBar.tsx:115
 msgid "Recently added"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:115
+#: src/components/browse/CatalogueBar.tsx:116
 msgid "Earliest added"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:116
+#: src/components/browse/CatalogueBar.tsx:117
 msgid "Title (A-Z)"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:117
+#: src/components/browse/CatalogueBar.tsx:118
 msgid "Title (Z-A)"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:118
+#: src/components/browse/CatalogueBar.tsx:119
 #: src/components/MyRating.tsx:54
 #: src/components/MyRating.tsx:58
 msgid "My rating"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:122
+#: src/components/browse/CatalogueBar.tsx:123
 msgid "Use words together, \"a quoted phrase\", or -word to exclude a term."
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:131
+#: src/components/browse/CatalogueBar.tsx:132
 #: src/components/highlights/HighlightsSection.tsx:291
 msgid "Cards"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:132
+#: src/components/browse/CatalogueBar.tsx:133
 #: src/components/PublicCollectionsList.tsx:100
 msgid "List"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:141
+#: src/components/browse/CatalogueBar.tsx:142
 #: src/components/item-view/ItemNotFound.tsx:50
 msgid "Search library…"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:146
+#: src/components/browse/CatalogueBar.tsx:147
 #: src/components/item-view/ItemNotFound.tsx:49
 msgid "Search library"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:153
+#: src/components/browse/CatalogueBar.tsx:154
 msgid "Search in"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:157
+#: src/components/browse/CatalogueBar.tsx:158
 msgid "All Fields"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:159
+#: src/components/browse/CatalogueBar.tsx:160
 #: src/components/manage/sources/importWords.ts:9
 #: src/components/modals/ArticleSearchModal.tsx:82
 #: src/components/modals/BookSearchModal.tsx:103
@@ -8804,7 +8804,7 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:164
+#: src/components/browse/CatalogueBar.tsx:165
 #: src/components/details/DetailsDialog.tsx:146
 #: src/components/item-view/ItemNotFound.tsx:57
 #: src/components/manage/FilesManager.tsx:488
@@ -8816,7 +8816,7 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: src/components/browse/CatalogueBar.tsx:178
+#: src/components/browse/CatalogueBar.tsx:179
 #, js-format
 msgid "Sort: %s"
 msgstr ""
