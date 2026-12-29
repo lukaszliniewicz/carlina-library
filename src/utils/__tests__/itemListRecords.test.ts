@@ -81,7 +81,9 @@ test('allows empty PHP terms, nullable database metadata and deliberately redact
 
 test('says that a work is a draft only where the answer does', () => {
     expect(firstItem([itemFixture({ status: 'draft' })]).status).toBe('draft');
-    expect(firstItem([itemFixture({ status: undefined })])).not.toHaveProperty('status');
+    const silent = itemFixture();
+    delete silent.status;
+    expect(firstItem([silent])).not.toHaveProperty('status');
 });
 
 test('preserves raw access-level text without inventing an enum or normalizing authority', () => {
