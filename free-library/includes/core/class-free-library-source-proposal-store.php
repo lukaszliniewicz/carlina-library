@@ -545,13 +545,16 @@ final class Free_Library_Source_Proposal_Store {
 		if ( null === $source_id ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
-		$open   = "COALESCE(SUM(CASE WHEN proposal_state = 'open' AND proposal_kind = %s THEN 1 ELSE 0 END), 0)";
-		$row    = $this->row(
-			"SELECT {$open} AS new_work, {$open} AS known_work, {$open} AS new_version, {$open} AS duplicate_file, COALESCE(SUM(CASE WHEN proposal_state = 'deferred' THEN 1 ELSE 0 END), 0) AS deferred, COALESCE(SUM(CASE WHEN proposal_state = 'accepted' THEN 1 ELSE 0 END), 0) AS accepted, COALESCE(SUM(CASE WHEN proposal_state = 'applied' THEN 1 ELSE 0 END), 0) AS applied, (SELECT COUNT(*) FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} t ON t.id = r.proposal_id WHERE t.source_id = %d AND r.reservation_state = 'withdrawing') AS withdrawing, (SELECT COUNT(DISTINCT folder_fingerprint) FROM {$tables['analyses']} WHERE source_id = %d AND needs_grouping = 1) AS folders_waiting FROM {$tables['proposals']} WHERE source_id = %d",
+		$other        = Free_Library_Source_Work_Payload::other_format_condition( 'payload' );
+		$open         = "COALESCE(SUM(CASE WHEN proposal_state = 'open' AND proposal_kind = %s THEN 1 ELSE 0 END), 0)";
+		$takeable     = "COALESCE(SUM(CASE WHEN proposal_state = 'open' AND proposal_kind = %s AND NOT ( {$other} ) THEN 1 ELSE 0 END), 0)";
+		$other_format = "COALESCE(SUM(CASE WHEN proposal_state = 'open' AND proposal_kind IN ( 'new_work', 'new_version' ) AND ( {$other} ) THEN 1 ELSE 0 END), 0)";
+		$row          = $this->row(
+			"SELECT {$takeable} AS new_work, {$open} AS known_work, {$takeable} AS new_version, {$open} AS duplicate_file, {$other_format} AS other_format, COALESCE(SUM(CASE WHEN proposal_state = 'deferred' THEN 1 ELSE 0 END), 0) AS deferred, COALESCE(SUM(CASE WHEN proposal_state = 'accepted' THEN 1 ELSE 0 END), 0) AS accepted, COALESCE(SUM(CASE WHEN proposal_state = 'applied' THEN 1 ELSE 0 END), 0) AS applied, (SELECT COUNT(*) FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} t ON t.id = r.proposal_id WHERE t.source_id = %d AND r.reservation_state = 'withdrawing') AS withdrawing, (SELECT COUNT(DISTINCT folder_fingerprint) FROM {$tables['analyses']} WHERE source_id = %d AND needs_grouping = 1) AS folders_waiting FROM {$tables['proposals']} WHERE source_id = %d",
 			array_merge( self::KINDS, array( $source_id, $source_id, $source_id ) )
 		);
 		$counts = array();
-		foreach ( array_merge( self::KINDS, array( 'deferred', 'accepted', 'applied', 'withdrawing', 'folders_waiting' ) ) as $key ) {
+		foreach ( array_merge( self::KINDS, array( 'other_format', 'deferred', 'accepted', 'applied', 'withdrawing', 'folders_waiting' ) ) as $key ) {
 			$count = is_array( $row ) ? self::count_int( $row[ $key ] ?? null ) : null;
 			if ( null === $count ) {
 				return self::failure( 'transient_failure', 'unavailable' );

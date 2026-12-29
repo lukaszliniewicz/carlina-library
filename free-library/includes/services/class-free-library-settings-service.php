@@ -35,7 +35,7 @@ final class Free_Library_Settings_Service {
 	const MAX_TEXT_LENGTH       = 2048;
 	const MAX_MIMETYPE_LENGTH   = 8192;
 
-	const DEFAULT_ENCRYPTION_MIMETYPES = "application/pdf\napplication/epub+zip\ntext/plain\napplication/rtf\napplication/vnd.oasis.opendocument.text\napplication/vnd.openxmlformats-officedocument.wordprocessingml.document\napplication/msword\napplication/vnd.openxmlformats-officedocument.presentationml.presentation\napplication/vnd.ms-powerpoint";
+	const DEFAULT_ENCRYPTION_MIMETYPES = "application/pdf\napplication/epub+zip\ntext/plain\napplication/rtf\napplication/vnd.oasis.opendocument.text\napplication/vnd.openxmlformats-officedocument.wordprocessingml.document\napplication/msword\napplication/vnd.openxmlformats-officedocument.presentationml.presentation\napplication/vnd.ms-powerpoint\napplication/x-mobipocket-ebook\napplication/vnd.amazon.mobi8-ebook\nimage/vnd.djvu";
 
 	/**
 	 * Public setting keys mapped to existing WordPress option names.

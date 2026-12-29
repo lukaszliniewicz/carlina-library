@@ -225,7 +225,7 @@ final class Free_Library_Source_Cover_Service {
 			return $kept;
 		}
 		// A PDF on another server is not fetched to draw its page each time, nor is a file that is just being read again.
-		if ( $embedded && 'epub' !== $object['format'] && 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
+		if ( $embedded && ! in_array( $object['format'], array( 'epub', 'mobi', 'azw3' ), true ) && 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
 			return array( 'state' => 'none' );
 		}
 		$image = $this->from_file(
@@ -287,7 +287,7 @@ final class Free_Library_Source_Cover_Service {
 	 * Take the image out of a proven file and measure it.
 	 *
 	 * @param string $path     Native path.
-	 * @param bool   $embedded Whether the file is an EPUB.
+	 * @param bool   $embedded Whether the file is an e-book.
 	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|null
 	 */
 	private static function image( string $path, bool $embedded ): ?array {
@@ -300,7 +300,7 @@ final class Free_Library_Source_Cover_Service {
 		);
 		try {
 			if ( $embedded ) {
-				$bytes = Free_Library_EPUB_Extractor::read_cover( $path )['bytes'] ?? null;
+				$bytes = Free_Library_Source_Cover_Store::inside( $path );
 			} else {
 				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A bounded local read.
 				$bytes = file_get_contents( $path, false, null, 0, self::MAX_BYTES + 1 );

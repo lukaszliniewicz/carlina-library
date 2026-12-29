@@ -24370,3 +24370,14 @@ msgstr "ページに分ける"
 #: src/components/manage/LibrarySettings.tsx:474
 msgid "Go on while you scroll"
 msgstr "スクロールで続きを表示"
+
+#: src/components/manage/sources/proposalWords.tsx:20
+msgid "In another format"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:358
+#, js-format
+msgid "%s in a format that the Library does not take"
+msgid_plural "%s in formats that the Library does not take"
+msgstr[0] ""

@@ -794,12 +794,17 @@ $world = new Proposal_Store_World();
 foreach ( range( 1, 6 ) as $id ) {
 	$world->file( $id, "books/{$id}-title.pdf" );
 }
+$world->file( 9, 'books/7-only.cbz' );
+$world->file( 10, 'books/8-version.cbz' );
+$world->file( 11, 'books/9-known.cbz' );
 $world->counted();
 $world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_kind = 'known_work' WHERE id = 2" );
 $world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_kind = 'new_version' WHERE id = 3" );
 $world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_kind = 'duplicate_file' WHERE id = 4" );
 $world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'deferred' WHERE id = 5" );
 $world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'accepted' WHERE id = 6" );
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_kind = 'new_version' WHERE payload LIKE '%\"8-version.cbz\"%'" );
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_kind = 'known_work' WHERE payload LIKE '%\"9-known.cbz\"%'" );
 $world->file( 7, 'more/a.pdf' );
 $world->file( 8, 'more/b.pdf' );
 $counts = static function ( string $uuid ) use ( $world ): array {
@@ -810,20 +815,27 @@ $counts = static function ( string $uuid ) use ( $world ): array {
 		)
 	);
 };
+$by_kind = $counts( '11111111-1111-4111-8111-111111111111' )['counts'];
 proposal_store_same(
 	array(
 		'new_work'        => 1,
-		'known_work'      => 1,
+		'known_work'      => 2,
 		'new_version'     => 1,
 		'duplicate_file'  => 1,
+		'other_format'    => 2,
 		'deferred'        => 1,
 		'accepted'        => 1,
 		'applied'         => 0,
 		'withdrawing'     => 0,
 		'folders_waiting' => 1,
 	),
-	$counts( '11111111-1111-4111-8111-111111111111' )['counts'],
-	'open proposals by kind, deferred ones and waiting folders'
+	$by_kind,
+	'open proposals by kind, another format, deferred ones and waiting folders'
+);
+proposal_store_same(
+	(int) $world->column( "SELECT COUNT(*) FROM wp_free_library_source_proposals WHERE source_id = 1 AND proposal_state = 'open'" )[0],
+	$by_kind['new_work'] + $by_kind['known_work'] + $by_kind['new_version'] + $by_kind['duplicate_file'] + $by_kind['other_format'],
+	'the kinds and another format add up to all open proposals'
 );
 proposal_store_same( 0, array_sum( $counts( '22222222-2222-4222-8222-222222222222' )['counts'] ), 'a source without proposals counts zero' );
 proposal_store_same( 'not_found', $counts( '33333333-3333-4333-8333-333333333333' )['reason_code'], 'an unknown source has no counts' );

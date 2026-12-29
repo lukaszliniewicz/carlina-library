@@ -805,7 +805,7 @@ final class Free_Library_Item_File_Cover_Recovery {
  *     expected_sha256: string,
  *     file_name?: string
  * }
- * @phpstan-type SupportedFileExtension 'pdf'|'epub'|'mobi'|'mp3'|'m4a'|'m4b'|'mp4'|'txt'|'html'|'vtt'|'jpg'|'jpeg'|'png'|'gif'|'webp'|'wav'|'ogg'|'oga'|'opus'|'flac'|''
+ * @phpstan-type SupportedFileExtension 'pdf'|'epub'|'mobi'|'azw3'|'djvu'|'mp3'|'m4a'|'m4b'|'mp4'|'txt'|'html'|'vtt'|'jpg'|'jpeg'|'png'|'gif'|'webp'|'wav'|'ogg'|'oga'|'opus'|'flac'|''
  * @phpstan-type PreviewRename array{
  *     preview:true,
  *     dry_run:true,
@@ -3690,7 +3690,7 @@ class Free_Library_Item_File_Service {
 	 * @return SupportedFileExtension Supported extension or '' when unresolved.
 	 */
 	public static function expected_extension( $file_type, $current_filename = '' ) {
-		$supported = array( 'pdf', 'epub', 'mobi', 'mp3', 'm4a', 'm4b', 'mp4', 'txt', 'html', 'vtt', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'wav', 'ogg', 'oga', 'opus', 'flac' );
+		$supported = array( 'pdf', 'epub', 'mobi', 'azw3', 'djvu', 'mp3', 'm4a', 'm4b', 'mp4', 'txt', 'html', 'vtt', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'wav', 'ogg', 'oga', 'opus', 'flac' );
 		$token     = strtolower( trim( (string) $file_type ) );
 		if ( false !== strpos( $token, ';' ) ) {
 			$parts = explode( ';', $token, 2 );
@@ -3702,6 +3702,8 @@ class Free_Library_Item_File_Service {
 			'application/epub'               => 'epub',
 			'application/x-epub+zip'         => 'epub',
 			'application/x-mobipocket-ebook' => 'mobi',
+			'application/vnd.amazon.mobi8-ebook' => 'azw3',
+			'image/vnd.djvu'                 => 'djvu',
 			'audio/mpeg'                     => 'mp3',
 			'audio/mp3'                      => 'mp3',
 			'audio/mp4'                      => 'm4a',

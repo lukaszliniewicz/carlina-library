@@ -287,8 +287,8 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 			'full_hash'          => $read['full_hash'],
 		);
 		$previous = $item['previous'];
-		// A touched file: the same bytes keep what was found in them.
-		if ( null !== $previous && 'analysed' === $previous['state'] && null === $previous['reason_code'] && Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION === $previous['analyser_version'] && $read['size'] === $previous['size_bytes'] && $read['sample_fingerprint'] === $previous['sample_fingerprint'] && null !== $read['full_hash'] && $read['full_hash'] === $previous['full_hash'] ) {
+		// A touched file: the same bytes keep what was found in them. A MOBI or AZW3 is quickly read again, and has to be when nothing was.
+		if ( null !== $previous && ! in_array( $previous['format'], Free_Library_Source_File_Metadata::KINDLE_FORMATS, true ) && 'analysed' === $previous['state'] && null === $previous['reason_code'] && Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION === $previous['analyser_version'] && $read['size'] === $previous['size_bytes'] && $read['sample_fingerprint'] === $previous['sample_fingerprint'] && null !== $read['full_hash'] && $read['full_hash'] === $previous['full_hash'] ) {
 			return array(
 				'state'       => 'analysed',
 				'reason_code' => null,

@@ -113,7 +113,7 @@ const EditTypeModal = ({
         !!mediaType.trim() &&
         validTypeCustomFields(customFields.map(({ value }) => value));
     const formats: Readonly<Record<string, readonly string[]>> = {
-        document: ['pdf', 'epub', 'mobi', 'txt', 'docx', 'ppt', 'pptx'],
+        document: ['pdf', 'epub', 'mobi', 'azw3', 'djvu', 'txt', 'docx', 'ppt', 'pptx'],
         video: ['mp4', 'mov', 'avi', 'mkv', 'webm'],
         audio: ['mp3', 'wav', 'ogg', 'm4a'],
         image: ['jpg', 'jpeg', 'png', 'webp', 'tiff'],

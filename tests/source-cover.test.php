@@ -108,6 +108,7 @@ require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
 $includes = dirname( __DIR__ ) . '/free-library/includes/';
 require_once $includes . 'services/class-free-library-source-cover-service.php';
 require_once __DIR__ . '/fixtures/source-local-opener.php';
+require_once __DIR__ . '/fixtures/kindle-book.php';
 require_once $includes . 'rest-api/class-free-library-rest-source-proposals-controller.php';
 
 function cover_same( mixed $expected, mixed $actual, string $message ): void {
@@ -243,6 +244,11 @@ cover_same(
 	$service->read( $in( $book ) ),
 	'the cover of an EPUB'
 );
+foreach ( array( 'mobi', 'azw3' ) as $kindle ) {
+	cover_same( $png, $service->read( $in( $file( "with.{$kindle}", kindle_book( array( 201 => pack( 'N', 0 ) ), array( $png ) ) ) ) )['bytes'], "the cover of a {$kindle}" );
+	cover_same( $none, $service->read( $in( $file( "without.{$kindle}", kindle_book( array( 503 => 'Tale' ) ) ) ) ), "a {$kindle} without a cover" );
+}
+cover_same( $none, $service->read( $in( $file( 'fake.mobi', kindle_book( array( 201 => pack( 'N', 0 ) ), array( '<html>not an image</html>' ) ) ) ) ), 'a cover that is no image' );
 cover_same( $none, $service->read( $in( $file( 'without.epub', $epub( null ) ) ) ), 'an EPUB without a cover' );
 cover_same( $none, $service->read( $in( $file( 'broken.epub', 'PK not a book' ) ) ), 'a damaged EPUB' );
 cover_same( array( "{$root}/tmp", array() ), array( sys_get_temp_dir(), glob( "{$root}/tmp/*" ) ), 'no temporary file is left' );

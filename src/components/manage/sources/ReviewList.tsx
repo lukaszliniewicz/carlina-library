@@ -371,10 +371,14 @@ export function ReviewList({
         ? filter !== 'copies' && filter !== 'in_library'
         : chosen.some((row) => row.kind !== 'duplicate_file');
 
-    // The works of a list have no copies, and most libraries have no agent.
+    // The works of a list have no copies, and most libraries have no agent or other formats.
     const offered = (each: ReviewPlace['filter']) =>
         !(each === 'copies' && imported) &&
-        !((each === 'by_agent' || each === 'drafts') && filter !== each && !list?.counts[each]);
+        !(
+            (each === 'by_agent' || each === 'drafts' || each === 'other_format') &&
+            filter !== each &&
+            !list?.counts[each]
+        );
 
     const action = (name: ProposalAction, text: string, className: string) => (
         <button

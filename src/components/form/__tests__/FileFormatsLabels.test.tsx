@@ -79,6 +79,8 @@ test('common format and video variant labels are translated while proper nouns s
         'PDF',
         'EPUB',
         'MOBI',
+        'AZW3',
+        'DjVu',
         'fr[Audio]',
         'fr[Video]',
         'fr[Other]',

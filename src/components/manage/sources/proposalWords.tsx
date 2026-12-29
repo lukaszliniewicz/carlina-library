@@ -17,6 +17,7 @@ import { count, inLocale, size } from './sourceWords';
 export const filterLabel = (filter: ReviewFilter): string =>
     ({
         to_review: __('To review', 'free-library'),
+        other_format: __('In another format', 'free-library'),
         in_library: __('Perhaps in the Library', 'free-library'),
         copies: __('Copies', 'free-library'),
         check: __('Worth a look', 'free-library'),

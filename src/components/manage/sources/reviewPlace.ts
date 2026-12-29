@@ -4,6 +4,7 @@
  */
 export const REVIEW_FILTERS = [
     'to_review',
+    'other_format',
     'in_library',
     'copies',
     'check',

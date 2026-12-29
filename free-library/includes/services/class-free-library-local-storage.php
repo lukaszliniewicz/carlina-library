@@ -474,6 +474,10 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 		return array(
 			'pdf'  => array( 'application/pdf' ),
 			'epub' => array( 'application/epub+zip', 'application/zip', 'application/x-zip-compressed' ),
+			'mobi' => array( 'application/x-mobipocket-ebook' ),
+			// The same container as MOBI, which is what PHP calls it.
+			'azw3' => array( 'application/x-mobipocket-ebook' ),
+			'djvu' => array( 'image/vnd.djvu' ),
 			'zip'  => array( 'application/zip', 'application/x-zip-compressed' ),
 			'docx' => array( 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip', 'application/x-zip-compressed' ),
 			'doc'  => array( 'application/msword', 'application/cdfv2', 'application/x-ole-storage' ),

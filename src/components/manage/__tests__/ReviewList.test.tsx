@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import SourcesManager from '../SourcesManager';
 import { createProposalsClient, type Proposal } from '../sources/proposalsClient';
-import { doneSentence, isDraft } from '../sources/proposalWords';
+import { doneSentence, filterLabel, isDraft } from '../sources/proposalWords';
 import { placeParams, readPlace } from '../sources/reviewPlace';
 
 interface Call {
@@ -44,6 +44,11 @@ jest.mock('../../../utils/libraryRestTransport', () => ({
 
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 const uuid = (number: number) => `${String(number).padStart(8, '0')}-0000-4000-8000-000000000000`;
+const ALLOWED_FORMATS = ['epub', 'pdf'];
+const inOtherFormat = (each: Proposal) =>
+    ['new_work', 'new_version'].includes(each.kind) &&
+    each.files.length > 0 &&
+    each.files.every((file) => !ALLOWED_FORMATS.includes(file.format));
 const work = (number: number, changes: Partial<Proposal> = {}): Proposal => ({
     id: uuid(number),
     revision: 1,
@@ -138,7 +143,9 @@ class Server {
         return this.works.filter((each) => {
             const open = each.state === 'open';
             const kinds: Record<string, boolean> = {
-                to_review: open && ['new_work', 'new_version'].includes(each.kind),
+                to_review:
+                    open && ['new_work', 'new_version'].includes(each.kind) && !inOtherFormat(each),
+                other_format: open && inOtherFormat(each),
                 in_library: open && each.kind === 'known_work',
                 copies: open && each.kind === 'duplicate_file',
                 check: open && each.needs_check,
@@ -174,9 +181,10 @@ class Server {
             const search = query.get('search') ?? '';
             const found = this.under(query.get('filter')!, search);
             const start = (Number(query.get('page')) - 1) * 50;
-            const names = 'to_review in_library copies check by_agent skipped drafts added'.split(
-                ' ',
-            );
+            const names =
+                'to_review other_format in_library copies check by_agent skipped drafts added'.split(
+                    ' ',
+                );
             return {
                 data: {
                     total: found.length,
@@ -260,6 +268,9 @@ const sourcesAnswer = (server: Server) => ({
                 known_work: 0,
                 new_version: 0,
                 duplicate_file: 0,
+                other_format: server.works.filter(
+                    (each) => each.state === 'open' && inOtherFormat(each),
+                ).length,
                 deferred: server.works.filter((each) => each.state === 'deferred').length,
                 accepted: 0,
                 applied: 0,
@@ -447,6 +458,57 @@ test('in a library of one’s own, going straight into the catalogue comes first
     } finally {
         delete mockSettings.own_use;
     }
+});
+
+test('works in another format have their own filter and stay out of to review', async () => {
+    const comic = (name: string) => ({ name, format: 'cbz', size_bytes: 1000, problem: null });
+    const server = new Server([
+        work(1, { title: 'Only a comic', files: [comic('only.cbz')] }),
+        work(2, {
+            title: 'Mixed Book',
+            files: [
+                comic('mixed.cbz'),
+                { name: 'mixed.pdf', format: 'pdf', size_bytes: 1000, problem: null },
+            ],
+        }),
+        work(3),
+        work(4),
+        work(5, { title: 'Known comic', kind: 'known_work', files: [comic('known.cbz')] }),
+    ]);
+    await show(server);
+    expect(titles()).toEqual(['Mixed Book', 'Work 3', 'Work 4']);
+    expect(control('button', 'To review 3')).toBeTruthy();
+    expect(control('button', 'In another format 1')).toBeTruthy();
+    await press('In another format 1');
+    expect(address).toContain('filter=other_format');
+    expect(titles()).toEqual(['Only a comic']);
+    await press('To review 3');
+    await press('Add all 3 as drafts');
+    expect(server.works.find((each) => each.id === uuid(1))?.state).toBe('open');
+    expect(server.works.find((each) => each.id === uuid(2))?.state).toBe('accepted');
+    await press('In another format 1');
+    expect(titles()).toEqual(['Only a comic']);
+});
+
+test('the filter for another format shows only when it has works or is chosen', async () => {
+    const server = new Server([work(1)]);
+    await show(server);
+    expect(
+        [...host.querySelectorAll('button')]
+            .map(named)
+            .some((name) => name.startsWith('In another format')),
+    ).toBe(false);
+    await act(async () => goTo(`/manage?tab=sources&review=${SOURCE}&filter=other_format`));
+    await settle();
+    expect(control('button', 'In another format 0')).toBeTruthy();
+    expect(host.textContent).toContain('Nothing here.');
+});
+
+test('the review filter names another format', () => {
+    expect(filterLabel('other_format')).toBe('In another format');
+    expect(readPlace(new URLSearchParams(`review=${SOURCE}&filter=other_format`))?.filter).toBe(
+        'other_format',
+    );
 });
 
 test('the credit names the authors, else the editors or translators, and the others follow', async () => {

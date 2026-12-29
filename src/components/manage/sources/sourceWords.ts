@@ -322,7 +322,12 @@ export function stateSentence(source: Source): string {
 /** What the scans of a source found, once it is at rest. */
 export function foundSentence(source: Source): string {
     if (isBusy(source)) return '';
-    const { new_work: fresh, new_version: versions, known_work: known } = source.proposals;
+    const {
+        new_work: fresh,
+        new_version: versions,
+        known_work: known,
+        other_format: other,
+    } = source.proposals;
     const copies = source.proposals.duplicate_file;
     const parts: string[] = [];
     if (fresh + versions)
@@ -344,6 +349,19 @@ export function foundSentence(source: Source): string {
                     'free-library',
                 ),
                 count(known),
+            ),
+        );
+    if (other)
+        parts.push(
+            sprintf(
+                /* translators: %s: number of works. */
+                _n(
+                    '%s in a format that the Library does not take',
+                    '%s in formats that the Library does not take',
+                    other,
+                    'free-library',
+                ),
+                count(other),
             ),
         );
     if (copies)

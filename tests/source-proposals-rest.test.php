@@ -318,6 +318,8 @@ $answers  = array();
 $page     = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'all_open', 'source' => '' ) );
 proposal_store_same( 200, $page->status, 'the list is read' );
 proposal_store_same( array( 'total', 'rows', 'counts', 'adding', 'up_to_id' ), array_keys( $page->data ), 'its shape' );
+proposal_store_same( 0, $page->data['counts']['other_format'], 'the counts name works in another format' );
+proposal_store_same( 0, $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'other_format' ) )->data['total'], 'the filter for works in another format is accepted' );
 $rows = $by_title( $page->data['rows'] );
 proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder', 'title', 'title_from_file_name', 'file_title', 'authors', 'contributors', 'tags', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'series_index', 'container', 'volume', 'issue', 'pages', 'edition', 'place', 'imported', 'edited', 'checked', 'looked_up', 'files', 'cover', 'matches', 'version_of', 'copy_of', 'needs_check', 'ignored', 'draft', 'returned' ), array_keys( $rows['Scanned Notes'] ), 'the shape of a row' );
 proposal_store_same( array( array( 'hidden' => true, 'reason' => 'isbn' ) ), $rows['Scanned Notes']['matches'], 'an item the person may not see is only hidden' );

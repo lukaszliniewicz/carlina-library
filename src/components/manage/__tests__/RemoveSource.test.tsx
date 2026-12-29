@@ -46,6 +46,7 @@ const source = (changes: Partial<Source> = {}): Source => ({
         known_work: 0,
         new_version: 0,
         duplicate_file: 0,
+        other_format: 0,
         deferred: 0,
         accepted: 0,
         applied: 0,
