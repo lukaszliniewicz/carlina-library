@@ -158,8 +158,11 @@ it('says how many works there are of each person', async () => {
         ]),
     );
     await render();
-    const said = Array.from(mount.querySelectorAll('h2')).map(
-        (name) => /(?:\d+|No) works?/.exec(name.parentElement?.textContent ?? '')?.[0],
+    const said = Array.from(mount.querySelectorAll('h2')).map((name) =>
+        Array.from(
+            name.parentElement?.querySelectorAll('p') ?? [],
+            (line) => line.textContent,
+        ).find((line) => / works?$/.test(line ?? '')),
     );
     // Where the answer does not say, neither does the card.
     expect(said).toEqual(['1 work', '1204 works', 'No works', undefined]);
