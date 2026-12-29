@@ -4259,7 +4259,8 @@ class Free_Library_LMS_Projection_Service {
 		}
 		$binding = get_object_vars( $rows[0] );
 		foreach ( array( 'id', 'item_id', 'youtube_video_version_id', 'subtitle_version_id' ) as $field ) {
-			if ( ( ! is_int( $binding[ $field ] ?? null ) && ! is_string( $binding[ $field ] ?? null ) ) || (int) $binding[ $field ] < 1 || (string) (int) $binding[ $field ] !== (string) $binding[ $field ] ) {
+			// Media of a course may belong to no item: its item_id is 0.
+			if ( ( ! is_int( $binding[ $field ] ?? null ) && ! is_string( $binding[ $field ] ?? null ) ) || (int) $binding[ $field ] < ( 'item_id' === $field ? 0 : 1 ) || (string) (int) $binding[ $field ] !== (string) $binding[ $field ] ) {
 				return $this->database_error( 'library_projection_caption_binding_read_failed', 'Could not lock the target caption binding.' );
 			}
 		}
@@ -4375,7 +4376,7 @@ class Free_Library_LMS_Projection_Service {
 					return $this->published_caption_source_changed();
 				}
 				foreach ( array( 'item_id', 'youtube_video_version_id', 'subtitle_version_id' ) as $field ) {
-					if ( ! isset( $row[ $field ], $requirement[ $field ] ) || ( ! is_int( $row[ $field ] ) && ! is_string( $row[ $field ] ) ) || (int) $row[ $field ] < 1 || (string) (int) $row[ $field ] !== (string) $row[ $field ] || (int) $row[ $field ] !== (int) $requirement[ $field ] ) {
+					if ( ! isset( $row[ $field ], $requirement[ $field ] ) || ( ! is_int( $row[ $field ] ) && ! is_string( $row[ $field ] ) ) || (int) $row[ $field ] < ( 'item_id' === $field ? 0 : 1 ) || (string) (int) $row[ $field ] !== (string) $row[ $field ] || (int) $row[ $field ] !== (int) $requirement[ $field ] ) {
 						return $this->published_caption_source_changed();
 					}
 				}
@@ -5123,7 +5124,8 @@ class Free_Library_LMS_Projection_Service {
 			if ( ! is_array( $video ) || ( ! is_int( $video['item_id'] ?? null ) && ! is_string( $video['item_id'] ?? null ) ) || (string) (int) $video['item_id'] !== (string) $video['item_id'] || ! is_string( $video['version_role'] ?? null ) ) {
 				return $this->published_caption_source_changed();
 			}
-			if ( (int) $video['item_id'] < 1 || (int) ( $requirement['item_id'] ?? 0 ) !== (int) $video['item_id'] || 'ready' !== ( $video['readiness_status'] ?? '' ) || 'youtube' !== ( $video['source_type'] ?? '' ) || ! in_array( sanitize_key( $video['version_role'] ), array( 'main', 'dub' ), true ) || ( $video['source_value'] ?? null ) !== ( $requirement['youtube_video_id'] ?? null ) ) {
+			// A course video may belong to no item. It has to be the item it was captured with, also when that is none.
+			if ( (int) $video['item_id'] < 0 || ! isset( $requirement['item_id'] ) || (int) $requirement['item_id'] !== (int) $video['item_id'] || 'ready' !== ( $video['readiness_status'] ?? '' ) || 'youtube' !== ( $video['source_type'] ?? '' ) || ! in_array( sanitize_key( $video['version_role'] ), array( 'main', 'dub' ), true ) || ( $video['source_value'] ?? null ) !== ( $requirement['youtube_video_id'] ?? null ) ) {
 				return $this->published_caption_source_changed();
 			}
 		}
@@ -5344,7 +5346,7 @@ class Free_Library_LMS_Projection_Service {
 		if ( null !== $admitted_rows && ( ! is_array( $subtitle ) || ( ! is_int( $subtitle['item_id'] ?? null ) && ! is_string( $subtitle['item_id'] ?? null ) ) || (string) (int) $subtitle['item_id'] !== (string) $subtitle['item_id'] || ! is_string( $subtitle['version_role'] ?? null ) || ! is_string( $subtitle['file_type'] ?? null ) || ! is_string( $subtitle['language_code'] ?? null ) || ! is_string( $subtitle['timeline_group'] ?? null ) || ! is_string( $subtitle['source_hash'] ?? null ) ) ) {
 			return $this->published_caption_source_changed();
 		}
-		if ( null !== $admitted_rows && ( (int) $subtitle['item_id'] < 1 || ( $subtitle['source_type'] ?? null ) !== ( $requirement['subtitle_source_type'] ?? null ) || ( $subtitle['source_value'] ?? null ) !== ( $requirement['subtitle_source_value'] ?? null ) ) ) {
+		if ( null !== $admitted_rows && ( (int) $subtitle['item_id'] < 0 || ( $subtitle['source_type'] ?? null ) !== ( $requirement['subtitle_source_type'] ?? null ) || ( $subtitle['source_value'] ?? null ) !== ( $requirement['subtitle_source_value'] ?? null ) ) ) {
 			return $this->published_caption_source_changed();
 		}
 		if ( ! $this->is_deferred_canonical_subtitle( $subtitle, $requirement['source_hash'] ?? '' ) ) {
