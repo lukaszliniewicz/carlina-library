@@ -7,6 +7,7 @@
 @import './components/appearance/controls.css';
 @import './components/appearance/catalogue.css';
 @import './components/appearance/catalogue-layout.css';
+@import './components/appearance/catalogue-bar.css';
 @import './components/appearance/faux-cover.css';
 @import './components/appearance/cover.css';
 @import './display/eink.css';

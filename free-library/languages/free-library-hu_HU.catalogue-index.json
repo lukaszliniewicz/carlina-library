@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.198",
   "locale": "hu_HU",
-  "po_sha256": "b15d0006ba236189b40749d70ebbe219ffa388fb5f09f6dc1ff91446910e50e1",
+  "po_sha256": "304a755b68b8fa31537f01094b233eb62084b2ec8311ae8e3b977ca37f602ecb",
   "nplurals": 2,
   "entries": [
     {
@@ -692,6 +692,23 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült betölteni a katalógusfordításokat. A meglévő módosításokat alább megőriztük.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "02c6618097",
+      "msgctxt": null,
+      "msgid": "%s brings you to the search field.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: keys such as Ctrl+K."
+      ],
+      "files": [
+        "src/components/browse/CatalogueBar.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s: ugrás a keresőmezőhöz.",
       "msgstr_plural": null
     },
     {
@@ -1965,19 +1982,6 @@
       ],
       "flags": [],
       "msgstr": "Folyóiratszám",
-      "msgstr_plural": null
-    },
-    {
-      "id": "08b05a8354",
-      "msgctxt": null,
-      "msgid": "Card View",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/Browse.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Kártyanézet",
       "msgstr_plural": null
     },
     {
@@ -3471,6 +3475,19 @@
       ],
       "flags": [],
       "msgstr": "Jelenleg sötét.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0faa5688da",
+      "msgctxt": null,
+      "msgid": "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "A név helyén egy jel, egy elveszett betű vagy egy olyan szó áll, mint az „Administrator”. Javítsa a Szerzők oldalon.",
       "msgstr_plural": null
     },
     {
@@ -6436,6 +6453,19 @@
       ],
       "flags": [],
       "msgstr": "oldalak",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e10da2705",
+      "msgctxt": null,
+      "msgid": "The people whose work is in the library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Akiknek a művei megtalálhatók a könyvtárban.",
       "msgstr_plural": null
     },
     {
@@ -15884,19 +15914,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "48627bdf5d",
-      "msgctxt": null,
-      "msgid": "List View",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/Browse.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Listanézet",
-      "msgstr_plural": null
-    },
-    {
       "id": "4862f96c48",
       "msgctxt": null,
       "msgid": "Any Language",
@@ -17452,23 +17469,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "4f8a46b8f4",
-      "msgctxt": null,
-      "msgid": "The people whose work is in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: name of the library."
-      ],
-      "files": [
-        "src/components/AuthorsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "Azok, akiknek a munkái itt megtalálhatók: %s.",
-      "msgstr_plural": null
-    },
-    {
       "id": "4f8fb56a70",
       "msgctxt": null,
       "msgid": "%d contributor",
@@ -18204,6 +18204,19 @@
       ],
       "flags": [],
       "msgstr": "Ennek az elemnek a saját nyelvén nem lehet javaslatot tenni.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5295dc172b",
+      "msgctxt": null,
+      "msgid": "How to search",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/CatalogueBar.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Keresési tippek",
       "msgstr_plural": null
     },
     {
@@ -21844,6 +21857,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "63c61fa129",
+      "msgctxt": null,
+      "msgid": "No works",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nincs mű",
+      "msgstr_plural": null
+    },
+    {
       "id": "63c9f5a6b2",
       "msgctxt": null,
       "msgid": "This is not a number of this register. Please check it for a typing mistake.",
@@ -23198,6 +23224,19 @@
       ],
       "flags": [],
       "msgstr": "Mások elemeinek törlése",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6a750b30ea",
+      "msgctxt": null,
+      "msgid": "Most works first",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Legtöbb mű elöl",
       "msgstr_plural": null
     },
     {
@@ -36139,6 +36178,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a54e98bfb0",
+      "msgctxt": null,
+      "msgid": "People whose name is not one",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "Személyek, akiknek a neve nem név",
+      "msgstr_plural": null
+    },
+    {
       "id": "a5545e4a71",
       "msgctxt": null,
       "msgid": "Invalid item ID for media attachment.",
@@ -40370,6 +40422,21 @@
       ],
       "flags": [],
       "msgstr": "Szűrés címke szerint",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b9406c3468",
+      "msgctxt": null,
+      "msgid": "Sort: %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/CatalogueBar.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Rendezés: %s",
       "msgstr_plural": null
     },
     {

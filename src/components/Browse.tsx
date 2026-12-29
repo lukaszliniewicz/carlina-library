@@ -3,7 +3,7 @@ import AppearanceSurface from './appearance/AppearanceSurface';
 import { useInitialViewReady } from '../hooks/useInitialViewReady';
 import { useState, useEffect, useCallback, useId, useMemo, useRef } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
     cataloguePage,
     cataloguePageNumbers,
@@ -12,6 +12,7 @@ import {
 } from '../utils/catalogueNavigation';
 import ItemCard from './ItemCard';
 import CataloguePageLink from './CataloguePageLink';
+import CatalogueBar from './browse/CatalogueBar';
 import HighlightsSection from './highlights/HighlightsSection';
 import EmbedModal from './modals/EmbedModal';
 import ContentsSearchResults from './contents-entries/ContentsSearchResults';
@@ -34,7 +35,6 @@ import { useSettings } from '../contexts/SettingsContext';
 import { recommendationsAreUsed } from '../utils/recommendationsUse';
 import Icon from './Icon';
 import { CatalogueResultsSkeleton } from './ui/Skeleton';
-import SearchField from './ui/SearchField';
 import { useDebounce } from '../hooks/useDebounce';
 import { useTaxonomyRegistry } from '../hooks/useTaxonomyRegistry';
 import { useLibraryRegistryRead } from '../hooks/useLibraryRegistryRead';
@@ -64,7 +64,7 @@ interface BrowseProps {
 
 const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
     const displayPolicy = useDisplayPolicy();
-    const [einkView, setEinkView] = useState<FilterState['viewMode']>('compact');
+    const [einkView, setEinkView] = useState<FilterState['viewMode']>('default');
     const settings = useSettings();
     const localizationEnabled =
         isRecord(settings.features) && settings.features.localization === true;
@@ -440,87 +440,6 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
         filters.drafts,
     ].filter(Boolean).length;
 
-    const renderBrowseOptions = (variant: 'mobile' | 'desktop') => {
-        const isMobile = variant === 'mobile';
-
-        return (
-            <div
-                className={
-                    isMobile
-                        ? 'space-y-4 rounded-lg border fl-border-border fl-bg-surface p-3 shadow-sm lg:hidden'
-                        : 'hidden flex-wrap items-center gap-3 lg:flex lg:w-auto'
-                }
-            >
-                <div className="flex w-full items-center justify-between md:w-auto md:justify-start">
-                    <span className="me-2 flex-shrink-0 text-xs font-bold uppercase fl-text-muted">
-                        {__('Sort', 'free-library')}
-                    </span>
-                    <div className="relative min-w-0 flex-grow md:flex-grow-0">
-                        <select
-                            aria-label={__('Sort', 'free-library')}
-                            value={`${filters.sortBy}-${filters.sortOrder}`}
-                            onChange={(event) => {
-                                const [sortBy, sortOrder] = event.target.value.split('-');
-                                if (sortBy === undefined || sortOrder === undefined) return;
-                                setFilters((prev) => ({ ...prev, sortBy, sortOrder }));
-                            }}
-                            className="block h-11 w-full min-w-0 rounded-md fl-border-control-border fl-bg-surface px-8 py-0 text-center text-sm [text-align-last:center] shadow-sm focus:fl-border-focus focus:outline-none focus:fl-ring-focus"
-                        >
-                            <option value="search_relevance-desc">
-                                {__('Relevance', 'free-library')}
-                            </option>
-                            <option value="date_created-desc">
-                                {__('Recently added', 'free-library')}
-                            </option>
-                            <option value="date_created-asc">
-                                {__('Earliest added', 'free-library')}
-                            </option>
-                            <option value="title-asc">{__('Title (A-Z)', 'free-library')}</option>
-                            <option value="title-desc">{__('Title (Z-A)', 'free-library')}</option>
-                            {settings.personal_ratings && (
-                                <option value="my_rating-desc">
-                                    {__('My rating', 'free-library')}
-                                </option>
-                            )}
-                        </select>
-                        <Icon
-                            name="arrow-down-alt2"
-                            className="pointer-events-none absolute end-2 top-1/2 mt-[0.5px] -translate-y-1/2 fl-text-text"
-                        />
-                    </div>
-                </div>
-
-                {!isMobile && <div className="mx-2 h-6 border-s fl-border-control-border" />}
-
-                <div
-                    data-display-segmented=""
-                    className="flex w-full gap-1 rounded-lg border fl-border-control-border fl-bg-surface p-1 shadow-sm md:w-auto"
-                >
-                    <button
-                        type="button"
-                        onClick={() => selectViewMode('default')}
-                        className={`flex flex-1 items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors md:flex-none ${viewMode === 'default' ? 'fl-bg-sunken fl-text-link shadow-sm' : 'fl-text-muted hover:fl-bg-sunken hover:fl-text-text'}`}
-                        title={__('Card View', 'free-library')}
-                        aria-pressed={viewMode === 'default'}
-                    >
-                        <Icon name="grid-view" className="me-1.5" />
-                        <span>{__('Cards', 'free-library')}</span>
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => selectViewMode('compact')}
-                        className={`flex flex-1 items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors md:flex-none ${viewMode === 'compact' ? 'fl-bg-sunken fl-text-link shadow-sm' : 'fl-text-muted hover:fl-bg-sunken hover:fl-text-text'}`}
-                        title={__('List View', 'free-library')}
-                        aria-pressed={viewMode === 'compact'}
-                    >
-                        <Icon name="menu" className="me-1.5" />
-                        <span>{__('List', 'free-library')}</span>
-                    </button>
-                </div>
-            </div>
-        );
-    };
-
     const filterPanel = (
         <FilterPanel
             showHeading={isDesktop}
@@ -570,74 +489,46 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                         aria-label={__('Catalogue filters', 'free-library')}
                         className="fl-catalogue-sidebar"
                     >
-                        {settings.is_logged_in && (
-                            <Link
-                                to="/my-library"
-                                className="mb-5 flex items-center gap-2 rounded-lg border fl-border-border px-4 py-3 font-medium fl-text-link hover:fl-bg-sunken"
-                            >
-                                <Icon name="bookmark" />
-                                {__('My Library', 'free-library')}
-                            </Link>
-                        )}
                         {filterPanel}
                     </aside>
                 )}
                 <div className="fl-catalogue-main min-w-0">
                     <div className="mb-8 space-y-6">
                         <CatalogueIntro />
-                        {/* Search Bar */}
-                        <form
-                            className="fl-bg-surface p-2 rounded-lg shadow-sm border fl-border-border flex flex-col sm:flex-row gap-2"
-                            role="search"
-                            onSubmit={(event) => {
-                                event.preventDefault();
+                        <CatalogueBar
+                            filters={filters}
+                            view={viewMode}
+                            ratings={settings.personal_ratings === true}
+                            onKeyword={(value) => handleFilterChange('keyword', value)}
+                            onSearchIn={(value) => handleFilterChange('searchIn', value)}
+                            onSubmit={() => {
                                 if (activeKeyword === filters.keyword) fetchItems();
                                 else setSubmittedKeyword(filters.keyword);
                             }}
+                            onSort={(sortBy, sortOrder) =>
+                                setFilters((previous) => ({ ...previous, sortBy, sortOrder }))
+                            }
+                            onView={selectViewMode}
                         >
-                            <SearchField
-                                shellClassName="flex-grow"
-                                inputClassName="border-none focus:ring-0 py-2.5 fl-text-text fl-placeholder-muted sm:text-sm"
-                                placeholder={__('Search library…', 'free-library')}
-                                value={filters.keyword}
-                                onChange={(e) => handleFilterChange('keyword', e.target.value)}
-                                type="search"
-                                aria-label={__('Search library', 'free-library')}
-                                aria-describedby="fl-search-help"
-                                maxLength={200}
-                            />
-
-                            <div className="border-s fl-border-border hidden sm:block h-6 self-center mx-2"></div>
-
-                            <div className="w-full sm:w-auto flex-shrink-0 min-w-[140px]">
-                                <select
-                                    aria-label={__('Search in', 'free-library')}
-                                    className="block w-full border-none focus:ring-0 py-2.5 fl-text-muted sm:text-sm bg-transparent cursor-pointer"
-                                    value={filters.searchIn}
-                                    onChange={(e) => handleFilterChange('searchIn', e.target.value)}
+                            {!isDesktop && (
+                                <button
+                                    ref={filterTrigger}
+                                    type="button"
+                                    aria-haspopup="dialog"
+                                    aria-expanded={isAdvancedFiltersOpen}
+                                    className="fl-bar-button fl-bar-filters"
+                                    onClick={() => setIsAdvancedFiltersOpen(true)}
                                 >
-                                    <option value="all">{__('All Fields', 'free-library')}</option>
-                                    <option value="title">{__('Title', 'free-library')}</option>
-                                    <option value="author">{__('Author', 'free-library')}</option>
-                                    <option value="description">
-                                        {__('Description', 'free-library')}
-                                    </option>
-                                </select>
-                            </div>
-
-                            <button
-                                type="submit"
-                                className="fl-bg-action hover:fl-bg-action-hover fl-text-on-action px-6 py-2 rounded-md font-medium text-sm transition-colors shadow-sm"
-                            >
-                                {__('Search', 'free-library')}
-                            </button>
-                        </form>
-                        <p id="fl-search-help" className="text-xs fl-text-muted">
-                            {__(
-                                'Use words together, \"a quoted phrase\", or -word to exclude a term.',
-                                'free-library',
+                                    <Icon name="filter" />
+                                    {__('Filters', 'free-library')}
+                                    {activeFilterCount > 0 && (
+                                        <span className="rounded-full px-2 py-0.5 text-xs font-bold fl-bg-selection fl-text-link">
+                                            {activeFilterCount}
+                                        </span>
+                                    )}
+                                </button>
                             )}
-                        </p>
+                        </CatalogueBar>
 
                         {!isRecommendationView &&
                             currentPage === 1 &&
@@ -661,49 +552,6 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
 
                         <div className="mb-4">
                             <QuickFilters onApplyParams={handleQuickFilter} filters={filters} />
-                        </div>
-
-                        <div className="space-y-4">
-                            {/* Controls Bar */}
-                            <div className="fl-browse-controls flex flex-col items-stretch justify-between gap-3 rounded-lg border fl-border-border fl-bg-sunken p-2 sm:p-3 lg:flex-row lg:items-center">
-                                <div className="flex items-center w-full lg:hidden">
-                                    <button
-                                        ref={filterTrigger}
-                                        type="button"
-                                        aria-haspopup="dialog"
-                                        className={`
-                                    inline-flex w-full items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition-all focus-visible:ring-2 focus-visible:fl-ring-focus md:w-auto
-                                    ${
-                                        isAdvancedFiltersOpen
-                                            ? 'fl-bg-action fl-text-on-action fl-border-action shadow-md ring-2 fl-ring-focus'
-                                            : 'fl-bg-surface fl-text-text fl-border-control-border hover:fl-bg-sunken hover:fl-border-control-border'
-                                    }
-                                `}
-                                        aria-expanded={isAdvancedFiltersOpen}
-                                        onClick={() =>
-                                            setIsAdvancedFiltersOpen(!isAdvancedFiltersOpen)
-                                        }
-                                    >
-                                        <Icon name="filter" className="me-2" />
-                                        {__('Filters', 'free-library')}
-                                        {activeFilterCount > 0 && (
-                                            <span className="ms-2 fl-bg-selection fl-text-link text-xs font-bold px-2 py-0.5 rounded-full">
-                                                {activeFilterCount}
-                                            </span>
-                                        )}
-                                        <Icon
-                                            name={
-                                                isAdvancedFiltersOpen
-                                                    ? 'arrow-up-alt2'
-                                                    : 'arrow-down-alt2'
-                                            }
-                                            className="ms-2 opacity-50"
-                                        />
-                                    </button>
-                                </div>
-
-                                {renderBrowseOptions('desktop')}
-                            </div>
                         </div>
                     </div>
 
@@ -937,7 +785,6 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                     className="fl-catalogue-drawer"
                 >
                     {filterPanel}
-                    <div className="mt-4">{renderBrowseOptions('mobile')}</div>
                     <button
                         type="button"
                         className="mt-4 w-full rounded-md fl-bg-action px-4 py-3 font-medium fl-text-on-action"

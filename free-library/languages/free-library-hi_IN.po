@@ -4486,17 +4486,9 @@ msgstr "शीर्षक (A-Z)"
 msgid "Title (Z-A)"
 msgstr "शीर्षक (Z-A)"
 
-#: src/components/Browse.tsx:388
-msgid "Card View"
-msgstr "कार्ड व्यू"
-
 #: src/components/Browse.tsx:392 src/components/highlights/HighlightsSection.tsx:261
 msgid "Cards"
 msgstr "कार्ड"
-
-#: src/components/Browse.tsx:398
-msgid "List View"
-msgstr "सूची व्यू"
 
 #: src/components/Browse.tsx:402 src/components/PublicCollectionsList.tsx:77
 msgid "List"
@@ -23973,12 +23965,6 @@ msgstr "इस लाइब्रेरी में व्यक्तिगत
 msgid "You are invited to %s. Open this address to make your account:"
 msgstr "आपको %s में आमंत्रित किया गया है। अपना खाता बनाने के लिए यह पता खोलें:"
 
-#. translators: %s: name of the library.
-#: src/components/AuthorsList.tsx:65
-#, js-format
-msgid "The people whose work is in the %s."
-msgstr "वे लोग जिनका काम %s में है।"
-
 #: src/components/Browse.tsx:482 src/components/MyRating.tsx:54
 #: src/components/MyRating.tsx:58
 msgid "My rating"
@@ -24429,3 +24415,38 @@ msgstr "कैटलॉग में यह थोड़ी देर बाद 
 #: src/components/FoldersPage.tsx:307
 msgid "Not all sources could be read."
 msgstr "सभी स्रोत पढ़े नहीं जा सके।"
+
+#: src/components/AuthorsList.tsx:62
+msgid "The people whose work is in the library."
+msgstr "वे लोग जिनकी कृतियाँ लाइब्रेरी में हैं।"
+
+#: src/components/AuthorsList.tsx:87
+msgid "Most works first"
+msgstr "सबसे ज़्यादा कृतियाँ पहले"
+
+#: src/components/AuthorsList.tsx:179
+msgid "No works"
+msgstr "कोई कृति नहीं"
+
+#: src/components/browse/CatalogueBar.tsx:55
+msgid "How to search"
+msgstr "खोजने का तरीका"
+
+#. translators: %s: keys such as Ctrl+K.
+#: src/components/browse/CatalogueBar.tsx:83
+#, js-format
+msgid "%s brings you to the search field."
+msgstr "%s आपको खोज फ़ील्ड पर ले जाता है।"
+
+#: src/components/browse/CatalogueBar.tsx:174
+#, js-format
+msgid "Sort: %s"
+msgstr "क्रम: %s"
+
+#: src/components/manage/doctor/doctorWords.ts:67
+msgid "People whose name is not one"
+msgstr "लोग जिनका नाम असल में नाम नहीं है"
+
+#: src/components/manage/doctor/doctorWords.ts:68
+msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
+msgstr "जहाँ नाम होना चाहिए, वहाँ कोई चिह्न, खोया हुआ अक्षर या “Administrator” जैसा शब्द है। इसे “लेखक” में ठीक करें।"

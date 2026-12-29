@@ -1,0 +1,181 @@
+/* One bar: the search field takes what the order and the view leave. */
+.fl-browse-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem;
+    border: 1px solid var(--iarf-appearance-border);
+    border-radius: 0.625rem;
+    background: var(--iarf-appearance-surface);
+}
+.fl-bar-search {
+    display: flex;
+    flex: 1 1 22rem;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+}
+.fl-bar-field {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.fl-bar-search > .fl-bar-scope {
+    flex: 0 0 auto;
+    width: auto;
+    border-inline-start: 1px solid var(--iarf-appearance-border);
+}
+.free-library-app-scope .fl-bar-search :is(input, select) {
+    height: 2.75rem;
+    background: transparent;
+    box-shadow: none;
+}
+.fl-bar-options {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+}
+.free-library-app-scope .fl-bar-button {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--iarf-appearance-muted);
+    font-size: 0.875rem;
+    line-height: 1;
+}
+.free-library-app-scope .fl-bar-button:hover {
+    background: var(--iarf-appearance-sunken);
+    color: var(--iarf-appearance-text);
+}
+.free-library-app-scope .fl-bar-submit {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.free-library-app-scope .fl-bar-submit:focus-visible {
+    position: static;
+    width: auto;
+    height: 2.75rem;
+    padding: 0 0.875rem;
+    border-radius: 0.375rem;
+    background: var(--iarf-appearance-action);
+    color: var(--iarf-appearance-on-action);
+    font-size: 0.875rem;
+    clip-path: none;
+}
+.fl-bar-sort {
+    position: relative;
+    min-width: 0;
+}
+.fl-bar-sort-symbol {
+    display: none;
+}
+.fl-bar-views {
+    display: flex;
+    gap: 0.25rem;
+}
+@media (max-width: 639px) {
+    .fl-browse-controls,
+    .fl-bar-options {
+        align-items: stretch;
+    }
+    .fl-bar-options {
+        flex: 1 1 100%;
+        flex-wrap: nowrap;
+    }
+    .fl-bar-options > .fl-bar-sort {
+        flex: 1 1 auto;
+    }
+    .free-library-app-scope .fl-bar-sort select {
+        padding-inline: 1.5rem;
+        text-overflow: ellipsis;
+    }
+    /* Beside the filters and the order there is no room for two more words. */
+    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-views .fl-bar-word {
+        display: none;
+    }
+    [data-free-library-display='eink'] .fl-bar-options {
+        flex-wrap: wrap;
+    }
+}
+/* With a pointer that can rest on them, symbols are enough. E-ink cannot show what comes and goes, and keeps the words. */
+@media (hover: hover) and (pointer: fine) {
+    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-word {
+        display: none;
+    }
+    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-sort {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 0.375rem;
+        color: var(--iarf-appearance-muted);
+    }
+    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-options > .fl-bar-sort {
+        flex: none;
+        margin-inline-start: auto;
+    }
+    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-sort:hover {
+        background: var(--iarf-appearance-sunken);
+        color: var(--iarf-appearance-text);
+    }
+    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-sort:focus-within {
+        outline: 2px solid var(--iarf-appearance-focus);
+        outline-offset: -2px;
+    }
+    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-sort-symbol {
+        display: block;
+    }
+    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-sort-arrow {
+        display: none;
+    }
+    /* The list of orders is the browser's own, opened by a press on the symbol. */
+    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-sort select {
+        position: absolute;
+        inset: 0;
+        padding: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+    .free-library-app-scope [data-hint]:not([data-free-library-display='eink'] *) {
+        position: relative;
+    }
+    .free-library-app-scope
+        [data-hint]:not([data-free-library-display='eink'] *):is(
+            :hover,
+            :focus-visible,
+            :has(:focus-visible)
+        )::after {
+        content: attr(data-hint);
+        position: absolute;
+        inset-block-start: calc(100% + 0.375rem);
+        inset-inline-end: 0;
+        z-index: 30;
+        padding: 0.375rem 0.5rem;
+        border-radius: 0.25rem;
+        background: var(--iarf-appearance-text);
+        color: var(--iarf-appearance-surface);
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.2;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+}

@@ -166,7 +166,7 @@ metadata_assert_same( 50, count( $extract( 'opf', $opf( $many ) )['metadata']['t
 // Oversized and odd strings stay bounded and valid.
 $authors = '';
 for ( $index = 0; $index < 80; $index++ ) {
-	$authors .= '<dc:creator>' . str_repeat( "\u{1F4DA}", 600 ) . $index . '</dc:creator>';
+	$authors .= '<dc:creator>A' . str_repeat( "\u{1F4DA}", 600 ) . $index . '</dc:creator>';
 }
 $identifiers = str_repeat( '<dc:identifier>' . str_repeat( "\u{1F4DA}", 600 ) . '</dc:identifier>', 40 );
 $result      = $extract( 'opf', $opf( '<dc:title>' . str_repeat( "\u{017E}", 900 ) . '</dc:title><dc:description>' . str_repeat( "\u{1F4DA}", 5000 ) . '</dc:description><dc:publisher>a&#9;&#xA0;b&#133;c</dc:publisher>' . $authors . $identifiers ) );
@@ -449,6 +449,13 @@ foreach (
 	metadata_assert_same( $natural, $extract( 'opf', $opf( "<dc:title>T</dc:title><dc:creator>{$given}</dc:creator>" ) )['metadata']['authors'][0]['name'], "The name {$given}" );
 }
 metadata_assert_same( 'Ann Author', $extract( 'pdf', '%PDF', $runner( $ok( "Author:         Author, Ann\n" ) ) )['metadata']['authors'][0]['name'], 'In a PDF too.' );
+foreach ( array( '*', '***', '-', 'Administrator', 'USER', '[Unknown]', 'unknown author', "J\u{FFFD}rgen Author" ) as $given ) {
+	metadata_assert_same( null, $extract( 'opf', $opf( "<dc:title>T</dc:title><dc:creator>{$given}</dc:creator>" ) )['metadata']['authors'] ?? null, "Nobody is called {$given}" );
+	metadata_assert_same( null, $extract( 'pdf', '%PDF', $runner( $ok( "Author:         {$given}\n" ) ) )['metadata']['authors'] ?? null, "Nor in a PDF: {$given}" );
+}
+foreach ( array( 'Plato', 'Q', 'bell hooks', 'Malcolm X', '老子', 'User Friendly Inc.' ) as $given ) {
+	metadata_assert_same( $given, $extract( 'opf', $opf( "<dc:title>T</dc:title><dc:creator>{$given}</dc:creator>" ) )['metadata']['authors'][0]['name'] ?? null, "Somebody may be called {$given}" );
+}
 
 // What is added to a title, and what a program left, in every source.
 foreach (

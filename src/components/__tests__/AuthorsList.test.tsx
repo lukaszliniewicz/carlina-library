@@ -140,28 +140,51 @@ it('requests a bounded page with captured credentials and confirmed page/count m
     expect(text()).toContain('Page 1 of 3');
 });
 
-it('uses current configured presentation and singular/plural contributor counts', async () => {
-    mockSettings.presentation = { catalogue_name: 'Shared shelves', catalogue_summary: '' };
+it('says what the page is in one sentence, whatever the library is called', async () => {
+    mockSettings.presentation = { catalogue_name: "Somebody's Library", catalogue_summary: '' };
     mockResponse.mockResolvedValue(response([author(1)]));
     await render();
-    expect(text()).toContain('The people whose work is in the Shared shelves.');
+    expect(text()).toContain('The people whose work is in the library.');
+    expect(text()).not.toContain("Somebody's Library");
     expect(text()).toContain('1 contributor');
-    delete mockSettings.presentation;
-    await render();
-    expect(text()).not.toContain('Shared shelves');
-    expect(text()).not.toContain('Browse contributors');
-    expect(mockResponse).toHaveBeenCalledTimes(1);
 });
-it('shows the presentation saved to the bootstrap over the static settings context', async () => {
-    mockSettings.presentation = { catalogue_name: 'Stale context', catalogue_summary: '' };
-    window.freeLibrarySettings = {
-        ...mockSettings,
-        presentation: { catalogue_name: 'Saved shelves', catalogue_summary: '' },
-    };
-    mockResponse.mockResolvedValue(response([author(1)]));
+it('says how many works there are of each person', async () => {
+    mockResponse.mockResolvedValue(
+        response([
+            { ...author(1), works: 1 },
+            { ...author(2), works: 1204 },
+            { ...author(3), works: 0 },
+            author(4),
+        ]),
+    );
     await render();
-    expect(text()).toContain('Saved shelves');
-    expect(text()).not.toContain('Stale context');
+    const said = Array.from(mount.querySelectorAll('h2')).map((name) =>
+        Array.from(
+            name.parentElement?.querySelectorAll('p') ?? [],
+            (line) => line.textContent,
+        ).find((line) => / works?$/.test(line ?? '')),
+    );
+    // Where the answer does not say, neither does the card.
+    expect(said).toEqual(['1 work', '1204 works', 'No works', undefined]);
+});
+it('begins again at the first page when the order changes', async () => {
+    mockResponse.mockResolvedValue(response([author(1)], '50'));
+    await render();
+    mockResponse.mockResolvedValue(response([author(25)], '50'));
+    await click('Next');
+    expect(text()).toContain('Page 2 of 3');
+    const order = mount.querySelector('select');
+    if (!order) throw new Error('Missing order.');
+    mockResponse.mockResolvedValue(response([{ ...author(9), works: 40 }], '50'));
+    await act(async () => {
+        order.value = 'works';
+        order.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(mockResponse.mock.calls[2]?.[0].path).toBe(
+        'authors?context=directory&per_page=24&page=1&orderby=works',
+    );
+    expect(text()).toContain('Page 1 of 3');
+    expect(text()).toContain('40 works');
 });
 it('retires the old request during debounce, then uses the normalized search', async () => {
     const old = pending();

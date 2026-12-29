@@ -1405,10 +1405,10 @@ test('Free Library mobile catalogue keeps dense navigation and secondary control
     assert.match(shell, /<Navigation embedded \/>/);
     assert.match(layout, /px-3 py-4/);
     assert.match(navigation, /touch-auto[\s\S]*overflow-x-auto/);
-    assert.match(browse, /renderBrowseOptions = \(variant: 'mobile' \| 'desktop'\)/);
+    // The filters stand at the side of a wide screen; a narrow one opens them from the bar.
     assert.match(
         browse,
-        /renderBrowseOptions\('desktop'\)[\s\S]*isAdvancedFiltersOpen[\s\S]*renderBrowseOptions\('mobile'\)/,
+        /\{isDesktop && \(\s*<aside[\s\S]*\{filterPanel\}[\s\S]*<CatalogueBar[\s\S]*\{!isDesktop && \(\s*<button[\s\S]*setIsAdvancedFiltersOpen\(true\)[\s\S]*<\/CatalogueBar>[\s\S]*\{!isDesktop && \(\s*<Modal[\s\S]*\{filterPanel\}/,
     );
     assert.match(itemView, /flex min-w-0 flex-col[\s\S]*sm:flex-row/);
     assert.match(downloads, /flex flex-col items-stretch[\s\S]*sm:flex-row/);

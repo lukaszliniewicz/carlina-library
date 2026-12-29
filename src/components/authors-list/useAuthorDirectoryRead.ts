@@ -16,6 +16,7 @@ import { AUTHOR_DIRECTORY_PAGE_SIZE, readDirectoryAuthors, readDirectoryTotal } 
 
 export interface DirectoryScope {
     readonly query: string;
+    readonly order: 'name' | 'works';
     readonly restUrl: string;
     readonly session: Readonly<EditorSession>;
 }
@@ -100,6 +101,7 @@ export function useAuthorDirectoryRead(scope: DirectoryScope, settledQuery: stri
                     page: String(request.page),
                 });
                 if (scope.query) query.set('search', scope.query);
+                if (scope.order === 'works') query.set('orderby', 'works');
                 const response = await libraryReadResponse({
                     path: `authors?${query}`,
                     restUrl: scope.restUrl,

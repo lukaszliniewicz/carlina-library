@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.198",
   "locale": "ja",
-  "po_sha256": "33da27b7addea21af32d9cfb901952adcf8bc082a2a7039600c0500b59c6b50e",
+  "po_sha256": "32a44ffd00aaf2c462a22c59ffb14947475dc4923d33426b27594cb9ce961db1",
   "nplurals": 1,
   "entries": [
     {
@@ -692,6 +692,23 @@
       ],
       "flags": [],
       "msgstr": "カタログの翻訳を読み込めませんでした。既存の編集は以下に保持されています。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "02c6618097",
+      "msgctxt": null,
+      "msgid": "%s brings you to the search field.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: keys such as Ctrl+K."
+      ],
+      "files": [
+        "src/components/browse/CatalogueBar.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s で検索欄に移動します。",
       "msgstr_plural": null
     },
     {
@@ -1963,19 +1980,6 @@
       ],
       "flags": [],
       "msgstr": "定期刊行物の号",
-      "msgstr_plural": null
-    },
-    {
-      "id": "08b05a8354",
-      "msgctxt": null,
-      "msgid": "Card View",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/Browse.tsx"
-      ],
-      "flags": [],
-      "msgstr": "カード表示",
       "msgstr_plural": null
     },
     {
@@ -3468,6 +3472,19 @@
       ],
       "flags": [],
       "msgstr": "現在はダークです。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0faa5688da",
+      "msgctxt": null,
+      "msgid": "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "名前があるべき場所に、記号や文字化け、または「Administrator」のような語が入っています。「著者」で修正してください。",
       "msgstr_plural": null
     },
     {
@@ -6431,6 +6448,19 @@
       ],
       "flags": [],
       "msgstr": "ページ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e10da2705",
+      "msgctxt": null,
+      "msgid": "The people whose work is in the library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ライブラリに作品がある人々です。",
       "msgstr_plural": null
     },
     {
@@ -15867,19 +15897,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "48627bdf5d",
-      "msgctxt": null,
-      "msgid": "List View",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/Browse.tsx"
-      ],
-      "flags": [],
-      "msgstr": "リスト表示",
-      "msgstr_plural": null
-    },
-    {
       "id": "4862f96c48",
       "msgctxt": null,
       "msgid": "Any Language",
@@ -17430,23 +17447,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "4f8a46b8f4",
-      "msgctxt": null,
-      "msgid": "The people whose work is in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: name of the library."
-      ],
-      "files": [
-        "src/components/AuthorsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "%sに作品がある人々です。",
-      "msgstr_plural": null
-    },
-    {
       "id": "4f8fb56a70",
       "msgctxt": null,
       "msgid": "%d contributor",
@@ -18181,6 +18181,19 @@
       ],
       "flags": [],
       "msgstr": "アイテム自体の言語には提案できません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5295dc172b",
+      "msgctxt": null,
+      "msgid": "How to search",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/CatalogueBar.tsx"
+      ],
+      "flags": [],
+      "msgstr": "検索のしかた",
       "msgstr_plural": null
     },
     {
@@ -21815,6 +21828,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "63c61fa129",
+      "msgctxt": null,
+      "msgid": "No works",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [],
+      "msgstr": "作品なし",
+      "msgstr_plural": null
+    },
+    {
       "id": "63c9f5a6b2",
       "msgctxt": null,
       "msgid": "This is not a number of this register. Please check it for a typing mistake.",
@@ -23167,6 +23193,19 @@
       ],
       "flags": [],
       "msgstr": "他の人のアイテムを削除",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6a750b30ea",
+      "msgctxt": null,
+      "msgid": "Most works first",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [],
+      "msgstr": "作品の多い順",
       "msgstr_plural": null
     },
     {
@@ -36091,6 +36130,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a54e98bfb0",
+      "msgctxt": null,
+      "msgid": "People whose name is not one",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "名前になっていない人",
+      "msgstr_plural": null
+    },
+    {
       "id": "a5545e4a71",
       "msgctxt": null,
       "msgid": "Invalid item ID for media attachment.",
@@ -40317,6 +40369,21 @@
       ],
       "flags": [],
       "msgstr": "タグで絞り込む",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b9406c3468",
+      "msgctxt": null,
+      "msgid": "Sort: %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/CatalogueBar.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "並べ替え: %s",
       "msgstr_plural": null
     },
     {

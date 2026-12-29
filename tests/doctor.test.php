@@ -577,6 +577,13 @@ same(
 );
 same( array( array( 'people' => array( array( 'id' => 4, 'name' => 'Nobody Uses', 'slug' => 'p4', 'network' => false, 'items' => 0, 'entries' => 0 ) ), 'detail' => array() ) ), rows_of( 'unused_person' ), 'Neither an item nor a list, and no account.' );
 same( 7, doctor()->overview( 0, false )['looked_at']['people'], 'Everybody was looked at.' );
+same( array(), rows_of( 'odd_name' ), 'Everybody has a name.' );
+foreach ( array( 21 => array( '*', 'custom' ), 22 => array( 'Administrator', 'custom' ), 23 => array( "J\u{FFFD}rgen Author", 'custom' ), 24 => array( 'admin', 'network' ), 25 => array( 'Plato', 'custom' ) ) as $id => list( $name, $type ) ) {
+	row( 'authors', array( 'id' => $id, 'name' => $name, 'slug' => "p{$id}", 'author_type' => $type, 'entity_type' => 'person', 'network_user_id' => 'network' === $type ? 5 : 0 ) );
+}
+same( array( 21, 22, 23 ), array_map( static fn( array $row ): int => $row['people'][0]['id'], rows_of( 'odd_name' ) ), 'A name that is none, but not the name of an account.' );
+same( 3, array_column( doctor()->overview( 0, false )['checks'], 'found', 'check' )['odd_name'], 'and how many there are.' );
+$GLOBALS['wpdb']->pdo->exec( 'DELETE FROM wp_free_library_authors WHERE id > 20' );
 $one = doctor()->overview( 1, false );
 same( array( 'items' => 1, 'people' => 0 ), $one['looked_at'], 'One item.' );
 check( ! array_intersect( Free_Library_Doctor::PEOPLE, array_column( $one['checks'], 'check' ) ), 'People are not part of an item.' );

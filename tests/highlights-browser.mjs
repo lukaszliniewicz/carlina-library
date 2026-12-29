@@ -221,7 +221,10 @@ try {
         assert.equal(overflow, false, `Card actions must fit at ${width}px.`);
         await capture(page, `${width}-carousel`);
     }
-    await page.getByRole('button', { name: 'Cards', exact: true }).click();
+    await page
+        .getByRole('group', { name: 'Highlights view' })
+        .getByRole('button', { name: 'Cards', exact: true })
+        .click();
     await page.locator('.fl-highlights-cards').waitFor();
     await capture(page, '320-cards');
     await page.getByRole('button', { name: 'Highlights', exact: true }).click();

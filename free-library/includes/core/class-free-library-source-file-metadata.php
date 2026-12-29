@@ -68,10 +68,8 @@ final class Free_Library_Source_File_Metadata {
 		. ' sna:sn snd:sd som:so sot:st spa:es sqi:sq srd:sc srp:sr ssw:ss sun:su swa:sw swe:sv tah:ty tam:ta tat:tt tel:te'
 		. ' tgk:tg tgl:tl tha:th tib:bo tir:ti ton:to tsn:tn tso:ts tuk:tk tur:tr twi:tw uig:ug ukr:uk urd:ur uzb:uz ven:ve'
 		. ' vie:vi vol:vo wel:cy wln:wa wol:wo xho:xh yid:yi yor:yo zha:za zho:zh zul:zu';
-	/** What programs write where no author is known, Calibre in the language of its user. */
-	const NO_AUTHOR = '/^[<(\[]?(?:unknown|unbekannt|inconnu|desconocido|desconhecido|sconosciuto|onbekend|nieznany|неизвестен|неизвестно)(?: author|er autor)?[>)\]]?$/iu';
-	/** PDF authors that are an account rather than a person: one word with a digit, or a stock name. */
-	const JUNK_AUTHOR = '/^(?:(?=\S*[0-9])\S+|admin(?:istrator)?|user|owner|author|microsoft office user|windows user)$/iu';
+	/** PDF authors that are an account rather than a person: one word with a digit. */
+	const JUNK_AUTHOR = '/^(?=\S*[0-9])\S+$/u';
 
 	/**
 	 * Attested Poppler tools, kept for the next file of the same request.
@@ -193,7 +191,7 @@ final class Free_Library_Source_File_Metadata {
 		$contributors = array();
 		foreach ( $package['authors'] ?? array() as $author ) {
 			$name = Free_Library_Person_Name::natural( self::clean( $author['name'] ?? '', 200 ) );
-			if ( '' === $name || preg_match( self::NO_AUTHOR, $name ) ) {
+			if ( Free_Library_Person_Name::is_nobody( $name ) ) {
 				continue;
 			}
 			// A creator is also a translator or an editor, which is not to be taken for an author.
@@ -285,7 +283,7 @@ final class Free_Library_Source_File_Metadata {
 		$authors = array();
 		foreach ( explode( ';', $fields['Author'] ?? '' ) as $name ) {
 			$name = self::clean( $name, 200 );
-			if ( '' !== $name && count( $authors ) < 50 && ! self::is_leftover( $name ) && ! preg_match( self::JUNK_AUTHOR, $name ) && ! preg_match( self::NO_AUTHOR, $name ) ) {
+			if ( count( $authors ) < 50 && ! Free_Library_Person_Name::is_nobody( $name ) && ! self::is_leftover( $name ) && ! preg_match( self::JUNK_AUTHOR, $name ) ) {
 				$authors[] = array( 'name' => Free_Library_Person_Name::natural( $name ) );
 			}
 		}

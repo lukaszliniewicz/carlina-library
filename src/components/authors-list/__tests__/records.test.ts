@@ -13,6 +13,7 @@ test('admits the minimal public row without changing its stored slug or requirin
             network_user_avatar: '',
             bio: '',
             entity_type: '',
+            works: null,
         },
     ]);
 });
@@ -38,9 +39,20 @@ test.each([undefined, null, false])(
             network_user_avatar: 'https://example.invalid/avatar.jpg',
             bio: '<p>A formatted <em>biography</em>.</p>',
             entity_type: 'organization',
+            works: null,
         });
     },
 );
+
+test.each([
+    [12, 12],
+    [0, 0],
+    [-1, null],
+    ['12', null],
+    [undefined, null],
+])('reads a number of works (%s) as %s', (works, read) => {
+    expect(readDirectoryAuthors([{ ...author, works }])[0]?.works).toBe(read);
+});
 
 test.each([
     { label: 'non-text bio', fields: { bio: {} } },

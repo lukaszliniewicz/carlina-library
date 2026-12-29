@@ -254,6 +254,22 @@ $check( 'files only of what is within reach, or open', array( 1, 2, 3, 5, 6, 7, 
 $check( 'it reads the names of its shelves, and of no private one that was chosen for it', array( 1, 4, 6, 10, 11 ), array_values( array_diff( $named(), array( 2 ) ) ) );
 $check( 'and of a shelf that holds a work open to everybody', true, in_array( 2, $named(), true ) );
 $check( 'authors are those of its works', array( 1, 2, 3, 5, 6, 7, 8, 11, 14, 15 ), array_map( 'intval', $wpdb->get_col( ( static fn( $sql ) => $wpdb->prepare( "SELECT a.id FROM wp_free_library_authors a WHERE {$sql['sql']} ORDER BY a.id", $sql['query_params'] ) )( Free_Library_Policy_Service::authors_sql( 'a' ) ) ) ) );
+$works_of = static function ( array $only = array() ) use ( $wpdb ): array {
+	$sql  = Free_Library_Policy_Service::author_works_sql( $only );
+	$rows = $wpdb->get_results( $wpdb->prepare( $sql['sql'], $sql['query_params'] ) );
+	$told = array();
+	foreach ( $rows as $row ) {
+		$told[ (int) $row->author_id ] = (int) $row->works;
+	}
+	ksort( $told );
+	return $told;
+};
+$check( 'works are counted for just these authors', array( 1, 2, 3, 5, 6, 7, 8, 11, 14, 15 ), array_keys( $works_of() ) );
+$check( 'one each, however often they stand on it', array( 1 ), array_values( array_unique( $works_of() ) ) );
+$check( 'and only for the people of one page', array( 2 => 1, 3 => 1 ), $works_of( array( 2, 3, 4 ) ) );
+$wpdb->exec( 'INSERT INTO wp_free_library_item_author_relationships (item_id, author_id) VALUES (4, 1), (2, 1), (2, 1)' );
+$check( 'a work out of reach is not counted, and one with two credits once', array( 1 => 2 ), $works_of( array( 1 ) ) );
+$wpdb->exec( 'DELETE FROM wp_free_library_item_author_relationships WHERE author_id = 1 AND item_id IN (2, 4)' );
 $check( 'a shelf that is not told of is asked for as if it were not there', array( 1, 6 ), Free_Library_Account_Reach::told( array( 1, 3, 5, 6, 99 ) ) );
 $check( 'also when none of them is told of', array( 0 ), Free_Library_Account_Reach::told( array( 5 ) ) );
 $check( 'authors out of reach are not there when named by number, unless they stand on the work', array( array( 4, 99 ), array( 99 ) ), array( Free_Library_Policy_Service::untold_authors( array( 1, 4, 99 ), 0 ), Free_Library_Policy_Service::untold_authors( array( 1, 4, 99 ), 4 ) ) );
