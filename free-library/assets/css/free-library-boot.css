@@ -25,7 +25,10 @@
         --free-library-boot-heading-font,
         var(--wp--preset--font-family--heading, sans-serif)
     );
-    --flb-body: var(--free-library-boot-body-font, var(--wp--preset--font-family--primary, sans-serif));
+    --flb-body: var(
+        --free-library-boot-body-font,
+        var(--wp--preset--font-family--primary, sans-serif)
+    );
     box-sizing: border-box;
     width: 100%;
     margin: 0;
@@ -129,6 +132,42 @@ html[data-free-library-initial-display='eink'] .free-library-boot__block {
     margin-inline-start: auto;
 }
 
+/* The bar as the site's header, where the theme has none: the name as text
+   (Navigation, `free-library-site-bar`). */
+.free-library-boot__bar.free-library-boot__bar--site {
+    max-width: none;
+    padding: 0;
+    border-bottom: 1px solid var(--flb-rule);
+}
+.free-library-boot__bar-row {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    align-items: center;
+    max-width: 120rem;
+    margin: 0 auto;
+    padding-inline: 0.75rem;
+}
+.free-library-boot__bar-row > .free-library-boot__name {
+    display: -webkit-box;
+    flex: 1 1 0;
+    min-width: 0;
+    margin-block: 0.625rem;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+}
+.free-library-boot__bar-row > .free-library-boot__tabs {
+    flex: 1 0 100%;
+    padding: 0;
+    border: 0;
+}
+
 /* A catalogue card: the catalogue's results and the compact embed. */
 .free-library-boot__card {
     display: grid;
@@ -181,6 +220,9 @@ html[data-free-library-initial-display='eink'] .free-library-boot__block {
     .free-library-boot__tabs {
         height: 3.375rem;
     }
+    .free-library-boot__bar-row {
+        padding-inline: 1.5rem;
+    }
 }
 @media (max-width: 767px) {
     .free-library-boot__card {
@@ -196,8 +238,18 @@ html[data-free-library-initial-display='eink'] .free-library-boot__block {
 }
 @media (min-width: 1024px) {
     .free-library-boot__bar,
+    .free-library-boot__bar-row,
     .free-library-boot__page {
         padding-inline: 2rem;
+    }
+}
+@media (min-width: 90rem) {
+    .free-library-boot__bar-row > .free-library-boot__name {
+        flex: 0 1 auto;
+        max-width: 22rem;
+    }
+    .free-library-boot__bar-row > .free-library-boot__tabs {
+        flex: 1 1 28rem;
     }
 }
 

@@ -2,14 +2,14 @@
 import { __ } from '@wordpress/i18n';
 import type { Destination, StorageAnswer } from './storageClient';
 
-const placeOf = (destination: Destination): string =>
+export const placeOf = (destination: Destination): string =>
     ({
         server: __('On this server', 'free-library'),
         google_drive: __('In Google Drive', 'free-library'),
         bucket: __('In an S3 bucket', 'free-library'),
     })[destination];
 
-const whatItMeans = (destination: Destination): string =>
+export const whatItMeans = (destination: Destination): string =>
     ({
         server: __(
             'Files that everybody may read lie in an open folder, all others in a private one.',

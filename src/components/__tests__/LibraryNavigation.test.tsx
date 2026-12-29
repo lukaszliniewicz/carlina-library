@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import LibraryLayout from '../layout/LibraryLayout';
+import LibraryName from '../LibraryName';
 import ItemContributors from '../item-view/ItemContributors';
 import { readItemHeader } from '../item-view/itemHeader';
 import { ItemHeader } from '../item-view/HeroSection';
@@ -19,8 +20,14 @@ jest.mock('react-router-dom', () => {
     return jest.requireActual('react-router-dom');
 });
 let mockRecommendations: { used: boolean } | undefined;
+let mockNamed: Record<string, unknown> = {};
 jest.mock('../../contexts/SettingsContext', () => ({
-    useSettings: () => ({ is_logged_in: true, recommendation_settings: mockRecommendations }),
+    useSettings: () => ({
+        is_logged_in: true,
+        recommendation_settings: mockRecommendations,
+        ...mockNamed,
+    }),
+    useChangeSettings: () => () => undefined,
 }));
 jest.mock('../appearance/AppearanceControl', () => ({ __esModule: true, default: () => null }));
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -79,6 +86,57 @@ test.each([
         act(() => root.unmount());
     }
 });
+
+test('in a profile the name leads to the catalogue, not to the start of the profile', () => {
+    mockNamed = { presentation: { catalogue_name: 'Example shelf' }, name_in_bar: true };
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    try {
+        act(() =>
+            root.render(
+                <MemoryRouter>
+                    <LibraryName catalogue="https://books.example.org/library/" />
+                </MemoryRouter>,
+            ),
+        );
+        expect(host.querySelector('a')?.href).toBe('https://books.example.org/library/');
+    } finally {
+        mockNamed = {};
+        act(() => root.unmount());
+    }
+});
+
+test.each([
+    [false, []],
+    [true, ['/']],
+])(
+    'the bar carries the name only where the theme asks for it (%j), as a way to the catalogue',
+    (named, addresses) => {
+        mockNamed = {
+            presentation: { catalogue_name: 'Example shelf', catalogue_summary: 'Books.' },
+            name_in_bar: named,
+        };
+        const host = document.createElement('div');
+        const root = createRoot(host);
+        try {
+            act(() =>
+                root.render(
+                    <MemoryRouter initialEntries={['/authors']}>
+                        <LibraryLayout />
+                    </MemoryRouter>,
+                ),
+            );
+            const names = [...host.querySelectorAll('a')].filter(
+                (link) => link.textContent === 'Example shelf',
+            );
+            expect(names.map((link) => link.getAttribute('href'))).toEqual(addresses);
+            expect(host.querySelector('nav')?.textContent).not.toContain('Example shelf');
+        } finally {
+            mockNamed = {};
+            act(() => root.unmount());
+        }
+    },
+);
 
 test('the Library layout offers a skip link past its navigation to the routed content', () => {
     const host = document.createElement('div');

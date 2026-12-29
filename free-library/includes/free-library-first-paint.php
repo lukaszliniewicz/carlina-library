@@ -19,6 +19,33 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array{kind:string,title:string,summary:string,lang:string,manage:bool,hidden:bool}
  */
 function free_library_first_paint_catalogue(): array {
+	$text = free_library_first_paint_presentation();
+	return array(
+		'kind'    => 'catalogue',
+		'title'   => $text['name'],
+		'summary' => $text['summary'],
+		'lang'    => $text['lang'],
+		'manage'  => function_exists( 'current_user_can' ) && current_user_can( 'manage_options' ),
+		'hidden'  => function_exists( 'get_option' ) && (bool) get_option( 'free_library_hide_catalogue_intro', false ),
+		'named'   => free_library_first_paint_name_in_bar(),
+	);
+}
+
+/**
+ * Whether the bar above the page carries the library's name.
+ *
+ * @return bool
+ */
+function free_library_first_paint_name_in_bar(): bool {
+	return class_exists( 'Free_Library_Account_Menu' ) && Free_Library_Account_Menu::carries_name();
+}
+
+/**
+ * The library's name and description in the visitor's language.
+ *
+ * @return array{name:string,summary:string,lang:string} The language only where it differs from the page's.
+ */
+function free_library_first_paint_presentation(): array {
 	$presentation = null;
 	try {
 		if ( class_exists( 'Free_Library_Public_Presentation' ) && class_exists( 'Free_Library_Catalogue_Site_Text' ) ) {
@@ -37,13 +64,29 @@ function free_library_first_paint_catalogue(): array {
 	$display = null !== $presentation ? $presentation['display_language'] : '';
 	$page    = free_library_first_paint_primary_language( free_library_first_paint_page_language() );
 	return array(
-		'kind'    => 'catalogue',
-		'title'   => $title,
+		'name'    => $title,
 		'summary' => $summary,
 		'lang'    => '' !== $display && '' !== $page && free_library_first_paint_primary_language( $display ) !== $page ? $display : '',
-		'manage'  => function_exists( 'current_user_can' ) && current_user_can( 'manage_options' ),
-		'hidden'  => function_exists( 'get_option' ) && (bool) get_option( 'free_library_hide_catalogue_intro', false ),
 	);
+}
+
+/**
+ * The application's bar: shapes for its menu, and the library's name where the bar carries it.
+ *
+ * @param string $tabs Decorative shapes of the menu.
+ * @return string Escaped markup.
+ */
+function free_library_render_first_paint_bar( string $tabs ): string {
+	if ( ! free_library_first_paint_name_in_bar() ) {
+		return '<div class="free-library-boot__bar" aria-hidden="true"><div class="free-library-boot__tabs">' . $tabs . '</div></div>';
+	}
+	$text = free_library_first_paint_presentation();
+	$page = (int) get_option( 'free_library_page_id' );
+	$home = $page ? (string) get_permalink( $page ) : '';
+	$name = 'class="free-library-boot__name"' . free_library_first_paint_lang_attribute( $text['lang'] ) . '>' . esc_html( $text['name'] );
+	return '<div class="free-library-boot__bar free-library-boot__bar--site"><div class="free-library-boot__bar-row">'
+		. ( '' === $home ? "<span {$name}</span>" : '<a href="' . esc_url( $home ) . '" ' . "{$name}</a>" )
+		. ( '' === $tabs ? '' : '<div class="free-library-boot__tabs" aria-hidden="true">' . $tabs . '</div>' ) . '</div></div>';
 }
 
 /**
@@ -317,17 +360,22 @@ function free_library_first_paint_lang_attribute( $tag ): string {
  * @return string Escaped markup.
  */
 function free_library_render_first_paint_intro( array $content ): string {
-	$lang = free_library_first_paint_lang_attribute( $content['lang'] ?? '' );
+	$lang    = free_library_first_paint_lang_attribute( $content['lang'] ?? '' );
+	$unseen  = '<h1 class="screen-reader-text free-library-boot__hidden"' . $lang . '>' . esc_html( (string) ( $content['title'] ?? '' ) ) . '</h1>';
+	$summary = '<p class="free-library-boot__summary"' . $lang . '>' . esc_html( (string) ( $content['summary'] ?? '' ) ) . '</p>';
 	if ( ! empty( $content['hidden'] ) ) {
 		// The page keeps its heading for screen readers; the books get the room.
-		return '<h1 class="screen-reader-text free-library-boot__hidden"' . $lang . '>' . esc_html( (string) ( $content['title'] ?? '' ) ) . '</h1>';
+		return $unseen;
 	}
 	// A manager's edit button sits beside the heading and narrows it.
 	$tool = ! empty( $content['manage'] ) ? '<span class="free-library-boot__intro-tool" aria-hidden="true"></span>' : '';
+	if ( ! empty( $content['named'] ) ) {
+		// The name stands in the bar above, so only the description is left.
+		return '<header class="free-library-boot__intro free-library-boot__intro--named">' . $unseen . '<div class="free-library-boot__intro-row">' . $summary . $tool . '</div></header>';
+	}
 	return '<header class="free-library-boot__intro">'
 		. '<div class="free-library-boot__intro-row"><h1 class="free-library-boot__title"' . $lang . '>' . esc_html( (string) ( $content['title'] ?? '' ) ) . '</h1>' . $tool . '</div>'
-		. '<p class="free-library-boot__summary"' . $lang . '>' . esc_html( (string) ( $content['summary'] ?? '' ) ) . '</p>'
-		. '</header>';
+		. $summary . '</header>';
 }
 
 /**

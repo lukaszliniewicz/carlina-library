@@ -9,6 +9,7 @@ import {
 } from '../../setup/types';
 
 import { usePublicPresentation } from '../../setup/usePublicPresentation';
+import { useKeepPresentation } from '../../hooks/useLibraryPresentation';
 import { useManagementOwner } from '../../hooks/useManagementOwner';
 
 export default function CataloguePresentation({
@@ -19,6 +20,7 @@ export default function CataloguePresentation({
     onSaved?: (presentation: PublicPresentationState['presentation']) => void;
 }) {
     const settings = useSettings();
+    const keepPresentation = useKeepPresentation();
     const {
         rest_url: restUrl,
         rest_nonce: restNonce,
@@ -70,10 +72,7 @@ export default function CataloguePresentation({
         event.preventDefault();
         const state = await savePresentation();
         if (!state || !isCurrent()) return;
-        if (window.freeLibrarySettings) {
-            window.freeLibrarySettings.presentationSource = state.presentation;
-            window.freeLibrarySettings.presentation = state.presentation;
-        }
+        keepPresentation(state.presentation);
         if (isCurrent()) onSaved?.(state.presentation);
     };
     if (!client)
@@ -93,7 +92,7 @@ export default function CataloguePresentation({
         );
     return (
         <form onSubmit={save} className="space-y-4 rounded-xl border fl-border-border p-5">
-            <h3 className="text-lg font-semibold">
+            <h3 className="text-lg font-semibold fl-text-text">
                 {__('Catalogue heading and description', 'free-library')}
             </h3>
             <p className="text-sm fl-text-muted">

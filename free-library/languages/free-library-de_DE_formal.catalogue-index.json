@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "de_DE_formal",
-  "po_sha256": "70c79e94a063cf10dc2c4c876939fb58046e531d50ee656ec5018cfd42a8d359",
+  "po_sha256": "3b599e8cdf26731ba5dc5f9c3ae93de44e0bd4a395615df026110fce33340b20",
   "nplurals": 2,
   "entries": [
     {
@@ -29187,19 +29187,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "83ef0444e1",
-      "msgctxt": null,
-      "msgid": "Comments and reviews",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Kommentare und Rezensionen",
-      "msgstr_plural": null
-    },
-    {
       "id": "83f839fec8",
       "msgctxt": null,
       "msgid": "Log in to save bookmarks",
@@ -34070,19 +34057,6 @@
       ],
       "flags": [],
       "msgstr": "E-Mail-Adresse, falls die Einladung verschickt werden soll",
-      "msgstr_plural": null
-    },
-    {
-      "id": "9aeb042284",
-      "msgctxt": null,
-      "msgid": "An invitation is a link with which one person makes one account in this library.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Eine Einladung ist ein Link, mit dem eine Person ein Konto in dieser Bibliothek anlegt.",
       "msgstr_plural": null
     },
     {

@@ -23,6 +23,20 @@ final class Free_Library_Account_Menu {
 	public const THEME_FEATURE = 'carlina-library-account-menu';
 
 	/**
+	 * The theme feature that asks for the library's name in the same bar (ADR-0211).
+	 */
+	public const NAME_FEATURE = 'carlina-library-name';
+
+	/**
+	 * Whether the application's bar carries the library's name, because the theme has no header.
+	 *
+	 * @return bool
+	 */
+	public static function carries_name(): bool {
+		return (bool) current_theme_supports( self::NAME_FEATURE );
+	}
+
+	/**
 	 * The menu for the current visitor, or null when the theme did not ask for one.
 	 *
 	 * An address is empty when the person may not go there. All are empty for

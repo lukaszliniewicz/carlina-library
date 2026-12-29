@@ -173,7 +173,7 @@ try {
     await stale.close();
     results.push({ name: 'stale-save-retains-draft', passed: true });
 
-    await page.getByRole('button', { name: 'Storage & Google', exact: true }).click();
+    await page.getByRole('button', { name: 'Google account', exact: true }).click();
     await page.getByLabel('Google Books API key', { exact: false }).fill('synthetic-settings-key');
     await page.getByRole('button', { name: 'Save settings', exact: true }).click();
     await page.waitForFunction(() =>
@@ -261,7 +261,7 @@ try {
         await page.setViewportSize({ width, height: 900 });
         await page.getByRole('button', { name: 'General', exact: true }).click();
         await capture(`${width}-general`);
-        await page.getByRole('button', { name: 'Storage & Google', exact: true }).click();
+        await page.getByRole('button', { name: 'Google account', exact: true }).click();
         await capture(`${width}-google`);
         await page.getByRole('button', { name: 'Encryption', exact: true }).click();
         await capture(`${width}-encryption`);

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "nl_NL",
-  "po_sha256": "da61ad762fadce2fb989d0fea767d91d81c040dc87479a185ce386d1dda23771",
+  "po_sha256": "9221ab463695860b98fc8b552a8234118dd08d29ccfb4589537a4b20d566f8dd",
   "nplurals": 2,
   "entries": [
     {
@@ -29187,19 +29187,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "83ef0444e1",
-      "msgctxt": null,
-      "msgid": "Comments and reviews",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Reacties en recensies",
-      "msgstr_plural": null
-    },
-    {
       "id": "83f839fec8",
       "msgctxt": null,
       "msgid": "Log in to save bookmarks",
@@ -34070,19 +34057,6 @@
       ],
       "flags": [],
       "msgstr": "E-mailadres, als je het wilt laten sturen",
-      "msgstr_plural": null
-    },
-    {
-      "id": "9aeb042284",
-      "msgctxt": null,
-      "msgid": "An invitation is a link with which one person makes one account in this library.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Een uitnodiging is een link waarmee één persoon één account in deze bibliotheek maakt.",
       "msgstr_plural": null
     },
     {

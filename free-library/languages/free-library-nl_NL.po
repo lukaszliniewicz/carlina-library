@@ -7414,10 +7414,6 @@ msgstr ""
 msgid "Catalogue presentation"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:348
-msgid "Storage & Google"
-msgstr ""
-
 #: src/components/manage/LibrarySettings.tsx:349
 msgid "Encryption"
 msgstr ""
@@ -7478,14 +7474,6 @@ msgstr ""
 msgid "Display editorial notes"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:541
-msgid "Translation & profiles"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:542
-msgid "Enable translation features once the installation is ready."
-msgstr ""
-
 #: src/components/manage/LibrarySettings.tsx:549
 msgid "Translation features need the localization migration to be applied and verified before they can be enabled."
 msgstr ""
@@ -7500,14 +7488,6 @@ msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:571
 msgid "BuddyPress biography field"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:572
-msgid "Exact profile field name, such as Bio. Used when BuddyPress is available."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:582
-msgid "Upload & video defaults"
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:591
@@ -18707,16 +18687,8 @@ msgstr "Deze app bestaat niet."
 msgid "Reading apps"
 msgstr "Leesapps"
 
-#: src/components/manage/LibrarySettings.tsx:479
-msgid "Members can add this library to an app on their phone, tablet or e-reader, find books there and download them."
-msgstr ""
-
 #: src/components/manage/LibrarySettings.tsx:485
 msgid "Let members connect reading apps"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:486
-msgid "Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them."
 msgstr ""
 
 #. translators: %s: what is copied, such as "Address" or "Password".
@@ -20354,8 +20326,7 @@ msgstr ""
 msgid "A bucket needs a key to encrypt its secret. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:244
-#: src/components/manage/files/WhereFilesGo.tsx:319
+#: free-library/includes/services/class-free-library-upload-storage.php:247
 msgid "No bucket is connected."
 msgstr ""
 
@@ -20647,10 +20618,6 @@ msgstr ""
 msgid "The bucket can be disconnected when no files are left in it."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:288
-msgid "It holds no files of the Library."
-msgstr ""
-
 #: src/components/manage/files/WhereFilesGo.tsx:308
 msgid "The bucket is disconnected."
 msgstr ""
@@ -20662,18 +20629,6 @@ msgstr ""
 #: src/components/manage/FilesManager.tsx:380
 msgctxt "where new files are stored"
 msgid "Change"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:606
-msgid "How videos are kept and played, and the folder in Google Drive."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:649
-msgid "New files are stored on this server, in Google Drive or in an S3 bucket."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:657
-msgid "Choose where"
 msgstr ""
 
 #: src/components/manage/sources/CopyFiles.tsx:35
@@ -23340,10 +23295,6 @@ msgstr "Wachtwoord tonen"
 msgid "Make my account"
 msgstr "Mijn account maken"
 
-#: src/components/manage/LibrarySettings.tsx:479
-msgid "Comments and reviews"
-msgstr "Reacties en recensies"
-
 #: src/components/manage/LibrarySettings.tsx:480
 msgid "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable."
 msgstr "Onder elk item kunnen mensen zeggen wat ze ervan vinden. Staat dit uit, dan blijven bestaande reacties leesbaar."
@@ -23363,10 +23314,6 @@ msgstr "Iedereen die inlogt, na goedkeuring door een redacteur"
 #: src/components/manage/LibrarySettings.tsx:493
 msgid "Nobody"
 msgstr "Niemand"
-
-#: src/components/manage/LibrarySettings.tsx:499
-msgid "An invitation is a link with which one person makes one account in this library."
-msgstr "Een uitnodiging is een link waarmee één persoon één account in deze bibliotheek maakt."
 
 #: src/components/manage/LibrarySettings.tsx:505
 msgid "Let administrators invite people"
@@ -23791,10 +23738,6 @@ msgstr ""
 msgid "Librarians always see everything."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:536
-msgid "You invite somebody under \"People\", once the page is loaded again. Switched off, no invitation works."
-msgstr ""
-
 #. translators: %s: name of a person.
 #: src/components/people/AccountsList.tsx:54
 #, js-format
@@ -24010,16 +23953,8 @@ msgstr ""
 msgid "One to five stars, without a review. Nobody else sees them, and the catalogue can be sorted by them."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:566
-msgid "People can recommend what is elsewhere, with a link and a word on why. Recommendations have a page of their own, apart from the catalogue. A library for oneself hardly needs them."
-msgstr ""
-
 #: src/components/manage/LibrarySettings.tsx:573
 msgid "Have recommendations in this library"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:576
-msgid "Switched off, nothing is lost: a work that was recommended stays in the catalogue as any other, and is a recommendation again when you switch this on."
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:588
@@ -24528,6 +24463,66 @@ msgstr "Op pagina’s"
 msgid "Go on while you scroll"
 msgstr "Doorgaan tijdens het scrollen"
 
+#: src/components/manage/files/PlacesForFiles.tsx:234
+msgid "New files go here"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:249
+msgid "Put new files here"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:261
+msgid "Connect Google Drive"
+msgstr ""
+
+#: src/components/manage/files/StorageSettings.tsx:20
+msgid "What somebody uploads goes to one of these places. A choice counts at once, and files that are already stored stay where they are."
+msgstr ""
+
+#: src/components/manage/files/StorageSettings.tsx:33
+msgid "Move files that are already stored"
+msgstr ""
+
+#: src/components/manage/files/StorageSettings.tsx:37
+msgid "Take in books from a folder or a Nextcloud"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:371
+msgid "Profiles of authors"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:372
+msgid "Where BuddyPress is installed, an author who is a member brings a biography from there."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:379
+msgid "Exact profile field name, such as Bio."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:394
+msgid "Where videos are played from and kept."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:423
+msgid "Files in Google Drive"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:424
+msgid "For files that are stored in Google Drive, and for large ones while it is connected."
+msgstr ""
+
+#: src/components/manage/settingsSections.ts:6
+msgid "Where files are kept"
+msgstr ""
+
+#: src/components/manage/settingsSections.ts:7
+msgid "What this library offers"
+msgstr ""
+
+#: src/components/manage/settingsSections.ts:9
+msgid "Google account"
+msgstr ""
+
 #: src/components/manage/sources/proposalWords.tsx:20
 msgid "In another format"
 msgstr ""
@@ -24539,3 +24534,55 @@ msgid "%s in a format that the Library does not take"
 msgid_plural "%s in formats that the Library does not take"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/components/manage/WhatIsOffered.tsx:23
+msgid "People can recommend what is elsewhere, with a link and a word on why, on a page of its own. Switched off, nothing is lost: a work that was recommended stays in the catalogue."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:90
+msgid "In the catalogue"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:98
+msgid "Leave out the description above the catalogue"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:104
+msgid "The page then starts with the search box. The name of the library stays in the bar above."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:114
+msgid "Reading"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:118
+msgid "They can add this library to an app on their phone, tablet or e-reader. Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:134
+msgid "Talking about works"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:161
+msgid "An invitation is a link with which one person makes one account. You invite somebody under \"People\", once the page is loaded again. Switched off, no invitation works."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:168
+msgid "Other languages"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:180
+msgid "Titles, descriptions and contents can be translated, and readers see them in their language."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:189
+msgid "A video or recording can have a version for each language."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:322
+msgid "The place for new files is stored, but the settings could not be read again. What you have changed here is kept, and can be saved after that."
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:102
+msgid "The settings say under Where files are kept where the files go that you upload: to this server, to Google Drive or to S3 storage."
+msgstr ""

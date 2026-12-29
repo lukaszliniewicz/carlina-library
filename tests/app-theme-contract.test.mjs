@@ -11,7 +11,10 @@ test('the theme asks for the plugin features by the names the plugin knows', asy
     const plugin = new URL('free-library/includes/', root);
     const known = [];
     for (const file of ['class-free-library-account-menu.php', 'class-free-library-start-page.php'])
-        known.push((await read(file, plugin)).match(/const THEME_FEATURE\s*=\s*'([^']+)'/)?.[1]);
+        for (const match of (await read(file, plugin)).matchAll(
+            /const (?:THEME|NAME)_FEATURE\s*=\s*'([^']+)'/g,
+        ))
+            known.push(match[1]);
     const asked = [...functions.matchAll(/add_theme_support\( '(carlina-[^']+)' \)/g)].map(
         (match) => match[1],
     );

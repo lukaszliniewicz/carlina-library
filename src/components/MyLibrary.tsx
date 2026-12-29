@@ -1,6 +1,7 @@
 import type { LibraryListItem } from '../utils/itemListRecords';
 import { getLoginUrl } from '../utils/libraryAccess';
 import AccountMenu from './AccountMenu';
+import LibraryName from './LibraryName';
 import AppearanceControl from './appearance/AppearanceControl';
 import CreateCollectionDialog, {
     type CollectionSeedBook,
@@ -2461,10 +2462,21 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 </a>
             </div>
         );
-    if (isLoading) return <WorkspaceSkeleton label={__('Loading library...', 'free-library')} />;
+    // The name stays in its place while the shelves are read, and when they cannot be.
+    const name = <LibraryName catalogue={routeBaseUrl} />;
+    if (isLoading)
+        return (
+            <>
+                {settings.name_in_bar === true && (
+                    <div className="flex px-3 pt-2 sm:px-4 sm:pt-3 lg:px-5">{name}</div>
+                )}
+                <WorkspaceSkeleton label={__('Loading library...', 'free-library')} />
+            </>
+        );
     if (workspaceReadError)
         return (
             <div className="p-8 text-center fl-bg-canvas fl-text-text">
+                {name}
                 <p role="alert" className="mb-4 fl-text-danger">
                     {workspaceReadError}
                 </p>
@@ -2483,7 +2495,8 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
             className={`${isOwner ? 'flex h-full min-h-0 w-full flex-col overflow-hidden fl-bg-sunken px-3 py-2 sm:px-4 sm:py-3 lg:px-5' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'} relative font-sans animate-fade-in`}
             onClickCapture={rememberListScroll}
         >
-            <div className="flex shrink-0 justify-end">
+            <div className="flex shrink-0 items-center justify-end">
+                {name}
                 <AppearanceControl />
                 <AccountMenu />
             </div>

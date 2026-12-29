@@ -242,6 +242,7 @@ test('explicit public presentation reaches every Library copy surface without re
     const types = read('src/types.ts');
     const browse = read('src/components/Browse.tsx');
     const catalogueIntro = read('src/components/CatalogueIntro.tsx');
+    const texts = read('src/hooks/useLibraryPresentation.ts');
     const router = read('free-library/includes/core/class-free-library-router.php');
 
     assert.match(
@@ -259,15 +260,12 @@ test('explicit public presentation reaches every Library copy surface without re
     assert.match(types, /presentation\?:\s*FreeLibraryPublicPresentation\s*\|\s*null/);
 
     assert.match(browse, /<CatalogueIntro\s*\/>/);
-    assert.match(catalogueIntro, /useSettings\(\)/);
+    assert.match(catalogueIntro, /useLibraryPresentation\(\)/);
+    assert.match(texts, /freeLibrarySettings\?\.presentation\s*\?\?\s*settings\.presentation/);
+    assert.match(texts, /presentation\?\.catalogue_name\s*\?\?\s*productName\(\)/);
+    assert.match(texts, /presentation\?\.catalogue_summary\s*\?\?/);
     assert.match(
-        catalogueIntro,
-        /freeLibrarySettings\?\.presentation\s*\?\?\s*settings\.presentation/,
-    );
-    assert.match(catalogueIntro, /presentation\?\.catalogue_name\s*\?\?\s*productName\(\)/);
-    assert.match(catalogueIntro, /presentation\?\.catalogue_summary\s*\?\?/);
-    assert.match(
-        catalogueIntro,
+        texts,
         /Explore books, articles, recordings, and other resources in the library\./,
     );
     // Directory and collection presentation/counts have rendered behavioral coverage in

@@ -79,7 +79,9 @@ const budgets = {
     // found works at once; measured 5,700,735 raw / 1,575,334 gzip.
     // Details and cover of an item, a lazy chunk of its own, with its texts; measured 5,799,759 raw /
     // 1,604,674 gzip.
-    total: { raw: 5_890_000, gzip: 1_640_000 },
+    // Lists that go on while scrolling, authors as a filter, the tree of folders, keys of the reader, and the
+    // settings in order with their texts; measured 5,898,799 raw / 1,635,835 gzip.
+    total: { raw: 6_000_000, gzip: 1_680_000 },
 };
 
 const measured = (path) => {

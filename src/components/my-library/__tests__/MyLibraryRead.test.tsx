@@ -28,6 +28,8 @@ let mockSettings: {
     rest_nonce: string;
     is_editor_or_admin?: boolean;
     library_page_url?: string;
+    name_in_bar?: boolean;
+    presentation?: { catalogue_name: string };
 } = { user_id: 7, is_logged_in: true, rest_nonce: 'synthetic-nonce' };
 const mockNotify = jest.fn();
 const mockConfirm = jest.fn<(options: ConfirmOptions) => Promise<boolean>>();
@@ -349,6 +351,23 @@ test('anonymous self-library shows login immediately and starts no HTTP request'
     await flush();
     expect(view.host.textContent).toBe('Please log in.');
     expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test('the name of the library is there from the start and leads to the catalogue', async () => {
+    mockSettings = {
+        ...mockSettings,
+        name_in_bar: true,
+        presentation: { catalogue_name: 'Example shelf' },
+    };
+    fetchMock.mockImplementation(async ({ path }) => healthy(String(path)));
+    const view = mount();
+    const names = () =>
+        [...view.host.querySelectorAll('a')].filter((a) => a.textContent === 'Example shelf');
+    expect(view.host.textContent).toContain('Loading library...');
+    expect(names().map((a) => a.getAttribute('href'))).toEqual(['/']);
+    await flush();
+    expect(view.host.textContent).not.toContain('Loading library...');
+    expect(names()).toHaveLength(1);
 });
 
 test('one failed family renders the rest with a named notice and a quiet retry', async () => {

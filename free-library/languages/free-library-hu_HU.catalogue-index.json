@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "hu_HU",
-  "po_sha256": "6845ef086e293a22b176073d96ebd991d4792fed03badd017041570e4ff76b96",
+  "po_sha256": "6833000d640950ced9c12855cb794e64e6a594c0b1b07acfbb031337861d5b5b",
   "nplurals": 2,
   "entries": [
     {
@@ -29187,19 +29187,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "83ef0444e1",
-      "msgctxt": null,
-      "msgid": "Comments and reviews",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Hozzászólások és vélemények",
-      "msgstr_plural": null
-    },
-    {
       "id": "83f839fec8",
       "msgctxt": null,
       "msgid": "Log in to save bookmarks",
@@ -34070,19 +34057,6 @@
       ],
       "flags": [],
       "msgstr": "E-mail-cím, ha el szeretné küldetni",
-      "msgstr_plural": null
-    },
-    {
-      "id": "9aeb042284",
-      "msgctxt": null,
-      "msgid": "An invitation is a link with which one person makes one account in this library.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "A meghívó olyan hivatkozás, amellyel egy személy egy fiókot hozhat létre ebben a könyvtárban.",
       "msgstr_plural": null
     },
     {

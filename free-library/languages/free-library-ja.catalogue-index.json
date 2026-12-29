@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "ja",
-  "po_sha256": "ec483b2df8c4f19dcde83210de9f1ea9e18e8e80028750fe148cee37e8573633",
+  "po_sha256": "1d5658e88459af965dd39d0b304975ace71c2a9f162dc46d2c072d46647e571f",
   "nplurals": 1,
   "entries": [
     {
@@ -29149,19 +29149,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "83ef0444e1",
-      "msgctxt": null,
-      "msgid": "Comments and reviews",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "コメントとレビュー",
-      "msgstr_plural": null
-    },
-    {
       "id": "83f839fec8",
       "msgctxt": null,
       "msgid": "Log in to save bookmarks",
@@ -34027,19 +34014,6 @@
       ],
       "flags": [],
       "msgstr": "メールアドレス（送信する場合）",
-      "msgstr_plural": null
-    },
-    {
-      "id": "9aeb042284",
-      "msgctxt": null,
-      "msgid": "An invitation is a link with which one person makes one account in this library.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "招待とは、1人がこのライブラリでアカウントを1つ作れるリンクです。",
       "msgstr_plural": null
     },
     {

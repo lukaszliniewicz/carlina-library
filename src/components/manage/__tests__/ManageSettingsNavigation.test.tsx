@@ -16,6 +16,7 @@ let mockSettings: {
     can_manage_settings: boolean;
     translation_review?: { access: boolean };
     setup_offered?: boolean;
+    settings_notice?: Record<string, unknown>;
 };
 
 jest.mock('../../../contexts/SettingsContext', () => ({
@@ -290,6 +291,13 @@ test('a library that is not set up leads its administrator to the setup, and nob
         await mountMemory('/manage?tab=moderation');
         expect(card()).toBeNull();
     }
+});
+
+test('an answer from Google is shown before the part that the address names', async () => {
+    mockSettings = { ...mockSettings, settings_notice: { auth_success: '1' } };
+    await mountMemory('/manage?tab=settings&section=files');
+    await waitFor(() => host.textContent?.includes('Settings panel (google)') === true);
+    expect(host.textContent).not.toContain('Settings panel (files)');
 });
 
 test('the parts of the settings are listed below them, and switching keeps what was typed', async () => {

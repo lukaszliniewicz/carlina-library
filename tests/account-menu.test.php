@@ -94,6 +94,10 @@ $reader       = Free_Library_Account_Menu::settings( $catalogue );
 account_menu_same( array( '', '' ), array( $reader['people_url'], $reader['wordpress_url'] ), 'A reader is not sent where they may not go.' );
 account_menu_same( true, '' !== $reader['profile_url'] && '' !== $reader['logout_url'], 'A reader can change their password and log out.' );
 
+account_menu_same( false, Free_Library_Account_Menu::carries_name(), 'The menu alone does not bring the name of the library into the bar.' );
+$features[] = 'carlina-library-name';
+account_menu_same( true, Free_Library_Account_Menu::carries_name(), 'A theme without a header asks for the name.' );
+
 $user = new WP_User( 0, '' );
 account_menu_same( '', implode( '', Free_Library_Account_Menu::settings( $catalogue ) ), 'A visitor gets a menu without links; the application offers to log in.' );
 

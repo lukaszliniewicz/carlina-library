@@ -22,7 +22,10 @@ const baseline: FreeLibrarySettings = {
     video_archive_provider: 'local',
 };
 const mockSettings: FreeLibrarySettings = { ...baseline };
-jest.mock('../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+jest.mock('../../contexts/SettingsContext', () => ({
+    useSettings: () => mockSettings,
+    useChangeSettings: () => () => undefined,
+}));
 const presentation = (revision = 2): PublicPresentationState => ({
     schema_version: 1,
     command_version: 1,
@@ -240,7 +243,10 @@ test('settings presentation saves from a strict-mode mount through its current o
     expect(saved).toHaveBeenCalledWith(changed.presentation);
     expect(window.freeLibrarySettings.presentationSource).toEqual(changed.presentation);
     // A later-mounted catalogue or authors page reads the saved copy from the bootstrap.
-    expect(window.freeLibrarySettings.presentation).toEqual(changed.presentation);
+    expect(window.freeLibrarySettings.presentation).toEqual({
+        ...changed.presentation,
+        display_language: 'en',
+    });
     expect(host.textContent).toContain('Catalogue presentation saved.');
 });
 

@@ -222,6 +222,7 @@ final class Free_Library_Frontend_Assets {
 			'reading_apps'                  => Free_Library_App_Access::enabled(),
 			'catalogue_paging'              => Free_Library_Settings_Service::catalogue_paging(),
 			'hide_catalogue_intro'          => (bool) get_option( 'free_library_hide_catalogue_intro', false ),
+			'name_in_bar'                   => Free_Library_Account_Menu::carries_name(),
 			'login_url'                     => wp_login_url(),
 			'account_menu'                  => Free_Library_Account_Menu::settings( '' !== $library_page_url ? $library_page_url : home_url( '/' ) ),
 			'gdrive_only_uploads'           => get_option( 'free_library_gdrive_only_uploads' ),

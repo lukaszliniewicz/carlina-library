@@ -98,6 +98,12 @@ export function Done({
                     </a>
                 )}
             </div>
+            <p className="m-0 mt-6 max-w-2xl fl-text-muted">
+                {__(
+                    'The settings say under Where files are kept where the files go that you upload: to this server, to Google Drive or to S3 storage.',
+                    'free-library',
+                )}
+            </p>
             <div className="mt-10 border-t fl-border-border pt-6">
                 <h3 className="m-0 mb-2 text-lg font-bold fl-text-text">
                     {__('Do you work with an AI assistant?', 'free-library')}

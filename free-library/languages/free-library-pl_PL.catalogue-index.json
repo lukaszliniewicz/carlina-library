@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "pl_PL",
-  "po_sha256": "a7659ffbbcf240377da462e2f56ee48a045f82a473d9c922edbfbaee4b3aa860",
+  "po_sha256": "f3b3f66e641b383c0164f24a51e41c2090d77c6115611934fa6acffa2ae84a8b",
   "nplurals": 3,
   "entries": [
     {
@@ -29225,19 +29225,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "83ef0444e1",
-      "msgctxt": null,
-      "msgid": "Comments and reviews",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Komentarze i recenzje",
-      "msgstr_plural": null
-    },
-    {
       "id": "83f839fec8",
       "msgctxt": null,
       "msgid": "Log in to save bookmarks",
@@ -34113,19 +34100,6 @@
       ],
       "flags": [],
       "msgstr": "Adres e-mail, jeśli chcesz wysłać wiadomość",
-      "msgstr_plural": null
-    },
-    {
-      "id": "9aeb042284",
-      "msgctxt": null,
-      "msgid": "An invitation is a link with which one person makes one account in this library.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/manage/LibrarySettings.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Zaproszenie to link, dzięki któremu jedna osoba może założyć jedno konto w tej bibliotece.",
       "msgstr_plural": null
     },
     {

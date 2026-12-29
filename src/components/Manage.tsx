@@ -19,7 +19,7 @@ import { highlightsAreOn } from '../utils/highlightRecords';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { primaryButtonClass } from './ui/buttonStyles';
 import ManageMenu, { type ManageSection } from './manage/ManageMenu';
-import { openingSection, settingsSections } from './manage/settingsSections';
+import { askedSection, openingSection, settingsSections } from './manage/settingsSections';
 
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
@@ -42,7 +42,7 @@ const Manage = () => {
     /** The settings of this page are from before the setup that was finished on it. */
     const [setUp, setSetUp] = useState(false);
     const [showHighlights, setShowHighlights] = useState(false);
-    const toSetup = params.get('section') === 'setup';
+    const asked = params.get('section');
     // Set by the Translations and Sources tabs: whether they may be left, asking first about
     // unsaved corrections.
     const screenLeave = useRef<(() => Promise<boolean>) | null>(null);
@@ -52,7 +52,7 @@ const Manage = () => {
     const settings = useSettings();
     // Not in the address: a section that is left keeps its unsaved changes, and an address would ask.
     const [settingsSection, setSettingsSection] = useState(() =>
-        openingSection(settings.settings_notice, toSetup),
+        openingSection(settings.settings_notice, asked),
     );
     const highlightsOn = highlightsAreOn(settings.highlight_settings);
     const isEditorOrAdmin = settings?.is_editor_or_admin;
@@ -205,10 +205,14 @@ const Manage = () => {
     useLeaveGuard(confirmLeave, settingsDirty || screenDirty);
 
     // The settings open where they always do, unless somebody is led to the setup.
+    const ledTo = useRef(`${selectedTab} ${asked}`);
     useEffect(() => {
+        // Where they opened first stands: an answer from Google goes before the part in the address.
+        if (ledTo.current === `${selectedTab} ${asked}`) return;
+        ledTo.current = `${selectedTab} ${asked}`;
         if (selectedTab !== 'settings') setSettingsSection('general');
-        else if (toSetup) setSettingsSection('setup');
-    }, [selectedTab, toSetup]);
+        else setSettingsSection((now) => askedSection(asked) ?? now);
+    }, [selectedTab, asked]);
 
     if (!tabs.length)
         return (
@@ -412,6 +416,7 @@ const Manage = () => {
                                 onDirtyChange={setSettingsDirty}
                                 section={settingsSection}
                                 onSetUp={() => setSetUp(true)}
+                                onSection={setSettingsSection}
                                 {...(isEditorOrAdmin && {
                                     onHighlights: () => setShowHighlights(true),
                                 })}

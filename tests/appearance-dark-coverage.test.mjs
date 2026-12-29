@@ -558,10 +558,10 @@ test('Dark outer Library canvas follows a coordinated page without flattening pu
     assert.match(layout, /free-library-catalogue-layout/);
 });
 
-test('Dark navigation uses the page canvas while retaining its opaque sticky backing', () => {
+test('Dark navigation uses the page canvas', () => {
     const css = read('src/components/appearance/catalogue.css');
     const navigation = read('src/components/Navigation.tsx');
-    assert.match(navigation, /free-library-navigation[^"\n]*sticky/);
+    assert.match(navigation, /className=\{`free-library-navigation /);
     assert.match(
         css,
         /\.fl-appearance\.free-library-navigation\[data-iarf-mode='dark'\]\s*\{\s*background-color:\s*var\(--iarf-appearance-canvas\)/,

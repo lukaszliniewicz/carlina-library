@@ -4,25 +4,40 @@ import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 
 const mockSettings: Record<string, unknown> = { can_manage_settings: false };
 
+const mockChange = jest.fn();
 jest.mock('../../contexts/SettingsContext', () => ({
     useSettings: () => mockSettings,
+    useChangeSettings: () => mockChange,
 }));
 jest.mock('../../contexts/NotificationsContext', () => ({
     useNotifications: () => ({ confirm: async () => true }),
 }));
-jest.mock('../manage/CataloguePresentation', () => ({
-    __esModule: true,
-    default: ({ onSaved }: { onSaved?: (value: unknown) => void }) => (
-        <button
-            type="button"
-            onClick={() =>
-                onSaved?.({ catalogue_name: 'Saved heading', catalogue_summary: 'Saved summary' })
-            }
-        >
-            Save introduction
-        </button>
-    ),
-}));
+jest.mock('../manage/CataloguePresentation', () => {
+    const { useKeepPresentation } = jest.requireActual<
+        typeof import('../../hooks/useLibraryPresentation')
+    >('../../hooks/useLibraryPresentation');
+    return {
+        __esModule: true,
+        // As the form does it: keep what was saved, then say so.
+        default: function Form({ onSaved }: { onSaved?: () => void }) {
+            const keep = useKeepPresentation();
+            return (
+                <button
+                    type="button"
+                    onClick={() => {
+                        keep({
+                            catalogue_name: 'Saved heading',
+                            catalogue_summary: 'Saved summary',
+                        });
+                        onSaved?.();
+                    }}
+                >
+                    Save introduction
+                </button>
+            );
+        },
+    };
+});
 jest.mock('../Modal', () => ({
     __esModule: true,
     default: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
@@ -89,6 +104,27 @@ it('leaves the room to the books when the introduction is switched off', () => {
     }
 });
 
+it('shows only the description where the bar carries the name', () => {
+    mockSettings.presentation = {
+        catalogue_name: 'Biblioteka',
+        catalogue_summary: 'Zasoby biblioteki.',
+        display_language: 'pl',
+    };
+    mockSettings.name_in_bar = true;
+    try {
+        act(() => root.render(<CatalogueIntro />));
+        expect(mount.querySelector('h1')?.className).toBe('sr-only');
+        expect(mount.querySelector('p')?.textContent).toBe('Zasoby biblioteki.');
+        expect(mount.querySelector('p')?.getAttribute('lang')).toBe('pl');
+        mockSettings.hide_catalogue_intro = true;
+        act(() => root.render(<CatalogueIntro />));
+        expect(mount.textContent).toBe('Biblioteka');
+    } finally {
+        delete mockSettings.name_in_bar;
+        delete mockSettings.hide_catalogue_intro;
+    }
+});
+
 it('leaves stored copy from older bootstraps untouched', () => {
     mockSettings.presentation = {
         catalogue_name: 'Free Library',
@@ -138,6 +174,12 @@ it('keeps the saved introduction in the bootstrap for a later mount', () => {
         catalogue_summary: 'Saved summary',
         display_language: 'en',
     });
+    // The bar and the other pages follow.
+    expect(mockChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+            presentation: expect.objectContaining({ catalogue_name: 'Saved heading' }),
+        }),
+    );
     // A remount (navigating away and back) reads the bootstrap again.
     act(() => root.unmount());
     root = createRoot(mount);

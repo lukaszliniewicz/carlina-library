@@ -2,30 +2,21 @@ import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useSettings } from '../contexts/SettingsContext';
 import { useNotifications } from '../contexts/NotificationsContext';
+import { useLibraryPresentation } from '../hooks/useLibraryPresentation';
 import CataloguePresentation from './manage/CataloguePresentation';
 import Modal from './Modal';
 import Icon from './Icon';
-import { productName } from '../utils/productName';
 
-/** The primary subtag used to compare the page language with the served copy. */
-const primaryLanguage = (language: string) => language.trim().toLowerCase().split(/[-_]/)[0] ?? '';
-
+/**
+ * The library's name and description above the catalogue. Where the bar above
+ * carries the name (`name_in_bar`), only the description is left to show here.
+ */
 export default function CatalogueIntro() {
     const settings = useSettings();
     const { confirm } = useNotifications();
-    const [presentation, setPresentation] = useState(
-        window.freeLibrarySettings?.presentation ?? settings.presentation,
-    );
+    const { name, summary, lang } = useLibraryPresentation();
     const [editing, setEditing] = useState(false);
     const [dirty, setDirty] = useState(false);
-    const displayLanguage = presentation?.display_language ?? '';
-    const pageLanguage = primaryLanguage(document.documentElement.lang || '');
-    // The heading and summary are site text that may be served in another
-    // language than the interface; mark them only when both are known and differ.
-    const textLang =
-        displayLanguage && pageLanguage && primaryLanguage(displayLanguage) !== pageLanguage
-            ? displayLanguage
-            : undefined;
     const close = async () => {
         if (
             dirty &&
@@ -40,39 +31,55 @@ export default function CatalogueIntro() {
         setEditing(false);
         setDirty(false);
     };
-    if (settings.hide_catalogue_intro)
-        return (
-            <h1 lang={textLang} className="sr-only">
-                {presentation?.catalogue_name ?? productName()}
-            </h1>
-        );
+    const named = settings.name_in_bar === true;
+    // The page keeps its heading for screen readers wherever the name stands.
+    const hiddenHeading = (
+        <h1 lang={lang} className="sr-only">
+            {name}
+        </h1>
+    );
+    if (settings.hide_catalogue_intro) return hiddenHeading;
+    const edit = settings.can_manage_settings && (
+        <button
+            type="button"
+            className="shrink-0 rounded p-2 fl-text-muted hover:fl-text-text hover:fl-bg-sunken"
+            aria-label={__('Edit catalogue introduction', 'free-library')}
+            onClick={() => setEditing(true)}
+        >
+            <Icon name="edit" />
+        </button>
+    );
     return (
         <header className="max-w-3xl">
-            <div className="flex items-start gap-3">
-                <h1
-                    lang={textLang}
-                    className="text-3xl sm:text-4xl font-bold tracking-tight fl-text-text mb-2"
-                >
-                    {presentation?.catalogue_name ?? productName()}
-                </h1>
-                {settings.can_manage_settings && (
-                    <button
-                        type="button"
-                        className="shrink-0 rounded p-2 fl-text-muted hover:fl-text-text hover:fl-bg-sunken"
-                        aria-label={__('Edit catalogue introduction', 'free-library')}
-                        onClick={() => setEditing(true)}
-                    >
-                        <Icon name="edit" />
-                    </button>
-                )}
-            </div>
-            <p lang={textLang} className="text-base sm:text-lg leading-relaxed fl-text-muted">
-                {presentation?.catalogue_summary ??
-                    __(
-                        'Explore books, articles, recordings, and other resources in the library.',
-                        'free-library',
-                    )}
-            </p>
+            {named ? (
+                <>
+                    {hiddenHeading}
+                    <div className="flex items-start gap-3">
+                        <p
+                            lang={lang}
+                            className="my-1 text-base leading-relaxed sm:text-lg fl-text-muted"
+                        >
+                            {summary}
+                        </p>
+                        {edit}
+                    </div>
+                </>
+            ) : (
+                <>
+                    <div className="flex items-start gap-3">
+                        <h1
+                            lang={lang}
+                            className="text-3xl sm:text-4xl font-bold tracking-tight fl-text-text mb-2"
+                        >
+                            {name}
+                        </h1>
+                        {edit}
+                    </div>
+                    <p lang={lang} className="text-base sm:text-lg leading-relaxed fl-text-muted">
+                        {summary}
+                    </p>
+                </>
+            )}
             {editing && (
                 <Modal
                     isOpen
@@ -82,15 +89,7 @@ export default function CatalogueIntro() {
                 >
                     <CataloguePresentation
                         onDirtyChange={setDirty}
-                        onSaved={(value) => {
-                            // The save returns the stored source copy, which is
-                            // the English fallback until it is retranslated.
-                            const saved = value ? { ...value, display_language: 'en' } : value;
-                            // Readers of the bootstrap (this header on a later
-                            // mount, the document title) keep the saved copy.
-                            if (window.freeLibrarySettings)
-                                window.freeLibrarySettings.presentation = saved ?? null;
-                            setPresentation(saved);
+                        onSaved={() => {
                             setDirty(false);
                             setEditing(false);
                         }}

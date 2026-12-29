@@ -366,7 +366,7 @@ function free_library_reader_shell_guard_script() {
  * Choose the boot skeleton shape for the server-rendered route.
  *
  * @param mixed $route Route the application starts on.
- * @return string One of catalogue, item, workspace, reader or compact.
+ * @return string One of catalogue, item, workspace, reader or page.
  */
 function free_library_boot_placeholder_shape( $route ) {
 	if ( 'item' === $route ) {
@@ -381,7 +381,7 @@ function free_library_boot_placeholder_shape( $route ) {
 	if ( in_array( $route, array( 'catalogue', 'recommendations', 'collections', 'collection', 'authors', 'author' ), true ) ) {
 		return 'catalogue';
 	}
-	return 'compact';
+	return 'page';
 }
 
 /**
@@ -396,18 +396,24 @@ function free_library_boot_placeholder_shape( $route ) {
  * own) is printed with every mount because a discarded earlier render (an
  * excerpt or SEO pass) must not leave the visible one unstyled.
  *
- * @param string                   $shape       One of catalogue, item, workspace, reader or compact.
+ * @param string                   $shape       One of catalogue, item, workspace, reader, page (any other of the application's own) or compact (a card among other content).
  * @param array<string,mixed>|null $first_paint Content from free_library_first_paint_catalogue() or _item().
  * @return string Escaped status, content, decorative shapes and their inline CSS.
  */
 function free_library_render_boot_skeleton( $shape, $first_paint = null ) {
-	$shape = in_array( $shape, array( 'catalogue', 'item', 'workspace', 'reader', 'compact' ), true ) ? $shape : 'compact';
+	$shape = in_array( $shape, array( 'catalogue', 'item', 'workspace', 'reader', 'page', 'compact' ), true ) ? $shape : 'compact';
 	$kind  = is_array( $first_paint ) ? ( $first_paint['kind'] ?? '' ) : '';
 	$block = static function ( $modifier = '' ) {
 		return '<span class="free-library-boot__block' . ( '' !== $modifier ? ' free-library-boot__' . $modifier : '' ) . '"></span>';
 	};
 	$card  = '<div class="free-library-boot__card">' . $block( 'cover' ) . '<div class="free-library-boot__lines">' . str_repeat( $block(), 3 ) . '</div></div>';
-	$bar   = '<div class="free-library-boot__bar" aria-hidden="true"><div class="free-library-boot__tabs">' . str_repeat( $block(), 5 ) . '</div></div>';
+	$bar   = '';
+	if ( in_array( $shape, array( 'catalogue', 'item' ), true ) ) {
+		$bar = free_library_render_first_paint_bar( str_repeat( $block(), 5 ) );
+	} elseif ( in_array( $shape, array( 'workspace', 'page' ), true ) && free_library_first_paint_name_in_bar() ) {
+		// My Library has the name without the menu.
+		$bar = free_library_render_first_paint_bar( 'page' === $shape ? str_repeat( $block(), 5 ) : '' );
+	}
 	if ( 'item' === $shape ) {
 		// Without the server's own read the page keeps its shapes: a book's, the common case.
 		$content = 'item' === $kind ? $first_paint : array(
@@ -417,7 +423,7 @@ function free_library_render_boot_skeleton( $shape, $first_paint = null ) {
 		);
 		$body    = $bar . '<div class="free-library-boot__item">' . free_library_render_first_paint_item( $content, $block ) . '</div>';
 	} elseif ( 'workspace' === $shape ) {
-		$body = '<div class="free-library-boot__page" aria-hidden="true"><div class="free-library-boot__workspace">'
+		$body = $bar . '<div class="free-library-boot__page" aria-hidden="true"><div class="free-library-boot__workspace">'
 			. '<div class="free-library-boot__workspace-nav">' . str_repeat( $block(), 6 ) . '</div>'
 			. '<div class="free-library-boot__rows">' . str_repeat( $block(), 6 ) . '</div>'
 			. '</div></div>';
@@ -435,7 +441,7 @@ function free_library_render_boot_skeleton( $shape, $first_paint = null ) {
 			. '<div class="free-library-boot__cards">' . str_repeat( $card, 6 ) . '</div></div></div>'
 			. '</div></div>';
 	} else {
-		$body = '<div aria-hidden="true">' . $card . '</div>';
+		$body = $bar . '<div aria-hidden="true">' . $card . '</div>';
 	}
 	return free_library_inline_packaged_style( array( 'free-library-boot.css', 'free-library-boot-' . $shape . '.css' ) ) . '<div class="free-library-loading free-library-boot free-library-boot--' . $shape . '">'
 		. '<span class="free-library-boot__label" role="status">' . esc_html__( 'Loading Library...', 'free-library' ) . '</span>'

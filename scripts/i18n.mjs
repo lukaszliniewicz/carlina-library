@@ -423,6 +423,36 @@ async function writeMergedFiles(writes) {
 // files only, and changes nothing else: a file that syncing would change is refused, so
 // a sync never slips in beside a correction unnoticed. Nothing is written if any value
 // fails.
+// An entry that the application has begun or ceased to use takes the template's places:
+// the application's compiled file is made of the entries whose places name its sources.
+function followUse(text, template) {
+    const inApplication = (entry) => entry.files.some((file) => !file.endsWith('.php'));
+    const wanted = new Map(template.entries.map((entry) => [entry.key, entry]));
+    // The blocks are taken in their order: one may end like another that has a context besides.
+    let next = '';
+    let from = 0;
+    for (const entry of parsePo(text).entries) {
+        const at = text.indexOf(entry.block, from);
+        next += text.slice(from, at);
+        from = at + entry.block.length;
+        const now = wanted.get(entry.key);
+        if (!now || inApplication(entry) === inApplication(now)) {
+            next += entry.block;
+            continue;
+        }
+        const lines = entry.block.split('\n');
+        const place = lines.findIndex((line) => line.startsWith('#:'));
+        const rest = lines.filter((line) => !line.startsWith('#:'));
+        rest.splice(
+            place < 0 ? rest.findIndex((line) => !line.startsWith('#')) : place,
+            0,
+            ...now.references.map((reference) => `#: ${reference}`),
+        );
+        next += rest.join('\n');
+    }
+    return next + text.slice(from);
+}
+
 async function merge({ config, languages, options }) {
     const pot = join(languages, `${config.domain}.pot`);
     const locales = await localeFiles(languages, config.domain);
@@ -520,7 +550,7 @@ async function merge({ config, languages, options }) {
     for (const job of jobs) {
         const synced = syncPo(await readFile(job.path, 'utf8'), template);
         const result = fillTranslations(
-            synced.text,
+            followUse(synced.text, template),
             job.translations,
             configuredPlurals(config, job.locale),
         );
