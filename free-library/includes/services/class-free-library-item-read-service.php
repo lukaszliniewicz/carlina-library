@@ -66,6 +66,20 @@ class Free_Library_Item_Read_Service {
 	private const MAX_RESPONSE_BYTES = 4194304;
 
 	/**
+	 * Maximum authors kept in the ordinary author facet.
+	 *
+	 * @var int
+	 */
+	private const AUTHOR_FACET_LIMIT = 12;
+
+	/**
+	 * Maximum authors kept in an author-name search facet.
+	 *
+	 * @var int
+	 */
+	private const AUTHOR_SEARCH_LIMIT = 50;
+
+	/**
 	 * Per-request memo of content-read decisions keyed by item and bearer.
 	 *
 	 * @var array<string,array<array-key,mixed>>
@@ -1573,10 +1587,10 @@ class Free_Library_Item_Read_Service {
 	}
 
 	/**
-	 * Return current-scope availability for the three catalogue facets.
+	 * Return current-scope availability for the four catalogue facets.
 	 *
 	 * @param mixed $params Raw catalogue filters; converted to an open parameter array before normalization.
-	 * @return array{type:list<array{value:string,count:int}>,content_category:list<array{value:string,count:int}>,language:list<array{value:string,count:int}>}|WP_Error Facet entries or a validation/availability error.
+	 * @return array{type:list<array{value:string,count:int}>,content_category:list<array{value:string,count:int}>,language:list<array{value:string,count:int}>,author:list<array{value:string,name:string,count:int}>}|WP_Error Facet entries or a validation/availability error.
 	 */
 	public function get_facets( $params ) {
 		$read = $this->get_facets_with_authority( $params );
@@ -1590,24 +1604,39 @@ class Free_Library_Item_Read_Service {
 	 * candidates (a failed projection query), so a degraded result is never kept.
 	 *
 	 * @param mixed $params Raw catalogue discovery parameters.
-	 * @return array{facets:array{type:list<array{value:string,count:int}>,content_category:list<array{value:string,count:int}>,language:list<array{value:string,count:int}>},cacheable:bool}|WP_Error
+	 * @return array{facets:array{type:list<array{value:string,count:int}>,content_category:list<array{value:string,count:int}>,language:list<array{value:string,count:int}>,author:list<array{value:string,name:string,count:int}>},cacheable:bool}|WP_Error
 	 */
 	public function get_facets_with_authority( $params ) {
 		$params = $this->normalize_catalogue_search_params( (array) $params );
 		if ( is_wp_error( $params ) ) {
 			return $params;
 		}
-		$params    = $this->facet_query_params( $params );
-		$facets    = array();
-		$cacheable = true;
-		foreach ( array( 'type', 'content_category', 'language' ) as $facet ) {
+		$params = $this->normalize_author_search_params( $params );
+		if ( is_wp_error( $params ) ) {
+			return $params;
+		}
+		$params        = $this->facet_query_params( $params );
+		$facets        = array(
+			'type'             => array(),
+			'content_category' => array(),
+			'language'         => array(),
+			'author'           => array(),
+		);
+		$cacheable     = true;
+		$author_search = isset( $params['author_search'] ) ? (string) $params['author_search'] : '';
+		$families      = '' !== $author_search
+			? array( 'author' )
+			: array( 'type', 'content_category', 'language', 'author' );
+		foreach ( $families as $facet ) {
 			$facet_params = $params;
 			if ( 'type' === $facet ) {
 				unset( $facet_params['type'] );
 			} elseif ( 'content_category' === $facet ) {
 				unset( $facet_params['content_category'] );
-			} else {
+			} elseif ( 'language' === $facet ) {
 				unset( $facet_params['available_in'], $facet_params['language'] );
+			} else {
+				unset( $facet_params['bibliographic_author_ids'] );
 			}
 
 			$query = $this->build_catalogue_query( $facet_params, true );
@@ -1617,7 +1646,11 @@ class Free_Library_Item_Read_Service {
 			$authority = $query['catalogue_scope']->authority_metadata();
 			$cacheable = $cacheable && ! empty( $authority['cacheable'] );
 
-			$aggregate = $this->run_facet_aggregate( $facet, $query );
+			if ( 'author' === $facet ) {
+				$aggregate = $this->run_author_facet( $query, $author_search, $params['bibliographic_author_ids'] ?? null );
+			} else {
+				$aggregate = $this->run_facet_aggregate( $facet, $query );
+			}
 			if ( is_wp_error( $aggregate ) ) {
 				return $aggregate;
 			}
@@ -1628,6 +1661,40 @@ class Free_Library_Item_Read_Service {
 			'facets'    => $facets,
 			'cacheable' => $cacheable,
 		);
+	}
+
+	/**
+	 * Validate and trim the optional author-name facet search.
+	 *
+	 * @param array<array-key,mixed> $params Normalized catalogue parameters.
+	 * @return array<array-key,mixed>|WP_Error Parameters with an empty search removed, or a 400 validation error.
+	 */
+	private function normalize_author_search_params( array $params ) {
+		if ( ! array_key_exists( 'author_search', $params ) ) {
+			return $params;
+		}
+		if ( ! is_string( $params['author_search'] ) ) {
+			return new WP_Error(
+				'rest_invalid_param',
+				__( 'author_search must be a string.', 'free-library' ),
+				array( 'status' => 400 )
+			);
+		}
+		$author_search = trim( $params['author_search'] );
+		$length        = function_exists( 'mb_strlen' ) ? mb_strlen( $author_search ) : strlen( $author_search );
+		if ( $length > 100 ) {
+			return new WP_Error(
+				'rest_invalid_param',
+				__( 'author_search must be at most 100 characters.', 'free-library' ),
+				array( 'status' => 400 )
+			);
+		}
+		if ( '' === $author_search ) {
+			unset( $params['author_search'] );
+		} else {
+			$params['author_search'] = $author_search;
+		}
+		return $params;
 	}
 
 	/**
@@ -1733,6 +1800,127 @@ class Free_Library_Item_Read_Service {
 			}
 		}
 		return $this->format_facet_counts( $counts );
+	}
+
+	/**
+	 * Aggregate the author facet, or the author-name search, through the candidates query.
+	 *
+	 * Counts are one per distinct work credit through item_author_relationships.
+	 * Chosen bibliographic authors not among the leading twelve are appended when
+	 * the reader can find a work by them, with zero when no present result names them.
+	 *
+	 * @param array{sql:string,where:array<int,string>,query_params:array<int,mixed>,catalogue_scope:Free_Library_Catalogue_Discovery_Scope} $query Prepared catalogue query parts.
+	 * @param string                                                                                                                                  $author_search Normalized author name or alias text, or an empty string.
+	 * @param mixed                                                                                                                                   $chosen_author_ids Raw bibliographic_author_ids parameter, if present.
+	 * @return list<array{value:string,name:string,count:int}>|WP_Error Author facet entries or an availability error.
+	 */
+	private function run_author_facet( array $query, string $author_search, $chosen_author_ids ) {
+		$db_manager  = Free_Library_Database::instance();
+		$authors     = $db_manager->get_table_name( 'authors' );
+		$author_rel  = $db_manager->get_table_name( 'item_author_relationships' );
+		$aliases     = $db_manager->get_table_name( 'author_aliases' );
+		$base_sql    = $query['sql'] . ' WHERE ' . implode( ' AND ', $query['where'] );
+		$base_params = $query['query_params'];
+
+		$from_position  = strpos( $base_sql, ' FROM ' );
+		$where_position = strpos( $base_sql, ' WHERE ' );
+		if ( false === $from_position || false === $where_position ) {
+			return $this->facets_unavailable();
+		}
+		$candidate_sql = 'SELECT DISTINCT i.id AS item_id FROM '
+			. substr( $base_sql, $from_position + 6, $where_position - ( $from_position + 6 ) )
+			. ' WHERE ' . substr( $base_sql, $where_position + 7 );
+
+		if ( '' !== $author_search ) {
+			$escaped = array(
+				'!' => '!!',
+				'%' => '!%',
+				'_' => '!_',
+			);
+			$like    = '%' . strtr( $author_search, $escaped ) . '%';
+			$sql     = "SELECT a.id AS author_id, a.name AS author_name, COUNT(DISTINCT candidates.item_id) AS facet_count
+                FROM ({$candidate_sql}) candidates
+                INNER JOIN {$author_rel} iar ON iar.item_id = candidates.item_id
+                INNER JOIN {$authors} a ON a.id = iar.author_id
+                WHERE (a.name LIKE %s ESCAPE '!' OR EXISTS (SELECT 1 FROM {$aliases} aa WHERE aa.author_id = a.id AND aa.alias_name LIKE %s ESCAPE '!'))
+                GROUP BY a.id, a.name
+                ORDER BY facet_count DESC, a.name ASC, a.id ASC
+                LIMIT %d";
+			$rows = $this->prepared_facet_results( $sql, array_merge( $base_params, array( $like, $like, self::AUTHOR_SEARCH_LIMIT ) ) );
+			if ( is_wp_error( $rows ) ) {
+				return $rows;
+			}
+			return $this->format_author_facet_rows( $rows );
+		}
+
+		$sql  = "SELECT a.id AS author_id, a.name AS author_name, COUNT(DISTINCT candidates.item_id) AS facet_count
+            FROM ({$candidate_sql}) candidates
+            INNER JOIN {$author_rel} iar ON iar.item_id = candidates.item_id
+            INNER JOIN {$authors} a ON a.id = iar.author_id
+            GROUP BY a.id, a.name
+            ORDER BY facet_count DESC, a.name ASC, a.id ASC
+            LIMIT %d";
+		$rows = $this->prepared_facet_results( $sql, array_merge( $base_params, array( self::AUTHOR_FACET_LIMIT ) ) );
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
+		$entries = $this->format_author_facet_rows( $rows );
+		$seen    = array();
+		foreach ( $entries as $entry ) {
+			$seen[ (int) $entry['value'] ] = true;
+		}
+
+		$chosen_ids = $this->normalize_positive_id_list( $chosen_author_ids, 100 );
+		if ( array() === $chosen_ids ) {
+			return $entries;
+		}
+		$visibility = Free_Library_Policy_Service::authors_sql( 'a' );
+		if ( null === $visibility ) {
+			return $this->facets_unavailable();
+		}
+		$chosen_places = implode( ',', array_fill( 0, count( $chosen_ids ), '%d' ) );
+		$chosen_sql    = "SELECT a.id AS author_id, a.name AS author_name, COUNT(DISTINCT candidates.item_id) AS facet_count
+            FROM {$authors} a
+            LEFT JOIN {$author_rel} iar ON iar.author_id = a.id
+            LEFT JOIN ({$candidate_sql}) candidates ON candidates.item_id = iar.item_id
+            WHERE a.id IN ({$chosen_places}) AND ({$visibility['sql']})
+            GROUP BY a.id, a.name
+            ORDER BY facet_count DESC, a.name ASC, a.id ASC";
+		$chosen_rows   = $this->prepared_facet_results( $chosen_sql, array_merge( $base_params, $chosen_ids, $visibility['query_params'] ) );
+		if ( is_wp_error( $chosen_rows ) ) {
+			return $chosen_rows;
+		}
+		foreach ( $this->format_author_facet_rows( $chosen_rows ) as $entry ) {
+			$author_id = (int) $entry['value'];
+			if ( ! isset( $seen[ $author_id ] ) ) {
+				$entries[]          = $entry;
+				$seen[ $author_id ] = true;
+			}
+		}
+		return $entries;
+	}
+
+	/**
+	 * Format author aggregate rows as value/name/count entries.
+	 *
+	 * @param list<object|array<string,mixed>> $rows Raw grouped author rows.
+	 * @return list<array{value:string,name:string,count:int}> Formatted author entries.
+	 */
+	private function format_author_facet_rows( array $rows ) {
+		$result = array();
+		foreach ( $rows as $row ) {
+			$author_id = (int) $this->facet_row_value( $row, 'author_id' );
+			$count     = (int) $this->facet_row_value( $row, 'facet_count' );
+			if ( $author_id < 1 || $count < 0 ) {
+				continue;
+			}
+			$result[] = array(
+				'value' => (string) $author_id,
+				'name'  => (string) $this->facet_row_value( $row, 'author_name' ),
+				'count' => $count,
+			);
+		}
+		return $result;
 	}
 
 	/**

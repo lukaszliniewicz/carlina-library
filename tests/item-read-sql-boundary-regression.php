@@ -1005,6 +1005,11 @@ $GLOBALS['wpdb']->result_queue = array(
         (object) array( 'value' => 'pl', 'facet_count' => '1' ),
         (object) array( 'value' => 'zh-Hant', 'facet_count' => '2' ),
     ),
+    array(),
+    array(
+        (object) array( 'author_id' => '5', 'author_name' => 'Ada Lovelace', 'facet_count' => '2' ),
+        (object) array( 'author_id' => '9', 'author_name' => 'Ben', 'facet_count' => '1' ),
+    ),
 );
 $facets = $service->get_facets( array(
     'type'            => 'book',
@@ -1018,24 +1023,32 @@ $facets = $service->get_facets( array(
     'search_terms'    => array( 'kept' ),
 ) );
 item_read_sql_assert( ! is_wp_error( $facets ), 'facet aggregates return a structured success payload' );
-item_read_sql_assert( array( 'type', 'content_category', 'language' ) === array_keys( $facets ), 'facet payload exposes exactly the three fixed aggregate families' );
+item_read_sql_assert( array( 'type', 'content_category', 'language', 'author' ) === array_keys( $facets ), 'facet payload exposes exactly the four fixed aggregate families' );
 item_read_sql_assert( array( array( 'value' => 'book', 'count' => 2 ), array( 'value' => 'video', 'count' => 1 ) ) === $facets['type'], 'type facets retain positive canonical counts' );
 item_read_sql_assert( array( array( 'value' => 'history', 'count' => 2 ) ) === $facets['content_category'], 'category facets retain positive canonical counts' );
 item_read_sql_assert( array( array( 'value' => 'en', 'count' => 4 ), array( 'value' => 'pl', 'count' => 1 ), array( 'value' => 'zh-hant', 'count' => 2 ) ) === $facets['language'], 'language sources combine case-insensitive canonical values and omit unsupported aliases' );
+item_read_sql_assert( array( array( 'value' => '5', 'name' => 'Ada Lovelace', 'count' => 2 ), array( 'value' => '9', 'name' => 'Ben', 'count' => 1 ) ) === $facets['author'], 'author facets format id, name and count entries' );
 $facet_queries = $GLOBALS['wpdb']->prepared_queries;
-item_read_sql_assert( 6 === count( $facet_queries ), 'facet discovery performs one bounded authority read and one aggregate per facet' );
-foreach ( array( $facet_queries[1], $facet_queries[3], $facet_queries[5] ) as $prepared ) {
-    item_read_sql_assert( false === strpos( $prepared['query'], 'LIMIT' ) && false === strpos( $prepared['query'], 'OFFSET' ), 'facet aggregates ignore pagination' );
+item_read_sql_assert( 8 === count( $facet_queries ), 'facet discovery performs one bounded authority read and one aggregate per facet' );
+foreach ( array( $facet_queries[1], $facet_queries[3], $facet_queries[5], $facet_queries[7] ) as $prepared ) {
+    item_read_sql_assert( false === strpos( $prepared['query'], 'OFFSET' ), 'facet aggregates ignore offsets' );
     item_read_sql_assert( false !== strpos( $prepared['query'], 'i.title LIKE' ), 'facet query retains the shared search predicate' );
     item_read_sql_assert( false !== strpos( $prepared['query'], 'AS item_id' ) && false !== strpos( $prepared['query'], 'FROM wp_free_library_items i' ), 'facet aggregates build a valid derived candidate FROM clause' );
+}
+foreach ( array( $facet_queries[1], $facet_queries[3], $facet_queries[5] ) as $prepared ) {
+    item_read_sql_assert( false === strpos( $prepared['query'], 'LIMIT' ), 'taxonomy and language facet aggregates ignore pagination' );
 }
 $type_facet_args = array_map( 'strval', $facet_queries[1]['args'] );
 $category_facet_args = array_map( 'strval', $facet_queries[3]['args'] );
 $language_facet_args = array_map( 'strval', $facet_queries[5]['args'] );
+$author_facet_query = $facet_queries[7]['query'];
+$author_facet_args = array_map( 'strval', $facet_queries[7]['args'] );
 item_read_sql_assert( ! in_array( 'book', $type_facet_args, true ) && in_array( 'history', $type_facet_args, true ), 'type facet removes its own selection while retaining the category selection' );
 item_read_sql_assert( in_array( 'book', $category_facet_args, true ) && ! in_array( 'history', $category_facet_args, true ), 'category facet removes its own selection while retaining the type selection' );
 item_read_sql_assert( ! in_array( 'en', $language_facet_args, true ) && ! in_array( 'de', $language_facet_args, true ) && in_array( 'book', $language_facet_args, true ) && in_array( 'history', $language_facet_args, true ), 'language facet removes both language selection aliases while retaining other selections' );
 item_read_sql_assert( false !== strpos( $facet_queries[1]['query'], 'COUNT(DISTINCT candidates.item_id)' ), 'taxonomy facets count distinct policy-filtered item IDs in SQL' );
+item_read_sql_assert( false !== strpos( $author_facet_query, 'COUNT(DISTINCT candidates.item_id)' ) && false !== strpos( $author_facet_query, 'wp_free_library_item_author_relationships iar' ) && false !== strpos( $author_facet_query, 'wp_free_library_authors a' ), 'author facet counts distinct works through author credits in SQL' );
+item_read_sql_assert( false !== strpos( $author_facet_query, 'ORDER BY facet_count DESC, a.name ASC, a.id ASC' ) && false !== strpos( $author_facet_query, 'LIMIT %d' ) && '12' === end( $author_facet_args ), 'author facet orders by count, name and ID in SQL and keeps twelve' );
 $language_facet_query = $facet_queries[5]['query'];
 item_read_sql_assert( false !== strpos( $language_facet_query, 'GROUP BY LOWER(language_code)' ), 'case-equivalent declarations group before distinct-item counting' );
 item_read_sql_assert( false === strpos( $language_facet_query, 'item_localizations' ) && false === strpos( $language_facet_query, 'published_revision' ), 'actual-language facets never count catalogue-localization overlays' );
@@ -1066,11 +1079,59 @@ $service->get_facets( array() );
 $marker_queries = array_values( array_filter( $GLOBALS['wpdb']->prepared_queries, static function( $prepared ) {
 	return 0 === strpos( (string) $prepared['query'], 'SELECT DISTINCT i.id, i.lms_mode, i.extra_data' );
 } ) );
-item_read_sql_assert( 3 === count( $marker_queries ), 'each facet keeps its own bounded authority projection' );
+item_read_sql_assert( 4 === count( $marker_queries ), 'each facet keeps its own bounded authority projection' );
 foreach ( $marker_queries as $prepared ) {
 	item_read_sql_assert( false !== strpos( $prepared['query'], 'i.id IN (%d,%d)' ) && in_array( 21, $prepared['args'], true ) && in_array( 22, $prepared['args'], true ), 'the marker projection binds only the cached marker IDs' );
 }
 $GLOBALS['item_read_marker_kinds'] = null;
+
+$GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
+$GLOBALS['wpdb']->result_queue = array(
+    array(),
+    array( (object) array( 'author_id' => '5', 'author_name' => 'A_B% Author', 'facet_count' => '3' ) ),
+);
+$author_search_facets = $service->get_facets( array( 'author_search' => '  A%_  ', 'type' => 'book' ) );
+item_read_sql_assert(
+    array(
+        'type'             => array(),
+        'content_category' => array(),
+        'language'         => array(),
+        'author'           => array( array( 'value' => '5', 'name' => 'A_B% Author', 'count' => 3 ) ),
+    ) === $author_search_facets,
+    'author search computes only the author facet and leaves the other families empty'
+);
+$author_search_queries = $GLOBALS['wpdb']->prepared_queries;
+item_read_sql_assert( 2 === count( $author_search_queries ), 'author search performs one authority projection and one bounded author aggregate' );
+$author_search_sql = $author_search_queries[1]['query'];
+item_read_sql_assert(
+    false !== strpos( $author_search_sql, "a.name LIKE %s ESCAPE '!'" )
+    && false !== strpos( $author_search_sql, "aa.alias_name LIKE %s ESCAPE '!'" )
+    && false !== strpos( $author_search_sql, 'LIMIT %d' )
+    && in_array( 'book', $author_search_queries[1]['args'], true ),
+    'author search matches name or alias with escaped LIKE while retaining the present filters'
+);
+item_read_sql_assert(
+    2 === count( array_keys( $author_search_queries[1]['args'], '%A!%!_%', true ) ) && '50' === (string) end( $author_search_queries[1]['args'] ),
+    'author search escapes percent and underscore and caps the result at fifty in SQL'
+);
+
+$GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
+$author_search_too_long = $service->get_facets( array( 'author_search' => str_repeat( 'a', 101 ) ) );
+item_read_sql_assert( is_wp_error( $author_search_too_long ) && 400 === ( $author_search_too_long->get_error_data()['status'] ?? 0 ), 'author search longer than 100 characters is refused with 400 before any read' );
+item_read_sql_assert( array() === $GLOBALS['wpdb']->prepared_queries, 'a refused author search performs no database query' );
+
+$GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
+$GLOBALS['wpdb']->result_queue = array_fill( 0, 8, array() );
+$blank_author_search = $service->get_facets( array( 'author_search' => '   ' ) );
+item_read_sql_assert(
+    is_array( $blank_author_search ) && array( 'type', 'content_category', 'language', 'author' ) === array_keys( $blank_author_search ) && 8 === count( $GLOBALS['wpdb']->prepared_queries ),
+    'a blank author search is treated as not given and computes every facet'
+);
+
+$GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
+$GLOBALS['wpdb']->result_queue = array( array(), array() );
+$hundred_author_search = $service->get_facets( array( 'author_search' => '  ' . str_repeat( 'a', 100 ) . '  ' ) );
+item_read_sql_assert( is_array( $hundred_author_search ) && 2 === count( $GLOBALS['wpdb']->prepared_queries ), 'author search trims surrounding space before the 100 character limit' );
 
 foreach ( array( 'available_in', 'language' ) as $language_filter_key ) {
 	$GLOBALS['item_read_variant_player_reads'] = 0;
@@ -1138,13 +1199,13 @@ $service->get_items(
 item_read_sql_assert( 1 === $GLOBALS['item_read_variant_player_reads'] && $variant_disabled_queries === $GLOBALS['wpdb']->prepared_queries, 'disabled language alias observes one fresh variant decision with identical prepared SQL and bindings' );
 $GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
 $service->get_facets( array() );
-item_read_sql_assert( 6 === count( $GLOBALS['wpdb']->prepared_queries ), 'disabled variant discovery still computes each bounded facet' );
+item_read_sql_assert( 8 === count( $GLOBALS['wpdb']->prepared_queries ), 'disabled variant discovery still computes each bounded facet' );
 item_read_sql_assert( false === strpos( $GLOBALS['wpdb']->prepared_queries[5]['query'], 'item_versions' ), 'language facets omit version sources when variant discovery is disabled' );
 $GLOBALS['item_read_variant_player_enabled'] = true;
 
-for ( $failure_index = 0; $failure_index < 6; $failure_index++ ) {
+for ( $failure_index = 0; $failure_index < 8; $failure_index++ ) {
     $GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
-    $failure_queue = array_fill( 0, 6, array() );
+    $failure_queue = array_fill( 0, 8, array() );
     $failure_queue[ $failure_index ] = false;
     $GLOBALS['wpdb']->result_queue = $failure_queue;
     $failed_facets = $service->get_facets( array() );
@@ -1399,7 +1460,7 @@ item_read_sql_assert( ! is_wp_error( $facets_with_terms ), 'valid terms-mode fac
 $term_facet_queries = array_values( array_filter( $GLOBALS['wpdb']->prepared_queries, static function( $prepared ) {
     return false !== strpos( $prepared['query'], 'iar_search' );
 } ) );
-item_read_sql_assert( 3 === count( $term_facet_queries ), 'all facet families use the same parsed author-field predicates' );
+item_read_sql_assert( 4 === count( $term_facet_queries ), 'all facet families use the same parsed author-field predicates' );
 foreach ( $term_facet_queries as $prepared ) {
     item_read_sql_assert( false !== strpos( $prepared['query'], 'NOT EXISTS' ) && false === strpos( $prepared['query'], 'i.title LIKE' ) && false === strpos( $prepared['query'], 't_search' ), 'term-mode facets apply exclusions within the selected author fields' );
     item_read_sql_assert( substr_count( $prepared['query'], '%s' ) + substr_count( $prepared['query'], '%d' ) === count( $prepared['args'] ), 'term-mode facet placeholders remain aligned after query parsing' );

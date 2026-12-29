@@ -135,6 +135,7 @@ export default async function apiFetch(options: {
                 count: 3,
             })),
             language: [{ value: 'en', count: 6 }],
+            author: [],
         };
     if (url.pathname === '/setup/presentation') {
         if (options.method === 'PUT') {
@@ -193,6 +194,7 @@ export default async function apiFetch(options: {
                 { value: 'en', count: 6 },
                 { value: 'pl', count: 2 },
             ],
+            author: [],
         };
     if (url.pathname === '/languages')
         return [
@@ -413,6 +415,7 @@ window.fetch = async (input: RequestInfo | URL, init: RequestInit = {}) => {
                     count: 3,
                 })),
                 language: [{ value: 'en', count: 6 }],
+                author: [],
             });
         return fixtureJson({
             type: [{ value: 'book', count: 6 }],
@@ -421,6 +424,7 @@ window.fetch = async (input: RequestInfo | URL, init: RequestInit = {}) => {
                 { value: 'en', count: 6 },
                 { value: 'pl', count: 2 },
             ],
+            author: [],
         });
     }
     if (url.pathname === '/api/items') {

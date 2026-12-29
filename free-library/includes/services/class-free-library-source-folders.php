@@ -129,35 +129,45 @@ final class Free_Library_Source_Folders {
 		if ( is_wp_error( $place ) ) {
 			return $place;
 		}
-		// The next part of the path, or nothing for a file that lies here.
-		$rest = 'SUBSTRING(o.locator_ref, ' . ( strlen( $place['prefix'] ) + 1 ) . ')';
-		$in   = $this->works( "IF(LOCATE('/', {$rest}) = 0, '', SUBSTRING_INDEX({$rest}, '/', 1)) AS name", $place['sql'], $place['values'] );
+		// Nothing for a file that lies here, `folder/` for one in a folder, `folder/other` for one further down.
+		$rest  = 'SUBSTRING(o.locator_ref, ' . ( strlen( $place['prefix'] ) + 1 ) . ')';
+		$below = "SUBSTRING({$rest}, LOCATE('/', {$rest}) + 1)";
+		$in    = $this->works( "IF(LOCATE('/', {$rest}) = 0, '', IF(LOCATE('/', {$below}) = 0, CONCAT(SUBSTRING_INDEX({$rest}, '/', 1), '/'), SUBSTRING_INDEX({$rest}, '/', 2))) AS name", $place['sql'], $place['values'] );
 		if ( is_wp_error( $in ) ) {
 			return $in;
 		}
 		$all    = array_replace( array(), ...array_values( $in ) );
 		$works  = $in[''] ?? array();
-		$alone  = array_filter( $in, static fn( array $ids ): bool => 1 === count( $ids ) );
-		$titles = $this->titles( array_keys( array_replace( $works, ...array_values( $alone ) ) ) );
+		$within = array();
+		$deeper = array();
+		unset( $in[''] );
+		foreach ( $in as $name => $ids ) {
+			list( $first, $second ) = explode( '/', (string) $name, 2 );
+			$within[ $first ]       = ( $within[ $first ] ?? array() ) + $ids;
+			if ( '' !== $second ) {
+				$deeper[ $first ][ $second ] = $ids;
+			}
+		}
+		$alone  = array_filter( array_merge( array_values( $within ), array_values( $in ) ), static fn( array $ids ): bool => 1 === count( $ids ) );
+		$titles = $this->titles( array_keys( array_replace( $works, ...$alone ) ) );
 		if ( is_wp_error( $titles ) ) {
 			return $titles;
 		}
-		unset( $in[''] );
-		$folders = array();
-		foreach ( $in as $name => $ids ) {
-			$name = (string) $name;
-			if ( 1 === count( $ids ) && self::is_named_after( $name, $titles[ array_key_first( $ids ) ] ?? '' ) ) {
+		$is_one_work = static fn( array $ids, $name ): bool => 1 === count( $ids ) && self::is_named_after( (string) $name, $titles[ array_key_first( $ids ) ] ?? '' );
+		$folders     = array();
+		foreach ( $within as $name => $ids ) {
+			if ( $is_one_work( $ids, $name ) ) {
 				$works += $ids;
 				continue;
 			}
 			$folders[] = array(
-				'name'  => $name,
-				'path'  => ( '' === $folder ? '' : $folder . '/' ) . $name,
-				'works' => count( $ids ),
+				'name'    => (string) $name,
+				'path'    => ( '' === $folder ? '' : $folder . '/' ) . $name,
+				'works'   => count( $ids ),
+				'folders' => array() !== array_diff_key( $deeper[ $name ] ?? array(), array_filter( $deeper[ $name ] ?? array(), $is_one_work, ARRAY_FILTER_USE_BOTH ) ),
 			);
 		}
-		$works = array_keys( $works );
-		usort( $works, static fn( int $a, int $b ): int => strnatcasecmp( remove_accents( $titles[ $a ] ?? '' ), remove_accents( $titles[ $b ] ?? '' ) ) ? : $a <=> $b );
+		$works = self::by_title( array_keys( $works ), $titles );
 		usort( $folders, static fn( array $a, array $b ): int => strnatcasecmp( $a['name'], $b['name'] ) ? : strcmp( $a['name'], $b['name'] ) );
 		return array(
 			'source'  => array(
@@ -172,7 +182,20 @@ final class Free_Library_Source_Folders {
 	}
 
 	/**
-	 * Every work in a folder and in all folders below it.
+	 * Works in the order of their titles.
+	 *
+	 * @param list<int>         $works  Works.
+	 * @param array<int,string> $titles Titles by work.
+	 * @return list<int>
+	 */
+	private static function by_title( array $works, array $titles ): array {
+		$plain = array_map( 'remove_accents', $titles );
+		usort( $works, static fn( int $a, int $b ): int => strnatcasecmp( $plain[ $a ] ?? '', $plain[ $b ] ?? '' ) ? : $a <=> $b );
+		return $works;
+	}
+
+	/**
+	 * Every work in a folder and in all folders below it, by title.
 	 *
 	 * @param string $source_id Source UUID.
 	 * @param string $folder    Path within the source.
@@ -181,7 +204,12 @@ final class Free_Library_Source_Folders {
 	public function works_below( string $source_id, string $folder ): array|WP_Error {
 		$place = $this->place( $source_id, $folder );
 		$works = is_wp_error( $place ) ? $place : $this->works( "'' AS name", $place['sql'], $place['values'] );
-		return is_wp_error( $works ) ? $works : array( 'works' => array_keys( $works[''] ?? array() ) );
+		if ( is_wp_error( $works ) ) {
+			return $works;
+		}
+		$works  = array_keys( $works[''] ?? array() );
+		$titles = $this->titles( $works );
+		return is_wp_error( $titles ) ? $titles : array( 'works' => self::by_title( $works, $titles ) );
 	}
 
 	/**

@@ -96,6 +96,34 @@ function SearchHelp({ words }: { words: string }) {
     );
 }
 
+/** Cards or a list. */
+export function CatalogueViews({ view, onView }: Pick<Props, 'view' | 'onView'>) {
+    const views: readonly [View, string, string][] = [
+        ['default', 'grid-view', __('Cards', 'free-library')],
+        ['compact', 'list-view', __('List', 'free-library')],
+    ];
+    return (
+        <div data-display-segmented="" className="fl-bar-views">
+            {views.map(([value, icon, label]) => (
+                <button
+                    key={value}
+                    type="button"
+                    className="fl-bar-button"
+                    data-hint={label}
+                    aria-label={label}
+                    aria-pressed={view === value}
+                    onClick={() => onView(value)}
+                >
+                    <Icon name={icon} />
+                    <span className="fl-bar-word" aria-hidden="true">
+                        {label}
+                    </span>
+                </button>
+            ))}
+        </div>
+    );
+}
+
 export default function CatalogueBar({
     filters,
     view,
@@ -128,10 +156,6 @@ export default function CatalogueBar({
         event.preventDefault();
         onSubmit();
     };
-    const views: readonly [View, string, string][] = [
-        ['default', 'grid-view', __('Cards', 'free-library')],
-        ['compact', 'list-view', __('List', 'free-library')],
-    ];
 
     return (
         <div className="fl-browse-controls">
@@ -202,24 +226,7 @@ export default function CatalogueBar({
                         className="fl-bar-sort-arrow pointer-events-none absolute end-2 top-1/2 mt-[0.5px] -translate-y-1/2 fl-text-text"
                     />
                 </div>
-                <div data-display-segmented="" className="fl-bar-views">
-                    {views.map(([value, icon, label]) => (
-                        <button
-                            key={value}
-                            type="button"
-                            className="fl-bar-button"
-                            data-hint={label}
-                            aria-label={label}
-                            aria-pressed={view === value}
-                            onClick={() => onView(value)}
-                        >
-                            <Icon name={icon} />
-                            <span className="fl-bar-word" aria-hidden="true">
-                                {label}
-                            </span>
-                        </button>
-                    ))}
-                </div>
+                <CatalogueViews view={view} onView={onView} />
             </div>
         </div>
     );

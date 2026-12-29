@@ -45,7 +45,7 @@ const level = (part: Record<string, unknown> = {}) => ({
     total: 0,
     ...part,
 });
-const folder = (name: string, works = 1) => ({ name, path: name, works });
+const folder = (name: string, works = 1) => ({ name, path: name, works, folders: false });
 
 let root: Root;
 let mount: HTMLDivElement;
@@ -102,35 +102,133 @@ afterEach(() => {
     mount.remove();
 });
 
-describe('the library by its folders', () => {
-    it('shows the folders with their works, and what lies here in the order it was told', async () => {
-        answers['GET source-folders?'] = () =>
-            level({
-                folder: 'Fiction',
-                folders: [{ name: 'Novels & more', path: 'Fiction/Novels & more', works: 14 }],
-                works: [7, 3],
-                total: 16,
-            });
-        answers['GET items?'] = () => [
-            { id: 3, title: 'Second' },
-            { id: 7, title: 'First' },
-        ];
-        await open(`/folders?source=${ID}&folder=Fiction`);
-        expect(mockRequest.mock.calls[0]?.[0].path).toBe(
-            `source-folders?source=${ID}&folder=Fiction`,
+const NOVELS = 'Fiction/Novels & more';
+const shelves: Record<string, unknown> = {
+    '': level({
+        folders: [{ ...folder('Fiction', 16), folders: true }, folder('Żywoty')],
+        total: 17,
+    }),
+    Fiction: level({
+        folder: 'Fiction',
+        folders: [{ name: 'Novels & more', path: NOVELS, works: 14, folders: true }],
+        works: [7, 3],
+        total: 16,
+    }),
+    [NOVELS]: level({ folder: NOVELS, works: [5], total: 5 }),
+};
+/** A server with one source, which also answers for the works. */
+const serve = () => {
+    answers['GET source-folders?'] = ({ path }) => {
+        const asked = new URLSearchParams(path.split('?')[1]);
+        return asked.get('deep') ? { works: [9, 7, 3] } : shelves[asked.get('folder') ?? ''];
+    };
+    answers['GET items?'] = ({ path }) =>
+        (/include=([\d,]+)/.exec(path)?.[1] ?? '')
+            .split(',')
+            .map((id) => ({ id: Number(id), title: `Work ${id}` }))
+            .reverse();
+};
+const wide = (matches: boolean) =>
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: () => ({ matches, addEventListener: jest.fn(), removeEventListener: jest.fn() }),
+    });
+const shown = () => [...mount.querySelectorAll('article')].map((each) => each.textContent);
+const requests = () => mockRequest.mock.calls.map(([{ path }]) => path);
+/** The rows of the tree, those with folders in them marked as open or closed. */
+const tree = () =>
+    [...mount.querySelectorAll('aside [data-folder-row]')].map((row) => {
+        const state = row.querySelector('button')?.getAttribute('aria-expanded');
+        const name = row.querySelector('a > span')?.textContent ?? '';
+        return `${state ? (state === 'true' ? '- ' : '+ ') : ''}${name}`;
+    });
+const row = (name: string) => {
+    const found = [...mount.querySelectorAll<HTMLAnchorElement>('aside a')].find(
+        (each) => each.firstElementChild?.textContent === name,
+    );
+    if (!found) throw new Error(`No ${name} in the tree`);
+    return found;
+};
+const key = (name: string) =>
+    act(async () => {
+        mount.ownerDocument.activeElement?.dispatchEvent(
+            new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
         );
-        expect(mockRequest.mock.calls[1]?.[0].path).toContain('include=7,3&');
-        expect([...mount.querySelectorAll('article')].map((each) => each.textContent)).toEqual([
-            'First',
-            'Second',
-        ]);
-        expect(find('h1').textContent).toBe('Fiction');
-        expect(text()).toContain('16 works');
-        expect([...mount.querySelectorAll('a')].map((each) => each.getAttribute('href'))).toEqual([
-            '/folders',
-            `/folders?source=${ID}`,
+    });
+beforeEach(() => {
+    window.localStorage.clear();
+    wide(true);
+});
+
+describe('the library by its folders', () => {
+    it('opens the tree at the present folder, and shows its works beside it by title', async () => {
+        serve();
+        await open(`/folders?source=${ID}&folder=Fiction`);
+        expect(tree()).toEqual(['- Books', '- Fiction', '+ Novels & more', 'Żywoty']);
+        expect(row('Fiction').getAttribute('aria-current')).toBe('page');
+        expect(row('Novels & more').getAttribute('href')).toBe(
             `/folders?source=${ID}&folder=Fiction%2FNovels+%26+more`,
-        ]);
+        );
+        expect(find('h1').textContent).toBe('Fiction');
+        // The only source is where one begins: it is not asked for a second time.
+        expect(requests().filter((path) => path === 'source-folders?')).toHaveLength(1);
+        expect(requests()).not.toContain(`source-folders?source=${ID}`);
+        // Also what lies in the folders inside, in the order that was told.
+        expect(shown()).toEqual(['Work 9', 'Work 7', 'Work 3']);
+        await act(async () => find<HTMLInputElement>('main input, input[type=checkbox]').click());
+        expect(shown()).toEqual(['Work 7', 'Work 3']);
+        await act(async () => root.unmount());
+        root = createRoot(mount);
+        await open(`/folders?source=${ID}&folder=Fiction`);
+        expect(shown()).toEqual(['Work 7', 'Work 3']);
+    });
+
+    it('reads a folder when it is opened, and once only', async () => {
+        serve();
+        await open();
+        expect(tree()).toEqual(['- Books', '+ Fiction', 'Żywoty']);
+        const before = requests().length;
+        const toggle = () =>
+            act(async () => find<HTMLButtonElement>('[aria-label="Folders in Fiction"]').click());
+        await toggle();
+        expect(tree()).toEqual(['- Books', '- Fiction', '+ Novels & more', 'Żywoty']);
+        await toggle();
+        await toggle();
+        expect(requests()).toHaveLength(before + 1);
+        // Only the tree opened. One is still where one was.
+        expect(find('h1').textContent).toBe('Books');
+        await act(async () => row('Novels & more').click());
+        expect(find('h1').textContent).toBe('Novels & more');
+        expect(shown()).toEqual(['Work 5']);
+    });
+
+    it('goes through the tree with the arrows', async () => {
+        serve();
+        await open();
+        const at = () => mount.ownerDocument.activeElement?.firstElementChild?.textContent;
+        row('Books').focus();
+        await key('ArrowDown');
+        expect(at()).toBe('Fiction');
+        await key('ArrowRight');
+        expect(tree()[1]).toBe('- Fiction');
+        await key('ArrowRight');
+        expect(at()).toBe('Novels & more');
+        await key('ArrowLeft');
+        expect(at()).toBe('Fiction');
+        await key('ArrowLeft');
+        expect(tree()[1]).toBe('+ Fiction');
+        await key('ArrowUp');
+        await key('ArrowUp');
+        expect(at()).toBe('Books');
+    });
+
+    it('has the folders in the page and the tree in a drawer where there is no room beside', async () => {
+        wide(false);
+        serve();
+        await open(`/folders?source=${ID}&folder=Fiction`);
+        expect(mount.querySelector('aside')).toBeNull();
+        expect(find('ul[aria-label=Folders] a').getAttribute('href')).toContain('Novels');
+        expect(find('button[aria-haspopup=dialog]').textContent).toBe('All folders');
     });
 
     it('begins with the sources when there are several', async () => {
@@ -142,8 +240,8 @@ describe('the library by its folders', () => {
             unread: 1,
         });
         await open();
+        expect(tree()).toEqual(['+ Books', '+ Papers']);
         expect(text()).toContain('Not all sources could be read.');
-        expect(text()).toContain('Books');
         expect(find<HTMLAnchorElement>('li:nth-child(2) a').getAttribute('href')).toBe(
             '/folders?source=other',
         );
@@ -153,27 +251,33 @@ describe('the library by its folders', () => {
         answers['GET source-folders?'] = () =>
             level({
                 folders: [
-                    ...Array.from({ length: 70 }, (_, index) => folder(`Shelf ${index}`)),
+                    ...Array.from({ length: 230 }, (_, index) => folder(`Shelf ${index}`)),
                     folder('Żywoty'),
                 ],
-                total: 71,
+                total: 231,
             });
         await open();
-        expect(mount.querySelectorAll('ul li')).toHaveLength(60);
+        expect(tree()).toHaveLength(201);
         await press('Show more');
-        expect(mount.querySelectorAll('ul li')).toHaveLength(71);
+        expect(tree()).toHaveLength(232);
         await write(find<HTMLInputElement>('input[type=search]'), 'zyw');
-        expect(find('ul').textContent).toContain('Żywoty');
-        expect(mount.querySelectorAll('ul li')).toHaveLength(1);
+        expect(tree()).toEqual(['- Books', 'Żywoty']);
+        await write(find<HTMLInputElement>('input[type=search]'), 'nothing like it');
+        expect(text()).toContain('No open folder has such a name.');
     });
 
-    it('can be asked again after a failure', async () => {
+    it('can be asked again after a failure, on the page and in the tree', async () => {
         answers['GET source-folders?'] = () => Promise.reject(new Error('down'));
         await open();
         expect(find('[role=alert]').textContent).toContain('could not be read');
-        answers['GET source-folders?'] = () => level({ folders: [folder('Here now')], total: 1 });
+        serve();
         await press('Try again');
-        expect(text()).toContain('Here now');
+        expect(find('h1').textContent).toBe('Books');
+        answers['GET source-folders?'] = () => Promise.reject(new Error('down'));
+        await act(async () => find<HTMLButtonElement>('[aria-label="Folders in Fiction"]').click());
+        serve();
+        await act(async () => find<HTMLButtonElement>('aside [role=status] button').click());
+        expect(tree()).toContain('+ Novels & more');
     });
 });
 
@@ -190,6 +294,7 @@ describe('a collection from a folder', () => {
         answers['GET source-folders?source=' + ID + '&deep=1'] = () => ({ works: ids });
         answers['GET source-folders?'] = () =>
             level({ folders: [folder('Fiction', 450)], total: 450 });
+        answers['GET items?'] = () => [];
         answers['GET collections/'] = () => ({ permalink: 'https://library.example/c/books/' });
         answers['POST collections'] = () => ({ id: 5 });
         answers['PATCH collections/'] = receipt;

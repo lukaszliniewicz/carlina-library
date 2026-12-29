@@ -21,6 +21,8 @@ export interface CatalogueFilterState {
     category: string;
     type: string;
     language: string;
+    /** Numbers of people, with commas between them. */
+    authors: string;
     contentLanguage: string;
     includeRecommendations: boolean;
     /** Published works only, together with the drafts, or the drafts alone. Editors only. */

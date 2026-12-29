@@ -24372,14 +24372,6 @@ msgstr "Fortsetzen"
 msgid "The folders could not be read."
 msgstr "Die Ordner konnten nicht gelesen werden."
 
-#: src/components/FoldersPage.tsx:64 src/components/FoldersPage.tsx:70
-msgid "Find a folder"
-msgstr "Ordner suchen"
-
-#: src/components/FoldersPage.tsx:100
-msgid "No folder has such a name."
-msgstr "Kein Ordner heißt so."
-
 #: src/components/FoldersPage.tsx:147
 msgid "Works in this folder"
 msgstr "Werke in diesem Ordner"
@@ -24466,3 +24458,72 @@ msgstr "Schalten Sie sie aus, wenn Sie diktieren oder wenn versehentlich getippt
 #: src/components/reader/ReaderView.tsx:1442
 msgid "Display: theme, page and text (D)"
 msgstr "Anzeige: Design, Seite und Text (D)"
+
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:156
+msgid "Only authors whose name or alias contains this text, up to 100 characters."
+msgstr "Nur Autoren, deren Name oder Alias diesen Text enthält, höchstens 100 Zeichen."
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1679
+msgid "author_search must be a string."
+msgstr "author_search muss eine Zeichenfolge sein."
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1688
+msgid "author_search must be at most 100 characters."
+msgstr "author_search darf höchstens 100 Zeichen lang sein."
+
+#: src/components/Browse.tsx:694
+msgid "Show previous works"
+msgstr "Vorherige Werke anzeigen"
+
+#. translators: 1: number of the first work shown, 2: number of the last, 3: number of all results.
+#: src/components/browse/FurtherPages.tsx:233
+#, js-format
+msgid "%1$s to %2$s of %3$s"
+msgstr "%1$s bis %2$s von %3$s"
+
+#. translators: %d: number of people found.
+#: src/components/filters/AuthorFilter.tsx:118
+#, js-format
+msgid "%d author"
+msgid_plural "%d authors"
+msgstr[0] "%d Autor"
+msgstr[1] "%d Autoren"
+
+#: src/components/filters/AuthorFilter.tsx:121
+msgid "Nobody of that name among the results."
+msgstr "Unter den Ergebnissen heißt niemand so."
+
+#. translators: %s: name of a folder.
+#: src/components/folders/FolderTree.tsx:86
+#, js-format
+msgid "Folders in %s"
+msgstr "Ordner in %s"
+
+#: src/components/folders/FolderTree.tsx:244
+#: src/components/folders/FolderTree.tsx:250
+msgid "Find among the open folders"
+msgstr "In den geöffneten Ordnern suchen"
+
+#: src/components/folders/FolderTree.tsx:259
+msgid "No open folder has such a name."
+msgstr "Kein geöffneter Ordner heißt so."
+
+#: src/components/FoldersPage.tsx:127
+msgid "Include the folders inside"
+msgstr "Mit den Ordnern darin"
+
+#: src/components/FoldersPage.tsx:167
+msgid "The works lie in the folders inside."
+msgstr "Die Werke liegen in den Ordnern darin."
+
+#: src/components/manage/LibrarySettings.tsx:471
+msgid "Long lists in the catalogue"
+msgstr "Lange Listen im Katalog"
+
+#: src/components/manage/LibrarySettings.tsx:473
+msgid "In pages"
+msgstr "Auf Seiten verteilt"
+
+#: src/components/manage/LibrarySettings.tsx:474
+msgid "Go on while you scroll"
+msgstr "Beim Scrollen weiterlesen"

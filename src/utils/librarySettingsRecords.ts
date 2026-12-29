@@ -43,6 +43,7 @@ function values(value: unknown): LibrarySettingsValues {
         catalogue_visibility: text(row.catalogue_visibility),
         access_visibility: text(row.access_visibility),
         comments: text(row.comments),
+        catalogue_paging: text(row.catalogue_paging),
         personal_ratings: text(row.personal_ratings),
         ...(row.invitations_enabled === undefined
             ? {}

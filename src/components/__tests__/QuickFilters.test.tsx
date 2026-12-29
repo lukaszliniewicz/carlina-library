@@ -31,6 +31,7 @@ const baseFilters: CatalogueFilterState = {
     category: '',
     type: '',
     language: '',
+    authors: '',
     contentLanguage: 'en',
     includeRecommendations: false,
     drafts: '',

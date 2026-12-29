@@ -151,7 +151,7 @@ beforeEach(() => {
     );
     pages.mockImplementation(async (options) => ({
         data: options.path.startsWith('items/facets?')
-            ? { type: [], content_category: [], language: [] }
+            ? { type: [], content_category: [], language: [], author: [] }
             : [{ id: 7, title: 'Alfa' }],
         headers: {
             get: (name) => (name === 'X-WP-Total' ? '30' : name === 'X-WP-TotalPages' ? '3' : null),

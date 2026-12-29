@@ -41,6 +41,7 @@ function delete_user_meta( $user, $key ) {
 
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-ratings.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-recommendations.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-settings-service.php';
 
 $checks = 0;
 function check( $condition, $message ) {
@@ -79,8 +80,11 @@ foreach ( array(
 	check( Free_Library_Installation_Context::is_for_own_use() === $own, "whose library it is: {$name}" );
 	check( Free_Library_Ratings::are_used() === $own, "ratings: {$name}" );
 	check( Free_Library_Recommendations::are_used() === ! $own, "recommendations: {$name}" );
+	check( Free_Library_Settings_Service::catalogue_paging() === ( $own ? 'scroll' : 'pages' ), "long lists: {$name}" );
 	$GLOBALS['options']['free_library_personal_ratings']                      = $own ? 'off' : 'on';
 	$GLOBALS['options'][ Free_Library_Recommendations::OPTION_NAME ]          = array( 'used' => $own );
+	$GLOBALS['options']['free_library_catalogue_paging']                      = $own ? 'pages' : 'scroll';
+	check( Free_Library_Settings_Service::catalogue_paging() === ( $own ? 'pages' : 'scroll' ), "what somebody chose counts for long lists: {$name}" );
 	check( Free_Library_Ratings::are_used() === ! $own, "what somebody chose counts for ratings: {$name}" );
 	check( Free_Library_Recommendations::are_used() === $own, "what somebody chose counts for recommendations: {$name}" );
 }

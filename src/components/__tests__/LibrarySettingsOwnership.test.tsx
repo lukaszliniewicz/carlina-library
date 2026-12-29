@@ -122,7 +122,7 @@ test('clearing a numeric setting shows a field message instead of submitting nul
     ).toBe('true');
 });
 
-test('ratings and recommendations are switched here, and the page learns what was stored', async () => {
+test('long lists, ratings and recommendations are chosen here, and the page learns what was stored', async () => {
     await mount();
     const box = (key: string) => {
         const found = host.querySelector<HTMLInputElement>(`input[id$="-${key}"]`);
@@ -135,6 +135,12 @@ test('ratings and recommendations are switched here, and the page learns what wa
     expect(box('personal-ratings').checked).toBe(false);
     expect(box('recommendations-used').checked).toBe(true);
     expect(host.querySelector('input[id$="-recommendation-label"]')).not.toBeNull();
+    const paging = host.querySelector<HTMLSelectElement>('select[id$="-catalogue_paging"]');
+    if (!paging) throw new Error('Missing choice for long lists');
+    act(() => {
+        paging.value = 'scroll';
+        paging.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     act(() => box('personal-ratings').click());
     act(() => box('recommendations-used').click());
     // What belongs to recommendations is of no use without them.
@@ -142,18 +148,21 @@ test('ratings and recommendations are switched here, and the page learns what wa
     const stored = snapshot();
     stored.revision = 'b'.repeat(64);
     stored.values.personal_ratings = 'on';
+    stored.values.catalogue_paging = 'scroll';
     stored.values.recommendation_settings.used = false;
     mockReply.mockResolvedValueOnce({ status: 200, data: stored });
     await submit();
     expect(writes()).toHaveLength(1);
     expect(writes()[0]?.[2]).toMatchObject({
         changes: {
+            catalogue_paging: 'scroll',
             personal_ratings: 'on',
             recommendation_settings: { used: false, label: 'Editorial selection' },
         },
     });
     expect(mockChangeSettings).toHaveBeenLastCalledWith(
         expect.objectContaining({
+            catalogue_paging: 'scroll',
             personal_ratings: true,
             recommendation_settings: expect.objectContaining({ used: false }),
         }),

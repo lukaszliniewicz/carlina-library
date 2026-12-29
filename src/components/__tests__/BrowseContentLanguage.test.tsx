@@ -158,6 +158,7 @@ beforeEach(() => {
                   type: [{ value: 'book', count: 1 }],
                   content_category: [],
                   language: [{ value: 'en', count: 1 }],
+                  author: [],
               }
             : [],
         headers: {

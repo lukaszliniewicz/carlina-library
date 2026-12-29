@@ -1,5 +1,5 @@
 /** Makes a collection of the works in a folder, or adds them to one there is (ADR-0223). */
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { useId, useRef, useState } from '@wordpress/element';
 import { useSettings } from '../../contexts/SettingsContext';
@@ -14,17 +14,10 @@ import { useCollectionChoices } from '../form/useCollectionChoices';
 import Modal from '../Modal';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import SelectField from '../ui/SelectField';
-import { askFolder, askWorksBelow, type Level } from './folders';
+import { askFolder, askWorksBelow, works, type Level } from './folders';
 
 const field =
     'mt-1.5 block h-11 w-full rounded-md border fl-border-control-border fl-bg-surface px-3 text-base font-normal fl-text-text';
-
-const works = (number: number) =>
-    sprintf(
-        /* translators: %s: number of works. */
-        _n('%s work', '%s works', number, 'free-library'),
-        number.toLocaleString(),
-    );
 
 /** The page of a collection. Not being able to tell it is no failure. */
 async function pageOf(id: number): Promise<string> {
@@ -77,7 +70,7 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
     /** The works that lie there now. */
     const lying = async (): Promise<readonly number[]> => {
         if (deep) return askWorksBelow(level.source.id, level.folder);
-        const now = await askFolder(level.source.id, level.folder, new AbortController().signal);
+        const now = await askFolder(level.source.id, level.folder);
         return 'works' in now ? now.works : [];
     };
     const run = async () => {

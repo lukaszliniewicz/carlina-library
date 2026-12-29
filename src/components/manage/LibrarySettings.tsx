@@ -104,6 +104,7 @@ export default function LibrarySettings({
     useEffect(() => {
         if (values)
             changeSettings({
+                catalogue_paging: values.catalogue_paging,
                 personal_ratings: values.personal_ratings === 'on',
                 recommendation_settings: values.recommendation_settings,
                 hide_catalogue_intro: values.hide_catalogue_intro,
@@ -465,6 +466,14 @@ export default function LibrarySettings({
                                         visibilityOptions,
                                     )}
                                 </div>
+                                {select(
+                                    'catalogue_paging',
+                                    __('Long lists in the catalogue', 'free-library'),
+                                    [
+                                        ['pages', __('In pages', 'free-library')],
+                                        ['scroll', __('Go on while you scroll', 'free-library')],
+                                    ],
+                                )}
                                 {toggle(
                                     'hide_catalogue_intro',
                                     __(

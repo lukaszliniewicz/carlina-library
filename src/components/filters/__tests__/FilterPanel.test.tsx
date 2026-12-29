@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { expect, it, jest } from '@jest/globals';
 import FilterPanel from '../FilterPanel';
 
+jest.mock('../AuthorFilter', () => ({ __esModule: true, default: () => null }));
 jest.mock('../CategoryFilter', () => ({ __esModule: true, default: () => null }));
 jest.mock('../TypeFilter', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../Icon', () => ({ __esModule: true, default: () => null }));
@@ -29,7 +30,9 @@ it('offers resource-language filtering without any catalogue-text languages', as
                         type: [],
                         content_category: [],
                         language: [{ value: 'de', count: 1 }],
+                        author: [],
                     }}
+                    question=""
                     availability="ready"
                     onRetry={jest.fn()}
                     onClear={jest.fn()}
@@ -39,6 +42,7 @@ it('offers resource-language filtering without any catalogue-text languages', as
                         type: '',
                         category: '',
                         language: '',
+                        authors: '',
                         contentLanguage: 'en',
                         includeRecommendations: false,
                         drafts: '',
@@ -74,6 +78,7 @@ it('offers recommendations only where the library has them', async () => {
                 showHeading={false}
                 types={[]}
                 facets={null}
+                question=""
                 availability="ready"
                 onRetry={jest.fn()}
                 onClear={jest.fn()}
@@ -83,6 +88,7 @@ it('offers recommendations only where the library has them', async () => {
                     type: '',
                     category: '',
                     language: '',
+                    authors: '',
                     contentLanguage: 'en',
                     includeRecommendations: false,
                     drafts: '',

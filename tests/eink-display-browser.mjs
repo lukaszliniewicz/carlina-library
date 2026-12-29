@@ -218,6 +218,7 @@ const server = createServer(async (req, res) => {
                     })),
                     content_category: [],
                     language: [{ value: 'en', count: catalogueItems.length }],
+                    author: [],
                 };
             else if (url.pathname.endsWith('/taxonomies/type/terms')) data = catalogueTypes;
             else if (url.pathname.endsWith('/highlights'))

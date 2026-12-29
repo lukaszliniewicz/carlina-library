@@ -24372,14 +24372,6 @@ msgstr "Folytatás"
 msgid "The folders could not be read."
 msgstr "A mappákat nem sikerült beolvasni."
 
-#: src/components/FoldersPage.tsx:64 src/components/FoldersPage.tsx:70
-msgid "Find a folder"
-msgstr "Mappa keresése"
-
-#: src/components/FoldersPage.tsx:100
-msgid "No folder has such a name."
-msgstr "Nincs ilyen nevű mappa."
-
 #: src/components/FoldersPage.tsx:147
 msgid "Works in this folder"
 msgstr "Művek ebben a mappában"
@@ -24466,3 +24458,72 @@ msgstr "Kapcsolja ki őket, ha diktál, vagy ha a véletlenül leütött betűk 
 #: src/components/reader/ReaderView.tsx:1442
 msgid "Display: theme, page and text (D)"
 msgstr "Megjelenítés: téma, oldal és szöveg (D)"
+
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:156
+msgid "Only authors whose name or alias contains this text, up to 100 characters."
+msgstr "Csak azok a szerzők, akiknek a neve vagy névváltozata tartalmazza ezt a szöveget, legfeljebb 100 karakter."
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1679
+msgid "author_search must be a string."
+msgstr "Az author_search értékének szövegnek kell lennie."
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1688
+msgid "author_search must be at most 100 characters."
+msgstr "Az author_search legfeljebb 100 karakter lehet."
+
+#: src/components/Browse.tsx:694
+msgid "Show previous works"
+msgstr "Korábbi művek megjelenítése"
+
+#. translators: 1: number of the first work shown, 2: number of the last, 3: number of all results.
+#: src/components/browse/FurtherPages.tsx:233
+#, js-format
+msgid "%1$s to %2$s of %3$s"
+msgstr "%1$s–%2$s, összesen %3$s"
+
+#. translators: %d: number of people found.
+#: src/components/filters/AuthorFilter.tsx:118
+#, js-format
+msgid "%d author"
+msgid_plural "%d authors"
+msgstr[0] "%d szerző"
+msgstr[1] "%d szerző"
+
+#: src/components/filters/AuthorFilter.tsx:121
+msgid "Nobody of that name among the results."
+msgstr "A találatok között nincs ilyen nevű szerző."
+
+#. translators: %s: name of a folder.
+#: src/components/folders/FolderTree.tsx:86
+#, js-format
+msgid "Folders in %s"
+msgstr "Mappák itt: %s"
+
+#: src/components/folders/FolderTree.tsx:244
+#: src/components/folders/FolderTree.tsx:250
+msgid "Find among the open folders"
+msgstr "Keresés a megnyitott mappák között"
+
+#: src/components/folders/FolderTree.tsx:259
+msgid "No open folder has such a name."
+msgstr "Nincs ilyen nevű megnyitott mappa."
+
+#: src/components/FoldersPage.tsx:127
+msgid "Include the folders inside"
+msgstr "A benne lévő mappákkal együtt"
+
+#: src/components/FoldersPage.tsx:167
+msgid "The works lie in the folders inside."
+msgstr "A művek a benne lévő mappákban vannak."
+
+#: src/components/manage/LibrarySettings.tsx:471
+msgid "Long lists in the catalogue"
+msgstr "Hosszú listák a katalógusban"
+
+#: src/components/manage/LibrarySettings.tsx:473
+msgid "In pages"
+msgstr "Oldalakra bontva"
+
+#: src/components/manage/LibrarySettings.tsx:474
+msgid "Go on while you scroll"
+msgstr "Görgetéskor folytatódik"

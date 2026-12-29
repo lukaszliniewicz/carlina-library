@@ -577,6 +577,7 @@ const server = createServer(async (request, response) => {
                           ]
                         : [],
                     language: [{ value: 'en', count: 1 }],
+                    author: [],
                 };
             else if (url.pathname.endsWith('/languages'))
                 data = {

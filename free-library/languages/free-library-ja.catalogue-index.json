@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.198",
   "locale": "ja",
-  "po_sha256": "b2d25d2d2dff7e86d49739bc86da6080fca2af54e206efda94198dc2e8657553",
+  "po_sha256": "9c8e19401594a9f450467385c24a17481ef100f9404898cbc897c32460e73b5c",
   "nplurals": 1,
   "entries": [
     {
@@ -4243,6 +4243,23 @@
       ],
       "flags": [],
       "msgstr": "リーダーのサイドバーのサイズを変更",
+      "msgstr_plural": null
+    },
+    {
+      "id": "12ea399652",
+      "msgctxt": null,
+      "msgid": "Folders in %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a folder."
+      ],
+      "files": [
+        "src/components/folders/FolderTree.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s内のフォルダー",
       "msgstr_plural": null
     },
     {
@@ -9692,6 +9709,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2cecb2e766",
+      "msgctxt": null,
+      "msgid": "Include the folders inside",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "中のフォルダーも含める",
+      "msgstr_plural": null
+    },
+    {
       "id": "2cedf35139",
       "msgctxt": null,
       "msgid": "Choose “%1$s” in “%2$s”",
@@ -10090,19 +10120,6 @@
       ],
       "flags": [],
       "msgstr": "このコースは外部で提供されています。プロバイダーの登録および料金規定が適用されます。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "2eaa08111b",
-      "msgctxt": null,
-      "msgid": "Find a folder",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/FoldersPage.tsx"
-      ],
-      "flags": [],
-      "msgstr": "フォルダーを探す",
       "msgstr_plural": null
     },
     {
@@ -15291,6 +15308,19 @@
       ],
       "flags": [],
       "msgstr": "記事幅に合わせる",
+      "msgstr_plural": null
+    },
+    {
+      "id": "45c0d501e2",
+      "msgctxt": null,
+      "msgid": "Only authors whose name or alias contains this text, up to 100 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-items-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "名前または別名にこの文字列を含む著者のみ（100文字以内）。",
       "msgstr_plural": null
     },
     {
@@ -25825,6 +25855,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7550775dac",
+      "msgctxt": null,
+      "msgid": "Nobody of that name among the results.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/filters/AuthorFilter.tsx"
+      ],
+      "flags": [],
+      "msgstr": "検索結果にその名前の人はいません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "75552704ba",
       "msgctxt": "translation review",
       "msgid": "Reviewers read this site’s translations, correct what is wrong and confirm what is right. If you read one of our languages well and would like to help, write to us and we will set you up.",
@@ -26904,6 +26947,19 @@
         "js-format"
       ],
       "msgstr": "%sのタイトル",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7aa50c8738",
+      "msgctxt": null,
+      "msgid": "Go on while you scroll",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "スクロールで続きを表示",
       "msgstr_plural": null
     },
     {
@@ -28264,6 +28320,19 @@
       ],
       "flags": [],
       "msgstr": "保存しました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8066b1d2b6",
+      "msgctxt": null,
+      "msgid": "author_search must be a string.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-read-service.php"
+      ],
+      "flags": [],
+      "msgstr": "author_searchは文字列でなければなりません。",
       "msgstr_plural": null
     },
     {
@@ -30887,6 +30956,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8cad93180b",
+      "msgctxt": null,
+      "msgid": "No open folder has such a name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/FolderTree.tsx"
+      ],
+      "flags": [],
+      "msgstr": "開いているフォルダーにその名前のものはありません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "8ccf2027d2",
       "msgctxt": null,
       "msgid": "Link unavailable",
@@ -31339,6 +31421,19 @@
       ],
       "flags": [],
       "msgstr": "暗号化されたファイルはバイト範囲でストリーミングできません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8f0f4a9e4a",
+      "msgctxt": null,
+      "msgid": "Long lists in the catalogue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "カタログの長いリスト",
       "msgstr_plural": null
     },
     {
@@ -32828,6 +32923,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "95d10314ce",
+      "msgctxt": null,
+      "msgid": "Show previous works",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/Browse.tsx"
+      ],
+      "flags": [],
+      "msgstr": "前の作品を表示",
+      "msgstr_plural": null
+    },
+    {
       "id": "95d18a2218",
       "msgctxt": null,
       "msgid": "Author details could not be verified. Search again before selecting.",
@@ -33407,6 +33515,23 @@
       ],
       "flags": [],
       "msgstr": "どこにも名前が出てこない人",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9857e1605a",
+      "msgctxt": null,
+      "msgid": "%1$s to %2$s of %3$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of the first work shown, 2: number of the last, 3: number of all results."
+      ],
+      "files": [
+        "src/components/browse/FurtherPages.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%3$s件中%1$s～%2$s件",
       "msgstr_plural": null
     },
     {
@@ -41686,6 +41811,25 @@
       "msgstr_plural": null
     },
     {
+      "id": "bf40cf86a8",
+      "msgctxt": null,
+      "msgid": "%d author",
+      "msgid_plural": "%d authors",
+      "comments": [
+        "translators: %d: number of people found."
+      ],
+      "files": [
+        "src/components/filters/AuthorFilter.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d人の著者"
+      ]
+    },
+    {
       "id": "bf4d8f3823",
       "msgctxt": null,
       "msgid": "Readers can open the e-book now.",
@@ -43092,6 +43236,19 @@
       ],
       "flags": [],
       "msgstr": "コメントの削除に失敗しました",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c65ba0a0eb",
+      "msgctxt": null,
+      "msgid": "author_search must be at most 100 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-read-service.php"
+      ],
+      "flags": [],
+      "msgstr": "author_searchは100文字以内でなければなりません。",
       "msgstr_plural": null
     },
     {
@@ -45623,6 +45780,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d24adf2db7",
+      "msgctxt": null,
+      "msgid": "The works lie in the folders inside.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "作品は中のフォルダーにあります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "d26528ffa4",
       "msgctxt": null,
       "msgid": "A referenced media version cannot be cancelled as a staged upload.",
@@ -47410,6 +47580,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d9da7393a8",
+      "msgctxt": null,
+      "msgid": "Find among the open folders",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/FolderTree.tsx"
+      ],
+      "flags": [],
+      "msgstr": "開いているフォルダーから探す",
+      "msgstr_plural": null
+    },
+    {
       "id": "d9da8a40ef",
       "msgctxt": null,
       "msgid": "Expand %s",
@@ -48472,19 +48655,6 @@
       ],
       "flags": [],
       "msgstr": "役割権限の段階には、現在のセットアップ実行者とセットアップ管理権限が必要です。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "df55e78d90",
-      "msgctxt": null,
-      "msgid": "No folder has such a name.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/FoldersPage.tsx"
-      ],
-      "flags": [],
-      "msgstr": "その名前のフォルダーはありません。",
       "msgstr_plural": null
     },
     {
@@ -52254,6 +52424,19 @@
       ],
       "flags": [],
       "msgstr": "このアイテムはその間に別の場所で変更されました。下書きはここに保持されています。続行する前に、新しいタブで最新バージョンを開いて変更を比較してください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f12c6104ee",
+      "msgctxt": null,
+      "msgid": "In pages",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ページに分ける",
       "msgstr_plural": null
     },
     {

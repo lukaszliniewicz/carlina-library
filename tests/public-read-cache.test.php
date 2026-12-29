@@ -434,24 +434,25 @@ foreach ( array( 'UPDATE wp_free_library_reading_progress SET a = 1', 'SELECT 1 
 }
 
 // Cached reads: round trip, language and generation keys, signed payload expiry, signed-in bypass.
-$key = free_library_public_read_cache_key( 'rest_facets_v1', array( 'lang' => 'en' ) );
+$key = free_library_public_read_cache_key( 'rest_facets_v2', array( 'lang' => 'en' ) );
 read_cache_assert( null === free_library_public_read_cache_get( $key ), 'a cold key misses' );
 read_cache_assert( true === free_library_public_read_cache_put( $key, array( 'type' => array() ) ), 'an unsigned payload is stored' );
 read_cache_assert( array( 'type' => array() ) === free_library_public_read_cache_get( $key ), 'it reads back' );
 read_cache_assert( 3600 === $GLOBALS['read_cache_ttls'][ 'free_library_public:' . $key ], 'an unsigned payload keeps the full lifetime' );
-read_cache_assert( $key !== free_library_public_read_cache_key( 'rest_facets_v1', array( 'lang' => 'de' ) ), 'another language is another key' );
+read_cache_assert( $key !== free_library_public_read_cache_key( 'rest_facets_v2', array( 'lang' => 'de' ) ), 'another language is another key' );
+read_cache_assert( $key !== free_library_public_read_cache_key( 'rest_facets_v1', array( 'lang' => 'en' ) ), 'the raised facets key version never shares an older entry' );
 read_cache_assert( $key !== free_library_public_read_cache_key( 'rest_highlights_v1', array( 'lang' => 'en' ) ), 'another read is another key' );
 $GLOBALS['read_cache_lms'] = 'gateway:1:unready:down';
-read_cache_assert( $key !== free_library_public_read_cache_key( 'rest_facets_v1', array( 'lang' => 'en' ) ), 'an LMS readiness change opens a new key' );
+read_cache_assert( $key !== free_library_public_read_cache_key( 'rest_facets_v2', array( 'lang' => 'en' ) ), 'an LMS readiness change opens a new key' );
 $GLOBALS['read_cache_lms'] = 'gateway:1:ready:ok';
-read_cache_assert( $key === free_library_public_read_cache_key( 'rest_facets_v1', array( 'lang' => 'en' ) ), 'the same state gives the same key' );
+read_cache_assert( $key === free_library_public_read_cache_key( 'rest_facets_v2', array( 'lang' => 'en' ) ), 'the same state gives the same key' );
 free_library_bump_public_cache_version();
-read_cache_assert( $key !== free_library_public_read_cache_key( 'rest_facets_v1', array( 'lang' => 'en' ) ), 'a new generation opens a new key' );
+read_cache_assert( $key !== free_library_public_read_cache_key( 'rest_facets_v2', array( 'lang' => 'en' ) ), 'a new generation opens a new key' );
 
 $browser_params  = array( 'is_recommendation' => '0', 'lang' => 'en', '_locale' => 'user' );
 $preload_params  = array( 'lang' => 'en', 'is_recommendation' => 0 );
 read_cache_assert(
-	free_library_public_read_cache_key( 'rest_facets_v1', array( 'params' => free_library_public_read_cache_params( $browser_params ) ) ) === free_library_public_read_cache_key( 'rest_facets_v1', array( 'params' => free_library_public_read_cache_params( $preload_params ) ) ),
+	free_library_public_read_cache_key( 'rest_facets_v2', array( 'params' => free_library_public_read_cache_params( $browser_params ) ) ) === free_library_public_read_cache_key( 'rest_facets_v2', array( 'params' => free_library_public_read_cache_params( $preload_params ) ) ),
 	'the browser read and the page preload share one facets key'
 );
 // The route's schema hands the flag to the controller as a boolean (LIB-R-302).
@@ -470,11 +471,11 @@ read_cache_assert(
 );
 // The page preload runs in the visitor's interface language and the browser's read in the site's:
 // they must still share an entry, while the content language keeps its own.
-$interface_key                = free_library_public_read_cache_key( 'rest_facets_v1', array( 'lang' => 'en' ) );
+$interface_key                = free_library_public_read_cache_key( 'rest_facets_v2', array( 'lang' => 'en' ) );
 $GLOBALS['read_cache_locale'] = 'de_DE_formal';
 $GLOBALS['read_cache_home']   = 'https://library.invalid/de';
-read_cache_assert( $interface_key === free_library_public_read_cache_key( 'rest_facets_v1', array( 'lang' => 'en' ) ), 'the interface locale and home address do not change a read key' );
-read_cache_assert( $interface_key !== free_library_public_read_cache_key( 'rest_facets_v1', array( 'lang' => 'de' ) ), 'the content language still changes it' );
+read_cache_assert( $interface_key === free_library_public_read_cache_key( 'rest_facets_v2', array( 'lang' => 'en' ) ), 'the interface locale and home address do not change a read key' );
+read_cache_assert( $interface_key !== free_library_public_read_cache_key( 'rest_facets_v2', array( 'lang' => 'de' ) ), 'the content language still changes it' );
 unset( $GLOBALS['read_cache_locale'], $GLOBALS['read_cache_home'] );
 $signed_key = free_library_public_read_cache_key( 'rest_highlights_v1', array( 'lang' => 'en' ) );
 read_cache_assert( true === free_library_public_read_cache_put( $signed_key, array( 'items' => array( array( 'source_url' => read_cache_signed_url( time() + 300 ) ) ) ) ), 'a payload with a fresh token is stored' );

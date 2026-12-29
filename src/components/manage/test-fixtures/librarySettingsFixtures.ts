@@ -25,6 +25,7 @@ export const librarySettingsFixture = (): LibrarySettingsSnapshot => ({
         catalogue_visibility: 'public',
         access_visibility: 'public',
         comments: 'open',
+        catalogue_paging: 'pages',
         personal_ratings: 'off',
         reading_apps_enabled: false,
         hide_catalogue_intro: false,

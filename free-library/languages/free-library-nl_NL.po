@@ -24372,14 +24372,6 @@ msgstr "Doorgaan"
 msgid "The folders could not be read."
 msgstr "De mappen konden niet worden gelezen."
 
-#: src/components/FoldersPage.tsx:64 src/components/FoldersPage.tsx:70
-msgid "Find a folder"
-msgstr "Map zoeken"
-
-#: src/components/FoldersPage.tsx:100
-msgid "No folder has such a name."
-msgstr "Geen map heeft die naam."
-
 #: src/components/FoldersPage.tsx:147
 msgid "Works in this folder"
 msgstr "Werken in deze map"
@@ -24466,3 +24458,72 @@ msgstr "Zet ze uit als je dicteert of als per ongeluk getypte letters in de weg 
 #: src/components/reader/ReaderView.tsx:1442
 msgid "Display: theme, page and text (D)"
 msgstr "Weergave: thema, pagina en tekst (D)"
+
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:156
+msgid "Only authors whose name or alias contains this text, up to 100 characters."
+msgstr "Alleen auteurs met deze tekst in hun naam of alias, maximaal 100 tekens."
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1679
+msgid "author_search must be a string."
+msgstr "author_search moet een tekenreeks zijn."
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1688
+msgid "author_search must be at most 100 characters."
+msgstr "author_search mag maximaal 100 tekens lang zijn."
+
+#: src/components/Browse.tsx:694
+msgid "Show previous works"
+msgstr "Vorige werken tonen"
+
+#. translators: 1: number of the first work shown, 2: number of the last, 3: number of all results.
+#: src/components/browse/FurtherPages.tsx:233
+#, js-format
+msgid "%1$s to %2$s of %3$s"
+msgstr "%1$s tot %2$s van %3$s"
+
+#. translators: %d: number of people found.
+#: src/components/filters/AuthorFilter.tsx:118
+#, js-format
+msgid "%d author"
+msgid_plural "%d authors"
+msgstr[0] "%d auteur"
+msgstr[1] "%d auteurs"
+
+#: src/components/filters/AuthorFilter.tsx:121
+msgid "Nobody of that name among the results."
+msgstr "Niemand met die naam in de resultaten."
+
+#. translators: %s: name of a folder.
+#: src/components/folders/FolderTree.tsx:86
+#, js-format
+msgid "Folders in %s"
+msgstr "Mappen in %s"
+
+#: src/components/folders/FolderTree.tsx:244
+#: src/components/folders/FolderTree.tsx:250
+msgid "Find among the open folders"
+msgstr "Zoeken in de geopende mappen"
+
+#: src/components/folders/FolderTree.tsx:259
+msgid "No open folder has such a name."
+msgstr "Geen geopende map heeft die naam."
+
+#: src/components/FoldersPage.tsx:127
+msgid "Include the folders inside"
+msgstr "Met de mappen erin"
+
+#: src/components/FoldersPage.tsx:167
+msgid "The works lie in the folders inside."
+msgstr "De werken staan in de mappen erin."
+
+#: src/components/manage/LibrarySettings.tsx:471
+msgid "Long lists in the catalogue"
+msgstr "Lange lijsten in de catalogus"
+
+#: src/components/manage/LibrarySettings.tsx:473
+msgid "In pages"
+msgstr "Op pagina’s"
+
+#: src/components/manage/LibrarySettings.tsx:474
+msgid "Go on while you scroll"
+msgstr "Doorgaan tijdens het scrollen"

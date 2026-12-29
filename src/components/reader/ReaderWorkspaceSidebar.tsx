@@ -8,6 +8,7 @@ import { READER_SIDEBAR_MIN_WIDTH, READER_SIDEBAR_MAX_WIDTH } from './readerSide
 import { readerContentEntryFor } from './readerPlace';
 import { ReaderNoteDismissContext, useReaderNoteDismissGuard } from './ReaderNoteDismiss';
 import { ReaderNotesPanel, type ReaderNotesPanelProps } from './ReaderNotesPanel';
+import { readerActionKey } from './readerKeyboard';
 import { machineNote, readMadeByMachine } from '../../editions/edition';
 
 export type ReaderSidebarTab = 'contents' | 'annotations';
@@ -237,6 +238,7 @@ export const MobileReaderSidebar = ({
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
             <div
                 ref={drawerRef}
+                data-reader-key={props.activeTab === 'contents' ? 'cs' : 'ms'}
                 data-reader-workspace-drawer=""
                 data-reader-workspace-layout={layout}
                 role="dialog"
@@ -244,7 +246,8 @@ export const MobileReaderSidebar = ({
                 aria-label={__('Contents and notes', 'free-library')}
                 tabIndex={-1}
                 onKeyDown={(event) => {
-                    if (event.key !== 'Escape' || event.defaultPrevented) return;
+                    if (event.defaultPrevented) return;
+                    if (event.key !== 'Escape' && !readerActionKey(event.nativeEvent)) return;
                     event.preventDefault();
                     requestClose();
                 }}

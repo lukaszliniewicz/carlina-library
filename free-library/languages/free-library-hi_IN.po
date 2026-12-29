@@ -24372,14 +24372,6 @@ msgstr "जारी रखें"
 msgid "The folders could not be read."
 msgstr "फ़ोल्डर पढ़े नहीं जा सके।"
 
-#: src/components/FoldersPage.tsx:64 src/components/FoldersPage.tsx:70
-msgid "Find a folder"
-msgstr "फ़ोल्डर खोजें"
-
-#: src/components/FoldersPage.tsx:100
-msgid "No folder has such a name."
-msgstr "इस नाम का कोई फ़ोल्डर नहीं है।"
-
 #: src/components/FoldersPage.tsx:147
 msgid "Works in this folder"
 msgstr "इस फ़ोल्डर की रचनाएँ"
@@ -24466,3 +24458,72 @@ msgstr "अगर आप बोलकर लिखते हैं या गल
 #: src/components/reader/ReaderView.tsx:1442
 msgid "Display: theme, page and text (D)"
 msgstr "प्रदर्शन: थीम, पेज और टेक्स्ट (D)"
+
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:156
+msgid "Only authors whose name or alias contains this text, up to 100 characters."
+msgstr "केवल वे लेखक जिनके नाम या उपनाम में यह टेक्स्ट है, अधिकतम 100 अक्षर।"
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1679
+msgid "author_search must be a string."
+msgstr "author_search एक स्ट्रिंग होना चाहिए।"
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1688
+msgid "author_search must be at most 100 characters."
+msgstr "author_search अधिकतम 100 अक्षरों का होना चाहिए।"
+
+#: src/components/Browse.tsx:694
+msgid "Show previous works"
+msgstr "पिछली रचनाएँ दिखाएँ"
+
+#. translators: 1: number of the first work shown, 2: number of the last, 3: number of all results.
+#: src/components/browse/FurtherPages.tsx:233
+#, js-format
+msgid "%1$s to %2$s of %3$s"
+msgstr "%1$s से %2$s, कुल %3$s"
+
+#. translators: %d: number of people found.
+#: src/components/filters/AuthorFilter.tsx:118
+#, js-format
+msgid "%d author"
+msgid_plural "%d authors"
+msgstr[0] "%d लेखक"
+msgstr[1] "%d लेखक"
+
+#: src/components/filters/AuthorFilter.tsx:121
+msgid "Nobody of that name among the results."
+msgstr "परिणामों में इस नाम का कोई नहीं है।"
+
+#. translators: %s: name of a folder.
+#: src/components/folders/FolderTree.tsx:86
+#, js-format
+msgid "Folders in %s"
+msgstr "%s के फ़ोल्डर"
+
+#: src/components/folders/FolderTree.tsx:244
+#: src/components/folders/FolderTree.tsx:250
+msgid "Find among the open folders"
+msgstr "खुले फ़ोल्डरों में खोजें"
+
+#: src/components/folders/FolderTree.tsx:259
+msgid "No open folder has such a name."
+msgstr "इस नाम का कोई खुला फ़ोल्डर नहीं है।"
+
+#: src/components/FoldersPage.tsx:127
+msgid "Include the folders inside"
+msgstr "अंदर के फ़ोल्डर भी शामिल करें"
+
+#: src/components/FoldersPage.tsx:167
+msgid "The works lie in the folders inside."
+msgstr "रचनाएँ अंदर के फ़ोल्डरों में हैं।"
+
+#: src/components/manage/LibrarySettings.tsx:471
+msgid "Long lists in the catalogue"
+msgstr "कैटलॉग की लंबी सूचियाँ"
+
+#: src/components/manage/LibrarySettings.tsx:473
+msgid "In pages"
+msgstr "पेजों में"
+
+#: src/components/manage/LibrarySettings.tsx:474
+msgid "Go on while you scroll"
+msgstr "स्क्रॉल करने पर आगे बढ़ें"

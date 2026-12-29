@@ -17,6 +17,13 @@
     gap: 1rem;
     align-items: stretch;
 }
+/* The pages of a long list stand in one grid, so that no row is left half empty between them. */
+.fl-catalogue-page {
+    display: contents;
+}
+.fl-catalogue-page > :is(.fl-catalogue-whole, [aria-hidden]) {
+    grid-column: 1 / -1;
+}
 @media (min-width: 1024px) {
     .fl-catalogue-sidebar {
         position: sticky;
@@ -283,4 +290,42 @@
     height: 2rem;
     padding-block: 0;
     line-height: 1;
+}
+
+.fl-author-filter {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.fl-author-filter label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.625rem;
+    align-items: baseline;
+    padding: 0.375rem 0.25rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    cursor: pointer;
+}
+.fl-author-filter label:hover {
+    background: var(--iarf-appearance-sunken);
+}
+.fl-author-filter input {
+    margin: 0;
+    transform: translateY(0.125rem);
+}
+.fl-author-filter-name {
+    overflow-wrap: anywhere;
+}
+.fl-author-filter-count {
+    color: var(--iarf-appearance-muted);
+    font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) {
+    .fl-author-filter label {
+        padding-block: 0.75rem;
+    }
 }

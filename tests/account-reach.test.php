@@ -362,4 +362,148 @@ $check( 'nor is a choice kept unseen', 'free_library_reach_unavailable', Free_Li
 $wpdb->fault = '';
 $check( 'a limit can be taken away', true, Free_Library_Account_Reach::set( 3, null ) && null === Free_Library_Account_Reach::of( 3 ) );
 
+// Author facet over real facts: the read service runs on the same SQLite fixture.
+require_once $rules . 'services/class-free-library-item-read-service.php';
+$wpdb->exec( 'CREATE TABLE wp_free_library_author_aliases (author_id INT, alias_name TEXT)' );
+$facet_authors = array(
+	101 => 'Ada Lovelace',
+	102 => 'Alan Turing',
+	103 => 'Grace Hopper',
+	104 => 'Edsger Dijkstra',
+	105 => 'Barbara Liskov',
+	106 => 'Donald Knuth',
+	107 => 'Ken Thompson',
+	108 => 'Dennis Ritchie',
+	109 => 'Bjarne Stroustrup',
+	110 => 'Guido van Rossum',
+	111 => 'James Gosling',
+	112 => 'Linus Torvalds',
+	113 => 'Margaret Hamilton',
+	114 => 'Frances Allen',
+	115 => 'Sophie Wilson',
+	116 => 'Alex Example',
+	117 => 'Alex Example',
+	118 => 'Hidden Chosen',
+	119 => 'Chosen Unrelated',
+	120 => 'Secret Author',
+	121 => 'Visible Chosen',
+);
+foreach ( $facet_authors as $author_id => $author_name ) {
+	$wpdb->exec( "INSERT INTO wp_free_library_authors VALUES ({$author_id}, '{$author_name}')" );
+}
+$wpdb->exec( "INSERT INTO wp_free_library_author_aliases VALUES (108, 'Mixed%_Case')" );
+$facet_items = array(
+	1001 => array( 101 ),
+	1002 => array( 101 ),
+	1003 => array( 101 ),
+	1004 => array( 101 ),
+	1005 => array( 102, 102 ),
+	1006 => array( 102 ),
+	1007 => array( 102 ),
+	1008 => array( 103 ),
+	1009 => array( 103 ),
+	1010 => array( 104 ),
+	1011 => array( 104 ),
+	1012 => array( 105 ),
+	1013 => array( 105 ),
+	1014 => array( 106 ),
+	1015 => array( 107 ),
+	1016 => array( 108 ),
+	1017 => array( 109 ),
+	1018 => array( 110 ),
+	1019 => array( 111 ),
+	1020 => array( 112 ),
+	1021 => array( 113 ),
+	1022 => array( 114 ),
+	1023 => array( 115 ),
+	1024 => array( 116 ),
+	1025 => array( 117 ),
+	1100 => array( 119 ),
+	1101 => array( 120 ),
+	1102 => array( 121 ),
+);
+foreach ( $facet_items as $item_id => $credits ) {
+	$access_level = 1101 === $item_id ? 'default' : 'public';
+	$wpdb->exec( "INSERT INTO wp_free_library_items (id, title, slug, status, visibility, access_level, is_unlisted, author_id) VALUES ({$item_id}, 'Facet work {$item_id}', 'facet-work-{$item_id}', 'publish', 'public', '{$access_level}', 0, 2)" );
+	$wpdb->exec( "INSERT INTO wp_free_library_term_relationships VALUES ({$item_id}, 1)" );
+	foreach ( $credits as $author_id ) {
+		$wpdb->exec( "INSERT INTO wp_free_library_item_author_relationships VALUES ({$item_id}, {$author_id})" );
+	}
+}
+$facet_reader    = new Free_Library_Item_Read_Service();
+$facet_build     = new ReflectionMethod( Free_Library_Item_Read_Service::class, 'build_catalogue_query' );
+$facet_author    = new ReflectionMethod( Free_Library_Item_Read_Service::class, 'run_author_facet' );
+$facet_build->setAccessible( true );
+$facet_author->setAccessible( true );
+$facet_query = static function ( array $params ) use ( $facet_reader, $facet_build, $facet_author ): array|WP_Error {
+	$facet_params = $params;
+	unset( $facet_params['bibliographic_author_ids'] );
+	$query = $facet_build->invoke( $facet_reader, $facet_params, true );
+	if ( ! $query['catalogue_scope']->is_valid() ) {
+		return new WP_Error( 'facets_unavailable' );
+	}
+	return $facet_author->invoke( $facet_reader, $query, (string) ( $params['author_search'] ?? '' ), $params['bibliographic_author_ids'] ?? null );
+};
+$facet_ids    = range( 1001, 1025 );
+$GLOBALS['options'] = array( 'free_library_catalogue_visibility' => 'public', 'free_library_access_visibility' => 'public' );
+$GLOBALS['now']     = 2;
+$facet_top          = $facet_query( array( 'include' => $facet_ids ) );
+$check(
+	'author facet counts distinct works, ties by name then ID and keeps twelve',
+	array(
+		array( 'value' => '101', 'name' => 'Ada Lovelace', 'count' => 4 ),
+		array( 'value' => '102', 'name' => 'Alan Turing', 'count' => 3 ),
+		array( 'value' => '105', 'name' => 'Barbara Liskov', 'count' => 2 ),
+		array( 'value' => '104', 'name' => 'Edsger Dijkstra', 'count' => 2 ),
+		array( 'value' => '103', 'name' => 'Grace Hopper', 'count' => 2 ),
+		array( 'value' => '116', 'name' => 'Alex Example', 'count' => 1 ),
+		array( 'value' => '117', 'name' => 'Alex Example', 'count' => 1 ),
+		array( 'value' => '109', 'name' => 'Bjarne Stroustrup', 'count' => 1 ),
+		array( 'value' => '108', 'name' => 'Dennis Ritchie', 'count' => 1 ),
+		array( 'value' => '106', 'name' => 'Donald Knuth', 'count' => 1 ),
+		array( 'value' => '114', 'name' => 'Frances Allen', 'count' => 1 ),
+		array( 'value' => '110', 'name' => 'Guido van Rossum', 'count' => 1 ),
+	),
+	$facet_top
+);
+$facet_chosen = $facet_query( array( 'include' => $facet_ids, 'bibliographic_author_ids' => array( 101, 112, 118, 119, 115 ) ) );
+$check( 'chosen authors follow the twelve, keep present counts and omit the unseeable', array_slice( $facet_chosen, 12 ), array(
+	array( 'value' => '112', 'name' => 'Linus Torvalds', 'count' => 1 ),
+	array( 'value' => '115', 'name' => 'Sophie Wilson', 'count' => 1 ),
+	array( 'value' => '119', 'name' => 'Chosen Unrelated', 'count' => 0 ),
+) );
+$check( 'chosen authors already in the twelve are not repeated', 15, count( $facet_chosen ) );
+
+$facet_search = $facet_reader->get_facets( array( 'include' => $facet_ids, 'author_search' => '  Mixed%_Case  ' ) );
+$check(
+	'author search by alias treats percent and underscore literally and leaves the other facets empty',
+	array(
+		'type'             => array(),
+		'content_category' => array(),
+		'language'         => array(),
+		'author'           => array(
+			array( 'value' => '108', 'name' => 'Dennis Ritchie', 'count' => 1 ),
+		),
+	),
+	$facet_search
+);
+$facet_name_search = $facet_reader->get_facets( array( 'include' => $facet_ids, 'author_search' => 'Hopper' ) );
+$check( 'author search also finds by name', array( array( 'value' => '103', 'name' => 'Grace Hopper', 'count' => 2 ) ), $facet_name_search['author'] );
+$facet_too_long = $facet_reader->get_facets( array( 'author_search' => str_repeat( 'a', 101 ) ) );
+$check( 'author search over 100 characters is refused with 400', array( 400, 'rest_invalid_param' ), array( is_wp_error( $facet_too_long ) ? $facet_too_long->get_error_data()['status'] ?? 0 : 0, is_wp_error( $facet_too_long ) ? $facet_too_long->get_error_code() : '' ) );
+
+$GLOBALS['options'] = array( 'free_library_catalogue_visibility' => 'members_only', 'free_library_access_visibility' => 'members_only' );
+$GLOBALS['now']     = 3;
+Free_Library_Account_Reach::set( 3, array( 'collections' => array( 1 ), 'categories' => array() ) );
+$facet_limited = $facet_query( array( 'include' => array( 1001 ), 'bibliographic_author_ids' => array( 120, 121, 101 ) ) );
+$check(
+	'a limited account is not told of a chosen author it cannot find, but sees a chosen author its works show',
+	array(
+		array( 'value' => '101', 'name' => 'Ada Lovelace', 'count' => 1 ),
+		array( 'value' => '121', 'name' => 'Visible Chosen', 'count' => 0 ),
+	),
+	$facet_limited
+);
+$check( 'and the hidden author is not searchable among its present results', array(), $facet_reader->get_facets( array( 'include' => array( 1101 ), 'author_search' => 'Secret' ) )['author'] );
+
 echo "account reach: {$count} checks passed\n";

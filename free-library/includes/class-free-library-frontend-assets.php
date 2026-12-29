@@ -220,6 +220,7 @@ final class Free_Library_Frontend_Assets {
 			'comments'                      => Free_Library_Comment_Policy::mode(),
 			'access_visibility'             => get_option( 'free_library_access_visibility', 'public' ),
 			'reading_apps'                  => Free_Library_App_Access::enabled(),
+			'catalogue_paging'              => Free_Library_Settings_Service::catalogue_paging(),
 			'hide_catalogue_intro'          => (bool) get_option( 'free_library_hide_catalogue_intro', false ),
 			'login_url'                     => wp_login_url(),
 			'account_menu'                  => Free_Library_Account_Menu::settings( '' !== $library_page_url ? $library_page_url : home_url( '/' ) ),

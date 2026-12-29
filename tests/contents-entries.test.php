@@ -530,6 +530,22 @@ $db->pdo->exec( "UPDATE wp_free_library_items SET date_display = '1910, second h
 same( array( 'On harmony 21', 'On harmony 22', 'On harmony 20' ), array_slice( array_map( static fn( $e ) => $e['label'] . ' ' . $e['item']['id'], answer( array( 'search' => 'harmony' ) )['entries'] ), 2 ), 'one that does is read' );
 $db->pdo->exec( 'UPDATE wp_free_library_items SET date_display = NULL WHERE id = 22' );
 same( array( 'On harmony', 'On harmony', 'On harmony' ), labels( array( 'author_id' => 5, 'search' => 'harmony', 'search_in' => 'title' ) ), 'words and a person together' );
+// Several people, as the catalogue's filter chooses them.
+$by    = static fn( array $people, array $more = array() ) => array_column( answer( array( 'bibliographic_author_ids' => $people, 'per_page' => 50 ) + $more )['entries'], 'id' );
+$first = array_column( answer( array( 'author_id' => 5, 'per_page' => 50 ) )['entries'], 'id' );
+same( $first, $by( array( 5 ) ), 'one person chosen in the filter is the person' );
+$other = (string) value( "SELECT toc_entry_id FROM wp_free_library_version_toc_entries WHERE version_id = 11 AND label <> 'Religion and liberty' ORDER BY position LIMIT 1" );
+put( 'authors', array( 'id' => 41, 'name' => 'Second Person', 'slug' => 'second-person' ) );
+put( 'version_toc_authors', array( 'version_id' => 11, 'toc_entry_id' => $other, 'author_id' => 41, 'author_role' => 'author', 'entry_state' => 'published' ) );
+same( array( $other ), $by( array( 41 ) ), 'somebody else has something else' );
+$both     = $by( array( 41, 5 ) );
+$expected = array( ...$first, $other );
+sort( $both );
+sort( $expected );
+same( $expected, $both, 'any of the people chosen, each entry once' );
+same( array(), $by( array( 999 ) ), 'nobody has written nothing' );
+same( array(), $by( array( 41 ), array( 'search' => 'liberty', 'search_in' => 'title' ) ), 'and together with words' );
+$db->pdo->exec( 'DELETE FROM wp_free_library_version_toc_authors WHERE author_id = 41' );
 
 // Whether a person has an entry for this reader.
 $has = static fn( int $id ) => ( new Free_Library_Contents_Search() )->has_entries_by( $id );
