@@ -57,8 +57,8 @@ final class Free_Library_Source_Draft_Service {
 	 * (source cover service). Callables: may (account: may manage sources and
 	 * create items), may_edit (account, item id), preview (image bytes to a
 	 * staged path), discard (paths of a cover that is no longer needed),
-	 * lock_item (item id, returns the release or null). Flag: announce, whether
-	 * a new item starts with "post to activity".
+	 * lock_item (item id, returns the release or null), marks (item id, the marks
+	 * of its details). Flag: announce, whether a new item starts with "post to activity".
 	 *
 	 * @param array<string,mixed> $ports Ports.
 	 */
@@ -591,6 +591,10 @@ final class Free_Library_Source_Draft_Service {
 			}
 		}
 		$facts  = array( 'fields' => array_filter( $origins ) );
+		if ( isset( $this->ports['marks'] ) ) {
+			// So that a later look can tell whether a detail is still the one that came from here.
+			$facts['marks'] = array_intersect_key( call_user_func( $this->ports['marks'], $item_id ), $facts['fields'] + ( isset( $facts['fields']['series'] ) ? array( 'container' => true ) : array() ) );
+		}
 		$looked = array_keys( $origins, Free_Library_Source_Lookup_Rules::ORIGIN, true );
 		if ( $looked ) {
 			$answers = $this->ports['store']->found_lookups( Free_Library_Source_Lookup_Rules::identifiers( $payload['fields'] ) );

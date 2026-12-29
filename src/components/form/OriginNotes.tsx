@@ -6,7 +6,7 @@ import { size } from '../manage/sources/sourceWords';
 import type { Origin } from './origins';
 
 /** Who brought a file, how and when. */
-function arrival({ route, place, name, by, at, foundLater }: Origin): string {
+export function arrival({ route, place, name, by, at, foundLater }: Origin): string {
     const day = formatDate(at);
     if (foundLater)
         return sprintf(
@@ -89,16 +89,19 @@ function fileFacts({ name, foundLater, inDriveSince, folder, size: bytes, hash }
 }
 
 /** What a detail was read from. */
-const wellspring = (origin: string): string =>
+export const wellspring = (origin: string): string =>
     ({
         file_name: __('The name of the file', 'free-library'),
         epub: __('The e-book itself', 'free-library'),
         pdf_info: __('The properties of the PDF', 'free-library'),
+        pdf_text: __('The first pages of the PDF', 'free-library'),
         opf: __('The description beside the file (OPF)', 'free-library'),
         catalogue: __('The list', 'free-library'),
         lookup: __('A library catalogue on the web', 'free-library'),
         entered: __('Entered by hand', 'free-library'),
         agent: __('An agent, from the first pages', 'free-library'),
+        pdf_page: __('The first page of the PDF', 'free-library'),
+        beside: __('A picture beside the file', 'free-library'),
     })[origin] ?? origin;
 
 /** The details of an item, together with the others from the same place. */

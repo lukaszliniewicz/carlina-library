@@ -315,6 +315,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-con
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contents-search.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contributions.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-origins.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-item-details.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-author-identifiers.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-author-addresses.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf-outline-extractor.php';
@@ -405,6 +406,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-inv
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-invitations-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-accounts-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-stored-files-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-item-details-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-doctor-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-editions-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-upload-storage.php';

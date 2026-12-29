@@ -1120,6 +1120,21 @@ class Free_Library_Cover_Derivatives {
 	}
 
 	/**
+	 * The picture an item's cover was saved as, before its sizes were made from it.
+	 *
+	 * Every cover that is saved has a file of its own, so this tells one from the next.
+	 *
+	 * @param object                 $item  Item row.
+	 * @param array<array-key,mixed> $extra Its decoded `extra_data`.
+	 * @return string Empty without a cover.
+	 */
+	public static function source_of( object $item, array $extra ): string {
+		$current = self::normalize_relative_path( $item->thumbnail_path ?? '', true );
+		$source  = self::normalize_relative_path( $extra['cover_derivatives']['source_path'] ?? '', true );
+		return self::is_derivative_family_path( $current, $source, 'cover-thumb' ) ? $source : $current;
+	}
+
+	/**
 	 * Check whether a path belongs to a source sibling derivative family.
 	 *
 	 * @param string $candidate Candidate relative path.

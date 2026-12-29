@@ -24,33 +24,33 @@ msgstr ""
 msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
 msgstr ""
 
-#: free-library/free-library.php:670
+#: free-library/free-library.php:672
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
-#: src/components/ItemView.tsx:338
+#: src/components/ItemView.tsx:342
 #: src/components/manage/LibrarySettings.tsx:443
 #: src/components/Navigation.tsx:24
 #: src/setup/SetupAssistant.tsx:861
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:768
+#: free-library/free-library.php:770
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:769
+#: free-library/free-library.php:771
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:781
+#: free-library/free-library.php:783
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:801
+#: free-library/free-library.php:803
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:817
+#: free-library/free-library.php:819
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -501,6 +501,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-document-resource-service.php:148
 #: free-library/includes/services/class-free-library-edition-service.php:1177
 #: free-library/includes/services/class-free-library-item-command-service.php:650
+#: free-library/includes/services/class-free-library-item-details.php:289
 #: free-library/includes/services/class-free-library-item-read-service.php:3292
 #: free-library/includes/services/class-free-library-item-read-service.php:3367
 msgid "You do not have permission to edit this item."
@@ -761,7 +762,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:578
 #: src/components/form/RelatedMaterials.tsx:218
-#: src/components/ItemForm.tsx:85
+#: src/components/ItemForm.tsx:86
 #: src/components/manage/AuthorManager.tsx:288
 #: src/components/manage/sources/ProposalEdit.tsx:216
 #: src/components/my-library/myLibraryLabels.ts:34
@@ -775,7 +776,7 @@ msgid "Rating"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:586
-#: src/components/ItemForm.tsx:87
+#: src/components/ItemForm.tsx:88
 msgid "Content"
 msgstr ""
 
@@ -794,6 +795,7 @@ msgid "Kind"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:673
+#: src/components/details/details.ts:131
 #: src/components/form/FileFormats.tsx:424
 #: src/components/form/LanguagePicker.tsx:55
 #: src/components/form/RelatedMaterials.tsx:248
@@ -1832,9 +1834,10 @@ msgstr ""
 #: free-library/includes/free-library-activity-presentation.php:211
 #: free-library/includes/services/class-free-library-translation-review-item-view.php:127
 #: src/components/Browse.tsx:623
+#: src/components/details/details.ts:145
 #: src/components/form/RelatedMaterials.tsx:480
 #: src/components/form/StructureBuilder.tsx:404
-#: src/components/ItemView.tsx:440
+#: src/components/ItemView.tsx:445
 #: src/components/manage/CategoryEditor.tsx:65
 #: src/components/manage/EditTypeModal.tsx:320
 #: src/components/manage/sources/importWords.ts:29
@@ -1856,7 +1859,7 @@ msgstr ""
 
 #: free-library/includes/free-library-activity-presentation.php:294
 #: src/components/comments/CommentForm.tsx:72
-#: src/components/ItemForm.tsx:89
+#: src/components/ItemForm.tsx:90
 #: src/components/manage/sources/ImportRow.tsx:85
 #: src/components/manage/sources/ImportRow.tsx:98
 #: src/components/manage/sources/SourceRow.tsx:211
@@ -2081,6 +2084,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:116
 #: free-library/includes/services/class-free-library-opds-feed.php:59
 #: src/components/AuthorsList.tsx:59
+#: src/components/details/details.ts:125
 #: src/components/Manage.tsx:123
 #: src/components/Navigation.tsx:56
 #: src/components/ScrollToTop.tsx:62
@@ -2753,6 +2757,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-doctor-controller.php:108
 #: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:130
 #: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:186
+#: free-library/includes/rest-api/class-free-library-rest-item-details-controller.php:145
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:531
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:836
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
@@ -2846,6 +2851,11 @@ msgstr ""
 msgid "A value of the issue is not admitted."
 msgstr ""
 
+#: free-library/includes/rest-api/class-free-library-rest-item-details-controller.php:72
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:848
+msgid "Authentication is required to edit items."
+msgstr ""
+
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:230
 msgid "A positive item ID is required."
 msgstr ""
@@ -2878,10 +2888,6 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:820
 msgid "This quick-filter write workflow is retired. Reload settings and use the revisioned quick-filter command."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:848
-msgid "Authentication is required to edit items."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:941
@@ -3559,7 +3565,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:741
 #: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:755
-#: free-library/includes/services/class-free-library-book-metadata-service.php:91
+#: free-library/includes/services/class-free-library-book-metadata-service.php:107
 msgid "Please provide a search term."
 msgstr ""
 
@@ -4629,20 +4635,20 @@ msgstr ""
 msgid "The provenance could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-book-metadata-service.php:281
+#: free-library/includes/services/class-free-library-book-metadata-service.php:300
 msgid "Book services are temporarily unavailable. Please try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-book-metadata-service.php:370
-#: free-library/includes/services/class-free-library-book-metadata-service.php:377
+#: free-library/includes/services/class-free-library-book-metadata-service.php:389
+#: free-library/includes/services/class-free-library-book-metadata-service.php:396
 msgid "Please provide a valid ISBN-10 or ISBN-13."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-book-metadata-service.php:671
+#: free-library/includes/services/class-free-library-book-metadata-service.php:690
 msgid "No book found for this ISBN with Google Books."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-book-metadata-service.php:672
+#: free-library/includes/services/class-free-library-book-metadata-service.php:691
 msgid "No book found for this ISBN with Open Library."
 msgstr ""
 
@@ -5521,6 +5527,26 @@ msgstr ""
 msgid "The item relation could not be removed."
 msgstr ""
 
+#: free-library/includes/services/class-free-library-item-details.php:162
+msgid "What was found is no longer kept. Look the book up again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-item-details.php:165
+msgid "Choose at least one of the details that were found."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-item-details.php:203
+msgid "Somebody has changed one of these details meanwhile. Look at them again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-item-details.php:279
+msgid "The details could not be read. Please try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-item-details.php:607
+msgid "The cover could not be fetched, so nothing was changed. Try again, or leave the cover out."
+msgstr ""
+
 #: free-library/includes/services/class-free-library-item-file-service.php:4804
 msgid "A recording cannot be replaced in place. Add the new one beside it and move the old one to the trash."
 msgstr ""
@@ -5569,7 +5595,7 @@ msgstr ""
 msgid "The item order could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-pdf-cover-service.php:947
+#: free-library/includes/services/class-free-library-item-pdf-cover-service.php:978
 msgid "The PDF cover operation could not be completed."
 msgstr ""
 
@@ -7085,7 +7111,7 @@ msgstr ""
 msgid "Google Drive returned an invalid streaming response."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-origins.php:580
+#: free-library/includes/services/class-free-library-origins.php:614
 msgid "The records of where files came from are temporarily unavailable."
 msgstr ""
 
@@ -7777,6 +7803,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-translation-review-item-view.php:127
 #: src/components/Browse.tsx:620
 #: src/components/CollectionView.tsx:318
+#: src/components/details/details.ts:123
 #: src/components/form/StructureBuilder.tsx:381
 #: src/components/manage/EditTypeModal.tsx:217
 #: src/components/manage/sources/importWords.ts:7
@@ -8372,7 +8399,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:82
 #: src/components/form/UserAutocomplete.tsx:162
 #: src/components/item-view/VideoPlayer.tsx:152
-#: src/components/ItemView.tsx:209
+#: src/components/ItemView.tsx:213
 #: src/components/manage/AuthorManager.tsx:261
 #: src/components/PublicCollectionsList.tsx:226
 #: src/components/toc/ItemTableOfContents.tsx:173
@@ -8393,8 +8420,8 @@ msgstr ""
 #: src/components/invitations/InvitedPage.tsx:74
 #: src/components/item-view/ItemReadPanel.tsx:344
 #: src/components/item-view/VideoPlayer.tsx:251
-#: src/components/ItemForm.tsx:837
-#: src/components/ItemView.tsx:210
+#: src/components/ItemForm.tsx:849
+#: src/components/ItemView.tsx:214
 #: src/components/listen/ListenView.tsx:240
 #: src/components/manage/AuthorManager.tsx:262
 #: src/components/manage/ConnectAssistant.tsx:207
@@ -8553,7 +8580,7 @@ msgstr ""
 #: src/components/Browse.tsx:910
 #: src/components/editions/WaitingEditions.tsx:224
 #: src/components/invitations/InvitationsManager.tsx:345
-#: src/components/ItemForm.tsx:1113
+#: src/components/ItemForm.tsx:1125
 #: src/components/manage/LinksManager.tsx:223
 #: src/components/manage/ModerationQueue.tsx:235
 #: src/components/manage/sources/Pages.tsx:36
@@ -8666,6 +8693,7 @@ msgid "Author"
 msgstr ""
 
 #: src/components/Browse.tsx:632
+#: src/components/details/DetailsDialog.tsx:146
 #: src/components/item-view/ItemNotFound.tsx:57
 #: src/components/manage/FilesManager.tsx:488
 #: src/components/manage/sources/ReviewList.tsx:448
@@ -8841,9 +8869,9 @@ msgid "Private"
 msgstr ""
 
 #: src/components/CollectionView.tsx:231
-#: src/components/ItemCardActions.tsx:590
-#: src/components/ItemCardActions.tsx:864
-#: src/components/ItemView.tsx:368
+#: src/components/ItemCardActions.tsx:593
+#: src/components/ItemCardActions.tsx:883
+#: src/components/ItemView.tsx:372
 #: src/components/modals/ShareModal.tsx:497
 #: src/components/my-library/CollectionCard.tsx:196
 #: src/components/reader/ReaderContents.tsx:171
@@ -8933,8 +8961,8 @@ msgstr ""
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:389
 #: src/components/invitations/InvitationsManager.tsx:257
-#: src/components/ItemCardActions.tsx:134
-#: src/components/ItemForm.tsx:1090
+#: src/components/ItemCardActions.tsx:137
+#: src/components/ItemForm.tsx:1102
 #: src/components/manage/AuthorManager.tsx:220
 #: src/components/manage/CategoryEditor.tsx:110
 #: src/components/manage/CategoryManager.tsx:171
@@ -8979,7 +9007,7 @@ msgid "Processing..."
 msgstr ""
 
 #: src/components/comments/CommentForm.tsx:125
-#: src/components/ItemForm.tsx:1141
+#: src/components/ItemForm.tsx:1153
 msgid "Update"
 msgstr ""
 
@@ -9020,8 +9048,8 @@ msgstr ""
 
 #: src/components/comments/CommentItem.tsx:203
 #: src/components/comments/CommentItem.tsx:388
-#: src/components/ItemCardActions.tsx:133
-#: src/components/ItemCardActions.tsx:173
+#: src/components/ItemCardActions.tsx:136
+#: src/components/ItemCardActions.tsx:176
 #: src/components/manage/CategoryManager.tsx:170
 #: src/components/manage/CategoryManager.tsx:238
 #: src/components/manage/CollectionManager.tsx:293
@@ -9054,7 +9082,7 @@ msgstr ""
 
 #: src/components/comments/CommentItem.tsx:375
 #: src/components/form/ChildItemManager.tsx:85
-#: src/components/ItemCardActions.tsx:890
+#: src/components/ItemCardActions.tsx:909
 #: src/components/manage/AuthorManager.tsx:396
 #: src/components/manage/CategoryManager.tsx:222
 #: src/components/manage/CollectionManager.tsx:388
@@ -9185,6 +9213,211 @@ msgstr ""
 msgid "Also in:"
 msgstr ""
 
+#. translators: Item detail label: date.
+#: src/components/details/details.ts:127
+#: src/components/item-view/DynamicMetadataRenderer.tsx:21
+#: src/components/manage/TypeFieldMappingEditor.tsx:119
+#: src/utils/fieldLabels.ts:47
+msgid "Date"
+msgstr ""
+
+#. translators: Item detail label: publisher.
+#: src/components/details/details.ts:129
+#: src/components/form/issue/IssueFields.tsx:92
+#: src/components/item-view/DynamicMetadataRenderer.tsx:20
+#: src/components/manage/sources/importWords.ts:14
+#: src/components/manage/sources/ProposalEdit.tsx:175
+#: src/components/manage/TypeFieldMappingEditor.tsx:112
+#: src/utils/fieldLabels.ts:17
+msgid "Publisher"
+msgstr ""
+
+#. translators: Item detail label: International Standard Book Number.
+#: src/components/details/details.ts:133
+#: src/components/manage/sources/importWords.ts:25
+#: src/components/manage/sources/ProposalEdit.tsx:176
+#: src/components/modals/BookSearchModal.tsx:104
+#: src/utils/fieldLabels.ts:14
+msgid "ISBN"
+msgstr ""
+
+#. translators: Item detail label: digital object identifier.
+#: src/components/details/details.ts:135
+#: src/components/manage/sources/importWords.ts:26
+#: src/components/manage/sources/ProposalEdit.tsx:177
+#: src/components/modals/ArticleSearchModal.tsx:81
+#: src/utils/fieldLabels.ts:35
+msgid "DOI"
+msgstr ""
+
+#: src/components/details/details.ts:137
+msgid "Part of"
+msgstr ""
+
+#. translators: Item detail label: volume.
+#: src/components/details/details.ts:139
+#: src/components/manage/EditTypeModal.tsx:219
+#: src/components/manage/sources/importWords.ts:21
+#: src/utils/fieldLabels.ts:38
+msgid "Volume"
+msgstr ""
+
+#. translators: Item detail and section label: issue.
+#: src/components/details/details.ts:141
+#: src/components/item-view/PeriodicalArchive.tsx:54
+#: src/components/manage/EditTypeModal.tsx:220
+#: src/components/manage/sources/importWords.ts:22
+#: src/utils/fieldLabels.ts:41
+msgid "Issue"
+msgstr ""
+
+#. translators: Item detail label: number of pages.
+#: src/components/details/details.ts:143
+#: src/components/manage/sources/importWords.ts:23
+#: src/components/manage/sources/Pages.tsx:18
+#: src/utils/fieldLabels.ts:23
+msgid "Pages"
+msgstr ""
+
+#: src/components/details/details.ts:147
+msgid "Cover"
+msgstr ""
+
+#. translators: %s: where a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:174
+#, js-format
+msgid "When it was added: %s"
+msgstr ""
+
+#. translators: %s: where the earlier value of a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:181
+#, js-format
+msgid "Changed since. Before: %s"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:27
+msgid "Several people in the library have the name of one of these authors. Leave the authors out here, and choose the right person in the form."
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:32
+msgid "No catalogue knows this ISBN. Search by title instead."
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:36
+#: src/components/details/DetailsDialog.tsx:153
+#: src/components/modals/BookSearchModal.tsx:182
+msgid "Book search is temporarily unavailable. Please try again."
+msgstr ""
+
+#. translators: After an action on translations that the site refused for an unexpected reason or could not receive.
+#: src/components/details/DetailsDialog.tsx:37
+#: src/components/manage/ConnectAssistant.tsx:22
+#: src/components/manage/translations/reviewWords.tsx:86
+#: src/components/my-library/ReadingAppsTab.tsx:21
+msgid "That did not work. Please try again."
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:127
+#: src/components/modals/BookSearchModal.tsx:100
+msgid "Title, author or ISBN"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:151
+#: src/components/highlights/HighlightManager.tsx:512
+#: src/components/modals/ArticleSearchModal.tsx:95
+#: src/components/modals/BookSearchModal.tsx:162
+#: src/components/modals/BookSearchModal.tsx:204
+#: src/components/reader/BookSearch.tsx:199
+msgid "Searching…"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:158
+msgid "No books found. Only books with an ISBN can be found here."
+msgstr ""
+
+#. translators: %d: number of books found.
+#: src/components/details/DetailsDialog.tsx:165
+#: src/components/modals/BookSearchModal.tsx:208
+#, js-format
+msgid "%d book found."
+msgid_plural "%d books found."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/details/DetailsDialog.tsx:194
+msgid "Compare"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:235
+msgid "Page of the book"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:244
+msgid "What to take over"
+msgstr ""
+
+#. translators: %s: value of a detail as it is now, such as a title.
+#: src/components/details/DetailsDialog.tsx:299
+#, js-format
+msgid "Now: %s"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:302
+msgid "Now empty"
+msgstr ""
+
+#. translators: %s: names of details, such as "Title, Date".
+#: src/components/details/DetailsDialog.tsx:320
+#, js-format
+msgid "The same in both: %s"
+msgstr ""
+
+#. translators: %s: names of details, such as "Publisher, Cover".
+#: src/components/details/DetailsDialog.tsx:436
+#, js-format
+msgid "Taken over: %s"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:460
+#: src/components/ItemCardActions.tsx:648
+msgid "Details and cover"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:466
+msgid "One moment…"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:500
+msgid "Take over what is ticked"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:511
+msgid "Another book"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:526
+msgid "Look it up"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:530
+#: src/components/ItemCardActions.tsx:631
+#: src/components/ItemForm.tsx:822
+#: src/components/ItemForm.tsx:861
+#: src/components/ScrollToTop.tsx:82
+msgid "Edit Item"
+msgstr ""
+
+#: src/components/details/DetailsDialog.tsx:542
+#: src/components/ItemForm.tsx:1103
+#: src/components/manage/sources/CopyFiles.tsx:238
+#: src/components/manage/sources/PrepareSite.tsx:41
+#: src/components/modals/AIModeModal.tsx:294
+#: src/components/sharing/SharedWork.tsx:75
+#: src/setup/wizard/GuidedSetup.tsx:561
+#: src/setup/wizard/Quick.tsx:77
+msgid "Back"
+msgstr ""
+
 #. translators: 1: file format such as EPUB, 2: file name.
 #: src/components/editions/editionWords.ts:12
 #, js-format
@@ -9268,7 +9501,7 @@ msgstr ""
 #: src/components/editions/WaitingEditions.tsx:334
 #: src/components/form/EditionNote.tsx:118
 #: src/components/form/ItemLocalizationPanel.tsx:352
-#: src/components/ItemForm.tsx:1142
+#: src/components/ItemForm.tsx:1154
 #: src/components/manage/sources/ReviewList.tsx:364
 #: src/components/manage/sources/ReviewList.tsx:702
 msgid "Publish"
@@ -9460,7 +9693,7 @@ msgid "No items are available in this collection."
 msgstr ""
 
 #: src/components/EmbedItem.tsx:20
-#: src/components/ItemView.tsx:199
+#: src/components/ItemView.tsx:203
 msgid "Unable to load item"
 msgstr ""
 
@@ -10097,7 +10330,7 @@ msgstr ""
 #: src/components/form/FileFormats.tsx:496
 #: src/components/item-view/ItemFileLinks.tsx:15
 #: src/components/item-view/VideoPlayer.tsx:326
-#: src/components/ItemView.tsx:62
+#: src/components/ItemView.tsx:65
 msgid "Subtitles"
 msgstr ""
 
@@ -10205,16 +10438,6 @@ msgstr[1] ""
 
 #: src/components/form/issue/IssueFields.tsx:84
 msgid "You can save it all the same."
-msgstr ""
-
-#. translators: Item detail label: publisher.
-#: src/components/form/issue/IssueFields.tsx:92
-#: src/components/item-view/DynamicMetadataRenderer.tsx:20
-#: src/components/manage/sources/importWords.ts:14
-#: src/components/manage/sources/ProposalEdit.tsx:175
-#: src/components/manage/TypeFieldMappingEditor.tsx:112
-#: src/utils/fieldLabels.ts:17
-msgid "Publisher"
 msgstr ""
 
 #. translators: Item detail label: International Standard Serial Number.
@@ -10585,38 +10808,50 @@ msgid "The properties of the PDF"
 msgstr ""
 
 #: src/components/form/OriginNotes.tsx:97
-msgid "The description beside the file (OPF)"
+msgid "The first pages of the PDF"
 msgstr ""
 
 #: src/components/form/OriginNotes.tsx:98
-msgid "The list"
+msgid "The description beside the file (OPF)"
 msgstr ""
 
 #: src/components/form/OriginNotes.tsx:99
-msgid "A library catalogue on the web"
+msgid "The list"
 msgstr ""
 
 #: src/components/form/OriginNotes.tsx:100
-msgid "Entered by hand"
+msgid "A library catalogue on the web"
 msgstr ""
 
 #: src/components/form/OriginNotes.tsx:101
+msgid "Entered by hand"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:102
 msgid "An agent, from the first pages"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:103
+msgid "The first page of the PDF"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:104
+msgid "A picture beside the file"
 msgstr ""
 
 #. translators: 1: details such as "title and authors", 2: catalogues with the day they were asked.
 #. translators: 1: language name, 2: title of the edition in that language.
-#: src/components/form/OriginNotes.tsx:114
+#: src/components/form/OriginNotes.tsx:117
 #: src/components/item-view/HeroSection.tsx:207
 #, js-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: src/components/form/OriginNotes.tsx:150
+#: src/components/form/OriginNotes.tsx:153
 msgid "Where this file came from"
 msgstr ""
 
-#: src/components/form/OriginNotes.tsx:159
+#: src/components/form/OriginNotes.tsx:162
 msgid "Where these details came from"
 msgstr ""
 
@@ -10919,7 +11154,7 @@ msgstr ""
 
 #: src/components/form/useItemSave.ts:44
 #: src/components/form/useItemSave.ts:365
-#: src/components/ItemForm.tsx:815
+#: src/components/ItemForm.tsx:827
 #: src/components/translation/TranslationBibliographyPanel.tsx:269
 msgid "Your sign-in changed. Reopen the editor before saving."
 msgstr ""
@@ -11162,14 +11397,6 @@ msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:501
 msgid "Type at least 2 characters. Only published, public catalogue items can be added."
-msgstr ""
-
-#: src/components/highlights/HighlightManager.tsx:512
-#: src/components/modals/ArticleSearchModal.tsx:95
-#: src/components/modals/BookSearchModal.tsx:162
-#: src/components/modals/BookSearchModal.tsx:204
-#: src/components/reader/BookSearch.tsx:199
-msgid "Searching…"
 msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:525
@@ -11544,10 +11771,10 @@ msgstr ""
 #: src/components/item-view/ItemReadPanel.tsx:267
 #: src/components/item-view/ItemSidebarActions.tsx:182
 #: src/components/item-view/ItemSidebarActions.tsx:190
-#: src/components/ItemCardActions.tsx:409
-#: src/components/ItemCardActions.tsx:427
-#: src/components/ItemCardActions.tsx:736
-#: src/components/ItemCardActions.tsx:746
+#: src/components/ItemCardActions.tsx:412
+#: src/components/ItemCardActions.tsx:430
+#: src/components/ItemCardActions.tsx:755
+#: src/components/ItemCardActions.tsx:765
 #: src/setup/wizard/Questions.tsx:86
 msgid "Read"
 msgstr ""
@@ -11555,13 +11782,6 @@ msgstr ""
 #: src/components/item-view/DownloadSection.tsx:173
 #: src/components/item-view/ItemFileLinks.tsx:66
 msgid "Some files are unavailable."
-msgstr ""
-
-#. translators: Item detail label: date.
-#: src/components/item-view/DynamicMetadataRenderer.tsx:21
-#: src/components/manage/TypeFieldMappingEditor.tsx:119
-#: src/utils/fieldLabels.ts:47
-msgid "Date"
 msgstr ""
 
 #: src/components/item-view/DynamicMetadataRenderer.tsx:22
@@ -11582,7 +11802,7 @@ msgid "Rights"
 msgstr ""
 
 #: src/components/item-view/DynamicMetadataRenderer.tsx:69
-#: src/components/ItemForm.tsx:86
+#: src/components/ItemForm.tsx:87
 #: src/components/my-library/SavedReadingActions.tsx:65
 msgid "Details"
 msgstr ""
@@ -11657,7 +11877,7 @@ msgid "Subtitles (%s)"
 msgstr ""
 
 #: src/components/item-view/ItemFileLinks.tsx:23
-#: src/components/ItemView.tsx:63
+#: src/components/ItemView.tsx:66
 msgid "Translated text"
 msgstr ""
 
@@ -11674,7 +11894,7 @@ msgid "Transcript (%s)"
 msgstr ""
 
 #: src/components/item-view/itemHeader.ts:110
-#: src/components/ItemForm.tsx:398
+#: src/components/ItemForm.tsx:399
 msgid "Translation"
 msgstr ""
 
@@ -11683,7 +11903,7 @@ msgid "The link may be mistyped, or the item may have moved or been removed. Try
 msgstr ""
 
 #: src/components/item-view/ItemNotFound.tsx:65
-#: src/components/ItemView.tsx:218
+#: src/components/ItemView.tsx:222
 msgid "Return to Catalogue"
 msgstr ""
 
@@ -11745,13 +11965,13 @@ msgid "Read PDF"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:82
-#: src/components/ItemCardActions.tsx:104
+#: src/components/ItemCardActions.tsx:107
 #: src/components/reader/ReaderMoreMenu.tsx:112
 msgid "The request could not be confirmed. Saved status has been refreshed."
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:86
-#: src/components/ItemCardActions.tsx:108
+#: src/components/ItemCardActions.tsx:111
 #: src/components/reader/ReaderMoreMenu.tsx:116
 msgid "Could not verify the saved status. Please check it again."
 msgstr ""
@@ -11762,8 +11982,8 @@ msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:155
 #: src/components/item-view/ItemSidebarActions.tsx:212
-#: src/components/ItemCardActions.tsx:443
-#: src/components/ItemCardActions.tsx:758
+#: src/components/ItemCardActions.tsx:446
+#: src/components/ItemCardActions.tsx:777
 msgid "Log in to Read"
 msgstr ""
 
@@ -11797,23 +12017,23 @@ msgid "Plays here and remembers your place."
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:327
-#: src/components/ItemCardActions.tsx:551
-#: src/components/ItemCardActions.tsx:827
+#: src/components/ItemCardActions.tsx:554
+#: src/components/ItemCardActions.tsx:846
 #: src/components/reader/ReaderMoreMenu.tsx:149
 msgid "Check saved status"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:329
-#: src/components/ItemCardActions.tsx:553
-#: src/components/ItemCardActions.tsx:829
+#: src/components/ItemCardActions.tsx:556
+#: src/components/ItemCardActions.tsx:848
 #: src/components/reader/ReaderMoreMenu.tsx:160
 msgid "Remove from My Books"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:330
 #: src/components/item-view/ItemReadPanel.tsx:352
-#: src/components/ItemCardActions.tsx:554
-#: src/components/ItemCardActions.tsx:830
+#: src/components/ItemCardActions.tsx:557
+#: src/components/ItemCardActions.tsx:849
 #: src/components/reader/ReaderMoreMenu.tsx:131
 #: src/components/reader/ReaderMoreMenu.tsx:161
 msgid "Save to My Books"
@@ -11825,14 +12045,14 @@ msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:408
 #: src/components/item-view/ItemSidebarActions.tsx:158
-#: src/components/ItemCardActions.tsx:462
-#: src/components/ItemCardActions.tsx:770
+#: src/components/ItemCardActions.tsx:465
+#: src/components/ItemCardActions.tsx:789
 msgid "Watch Video"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:414
 #: src/components/item-view/ItemSidebarActions.tsx:219
-#: src/components/ItemCardActions.tsx:201
+#: src/components/ItemCardActions.tsx:204
 msgid "Some file actions are unavailable."
 msgstr ""
 
@@ -11851,7 +12071,7 @@ msgid "Some resources are unavailable."
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:109
-#: src/components/ItemCardActions.tsx:285
+#: src/components/ItemCardActions.tsx:288
 #: src/components/manage/ConnectAssistant.tsx:50
 #: src/components/modals/AIModeModal.tsx:33
 #: src/components/modals/CitationModal.tsx:78
@@ -11862,14 +12082,14 @@ msgid "Could not copy to the clipboard."
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:131
-#: src/components/ItemCardActions.tsx:391
-#: src/components/ItemCardActions.tsx:723
+#: src/components/ItemCardActions.tsx:394
+#: src/components/ItemCardActions.tsx:742
 msgid "Continue to provider"
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:132
-#: src/components/ItemCardActions.tsx:392
-#: src/components/ItemCardActions.tsx:724
+#: src/components/ItemCardActions.tsx:395
+#: src/components/ItemCardActions.tsx:743
 msgid "View Resource"
 msgstr ""
 
@@ -11882,26 +12102,26 @@ msgid "This resource is hosted externally. The provider’s terms apply."
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:168
-#: src/components/ItemCardActions.tsx:477
-#: src/components/ItemCardActions.tsx:782
+#: src/components/ItemCardActions.tsx:480
+#: src/components/ItemCardActions.tsx:801
 msgid "Log in to Watch"
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:229
-#: src/components/ItemCardActions.tsx:491
-#: src/components/ItemCardActions.tsx:809
+#: src/components/ItemCardActions.tsx:494
+#: src/components/ItemCardActions.tsx:828
 msgid "Log in to Download"
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:239
 #: src/components/item-view/ItemSidebarActions.tsx:247
-#: src/components/ItemCardActions.tsx:576
-#: src/components/ItemCardActions.tsx:851
+#: src/components/ItemCardActions.tsx:579
+#: src/components/ItemCardActions.tsx:870
 msgid "Copy Link"
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:246
-#: src/components/ItemCardActions.tsx:575
+#: src/components/ItemCardActions.tsx:578
 #: src/components/manage/ConnectAssistant.tsx:48
 #: src/components/modals/AIModeModal.tsx:283
 #: src/components/modals/CitationModal.tsx:145
@@ -11913,20 +12133,12 @@ msgid "Copied!"
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:273
-#: src/components/ItemCardActions.tsx:961
+#: src/components/ItemCardActions.tsx:980
 msgid "Some item actions are unavailable. Reload the library to check them."
 msgstr ""
 
 #: src/components/item-view/languagePresentation.ts:54
 msgid "Multiple languages"
-msgstr ""
-
-#. translators: Item detail and section label: issue.
-#: src/components/item-view/PeriodicalArchive.tsx:54
-#: src/components/manage/EditTypeModal.tsx:220
-#: src/components/manage/sources/importWords.ts:22
-#: src/utils/fieldLabels.ts:41
-msgid "Issue"
 msgstr ""
 
 #: src/components/item-view/StructureRenderer.tsx:64
@@ -12006,145 +12218,128 @@ msgstr ""
 msgid "View resource"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:131
+#: src/components/ItemCardActions.tsx:134
 msgid "Delete item?"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:132
+#: src/components/ItemCardActions.tsx:135
 msgid "Are you sure you want to delete this item?"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:144
+#: src/components/ItemCardActions.tsx:147
 msgid "The item was deleted, but follow-up work could not be verified."
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:149
+#: src/components/ItemCardActions.tsx:152
 msgid "The item was deleted, but the view could not be refreshed. Refresh this page before continuing."
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:154
+#: src/components/ItemCardActions.tsx:157
 msgid "Could not open deletion confirmation. Please try again."
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:158
+#: src/components/ItemCardActions.tsx:161
 msgid "Could not verify deletion. Refresh this page before trying again."
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:168
+#: src/components/ItemCardActions.tsx:171
 msgid "Refresh to check deletion"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:170
+#: src/components/ItemCardActions.tsx:173
 msgid "Deleted"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:172
+#: src/components/ItemCardActions.tsx:175
 #: src/components/MyLibrary.tsx:2394
 msgid "Deleting..."
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:192
+#: src/components/ItemCardActions.tsx:195
 msgid "Some management actions are unavailable. Reload the library to check them."
 msgstr ""
 
 #. translators: %s: resource title.
 #. translators: %s: contents entry title.
-#: src/components/ItemCardActions.tsx:350
+#: src/components/ItemCardActions.tsx:353
 #: src/components/reader/ReaderContents.tsx:75
 #, js-format
 msgid "Actions for %s"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:351
+#: src/components/ItemCardActions.tsx:354
 msgid "item"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:369
+#: src/components/ItemCardActions.tsx:372
 msgid "Item actions"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:513
-#: src/components/ItemCardActions.tsx:797
+#: src/components/ItemCardActions.tsx:516
+#: src/components/ItemCardActions.tsx:816
 msgid "Downloads"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:604
-#: src/components/ItemCardActions.tsx:877
+#: src/components/ItemCardActions.tsx:607
+#: src/components/ItemCardActions.tsx:896
 msgid "Embed"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:628
-#: src/components/ItemForm.tsx:810
-#: src/components/ItemForm.tsx:849
-#: src/components/ScrollToTop.tsx:82
-msgid "Edit Item"
-msgstr ""
-
-#: src/components/ItemCardActions.tsx:645
+#: src/components/ItemCardActions.tsx:664
 msgid "Look for what is missing"
 msgstr ""
 
-#: src/components/ItemForm.tsx:88
+#: src/components/ItemForm.tsx:89
 msgid "Classify"
 msgstr ""
 
-#: src/components/ItemForm.tsx:522
+#: src/components/ItemForm.tsx:523
 #: src/components/MyLibrary.tsx:2460
 msgid "Please log in."
 msgstr ""
 
-#: src/components/ItemForm.tsx:747
+#: src/components/ItemForm.tsx:759
 msgid "Book details added. The cover could not be imported, so your current cover is unchanged."
 msgstr ""
 
-#: src/components/ItemForm.tsx:806
+#: src/components/ItemForm.tsx:818
 msgid "Item editor"
 msgstr ""
 
-#: src/components/ItemForm.tsx:811
-#: src/components/ItemForm.tsx:850
+#: src/components/ItemForm.tsx:823
+#: src/components/ItemForm.tsx:862
 #: src/components/ScrollToTop.tsx:80
 msgid "Add New Item"
 msgstr ""
 
-#: src/components/ItemForm.tsx:820
+#: src/components/ItemForm.tsx:832
 msgid "Could not load the item editor. Please try again."
 msgstr ""
 
-#: src/components/ItemForm.tsx:821
+#: src/components/ItemForm.tsx:833
 msgid "Loading item editor…"
 msgstr ""
 
-#: src/components/ItemForm.tsx:836
+#: src/components/ItemForm.tsx:848
 #: src/components/translation/TranslationBibliographyPanel.tsx:276
 msgid "Reopen editor"
 msgstr ""
 
-#: src/components/ItemForm.tsx:859
+#: src/components/ItemForm.tsx:871
 msgid "AI Auto-Fill"
 msgstr ""
 
-#: src/components/ItemForm.tsx:880
+#: src/components/ItemForm.tsx:892
 msgid "This item was changed elsewhere in the meantime. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing."
 msgstr ""
 
-#: src/components/ItemForm.tsx:891
+#: src/components/ItemForm.tsx:903
 #: src/components/translation/TranslationBibliographyPanel.tsx:656
 msgid "Open latest version in a new tab"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1091
-#: src/components/manage/sources/CopyFiles.tsx:238
-#: src/components/manage/sources/PrepareSite.tsx:41
-#: src/components/modals/AIModeModal.tsx:294
-#: src/components/sharing/SharedWork.tsx:75
-#: src/setup/wizard/GuidedSetup.tsx:561
-#: src/setup/wizard/Quick.tsx:77
-msgid "Back"
-msgstr ""
-
-#: src/components/ItemForm.tsx:1102
-#: src/components/ItemForm.tsx:1139
+#: src/components/ItemForm.tsx:1114
+#: src/components/ItemForm.tsx:1151
 #: src/components/manage/EditTypeModal.tsx:988
 #: src/components/manage/QuickFiltersManager.tsx:138
 #: src/components/modals/EditAuthorModal.tsx:721
@@ -12156,64 +12351,64 @@ msgstr ""
 msgid "Saving..."
 msgstr ""
 
-#: src/components/ItemForm.tsx:1103
+#: src/components/ItemForm.tsx:1115
 #: src/components/manage/EditTypeModal.tsx:989
 #: src/components/modals/EditAuthorModal.tsx:722
 #: src/components/modals/EditCollectionModal.tsx:355
 msgid "Save Changes"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1125
+#: src/components/ItemForm.tsx:1137
 msgid "Save Draft"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1152
-#: src/components/ItemForm.tsx:1155
+#: src/components/ItemForm.tsx:1164
+#: src/components/ItemForm.tsx:1167
 msgid "Advanced options"
 msgstr ""
 
-#: src/components/ItemView.tsx:60
+#: src/components/ItemView.tsx:63
 msgid "Dubbed audio"
 msgstr ""
 
-#: src/components/ItemView.tsx:190
+#: src/components/ItemView.tsx:194
 msgid "Loading Resource..."
 msgstr ""
 
 #. translators: Section label: course curriculum.
-#: src/components/ItemView.tsx:268
+#: src/components/ItemView.tsx:272
 #: src/utils/fieldLabels.ts:92
 msgid "Curriculum"
 msgstr ""
 
-#: src/components/ItemView.tsx:270
+#: src/components/ItemView.tsx:274
 msgid "Available parts"
 msgstr ""
 
-#: src/components/ItemView.tsx:271
+#: src/components/ItemView.tsx:275
 #: src/components/reader/ReaderView.tsx:1674
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:55
 #: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
 msgstr ""
 
-#: src/components/ItemView.tsx:273
+#: src/components/ItemView.tsx:277
 msgid "Shared Resources"
 msgstr ""
 
-#: src/components/ItemView.tsx:304
+#: src/components/ItemView.tsx:308
 msgid "Choose the language for this resource."
 msgstr ""
 
-#: src/components/ItemView.tsx:310
+#: src/components/ItemView.tsx:314
 msgid "Content language"
 msgstr ""
 
-#: src/components/ItemView.tsx:321
+#: src/components/ItemView.tsx:325
 msgid "Original text"
 msgstr ""
 
-#: src/components/ItemView.tsx:376
+#: src/components/ItemView.tsx:380
 #: src/components/my-library/readingLabels.ts:13
 #: src/components/my-library/SavedReadingCard.tsx:212
 #: src/components/my-library/SavedReadingCard.tsx:248
@@ -12222,7 +12417,7 @@ msgstr ""
 msgid "Citation"
 msgstr ""
 
-#: src/components/ItemView.tsx:464
+#: src/components/ItemView.tsx:469
 msgid "Watch"
 msgstr ""
 
@@ -12751,13 +12946,6 @@ msgstr ""
 msgid "No collections found."
 msgstr ""
 
-#. translators: After an action on translations that the site refused for an unexpected reason or could not receive.
-#: src/components/manage/ConnectAssistant.tsx:22
-#: src/components/manage/translations/reviewWords.tsx:86
-#: src/components/my-library/ReadingAppsTab.tsx:21
-msgid "That did not work. Please try again."
-msgstr ""
-
 #. translators: %s: what is copied, such as "Address" or "Password".
 #: src/components/manage/ConnectAssistant.tsx:63
 #: src/components/my-library/ReadingAppsTab.tsx:60
@@ -13170,13 +13358,6 @@ msgstr ""
 
 #: src/components/manage/EditTypeModal.tsx:218
 msgid "Publication date / year"
-msgstr ""
-
-#. translators: Item detail label: volume.
-#: src/components/manage/EditTypeModal.tsx:219
-#: src/components/manage/sources/importWords.ts:21
-#: src/utils/fieldLabels.ts:38
-msgid "Volume"
 msgstr ""
 
 #: src/components/manage/EditTypeModal.tsx:245
@@ -17155,29 +17336,6 @@ msgstr ""
 msgid "Journal, or the book it is in"
 msgstr ""
 
-#. translators: Item detail label: number of pages.
-#: src/components/manage/sources/importWords.ts:23
-#: src/components/manage/sources/Pages.tsx:18
-#: src/utils/fieldLabels.ts:23
-msgid "Pages"
-msgstr ""
-
-#. translators: Item detail label: International Standard Book Number.
-#: src/components/manage/sources/importWords.ts:25
-#: src/components/manage/sources/ProposalEdit.tsx:176
-#: src/components/modals/BookSearchModal.tsx:104
-#: src/utils/fieldLabels.ts:14
-msgid "ISBN"
-msgstr ""
-
-#. translators: Item detail label: digital object identifier.
-#: src/components/manage/sources/importWords.ts:26
-#: src/components/manage/sources/ProposalEdit.tsx:177
-#: src/components/modals/ArticleSearchModal.tsx:81
-#: src/utils/fieldLabels.ts:35
-msgid "DOI"
-msgstr ""
-
 #: src/components/manage/sources/importWords.ts:27
 msgid "Kind of work"
 msgstr ""
@@ -19130,10 +19288,6 @@ msgstr ""
 msgid "Enter Title, Author, or ISBN..."
 msgstr ""
 
-#: src/components/modals/BookSearchModal.tsx:100
-msgid "Title, author or ISBN"
-msgstr ""
-
 #: src/components/modals/BookSearchModal.tsx:129
 #: src/components/reader/EpubDisplaySections.tsx:256
 #: src/components/reader/PdfDisplaySections.tsx:43
@@ -19155,18 +19309,6 @@ msgstr ""
 #: src/components/modals/BookSearchModal.tsx:178
 msgid "The book's contributors could not be matched safely. Retry, or add the book manually."
 msgstr ""
-
-#: src/components/modals/BookSearchModal.tsx:182
-msgid "Book search is temporarily unavailable. Please try again."
-msgstr ""
-
-#. translators: %d: number of books found.
-#: src/components/modals/BookSearchModal.tsx:208
-#, js-format
-msgid "%d book found."
-msgid_plural "%d books found."
-msgstr[0] ""
-msgstr[1] ""
 
 #: src/components/modals/BookSearchModal.tsx:217
 msgid "No books found."
@@ -21414,7 +21556,7 @@ msgstr[1] ""
 #. translators: %s: configured public catalogue name.
 #: src/components/PublicCollectionsList.tsx:39
 #, js-format
-msgid "Explore collections in the %s."
+msgid "Explore collections in “%s”."
 msgstr ""
 
 #: src/components/PublicCollectionsList.tsx:85

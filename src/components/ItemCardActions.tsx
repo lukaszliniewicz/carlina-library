@@ -33,6 +33,8 @@ interface ActionButtonsProps {
     item: unknown;
     className?: string;
     onEmbed?: (() => void) | undefined;
+    /** Shows where the details came from, on the item's own page. */
+    onDetails?: (() => void) | undefined;
     onDelete?: (() => void) | undefined;
     compact?: boolean;
     primaryOnly?: boolean;
@@ -50,6 +52,7 @@ const CurrentItemCardActions = ({
     cardState,
     className = '',
     onEmbed,
+    onDetails,
     onDelete,
     compact = false,
     primaryOnly = false,
@@ -629,6 +632,22 @@ const CurrentItemCardActions = ({
                                             </>
                                         ),
                                     })}
+                                {canEdit &&
+                                    onDetails &&
+                                    (settings.is_editor_or_admin || !isRecommendation) && (
+                                        <button
+                                            type="button"
+                                            onClick={(event) => {
+                                                event.stopPropagation();
+                                                setMenuOpen(false);
+                                                onDetails();
+                                            }}
+                                            className="w-full text-start px-4 py-2 hover:fl-bg-sunken fl-text-link flex items-center justify-start"
+                                        >
+                                            <Icon name="search" className="me-2 text-sm" />
+                                            {__('Details and cover', 'free-library')}
+                                        </button>
+                                    )}
                                 {canEdit &&
                                     settings.is_editor_or_admin &&
                                     renderRoutedAction({

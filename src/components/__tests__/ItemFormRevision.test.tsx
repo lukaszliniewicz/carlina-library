@@ -732,6 +732,46 @@ describe('editor revision conflicts', () => {
         },
     );
 
+    it('takes the authors of a catalogue and keeps the translator', async () => {
+        fetchMock.mockResolvedValue(
+            nativeEditorItem(1, {
+                id: 23,
+                title: 'Stored title',
+                content_revision: 7,
+                is_recommendation: true,
+                versions: recommendationVersions(),
+                status: 'publish',
+                language_code: 'pl',
+                authors: [
+                    {
+                        id: 21,
+                        name: 'Wrong Author',
+                        role: 'author',
+                        display_name: null,
+                        author_type: 'custom',
+                    },
+                    {
+                        id: 22,
+                        name: 'Tess Lator',
+                        role: 'translator',
+                        display_name: null,
+                        author_type: 'custom',
+                    },
+                ],
+            }),
+        );
+        mockEditorParams = 'type=book&parent_id=9&collection_id=4&group_slug=circle';
+        mockBook.authors = [{ id: 11, name: 'Right Author', role: 'Author' }];
+        await act(async () => root.render(<ItemForm />));
+        for (const text of ['Find book', 'Select year-only book']) {
+            const action = Array.from(mount.querySelectorAll('button')).find(
+                (candidate) => candidate.textContent === text,
+            )!;
+            await act(async () => action.click());
+        }
+        expect(mockDetails.authors.map(({ name }) => name)).toEqual(['Right Author', 'Tess Lator']);
+    });
+
     it('applies the complete book prefill once, preserving names, HTML, unknown language and zero extent', async () => {
         mockBook.metadata = {
             ...mockBook.metadata,

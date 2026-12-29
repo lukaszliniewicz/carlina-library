@@ -7,7 +7,7 @@ import ItemCardActions from './ItemCardActions';
 import MyRating from './MyRating';
 import { catalogueReturnPath } from '../utils/catalogueNavigation';
 import { useInitialViewReady } from '../hooks/useInitialViewReady';
-import { useId, useMemo, useRef, useState, useEffect } from '@wordpress/element';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useParams, useNavigate, Link, useSearchParams, useLocation } from 'react-router-dom';
 import { useScrollToAnchor } from '../hooks/useScrollToAnchor';
@@ -54,6 +54,9 @@ import {
 import { documentNavigation } from '../utils/documentNavigation';
 import { fieldLabel } from '../utils/fieldLabels';
 import useAuth from '../hooks/useAuth';
+
+// For whoever may edit the item, when asked for.
+const DetailsDialog = lazy(() => import('./details/DetailsDialog'));
 
 const deliveryName = (level: string) =>
     level === 'dubbed'
@@ -125,6 +128,7 @@ const ItemView = () => {
         status,
         error,
         retry,
+        reload,
         current,
         updateVisibility,
     } = useItemDetailRead({
@@ -170,7 +174,7 @@ const ItemView = () => {
     const [modalIntent, setModalIntent] = useState<{
         owner: typeof current;
         itemId: number;
-        kind: 'citation' | 'share' | 'embed';
+        kind: 'citation' | 'share' | 'embed' | 'details';
     } | null>(null);
     const modalKind =
         modalIntent?.owner === current && modalIntent.itemId === readItem?.id && current()
@@ -180,7 +184,7 @@ const ItemView = () => {
         () => (modalKind === 'citation' ? generateApaCitation(readItem) : ''),
         [modalKind, readItem],
     );
-    const openModal = (kind: 'citation' | 'share' | 'embed') => {
+    const openModal = (kind: 'citation' | 'share' | 'embed' | 'details') => {
         if (current() && readItem) setModalIntent({ owner: current, itemId: readItem.id, kind });
     };
     const closeModal = () => {
@@ -381,6 +385,7 @@ const ItemView = () => {
                         secondaryOnly
                         managementOnly
                         onEmbed={() => openModal('embed')}
+                        onDetails={() => openModal('details')}
                         onDelete={() => {
                             if (current()) navigate('/', { replace: true });
                         }}
@@ -535,6 +540,18 @@ const ItemView = () => {
                     canChangeVisibility={canEdit}
                     existingToken={shareToken}
                 />
+            )}
+
+            {modalKind === 'details' && (
+                <Suspense fallback={null}>
+                    <DetailsDialog
+                        itemId={item.id}
+                        onClose={(changed) => {
+                            closeModal();
+                            if (changed) reload();
+                        }}
+                    />
+                </Suspense>
             )}
 
             {item && (

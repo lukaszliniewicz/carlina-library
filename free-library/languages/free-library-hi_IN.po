@@ -24129,12 +24129,6 @@ msgstr "जो भी यह लाइब्रेरी खोल सकता 
 msgid "My rating: %d of 5"
 msgstr "मेरी रेटिंग: 5 में से %d"
 
-#. translators: %s: configured public catalogue name.
-#: src/components/PublicCollectionsList.tsx:39
-#, js-format
-msgid "Explore collections in the %s."
-msgstr "%s में संग्रह देखें।"
-
 #: src/components/wizard/ReviewStep.tsx:168
 msgid "Leave this item out of the lists in the catalogue. It then opens only with its address."
 msgstr "इस आइटम को कैटलॉग की सूचियों से बाहर रखें। तब यह केवल अपने पते से खुलेगा।"
@@ -24182,3 +24176,128 @@ msgstr ""
 #: src/setup/usePublicPresentation.ts:100
 msgid "Heading and description saved."
 msgstr ""
+
+#: free-library/includes/services/class-free-library-item-details.php:162
+msgid "What was found is no longer kept. Look the book up again."
+msgstr "जो मिला था वह अब सहेजा हुआ नहीं है। पुस्तक को फिर से खोजें।"
+
+#: free-library/includes/services/class-free-library-item-details.php:165
+msgid "Choose at least one of the details that were found."
+msgstr "मिले हुए विवरणों में से कम से कम एक चुनें।"
+
+#: free-library/includes/services/class-free-library-item-details.php:203
+msgid "Somebody has changed one of these details meanwhile. Look at them again."
+msgstr "इस बीच किसी ने इनमें से एक विवरण बदल दिया है। इन्हें फिर से देखें।"
+
+#: free-library/includes/services/class-free-library-item-details.php:279
+msgid "The details could not be read. Please try again."
+msgstr "विवरण पढ़े नहीं जा सके। कृपया फिर से कोशिश करें।"
+
+#: free-library/includes/services/class-free-library-item-details.php:607
+msgid "The cover could not be fetched, so nothing was changed. Try again, or leave the cover out."
+msgstr "आवरण नहीं लाया जा सका, इसलिए कुछ नहीं बदला गया। फिर से कोशिश करें या आवरण को छोड़ दें।"
+
+#: src/components/details/details.ts:137
+msgid "Part of"
+msgstr "इसका भाग"
+
+#: src/components/details/details.ts:147
+msgid "Cover"
+msgstr "आवरण"
+
+#. translators: %s: where a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:174
+#, js-format
+msgid "When it was added: %s"
+msgstr "जोड़े जाने के समय: %s"
+
+#. translators: %s: where the earlier value of a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:181
+#, js-format
+msgid "Changed since. Before: %s"
+msgstr "बाद में बदला गया। पहले: %s"
+
+#: src/components/details/DetailsDialog.tsx:27
+msgid "Several people in the library have the name of one of these authors. Leave the authors out here, and choose the right person in the form."
+msgstr "लाइब्रेरी में इन लेखकों में से एक के नाम वाले कई लोग हैं। यहाँ लेखकों को छोड़ दें और फ़ॉर्म में सही व्यक्ति चुनें।"
+
+#: src/components/details/DetailsDialog.tsx:32
+msgid "No catalogue knows this ISBN. Search by title instead."
+msgstr "कोई कैटलॉग इस ISBN को नहीं जानता। इसके बजाय शीर्षक से खोजें।"
+
+#: src/components/details/DetailsDialog.tsx:158
+msgid "No books found. Only books with an ISBN can be found here."
+msgstr "कोई पुस्तक नहीं मिली। यहाँ केवल ISBN वाली पुस्तकें मिल सकती हैं।"
+
+#: src/components/details/DetailsDialog.tsx:194
+msgid "Compare"
+msgstr "तुलना करें"
+
+#: src/components/details/DetailsDialog.tsx:235
+msgid "Page of the book"
+msgstr "पुस्तक का पृष्ठ"
+
+#: src/components/details/DetailsDialog.tsx:244
+msgid "What to take over"
+msgstr "क्या लेना है"
+
+#. translators: %s: value of a detail as it is now, such as a title.
+#: src/components/details/DetailsDialog.tsx:299
+#, js-format
+msgid "Now: %s"
+msgstr "अभी: %s"
+
+#: src/components/details/DetailsDialog.tsx:302
+msgid "Now empty"
+msgstr "अभी खाली"
+
+#. translators: %s: names of details, such as "Title, Date".
+#: src/components/details/DetailsDialog.tsx:320
+#, js-format
+msgid "The same in both: %s"
+msgstr "दोनों में समान: %s"
+
+#. translators: %s: names of details, such as "Publisher, Cover".
+#: src/components/details/DetailsDialog.tsx:436
+#, js-format
+msgid "Taken over: %s"
+msgstr "लिया गया: %s"
+
+#: src/components/details/DetailsDialog.tsx:460
+#: src/components/ItemCardActions.tsx:648
+msgid "Details and cover"
+msgstr "विवरण और आवरण"
+
+#: src/components/details/DetailsDialog.tsx:466
+msgid "One moment…"
+msgstr "एक क्षण…"
+
+#: src/components/details/DetailsDialog.tsx:500
+msgid "Take over what is ticked"
+msgstr "चिह्नित विवरण लें"
+
+#: src/components/details/DetailsDialog.tsx:511
+msgid "Another book"
+msgstr "दूसरी पुस्तक"
+
+#: src/components/details/DetailsDialog.tsx:526
+msgid "Look it up"
+msgstr "कैटलॉग में खोजें"
+
+#: src/components/form/OriginNotes.tsx:97
+msgid "The first pages of the PDF"
+msgstr "PDF के पहले कुछ पृष्ठ"
+
+#: src/components/form/OriginNotes.tsx:103
+msgid "The first page of the PDF"
+msgstr "PDF का पहला पृष्ठ"
+
+#: src/components/form/OriginNotes.tsx:104
+msgid "A picture beside the file"
+msgstr "फ़ाइल के साथ रखा चित्र"
+
+#. translators: %s: configured public catalogue name.
+#: src/components/PublicCollectionsList.tsx:39
+#, js-format
+msgid "Explore collections in “%s”."
+msgstr "“%s” में संग्रह देखें।"

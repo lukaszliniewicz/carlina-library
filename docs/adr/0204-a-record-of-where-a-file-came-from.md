@@ -24,7 +24,7 @@ fixed point to refer to.
    those on the server. Such a row carries the date it was found and says so; the name in it is the one the provider remembers. It never claims to know who brought the file.
 5. **A failure to write a record does not stop an upload.** The daily run then finds the file as one without a record, if it is on Google Drive or on this server; it does not look into a bucket. A draft from a source writes its records in its own
    transaction and is tried again as a whole.
-6. **Details have an origin too.** An item made from a source or from a list keeps one row without a version: which details came from where, the name of the source or
+6. **Details have an origin too.** (Since ADR-0222 there is a further row each time somebody takes details from a catalogue on the web, and rows keep a mark of what was written.) An item made from a source or from a list keeps one row without a version: which details came from where, the name of the source or
    list, and which catalogue was asked when. Details that somebody corrected before accepting the draft are marked as entered by hand.
 7. **Only those who may edit the item see it.** The read of an item for editing carries it, over REST and MCP. No public answer, feed or export does.
 8. **A record lives as long as its version or item**, and is swept with the daily housekeeping afterwards.
