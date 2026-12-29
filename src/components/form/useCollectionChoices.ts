@@ -21,9 +21,14 @@ interface CollectionChoice {
     readonly visibility: 'public' | 'private' | null;
 }
 
+/** How many collections one request brings, and how many requests are made at most. */
+const PAGE = 100;
+const PAGES = 20;
+
 /** Only cells used by the selector, from one existing bounded collection page. */
 export function readCollectionChoices(value: unknown): readonly CollectionChoice[] {
-    if (!Array.isArray(value) || value.length > 100) throw new Error('Invalid collection choices.');
+    if (!Array.isArray(value) || value.length > PAGE)
+        throw new Error('Invalid collection choices.');
     const seen = new Set<number>();
     const rows: readonly unknown[] = value;
     return rows.map((row) => {
@@ -100,15 +105,22 @@ export function useCollectionChoices(contextKey: string) {
         };
         publish('loading');
         try {
-            const value = await libraryReadRequest({
-                path: 'collections?per_page=100',
-                restUrl: scope.restUrl,
-                headers: readSessionHeaders(scope),
-                signal: operation.controller.signal,
-            });
-            if (!owns()) return;
-            if (!current()) throw new Error('Collection context changed.');
-            publish('ready', readCollectionChoices(value));
+            // By number: one may come twice when the list changes between two requests.
+            const rows = new Map<number, CollectionChoice>();
+            for (let page = 1; page <= PAGES; page += 1) {
+                const value = await libraryReadRequest({
+                    path: `collections?per_page=${PAGE}${page > 1 ? `&page=${page}` : ''}`,
+                    restUrl: scope.restUrl,
+                    headers: readSessionHeaders(scope),
+                    signal: operation.controller.signal,
+                });
+                if (!owns()) return;
+                if (!current()) throw new Error('Collection context changed.');
+                const choices = readCollectionChoices(value);
+                choices.forEach((choice) => rows.set(choice.id, choice));
+                if (choices.length < PAGE) break;
+            }
+            publish('ready', [...rows.values()]);
         } catch (error: unknown) {
             if (!owns()) return;
             if (!current() || isLibraryReadSessionError(error)) {

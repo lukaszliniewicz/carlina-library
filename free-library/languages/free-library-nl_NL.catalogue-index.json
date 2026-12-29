@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "nl_NL",
-  "po_sha256": "0b5536e115e0997bace292b4211736bcd8ca03cf8566b4c03df7fedd117fdc4a",
+  "po_sha256": "5e516969a32ad4cc84b4be5be4c5da1886d426073dc2df67c3265b8259778ad4",
   "nplurals": 2,
   "entries": [
     {
@@ -2444,6 +2444,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0b24aed53a",
+      "msgctxt": null,
+      "msgid": "Choose one",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kies er een",
+      "msgstr_plural": null
+    },
+    {
       "id": "0b27b8f9de",
       "msgctxt": null,
       "msgid": "Details and files",
@@ -2787,6 +2800,19 @@
       ],
       "flags": [],
       "msgstr": "Er is iets misgegaan.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0ca4c18c11",
+      "msgctxt": null,
+      "msgid": "Works in this folder",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Werken in deze map",
       "msgstr_plural": null
     },
     {
@@ -7980,6 +8006,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "25cbae4ca9",
+      "msgctxt": null,
+      "msgid": "No work of the library comes from a folder yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Er komt nog geen werk van de bibliotheek uit een map.",
+      "msgstr_plural": null
+    },
+    {
       "id": "25cbdd6f96",
       "msgctxt": null,
       "msgid": "The item revision could not be verified.",
@@ -9026,6 +9065,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "2a51efcd3a",
+      "msgctxt": null,
+      "msgid": "Added to the collection: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Aan de collectie toegevoegd: %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "2a57818e85",
       "msgctxt": "translation review",
       "msgid": "Give",
@@ -9999,6 +10055,19 @@
       ],
       "flags": [],
       "msgstr": "Deze cursus wordt extern gehost. De regels van de aanbieder voor inschrijving en prijzen gelden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2eaa08111b",
+      "msgctxt": null,
+      "msgid": "Find a folder",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Map zoeken",
       "msgstr_plural": null
     },
     {
@@ -14865,6 +14934,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "440e22c7b2",
+      "msgctxt": null,
+      "msgid": "%1$s of %2$s works…",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of works done, 2: number of all works."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s van %2$s werken…",
+      "msgstr_plural": null
+    },
+    {
       "id": "440f19422b",
       "msgctxt": null,
       "msgid": "Only a model's text that has not been checked yet can be checked.",
@@ -15589,6 +15675,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "47ae3546b4",
+      "msgctxt": null,
+      "msgid": "The catalogue may show this a little later.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De catalogus toont dit misschien iets later.",
+      "msgstr_plural": null
+    },
+    {
       "id": "47bd29075f",
       "msgctxt": null,
       "msgid": "Content",
@@ -15977,6 +16076,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "49019cc48a",
+      "msgctxt": null,
+      "msgid": "The folders could not be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De mappen konden niet worden gelezen.",
+      "msgstr_plural": null
+    },
+    {
       "id": "49070448e0",
       "msgctxt": null,
       "msgid": "Previous or next page",
@@ -16186,6 +16298,19 @@
       ],
       "flags": [],
       "msgstr": "Het verwijderen van de auteur kon niet worden vastgelegd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4a002ae6f1",
+      "msgctxt": null,
+      "msgid": "The folders could not be read. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-source-folders.php"
+      ],
+      "flags": [],
+      "msgstr": "De mappen konden niet worden gelezen. Probeer het opnieuw.",
       "msgstr_plural": null
     },
     {
@@ -17809,6 +17934,20 @@
       ],
       "flags": [],
       "msgstr": "Beschermde media van de Bibliotheek moeten buiten de openbare WordPress-root worden opgeslagen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "51c1e13765",
+      "msgctxt": null,
+      "msgid": "Make a collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx",
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Collectie aanmaken",
       "msgstr_plural": null
     },
     {
@@ -25086,6 +25225,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7303d18dfc",
+      "msgctxt": null,
+      "msgid": "An existing collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Een bestaande collectie",
+      "msgstr_plural": null
+    },
+    {
       "id": "731608e9d5",
       "msgctxt": null,
       "msgid": "Taxonomy terms assigned to the item, as an object of taxonomy slugs to array of term IDs.",
@@ -29227,6 +29379,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "85d89dbfa4",
+      "msgctxt": null,
+      "msgid": "No work of the library lies here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Hier staat geen werk van de bibliotheek.",
+      "msgstr_plural": null
+    },
+    {
       "id": "85e86f2a36",
       "msgctxt": "role of an account",
       "msgid": "Reader",
@@ -29555,6 +29720,23 @@
       ],
       "flags": [],
       "msgstr": "Bepalen wat er zou veranderen…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8753e1e5e4",
+      "msgctxt": null,
+      "msgid": "In the collection now: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Nu in de collectie: %s.",
       "msgstr_plural": null
     },
     {
@@ -32343,6 +32525,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "94bda4bf6e",
+      "msgctxt": null,
+      "msgid": "Added to the collection: %s. The others were in it already.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Aan de collectie toegevoegd: %s. De andere zaten er al in.",
+      "msgstr_plural": null
+    },
+    {
       "id": "94c010de25",
       "msgctxt": null,
       "msgid": "No outline is available for this item.",
@@ -32897,6 +33096,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "972a7c3ff5",
+      "msgctxt": null,
+      "msgid": "A new collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Een nieuwe collectie",
+      "msgstr_plural": null
+    },
+    {
       "id": "9735b5844a",
       "msgctxt": null,
       "msgid": "Searching library items…",
@@ -32998,6 +33210,19 @@
       ],
       "flags": [],
       "msgstr": "Google Drive gaf een ongeldig streamingantwoord.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "97903f19ed",
+      "msgctxt": null,
+      "msgid": "Go on",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Doorgaan",
       "msgstr_plural": null
     },
     {
@@ -42394,6 +42619,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c42440eae9",
+      "msgctxt": null,
+      "msgid": "All of them were in the collection already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ze zaten allemaal al in de collectie.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c43a8a67e0",
       "msgctxt": null,
       "msgid": "Bookmarks are available after course publication",
@@ -42502,6 +42740,21 @@
       ],
       "flags": [],
       "msgstr": "De cataloguspagina is buiten dit overzicht van de overname om gewijzigd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c4d6bb200f",
+      "msgctxt": null,
+      "msgid": "Folders",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx",
+        "src/components/Navigation.tsx",
+        "src/components/ScrollToTop.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mappen",
       "msgstr_plural": null
     },
     {
@@ -44198,6 +44451,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ccf7b44b4c",
+      "msgctxt": null,
+      "msgid": "With the works in its folders",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Met de werken in de submappen",
+      "msgstr_plural": null
+    },
+    {
       "id": "cd014f6764",
       "msgctxt": null,
       "msgid": "A course manager or Library editor must unpublish translations.",
@@ -45048,6 +45314,27 @@
       "msgstr_plural": null
     },
     {
+      "id": "d10a5d1fc5",
+      "msgctxt": null,
+      "msgid": "%s work",
+      "msgid_plural": "%s works",
+      "comments": [
+        "translators: %s: number of works."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx",
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%s werk",
+        "%s werken"
+      ]
+    },
+    {
       "id": "d128c9ff5e",
       "msgctxt": null,
       "msgid": "Change Image",
@@ -45750,6 +46037,20 @@
       ],
       "flags": [],
       "msgstr": "Plaats van uitgave",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d44153b390",
+      "msgctxt": null,
+      "msgid": "There is no such folder.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php",
+        "free-library/includes/services/class-free-library-source-folders.php"
+      ],
+      "flags": [],
+      "msgstr": "Die map bestaat niet.",
       "msgstr_plural": null
     },
     {
@@ -46478,6 +46779,19 @@
       ],
       "flags": [],
       "msgstr": "Te veel bibliografische relaties.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d7a11785ae",
+      "msgctxt": null,
+      "msgid": "It is not clear whether the collection was made. Look at the list of collections before you try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Het is niet duidelijk of de collectie is aangemaakt. Bekijk de lijst met collecties voordat u het opnieuw probeert.",
       "msgstr_plural": null
     },
     {
@@ -47758,6 +48072,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "dd229510b0",
+      "msgctxt": null,
+      "msgid": "Open the collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Collectie openen",
+      "msgstr_plural": null
+    },
+    {
       "id": "dd3e147822",
       "msgctxt": null,
       "msgid": "The item command cannot run inside another transaction.",
@@ -48105,6 +48432,19 @@
       ],
       "flags": [],
       "msgstr": "De fase van de rolrechten vereist de huidige installatie-uitvoerder en de bevoegdheid om de installatie te beheren.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "df55e78d90",
+      "msgctxt": null,
+      "msgid": "No folder has such a name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Geen map heeft die naam.",
       "msgstr_plural": null
     },
     {
@@ -51428,6 +51768,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef552e9a49",
+      "msgctxt": null,
+      "msgid": "This stopped after %1$s of %2$s works. The collection keeps those it has.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of works done, 2: number of all works."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Gestopt na %1$s van %2$s werken. Wat al in de collectie zit, blijft erin.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ef7f22f126",
       "msgctxt": null,
       "msgid": "You are not allowed to manage setup.",
@@ -51607,6 +51964,19 @@
       ],
       "flags": [],
       "msgstr": "Link gekopieerd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f015a2e81b",
+      "msgctxt": null,
+      "msgid": "Add to the collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Aan de collectie toevoegen",
       "msgstr_plural": null
     },
     {
@@ -54683,6 +55053,19 @@
       ],
       "flags": [],
       "msgstr": "Systeem-sans-serif",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe7a1ba2d3",
+      "msgctxt": null,
+      "msgid": "Not all sources could be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Niet alle bronnen konden worden gelezen.",
       "msgstr_plural": null
     },
     {

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "hi_IN",
-  "po_sha256": "dc017b2beff160b57e51f19280db31d99f3c8171fb7aa621cc39a476df28e6fd",
+  "po_sha256": "b23d56803abeefa8d93400e8b644318149d87c60689739e9ff3715a0262278d9",
   "nplurals": 2,
   "entries": [
     {
@@ -2444,6 +2444,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0b24aed53a",
+      "msgctxt": null,
+      "msgid": "Choose one",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "एक चुनें",
+      "msgstr_plural": null
+    },
+    {
       "id": "0b27b8f9de",
       "msgctxt": null,
       "msgid": "Details and files",
@@ -2787,6 +2800,19 @@
       ],
       "flags": [],
       "msgstr": "कुछ गड़बड़ हो गई।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0ca4c18c11",
+      "msgctxt": null,
+      "msgid": "Works in this folder",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस फ़ोल्डर की रचनाएँ",
       "msgstr_plural": null
     },
     {
@@ -7980,6 +8006,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "25cbae4ca9",
+      "msgctxt": null,
+      "msgid": "No work of the library comes from a folder yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "लाइब्रेरी की कोई रचना अभी किसी फ़ोल्डर से नहीं आई है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "25cbdd6f96",
       "msgctxt": null,
       "msgid": "The item revision could not be verified.",
@@ -9026,6 +9065,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "2a51efcd3a",
+      "msgctxt": null,
+      "msgid": "Added to the collection: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "संग्रह में जोड़ा गया: %s।",
+      "msgstr_plural": null
+    },
+    {
       "id": "2a57818e85",
       "msgctxt": "translation review",
       "msgid": "Give",
@@ -9999,6 +10055,19 @@
       ],
       "flags": [],
       "msgstr": "यह कोर्स बाहर होस्ट किया गया है। प्रदाता के पंजीकरण और मूल्य निर्धारण नियम लागू हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2eaa08111b",
+      "msgctxt": null,
+      "msgid": "Find a folder",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "फ़ोल्डर खोजें",
       "msgstr_plural": null
     },
     {
@@ -14865,6 +14934,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "440e22c7b2",
+      "msgctxt": null,
+      "msgid": "%1$s of %2$s works…",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of works done, 2: number of all works."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%2$s में से %1$s रचनाएँ…",
+      "msgstr_plural": null
+    },
+    {
       "id": "440f19422b",
       "msgctxt": null,
       "msgid": "Only a model's text that has not been checked yet can be checked.",
@@ -15589,6 +15675,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "47ae3546b4",
+      "msgctxt": null,
+      "msgid": "The catalogue may show this a little later.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कैटलॉग में यह थोड़ी देर बाद दिख सकता है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "47bd29075f",
       "msgctxt": null,
       "msgid": "Content",
@@ -15977,6 +16076,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "49019cc48a",
+      "msgctxt": null,
+      "msgid": "The folders could not be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "फ़ोल्डर पढ़े नहीं जा सके।",
+      "msgstr_plural": null
+    },
+    {
       "id": "49070448e0",
       "msgctxt": null,
       "msgid": "Previous or next page",
@@ -16186,6 +16298,19 @@
       ],
       "flags": [],
       "msgstr": "लेखक को हटाना अंतिम रूप से दर्ज नहीं किया जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4a002ae6f1",
+      "msgctxt": null,
+      "msgid": "The folders could not be read. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-source-folders.php"
+      ],
+      "flags": [],
+      "msgstr": "फ़ोल्डर पढ़े नहीं जा सके। कृपया फिर से कोशिश करें।",
       "msgstr_plural": null
     },
     {
@@ -17809,6 +17934,20 @@
       ],
       "flags": [],
       "msgstr": "सुरक्षित लाइब्रेरी मीडिया को सार्वजनिक WordPress रूट के बाहर संग्रहित किया जाना चाहिए।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "51c1e13765",
+      "msgctxt": null,
+      "msgid": "Make a collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx",
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "संग्रह बनाएँ",
       "msgstr_plural": null
     },
     {
@@ -25086,6 +25225,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7303d18dfc",
+      "msgctxt": null,
+      "msgid": "An existing collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मौजूदा संग्रह",
+      "msgstr_plural": null
+    },
+    {
       "id": "731608e9d5",
       "msgctxt": null,
       "msgid": "Taxonomy terms assigned to the item, as an object of taxonomy slugs to array of term IDs.",
@@ -29227,6 +29379,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "85d89dbfa4",
+      "msgctxt": null,
+      "msgid": "No work of the library lies here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यहाँ लाइब्रेरी की कोई रचना नहीं है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "85e86f2a36",
       "msgctxt": "role of an account",
       "msgid": "Reader",
@@ -29555,6 +29720,23 @@
       ],
       "flags": [],
       "msgstr": "पता लगाया जा रहा है कि क्या बदलेगा…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8753e1e5e4",
+      "msgctxt": null,
+      "msgid": "In the collection now: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "अब संग्रह में: %s।",
       "msgstr_plural": null
     },
     {
@@ -32343,6 +32525,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "94bda4bf6e",
+      "msgctxt": null,
+      "msgid": "Added to the collection: %s. The others were in it already.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "संग्रह में जोड़ा गया: %s। बाकी पहले से उसमें थे।",
+      "msgstr_plural": null
+    },
+    {
       "id": "94c010de25",
       "msgctxt": null,
       "msgid": "No outline is available for this item.",
@@ -32897,6 +33096,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "972a7c3ff5",
+      "msgctxt": null,
+      "msgid": "A new collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "नया संग्रह",
+      "msgstr_plural": null
+    },
+    {
       "id": "9735b5844a",
       "msgctxt": null,
       "msgid": "Searching library items…",
@@ -32998,6 +33210,19 @@
       ],
       "flags": [],
       "msgstr": "Google Drive ने अमान्य स्ट्रीमिंग प्रतिक्रिया लौटाई।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "97903f19ed",
+      "msgctxt": null,
+      "msgid": "Go on",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जारी रखें",
       "msgstr_plural": null
     },
     {
@@ -42394,6 +42619,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c42440eae9",
+      "msgctxt": null,
+      "msgid": "All of them were in the collection already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ये सभी पहले से संग्रह में थीं।",
+      "msgstr_plural": null
+    },
+    {
       "id": "c43a8a67e0",
       "msgctxt": null,
       "msgid": "Bookmarks are available after course publication",
@@ -42502,6 +42740,21 @@
       ],
       "flags": [],
       "msgstr": "कैटलॉग पेज इस अपनाने के प्रीव्यू के बाहर बदल गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c4d6bb200f",
+      "msgctxt": null,
+      "msgid": "Folders",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx",
+        "src/components/Navigation.tsx",
+        "src/components/ScrollToTop.tsx"
+      ],
+      "flags": [],
+      "msgstr": "फ़ोल्डर",
       "msgstr_plural": null
     },
     {
@@ -44198,6 +44451,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ccf7b44b4c",
+      "msgctxt": null,
+      "msgid": "With the works in its folders",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इसके फ़ोल्डरों की रचनाओं सहित",
+      "msgstr_plural": null
+    },
+    {
       "id": "cd014f6764",
       "msgctxt": null,
       "msgid": "A course manager or Library editor must unpublish translations.",
@@ -45048,6 +45314,27 @@
       "msgstr_plural": null
     },
     {
+      "id": "d10a5d1fc5",
+      "msgctxt": null,
+      "msgid": "%s work",
+      "msgid_plural": "%s works",
+      "comments": [
+        "translators: %s: number of works."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx",
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%s रचना",
+        "%s रचनाएँ"
+      ]
+    },
+    {
       "id": "d128c9ff5e",
       "msgctxt": null,
       "msgid": "Change Image",
@@ -45750,6 +46037,20 @@
       ],
       "flags": [],
       "msgstr": "प्रकाशन स्थान",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d44153b390",
+      "msgctxt": null,
+      "msgid": "There is no such folder.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php",
+        "free-library/includes/services/class-free-library-source-folders.php"
+      ],
+      "flags": [],
+      "msgstr": "ऐसा कोई फ़ोल्डर नहीं है।",
       "msgstr_plural": null
     },
     {
@@ -46478,6 +46779,19 @@
       ],
       "flags": [],
       "msgstr": "बहुत अधिक ग्रंथ-सूची संबंध हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d7a11785ae",
+      "msgctxt": null,
+      "msgid": "It is not clear whether the collection was made. Look at the list of collections before you try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह स्पष्ट नहीं है कि संग्रह बना या नहीं। फिर से कोशिश करने से पहले संग्रहों की सूची देखें।",
       "msgstr_plural": null
     },
     {
@@ -47758,6 +48072,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "dd229510b0",
+      "msgctxt": null,
+      "msgid": "Open the collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "संग्रह खोलें",
+      "msgstr_plural": null
+    },
+    {
       "id": "dd3e147822",
       "msgctxt": null,
       "msgid": "The item command cannot run inside another transaction.",
@@ -48105,6 +48432,19 @@
       ],
       "flags": [],
       "msgstr": "भूमिका-क्षमता चरण के लिए वर्तमान सेटअप कर्ता और सेटअप-प्रबंधन अधिकार आवश्यक हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "df55e78d90",
+      "msgctxt": null,
+      "msgid": "No folder has such a name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस नाम का कोई फ़ोल्डर नहीं है।",
       "msgstr_plural": null
     },
     {
@@ -51428,6 +51768,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef552e9a49",
+      "msgctxt": null,
+      "msgid": "This stopped after %1$s of %2$s works. The collection keeps those it has.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of works done, 2: number of all works."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%2$s में से %1$s रचनाओं के बाद यह रुक गया। जो जोड़ी जा चुकी हैं, वे संग्रह में रहेंगी।",
+      "msgstr_plural": null
+    },
+    {
       "id": "ef7f22f126",
       "msgctxt": null,
       "msgid": "You are not allowed to manage setup.",
@@ -51607,6 +51964,19 @@
       ],
       "flags": [],
       "msgstr": "लिंक कॉपी किया गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f015a2e81b",
+      "msgctxt": null,
+      "msgid": "Add to the collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "संग्रह में जोड़ें",
       "msgstr_plural": null
     },
     {
@@ -54683,6 +55053,19 @@
       ],
       "flags": [],
       "msgstr": "सिस्टम sans-serif",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe7a1ba2d3",
+      "msgctxt": null,
+      "msgid": "Not all sources could be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सभी स्रोत पढ़े नहीं जा सके।",
       "msgstr_plural": null
     },
     {

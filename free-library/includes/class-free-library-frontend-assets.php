@@ -199,6 +199,7 @@ final class Free_Library_Frontend_Assets {
 			'guided_setup'                  => current_user_can( 'manage_options' ) && Free_Library_Installation_Context::is_guided_setup_available(),
 			// Only sites that name source folders, or have a key for other servers, see the tab.
 			'can_manage_sources'            => free_library_user_can_manage_sources(),
+			'source_folders'                => free_library_user_can_manage_sources() && Free_Library_Source_Folders::are_there(),
 			'can_manage_files'              => current_user_can( 'manage_options' ),
 			'recommendation_settings'       => Free_Library_Recommendations::settings(),
 			// Said to people who are signed in: a stranger learns nothing about whose library it is.

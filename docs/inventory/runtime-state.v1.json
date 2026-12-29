@@ -1870,6 +1870,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Source_Folders_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php",
+          "anchor": "Free_Library_REST_Source_Folders_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Source_Checks_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -5505,6 +5518,11 @@
             "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
           },
           {
+            "class": "Free_Library_REST_Source_Folders_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php",
+            "anchor": "Free_Library_REST_Source_Folders_Controller::register_routes"
+          },
+          {
             "class": "Free_Library_REST_Source_Checks_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php",
             "anchor": "Free_Library_REST_Source_Checks_Controller::register_routes"
@@ -7879,6 +7897,17 @@
           }
         },
         {
+          "route_template": "/source-folders",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_folders",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Folders_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php",
+            "anchor": "Free_Library_REST_Source_Folders_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/source-checks",
           "method": "WP_REST_Server::READABLE",
           "callback": "list_runs",
@@ -8461,6 +8490,10 @@
       {
         "class": "Free_Library_REST_Source_Proposals_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Source_Folders_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php"
       },
       {
         "class": "Free_Library_REST_Source_Checks_Controller",

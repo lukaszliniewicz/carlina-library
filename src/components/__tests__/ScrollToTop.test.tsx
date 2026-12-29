@@ -1,7 +1,7 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import ScrollToTop from '../ScrollToTop';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -34,6 +34,8 @@ const SlowItem = () => {
     return title ? <h1>{title}</h1> : <p role="status">Loading slowly...</p>;
 };
 
+const Folder = () => <h1>{useSearchParams()[0].get('folder') ?? 'Books'}</h1>;
+
 const App = () => {
     const navigate = useNavigate();
     return (
@@ -63,7 +65,14 @@ const App = () => {
             <button type="button" onClick={() => navigate('/my-library')}>
                 Open library
             </button>
+            <button type="button" onClick={() => navigate('/folders?source=a&folder=Fiction')}>
+                Open folder
+            </button>
+            <button type="button" onClick={() => navigate('/folders?source=a&folder=History')}>
+                Open next folder
+            </button>
             <Routes>
+                <Route path="/folders" element={<Folder />} />
                 <Route
                     path="/"
                     element={
@@ -181,6 +190,17 @@ it('leaves the page where it is when only the filters change', async () => {
     await click(document, 'Filter');
     expect(scrollTo).not.toHaveBeenCalled();
     expect(host?.ownerDocument.activeElement?.textContent).toBe('Filter');
+});
+
+it('treats each folder as a page of its own', async () => {
+    await mount();
+    await click(document, 'Open folder');
+    expect(document.title).toBe('Fiction – Example Site');
+    scrollTo.mockReset();
+    await click(document, 'Open next folder');
+    expect(document.title).toBe('History – Example Site');
+    expect(host?.ownerDocument.activeElement?.textContent).toBe('History');
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
 });
 
 it('names an item anew when its language changes, and leaves the page where it is', async () => {

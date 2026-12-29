@@ -403,6 +403,7 @@ php_tests=(
   tests/upload-encryption-staging-regression.php
   tests/bookmark-service-regression.php
   tests/item-details.test.php
+  tests/source-folders.test.php
   tests/ratings.test.php
   tests/user-workspace-regression.php
   tests/wp-cli-synopsis-contract.test.php

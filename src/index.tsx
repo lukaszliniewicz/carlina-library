@@ -24,6 +24,7 @@ import { ListenView, ReaderView } from './components/readingViews';
 const LibraryLayout = lazy(() => import('./components/layout/LibraryLayout'));
 const Browse = lazy(() => import('./components/Browse'));
 const PublicCollectionsList = lazy(() => import('./components/PublicCollectionsList'));
+const FoldersPage = lazy(() => import('./components/FoldersPage'));
 const ItemView = lazy(() => import('./components/ItemView'));
 const ItemForm = lazy(() => import('./components/ItemForm'));
 const AuthorProfile = lazy(() => import('./components/AuthorProfile'));
@@ -255,6 +256,16 @@ const AppRoutes = ({
                                 />
                                 <Route path="/authors" element={<AuthorsList />} />
                                 <Route path="/collections" element={<PublicCollectionsList />} />
+                                <Route
+                                    path="/folders"
+                                    element={
+                                        settings.source_folders ? (
+                                            <FoldersPage />
+                                        ) : (
+                                            <Navigate to="/" replace />
+                                        )
+                                    }
+                                />
                             </Route>
 
                             {/* Note: The exact paths must match the PHP rewrite rules */}

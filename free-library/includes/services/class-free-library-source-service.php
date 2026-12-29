@@ -661,7 +661,7 @@ final class Free_Library_Source_Service {
 	 * Name some sources and the folder each one reads, within its root.
 	 *
 	 * @param string[] $source_ids Source UUIDs.
-	 * @return array<string,array{label:string|null,folder:string|null}> By source; what cannot be read is null.
+	 * @return array<string,array{label:string|null,folder:string|null,missing:bool}> By source; what cannot be read is null.
 	 */
 	public function places( array $source_ids ): array {
 		$places = array();
@@ -669,8 +669,9 @@ final class Free_Library_Source_Service {
 			$read                 = $this->read_source( $source_id );
 			$place                = 'ok' === $read['state'] ? self::place( (string) $read['source']['source_type'], $read['configuration'] ) : null;
 			$places[ $source_id ] = array(
-				'label'  => $read['source']['label'] ?? null,
-				'folder' => $place ? (string) $place['folder'] : null,
+				'label'   => $read['source']['label'] ?? null,
+				'folder'  => $place ? (string) $place['folder'] : null,
+				'missing' => 'not_found' === ( $read['code'] ?? null ),
 			);
 		}
 		return $places;

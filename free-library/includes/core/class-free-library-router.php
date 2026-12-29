@@ -35,7 +35,7 @@ class Free_Library_Router {
 	/**
 	 * Registered rewrite-rule version; a stored mismatch flushes once.
 	 */
-	const REWRITE_RULES_VERSION = 7;
+	const REWRITE_RULES_VERSION = 8;
 
 	/**
 	 * The prefix language of a served prefixed request: the listing, an item,
@@ -206,7 +206,7 @@ class Free_Library_Router {
 				add_rewrite_rule( self::listen_rule( $page_slug ), 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=listen&' . FREE_LIBRARY_PREFIX . '_reader_version_id=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/author/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_author_slug=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/collection/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_collection_slug=$matches[1]', 'top' );
-				add_rewrite_rule( '^' . $page_slug . '/(collections|authors|recommendations|manage|my-library)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=$matches[1]', 'top' );
+				add_rewrite_rule( '^' . $page_slug . '/(collections|authors|folders|recommendations|manage|my-library)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=$matches[1]', 'top' );
 				if ( Free_Library_Public_Equivalents::helper_ready() ) {
 					$prefixes = self::prefix_pattern();
 					add_rewrite_rule( '^(' . $prefixes . ')/' . $page_slug . '/item/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_item_slug=$matches[2]&' . FREE_LIBRARY_PREFIX . '_content_language=$matches[1]', 'top' );
@@ -849,7 +849,7 @@ class Free_Library_Router {
 					);
 					$entity_found                = true;
 				}
-			} elseif ( $view && in_array( $view, array( 'collections', 'authors', 'recommendations', 'reader', 'listen' ) ) ) {
+			} elseif ( $view && in_array( $view, array( 'collections', 'authors', 'folders', 'recommendations', 'reader', 'listen' ) ) ) {
 				$free_library_current_entity = array(
 					'type' => 'view',
 					'data' => array( 'view' => $view ),

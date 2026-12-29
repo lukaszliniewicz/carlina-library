@@ -1017,6 +1017,29 @@ class Free_Library_Item_Read_Service {
 	}
 
 	/**
+	 * Which works the catalogue shows the current person, with drafts for editors.
+	 *
+	 * @param list<int>|null $among Works to choose from, or null for all.
+	 * @return list<int>|WP_Error
+	 */
+	public function get_catalogue_work_ids( ?array $among = null ): array|WP_Error {
+		global $wpdb;
+		if ( array() === $among ) {
+			return array();
+		}
+		$query = $this->build_catalogue_query( array( 'status' => 'with_drafts' ), true );
+		if ( ! $query['catalogue_scope']->is_valid() ) {
+			return $this->catalogue_unavailable();
+		}
+		$sql    = 'SELECT DISTINCT i.id' . substr( $query['sql'], strlen( 'SELECT DISTINCT i.*' ) ) . ' WHERE ' . implode( ' AND ', $query['where'] );
+		$sql   .= null === $among ? '' : ' AND i.id IN (' . implode( ',', array_map( 'intval', $among ) ) . ')';
+		$values = array_values( $query['query_params'] );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is assembled from fixed fragments and integers; all caller values are passed through the prepare argument list.
+		$ids = $wpdb->get_col( $values ? $wpdb->prepare( $sql, $values ) : $sql );
+		return empty( $wpdb->last_error ) ? array_map( 'intval', $ids ) : $this->catalogue_unavailable();
+	}
+
+	/**
 	 * Read host-search candidates through catalogue discovery and metadata projection.
 	 *
 	 * @param mixed $params Raw search and catalogue parameters; this method casts them to an array.

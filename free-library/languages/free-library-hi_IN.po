@@ -24301,3 +24301,131 @@ msgstr "फ़ाइल के साथ रखा चित्र"
 #, js-format
 msgid "Explore collections in “%s”."
 msgstr "“%s” में संग्रह देखें।"
+
+#: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:79
+#: free-library/includes/services/class-free-library-source-folders.php:176
+#: free-library/includes/services/class-free-library-source-folders.php:180
+msgid "There is no such folder."
+msgstr "ऐसा कोई फ़ोल्डर नहीं है।"
+
+#: free-library/includes/services/class-free-library-source-folders.php:312
+msgid "The folders could not be read. Please try again."
+msgstr "फ़ोल्डर पढ़े नहीं जा सके। कृपया फिर से कोशिश करें।"
+
+#. translators: %s: number of works.
+#: src/components/folders/CollectFolder.tsx:25
+#: src/components/FoldersPage.tsx:26
+#, js-format
+msgid "%s work"
+msgid_plural "%s works"
+msgstr[0] "%s रचना"
+msgstr[1] "%s रचनाएँ"
+
+#: src/components/folders/CollectFolder.tsx:130
+#: src/components/FoldersPage.tsx:227
+msgid "Make a collection"
+msgstr "संग्रह बनाएँ"
+
+#: src/components/folders/CollectFolder.tsx:147
+msgid "A new collection"
+msgstr "नया संग्रह"
+
+#: src/components/folders/CollectFolder.tsx:148
+msgid "An existing collection"
+msgstr "मौजूदा संग्रह"
+
+#: src/components/folders/CollectFolder.tsx:216
+msgid "Choose one"
+msgstr "एक चुनें"
+
+#: src/components/folders/CollectFolder.tsx:236
+msgid "With the works in its folders"
+msgstr "इसके फ़ोल्डरों की रचनाओं सहित"
+
+#: src/components/folders/CollectFolder.tsx:247
+msgid "Add to the collection"
+msgstr "संग्रह में जोड़ें"
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:262
+#, js-format
+msgid "%1$s of %2$s works…"
+msgstr "%2$s में से %1$s रचनाएँ…"
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:271
+#, js-format
+msgid "Added to the collection: %s."
+msgstr "संग्रह में जोड़ा गया: %s।"
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:276
+#, js-format
+msgid "Added to the collection: %s. The others were in it already."
+msgstr "संग्रह में जोड़ा गया: %s। बाकी पहले से उसमें थे।"
+
+#: src/components/folders/CollectFolder.tsx:283
+msgid "It is not clear whether the collection was made. Look at the list of collections before you try again."
+msgstr "यह स्पष्ट नहीं है कि संग्रह बना या नहीं। फिर से कोशिश करने से पहले संग्रहों की सूची देखें।"
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:291
+#, js-format
+msgid "This stopped after %1$s of %2$s works. The collection keeps those it has."
+msgstr "%2$s में से %1$s रचनाओं के बाद यह रुक गया। जो जोड़ी जा चुकी हैं, वे संग्रह में रहेंगी।"
+
+#: src/components/folders/CollectFolder.tsx:304
+msgid "Open the collection"
+msgstr "संग्रह खोलें"
+
+#: src/components/folders/CollectFolder.tsx:313
+msgid "Go on"
+msgstr "जारी रखें"
+
+#: src/components/FoldersPage.tsx:35
+msgid "The folders could not be read."
+msgstr "फ़ोल्डर पढ़े नहीं जा सके।"
+
+#: src/components/FoldersPage.tsx:64 src/components/FoldersPage.tsx:70
+msgid "Find a folder"
+msgstr "फ़ोल्डर खोजें"
+
+#: src/components/FoldersPage.tsx:100
+msgid "No folder has such a name."
+msgstr "इस नाम का कोई फ़ोल्डर नहीं है।"
+
+#: src/components/FoldersPage.tsx:147
+msgid "Works in this folder"
+msgstr "इस फ़ोल्डर की रचनाएँ"
+
+#: src/components/FoldersPage.tsx:193 src/components/FoldersPage.tsx:234
+#: src/components/FoldersPage.tsx:289 src/components/FoldersPage.tsx:293
+#: src/components/Navigation.tsx:58 src/components/ScrollToTop.tsx:66
+msgid "Folders"
+msgstr "फ़ोल्डर"
+
+#: src/components/FoldersPage.tsx:245
+msgid "No work of the library lies here."
+msgstr "यहाँ लाइब्रेरी की कोई रचना नहीं है।"
+
+#: src/components/FoldersPage.tsx:302
+msgid "No work of the library comes from a folder yet."
+msgstr "लाइब्रेरी की कोई रचना अभी किसी फ़ोल्डर से नहीं आई है।"
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:318
+#, js-format
+msgid "In the collection now: %s."
+msgstr "अब संग्रह में: %s।"
+
+#: src/components/folders/CollectFolder.tsx:322
+msgid "All of them were in the collection already."
+msgstr "ये सभी पहले से संग्रह में थीं।"
+
+#: src/components/folders/CollectFolder.tsx:354
+msgid "The catalogue may show this a little later."
+msgstr "कैटलॉग में यह थोड़ी देर बाद दिख सकता है।"
+
+#: src/components/FoldersPage.tsx:307
+msgid "Not all sources could be read."
+msgstr "सभी स्रोत पढ़े नहीं जा सके।"

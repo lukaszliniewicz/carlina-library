@@ -24456,3 +24456,132 @@ msgstr "Obraz obok pliku"
 #, js-format
 msgid "Explore collections in “%s”."
 msgstr "Przeglądaj kolekcje w katalogu „%s”."
+
+#: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:79
+#: free-library/includes/services/class-free-library-source-folders.php:176
+#: free-library/includes/services/class-free-library-source-folders.php:180
+msgid "There is no such folder."
+msgstr "Nie ma takiego folderu."
+
+#: free-library/includes/services/class-free-library-source-folders.php:312
+msgid "The folders could not be read. Please try again."
+msgstr "Nie udało się odczytać folderów. Spróbuj ponownie."
+
+#. translators: %s: number of works.
+#: src/components/folders/CollectFolder.tsx:25
+#: src/components/FoldersPage.tsx:26
+#, js-format
+msgid "%s work"
+msgid_plural "%s works"
+msgstr[0] "%s dzieło"
+msgstr[1] "%s dzieła"
+msgstr[2] "%s dzieł"
+
+#: src/components/folders/CollectFolder.tsx:130
+#: src/components/FoldersPage.tsx:227
+msgid "Make a collection"
+msgstr "Utwórz kolekcję"
+
+#: src/components/folders/CollectFolder.tsx:147
+msgid "A new collection"
+msgstr "Nowa kolekcja"
+
+#: src/components/folders/CollectFolder.tsx:148
+msgid "An existing collection"
+msgstr "Istniejąca kolekcja"
+
+#: src/components/folders/CollectFolder.tsx:216
+msgid "Choose one"
+msgstr "Wybierz"
+
+#: src/components/folders/CollectFolder.tsx:236
+msgid "With the works in its folders"
+msgstr "Razem z dziełami z podfolderów"
+
+#: src/components/folders/CollectFolder.tsx:247
+msgid "Add to the collection"
+msgstr "Dodaj do kolekcji"
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:262
+#, js-format
+msgid "%1$s of %2$s works…"
+msgstr "%1$s z %2$s dzieł…"
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:271
+#, js-format
+msgid "Added to the collection: %s."
+msgstr "Dodano do kolekcji: %s."
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:276
+#, js-format
+msgid "Added to the collection: %s. The others were in it already."
+msgstr "Dodano do kolekcji: %s. Pozostałe już w niej były."
+
+#: src/components/folders/CollectFolder.tsx:283
+msgid "It is not clear whether the collection was made. Look at the list of collections before you try again."
+msgstr "Nie wiadomo, czy kolekcja powstała. Zanim spróbujesz ponownie, sprawdź listę kolekcji."
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:291
+#, js-format
+msgid "This stopped after %1$s of %2$s works. The collection keeps those it has."
+msgstr "Przerwano po %1$s z %2$s dzieł. Te, które już dodano, pozostają w kolekcji."
+
+#: src/components/folders/CollectFolder.tsx:304
+msgid "Open the collection"
+msgstr "Otwórz kolekcję"
+
+#: src/components/folders/CollectFolder.tsx:313
+msgid "Go on"
+msgstr "Kontynuuj"
+
+#: src/components/FoldersPage.tsx:35
+msgid "The folders could not be read."
+msgstr "Nie udało się odczytać folderów."
+
+#: src/components/FoldersPage.tsx:64 src/components/FoldersPage.tsx:70
+msgid "Find a folder"
+msgstr "Znajdź folder"
+
+#: src/components/FoldersPage.tsx:100
+msgid "No folder has such a name."
+msgstr "Żaden folder nie ma takiej nazwy."
+
+#: src/components/FoldersPage.tsx:147
+msgid "Works in this folder"
+msgstr "Dzieła w tym folderze"
+
+#: src/components/FoldersPage.tsx:193 src/components/FoldersPage.tsx:234
+#: src/components/FoldersPage.tsx:289 src/components/FoldersPage.tsx:293
+#: src/components/Navigation.tsx:58 src/components/ScrollToTop.tsx:66
+msgid "Folders"
+msgstr "Foldery"
+
+#: src/components/FoldersPage.tsx:245
+msgid "No work of the library lies here."
+msgstr "W tym miejscu nie ma żadnego dzieła z biblioteki."
+
+#: src/components/FoldersPage.tsx:302
+msgid "No work of the library comes from a folder yet."
+msgstr "Żadne dzieło w bibliotece nie pochodzi jeszcze z folderu."
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:318
+#, js-format
+msgid "In the collection now: %s."
+msgstr "Teraz w kolekcji: %s."
+
+#: src/components/folders/CollectFolder.tsx:322
+msgid "All of them were in the collection already."
+msgstr "Wszystkie były już w kolekcji."
+
+#: src/components/folders/CollectFolder.tsx:354
+msgid "The catalogue may show this a little later."
+msgstr "Katalog może to pokazać trochę później."
+
+#: src/components/FoldersPage.tsx:307
+msgid "Not all sources could be read."
+msgstr "Nie udało się odczytać wszystkich źródeł."

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "pl_PL",
-  "po_sha256": "7d7d1bc314939b59c9ad78c78a9e0162c9a9ecc8c6bd5761e25174028d6faa6c",
+  "po_sha256": "b096fde1041aac0e9c6e22404b035b96bd49b0c316c9c2bb9e1e7407550b172c",
   "nplurals": 3,
   "entries": [
     {
@@ -2446,6 +2446,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0b24aed53a",
+      "msgctxt": null,
+      "msgid": "Choose one",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wybierz",
+      "msgstr_plural": null
+    },
+    {
       "id": "0b27b8f9de",
       "msgctxt": null,
       "msgid": "Details and files",
@@ -2790,6 +2803,19 @@
       ],
       "flags": [],
       "msgstr": "Coś poszło nie tak.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0ca4c18c11",
+      "msgctxt": null,
+      "msgid": "Works in this folder",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dzieła w tym folderze",
       "msgstr_plural": null
     },
     {
@@ -7987,6 +8013,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "25cbae4ca9",
+      "msgctxt": null,
+      "msgid": "No work of the library comes from a folder yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Żadne dzieło w bibliotece nie pochodzi jeszcze z folderu.",
+      "msgstr_plural": null
+    },
+    {
       "id": "25cbdd6f96",
       "msgctxt": null,
       "msgid": "The item revision could not be verified.",
@@ -9033,6 +9072,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "2a51efcd3a",
+      "msgctxt": null,
+      "msgid": "Added to the collection: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Dodano do kolekcji: %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "2a57818e85",
       "msgctxt": "translation review",
       "msgid": "Give",
@@ -10007,6 +10063,19 @@
       ],
       "flags": [],
       "msgstr": "Ten kurs jest hostowany u zewnętrznego dostawcy. Obowiązują zasady rejestracji i cennik dostawcy.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2eaa08111b",
+      "msgctxt": null,
+      "msgid": "Find a folder",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Znajdź folder",
       "msgstr_plural": null
     },
     {
@@ -14881,6 +14950,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "440e22c7b2",
+      "msgctxt": null,
+      "msgid": "%1$s of %2$s works…",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of works done, 2: number of all works."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s z %2$s dzieł…",
+      "msgstr_plural": null
+    },
+    {
       "id": "440f19422b",
       "msgctxt": null,
       "msgid": "Only a model's text that has not been checked yet can be checked.",
@@ -15605,6 +15691,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "47ae3546b4",
+      "msgctxt": null,
+      "msgid": "The catalogue may show this a little later.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Katalog może to pokazać trochę później.",
+      "msgstr_plural": null
+    },
+    {
       "id": "47bd29075f",
       "msgctxt": null,
       "msgid": "Content",
@@ -15995,6 +16094,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "49019cc48a",
+      "msgctxt": null,
+      "msgid": "The folders could not be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie udało się odczytać folderów.",
+      "msgstr_plural": null
+    },
+    {
       "id": "49070448e0",
       "msgctxt": null,
       "msgid": "Previous or next page",
@@ -16204,6 +16316,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można zatwierdzić usunięcia autora.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4a002ae6f1",
+      "msgctxt": null,
+      "msgid": "The folders could not be read. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-source-folders.php"
+      ],
+      "flags": [],
+      "msgstr": "Nie udało się odczytać folderów. Spróbuj ponownie.",
       "msgstr_plural": null
     },
     {
@@ -17832,6 +17957,20 @@
       ],
       "flags": [],
       "msgstr": "Chronione multimedia Biblioteki muszą być przechowywane poza publicznym katalogiem głównym WordPressa.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "51c1e13765",
+      "msgctxt": null,
+      "msgid": "Make a collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx",
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Utwórz kolekcję",
       "msgstr_plural": null
     },
     {
@@ -25118,6 +25257,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7303d18dfc",
+      "msgctxt": null,
+      "msgid": "An existing collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Istniejąca kolekcja",
+      "msgstr_plural": null
+    },
+    {
       "id": "731608e9d5",
       "msgctxt": null,
       "msgid": "Taxonomy terms assigned to the item, as an object of taxonomy slugs to array of term IDs.",
@@ -29266,6 +29418,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "85d89dbfa4",
+      "msgctxt": null,
+      "msgid": "No work of the library lies here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "W tym miejscu nie ma żadnego dzieła z biblioteki.",
+      "msgstr_plural": null
+    },
+    {
       "id": "85e86f2a36",
       "msgctxt": "role of an account",
       "msgid": "Reader",
@@ -29594,6 +29759,23 @@
       ],
       "flags": [],
       "msgstr": "Ustalanie, co by się zmieniło…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8753e1e5e4",
+      "msgctxt": null,
+      "msgid": "In the collection now: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Teraz w kolekcji: %s.",
       "msgstr_plural": null
     },
     {
@@ -32385,6 +32567,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "94bda4bf6e",
+      "msgctxt": null,
+      "msgid": "Added to the collection: %s. The others were in it already.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Dodano do kolekcji: %s. Pozostałe już w niej były.",
+      "msgstr_plural": null
+    },
+    {
       "id": "94c010de25",
       "msgctxt": null,
       "msgid": "No outline is available for this item.",
@@ -32939,6 +33138,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "972a7c3ff5",
+      "msgctxt": null,
+      "msgid": "A new collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nowa kolekcja",
+      "msgstr_plural": null
+    },
+    {
       "id": "9735b5844a",
       "msgctxt": null,
       "msgid": "Searching library items…",
@@ -33040,6 +33252,19 @@
       ],
       "flags": [],
       "msgstr": "Google Drive zwrócił nieprawidłową odpowiedź strumieniową.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "97903f19ed",
+      "msgctxt": null,
+      "msgid": "Go on",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kontynuuj",
       "msgstr_plural": null
     },
     {
@@ -42449,6 +42674,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c42440eae9",
+      "msgctxt": null,
+      "msgid": "All of them were in the collection already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wszystkie były już w kolekcji.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c43a8a67e0",
       "msgctxt": null,
       "msgid": "Bookmarks are available after course publication",
@@ -42558,6 +42796,21 @@
       ],
       "flags": [],
       "msgstr": "Strona katalogu zmieniła się poza tym podglądem przejęcia.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c4d6bb200f",
+      "msgctxt": null,
+      "msgid": "Folders",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx",
+        "src/components/Navigation.tsx",
+        "src/components/ScrollToTop.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Foldery",
       "msgstr_plural": null
     },
     {
@@ -44258,6 +44511,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ccf7b44b4c",
+      "msgctxt": null,
+      "msgid": "With the works in its folders",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Razem z dziełami z podfolderów",
+      "msgstr_plural": null
+    },
+    {
       "id": "cd014f6764",
       "msgctxt": null,
       "msgid": "A course manager or Library editor must unpublish translations.",
@@ -45109,6 +45375,28 @@
       "msgstr_plural": null
     },
     {
+      "id": "d10a5d1fc5",
+      "msgctxt": null,
+      "msgid": "%s work",
+      "msgid_plural": "%s works",
+      "comments": [
+        "translators: %s: number of works."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx",
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%s dzieło",
+        "%s dzieła",
+        "%s dzieł"
+      ]
+    },
+    {
       "id": "d128c9ff5e",
       "msgctxt": null,
       "msgid": "Change Image",
@@ -45814,6 +46102,20 @@
       ],
       "flags": [],
       "msgstr": "Miejsce wydania",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d44153b390",
+      "msgctxt": null,
+      "msgid": "There is no such folder.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php",
+        "free-library/includes/services/class-free-library-source-folders.php"
+      ],
+      "flags": [],
+      "msgstr": "Nie ma takiego folderu.",
       "msgstr_plural": null
     },
     {
@@ -46543,6 +46845,19 @@
       ],
       "flags": [],
       "msgstr": "Zbyt wiele relacji bibliograficznych.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d7a11785ae",
+      "msgctxt": null,
+      "msgid": "It is not clear whether the collection was made. Look at the list of collections before you try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie wiadomo, czy kolekcja powstała. Zanim spróbujesz ponownie, sprawdź listę kolekcji.",
       "msgstr_plural": null
     },
     {
@@ -47823,6 +48138,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "dd229510b0",
+      "msgctxt": null,
+      "msgid": "Open the collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Otwórz kolekcję",
+      "msgstr_plural": null
+    },
+    {
       "id": "dd3e147822",
       "msgctxt": null,
       "msgid": "The item command cannot run inside another transaction.",
@@ -48170,6 +48498,19 @@
       ],
       "flags": [],
       "msgstr": "Etap uprawnień roli wymaga bieżącego podmiotu konfiguracji i uprawnień do zarządzania konfiguracją.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "df55e78d90",
+      "msgctxt": null,
+      "msgid": "No folder has such a name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Żaden folder nie ma takiej nazwy.",
       "msgstr_plural": null
     },
     {
@@ -51497,6 +51838,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef552e9a49",
+      "msgctxt": null,
+      "msgid": "This stopped after %1$s of %2$s works. The collection keeps those it has.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of works done, 2: number of all works."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Przerwano po %1$s z %2$s dzieł. Te, które już dodano, pozostają w kolekcji.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ef7f22f126",
       "msgctxt": null,
       "msgid": "You are not allowed to manage setup.",
@@ -51677,6 +52035,19 @@
       ],
       "flags": [],
       "msgstr": "Skopiowano link.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f015a2e81b",
+      "msgctxt": null,
+      "msgid": "Add to the collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dodaj do kolekcji",
       "msgstr_plural": null
     },
     {
@@ -54758,6 +55129,19 @@
       ],
       "flags": [],
       "msgstr": "Systemowa bezszeryfowa",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe7a1ba2d3",
+      "msgctxt": null,
+      "msgid": "Not all sources could be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie udało się odczytać wszystkich źródeł.",
       "msgstr_plural": null
     },
     {
