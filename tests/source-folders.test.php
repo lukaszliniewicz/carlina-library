@@ -35,6 +35,7 @@ final class Folders_WPDB {
 		$this->pdo->sqliteCreateFunction( 'LOCATE', static fn( $needle, $text ) => false === strpos( $text, $needle ) ? 0 : strpos( $text, $needle ) + 1 );
 		$this->pdo->sqliteCreateFunction( 'SUBSTRING', static fn( $text, $from ) => substr( $text, $from - 1 ) );
 		$this->pdo->sqliteCreateFunction( 'SUBSTRING_INDEX', static fn( $text, $by, $count ) => explode( $by, $text )[0] );
+		$this->pdo->sqliteCreateFunction( 'CHOOSE', static fn( $true, $one, $other ) => $true ? $one : $other );
 		$this->pdo->sqliteCreateFunction( 'FIRST_BYTES', static fn( $text, $count ) => substr( $text, 0, $count ) );
 	}
 	public function prepare( $query, ...$args ) {
@@ -44,7 +45,8 @@ final class Folders_WPDB {
 			return '%i' === $found[0] ? $value : $this->pdo->quote( (string) $value );
 		}, $query );
 	}
-	private function ask( $sql ) { return $this->pdo->query( str_replace( 'LEFT(', 'FIRST_BYTES(', $sql ) ); }
+	// SQLite has no LEFT(), and only newer versions have IF().
+	private function ask( $sql ) { return $this->pdo->query( str_replace( array( 'LEFT(', ' IF(', 'IF(LOCATE' ), array( 'FIRST_BYTES(', ' CHOOSE(', 'CHOOSE(LOCATE' ), $sql ) ); }
 	public function get_results( $sql ) { return $this->ask( $sql )->fetchAll( PDO::FETCH_ASSOC ); }
 	public function get_col( $sql ) { return $this->ask( $sql )->fetchAll( PDO::FETCH_COLUMN ); }
 	public function get_var( $sql ) { return $this->ask( $sql )->fetchColumn(); }
@@ -99,18 +101,21 @@ $add( 11, 'Volume 1', 'Shelf/Set/one.pdf', 20 );
 $add( 12, 'Volume 2', 'Shelf/Set/two.pdf', 20 );
 $add( 13, 'Article', 'Shelf/Set/article.pdf', 12 );
 $add( 14, 'Elsewhere', 'Shelfish/else.pdf' );
+$add( 15, 'Note to the article', 'Shelf/Set/note.pdf', 13 );
+$add( 16, 'In a circle', 'Shelf/Set/circle.pdf', 17 );
+$wpdb->pdo->exec( "INSERT INTO wp_items VALUES (17, 'In a circle too', 16)" );
 $wpdb->pdo->exec( "INSERT INTO wp_items VALUES (20, 'Collected Works', 0)" );
 
 $places = new class() {
-	public array $of = array( BOOKS => array( 'label' => 'Books', 'folder' => 'Shelf' ) );
-	public function places( $ids ) { return array_intersect_key( $this->of, array_flip( $ids ) ) + array_fill_keys( $ids, array( 'label' => null, 'folder' => null ) ); }
+	public array $of = array( BOOKS => array( 'label' => 'Books', 'folder' => 'Shelf', 'missing' => false ) );
+	public function places( $ids ) { return array_intersect_key( $this->of, array_flip( $ids ) ) + array_fill_keys( $ids, array( 'label' => null, 'folder' => null, 'missing' => true ) ); }
 };
 // The catalogue shows works of their own, and hides item 10 from this person.
 $works   = new class() {
 	public ?array $asked = null;
 	public function get_catalogue_work_ids( $among ) {
 		$this->asked = $among;
-		return array_values( array_diff( $among, array( 10, 11, 12, 13 ) ) );
+		return array_values( array_diff( $among, array( 10, 11, 12, 13, 15, 16, 17 ) ) );
 	}
 };
 $may     = true;
@@ -129,7 +134,7 @@ $fiction = $folders->level( BOOKS, 'Fiction' );
 same( array( array( 'name' => 'Novels', 'path' => 'Fiction/Novels', 'works' => 1 ) ), $fiction['folders'], 'a shelf with one book stays a shelf, and the path leads on' );
 same( array( 3 ), $fiction['works'], 'a work that this person may not see is not told' );
 same( array( 2 ), $folders->level( BOOKS, 'Fiction/Novels' )['works'], 'two files of one work are one work' );
-same( array( 20 ), $folders->level( BOOKS, 'Set' )['works'], 'a part, and a part of a part, stand for the whole' );
+same( array( 20 ), $folders->level( BOOKS, 'Set' )['works'], 'a part, and a part of a part of a part, stand for the whole, and a circle ends' );
 same( array( 6 ), $folders->level( BOOKS, '100%_odd' )['works'], 'a name with a wildcard in it means itself' );
 same( array( 5 ), $folders->level( BOOKS, 'history' )['works'], 'the case of a name counts' );
 same( array( 'works' => array( 2, 3 ) ), $folders->works_below( BOOKS, 'Fiction' ), 'all works below a folder' );
@@ -137,8 +142,15 @@ same( 0, $folders->level( BOOKS, 'Nowhere' )['total'], 'a folder without works i
 
 same( $root, $folders->start(), 'with one source its folder comes at once' );
 $add( 30, 'A paper', 'a.pdf', 0, 2 );
-$places->of[ PAPERS ] = array( 'label' => 'All papers', 'folder' => '' );
-same( array( 'sources' => array( array( 'id' => PAPERS, 'name' => 'All papers', 'works' => 1 ), array( 'id' => BOOKS, 'name' => 'Books', 'works' => 11 ) ) ), $folders->start(), 'several sources by name' );
+$places->of[ PAPERS ] = array( 'label' => 'All papers', 'folder' => '', 'missing' => false );
+same( array( 'sources' => array( array( 'id' => PAPERS, 'name' => 'All papers', 'works' => 1 ), array( 'id' => BOOKS, 'name' => 'Books', 'works' => 11 ) ), 'unread' => 0 ), $folders->start(), 'several sources by name' );
+$places->of[ PAPERS ] = array( 'label' => null, 'folder' => null, 'missing' => false );
+same( array( array( BOOKS ), 1 ), array( array_column( $folders->start()['sources'], 'id' ), $folders->start()['unread'] ), 'a source that could not be read is not passed over' );
+same( 503, $folders->level( PAPERS, '' )->get_error_data()['status'], 'which is not the same as one that is not there' );
+$there              = $places->of[ BOOKS ];
+$places->of[ BOOKS ] = $places->of[ PAPERS ];
+same( 'source_folders_unavailable', $folders->start()->get_error_code(), 'no source could be read' );
+$places->of = array( BOOKS => $there, PAPERS => array( 'label' => 'All papers', 'folder' => '', 'missing' => false ) );
 same( array( 30 ), $folders->level( PAPERS, '' )['works'], 'a source that reads a whole disk' );
 
 foreach ( array( '../up', '/abs', 'a//b', "a\0b" ) as $wrong ) {

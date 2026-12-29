@@ -11,7 +11,7 @@ interface TitleSuffix {
 }
 
 const TITLE_SEPARATORS = [' – ', ' — ', ' | '];
-const ENTITY_ROUTE = /^\/(?:item|author|collection|reader|listen)(?:\/|$)/;
+const ENTITY_ROUTE = /^\/(?:item|author|collection|folders|reader|listen)(?:\/|$)/;
 const READER_ROUTE = /^\/reader(?:\/|$)/;
 const ROUTE_WATCH_TIMEOUT_MS = 3000;
 
@@ -118,6 +118,10 @@ const ScrollToTop = () => {
     const params = new URLSearchParams(search);
     const page = params.get('fl_page');
     const language = params.get('lang');
+    // Each folder is a page of its own, though only its query differs.
+    const folder = /^\/folders\/?$/.test(pathname)
+        ? `${params.get('source') ?? ''}/${params.get('folder') ?? ''}`
+        : null;
     const anchorRef = useRef<HTMLSpanElement>(null);
     const mounted = useRef(false);
     const capturedTitle = useRef(false);
@@ -227,7 +231,7 @@ const ScrollToTop = () => {
         }
 
         return stopWatching;
-    }, [pathname, page]);
+    }, [pathname, page, folder]);
 
     // The same item in another language is no new page, but its title changes when the translation arrives.
     useEffect(() => {

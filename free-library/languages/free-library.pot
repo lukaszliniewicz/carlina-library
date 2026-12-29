@@ -696,7 +696,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-privacy-service.php:400
 #: free-library/includes/core/class-free-library-privacy-service.php:822
 #: free-library/includes/core/class-free-library-privacy-service.php:884
-#: src/components/folders/CollectFolder.tsx:170
+#: src/components/folders/CollectFolder.tsx:184
 #: src/components/manage/AuthorManager.tsx:282
 #: src/components/manage/EditTypeModal.tsx:304
 #: src/components/manage/sources/ChooseFolder.tsx:265
@@ -3603,7 +3603,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:703
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1075
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:35
-#: free-library/includes/services/class-free-library-source-folders.php:217
+#: free-library/includes/services/class-free-library-source-folders.php:228
 msgid "You do not have permission to manage sources."
 msgstr ""
 
@@ -3656,8 +3656,8 @@ msgid "Nothing was written. The answer for %1$s %2$s."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:79
-#: free-library/includes/services/class-free-library-source-folders.php:176
-#: free-library/includes/services/class-free-library-source-folders.php:180
+#: free-library/includes/services/class-free-library-source-folders.php:184
+#: free-library/includes/services/class-free-library-source-folders.php:188
 msgid "There is no such folder."
 msgstr ""
 
@@ -7530,7 +7530,7 @@ msgstr ""
 msgid "The key that protects the stored password or key is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-folders.php:312
+#: free-library/includes/services/class-free-library-source-folders.php:344
 msgid "The folders could not be read. Please try again."
 msgstr ""
 
@@ -8408,6 +8408,7 @@ msgstr ""
 #: src/components/CollectionView.tsx:136
 #: src/components/comments/CommentsSection.tsx:69
 #: src/components/EmbedItem.tsx:29
+#: src/components/folders/CollectFolder.tsx:258
 #: src/components/form/ChildItemManager.tsx:159
 #: src/components/form/CollectionSelector.tsx:136
 #: src/components/form/ItemLocalizationPanel.tsx:82
@@ -8428,7 +8429,7 @@ msgstr ""
 #: src/components/EmbedCollection.tsx:196
 #: src/components/EmbedItem.tsx:30
 #: src/components/filters/CategoryFilter.tsx:208
-#: src/components/folders/CollectFolder.tsx:318
+#: src/components/folders/CollectFolder.tsx:375
 #: src/components/FoldersPage.tsx:37
 #: src/components/form/ChildItemManager.tsx:194
 #: src/components/form/issue/IssueFields.tsx:107
@@ -8755,6 +8756,7 @@ msgstr[1] ""
 #: src/components/contents-entries/ContentsSearchResults.tsx:47
 #: src/components/filters/FilterPanel.tsx:96
 #: src/components/filters/FilterPanel.tsx:120
+#: src/components/folders/CollectFolder.tsx:259
 #: src/components/form/CollectionSelector.tsx:137
 #: src/components/highlights/HighlightManager.tsx:373
 #: src/components/highlights/HighlightManager.tsx:521
@@ -8873,7 +8875,7 @@ msgid "Breadcrumb"
 msgstr ""
 
 #: src/components/CollectionView.tsx:217
-#: src/components/folders/CollectFolder.tsx:201
+#: src/components/folders/CollectFolder.tsx:215
 #: src/components/form/CollectionSelector.tsx:171
 #: src/components/item-view/ItemCollections.tsx:79
 #: src/components/ItemCard.tsx:304
@@ -8978,7 +8980,7 @@ msgstr ""
 #: src/components/comments/CommentForm.tsx:118
 #: src/components/comments/CommentItem.tsx:204
 #: src/components/editions/PublishEdition.tsx:62
-#: src/components/folders/CollectFolder.tsx:250
+#: src/components/folders/CollectFolder.tsx:291
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:389
 #: src/components/invitations/InvitationsManager.tsx:257
@@ -9332,7 +9334,7 @@ msgstr ""
 
 #. translators: After an action on translations that the site refused for an unexpected reason or could not receive.
 #: src/components/details/DetailsDialog.tsx:37
-#: src/components/folders/CollectFolder.tsx:298
+#: src/components/folders/CollectFolder.tsx:350
 #: src/components/manage/ConnectAssistant.tsx:22
 #: src/components/manage/translations/reviewWords.tsx:86
 #: src/components/my-library/ReadingAppsTab.tsx:21
@@ -9406,7 +9408,7 @@ msgid "Details and cover"
 msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:492
-#: src/components/folders/CollectFolder.tsx:266
+#: src/components/folders/CollectFolder.tsx:307
 msgid "One moment…"
 msgstr ""
 
@@ -9681,7 +9683,7 @@ msgid "Loading collection…"
 msgstr ""
 
 #: src/components/EmbedCollection.tsx:209
-#: src/components/folders/CollectFolder.tsx:209
+#: src/components/folders/CollectFolder.tsx:224
 #: src/components/ScrollToTop.tsx:72
 msgid "Collection"
 msgstr ""
@@ -9878,93 +9880,119 @@ msgid_plural "%s works"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/folders/CollectFolder.tsx:130
+#: src/components/folders/CollectFolder.tsx:144
 #: src/components/FoldersPage.tsx:227
 msgid "Make a collection"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:144
+#: src/components/folders/CollectFolder.tsx:158
 #: src/components/manage/files/MoveFiles.tsx:98
 #: src/components/manage/files/MoveFiles.tsx:101
 msgid "Where to"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:147
+#: src/components/folders/CollectFolder.tsx:161
 msgid "A new collection"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:148
+#: src/components/folders/CollectFolder.tsx:162
 msgid "An existing collection"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:181
+#: src/components/folders/CollectFolder.tsx:195
 #: src/components/my-library/CreateCollectionDialog.tsx:103
 #: src/setup/wizard/Questions.tsx:145
 #: src/setup/wizard/stepNames.ts:11
 msgid "Who can see it"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:195
+#: src/components/folders/CollectFolder.tsx:209
 #: src/components/my-library/CreateCollectionDialog.tsx:108
 msgid "Anyone with access to the Library"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:216
+#: src/components/folders/CollectFolder.tsx:231
 msgid "Choose one"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:236
-msgid "With the works in its folders"
+#: src/components/folders/CollectFolder.tsx:245
+#: src/components/form/CollectionSelector.tsx:123
+#: src/components/PublicCollectionsList.tsx:52
+#: src/components/PublicCollectionsList.tsx:242
+msgid "Loading collections..."
 msgstr ""
 
 #: src/components/folders/CollectFolder.tsx:246
+#: src/components/form/CollectionSelector.tsx:124
+msgid "Collections could not be loaded."
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:277
+msgid "With the works in its folders"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:287
 #: src/components/my-library/CollectionsTab.tsx:101
 #: src/components/my-library/CollectionsTab.tsx:111
 #: src/components/my-library/CreateCollectionDialog.tsx:220
 msgid "Create collection"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:247
+#: src/components/folders/CollectFolder.tsx:288
 msgid "Add to the collection"
 msgstr ""
 
 #. translators: 1: number of works done, 2: number of all works.
-#: src/components/folders/CollectFolder.tsx:262
+#: src/components/folders/CollectFolder.tsx:303
 #, js-format
 msgid "%1$s of %2$s works…"
 msgstr ""
 
 #. translators: %s: number of works, such as "12 works".
-#: src/components/folders/CollectFolder.tsx:271
+#: src/components/folders/CollectFolder.tsx:312
 #, js-format
 msgid "Added to the collection: %s."
 msgstr ""
 
 #. translators: %s: number of works, such as "12 works".
-#: src/components/folders/CollectFolder.tsx:276
+#: src/components/folders/CollectFolder.tsx:318
+#, js-format
+msgid "In the collection now: %s."
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:322
+msgid "All of them were in the collection already."
+msgstr ""
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:328
 #, js-format
 msgid "Added to the collection: %s. The others were in it already."
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:283
+#: src/components/folders/CollectFolder.tsx:335
 msgid "It is not clear whether the collection was made. Look at the list of collections before you try again."
 msgstr ""
 
 #. translators: 1: number of works done, 2: number of all works.
-#: src/components/folders/CollectFolder.tsx:291
+#: src/components/folders/CollectFolder.tsx:343
 #, js-format
 msgid "This stopped after %1$s of %2$s works. The collection keeps those it has."
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:304
+#: src/components/folders/CollectFolder.tsx:354
+msgid "The catalogue may show this a little later."
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:361
 msgid "Open the collection"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:317
+#: src/components/folders/CollectFolder.tsx:374
 msgid "Go on"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:326
+#: src/components/folders/CollectFolder.tsx:383
 #: src/components/modals/CitationModal.tsx:132
 #: src/components/modals/ShareModal.tsx:942
 #: src/components/reader/ReaderOverlayPanel.tsx:102
@@ -10006,6 +10034,10 @@ msgstr ""
 
 #: src/components/FoldersPage.tsx:302
 msgid "No work of the library comes from a folder yet."
+msgstr ""
+
+#: src/components/FoldersPage.tsx:307
+msgid "Not all sources could be read."
 msgstr ""
 
 #: src/components/form/AuthorRepeater.tsx:89
@@ -10162,16 +10194,6 @@ msgstr ""
 #: src/components/manage/CollectionManager.tsx:248
 #: src/components/MyLibrary.tsx:1851
 msgid "The collection list could not be refreshed."
-msgstr ""
-
-#: src/components/form/CollectionSelector.tsx:123
-#: src/components/PublicCollectionsList.tsx:52
-#: src/components/PublicCollectionsList.tsx:242
-msgid "Loading collections..."
-msgstr ""
-
-#: src/components/form/CollectionSelector.tsx:124
-msgid "Collections could not be loaded."
 msgstr ""
 
 #: src/components/form/CollectionSelector.tsx:166

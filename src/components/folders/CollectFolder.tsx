@@ -36,6 +36,16 @@ async function pageOf(id: number): Promise<string> {
     }
 }
 
+const NOTHING = {
+    done: 0,
+    all: 0,
+    added: 0,
+    /** Some answer did not arrive, so that works may have been added that nobody counted. */
+    unsure: false,
+    /** The works are in, but the catalogue still shows what it knew before. */
+    stale: false,
+};
+
 interface CollectFolderProps {
     level: Level;
     name: string;
@@ -57,7 +67,7 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
     const [phase, setPhase] = useState<'asking' | 'working' | 'stopped' | 'unclear' | 'done'>(
         'asking',
     );
-    const [progress, setProgress] = useState({ done: 0, all: 0, added: 0 });
+    const [progress, setProgress] = useState(NOTHING);
     const [page, setPage] = useState('');
     /** What there is to do still, so that it can go on where it stopped. */
     const rest = useRef<{ collection: number; ids: number[] } | null>(null);
@@ -92,7 +102,7 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
                     collection = made.id;
                 }
                 rest.current = { collection, ids: [...ids] };
-                setProgress({ done: 0, all: ids.length, added: 0 });
+                setProgress({ ...NOTHING, all: ids.length });
             } else {
                 // A work that has gone meanwhile would stop this again and again.
                 const there = new Set(ids);
@@ -103,24 +113,28 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
             const job = rest.current;
             while (job.ids.length > 0) {
                 const some = job.ids.slice(0, COLLECTION_MEMBERSHIP_LIMIT);
+                let stale = false;
                 const receipt = await mutateCollectionMembership(
                     job.collection,
                     { add_item_ids: some, remove_item_ids: [] },
                     new AbortController().signal,
                 ).catch((reason: unknown) => {
-                    if (reason instanceof CollectionMembershipFollowupError) return reason.receipt;
-                    throw reason;
+                    if (!(reason instanceof CollectionMembershipFollowupError)) throw reason;
+                    stale = true;
+                    return reason.receipt;
                 });
                 job.ids = job.ids.slice(some.length);
                 setProgress((before) => ({
                     ...before,
                     done: before.done + some.length,
                     added: before.added + receipt.added_count,
+                    stale: before.stale || stale,
                 }));
             }
             setPage(await pageOf(job.collection));
             setPhase('done');
         } catch {
+            setProgress((before) => ({ ...before, unsure: before.all > 0 }));
             setPhase('stopped');
         }
     };
@@ -205,22 +219,49 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
                             )}
                         </>
                     ) : (
-                        <label htmlFor={`${id}-which`} className="block text-sm font-bold">
-                            {__('Collection', 'free-library')}
-                            <SelectField
-                                id={`${id}-which`}
-                                value={existing}
-                                onChange={(event) => setExisting(event.target.value)}
-                                className={field}
-                            >
-                                <option value="">{__('Choose one', 'free-library')}</option>
-                                {choices.rows.map((choice) => (
-                                    <option key={choice.id} value={choice.id}>
-                                        {choice.title}
-                                    </option>
-                                ))}
-                            </SelectField>
-                        </label>
+                        <>
+                            <label htmlFor={`${id}-which`} className="block text-sm font-bold">
+                                {__('Collection', 'free-library')}
+                                <SelectField
+                                    id={`${id}-which`}
+                                    value={existing}
+                                    onChange={(event) => setExisting(event.target.value)}
+                                    className={field}
+                                >
+                                    <option value="">{__('Choose one', 'free-library')}</option>
+                                    {choices.rows.map((choice) => (
+                                        <option key={choice.id} value={choice.id}>
+                                            {choice.title}
+                                        </option>
+                                    ))}
+                                </SelectField>
+                            </label>
+                            {choices.status !== 'ready' && (
+                                <div
+                                    role="status"
+                                    className="flex items-center gap-2 text-sm fl-text-muted"
+                                >
+                                    {choices.status === 'loading'
+                                        ? __('Loading collections...', 'free-library')
+                                        : __('Collections could not be loaded.', 'free-library')}
+                                    {choices.status !== 'loading' && (
+                                        <button
+                                            type="button"
+                                            className="fl-text-link underline"
+                                            onClick={() =>
+                                                choices.status === 'session'
+                                                    ? window.location.reload()
+                                                    : void choices.reload().catch(() => undefined)
+                                            }
+                                        >
+                                            {choices.status === 'session'
+                                                ? __('Reload library', 'free-library')
+                                                : __('Retry', 'free-library')}
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </>
                     )}
                     {level.folders.length > 0 && level.works.length > 0 && (
                         <label
@@ -271,14 +312,25 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
                                       __('Added to the collection: %s.', 'free-library'),
                                       works(progress.added),
                                   )
-                                : sprintf(
-                                      /* translators: %s: number of works, such as "12 works". */
-                                      __(
-                                          'Added to the collection: %s. The others were in it already.',
+                                : progress.unsure
+                                  ? sprintf(
+                                        /* translators: %s: number of works, such as "12 works". */
+                                        __('In the collection now: %s.', 'free-library'),
+                                        works(progress.all),
+                                    )
+                                  : progress.added === 0
+                                    ? __(
+                                          'All of them were in the collection already.',
                                           'free-library',
-                                      ),
-                                      works(progress.added),
-                                  ))}
+                                      )
+                                    : sprintf(
+                                          /* translators: %s: number of works, such as "12 works". */
+                                          __(
+                                              'Added to the collection: %s. The others were in it already.',
+                                              'free-library',
+                                          ),
+                                          works(progress.added),
+                                      ))}
                         {phase === 'unclear' &&
                             __(
                                 'It is not clear whether the collection was made. Look at the list of collections before you try again.',
@@ -297,6 +349,11 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
                                   )
                                 : __('That did not work. Please try again.', 'free-library'))}
                     </p>
+                    {phase === 'done' && progress.stale && (
+                        <p className="text-sm fl-text-muted">
+                            {__('The catalogue may show this a little later.', 'free-library')}
+                        </p>
+                    )}
                     {!working && (
                         <div className="flex flex-wrap gap-2.5 border-t pt-4 fl-border-border">
                             {phase === 'done' && page && (

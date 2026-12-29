@@ -849,7 +849,7 @@ class Free_Library_Router {
 					);
 					$entity_found                = true;
 				}
-			} elseif ( $view && in_array( $view, array( 'collections', 'authors', 'recommendations', 'reader', 'listen' ) ) ) {
+			} elseif ( $view && in_array( $view, array( 'collections', 'authors', 'folders', 'recommendations', 'reader', 'listen' ) ) ) {
 				$free_library_current_entity = array(
 					'type' => 'view',
 					'data' => array( 'view' => $view ),

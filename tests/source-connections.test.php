@@ -285,7 +285,7 @@ foreach ( array( 'refused' => false, 'locked' => false, 'missing' => false, 'unr
 }
 delete_transient( 'free_library_source_answer_' . $source );
 connector_same( array( null, true ), array( $service->source( $source )['source']['answer'], $service->source( $source )['source']['reachable'] ), 'Nothing asked lately.' );
-connector_same( array( $source => array( 'label' => 'Cloud books', 'folder' => 'Books' ) ), $service->places( array( $source ) ), 'Its place.' );
+connector_same( array( $source => array( 'label' => 'Cloud books', 'folder' => 'Books', 'missing' => false ) ), $service->places( array( $source ) ), 'Its place.' );
 
 // Scan, cancel, pause, resume and confirm, none of which asks the server.
 connector_same( 'scanning', $call( 'POST', "/sources/{$source}/scan" )[1]['activity']['state'], 'Scanning.' );

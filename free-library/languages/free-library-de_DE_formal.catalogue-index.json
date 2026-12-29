@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "de_DE_formal",
-  "po_sha256": "bcddad6e855b41f71f5334cb4e4c0f039802391c2d13634513587b575611a9df",
+  "po_sha256": "3d0fed3f5e1d75967372db7118b9fe119c0a37298edfae4c7c55cc8346c90b00",
   "nplurals": 2,
   "entries": [
     {
@@ -15675,6 +15675,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "47ae3546b4",
+      "msgctxt": null,
+      "msgid": "The catalogue may show this a little later.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Der Katalog zeigt das vielleicht erst etwas später.",
+      "msgstr_plural": null
+    },
+    {
       "id": "47bd29075f",
       "msgctxt": null,
       "msgid": "Content",
@@ -29710,6 +29723,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "8753e1e5e4",
+      "msgctxt": null,
+      "msgid": "In the collection now: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Jetzt in der Sammlung: %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "8763e0b536",
       "msgctxt": null,
       "msgid": "Loading the video player…",
@@ -42589,6 +42619,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c42440eae9",
+      "msgctxt": null,
+      "msgid": "All of them were in the collection already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alle waren schon in der Sammlung.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c43a8a67e0",
       "msgctxt": null,
       "msgid": "Bookmarks are available after course publication",
@@ -55010,6 +55053,19 @@
       ],
       "flags": [],
       "msgstr": "System-Sans-Serif",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe7a1ba2d3",
+      "msgctxt": null,
+      "msgid": "Not all sources could be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nicht alle Quellen konnten gelesen werden.",
       "msgstr_plural": null
     },
     {

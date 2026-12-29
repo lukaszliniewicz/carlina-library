@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "pl_PL",
-  "po_sha256": "e685f3761cc62ea01ac55c9a57b24ab019fea220f2412214a9c6e87c958a5123",
+  "po_sha256": "b096fde1041aac0e9c6e22404b035b96bd49b0c316c9c2bb9e1e7407550b172c",
   "nplurals": 3,
   "entries": [
     {
@@ -15691,6 +15691,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "47ae3546b4",
+      "msgctxt": null,
+      "msgid": "The catalogue may show this a little later.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Katalog może to pokazać trochę później.",
+      "msgstr_plural": null
+    },
+    {
       "id": "47bd29075f",
       "msgctxt": null,
       "msgid": "Content",
@@ -29749,6 +29762,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "8753e1e5e4",
+      "msgctxt": null,
+      "msgid": "In the collection now: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Teraz w kolekcji: %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "8763e0b536",
       "msgctxt": null,
       "msgid": "Loading the video player…",
@@ -42644,6 +42674,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c42440eae9",
+      "msgctxt": null,
+      "msgid": "All of them were in the collection already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wszystkie były już w kolekcji.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c43a8a67e0",
       "msgctxt": null,
       "msgid": "Bookmarks are available after course publication",
@@ -55086,6 +55129,19 @@
       ],
       "flags": [],
       "msgstr": "Systemowa bezszeryfowa",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe7a1ba2d3",
+      "msgctxt": null,
+      "msgid": "Not all sources could be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie udało się odczytać wszystkich źródeł.",
       "msgstr_plural": null
     },
     {

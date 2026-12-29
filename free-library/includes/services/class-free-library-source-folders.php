@@ -64,7 +64,7 @@ final class Free_Library_Source_Folders {
 	 * Where to begin: the sources that have works in the library, or the folder of the
 	 * only one.
 	 *
-	 * @return array<string,mixed>|WP_Error With `sources`, or as level().
+	 * @return array<string,mixed>|WP_Error With `sources` and how many are `unread`, or as level().
 	 */
 	public function start(): array|WP_Error {
 		global $wpdb;
@@ -74,8 +74,13 @@ final class Free_Library_Source_Folders {
 		if ( null === $tables || '' !== (string) $wpdb->last_error ) {
 			return self::unavailable();
 		}
-		$places = array_filter( $this->places( array_map( 'strval', $ids ) ), static fn( array $place ): bool => null !== $place['folder'] );
-		if ( 1 === count( $places ) ) {
+		$known  = array_filter( $this->places( array_map( 'strval', $ids ) ), static fn( array $place ): bool => ! $place['missing'] );
+		$places = array_filter( $known, static fn( array $place ): bool => null !== $place['folder'] );
+		$unread = count( $known ) - count( $places );
+		if ( $unread && ! $places ) {
+			return self::unavailable();
+		}
+		if ( 1 === count( $places ) && ! $unread ) {
 			return $this->level( (string) array_key_first( $places ), '' );
 		}
 		$works = $this->works( 's.source_uuid AS name', '1 = 1', array() );
@@ -91,7 +96,10 @@ final class Free_Library_Source_Folders {
 			);
 		}
 		usort( $sources, static fn( array $a, array $b ): int => strnatcasecmp( $a['name'], $b['name'] ) );
-		return array( 'sources' => $sources );
+		return array(
+			'sources' => $sources,
+			'unread'  => $unread,
+		);
 	}
 
 	/**
@@ -176,8 +184,11 @@ final class Free_Library_Source_Folders {
 			return new WP_Error( 'source_folders_invalid', __( 'There is no such folder.', 'free-library' ), array( 'status' => 400 ) );
 		}
 		$place = $this->places( array( $source_id ) )[ $source_id ] ?? null;
-		if ( null === ( $place['folder'] ?? null ) ) {
+		if ( null === $place || $place['missing'] ) {
 			return new WP_Error( 'source_folders_not_found', __( 'There is no such folder.', 'free-library' ), array( 'status' => 404 ) );
+		}
+		if ( null === $place['folder'] ) {
+			return self::unavailable();
 		}
 		$prefix = implode( '/', array_filter( array( $place['folder'], $folder ), static fn( string $part ): bool => '' !== $part ) );
 		$prefix = '' === $prefix ? '' : $prefix . '/';
@@ -194,7 +205,7 @@ final class Free_Library_Source_Folders {
 	 * The names of sources and the folders they read.
 	 *
 	 * @param list<string> $source_ids Source UUIDs.
-	 * @return array<string,array{label:string|null,folder:string|null}>
+	 * @return array<string,array{label:string|null,folder:string|null,missing:bool}>
 	 */
 	private function places( array $source_ids ): array {
 		return ( $this->ports['sources'] ?? new Free_Library_Source_Service() )->places( $source_ids );
@@ -255,14 +266,35 @@ final class Free_Library_Source_Folders {
 	 */
 	private function wholes( array $items ): array|WP_Error {
 		global $wpdb;
-		if ( ! $items ) {
-			return array();
-		}
 		$table = Free_Library_Database::instance()->get_table_name( 'items' );
-		$among = count( $items ) > self::MANY ? '' : ' AND part.id IN (' . implode( ',', $items ) . ')';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- The plugin's own table and integers.
-		$rows = $wpdb->get_results( "SELECT part.id, COALESCE(NULLIF(whole.parent_id, 0), part.parent_id) AS work FROM {$table} part LEFT JOIN {$table} whole ON whole.id = part.parent_id WHERE part.parent_id > 0{$among}", ARRAY_A );
-		return is_array( $rows ) && '' === (string) $wpdb->last_error ? array_map( 'intval', array_column( $rows, 'work', 'id' ) ) : self::unavailable();
+		$every = count( $items ) > self::MANY;
+		$above = array();
+		$ask   = $items;
+		// One level at a time, or all parts of the library at once when there are many works to ask about.
+		while ( $ask ) {
+			$among = $every ? '' : ' AND id IN (' . implode( ',', $ask ) . ')';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- The plugin's own table and integers.
+			$rows = $wpdb->get_results( "SELECT id, parent_id FROM {$table} WHERE parent_id > 0{$among}", ARRAY_A );
+			if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
+				return self::unavailable();
+			}
+			$found  = array_map( 'intval', array_column( $rows, 'parent_id', 'id' ) );
+			$above += $found;
+			$ask    = $every ? array() : array_values( array_diff( array_unique( $found ), array_keys( $above ) ) );
+		}
+		$wholes = array();
+		foreach ( $items as $item ) {
+			$passed = array();
+			$work   = $item;
+			while ( isset( $above[ $work ] ) && ! isset( $passed[ $work ] ) ) {
+				$passed[ $work ] = true;
+				$work            = $above[ $work ];
+			}
+			if ( $work !== $item ) {
+				$wholes[ $item ] = $work;
+			}
+		}
+		return $wholes;
 	}
 
 	/**

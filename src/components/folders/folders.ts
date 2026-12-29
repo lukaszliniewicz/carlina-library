@@ -18,10 +18,16 @@ export interface Level {
     readonly total: number;
 }
 
-export interface Source {
+interface Source {
     readonly id: string;
     readonly name: string;
     readonly works: number;
+}
+
+export interface Sources {
+    readonly sources: readonly Source[];
+    /** How many could not be read. */
+    readonly unread: number;
 }
 
 const invalid = (): never => {
@@ -33,7 +39,7 @@ const count = (value: unknown): number =>
 const record = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : invalid());
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : invalid());
 
-function readFolders(value: unknown): Level | { readonly sources: readonly Source[] } {
+function readFolders(value: unknown): Level | Sources {
     const row = record(value);
     if (row.sources !== undefined)
         return {
@@ -45,6 +51,7 @@ function readFolders(value: unknown): Level | { readonly sources: readonly Sourc
                     works: count(source.works),
                 };
             }),
+            unread: count(row.unread),
         };
     const source = record(row.source);
     return {

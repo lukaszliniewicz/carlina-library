@@ -132,6 +132,23 @@ afterEach(() => {
     else controls.IS_REACT_ACT_ENVIRONMENT = originalAct;
 });
 
+it('offers every collection when there is more than one page of them', async () => {
+    const many = Array.from({ length: 130 }, (_, index) => ({
+        id: index + 1,
+        title: `Shelf ${index + 1}`,
+        visibility: 'public',
+    }));
+    // One moved to the next page while the pages were read.
+    request.mockImplementation(async ({ path }) =>
+        String(path).includes('page=2') ? many.slice(99) : many.slice(0, 100),
+    );
+    const { host } = mount();
+    await flush();
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(host.textContent).toContain('Shelf 130');
+    expect(host.textContent?.split('Shelf 100').length).toBe(2);
+});
+
 it('admits only consumed canonical choice cells without partial rows or object coercion', () => {
     expect(readCollectionChoices(rows)).toEqual([{ ...rows[0], id: 1 }, rows[1]]);
     for (const value of [

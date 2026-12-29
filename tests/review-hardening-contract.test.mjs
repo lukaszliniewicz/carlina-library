@@ -13,6 +13,8 @@ test('standalone and BuddyPress routes have explicit client contracts', () => {
     const app = read('src', 'index.tsx');
 
     assert.match(router, /collections\|authors\|folders\|recommendations\|manage\|my-library/);
+    // Named as a page of its own, or its metadata would be those of the catalogue.
+    assert.match(router, /in_array\( \$view, array\( 'collections', 'authors', 'folders',/);
     assert.match(bp, /data-free-library-route="my-library"/);
     assert.match(bp, /data-free-library-router-base=/);
     assert.match(app, /<BrowserRouter basename=\{basename\}>/);

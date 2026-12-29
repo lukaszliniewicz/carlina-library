@@ -23,9 +23,12 @@ jest.mock('../../utils/itemListRecords', () => ({
     LIBRARY_ITEM_PAGE_SIZE: 100,
     readLibraryItemPage: (value: unknown) => value,
 }));
-jest.mock('../form/useCollectionChoices', () => ({
-    useCollectionChoices: () => ({ rows: [{ id: 9, title: 'Old shelf', visibility: 'public' }] }),
-}));
+const mockShelves = {
+    status: 'ready',
+    rows: [{ id: 9, title: 'Old shelf', visibility: 'public' }],
+    reload: jest.fn(async () => undefined),
+};
+jest.mock('../form/useCollectionChoices', () => ({ useCollectionChoices: () => mockShelves }));
 jest.mock('../../contexts/SettingsContext', () => ({
     useSettings: () => ({ is_editor_or_admin: true }),
 }));
@@ -136,8 +139,10 @@ describe('the library by its folders', () => {
                 { id: ID, name: 'Books', works: 3 },
                 { id: 'other', name: 'Papers', works: 1 },
             ],
+            unread: 1,
         });
         await open();
+        expect(text()).toContain('Not all sources could be read.');
         expect(text()).toContain('Books');
         expect(find<HTMLAnchorElement>('li:nth-child(2) a').getAttribute('href')).toBe(
             '/folders?source=other',
@@ -226,6 +231,36 @@ describe('a collection from a folder', () => {
         expect(text()).toContain('Added to the collection: 449 works.');
     });
 
+    it('does not call works known that an unheard answer added', async () => {
+        let heard = false;
+        answers['PATCH collections/'] = (options) => {
+            if (!heard) {
+                heard = true;
+                throw new Error('lost');
+            }
+            return { ...receipt(options), added_count: 0, changed: false };
+        };
+        await open();
+        await press('Make a collection');
+        await press('Create collection');
+        await press('Go on');
+        expect(text()).toContain('In the collection now: 450 works.');
+        expect(text()).not.toContain('were in it already');
+    });
+
+    it('says so when the collections could not be read', async () => {
+        mockShelves.status = 'error';
+        await open();
+        await press('Make a collection');
+        await act(async () =>
+            find<HTMLInputElement>('[role=dialog] input[id$="-existing"]').click(),
+        );
+        expect(find('[role=dialog]').textContent).toContain('Collections could not be loaded.');
+        await press('Retry');
+        expect(mockShelves.reload).toHaveBeenCalled();
+        mockShelves.status = 'ready';
+    });
+
     it('adds to an existing collection', async () => {
         await open();
         await press('Make a collection');
@@ -239,6 +274,19 @@ describe('a collection from a folder', () => {
         await press('Add to the collection');
         expect(sent('POST')).toHaveLength(0);
         expect(sent('PATCH')[0]?.path).toBe('collections/9/items');
+        await press('Close');
+        answers['PATCH collections/'] = (options) => ({
+            ...receipt(options),
+            added_count: 0,
+            changed: false,
+        });
+        await press('Make a collection');
+        await act(async () =>
+            find<HTMLInputElement>('[role=dialog] input[id$="-existing"]').click(),
+        );
+        await write(find<HTMLSelectElement>('[role=dialog] select'), '9');
+        await press('Add to the collection');
+        expect(text()).toContain('All of them were in the collection already.');
     });
 
     it('goes back to the name when the collection was refused', async () => {

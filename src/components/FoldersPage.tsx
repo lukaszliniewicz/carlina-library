@@ -10,7 +10,7 @@ import {
     type LibraryListItem,
 } from '../utils/itemListRecords';
 import CollectFolder from './folders/CollectFolder';
-import { askFolder, folderPath, type Level, type Source } from './folders/folders';
+import { askFolder, folderPath, type Level, type Sources } from './folders/folders';
 import Icon from './Icon';
 import ItemCard from './ItemCard';
 import EmbedModal from './modals/EmbedModal';
@@ -260,7 +260,7 @@ export default function FoldersPage() {
     const [attempt, setAttempt] = useState(0);
     const [read, setRead] = useState<{
         asked: string;
-        answer: Level | { readonly sources: readonly Source[] } | null;
+        answer: Level | Sources | null;
     } | null>(null);
     useEffect(() => {
         const operation = new AbortController();
@@ -300,6 +300,11 @@ export default function FoldersPage() {
             ) : (
                 <p className="fl-text-muted">
                     {__('No work of the library comes from a folder yet.', 'free-library')}
+                </p>
+            )}
+            {now.answer.unread > 0 && (
+                <p role="status" className="fl-text-muted">
+                    {__('Not all sources could be read.', 'free-library')}
                 </p>
             )}
         </>

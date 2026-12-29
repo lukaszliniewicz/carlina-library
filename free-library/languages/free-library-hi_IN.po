@@ -24411,3 +24411,21 @@ msgstr "यहाँ लाइब्रेरी की कोई रचना �
 #: src/components/FoldersPage.tsx:302
 msgid "No work of the library comes from a folder yet."
 msgstr "लाइब्रेरी की कोई रचना अभी किसी फ़ोल्डर से नहीं आई है।"
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:318
+#, js-format
+msgid "In the collection now: %s."
+msgstr "अब संग्रह में: %s।"
+
+#: src/components/folders/CollectFolder.tsx:322
+msgid "All of them were in the collection already."
+msgstr "ये सभी पहले से संग्रह में थीं।"
+
+#: src/components/folders/CollectFolder.tsx:354
+msgid "The catalogue may show this a little later."
+msgstr "कैटलॉग में यह थोड़ी देर बाद दिख सकता है।"
+
+#: src/components/FoldersPage.tsx:307
+msgid "Not all sources could be read."
+msgstr "सभी स्रोत पढ़े नहीं जा सके।"

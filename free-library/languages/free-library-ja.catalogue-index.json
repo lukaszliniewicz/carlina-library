@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "ja",
-  "po_sha256": "9791a7e7f36982ea282de7a339f2fb562e055b8c5dc523ca51a7bb0a4a518e19",
+  "po_sha256": "33da27b7addea21af32d9cfb901952adcf8bc082a2a7039600c0500b59c6b50e",
   "nplurals": 1,
   "entries": [
     {
@@ -15659,6 +15659,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "47ae3546b4",
+      "msgctxt": null,
+      "msgid": "The catalogue may show this a little later.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "カタログへの反映には少し時間がかかることがあります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "47bd29075f",
       "msgctxt": null,
       "msgid": "Content",
@@ -29671,6 +29684,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "8753e1e5e4",
+      "msgctxt": null,
+      "msgid": "In the collection now: %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of works, such as \"12 works\"."
+      ],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "現在コレクションにある作品：%s。",
+      "msgstr_plural": null
+    },
+    {
       "id": "8763e0b536",
       "msgctxt": null,
       "msgid": "Loading the video player…",
@@ -42534,6 +42564,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c42440eae9",
+      "msgctxt": null,
+      "msgid": "All of them were in the collection already.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/CollectFolder.tsx"
+      ],
+      "flags": [],
+      "msgstr": "すべてすでにコレクションに入っていました。",
+      "msgstr_plural": null
+    },
+    {
       "id": "c43a8a67e0",
       "msgctxt": null,
       "msgid": "Bookmarks are available after course publication",
@@ -54934,6 +54977,19 @@
       ],
       "flags": [],
       "msgstr": "システムサンセリフ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fe7a1ba2d3",
+      "msgctxt": null,
+      "msgid": "Not all sources could be read.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "一部のソースを読み込めませんでした。",
       "msgstr_plural": null
     },
     {

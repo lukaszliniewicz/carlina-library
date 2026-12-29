@@ -24411,3 +24411,21 @@ msgstr "A könyvtár egyetlen műve sincs itt."
 #: src/components/FoldersPage.tsx:302
 msgid "No work of the library comes from a folder yet."
 msgstr "A könyvtár egyetlen műve sem mappából származik még."
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:318
+#, js-format
+msgid "In the collection now: %s."
+msgstr "Most a gyűjteményben: %s."
+
+#: src/components/folders/CollectFolder.tsx:322
+msgid "All of them were in the collection already."
+msgstr "Már mindegyik benne volt a gyűjteményben."
+
+#: src/components/folders/CollectFolder.tsx:354
+msgid "The catalogue may show this a little later."
+msgstr "A katalógusban ez kicsit később jelenhet meg."
+
+#: src/components/FoldersPage.tsx:307
+msgid "Not all sources could be read."
+msgstr "Nem minden forrást sikerült beolvasni."
