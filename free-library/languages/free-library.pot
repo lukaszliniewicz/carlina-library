@@ -28,7 +28,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:342
-#: src/components/manage/LibrarySettings.tsx:325
+#: src/components/manage/LibrarySettings.tsx:346
 #: src/components/Navigation.tsx:30
 #: src/setup/SetupAssistant.tsx:861
 msgid "Catalogue"
@@ -188,7 +188,7 @@ msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:112
 #: src/components/Manage.tsx:170
-#: src/components/manage/LibrarySettings.tsx:286
+#: src/components/manage/LibrarySettings.tsx:289
 #: src/components/MyLibrary.tsx:1125
 msgid "Settings"
 msgstr ""
@@ -199,7 +199,7 @@ msgid "You do not have permission to manage Free Library settings."
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:176
-#: src/components/Manage.tsx:249
+#: src/components/Manage.tsx:253
 #: src/components/ScrollToTop.tsx:80
 msgid "Library Management"
 msgstr ""
@@ -1486,17 +1486,17 @@ msgstr ""
 #: src/components/contents-entries/ContentsSearchResults.tsx:113
 #: src/components/highlights/HighlightManager.tsx:549
 #: src/components/invitations/InvitedPage.tsx:198
-#: src/components/Manage.tsx:353
-#: src/components/Manage.tsx:361
-#: src/components/Manage.tsx:369
-#: src/components/Manage.tsx:377
-#: src/components/Manage.tsx:388
-#: src/components/Manage.tsx:396
+#: src/components/Manage.tsx:357
+#: src/components/Manage.tsx:365
+#: src/components/Manage.tsx:373
+#: src/components/Manage.tsx:381
+#: src/components/Manage.tsx:392
+#: src/components/Manage.tsx:400
 #: src/components/manage/CataloguePresentation.tsx:113
-#: src/components/manage/files/PlacesForFiles.tsx:131
-#: src/components/manage/LibrarySettings.tsx:314
-#: src/components/manage/LibrarySettings.tsx:722
-#: src/components/manage/LibrarySettings.tsx:746
+#: src/components/manage/files/PlacesForFiles.tsx:143
+#: src/components/manage/LibrarySettings.tsx:334
+#: src/components/manage/LibrarySettings.tsx:743
+#: src/components/manage/LibrarySettings.tsx:767
 #: src/components/manage/PendingComments.tsx:123
 #: src/components/sharing/SharedPage.tsx:81
 #: src/components/sharing/SharedWork.tsx:49
@@ -1890,12 +1890,12 @@ msgstr ""
 msgid "Explore books, articles, recordings, and other resources in the library."
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:207
+#: free-library/includes/free-library-first-paint.php:210
 #: src/components/item-view/HeroSection.tsx:115
 msgid "Ed."
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:208
+#: free-library/includes/free-library-first-paint.php:211
 #: src/components/manage/sources/importWords.ts:11
 #: src/components/reader/ReaderView.tsx:104
 #: src/components/toc/VersionTocEditor.tsx:36
@@ -1903,7 +1903,7 @@ msgstr ""
 msgid "Translator"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:209
+#: free-library/includes/free-library-first-paint.php:212
 #: src/components/reader/ReaderView.tsx:106
 #: src/components/toc/VersionTocEditor.tsx:37
 #: src/utils/contributorRoles.ts:8
@@ -1911,7 +1911,7 @@ msgid "Compiler"
 msgstr ""
 
 #. translators: APA citation role label for a contributor to a recording.
-#: free-library/includes/free-library-first-paint.php:210
+#: free-library/includes/free-library-first-paint.php:213
 #: free-library/includes/services/class-free-library-invitations.php:73
 #: src/components/invitations/invitationWords.ts:14
 #: src/components/reader/ReaderView.tsx:110
@@ -1921,14 +1921,14 @@ msgstr ""
 msgid "Contributor"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:211
+#: free-library/includes/free-library-first-paint.php:214
 #: src/components/reader/ReaderView.tsx:108
 #: src/components/toc/VersionTocEditor.tsx:39
 #: src/utils/contributorRoles.ts:10
 msgid "Corporate author"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:401
+#: free-library/includes/free-library-first-paint.php:404
 #: src/components/item-view/HeroSection.tsx:157
 msgid "by"
 msgstr ""
@@ -2139,7 +2139,7 @@ msgstr ""
 msgid "Browse all public items"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:441
+#: free-library/includes/free-library-public-fallback.php:447
 msgid "Loading Library..."
 msgstr ""
 
@@ -8461,9 +8461,10 @@ msgstr ""
 #: src/components/listen/ListenView.tsx:240
 #: src/components/manage/AuthorManager.tsx:262
 #: src/components/manage/ConnectAssistant.tsx:207
-#: src/components/manage/files/PlacesForFiles.tsx:127
+#: src/components/manage/files/PlacesForFiles.tsx:139
 #: src/components/manage/FilesManager.tsx:308
 #: src/components/manage/LibraryDoctor.tsx:133
+#: src/components/manage/LibrarySettings.tsx:328
 #: src/components/manage/LinksManager.tsx:141
 #: src/components/manage/PendingComments.tsx:146
 #: src/components/manage/sources/ChooseFolder.tsx:241
@@ -8478,8 +8479,8 @@ msgstr ""
 #: src/components/modals/MergeAuthorsModal.tsx:375
 #: src/components/my-library/ReadingAppsTab.tsx:173
 #: src/components/my-library/SavedReadingTab.tsx:149
-#: src/components/MyLibrary.tsx:2477
-#: src/components/MyLibrary.tsx:2545
+#: src/components/MyLibrary.tsx:2488
+#: src/components/MyLibrary.tsx:2556
 #: src/components/people/AccountsList.tsx:190
 #: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:227
@@ -8713,7 +8714,7 @@ msgstr[1] ""
 #: src/components/highlights/HighlightsSection.tsx:314
 #: src/components/manage/CataloguePresentation.tsx:110
 #: src/components/manage/CollectionManager.tsx:548
-#: src/components/manage/LibrarySettings.tsx:150
+#: src/components/manage/LibrarySettings.tsx:153
 #: src/components/reader/ReaderView.tsx:1521
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
@@ -10910,7 +10911,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:474
 #: src/components/manage/CataloguePresentation.tsx:168
 #: src/components/manage/CategoryEditor.tsx:118
-#: src/components/manage/LibrarySettings.tsx:714
+#: src/components/manage/LibrarySettings.tsx:735
 #: src/components/manage/sources/ProposalEdit.tsx:246
 #: src/components/reader/ReaderNote.tsx:521
 #: src/components/reader/ReaderNotesPanel.tsx:679
@@ -11608,8 +11609,8 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:306
 #: src/components/highlights/HighlightManager.tsx:315
 #: src/components/highlights/HighlightsSection.tsx:213
-#: src/components/Manage.tsx:266
-#: src/components/manage/LibrarySettings.tsx:739
+#: src/components/Manage.tsx:270
+#: src/components/manage/LibrarySettings.tsx:760
 msgid "Manage highlights"
 msgstr ""
 
@@ -11627,7 +11628,7 @@ msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:378
 #: src/components/highlights/HighlightsSection.tsx:319
-#: src/components/Manage.tsx:426
+#: src/components/Manage.tsx:430
 msgid "Loading highlights…"
 msgstr ""
 
@@ -11728,7 +11729,7 @@ msgid "No highlighted items yet."
 msgstr ""
 
 #: src/components/highlights/HighlightsSection.tsx:260
-#: src/components/manage/LibrarySettings.tsx:729
+#: src/components/manage/LibrarySettings.tsx:750
 msgid "Highlights"
 msgstr ""
 
@@ -12906,28 +12907,28 @@ msgstr ""
 msgid "Discard your unsaved settings before changing tabs?"
 msgstr ""
 
-#: src/components/Manage.tsx:219
+#: src/components/Manage.tsx:223
 msgid "You do not have permission to manage this Library."
 msgstr ""
 
-#: src/components/Manage.tsx:253
+#: src/components/Manage.tsx:257
 msgid "Manage your content, structure, and settings from one place."
 msgstr ""
 
-#: src/components/Manage.tsx:281
+#: src/components/Manage.tsx:285
 msgid "Set up your library"
 msgstr ""
 
-#: src/components/Manage.tsx:284
+#: src/components/Manage.tsx:288
 msgid "Seven short questions, from what kind of library this is to who looks after it. Your site stays as it is until you apply the answers at the end."
 msgstr ""
 
-#: src/components/Manage.tsx:295
+#: src/components/Manage.tsx:299
 msgid "Start the setup"
 msgstr ""
 
-#: src/components/Manage.tsx:408
-#: src/components/manage/LibrarySettings.tsx:144
+#: src/components/Manage.tsx:412
+#: src/components/manage/LibrarySettings.tsx:147
 msgid "Loading settings…"
 msgstr ""
 
@@ -13257,9 +13258,9 @@ msgstr ""
 
 #: src/components/manage/ConnectAssistant.tsx:149
 #: src/components/manage/ConnectAssistant.tsx:377
-#: src/components/manage/files/PlacesForFiles.tsx:201
-#: src/components/manage/LibrarySettings.tsx:253
-#: src/components/manage/useLibrarySettings.ts:243
+#: src/components/manage/files/PlacesForFiles.tsx:213
+#: src/components/manage/LibrarySettings.tsx:256
+#: src/components/manage/useLibrarySettings.ts:275
 #: src/components/my-library/ReadingAppsTab.tsx:141
 #: src/components/my-library/ReadingAppsTab.tsx:363
 msgid "Disconnect"
@@ -13932,8 +13933,8 @@ msgid "Change the key of the bucket"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:71
-#: src/components/manage/files/PlacesForFiles.tsx:154
-#: src/components/manage/files/PlacesForFiles.tsx:212
+#: src/components/manage/files/PlacesForFiles.tsx:166
+#: src/components/manage/files/PlacesForFiles.tsx:224
 msgid "Connect a bucket"
 msgstr ""
 
@@ -13993,12 +13994,12 @@ msgid "Trying the bucket…"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:155
-#: src/components/manage/files/PlacesForFiles.tsx:187
+#: src/components/manage/files/PlacesForFiles.tsx:199
 msgid "Change the key"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:156
-#: src/components/manage/LibrarySettings.tsx:244
+#: src/components/manage/LibrarySettings.tsx:247
 #: src/components/manage/sources/ConnectServer.tsx:351
 #: src/components/my-library/ReadingAppsTab.tsx:288
 msgid "Connect"
@@ -14456,40 +14457,40 @@ msgstr ""
 msgid "The whole bucket %1$s on %2$s"
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:146
+#: src/components/manage/files/PlacesForFiles.tsx:158
 msgid "The key is changed."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:147
+#: src/components/manage/files/PlacesForFiles.tsx:159
 msgid "The bucket is connected."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:171
+#: src/components/manage/files/PlacesForFiles.tsx:183
 msgid "The bucket can be disconnected when no files are left in it."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:197
+#: src/components/manage/files/PlacesForFiles.tsx:209
 msgid "The bucket is disconnected."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:241
+#: src/components/manage/files/PlacesForFiles.tsx:256
 msgid "New files go here"
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:256
+#: src/components/manage/files/PlacesForFiles.tsx:272
 msgid "Put new files here"
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:268
+#: src/components/manage/files/PlacesForFiles.tsx:284
 msgid "Connect Google Drive"
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:282
+#: src/components/manage/files/PlacesForFiles.tsx:298
 msgid "Covers, photographs and subtitles are always kept on this server."
 msgstr ""
 
 #. translators: %d: size of a file in megabytes.
-#: src/components/manage/files/PlacesForFiles.tsx:291
+#: src/components/manage/files/PlacesForFiles.tsx:307
 #, js-format
 msgid "Files over %d MB go from the browser straight to Google Drive."
 msgstr ""
@@ -14647,7 +14648,7 @@ msgid "Setup styles could not load. Reload this page to try again."
 msgstr ""
 
 #: src/components/manage/InstallationSetup.tsx:94
-#: src/components/manage/LibrarySettings.tsx:764
+#: src/components/manage/LibrarySettings.tsx:785
 msgid "Loading installation setup…"
 msgstr ""
 
@@ -14741,51 +14742,51 @@ msgstr ""
 msgid "YouTube client secret"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:132
+#: src/components/manage/LibrarySettings.tsx:135
 msgid "Only administrators can manage installation settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:138
+#: src/components/manage/LibrarySettings.tsx:141
 msgid "The session changed or settings could not be initialized. Reload before managing settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:165
+#: src/components/manage/LibrarySettings.tsx:168
 msgid "· Configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:166
+#: src/components/manage/LibrarySettings.tsx:169
 msgid "· Not configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:177
+#: src/components/manage/LibrarySettings.tsx:180
 msgid "Leave blank to keep the saved value"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:192
+#: src/components/manage/LibrarySettings.tsx:195
 msgid "Remove saved value on save"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:214
+#: src/components/manage/LibrarySettings.tsx:217
 msgid "Connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:215
+#: src/components/manage/LibrarySettings.tsx:218
 msgid "Not connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:219
+#: src/components/manage/LibrarySettings.tsx:222
 msgid "Status reflects the saved authorization; it does not contact Google."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:226
+#: src/components/manage/LibrarySettings.tsx:229
 msgid "Authorization expiry:"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:243
+#: src/components/manage/LibrarySettings.tsx:246
 msgid "Reconnect"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:261
+#: src/components/manage/LibrarySettings.tsx:264
 #: src/components/modals/EditCollectionModal.tsx:175
 #: src/components/my-library/CollectionCard.tsx:72
 #: src/components/my-library/SettingsTab.tsx:45
@@ -14797,284 +14798,288 @@ msgstr ""
 msgid "Public"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:262
+#: src/components/manage/LibrarySettings.tsx:265
 #: src/setup/labels.ts:6
 #: src/setup/SetupAssistant.tsx:793
 #: src/setup/SetupAssistant.tsx:817
 msgid "Members only"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:273
+#: src/components/manage/LibrarySettings.tsx:276
 msgid "Google authorization did not complete. Review the connection status and try connecting again."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:277
+#: src/components/manage/LibrarySettings.tsx:280
 msgid "Google connection settings updated. Review each service’s status below."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:289
+#: src/components/manage/LibrarySettings.tsx:292
 msgid "Configure this Library. Changes apply to everyone using it."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:296
+#: src/components/manage/LibrarySettings.tsx:299
 #: src/components/manage/QuickFiltersManager.tsx:158
 msgid "Reload settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:306
+#: src/components/manage/LibrarySettings.tsx:309
 msgid "Reload settings to review the saved values before retrying."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:326
+#: src/components/manage/LibrarySettings.tsx:322
+msgid "The place for new files is stored, but the settings could not be read again. What you have changed here is kept, and can be saved after that."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:347
 msgid "Choose the catalogue page and default access. Existing item permissions remain unchanged."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:332
+#: src/components/manage/LibrarySettings.tsx:353
 msgid "Library page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:333
+#: src/components/manage/LibrarySettings.tsx:354
 msgid "No catalogue page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:341
+#: src/components/manage/LibrarySettings.tsx:362
 msgid "Default catalogue visibility"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:346
+#: src/components/manage/LibrarySettings.tsx:367
 msgid "Default file and video access"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:351
+#: src/components/manage/LibrarySettings.tsx:372
 msgid "To create or adopt a catalogue page, open Installation setup."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:360
+#: src/components/manage/LibrarySettings.tsx:381
 msgid "Access from elsewhere"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:362
+#: src/components/manage/LibrarySettings.tsx:383
 msgid "The library opens on this computer only. Other devices and other people need an address that they can reach, with HTTPS."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:366
+#: src/components/manage/LibrarySettings.tsx:387
 msgid "The library has an address without HTTPS. Passwords can be read on the way, and assistants cannot be connected."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:375
+#: src/components/manage/LibrarySettings.tsx:396
 msgid "Profiles of authors"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:376
+#: src/components/manage/LibrarySettings.tsx:397
 msgid "Where BuddyPress is installed, an author who is a member brings a biography from there."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:382
+#: src/components/manage/LibrarySettings.tsx:403
 msgid "BuddyPress biography field"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:383
+#: src/components/manage/LibrarySettings.tsx:404
 msgid "Exact profile field name, such as Bio."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:397
+#: src/components/manage/LibrarySettings.tsx:418
 #: src/utils/typeLabels.ts:75
 msgid "Videos"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:398
+#: src/components/manage/LibrarySettings.tsx:419
 msgid "Where videos are played from and kept."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:403
+#: src/components/manage/LibrarySettings.tsx:424
 msgid "Video streaming"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:406
+#: src/components/manage/LibrarySettings.tsx:427
 msgid "Original file"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:411
+#: src/components/manage/LibrarySettings.tsx:432
 msgid "Video archive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:414
+#: src/components/manage/LibrarySettings.tsx:435
 msgid "Local storage"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:419
+#: src/components/manage/LibrarySettings.tsx:440
 msgid "Unlisted YouTube videos and shareable Google Drive links are not strictly private."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:427
+#: src/components/manage/LibrarySettings.tsx:448
 msgid "Files in Google Drive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:428
+#: src/components/manage/LibrarySettings.tsx:449
 msgid "For files that are stored in Google Drive, and for large ones while it is connected."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:435
+#: src/components/manage/LibrarySettings.tsx:456
 msgid "Google Drive upload folder ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:439
+#: src/components/manage/LibrarySettings.tsx:460
 msgid "Direct upload threshold (MB)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:440
+#: src/components/manage/LibrarySettings.tsx:461
 msgid "Larger files upload directly from the browser to Google Drive."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:449
+#: src/components/manage/LibrarySettings.tsx:470
 msgid "PDF covers"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:451
+#: src/components/manage/LibrarySettings.tsx:472
 msgid "Imagick is available for PDF cover generation."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:455
+#: src/components/manage/LibrarySettings.tsx:476
 msgid "Imagick is unavailable. Automatic PDF cover generation is disabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:464
+#: src/components/manage/LibrarySettings.tsx:485
 msgid "Google connections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:465
+#: src/components/manage/LibrarySettings.tsx:486
 msgid "Save your credentials, then connect each service. Use one shared OAuth web client with the Drive and YouTube APIs enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:472
+#: src/components/manage/LibrarySettings.tsx:493
 msgid "The Google client library is unavailable. Install the complete Library plugin package to connect."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:480
+#: src/components/manage/LibrarySettings.tsx:501
 msgid "Shared OAuth client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:488
+#: src/components/manage/LibrarySettings.tsx:509
 msgid "Authorized redirect URI"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:498
+#: src/components/manage/LibrarySettings.tsx:519
 msgid "Register this exact address in Google Cloud. Existing callback registrations continue to work."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:506
+#: src/components/manage/LibrarySettings.tsx:527
 msgid "Save or discard your changes before managing connections."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:518
+#: src/components/manage/LibrarySettings.tsx:539
 msgid "Legacy service credentials"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:522
+#: src/components/manage/LibrarySettings.tsx:543
 msgid "These remain available as fallbacks when shared credentials are not configured."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:529
+#: src/components/manage/LibrarySettings.tsx:550
 msgid "Drive client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:543
+#: src/components/manage/LibrarySettings.tsx:564
 msgid "Use Drive credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:550
+#: src/components/manage/LibrarySettings.tsx:571
 msgid "YouTube client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:564
+#: src/components/manage/LibrarySettings.tsx:585
 msgid "Use YouTube credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:574
+#: src/components/manage/LibrarySettings.tsx:595
 msgid "Book metadata"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:575
+#: src/components/manage/LibrarySettings.tsx:596
 msgid "An optional Google Books API key enables ISBN lookups."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:584
+#: src/components/manage/LibrarySettings.tsx:605
 msgid "File encryption"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:585
+#: src/components/manage/LibrarySettings.tsx:606
 msgid "Encrypt supported uploads before storing them, both locally and on Google Drive. Videos and subtitles stay unencrypted for streaming."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:592
+#: src/components/manage/LibrarySettings.tsx:613
 msgid "Encrypt supported uploads (local and Google Drive)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:602
+#: src/components/manage/LibrarySettings.tsx:623
 msgid "Encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:603
+#: src/components/manage/LibrarySettings.tsx:624
 msgid "No encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:606
+#: src/components/manage/LibrarySettings.tsx:627
 msgid "Keep a secure backup of this key. Losing or replacing it makes existing encrypted files unreadable."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:624
+#: src/components/manage/LibrarySettings.tsx:645
 msgid "Show key for backup"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:625
+#: src/components/manage/LibrarySettings.tsx:646
 msgid "Generate encryption key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:634
+#: src/components/manage/LibrarySettings.tsx:655
 msgid "Encryption key · hides after one minute"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:655
+#: src/components/manage/LibrarySettings.tsx:676
 msgid "Hide key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:665
+#: src/components/manage/LibrarySettings.tsx:686
 msgid "Encrypted file MIME types"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:678
+#: src/components/manage/LibrarySettings.tsx:699
 msgid "One MIME type per line. Videos and recognized video formats are always excluded."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:685
+#: src/components/manage/LibrarySettings.tsx:706
 msgid "Only new uploads are encrypted. Existing files keep their current storage."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:698
+#: src/components/manage/LibrarySettings.tsx:719
 msgid "Working…"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:700
+#: src/components/manage/LibrarySettings.tsx:721
 msgid "You have unsaved changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:702
+#: src/components/manage/LibrarySettings.tsx:723
 msgid "You have unsaved catalogue presentation changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:706
+#: src/components/manage/LibrarySettings.tsx:727
 msgid "Settings are up to date."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:715
+#: src/components/manage/LibrarySettings.tsx:736
 msgid "Save settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:732
+#: src/components/manage/LibrarySettings.tsx:753
 msgid "A row of works above the catalogue, chosen by the people who look after it."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:754
+#: src/components/manage/LibrarySettings.tsx:775
 msgid "Save your settings in another section (or reload to discard them), and save the catalogue presentation, before opening installation setup."
 msgstr ""
 
@@ -19189,51 +19194,51 @@ msgstr ""
 msgid "Configure"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:136
+#: src/components/manage/useLibrarySettings.ts:179
 msgid "Discard your unsaved settings and load the current values?"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:140
+#: src/components/manage/useLibrarySettings.ts:183
 msgid "Discard and reload"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:173
+#: src/components/manage/useLibrarySettings.ts:205
 msgid "Enter a number for every numeric setting."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:192
+#: src/components/manage/useLibrarySettings.ts:224
 msgid "Changing Google credentials disconnects the saved Drive and YouTube authorizations. Save these credentials and reconnect the services afterwards?"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:196
+#: src/components/manage/useLibrarySettings.ts:228
 msgid "Save credentials"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:207
+#: src/components/manage/useLibrarySettings.ts:239
 msgid "Settings saved. Reload the Library to use the updated configuration."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:233
+#: src/components/manage/useLibrarySettings.ts:265
 msgid "Disconnect this Google service? Existing files remain stored with the provider."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:237
+#: src/components/manage/useLibrarySettings.ts:269
 msgid "Use this service’s saved credentials for both Drive and YouTube? A service using another client will need to reconnect."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:244
+#: src/components/manage/useLibrarySettings.ts:276
 msgid "Use shared credentials"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:261
+#: src/components/manage/useLibrarySettings.ts:293
 msgid "Google connection settings updated."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:281
+#: src/components/manage/useLibrarySettings.ts:313
 msgid "Show the encryption key on this screen for backup? Anyone who can see it can use it to decrypt your encrypted files. It will be hidden again after one minute."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:285
+#: src/components/manage/useLibrarySettings.ts:317
 msgid "Show key"
 msgstr ""
 
@@ -21684,21 +21689,21 @@ msgstr ""
 msgid "More loaded items may appear only if they match the current filters."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2465
+#: src/components/MyLibrary.tsx:2473
 msgid "Loading library..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2496
+#: src/components/MyLibrary.tsx:2507
 msgid "User Library"
 msgstr ""
 
 #. translators: %s: comma-separated names of the library sections that could not be loaded.
-#: src/components/MyLibrary.tsx:2531
+#: src/components/MyLibrary.tsx:2542
 #, js-format
 msgid "Some of My Library could not be loaded: %s."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2756
+#: src/components/MyLibrary.tsx:2767
 msgid "Reading apps are switched off on this site."
 msgstr ""
 
@@ -25779,7 +25784,7 @@ msgid "Open the catalogue"
 msgstr ""
 
 #: src/setup/wizard/Done.tsx:102
-msgid "Files that you upload are kept on this server. Google Drive and S3 storage can be chosen instead, in the settings under Where files are kept."
+msgid "The settings say under Where files are kept where the files go that you upload: to this server, to Google Drive or to S3 storage."
 msgstr ""
 
 #: src/setup/wizard/Done.tsx:109

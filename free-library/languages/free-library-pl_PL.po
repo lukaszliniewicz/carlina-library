@@ -24737,6 +24737,10 @@ msgstr ""
 msgid "A video or recording can have a version for each language."
 msgstr ""
 
+#: src/components/manage/LibrarySettings.tsx:322
+msgid "The place for new files is stored, but the settings could not be read again. What you have changed here is kept, and can be saved after that."
+msgstr ""
+
 #: src/setup/wizard/Done.tsx:102
-msgid "Files that you upload are kept on this server. Google Drive and S3 storage can be chosen instead, in the settings under Where files are kept."
+msgid "The settings say under Where files are kept where the files go that you upload: to this server, to Google Drive or to S3 storage."
 msgstr ""

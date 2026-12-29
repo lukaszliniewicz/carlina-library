@@ -293,7 +293,7 @@ fallback_assert( false === strpos( $skeleton, '</style><style>' ) && false === s
 $item_html = free_library_render_boot_placeholder( $data, false, 'item' );
 fallback_assert( false !== strpos( $item_html, 'free-library-boot--item' ) && false !== strpos( $item_html, 'free-library-boot__item-grid' ), 'An item route draws the item-page shape.' );
 fallback_assert( false !== strpos( free_library_render_boot_placeholder( $data, true ), 'free-library-boot--compact' ), 'An embedded mount defaults to the compact shape.' );
-fallback_assert( 'item' === free_library_boot_placeholder_shape( 'item' ) && 'catalogue' === free_library_boot_placeholder_shape( 'collections' ) && 'workspace' === free_library_boot_placeholder_shape( 'my-library' ) && 'compact' === free_library_boot_placeholder_shape( 'manage' ), 'Each route maps to its shape.' );
+fallback_assert( 'item' === free_library_boot_placeholder_shape( 'item' ) && 'catalogue' === free_library_boot_placeholder_shape( 'collections' ) && 'workspace' === free_library_boot_placeholder_shape( 'my-library' ) && 'page' === free_library_boot_placeholder_shape( 'manage' ), 'Each route maps to its shape.' );
 fallback_assert( false !== strpos( free_library_render_boot_skeleton( 'unknown' ), 'free-library-boot--compact' ), 'An unknown shape falls back to the compact one.' );
 $reader_html = free_library_render_boot_skeleton( free_library_boot_placeholder_shape( 'reader' ) );
 fallback_assert( false !== strpos( $reader_html, 'free-library-boot--reader' ) && 1 === substr_count( $reader_html, 'class="free-library-boot__sheet"' ) && 10 === substr_count( $reader_html, 'class="free-library-boot__block"' ), 'A reader route draws one sheet of lines.' );
