@@ -275,7 +275,7 @@ function free_library_first_paint_reading_formats( array $item ): int {
 }
 
 /**
- * A file row's reading format, 'pdf', 'epub' or '', as getDownloadFormatLabel reads it.
+ * How the reader shows a file row, 'pdf', 'epub' or '', as getDownloadFormatLabel reads its format.
  *
  * The type decides; a generic type (empty, document, file, book, binary…)
  * leaves it to the file name's extension.
@@ -286,11 +286,19 @@ function free_library_first_paint_reading_formats( array $item ): int {
 function free_library_first_paint_reading_format( array $row ): string {
 	$type     = strtolower( trim( explode( ';', is_string( $row['file_type'] ?? null ) ? $row['file_type'] : '' )[0] ) );
 	$readable = array(
-		'pdf'                  => 'pdf',
-		'application/pdf'      => 'pdf',
-		'epub'                 => 'epub',
-		'application/epub'     => 'epub',
-		'application/epub+zip' => 'epub',
+		'pdf'                                => 'pdf',
+		'application/pdf'                    => 'pdf',
+		'djvu'                               => 'pdf',
+		'image/vnd.djvu'                     => 'pdf',
+		'image/x-djvu'                       => 'pdf',
+		'epub'                               => 'epub',
+		'application/epub'                   => 'epub',
+		'application/epub+zip'               => 'epub',
+		'mobi'                               => 'epub',
+		'application/x-mobipocket-ebook'     => 'epub',
+		'azw3'                               => 'epub',
+		'application/vnd.amazon.mobi8-ebook' => 'epub',
+		'application/x-mobi8-ebook'          => 'epub',
 	);
 	if ( isset( $readable[ $type ] ) ) {
 		return $readable[ $type ];
@@ -301,7 +309,7 @@ function free_library_first_paint_reading_format( array $row ): string {
 	}
 	$name      = is_string( $row['original_filename'] ?? null ) ? $row['original_filename'] : '';
 	$extension = strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
-	return in_array( $extension, array( 'pdf', 'epub' ), true ) ? $extension : '';
+	return $readable[ $extension ] ?? '';
 }
 
 /**

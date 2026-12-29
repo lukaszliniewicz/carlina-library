@@ -8,7 +8,8 @@ import useShareToken, {
 } from '../../hooks/useShareToken';
 import { machineNote, readMadeByMachine } from '../../editions/edition';
 import { itemPath } from '../../utils/itemPath';
-import { fileDetailLine } from '../../utils/libraryFiles';
+import { fileDetailLine, readFormatLabel } from '../../utils/libraryFiles';
+import { shownFormat } from '../reader/readerPayload';
 import CoverImage from '../cover/CoverImage';
 import FauxCover from '../FauxCover';
 import { getItemLanguageLabel } from '../item-view/languagePresentation';
@@ -188,9 +189,7 @@ const ListenView = () => {
                                 to={withShareTokenFragment(`/reader/${file.id}`, shareToken)}
                                 className={quietButtonClass}
                             >
-                                {file.format === 'epub'
-                                    ? __('Read EPUB', 'free-library')
-                                    : __('Read PDF', 'free-library')}
+                                {readFormatLabel(shownFormat(file))}
                             </Link>
                         ))}
                     </nav>

@@ -4694,7 +4694,7 @@ class Free_Library_Item_Read_Service {
 			if (
 				(int) ( $version['id'] ?? 0 ) > 0
 				&& ! in_array( $source_type, array( 'url', 'youtube' ), true )
-				&& ( false !== strpos( $format_text, 'pdf' ) || false !== strpos( $format_text, 'epub' ) )
+				&& ( false !== strpos( $format_text, 'pdf' ) || false !== strpos( $format_text, 'epub' ) || '' !== free_library_reader_format_for_version( $version ) )
 			) {
 				$summary['readable'] = true;
 			}

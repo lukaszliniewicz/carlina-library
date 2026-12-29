@@ -237,14 +237,14 @@ require_once $root.'services/class-free-library-version-toc-service.php';
 require_once $root.'services/class-free-library-pdf-outline-extractor.php';
 // Mirror free-library-helpers.php's reader format resolver: this standalone
 // harness cannot load the full helper bootstrap.
-if ( ! function_exists( 'free_library_reader_format_for_version' ) ) {
+if ( ! function_exists( 'free_library_contents_format_for_version' ) ) {
 	/**
 	 * Infer the supported reader format from version metadata.
 	 *
 	 * @param mixed $version Raw version row.
 	 * @return string 'pdf', 'epub' or an empty string.
 	 */
-	function free_library_reader_format_for_version( $version ): string {
+	function free_library_contents_format_for_version( $version ): string {
 		if ( ! is_object( $version ) && ! is_array( $version ) ) {
 			return '';
 		}

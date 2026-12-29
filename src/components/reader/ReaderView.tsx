@@ -1,4 +1,4 @@
-import { getLibraryCopyLabel } from '../../utils/libraryFiles';
+import { getLibraryCopyLabel, readInsteadLabel } from '../../utils/libraryFiles';
 import { itemPath as itemPagePath } from '../../utils/itemPath';
 import EpubReader from './ReaderEpubEngine';
 import PdfReader from './ReaderPdfEngine';
@@ -36,7 +36,7 @@ import {
 } from './useReaderAnnotationActions';
 import type { ReaderProgress } from './readerProgressRecords';
 import type { ReaderAnnotation } from './readerAnnotations';
-import type { ReaderPayload } from './readerPayload';
+import { shownFormat, type ReaderPayload } from './readerPayload';
 import { readReaderSession, useReaderPayload, type ReaderLoadOwner } from './useReaderPayload';
 import { useReaderSavedState } from './useReaderSavedState';
 import { useReaderAssetWindow } from './useReaderAssetWindow';
@@ -968,7 +968,7 @@ const ReaderView = () => {
         event.preventDefault();
         window.history.back();
     };
-    const formatLabel = payload.format === 'epub' ? 'EPUB' : 'PDF';
+    const formatLabel = shownFormat(payload.version);
     const availableVersions = payload.available_versions;
     const hasAlternativeFormats = availableVersions.length > 1;
     const switchVersion = (nextVersionId: number) => {
@@ -999,10 +999,9 @@ const ReaderView = () => {
         .map((version) => ({
             id: version.id,
             label:
-                availableVersions.filter((option) => option.format === version.format).length === 1
-                    ? version.format === 'pdf'
-                        ? __('Read the PDF instead', 'free-library')
-                        : __('Read the EPUB instead', 'free-library')
+                availableVersions.filter((option) => shownFormat(option) === shownFormat(version))
+                    .length === 1
+                    ? readInsteadLabel(shownFormat(version))
                     : sprintf(
                           /* translators: %s: another reading copy, such as "PDF · Deutsch". */
                           __('Switch to %s', 'free-library'),
@@ -1532,6 +1531,7 @@ const ReaderView = () => {
                                 onNavigate={navigateInBook}
                                 onAssetError={onAssetError}
                                 assetUrl={payload.asset_url}
+                                storedFormat={payload.version.stored_format}
                                 assetSource={readerAssetSource}
                                 initialProgress={readerInitialProgress}
                                 jumpRequest={jumpRequest}
@@ -1549,6 +1549,7 @@ const ReaderView = () => {
                             />
                         ) : (
                             <EpubReader
+                                storedFormat={payload.version.stored_format}
                                 place={place}
                                 onRememberPosition={rememberPosition}
                                 key={`${payload.version.id}:${retryAttempt}`}

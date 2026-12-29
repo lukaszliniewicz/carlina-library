@@ -26,6 +26,7 @@ lerna-debug.log
 # ----------------------------------------------------------------------
 # PHP dependencies
 vendor/
+!/src/vendor/
 
 # If you want to lock versions strictly, commit composer.lock. 
 # If writing a library/plugin for others, usually ignore it.

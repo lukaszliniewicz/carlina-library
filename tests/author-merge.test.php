@@ -264,7 +264,7 @@ function free_library_get_item_for_permissions( $item ) { return is_object( $ite
 function free_library_user_can_edit_item( $item = null ) { return ! in_array( (int) ( $item->id ?? 0 ), $GLOBALS['cannot'], true ); }
 function free_library_normalize_language_code( $value, $fallback = 'und' ) { $value = strtolower( trim( (string) $value ) ); return '' === $value ? $fallback : $value; }
 function free_library_variant_player_feature_enabled() { return false; }
-function free_library_reader_format_for_version() { return 'pdf'; }
+function free_library_contents_format_for_version() { return 'pdf'; }
 function get_permalink() { return 'https://library.example.test/library/'; }
 function trailingslashit( $url ) { return rtrim( $url, '/' ) . '/'; }
 function user_trailingslashit( $url ) { return trailingslashit( $url ); }

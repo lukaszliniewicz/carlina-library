@@ -1,11 +1,15 @@
 import type { ActionReadingCopy, ActionRecording } from './itemActionFiles';
 import type { ReadingProgress } from '../../services/readingRecords';
+import { FLOWING_FORMATS, PAGED_FORMATS } from '../../utils/libraryFiles';
 
-/** EPUB first: it suits the phones most readers use; the order never changes by device. */
-const FORMAT_ORDER: readonly ActionReadingCopy['format'][] = ['EPUB', 'PDF'];
+/**
+ * One of each kind. Text that adjusts to the screen comes first: it suits the phones
+ * most readers use; the order never changes by device.
+ */
+const KINDS: readonly (readonly ActionReadingCopy['format'][])[] = [FLOWING_FORMATS, PAGED_FORMATS];
 
 export interface ReadPanelCopies {
-    /** One copy per format, in reading order. */
+    /** One copy of each kind, in reading order. */
     readonly tiles: readonly ActionReadingCopy[];
     /** Readable copies that are not on a tile (earlier editions, other languages, extra copies). */
     readonly others: readonly ActionReadingCopy[];
@@ -45,7 +49,8 @@ export function selectReadCopies(
     itemLanguage: string,
 ): ReadPanelCopies {
     const tiles: ActionReadingCopy[] = [];
-    for (const format of FORMAT_ORDER) {
+    for (const formats of KINDS) {
+        const format = formats.find((each) => readable.some((copy) => copy.format === each));
         const chosen = chooseCopy(
             readable.filter((copy) => copy.format === format),
             itemLanguage,

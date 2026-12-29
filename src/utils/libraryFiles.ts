@@ -1,3 +1,4 @@
+import { __, sprintf } from '@wordpress/i18n';
 import { isRecord } from './records';
 
 const TECHNICAL_DOWNLOAD_LABELS = new Set(['main', 'default', 'original', 'primary']);
@@ -40,7 +41,10 @@ const MIME_TO_DOWNLOAD_FORMAT: Record<string, string> = {
     'application/epub+zip': 'EPUB',
     'application/epub': 'EPUB',
     'application/x-mobipocket-ebook': 'MOBI',
-    'application/x-mobi8-ebook': 'MOBI',
+    'application/x-mobi8-ebook': 'AZW3',
+    'application/vnd.amazon.mobi8-ebook': 'AZW3',
+    'image/vnd.djvu': 'DjVu',
+    'image/x-djvu': 'DjVu',
     'application/msword': 'DOC',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
     'application/vnd.ms-powerpoint': 'PPT',
@@ -87,7 +91,7 @@ const EXTENSION_TO_DOWNLOAD_FORMAT: Record<string, string> = {
     azw: 'AZW',
     azw3: 'AZW3',
     fb2: 'FB2',
-    djvu: 'DJVU',
+    djvu: 'DjVu',
     txt: 'TXT',
     md: 'MD',
     html: 'HTML',
@@ -196,7 +200,14 @@ export const fileDetailLine = (variant: string, language: string): string =>
         .filter(Boolean)
         .join(' · ');
 
-type ReadableLibraryFormat = 'PDF' | 'EPUB';
+/**
+ * Formats that the reader opens: text that adjusts to the screen, and fixed pages, the
+ * better one of each first. A Kindle book becomes an EPUB in the browser (ADR-0231).
+ */
+export const FLOWING_FORMATS = ['EPUB', 'AZW3', 'MOBI'] as const;
+export const PAGED_FORMATS = ['PDF', 'DjVu'] as const;
+export type ReadableLibraryFormat =
+    (typeof FLOWING_FORMATS)[number] | (typeof PAGED_FORMATS)[number];
 
 const lookupFormat = (formats: Readonly<Record<string, string>>, key: string): string =>
     Object.prototype.hasOwnProperty.call(formats, key) ? (formats[key] ?? '') : '';
@@ -236,11 +247,30 @@ const LISTENABLE_FORMATS = new Set(['MP3', 'M4A', 'M4B', 'OGG', 'OPUS', 'WAV', '
 /** Whether the Library's own player opens a file of this format. */
 export const isListenableFormat = (format: string): boolean => LISTENABLE_FORMATS.has(format);
 
-export const getReadableLibraryFormat = (file: unknown): ReadableLibraryFormat | '' => {
-    const format = getDownloadFormatLabel(file);
-    if (format === 'EPUB') return 'EPUB';
-    if (format === 'PDF') return 'PDF';
-    return '';
+/** The format itself when the reader opens it. */
+export const asReadableFormat = (format: string): ReadableLibraryFormat | '' =>
+    [...FLOWING_FORMATS, ...PAGED_FORMATS].find((each) => each === format) ?? '';
+
+export const getReadableLibraryFormat = (file: unknown): ReadableLibraryFormat | '' =>
+    asReadableFormat(getDownloadFormatLabel(file));
+
+export const isFlowingFormat = (format: string): boolean =>
+    FLOWING_FORMATS.some((each) => each === format);
+
+/** What a button that opens a copy in the reader says. */
+export const readFormatLabel = (format: string): string => {
+    if (format === 'EPUB') return __('Read EPUB', 'free-library');
+    if (format === 'PDF') return __('Read PDF', 'free-library');
+    /* translators: %s: a file format, such as MOBI. */
+    return sprintf(__('Read %s', 'free-library'), format);
+};
+
+/** The same beside a book that is open already, or that has a saved place. */
+export const readInsteadLabel = (format: string): string => {
+    if (format === 'EPUB') return __('Read the EPUB instead', 'free-library');
+    if (format === 'PDF') return __('Read the PDF instead', 'free-library');
+    /* translators: %s: a file format, such as MOBI. */
+    return sprintf(__('Read the %s instead', 'free-library'), format);
 };
 
 export const getLibraryCopyLabel = (file: unknown, copies: readonly unknown[] = []): string => {

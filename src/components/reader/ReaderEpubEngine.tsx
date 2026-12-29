@@ -68,6 +68,7 @@ import { ReaderLoading } from './ReaderLoading';
 import { epubTocFragmentAt, epubTocFragmentsByDocument } from './epubTocAnchor';
 import { epubReference } from './readerShareLinks';
 import { wholeBookCache } from './readerBookCache';
+import type { StoredFormat } from './readerPayload';
 import type { ReaderAssetSource } from './useReaderAssetSource';
 
 // Matches the length of the arrival flash in the app stylesheet.
@@ -217,8 +218,11 @@ const EpubReader = ({
     onReaderInteraction,
     onToggleControls,
     place,
+    storedFormat,
 }: {
     assetUrl: string;
+    /** Set for a Kindle book, which becomes an EPUB before it is opened. */
+    storedFormat?: StoredFormat | undefined;
     assetSource?: ReaderAssetSource | null;
     initialProgress: ReaderProgress | null;
     jumpRequest: ReaderJumpRequest | null;
@@ -506,6 +510,11 @@ const EpubReader = ({
         setProgress(0);
         setPageIndicator('');
         onContentsChangeRef.current([]);
+        const unloadable = storedFormat
+            ? __('Unable to load this book.', 'free-library')
+            : __('Unable to load this EPUB.', 'free-library');
+        /** Why the book cannot be opened at all. */
+        let refusal = '';
 
         let book: Book;
         try {
@@ -513,6 +522,12 @@ const EpubReader = ({
                 assetUrl,
                 (loaded, total) => setDownloadProgress({ loaded, total }),
                 wholeBookCache(assetSourceRef.current),
+                storedFormat
+                    ? (bytes) =>
+                          import('./kindle/kindleToEpub').then(({ kindleToEpub }) =>
+                              kindleToEpub(bytes),
+                          )
+                    : undefined,
             );
             setIsOpening(true);
         } catch {
@@ -960,8 +975,17 @@ const EpubReader = ({
             .then(() => {
                 if (!disposed) onSearchReady(epubSearch(book));
             })
-            .catch(() => {
-                if (!disposed) onAssetError();
+            .catch((reason: unknown) => {
+                if (disposed) return;
+                // Trying again would not open it either.
+                if (reason instanceof Error && reason.message === 'kindle_protected') {
+                    refusal = __(
+                        'This book has copy protection. It opens only on a Kindle, or in the Kindle app of the person who bought it.',
+                        'free-library',
+                    );
+                    setIsOpening(false);
+                    setError(refusal);
+                } else onAssetError();
             });
 
         const initialCfi = getEpubCfiFromLocator(initialProgressRef.current?.locator);
@@ -997,11 +1021,11 @@ const EpubReader = ({
                 }
                 if (initialDestination) {
                     void displayRendition(rendition).catch(() => {
-                        if (!disposed) setError(__('Unable to load this EPUB.', 'free-library'));
+                        if (!disposed) setError(refusal || unloadable);
                     });
                     return;
                 }
-                setError(__('Unable to load this EPUB.', 'free-library'));
+                setError(refusal || unloadable);
             });
 
         const resizeRendition = () => {
@@ -1048,7 +1072,15 @@ const EpubReader = ({
             }
             renditionRef.current = null;
         };
-    }, [assetUrl, fontAssetBase, epubRuntime, onAssetError, onSearchReady, onRememberPosition]);
+    }, [
+        assetUrl,
+        fontAssetBase,
+        epubRuntime,
+        storedFormat,
+        onAssetError,
+        onSearchReady,
+        onRememberPosition,
+    ]);
 
     useLayoutEffect(() => {
         const rendition = renditionRef.current;

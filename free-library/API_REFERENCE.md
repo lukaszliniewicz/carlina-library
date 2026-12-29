@@ -2428,7 +2428,10 @@ Library, on Drive or in a linked source, and is not encrypted.
   seconds and `title` a plain string that may be empty; `[]` when the file has
   none or cannot be read. Chapters are read from the file (MP4 `chpl` or chapter
   track, ID3 `CHAP`). `cover` is `{ url, srcset }` or `null`. `toc` is `null`.
-- `available_versions` lists text files only (`pdf`, `epub`). `recordings`, in the
+- `available_versions` lists text files only. Their `format` is `pdf` or `epub`: how
+  the reader shows them. For a Kindle or DjVu file `stored_format` (`mobi`, `azw3`,
+  `djvu`) says beside it what the file is (ADR-0231), and `GET /reader/assets/{id}`
+  sends that file with its own media type. `recordings`, in the
   answer for a text file too, lists the item's recordings that the person may
   open, in every language, with the same fields and `format: "audio"`.
 - `GET /reader/assets/{id}` streams it. A range without an end (`bytes=N-`) gets

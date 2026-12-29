@@ -40,9 +40,10 @@ every installation runs the same code and receives the same updates.
 - **A catalogue with depth.** Books, articles, journals and their issues, works
   published in several parts, tables of contents with their own contributors,
   and editions and translations linked to one another.
-- **Reading in the browser.** EPUB and PDF, with highlights, notes, citations
-  and the place you stopped; video and audio with captions. Each reader's
-  notes and progress stay private unless they choose to share them.
+- **Reading in the browser.** EPUB, PDF, MOBI, AZW3 and DjVu, with highlights,
+  notes, citations and the place you stopped; video and audio with captions.
+  Each reader's notes and progress stay private unless they choose to share
+  them.
 - **Your books in a reading app.** Members can browse, search and download from
   KOReader, Readest and other OPDS apps, with a password of its own for each app,
   and KOReader and Readest share your place in a book with the reader here. An
@@ -86,7 +87,7 @@ The next steps, roughly in order:
    proven on large libraries. Since 1.7.198 everything found can be added and
    published in one go, the library can be looked at by its folders, and a
    folder can be made a collection. Since 1.7.199 DjVu, MOBI and AZW3 files are
-   taken too; reading them in the browser comes next.
+   taken too, and since 1.7.200 they can be read in the browser.
 2. **Moving a catalogue.** Reading apps can use the Library, and lists of books
    exported by other programs can be imported; the import is experimental.
 3. **Storage.** Administrators can see every stored file and what uses it, keep

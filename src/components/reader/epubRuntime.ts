@@ -28,6 +28,8 @@ export function createBook(
     assetUrl: string,
     onProgress: (loaded: number, total: number) => void,
     cache?: EpubBookCache,
+    /** Makes an EPUB of a book in another format. The file itself is what the cache keeps. */
+    toEpub?: (bytes: ArrayBuffer) => Promise<ArrayBuffer>,
 ) {
     const book = ePub({ openAs: 'epub' });
     // The SDK exposes its deferred as any. Admit the one consumed operation;
@@ -306,7 +308,10 @@ export function createBook(
     };
     const openArchive = (bytes: ArrayBuffer, source: 'network' | 'cache') => {
         let settled = false;
-        void book.open(bytes, 'binary').then(
+        const opened = toEpub
+            ? toEpub(bytes).then((epub) => (disposed ? undefined : book.open(epub, 'binary')))
+            : book.open(bytes, 'binary');
+        void opened.then(
             () => {
                 if (disposed || settled) return;
                 settled = true;

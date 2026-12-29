@@ -21,6 +21,12 @@
             "classification": "public"
         },
         {
+            "id": "vendored-kindle-parser",
+            "match": "src/vendor/foliate-js/README.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
             "id": "root-architecture",
             "match": "ARCHITECTURE.md",
             "match_type": "exact",

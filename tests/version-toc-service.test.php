@@ -55,14 +55,14 @@ function delete_option( $name ) {
 	$GLOBALS['deleted_options'][] = (string) $name;
 	return true;
 }
-if ( ! function_exists( 'free_library_reader_format_for_version' ) ) {
+if ( ! function_exists( 'free_library_contents_format_for_version' ) ) {
 	/**
-	 * Stand-in for the helpers-loaded reader format resolver.
+	 * Stand-in for the helper that names the format of contents.
 	 *
 	 * @param mixed $version Version row.
 	 * @return string Reader format.
 	 */
-	function free_library_reader_format_for_version( $version ) {
+	function free_library_contents_format_for_version( $version ) {
 		$file_type  = strtolower( trim( (string) ( $version->file_type ?? '' ) ) );
 		$extension  = strtolower( pathinfo( (string) ( $version->original_filename ?? '' ), PATHINFO_EXTENSION ) );
 		$candidates = array_filter( array( $file_type, $extension ) );

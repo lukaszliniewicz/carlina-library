@@ -1,5 +1,8 @@
 import type { TocEntry } from '../toc/types';
 
+/** Formats that become an EPUB, or are drawn like a PDF, in the browser. */
+export type StoredFormat = 'mobi' | 'azw3' | 'djvu';
+
 interface ReaderAuthor {
     name: string;
     display_name?: string | null;
@@ -36,7 +39,10 @@ export interface ReaderVersionFields {
     variant_label: string | null;
     version_role: string | null;
     is_primary: boolean;
+    /** How the reader shows it: by pages, or as flowing text. */
     format: 'pdf' | 'epub';
+    /** What the file is, where that is something else (ADR-0231). */
+    stored_format?: StoredFormat;
 }
 
 export interface ReaderVersionOption extends ReaderVersionFields {
@@ -80,6 +86,15 @@ const isId = (value: unknown): value is number =>
 const isText = (value: unknown): value is string => typeof value === 'string';
 const isNullableText = (value: unknown) => value === null || isText(value);
 const isFormat = (value: unknown): value is 'pdf' | 'epub' => value === 'pdf' || value === 'epub';
+const isStoredFormat = (value: unknown, format: unknown): value is StoredFormat =>
+    format === 'pdf' ? value === 'djvu' : value === 'mobi' || value === 'azw3';
+
+/** The name of a copy's format, as readers know it. */
+export const shownFormat = ({
+    format,
+    stored_format: stored,
+}: Pick<ReaderVersionFields, 'format' | 'stored_format'>): string =>
+    stored === 'djvu' ? 'DjVu' : (stored ?? format).toUpperCase();
 
 const isAuthor = (value: unknown): value is ReaderAuthor =>
     isRecord(value) &&
@@ -121,7 +136,8 @@ const isVersionFields = (value: unknown, preview = false): value is ReaderVersio
         (key) => isNullableText(value[key]),
     ) &&
     typeof value.is_primary === 'boolean' &&
-    isFormat(value.format);
+    isFormat(value.format) &&
+    (value.stored_format === undefined || isStoredFormat(value.stored_format, value.format));
 
 const isSelectedVersion = (value: unknown, preview = false): value is ReaderVersion =>
     isRecord(value) &&

@@ -13,6 +13,7 @@ require_once dirname( __DIR__ ) . '/services/class-free-library-stored-file.php'
 require_once dirname( __DIR__ ) . '/services/class-free-library-audio-chapters.php';
 require_once dirname( __DIR__ ) . '/services/class-free-library-audio-signature.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-document-files.php';
 
 /** Authorized reader metadata and file-delivery endpoints. */
 class Free_Library_REST_Reader_Controller {
@@ -296,8 +297,9 @@ class Free_Library_REST_Reader_Controller {
 		}
 
 		$recording    = 'audio' === $format ? free_library_audio_format_for_version( $version ) : '';
-		$content_type = $this->get_content_type( '' === $recording ? $format : $recording );
-		$filename     = $this->get_download_filename( $version, $record['item'], '' === $recording ? $format : $recording );
+		$stored       = '' === $recording ? free_library_reader_stored_format_for_version( $version ) : $recording;
+		$content_type = $this->get_content_type( $stored );
+		$filename     = $this->get_download_filename( $version, $record['item'], $stored );
 		// Recognised for reading apps only once the file has gone out. They read text.
 		if ( '' === $recording && class_exists( 'Free_Library_Document_Fingerprints' ) ) {
 			Free_Library_Document_Fingerprints::after_delivery( (int) $version->id );
@@ -482,11 +484,11 @@ class Free_Library_REST_Reader_Controller {
 	/**
 	 * Return the response content type for a file.
 	 *
-	 * @param string $format Reader format or recording extension.
+	 * @param string $format Stored format of a text or extension of a recording.
 	 * @return string Response content type.
 	 */
 	private function get_content_type( $format ) {
-		return 'epub' === $format ? 'application/epub+zip' : ( Free_Library_Audio_Signature::CONTENT_TYPES[ $format ] ?? 'application/pdf' );
+		return Free_Library_Document_Files::MEDIA_TYPES[ $format ] ?? ( Free_Library_Audio_Signature::CONTENT_TYPES[ $format ] ?? 'application/pdf' );
 	}
 
 	/**
@@ -546,6 +548,10 @@ class Free_Library_REST_Reader_Controller {
 			'readiness_status'  => (string) $version->readiness_status,
 		);
 		$formatted['format'] = $this->get_delivery_format( $version );
+		$stored              = free_library_reader_stored_format_for_version( $version );
+		if ( '' !== $stored && $stored !== $formatted['format'] ) {
+			$formatted['stored_format'] = $stored;
+		}
 		if ( $delivery ) {
 			$formatted['content_key'] = $this->reader_content_key( $version );
 			$formatted['file_size']   = $this->reader_file_size( $version );

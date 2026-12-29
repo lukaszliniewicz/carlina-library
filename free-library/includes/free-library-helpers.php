@@ -808,15 +808,33 @@ function free_library_variant_player_feature_enabled() {
 }
 
 /**
- * Infer the supported reader format from version metadata.
+ * How the reader shows a stored format: by pages like a PDF, or as flowing text like an EPUB.
+ *
+ * A Kindle book becomes an EPUB in the browser, and a DjVu is drawn page by page (ADR-0231). So
+ * places in them, notes and contents have the form that they have in the two formats.
+ *
+ * @return array<string,string> Stored format => 'pdf' or 'epub'.
+ */
+function free_library_reader_formats(): array {
+	return array(
+		'pdf'  => 'pdf',
+		'epub' => 'epub',
+		'mobi' => 'epub',
+		'azw3' => 'epub',
+		'djvu' => 'pdf',
+	);
+}
+
+/**
+ * The stored format of a version that the reader can open.
  *
  * The declared file type wins over the filename; a conflicting or absent
  * declaration falls back to the extension, matching the reader.
  *
  * @param mixed $version Raw version row; an object or array carrying file_type and original_filename.
- * @return string 'pdf', 'epub', or an empty string when unsupported.
+ * @return string A key of free_library_reader_formats(), or an empty string when unsupported.
  */
-function free_library_reader_format_for_version( $version ): string {
+function free_library_reader_stored_format_for_version( $version ): string {
 	if ( ! is_object( $version ) && ! is_array( $version ) ) {
 		return '';
 	}
@@ -828,16 +846,44 @@ function free_library_reader_format_for_version( $version ): string {
 	$extension  = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
 	$candidates = array_filter( array( $file_type, $extension ) );
 
+	$media_types = array(
+		'application/pdf'                    => 'pdf',
+		'application/epub+zip'               => 'epub',
+		'application/x-epub+zip'             => 'epub',
+		'application/x-mobipocket-ebook'     => 'mobi',
+		'application/vnd.amazon.mobi8-ebook' => 'azw3',
+		'image/vnd.djvu'                     => 'djvu',
+		'image/x-djvu'                       => 'djvu',
+	);
 	foreach ( $candidates as $candidate ) {
-		if ( in_array( $candidate, array( 'pdf', 'application/pdf' ), true ) ) {
-			return 'pdf';
-		}
-		if ( in_array( $candidate, array( 'epub', 'application/epub+zip', 'application/x-epub+zip' ), true ) ) {
-			return 'epub';
+		$format = $media_types[ $candidate ] ?? $candidate;
+		if ( isset( free_library_reader_formats()[ $format ] ) ) {
+			return $format;
 		}
 	}
 
 	return '';
+}
+
+/**
+ * How the reader shows a version, see free_library_reader_formats().
+ *
+ * @param mixed $version Raw version row; an object or array carrying file_type and original_filename.
+ * @return string 'pdf', 'epub', or an empty string when unsupported.
+ */
+function free_library_reader_format_for_version( $version ): string {
+	return free_library_reader_formats()[ free_library_reader_stored_format_for_version( $version ) ] ?? '';
+}
+
+/**
+ * The format of a version whose contents the server can read: the file itself must be a PDF or an EPUB.
+ *
+ * @param mixed $version Raw version row; an object or array carrying file_type and original_filename.
+ * @return string 'pdf', 'epub', or an empty string.
+ */
+function free_library_contents_format_for_version( $version ): string {
+	$format = free_library_reader_stored_format_for_version( $version );
+	return in_array( $format, array( 'pdf', 'epub' ), true ) ? $format : '';
 }
 
 /**

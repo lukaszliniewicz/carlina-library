@@ -279,3 +279,6 @@ function free_library_get_request_share_token( $request ) {
 function free_library_reader_format_for_version( $version ) {
 	return 'pdf';
 }
+function free_library_reader_stored_format_for_version( $version ) {
+	return 'pdf';
+}

@@ -249,6 +249,14 @@ function wp_list_pluck( $list, $field ): array {
 	return $result;
 }
 
+function free_library_reader_format_for_version( $version ): string {
+	return array(
+		'azw3' => 'epub',
+		'djvu' => 'pdf',
+		'mobi' => 'epub',
+	)[ (string) ( $version['file_type'] ?? '' ) ] ?? '';
+}
+
 function free_library_get_item_permalink( $slug ): string {
 	return 'https://library.invalid/items/' . rawurlencode( (string) $slug ) . '/';
 }

@@ -11,6 +11,8 @@ function __($message,$domain=null):string{return $message;}
 function is_user_logged_in():bool{return get_current_user_id()>0;}
 function free_library_user_can_edit_item($item):bool{return true;}
 function free_library_is_editor_or_admin():bool{return true;}
+function free_library_reader_format_for_version($version):string{return free_library_contents_format_for_version($version);}
+function free_library_reader_stored_format_for_version($version):string{return free_library_contents_format_for_version($version);}
 function free_library_get_request_share_token($request):string{return (string)($request->get_param('share_token') ?? '');}
 function sanitize_text_field($value):string{return trim(strip_tags((string)$value));}
 function wp_basename($value):string{return basename($value);}

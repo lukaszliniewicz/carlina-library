@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "ja",
-  "po_sha256": "1d5658e88459af965dd39d0b304975ace71c2a9f162dc46d2c072d46647e571f",
+  "po_sha256": "6fed422f43104b05c67c6d9a6abd114e33d9eff09bc0ed7e91241b6441285753",
   "nplurals": 1,
   "entries": [
     {
@@ -2594,6 +2594,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0ba74aabd6",
+      "msgctxt": null,
+      "msgid": "Loading DjVu…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVuを読み込み中…",
+      "msgstr_plural": null
+    },
+    {
       "id": "0bc4f875b4",
       "msgctxt": null,
       "msgid": "Manage highlights",
@@ -4535,6 +4548,19 @@
       ],
       "flags": [],
       "msgstr": "招待",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1439d26714",
+      "msgctxt": null,
+      "msgid": "This book has copy protection. It opens only on a Kindle, or in the Kindle app of the person who bought it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderEpubEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この本はコピー保護されています。Kindle端末か、購入した人のKindleアプリでのみ開けます。",
       "msgstr_plural": null
     },
     {
@@ -8056,6 +8082,19 @@
       ],
       "flags": [],
       "msgstr": "ページはセットアップですでに選ばれています。ページは指定しないでください。後で「設定」で変更できます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "25a4105288",
+      "msgctxt": null,
+      "msgid": "Unable to load this DjVu file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このDjVuファイルを読み込めません。",
       "msgstr_plural": null
     },
     {
@@ -19091,6 +19130,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "573cfd706b",
+      "msgctxt": null,
+      "msgid": "DjVu document",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVu文書",
+      "msgstr_plural": null
+    },
+    {
       "id": "573e3b287e",
       "msgctxt": null,
       "msgid": "bibliographic_author_ids must contain unique positive integer IDs.",
@@ -22182,6 +22234,19 @@
       ],
       "flags": [],
       "msgstr": "ノートを保存",
+      "msgstr_plural": null
+    },
+    {
+      "id": "65062a6446",
+      "msgctxt": null,
+      "msgid": "DjVu reader controls",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVuリーダーの操作",
       "msgstr_plural": null
     },
     {
@@ -25415,6 +25480,19 @@
       ],
       "flags": [],
       "msgstr": "ライブラリの正規著者のトランザクションをコミットできませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "736ed720b5",
+      "msgctxt": null,
+      "msgid": "Unable to render this DjVu page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このDjVuページを表示できません。",
       "msgstr_plural": null
     },
     {
@@ -34469,6 +34547,23 @@
       ],
       "flags": [],
       "msgstr": "選択したステージング済みの表紙は既に存在しません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9d28cfa0c5",
+      "msgctxt": null,
+      "msgid": "Loading DjVu… %d%%",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: downloaded percentage."
+      ],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "DjVuを読み込み中… %d%%",
       "msgstr_plural": null
     },
     {

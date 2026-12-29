@@ -241,7 +241,7 @@ function groups_is_user_member( $user, $group ) { return in_array( (int) $group,
 function groups_get_user_groups() { return array( 'groups' => $GLOBALS['principal']['groups'] ); }
 function free_library_normalize_language_code( $value, $fallback = 'und' ) { $value = strtolower( trim( (string) $value ) ); return '' === $value ? $fallback : $value; }
 function free_library_variant_player_feature_enabled() { return false; }
-function free_library_reader_format_for_version() { return 'pdf'; }
+function free_library_contents_format_for_version() { return 'pdf'; }
 function get_permalink() { return 'https://library.example.test/library/'; }
 function trailingslashit( $url ) { return rtrim( $url, '/' ) . '/'; }
 function user_trailingslashit( $url ) { return trailingslashit( $url ); }

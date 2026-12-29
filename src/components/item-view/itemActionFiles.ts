@@ -2,6 +2,7 @@ import { isRecord as record } from '../../utils/records';
 import { readRootDownloads } from './rootDownloads';
 import { readItemPlayback } from './itemPlayback';
 import type { MadeByMachine } from '../../editions/edition';
+import type { ReadableLibraryFormat } from '../../utils/libraryFiles';
 
 interface ActionCopy {
     readonly id: number;
@@ -13,7 +14,7 @@ interface ActionCopy {
     readonly machine: MadeByMachine | null;
 }
 export interface ActionReadingCopy extends ActionCopy {
-    readonly format: 'PDF' | 'EPUB';
+    readonly format: ReadableLibraryFormat;
 }
 /** A recording that opens in the Library's player. */
 export interface ActionRecording extends ActionCopy {
