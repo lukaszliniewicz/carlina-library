@@ -9704,6 +9704,7 @@ msgstr ""
 #: src/components/editions/WaitingEditions.tsx:260
 #: src/components/form/StructureBuilder.tsx:354
 #: src/components/manage/doctor/FindingRow.tsx:37
+#: src/components/reader/kindle/kindleToc.ts:96
 #: src/utils/citation.ts:256
 msgid "Untitled"
 msgstr ""
@@ -22102,6 +22103,10 @@ msgstr ""
 
 #: src/components/reader/EpubNotePopover.tsx:75
 msgid "Go to the note in the book"
+msgstr ""
+
+#: src/components/reader/kindle/kindleToc.ts:51
+msgid "Section"
 msgstr ""
 
 #: src/components/reader/PdfDisplaySections.tsx:29

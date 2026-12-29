@@ -24790,3 +24790,7 @@ msgstr ""
 #, js-format
 msgid "Read the %s instead"
 msgstr ""
+
+#: src/components/reader/kindle/kindleToc.ts:51
+msgid "Section"
+msgstr ""
