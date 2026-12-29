@@ -5015,6 +5015,8 @@ function editorial_rehearsal_main(): array {
 			break;
 		case 'published-caption-coordination':
 			require_once __DIR__ . '/class-editorial-caption-coordination-db.php';
+			// The plugin loads it only where there are courses.
+			require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-lms-projection-service.php';
 			$measurements = array( 'published_caption_coordination' => editorial_rehearsal_published_caption_coordination( $users ) );
 			break;
 		case 'subtitle-reference-completion':

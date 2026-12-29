@@ -265,6 +265,12 @@ msgstr ""
 msgid "View collection"
 msgstr ""
 
+#. translators: %s: address of a page on GitHub.
+#: free-library/includes/class-free-library-update-notice.php:93
+#, php-format
+msgid "What changed in each version is described at %s."
+msgstr ""
+
 #: free-library/includes/class-free-library-youtube-api.php:94
 msgid "YouTube authorization changed during refresh. Please retry."
 msgstr ""
@@ -1049,38 +1055,24 @@ msgid "Explore “%1$s” in the %2$s."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-search-query.php:29
+#: free-library/includes/core/class-free-library-search-query.php:32
 msgid "Search input must be text."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-search-query.php:32
-msgid "Search input must be no longer than 200 characters."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-search-query.php:56
-msgid "An exclusion marker must be followed by a term."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-search-query.php:81
-msgid "Quoted phrases must use matched double quotes and end at a term boundary."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-search-query.php:86
-msgid "A phrase must begin with a double quote at a term boundary."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-search-query.php:95
-msgid "Search terms must contain searchable text."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-search-query.php:98
+#: free-library/includes/core/class-free-library-search-query.php:36
+#: free-library/includes/core/class-free-library-search-query.php:111
 msgid "Each search fragment must be no longer than 64 characters."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-search-query.php:144
+#: free-library/includes/core/class-free-library-search-query.php:108
+msgid "Search terms must contain searchable text."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-search-query.php:158
 msgid "Search queries may contain no more than 5 excluded fragments."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-search-query.php:147
+#: free-library/includes/core/class-free-library-search-query.php:161
 msgid "Add a positive term or phrase when using exclusions."
 msgstr ""
 

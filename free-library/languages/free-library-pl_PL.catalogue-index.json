@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "pl_PL",
-  "po_sha256": "4617267c6d091ef7b71530724e776c565b336977359bdaa7fe0eba541873e114",
+  "po_sha256": "d454a31c815832c92aa26a08f1c923f6e8589d5d046427eab09a722179525574",
   "nplurals": 3,
   "entries": [
     {
@@ -11566,19 +11566,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "351aa28f3a",
-      "msgctxt": null,
-      "msgid": "An exclusion marker must be followed by a term.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "Po znaczniku wykluczenia musi następować termin.",
-      "msgstr_plural": null
-    },
-    {
       "id": "351b827cd7",
       "msgctxt": null,
       "msgid": "Look only at “%s”",
@@ -16112,19 +16099,6 @@
       ],
       "flags": [],
       "msgstr": "Żądana wersja została zastąpiona nowszą kopią.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "4a27e70fb9",
-      "msgctxt": null,
-      "msgid": "Search input must be no longer than 200 characters.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "Wyszukiwana fraza może mieć najwyżej 200 znaków.",
       "msgstr_plural": null
     },
     {
@@ -23457,6 +23431,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6c66f1ecad",
+      "msgctxt": null,
+      "msgid": "What changed in each version is described at %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a page on GitHub."
+      ],
+      "files": [
+        "free-library/includes/class-free-library-update-notice.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "Zmiany w poszczególnych wersjach są opisane na stronie %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "6c9c7c5036",
       "msgctxt": null,
       "msgid": "Save or discard these changes before switching document versions or publishing.",
@@ -26766,19 +26757,6 @@
       ],
       "flags": [],
       "msgstr": "Zawartość napisów musi być tekstem.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "7b4fe1782a",
-      "msgctxt": null,
-      "msgid": "Quoted phrases must use matched double quotes and end at a term boundary.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "Frazy w cudzysłowie muszą mieć pasującą parę podwójnych cudzysłowów i kończyć się na granicy terminu.",
       "msgstr_plural": null
     },
     {
@@ -47279,19 +47257,6 @@
       ],
       "flags": [],
       "msgstr": "Ten element zmienił się od wczytania edytora. Wczytaj edytor ponownie i spróbuj jeszcze raz.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "dc46f44165",
-      "msgctxt": null,
-      "msgid": "A phrase must begin with a double quote at a term boundary.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "Fraza musi zaczynać się od podwójnego cudzysłowu na granicy terminu.",
       "msgstr_plural": null
     },
     {

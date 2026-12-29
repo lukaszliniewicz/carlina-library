@@ -1362,7 +1362,7 @@ Retrieve a paginated list of library items.
 
 - **Key Parameters:**
     - `page`, `per_page`
-    - `search`, `search_in` (`all`, `title`, `description`, `author`). With `search_mode=terms`, an author is found by the printed name, their own name or an alias.
+    - `search`, `search_in` (`all`, `title`, `description`, `author`). With `search_mode=terms`, an author is found by the printed name, their own name or an alias; `"…"` asks for a phrase and a leading `-` leaves a word or phrase out. A whole title can be pasted: the first 200 characters are read, up to a whole word, and the first ten words or phrases are asked for.
     - `type` (string): Taxonomy slug (e.g., `book`).
     - `parent_id` (int): Get children of a specific container. When omitted without `include`, `search`, `type`, `author` or `bibliographic_author_ids`, the listing covers top-level items only (`parent_id = 0`); with any of those filters it returns matching items at every level.
     - `include` (string): Comma-separated list of IDs.

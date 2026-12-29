@@ -935,17 +935,6 @@ function projection_assert_guard_outcome( $guard, $service, $db, $initial_transa
     projection_assert( projection_guard_log_is_probe_only( $db->query_log, $expected_query_count, $expected_error_reads ), $label . ' must issue only the transient transaction probe and its native idle diagnostic read.' );
 }
 
-if ( ! function_exists( 'free_library_product_name' ) ) {
-	/**
-	 * Provide the product name for the isolated fixture.
-	 *
-	 * @return string
-	 */
-	function free_library_product_name() {
-		return 'Carlina Library';
-	}
-}
-
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-transaction-state.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-lms-projection-classifier.php';
 require_once dirname(__DIR__) . '/free-library/includes/services/class-free-library-localization-service.php';

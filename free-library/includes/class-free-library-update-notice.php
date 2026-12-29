@@ -29,9 +29,13 @@ final class Free_Library_Update_Notice {
 	/** The plugin among the files of a release. */
 	private const PACKAGE = 'free-library.zip';
 
+	/** What WordPress calls the plugin in its lists and in the window "View details". */
+	private const SLUG = 'carlina-library';
+
 	/** Add the hooks. */
 	public static function register_hooks(): void {
 		add_filter( 'update_plugins_github.com', array( self::class, 'answer' ), 10, 3 );
+		add_filter( 'plugins_api', array( self::class, 'details' ), 10, 3 );
 	}
 
 	/**
@@ -40,7 +44,7 @@ final class Free_Library_Update_Notice {
 	 * @param mixed $update      What is known so far: false, or the answer of another callback.
 	 * @param mixed $plugin_data The plugin's header.
 	 * @param mixed $plugin_file The plugin's file, below the folder of plugins.
-	 * @return mixed `version`, `url` and `package`, or what was known so far.
+	 * @return mixed `slug`, `version`, `url` and `package`, or what was known so far.
 	 */
 	public static function answer( $update, $plugin_data, $plugin_file ) {
 		if ( plugin_basename( FREE_LIBRARY_PLUGIN_DIR . 'free-library.php' ) !== $plugin_file || ! self::is_wanted() ) {
@@ -51,9 +55,43 @@ final class Free_Library_Update_Notice {
 			return $update;
 		}
 		return array(
+			'slug'    => self::SLUG,
 			'version' => $version,
 			'url'     => self::REPOSITORY . "/releases/tag/v{$version}",
 			'package' => self::REPOSITORY . "/releases/download/v{$version}/" . self::PACKAGE,
+		);
+	}
+
+	/**
+	 * What the window "View details" shows. WordPress would ask WordPress.org, which does not know the plugin, and
+	 * GitHub does not let its pages be shown inside others, so the window names the page.
+	 *
+	 * @param mixed $result    What is known so far: false, or the answer of another callback.
+	 * @param mixed $action    What WordPress asks for.
+	 * @param mixed $arguments The question, with the `slug` of a plugin.
+	 * @return mixed An object like those of WordPress.org, or what was known so far.
+	 */
+	public static function details( $result, $action, $arguments ) {
+		if ( 'plugin_information' !== $action || ! is_object( $arguments ) || self::SLUG !== ( $arguments->slug ?? '' ) ) {
+			return $result;
+		}
+		$plugin = get_file_data(
+			FREE_LIBRARY_PLUGIN_DIR . 'free-library.php',
+			array(
+				'name'   => 'Plugin Name',
+				'author' => 'Author',
+			)
+		);
+		$page   = self::REPOSITORY . '/releases';
+		return (object) array(
+			'name'     => esc_html( $plugin['name'] ),
+			'slug'     => self::SLUG,
+			'author'   => esc_html( $plugin['author'] ),
+			'homepage' => self::REPOSITORY,
+			'sections' => array(
+				/* translators: %s: address of a page on GitHub. */
+				'changelog' => '<p>' . sprintf( esc_html__( 'What changed in each version is described at %s.', 'free-library' ), '<a href="' . esc_url( $page ) . '" target="_blank">' . esc_html( $page ) . '</a>' ) . '</p>',
+			),
 		);
 	}
 

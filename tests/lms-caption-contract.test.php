@@ -104,17 +104,6 @@ function contract_assert( $condition, $message ) {
 	if ( ! $condition ) { fwrite( STDERR, "FAIL: {$message}\n" ); exit( 1 ); }
 }
 
-if ( ! function_exists( 'free_library_product_name' ) ) {
-	/**
-	 * Provide the product name for the isolated fixture.
-	 *
-	 * @return string
-	 */
-	function free_library_product_name() {
-		return 'Carlina Library';
-	}
-}
-
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-lms-caption-contract.php';
 
 $db = $GLOBALS['wpdb'];
@@ -248,5 +237,24 @@ contract_assert( ! is_wp_error( $kept ) && 3 === count( $kept['requirements'] ),
 contract_assert( 1 === (int) $kept['skipped_optional_count'], 'Primary policy counts the skipped dub/EN pair.' );
 $kept_keys = array_column( $kept['requirements'], 'requirement_key' );
 contract_assert( ! in_array( '102:201', $kept_keys, true ), 'A dub video never borrows the source-original exemption.' );
+
+// 9. The name of a caption does not follow what the Library is called: that word is fixed
+// (`free_library_product_name()` does not exist here), and a stored name with another one counts.
+$stage_payload( $payload );
+$name = Free_Library_LMS_Caption_Contract::candidate_name( 6, '101:201', $hash_en );
+contract_assert( 'Free Library development site-7 revision-6 101-201 ' . substr( $hash_en, 0, 24 ) === $name, 'A caption name begins with a fixed word.' );
+$of_pair = static function () use ( $contract ) {
+	$built = $contract->build( 9, 6 );
+	return array_column( $built['requirements'], null, 'requirement_key' )['101:201'];
+};
+$renamed                                = str_replace( 'Free Library', 'Some Other Library', $name );
+$db->sagas['101:201']['candidate_name'] = $renamed;
+$kept                                   = $of_pair();
+contract_assert( $renamed === $kept['candidate_name'] && true === $kept['complete'] && true === $kept['activated'], 'A caption that was published under an earlier name of the Library stays published, under that name.' );
+foreach ( array( 'revision-6' => 'revision-5', '101-201' => '101-202', substr( $hash_en, 0, 24 ) => str_repeat( '0', 24 ), 'site-7' => 'site-8' ) as $part => $other ) {
+	$db->sagas['101:201']['candidate_name'] = str_replace( $part, $other, $renamed );
+	$foreign                                = $of_pair();
+	contract_assert( $name === $foreign['candidate_name'] && false === $foreign['complete'], "A name with another {$part} is not this caption's." );
+}
 
 fwrite( STDOUT, "LMS caption contract tests passed.\n" );

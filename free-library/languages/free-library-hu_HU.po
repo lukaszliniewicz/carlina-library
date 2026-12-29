@@ -15212,22 +15212,6 @@ msgstr "Elutasítva, amikor a szerzője törölte a személyes adatait."
 msgid "Search input must be text."
 msgstr "A keresési bevitelnek szövegnek kell lennie."
 
-#: free-library/includes/core/class-free-library-search-query.php:32
-msgid "Search input must be no longer than 200 characters."
-msgstr "A keresési bevitel legfeljebb 200 karakter hosszú lehet."
-
-#: free-library/includes/core/class-free-library-search-query.php:56
-msgid "An exclusion marker must be followed by a term."
-msgstr "A kizárójel után keresőkifejezésnek kell következnie."
-
-#: free-library/includes/core/class-free-library-search-query.php:81
-msgid "Quoted phrases must use matched double quotes and end at a term boundary."
-msgstr "Az idézőjeles kifejezéseknek összetartozó idézőjelpárt kell használniuk, és egy keresőkifejezés határán kell véget érniük."
-
-#: free-library/includes/core/class-free-library-search-query.php:86
-msgid "A phrase must begin with a double quote at a term boundary."
-msgstr "A kifejezésnek idézőjellel kell kezdődnie egy keresőkifejezés határán."
-
 #: free-library/includes/core/class-free-library-search-query.php:95
 msgid "Search terms must contain searchable text."
 msgstr "A keresőkifejezéseknek kereshető szöveget kell tartalmazniuk."
@@ -24095,3 +24079,9 @@ msgstr ""
 #: src/components/people/ReachChoice.tsx:143
 msgid "No longer there"
 msgstr ""
+
+#. translators: %s: address of a page on GitHub.
+#: free-library/includes/class-free-library-update-notice.php:93
+#, php-format
+msgid "What changed in each version is described at %s."
+msgstr "Az egyes verziók változásainak leírása itt található: %s."

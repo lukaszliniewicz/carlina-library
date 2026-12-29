@@ -33,6 +33,19 @@ function wp_remote_retrieve_response_code( $response ) {
 function wp_remote_retrieve_body( $response ) {
 	return is_array( $response ) ? $response['body'] : '';
 }
+function get_file_data( $file, $headers ) {
+	$text = (string) file_get_contents( $file );
+	return array_map( static fn( $header ) => 1 === preg_match( '/^ \* ' . $header . ':\s+(.+)$/m', $text, $found ) ? $found[1] : '', $headers );
+}
+function esc_html( $text ) {
+	return htmlspecialchars( $text, ENT_QUOTES );
+}
+function esc_html__( $text, $domain ) {
+	return 'free-library' === $domain ? $text : '';
+}
+function esc_url( $url ) {
+	return $url;
+}
 final class Free_Library_Installation_Context {
 	const COMPATIBILITY_PROFILE_IARF = 'iarf';
 	public static function get_current(): array {
@@ -71,6 +84,7 @@ $release = array(
 	'assets'   => array( array( 'name' => 'SHA256SUMS.txt' ), array( 'name' => 'free-library.zip', 'browser_download_url' => 'https://elsewhere.example/free-library.zip' ) ),
 );
 $whole   = array(
+	'slug'    => 'carlina-library',
 	'version' => '1.7.195',
 	'url'     => 'https://github.com/lukaszliniewicz/carlina-library/releases/tag/v1.7.195',
 	'package' => 'https://github.com/lukaszliniewicz/carlina-library/releases/download/v1.7.195/free-library.zip',
@@ -97,6 +111,17 @@ foreach (
 }
 $GLOBALS['wanted']['free_library_update_check'] = false;
 update_assert( false === update_answer( $release ) && array() === $GLOBALS['asked'], 'a site can switch it off' );
+
+// The window "View details" is filled here, for this plugin and no other: WordPress.org does not know it.
+list( $details, $accepted ) = $GLOBALS['hooks']['plugins_api'];
+update_assert( 3 === $accepted, 'the window gets the question' );
+$window = $details( false, 'plugin_information', (object) array( 'slug' => $whole['slug'] ) );
+update_assert( 'Carlina Library' === $window->name && $whole['slug'] === $window->slug && 'Lukasz Liniewicz' === $window->author, 'the window names the plugin and its author' );
+update_assert( 'https://github.com/lukaszliniewicz/carlina-library' === $window->homepage && str_contains( $window->sections['changelog'], '<a href="https://github.com/lukaszliniewicz/carlina-library/releases" target="_blank">' ), 'and links to the releases' );
+update_assert( ! isset( $window->download_link ), 'it offers no download of its own' );
+foreach ( array( array( 'plugin_information', (object) array( 'slug' => 'other' ) ), array( 'query_plugins', (object) array( 'slug' => $whole['slug'] ) ), array( 'plugin_information', new stdClass() ), array( 'plugin_information', array() ) ) as list( $action, $question ) ) {
+	update_assert( 'known' === $details( 'known', $action, $question ), 'other questions are left alone' );
+}
 
 // WordPress asks this filter because of the header, by the host in it.
 $header = (string) file_get_contents( FREE_LIBRARY_PLUGIN_DIR . 'free-library.php' );

@@ -28,14 +28,20 @@ final class Free_Library_Search_Query {
 		if ( ! is_string( $raw ) ) {
 			return self::invalid_query( __( 'Search input must be text.', 'free-library' ) );
 		}
-		if ( ! self::valid_utf8( $raw ) || self::length( $raw ) > 200 ) {
-			return self::invalid_query( __( 'Search input must be no longer than 200 characters.', 'free-library' ) );
+		if ( ! self::valid_utf8( $raw ) ) {
+			return self::invalid_query( __( 'Search input must be text.', 'free-library' ) );
 		}
+		// A longer text is a pasted one. It is read as far as whole words go.
+		if ( 1 !== preg_match( '/\A.{0,200}(?=\s|\z)/us', $raw, $read ) ) {
+			return self::invalid_query( __( 'Each search fragment must be no longer than 64 characters.', 'free-library' ) );
+		}
+		$raw = $read[0];
 
 		$terms          = array();
 		$phrases        = array();
 		$excluded       = array();
 		$positive_order = array();
+		$dash           = false;
 		$positive_seen  = array();
 		$excluded_seen  = array();
 		$length         = strlen( $raw );
@@ -49,11 +55,13 @@ final class Free_Library_Search_Query {
 				break;
 			}
 
+			$begin       = $offset;
 			$is_excluded = '-' === $raw[ $offset ];
 			if ( $is_excluded ) {
 				++$offset;
 				if ( $offset >= $length || self::is_whitespace_at( $raw, $offset ) ) {
-					return self::invalid_query( __( 'An exclusion marker must be followed by a term.', 'free-library' ) );
+					$dash = array() !== $positive_order; // A dash between words: part of a title, nothing to search for.
+					continue;
 				}
 			}
 
@@ -61,6 +69,7 @@ final class Free_Library_Search_Query {
 			$fragment  = '';
 			if ( $is_phrase ) {
 				++$offset;
+				$start  = $offset;
 				$closed = false;
 				while ( $offset < $length ) {
 					$character = $raw[ $offset ];
@@ -77,14 +86,18 @@ final class Free_Library_Search_Query {
 					$fragment .= $character;
 					++$offset;
 				}
-				if ( ! $closed || ( $offset < $length && ! self::is_whitespace_at( $raw, $offset ) ) ) {
-					return self::invalid_query( __( 'Quoted phrases must use matched double quotes and end at a term boundary.', 'free-library' ) );
+				if ( ! $closed ) {
+					// Nothing closes the phrase: the text is read again as if the mark were not there.
+					$raw    = substr_replace( $raw, '', $start - 1, 1 );
+					$length = strlen( $raw );
+					$offset = $begin;
+					continue;
 				}
+				// What follows at once, such as a comma or a colon, belongs to the sentence.
+				preg_match( '/\G[^\p{L}\p{N}\s"]*/u', $raw, $marks, 0, $offset );
+				$offset += strlen( $marks[0] ?? '' );
 			} else {
 				while ( $offset < $length && ! self::is_whitespace_at( $raw, $offset ) ) {
-					if ( '"' === $raw[ $offset ] ) {
-						return self::invalid_query( __( 'A phrase must begin with a double quote at a term boundary.', 'free-library' ) );
-					}
 					$fragment .= $raw[ $offset ];
 					++$offset;
 				}
@@ -119,7 +132,8 @@ final class Free_Library_Search_Query {
 				continue;
 			}
 
-			$positive_order[] = $fragment;
+			$positive_order[] = $dash ? '- ' . $fragment : $fragment;
+			$dash             = false;
 			// A pasted title may have more words than one search asks for. The first ten find it.
 			if ( count( $terms ) + count( $phrases ) >= 10 ) {
 				continue;
