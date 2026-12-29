@@ -87,7 +87,8 @@ try {
             await page.locator('.fl-catalogue-cards .fl-item-card').first().waitFor();
             const metrics = await page.evaluate(() => {
                 const grid = document.querySelector('.fl-catalogue-cards');
-                const cards = [...grid.children];
+                // Each page of the list is a wrapper of its own that takes no part in the layout.
+                const cards = [...grid.querySelectorAll('.fl-item-card')];
                 const columns = new Set(
                     cards.map((card) => Math.round(card.getBoundingClientRect().left)),
                 ).size;
