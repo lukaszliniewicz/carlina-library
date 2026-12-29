@@ -29,6 +29,9 @@ final class Free_Library_LMS_Caption_Contract {
 	/** Saga states whose candidate is active. */
 	const ACTIVATED_STATUSES = array( 'activated', 'committed', 'finalized' );
 
+	/** The word a caption's name begins with. Fixed, because names are stored and compared: what the Library is called on a site may change. */
+	private const CANDIDATE_LABEL = 'Free Library';
+
 	/**
 	 * Injected database readers.
 	 *
@@ -312,7 +315,7 @@ final class Free_Library_LMS_Caption_Contract {
 					$desired_pairs[ $requirement_key ] = true;
 					$desired_logical_tracks[ (int) $video_id . ':' . $timeline_group . ':' . $language ] = true;
 					$candidate_generation = max( 1, (int) ( $saga['candidate_generation'] ?? 1 ) );
-					$candidate_name       = self::candidate_name( (int) $lms_revision_id, $requirement_key, $source_hash, $candidate_generation );
+					$candidate_name       = self::settled_name( $saga, self::candidate_name( (int) $lms_revision_id, $requirement_key, $source_hash, $candidate_generation ) );
 					$candidate_complete   = $saga
 						&& 'upsert' === ( $saga['operation_type'] ?? 'upsert' )
 						&& ! empty( $saga['candidate_caption_id'] )
@@ -657,7 +660,7 @@ final class Free_Library_LMS_Caption_Contract {
 			}
 			$saga           = $removal_sagas[ $requirement_key ] ?? null;
 			$generation     = max( 1, (int) ( $saga['candidate_generation'] ?? 1 ) );
-			$candidate_name = self::candidate_name( (int) $revision_id, $requirement_key, $source_hash, $generation );
+			$candidate_name = self::settled_name( $saga, self::candidate_name( (int) $revision_id, $requirement_key, $source_hash, $generation ) );
 			$intent_matches = $saga
 				&& 'remove' === ( $saga['operation_type'] ?? '' )
 				&& (int) ( $saga['predecessor_binding_id'] ?? 0 ) === $binding_id
@@ -821,8 +824,21 @@ final class Free_Library_LMS_Caption_Contract {
 		$site_id     = function_exists( 'get_current_blog_id' ) ? max( 1, (int) get_current_blog_id() ) : 1;
 		$requirement = preg_replace( '/[^A-Za-z0-9_-]/', '-', (string) $requirement_key );
 		$retry       = max( 1, (int) $generation ) > 1 ? ' retry-' . max( 1, (int) $generation ) : '';
-		$name        = sprintf( '%s %s site-%d revision-%d%s %s %s', free_library_product_name(), $environment, $site_id, (int) $revision_id, $retry, $requirement, substr( (string) $source_hash, 0, 24 ) );
+		$name        = sprintf( '%s %s site-%d revision-%d%s %s %s', self::CANDIDATE_LABEL, $environment, $site_id, (int) $revision_id, $retry, $requirement, substr( (string) $source_hash, 0, 24 ) );
 		return substr( $name, 0, 150 );
+	}
+
+	/**
+	 * The name a caption keeps. Older names begin with what the Library was called on the site at the time, and
+	 * YouTube has them so. One that says the same after that word is still this caption's name.
+	 *
+	 * @param array<array-key,mixed>|null $saga Stored work on the caption, if there is any.
+	 * @param string                      $name The name it would get today.
+	 * @return string
+	 */
+	private static function settled_name( ?array $saga, string $name ): string {
+		$stored = (string) ( $saga['candidate_name'] ?? '' );
+		return str_ends_with( $stored, substr( $name, strlen( self::CANDIDATE_LABEL ) ) ) ? $stored : $name;
 	}
 
 	/**

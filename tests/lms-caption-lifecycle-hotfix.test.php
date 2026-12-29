@@ -378,17 +378,6 @@ function hotfix_assert( $condition, $message ) {
     if ( ! $condition ) { fwrite( STDERR, "FAIL: {$message}\n" ); exit( 1 ); }
 }
 
-if ( ! function_exists( 'free_library_product_name' ) ) {
-	/**
-	 * Provide the product name for the isolated fixture.
-	 *
-	 * @return string
-	 */
-	function free_library_product_name() {
-		return 'Carlina Library';
-	}
-}
-
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-transaction-state.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-lms-projection-service.php';
 

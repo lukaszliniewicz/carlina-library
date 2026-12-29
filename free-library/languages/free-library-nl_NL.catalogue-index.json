@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "nl_NL",
-  "po_sha256": "6633b60d22ab701a9bea7deb471730534976e5325f893bb2b61fa0035f1923db",
+  "po_sha256": "fe92d64787b6f5cecdf2769ad0f220072aa1921ece50a65ab9363723919b038f",
   "nplurals": 2,
   "entries": [
     {
@@ -11557,19 +11557,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "351aa28f3a",
-      "msgctxt": null,
-      "msgid": "An exclusion marker must be followed by a term.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "Na een uitsluitteken moet een zoekterm volgen.",
-      "msgstr_plural": null
-    },
-    {
       "id": "351b827cd7",
       "msgctxt": null,
       "msgid": "Look only at “%s”",
@@ -16094,19 +16081,6 @@
       ],
       "flags": [],
       "msgstr": "Een gevraagde versie is vervangen door een nieuwere kopie.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "4a27e70fb9",
-      "msgctxt": null,
-      "msgid": "Search input must be no longer than 200 characters.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "De zoekinvoer mag niet langer zijn dan 200 tekens.",
       "msgstr_plural": null
     },
     {
@@ -23425,6 +23399,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6c66f1ecad",
+      "msgctxt": null,
+      "msgid": "What changed in each version is described at %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a page on GitHub."
+      ],
+      "files": [
+        "free-library/includes/class-free-library-update-notice.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "Wat er per versie is veranderd, staat op %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "6c9c7c5036",
       "msgctxt": null,
       "msgid": "Save or discard these changes before switching document versions or publishing.",
@@ -26729,19 +26720,6 @@
       ],
       "flags": [],
       "msgstr": "De inhoud van de ondertitel moet tekst zijn.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "7b4fe1782a",
-      "msgctxt": null,
-      "msgid": "Quoted phrases must use matched double quotes and end at a term boundary.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "Zinsdelen tussen aanhalingstekens moeten een openend en een sluitend dubbel aanhalingsteken hebben en eindigen bij de grens van een zoekterm.",
       "msgstr_plural": null
     },
     {
@@ -47214,19 +47192,6 @@
       ],
       "flags": [],
       "msgstr": "Dit item is gewijzigd sinds de editor is geladen. Laad de editor opnieuw en probeer het nog eens.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "dc46f44165",
-      "msgctxt": null,
-      "msgid": "A phrase must begin with a double quote at a term boundary.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "Een zinsdeel moet beginnen met een dubbel aanhalingsteken op de grens van een zoekterm.",
       "msgstr_plural": null
     },
     {

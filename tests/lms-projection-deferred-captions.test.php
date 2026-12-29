@@ -502,17 +502,6 @@ function deferred_ops( $calls, $op ) {
     return array_values( array_filter( $calls, function( $c ) use ( $op ) { return $op === ( $c['op'] ?? '' ); } ) );
 }
 
-if ( ! function_exists( 'free_library_product_name' ) ) {
-	/**
-	 * Provide the product name for the isolated fixture.
-	 *
-	 * @return string
-	 */
-	function free_library_product_name() {
-		return 'Carlina Library';
-	}
-}
-
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-transaction-state.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-lms-projection-service.php';
 
@@ -783,6 +772,20 @@ deferred_assert( is_wp_error( $expired ), 'An expired lease must abort the sync.
 deferred_assert( [] === $youtube->calls, 'Expired lease must make no provider calls.' );
 $held = $worker->synchronize_published_captions( 9, 6, function() { return true; } );
 deferred_assert( ! is_wp_error( $held ), 'A valid lease callable must allow the sync.' );
+
+// 12b. Captions that were published while the Library had another name on this site are taken on as they are.
+deferred_assert( array() !== $GLOBALS['wpdb']->sagas, 'The sync before this one left its captions.' );
+foreach ( $GLOBALS['wpdb']->sagas as $key => $saga ) {
+	$GLOBALS['wpdb']->sagas[ $key ]['candidate_name'] = str_replace( 'Free Library', 'Another Name', $saga['candidate_name'] );
+	$GLOBALS['wpdb']->sagas[ $key ]['saga_status']    = 'activated';
+}
+$renamed                    = array_column( $GLOBALS['wpdb']->sagas, 'candidate_name' );
+$GLOBALS['wpdb']->bindings = array();
+$youtube->calls             = array();
+$after_renaming             = $worker->synchronize_published_captions( 9, 6 );
+deferred_assert( ! is_wp_error( $after_renaming ) && count( $renamed ) === $after_renaming['already_active'] && 0 === $after_renaming['synchronized'], 'Captions with the earlier name count as published.' );
+deferred_assert( array() === deferred_ops( $youtube->calls, 'upload' ) && array() === deferred_ops( $youtube->calls, 'delete' ), 'None is uploaded again or deleted.' );
+deferred_assert( count( $renamed ) === count( $GLOBALS['wpdb']->bindings ) && array_column( $GLOBALS['wpdb']->sagas, 'candidate_name' ) === $renamed, 'They are bound, under the name YouTube knows.' );
 
 // 13. Managed removals prepare without upload and retire only the captured binding.
 $GLOBALS['wpdb']->sagas = [

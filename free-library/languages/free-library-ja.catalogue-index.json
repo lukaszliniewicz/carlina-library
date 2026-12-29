@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "ja",
-  "po_sha256": "719ef4c67d0b9a862f2bffd12857a9cbe1fe3314aa7984fbc40916438615adab",
+  "po_sha256": "04d102eda733874c50930e9f03596be22988a0144ca748ce28e495befb3f32bb",
   "nplurals": 1,
   "entries": [
     {
@@ -11548,19 +11548,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "351aa28f3a",
-      "msgctxt": null,
-      "msgid": "An exclusion marker must be followed by a term.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "除外マークの後には語を指定してください。",
-      "msgstr_plural": null
-    },
-    {
       "id": "351b827cd7",
       "msgctxt": null,
       "msgid": "Look only at “%s”",
@@ -16076,19 +16063,6 @@
       ],
       "flags": [],
       "msgstr": "要求されたバージョンは、より新しいコピーに置き換えられました。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "4a27e70fb9",
-      "msgctxt": null,
-      "msgid": "Search input must be no longer than 200 characters.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "検索入力は200文字以内にしてください。",
       "msgstr_plural": null
     },
     {
@@ -23393,6 +23367,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6c66f1ecad",
+      "msgctxt": null,
+      "msgid": "What changed in each version is described at %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a page on GitHub."
+      ],
+      "files": [
+        "free-library/includes/class-free-library-update-notice.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "各バージョンの変更点は %s をご覧ください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "6c9c7c5036",
       "msgctxt": null,
       "msgid": "Save or discard these changes before switching document versions or publishing.",
@@ -26692,19 +26683,6 @@
       ],
       "flags": [],
       "msgstr": "字幕の内容はテキストである必要があります。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "7b4fe1782a",
-      "msgctxt": null,
-      "msgid": "Quoted phrases must use matched double quotes and end at a term boundary.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "引用フレーズは、対になった二重引用符で囲み、語の区切りで終える必要があります。",
       "msgstr_plural": null
     },
     {
@@ -47149,19 +47127,6 @@
       ],
       "flags": [],
       "msgstr": "エディターを読み込んだ後にこのアイテムが変更されました。エディターを再読み込みしてもう一度お試しください。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "dc46f44165",
-      "msgctxt": null,
-      "msgid": "A phrase must begin with a double quote at a term boundary.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "フレーズは、語の区切りの位置にある二重引用符で始める必要があります。",
       "msgstr_plural": null
     },
     {

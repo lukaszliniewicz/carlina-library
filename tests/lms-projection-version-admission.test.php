@@ -604,17 +604,6 @@ class FL_Version_Admission_Storage {
 		return $this->paths[ $reference ] ?? ''; }
 }
 
-if ( ! function_exists( 'free_library_product_name' ) ) {
-	/**
-	 * Provide the product name for the isolated fixture.
-	 *
-	 * @return string
-	 */
-	function free_library_product_name() {
-		return 'Carlina Library';
-	}
-}
-
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-transaction-state.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-lms-adapter.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-localization-service.php';

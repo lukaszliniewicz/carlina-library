@@ -15267,22 +15267,6 @@ msgstr "Odrzucono, gdy jego autor usunął swoje dane osobowe."
 msgid "Search input must be text."
 msgstr "Wyszukiwana fraza musi być tekstem."
 
-#: free-library/includes/core/class-free-library-search-query.php:32
-msgid "Search input must be no longer than 200 characters."
-msgstr "Wyszukiwana fraza może mieć najwyżej 200 znaków."
-
-#: free-library/includes/core/class-free-library-search-query.php:56
-msgid "An exclusion marker must be followed by a term."
-msgstr "Po znaczniku wykluczenia musi następować termin."
-
-#: free-library/includes/core/class-free-library-search-query.php:81
-msgid "Quoted phrases must use matched double quotes and end at a term boundary."
-msgstr "Frazy w cudzysłowie muszą mieć pasującą parę podwójnych cudzysłowów i kończyć się na granicy terminu."
-
-#: free-library/includes/core/class-free-library-search-query.php:86
-msgid "A phrase must begin with a double quote at a term boundary."
-msgstr "Fraza musi zaczynać się od podwójnego cudzysłowu na granicy terminu."
-
 #: free-library/includes/core/class-free-library-search-query.php:95
 msgid "Search terms must contain searchable text."
 msgstr "Wyszukiwane terminy muszą zawierać tekst możliwy do przeszukania."
@@ -24246,3 +24230,9 @@ msgstr ""
 #: src/components/people/ReachChoice.tsx:143
 msgid "No longer there"
 msgstr ""
+
+#. translators: %s: address of a page on GitHub.
+#: free-library/includes/class-free-library-update-notice.php:93
+#, php-format
+msgid "What changed in each version is described at %s."
+msgstr "Zmiany w poszczególnych wersjach są opisane na stronie %s."

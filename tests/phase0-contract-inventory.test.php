@@ -3933,7 +3933,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 170 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 170.' );
+phase0_contract_inventory_assert( 171 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 171.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3948,9 +3948,9 @@ phase0_contract_inventory_assert(
 		'action'       => 100,
 		'activation'   => 2,
 		'deactivation' => 1,
-		'filter'       => 67,
+		'filter'       => 68,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 100 actions, 67 filters, two activation hooks (one refuses where PHP or WordPress lack something), and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 100 actions, 68 filters, two activation hooks (one refuses where PHP or WordPress lack something), and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(

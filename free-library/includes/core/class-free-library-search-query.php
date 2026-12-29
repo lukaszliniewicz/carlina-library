@@ -28,8 +28,12 @@ final class Free_Library_Search_Query {
 		if ( ! is_string( $raw ) ) {
 			return self::invalid_query( __( 'Search input must be text.', 'free-library' ) );
 		}
-		if ( ! self::valid_utf8( $raw ) || self::length( $raw ) > 200 ) {
-			return self::invalid_query( __( 'Search input must be no longer than 200 characters.', 'free-library' ) );
+		if ( ! self::valid_utf8( $raw ) ) {
+			return self::invalid_query( __( 'Search input must be text.', 'free-library' ) );
+		}
+		// A longer text is a pasted one. It is read as far as whole words go; one that has none there is refused below.
+		if ( 1 === preg_match( '/\A.{0,200}(?=\s|\z)/us', $raw, $read ) ) {
+			$raw = $read[0];
 		}
 
 		$terms          = array();
@@ -53,7 +57,8 @@ final class Free_Library_Search_Query {
 			if ( $is_excluded ) {
 				++$offset;
 				if ( $offset >= $length || self::is_whitespace_at( $raw, $offset ) ) {
-					return self::invalid_query( __( 'An exclusion marker must be followed by a term.', 'free-library' ) );
+					$positive_order[] = '-'; // A dash between words: part of a title, nothing to search for.
+					continue;
 				}
 			}
 
@@ -61,6 +66,7 @@ final class Free_Library_Search_Query {
 			$fragment  = '';
 			if ( $is_phrase ) {
 				++$offset;
+				$start  = $offset;
 				$closed = false;
 				while ( $offset < $length ) {
 					$character = $raw[ $offset ];
@@ -77,14 +83,22 @@ final class Free_Library_Search_Query {
 					$fragment .= $character;
 					++$offset;
 				}
-				if ( ! $closed || ( $offset < $length && ! self::is_whitespace_at( $raw, $offset ) ) ) {
-					return self::invalid_query( __( 'Quoted phrases must use matched double quotes and end at a term boundary.', 'free-library' ) );
-				}
-			} else {
-				while ( $offset < $length && ! self::is_whitespace_at( $raw, $offset ) ) {
-					if ( '"' === $raw[ $offset ] ) {
-						return self::invalid_query( __( 'A phrase must begin with a double quote at a term boundary.', 'free-library' ) );
+				if ( $closed ) {
+					// What follows at once, such as a comma or a colon, belongs to the sentence.
+					preg_match( '/\G[^\p{L}\p{N}\s"]*/u', $raw, $marks, 0, $offset );
+					$offset += strlen( $marks[0] ?? '' );
+				} else {
+					// Nothing closes the phrase, so these are words.
+					$is_phrase = false;
+					$fragment  = '';
+					$offset    = $start;
+					if ( $offset >= $length || self::is_whitespace_at( $raw, $offset ) ) {
+						continue;
 					}
+				}
+			}
+			if ( ! $is_phrase ) {
+				while ( $offset < $length && ! self::is_whitespace_at( $raw, $offset ) ) {
 					$fragment .= $raw[ $offset ];
 					++$offset;
 				}
@@ -151,7 +165,7 @@ final class Free_Library_Search_Query {
 			'search_terms'     => $terms,
 			'search_exact'     => $phrases,
 			'search_exclude'   => $excluded,
-			'search_rank_term' => implode( ' ', $positive_order ),
+			'search_rank_term' => trim( implode( ' ', $positive_order ), ' -' ),
 		);
 	}
 

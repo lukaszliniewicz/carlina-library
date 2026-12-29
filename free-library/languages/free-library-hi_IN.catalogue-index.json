@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.196",
   "locale": "hi_IN",
-  "po_sha256": "c8db7f49e014ecfea6e33dda72daa09ce91e3763f5222d236a1042881f7e7e1d",
+  "po_sha256": "b4f44d7eadf4b83df8d5134695815bfd5bad0fc9d7dcf00d3cf83fee5ff66686",
   "nplurals": 2,
   "entries": [
     {
@@ -11557,19 +11557,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "351aa28f3a",
-      "msgctxt": null,
-      "msgid": "An exclusion marker must be followed by a term.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "बहिष्करण चिह्न के बाद कोई शब्द होना चाहिए।",
-      "msgstr_plural": null
-    },
-    {
       "id": "351b827cd7",
       "msgctxt": null,
       "msgid": "Look only at “%s”",
@@ -16094,19 +16081,6 @@
       ],
       "flags": [],
       "msgstr": "अनुरोधित संस्करण को नई प्रति से बदल दिया गया।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "4a27e70fb9",
-      "msgctxt": null,
-      "msgid": "Search input must be no longer than 200 characters.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "खोज इनपुट 200 अक्षरों से अधिक लंबा नहीं होना चाहिए।",
       "msgstr_plural": null
     },
     {
@@ -23425,6 +23399,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6c66f1ecad",
+      "msgctxt": null,
+      "msgid": "What changed in each version is described at %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a page on GitHub."
+      ],
+      "files": [
+        "free-library/includes/class-free-library-update-notice.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "हर संस्करण में क्या बदला, यह %s पर बताया गया है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "6c9c7c5036",
       "msgctxt": null,
       "msgid": "Save or discard these changes before switching document versions or publishing.",
@@ -26729,19 +26720,6 @@
       ],
       "flags": [],
       "msgstr": "सबटाइटल सामग्री टेक्स्ट होनी चाहिए।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "7b4fe1782a",
-      "msgctxt": null,
-      "msgid": "Quoted phrases must use matched double quotes and end at a term boundary.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "उद्धृत वाक्यांश में दोहरे उद्धरण चिह्न जोड़े में होने चाहिए और वाक्यांश शब्द की सीमा पर समाप्त होना चाहिए।",
       "msgstr_plural": null
     },
     {
@@ -47214,19 +47192,6 @@
       ],
       "flags": [],
       "msgstr": "संपादक लोड होने के बाद यह आइटम बदल गया है। संपादक फिर से लोड करें, फिर दोबारा प्रयास करें।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "dc46f44165",
-      "msgctxt": null,
-      "msgid": "A phrase must begin with a double quote at a term boundary.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "free-library/includes/core/class-free-library-search-query.php"
-      ],
-      "flags": [],
-      "msgstr": "वाक्यांश शब्द की सीमा पर दोहरे उद्धरण चिह्न से शुरू होना चाहिए।",
       "msgstr_plural": null
     },
     {

@@ -1543,6 +1543,19 @@
       },
       {
         "type": "filter",
+        "hook": "plugins_api",
+        "target": null,
+        "callback": "Free_Library_Update_Notice::details",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/class-free-library-update-notice.php",
+          "anchor": "Free_Library_Update_Notice::register_hooks"
+        }
+      },
+      {
+        "type": "filter",
         "hook": "'gettext_'.$domain",
         "target": null,
         "callback": "iarf_locale_domain_gettext_v1",

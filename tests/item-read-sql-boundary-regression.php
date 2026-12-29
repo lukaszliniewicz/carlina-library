@@ -1260,16 +1260,43 @@ item_read_sql_assert(
 	'a pasted title is searched by its first ten fragments and ranked by all of it'
 );
 
+$long_title = str_repeat( 'sentence ', 21 ) . 'whole-words-only and more';
+foreach (
+	array(
+		// What is pasted => words, phrases, what the order of the results goes by.
+		'Focusing - A Guide'         => array( array( 'Focusing', 'A', 'Guide' ), array(), 'Focusing - A Guide' ),
+		'guide -'                    => array( array( 'guide' ), array(), 'guide' ),
+		'-'                          => array( array(), array(), '' ),
+		'"Focusing": A Guide'        => array( array( 'A', 'Guide' ), array( 'Focusing' ), 'Focusing A Guide' ),
+		'"Self"-organisation'        => array( array( 'organisation' ), array( 'Self' ), 'Self organisation' ),
+		'The 5" disk'                => array( array( 'The', '5"', 'disk' ), array(), 'The 5" disk' ),
+		'("Felt sense") again'       => array( array( '("Felt', 'sense")', 'again' ), array(), '("Felt sense") again' ),
+		'unmatched "phrase of words' => array( array( 'unmatched', 'phrase', 'of', 'words' ), array(), 'unmatched phrase of words' ),
+		'still typing "'             => array( array( 'still', 'typing' ), array(), 'still typing' ),
+		$long_title                  => array( array( 'sentence' ), array(), 'sentence' ),
+		'中 ' . str_repeat( '文', 199 ) => array( array( '中' ), array(), '中' ),
+	) as $pasted => list( $words, $phrases, $rank )
+) {
+	item_read_sql_assert(
+		array(
+			'search_terms'     => $words,
+			'search_exact'     => $phrases,
+			'search_exclude'   => array(),
+			'search_rank_term' => $rank,
+		) === Free_Library_Search_Query::parse( $pasted ),
+		"a dash, a quotation mark or the length of a pasted title is no reason to refuse it: {$pasted}"
+	);
+}
+
 $invalid_search_inputs = array(
     str_repeat( 'x', 201 ),
     'positive ' . implode( ' ', array_map( static function( $index ) { return '-skip' . $index; }, range( 1, 6 ) ) ),
     str_repeat( 'x', 65 ),
-    'unmatched "phrase',
     '-excluded',
 );
 foreach ( $invalid_search_inputs as $invalid_search_input ) {
     $invalid_search = Free_Library_Search_Query::parse( $invalid_search_input );
-    item_read_sql_assert( is_wp_error( $invalid_search ), 'invalid parser limits, unmatched quotes, and exclusion-only queries return a validation error' );
+    item_read_sql_assert( is_wp_error( $invalid_search ), 'invalid parser limits and exclusion-only queries return a validation error' );
     item_read_sql_assert( 400 === ( $invalid_search->get_error_data()['status'] ?? 0 ), 'parser validation failures carry HTTP 400 status' );
 }
 $duplicates_before_limits = Free_Library_Search_Query::parse( implode( ' ', array_fill( 0, 11, 'duplicate' ) ) );

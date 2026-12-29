@@ -15157,22 +15157,6 @@ msgstr "投稿者が個人データの消去を求めたため、不採用にな
 msgid "Search input must be text."
 msgstr "検索入力はテキストである必要があります。"
 
-#: free-library/includes/core/class-free-library-search-query.php:32
-msgid "Search input must be no longer than 200 characters."
-msgstr "検索入力は200文字以内にしてください。"
-
-#: free-library/includes/core/class-free-library-search-query.php:56
-msgid "An exclusion marker must be followed by a term."
-msgstr "除外マークの後には語を指定してください。"
-
-#: free-library/includes/core/class-free-library-search-query.php:81
-msgid "Quoted phrases must use matched double quotes and end at a term boundary."
-msgstr "引用フレーズは、対になった二重引用符で囲み、語の区切りで終える必要があります。"
-
-#: free-library/includes/core/class-free-library-search-query.php:86
-msgid "A phrase must begin with a double quote at a term boundary."
-msgstr "フレーズは、語の区切りの位置にある二重引用符で始める必要があります。"
-
 #: free-library/includes/core/class-free-library-search-query.php:95
 msgid "Search terms must contain searchable text."
 msgstr "検索語には検索可能なテキストを含める必要があります。"
@@ -23944,3 +23928,9 @@ msgstr ""
 #: src/components/people/ReachChoice.tsx:143
 msgid "No longer there"
 msgstr ""
+
+#. translators: %s: address of a page on GitHub.
+#: free-library/includes/class-free-library-update-notice.php:93
+#, php-format
+msgid "What changed in each version is described at %s."
+msgstr "各バージョンの変更点は %s をご覧ください。"

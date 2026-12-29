@@ -15212,22 +15212,6 @@ msgstr "इसके लेखक द्वारा अपना व्यक�
 msgid "Search input must be text."
 msgstr "खोज इनपुट पाठ होना चाहिए।"
 
-#: free-library/includes/core/class-free-library-search-query.php:32
-msgid "Search input must be no longer than 200 characters."
-msgstr "खोज इनपुट 200 अक्षरों से अधिक लंबा नहीं होना चाहिए।"
-
-#: free-library/includes/core/class-free-library-search-query.php:56
-msgid "An exclusion marker must be followed by a term."
-msgstr "बहिष्करण चिह्न के बाद कोई शब्द होना चाहिए।"
-
-#: free-library/includes/core/class-free-library-search-query.php:81
-msgid "Quoted phrases must use matched double quotes and end at a term boundary."
-msgstr "उद्धृत वाक्यांश में दोहरे उद्धरण चिह्न जोड़े में होने चाहिए और वाक्यांश शब्द की सीमा पर समाप्त होना चाहिए।"
-
-#: free-library/includes/core/class-free-library-search-query.php:86
-msgid "A phrase must begin with a double quote at a term boundary."
-msgstr "वाक्यांश शब्द की सीमा पर दोहरे उद्धरण चिह्न से शुरू होना चाहिए।"
-
 #: free-library/includes/core/class-free-library-search-query.php:95
 msgid "Search terms must contain searchable text."
 msgstr "खोज शब्दों में खोजने योग्य पाठ होना चाहिए।"
@@ -24095,3 +24079,9 @@ msgstr ""
 #: src/components/people/ReachChoice.tsx:143
 msgid "No longer there"
 msgstr ""
+
+#. translators: %s: address of a page on GitHub.
+#: free-library/includes/class-free-library-update-notice.php:93
+#, php-format
+msgid "What changed in each version is described at %s."
+msgstr "हर संस्करण में क्या बदला, यह %s पर बताया गया है।"
