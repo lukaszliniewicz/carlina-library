@@ -1060,19 +1060,19 @@ msgid "Search input must be text."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-search-query.php:36
-#: free-library/includes/core/class-free-library-search-query.php:117
+#: free-library/includes/core/class-free-library-search-query.php:111
 msgid "Each search fragment must be no longer than 64 characters."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-search-query.php:114
+#: free-library/includes/core/class-free-library-search-query.php:108
 msgid "Search terms must contain searchable text."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-search-query.php:164
+#: free-library/includes/core/class-free-library-search-query.php:158
 msgid "Search queries may contain no more than 5 excluded fragments."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-search-query.php:167
+#: free-library/includes/core/class-free-library-search-query.php:161
 msgid "Add a positive term or phrase when using exclusions."
 msgstr ""
 

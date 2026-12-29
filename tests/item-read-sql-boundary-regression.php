@@ -1275,6 +1275,7 @@ foreach (
 		'C-- - C#'                   => array( array( 'C--', 'C#' ), array(), 'C-- - C#' ),
 		'- C--'                      => array( array( 'C--' ), array(), 'C--' ),
 		'a " b'                      => array( array( 'a', 'b' ), array(), 'a b' ),
+		'guide " -'                  => array( array( 'guide' ), array(), 'guide' ),
 		'still typing "'             => array( array( 'still', 'typing' ), array(), 'still typing' ),
 		$long_title                  => array( array( 'sentence' ), array(), 'sentence' ),
 		'中 ' . str_repeat( '文', 199 ) => array( array( '中' ), array(), '中' ),
@@ -1291,13 +1292,16 @@ foreach (
 	);
 }
 
+$half_typed = Free_Library_Search_Query::parse( 'needle -"in progress' );
+item_read_sql_assert( array( array( 'needle', 'progress' ), array( 'in' ) ) === array( $half_typed['search_terms'], $half_typed['search_exclude'] ), 'an exclusion stays one while its phrase is still open' );
+
 $invalid_search_inputs = array(
     str_repeat( 'x', 201 ),
     str_repeat( '"a"', 68 ) . '"needle"',
     'positive ' . implode( ' ', array_map( static function( $index ) { return '-skip' . $index; }, range( 1, 6 ) ) ),
     str_repeat( 'x', 65 ),
     '-excluded',
-    '-" excluded',
+    '-"excluded',
 );
 foreach ( $invalid_search_inputs as $invalid_search_input ) {
     $invalid_search = Free_Library_Search_Query::parse( $invalid_search_input );

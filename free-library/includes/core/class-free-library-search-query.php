@@ -55,6 +55,7 @@ final class Free_Library_Search_Query {
 				break;
 			}
 
+			$begin       = $offset;
 			$is_excluded = '-' === $raw[ $offset ];
 			if ( $is_excluded ) {
 				++$offset;
@@ -85,24 +86,17 @@ final class Free_Library_Search_Query {
 					$fragment .= $character;
 					++$offset;
 				}
-				if ( $closed ) {
-					// What follows at once, such as a comma or a colon, belongs to the sentence.
-					preg_match( '/\G[^\p{L}\p{N}\s"]*/u', $raw, $marks, 0, $offset );
-					$offset += strlen( $marks[0] ?? '' );
-				} else {
-					// Nothing closes the phrase, so these are words.
-					$is_phrase = false;
-					$fragment  = '';
-					$offset    = $start;
-					while ( $offset < $length && self::is_whitespace_at( $raw, $offset ) ) {
-						$offset += self::character_bytes_at( $raw, $offset );
-					}
-					if ( $offset >= $length ) {
-						break;
-					}
+				if ( ! $closed ) {
+					// Nothing closes the phrase: the text is read again as if the mark were not there.
+					$raw    = substr_replace( $raw, '', $start - 1, 1 );
+					$length = strlen( $raw );
+					$offset = $begin;
+					continue;
 				}
-			}
-			if ( ! $is_phrase ) {
+				// What follows at once, such as a comma or a colon, belongs to the sentence.
+				preg_match( '/\G[^\p{L}\p{N}\s"]*/u', $raw, $marks, 0, $offset );
+				$offset += strlen( $marks[0] ?? '' );
+			} else {
 				while ( $offset < $length && ! self::is_whitespace_at( $raw, $offset ) ) {
 					$fragment .= $raw[ $offset ];
 					++$offset;
