@@ -4,7 +4,7 @@
  * Plugin URI:  https://github.com/lukaszliniewicz/carlina-library
  * Update URI:  https://github.com/lukaszliniewicz/carlina-library
  * Description: Carlina Library is a configurable WordPress library, reader, and research workspace with optional host integrations. Frontend via [free_library].
- * Version:     1.7.197
+ * Version:     1.7.198
  * Requires at least: 6.9
  * Requires PHP: 8.2
  * Author:      Lukasz Liniewicz
@@ -67,7 +67,7 @@ if ( $free_library_wordpress_is_old || ! function_exists( 'mb_convert_case' ) ) 
 	return;
 }
 
-define( 'FREE_LIBRARY_VERSION', '1.7.197' );
+define( 'FREE_LIBRARY_VERSION', '1.7.198' );
 define( 'FREE_LIBRARY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FREE_LIBRARY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'FREE_LIBRARY_PREFIX', 'free_library' ); // Note: using underscore for CPT/Tax/meta, hyphen for CSS/JS/functions.

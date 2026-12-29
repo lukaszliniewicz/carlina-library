@@ -1,6 +1,6 @@
 {
     "name": "carlina-library",
-    "version": "1.7.197",
+    "version": "1.7.198",
     "description": "Carlina Library WordPress plugin",
     "main": "free-library/build/index.js",
     "engines": {
