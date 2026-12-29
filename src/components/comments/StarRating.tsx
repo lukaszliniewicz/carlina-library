@@ -45,7 +45,7 @@ const StarRating = ({
                     {STAR_INDEXES.map((index) => (
                         <span
                             key={index}
-                            className={`${small ? 'text-sm leading-none' : 'text-2xl'} ${value >= index ? 'fl-text-warning' : 'fl-text-muted'}`}
+                            className={`${small ? 'text-sm leading-none' : 'text-2xl'} ${value >= index ? 'fl-text-warning fl-star' : 'fl-text-muted'}`}
                         >
                             {value >= index ? '★' : '☆'}
                         </span>
@@ -104,7 +104,7 @@ const StarRating = ({
                         tabIndex={index === tabStop ? 0 : -1}
                         onClick={() => onChange?.(index)}
                         onMouseEnter={() => setHoverRating(index)}
-                        className={`cursor-pointer rounded text-2xl transition-colors focus-visible:ring-2 focus-visible:fl-ring-focus ${isFilled ? 'fl-text-warning' : 'fl-text-muted'}`}
+                        className={`cursor-pointer rounded text-2xl transition-colors focus-visible:ring-2 focus-visible:fl-ring-focus ${isFilled ? 'fl-text-warning fl-star' : 'fl-text-muted'}`}
                         aria-label={sprintf(
                             /* translators: %d: star rating index, from 1 to 5. */
                             _n('%d star', '%d stars', index, 'free-library'),

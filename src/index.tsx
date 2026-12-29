@@ -43,7 +43,7 @@ import PrefixedRouteGuard from './components/PrefixedRouteGuard';
 import { normalizeBasename, prefixedInitialEntry, relativeToBasename } from './utils/prefixedRoute';
 import { productName } from './utils/productName';
 import { managementEntry } from './utils/managementEntry';
-import { recommendationsAreUsed } from './utils/recommendations';
+import { recommendationsAreUsed } from './utils/recommendationsUse';
 import Icon from './components/Icon';
 import { LoadingStatus } from './components/ui/LoadingStatus';
 import { ReaderLoading } from './components/reader/ReaderLoading';

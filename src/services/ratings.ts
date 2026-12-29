@@ -25,7 +25,7 @@ export const subscribeToRatings = (listener: () => void): (() => void) => {
 
 export const ratingsNow = (): Ratings | null => known;
 
-export function readRatings(value: unknown): Ratings {
+function readRatings(value: unknown): Ratings {
     const rows = isRecord(value) ? value.ratings : null;
     if (!isRecord(rows)) throw new Error('Invalid ratings response.');
     const ratings: Record<number, number> = {};

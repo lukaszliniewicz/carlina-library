@@ -31,13 +31,18 @@ final class Free_Library_Ratings {
 		return in_array( $chosen, array( 'on', 'off' ), true ) ? 'on' === $chosen : Free_Library_Installation_Context::is_for_own_use();
 	}
 
+	/** What stands before the number of a work. Sites of one network share their people, but not their works. */
+	private static function prefix(): string {
+		return self::META_PREFIX . ( is_multisite() && ! is_main_site() ? get_current_blog_id() . '_' : '' );
+	}
+
 	/**
 	 * Where the stars of everybody for one work are kept.
 	 *
 	 * @param int $item_id Work.
 	 */
 	public static function key( int $item_id ): string {
-		return self::META_PREFIX . $item_id;
+		return self::prefix() . $item_id;
 	}
 
 	/**
@@ -48,9 +53,11 @@ final class Free_Library_Ratings {
 	 */
 	public static function of( int $user_id ): array {
 		$ratings = array();
+		$prefix  = self::prefix();
 		$all     = $user_id > 0 ? get_user_meta( $user_id ) : array();
 		foreach ( is_array( $all ) ? $all : array() as $key => $values ) {
-			$item_id = str_starts_with( (string) $key, self::META_PREFIX ) ? (int) substr( (string) $key, strlen( self::META_PREFIX ) ) : 0;
+			$number  = str_starts_with( (string) $key, $prefix ) ? substr( (string) $key, strlen( $prefix ) ) : '';
+			$item_id = ctype_digit( $number ) ? (int) $number : 0;
 			$stars   = is_array( $values ) ? (int) ( $values[0] ?? 0 ) : 0;
 			if ( $item_id > 0 && $stars >= 1 && $stars <= self::MOST ) {
 				$ratings[ $item_id ] = $stars;
@@ -102,6 +109,6 @@ final class Free_Library_Ratings {
 	public static function select_sql( int $user_id ): string {
 		global $wpdb;
 		return ", COALESCE((SELECT MAX(CAST(um_rating.meta_value AS UNSIGNED)) FROM {$wpdb->usermeta} um_rating WHERE um_rating.user_id = " . $user_id
-			. " AND um_rating.meta_key = CONCAT('" . self::META_PREFIX . "', i.id)), 0) AS my_rating";
+			. " AND um_rating.meta_key = CONCAT('" . self::prefix() . "', i.id)), 0) AS my_rating";
 	}
 }

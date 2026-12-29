@@ -20,7 +20,8 @@ const budgets = {
     // folder (measured 118,868 raw / 39,978 gzip).
     // The browser title follows an item into another language: needed on every route (measured 120,175 / 40,342).
     // The page of a link, chosen before anything else is loaded (measured 122,636 / 41,001).
-    'index.js': { raw: 124_000, gzip: 41_500 },
+    // Settings that change on the page, and whether there are recommendations (measured 124,119 / 41,506).
+    'index.js': { raw: 126_000, gzip: 42_000 },
     // TR-31a: the vendored review.css, imported through src/index.css for the
     // Translations screens. Measured at this change: 269,087 raw / 34,510 gzip.
     // 1.7.176: +2.6 KB raw / 0.9 KB gzip for the reader's E-ink rules and docked layout.

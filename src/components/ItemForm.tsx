@@ -4,7 +4,7 @@ import { __ } from '@wordpress/i18n';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import { useSettings } from '../contexts/SettingsContext';
-import { recommendationsAreUsed } from '../utils/recommendations';
+import { recommendationsAreUsed } from '../utils/recommendationsUse';
 import { useNotifications } from '../contexts/NotificationsContext';
 import BookSearchModal from './modals/BookSearchModal';
 import type { BookPrefill } from './modals/bookSearchResults';

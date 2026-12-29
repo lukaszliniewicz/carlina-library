@@ -117,6 +117,10 @@
 .fl-text-warning {
     color: var(--iarf-appearance-warning, #6b4900);
 }
+/* A star is seen, not read: it may be brighter than a warning. */
+.fl-text-warning.fl-star {
+    color: color-mix(in srgb, var(--iarf-appearance-warning, #6b4900) 45%, #f59e0b);
+}
 .focus-visible\:fl-ring-focus:focus-visible {
     --tw-ring-color: var(--iarf-appearance-focus, #1a5494);
 }

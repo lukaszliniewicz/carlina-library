@@ -5,8 +5,18 @@ define( 'ABSPATH', __DIR__ . '/' );
 
 $GLOBALS['options'] = array();
 $GLOBALS['meta']    = array();
+$GLOBALS['site']    = 0;
 $GLOBALS['wpdb']    = (object) array( 'usermeta' => 'wp_usermeta' );
 
+function is_multisite() {
+	return $GLOBALS['site'] > 0;
+}
+function is_main_site() {
+	return $GLOBALS['site'] < 2;
+}
+function get_current_blog_id() {
+	return $GLOBALS['site'];
+}
 function get_option( $name, $fallback = false ) {
 	return $GLOBALS['options'][ $name ] ?? $fallback;
 }
@@ -91,6 +101,18 @@ check( array( 3 => 5 ) === Free_Library_Ratings::of( 7 ), 'what is no rating is 
 check( array() === Free_Library_Ratings::of( 0 ), 'nobody has rated nothing' );
 check( 1 === Free_Library_Ratings::erase( 7 ) && array() === Free_Library_Ratings::of( 7 ) && array( 12 => 1 ) === Free_Library_Ratings::of( 8 ), 'one person is forgotten, not the others' );
 check( array( 3 ) === $GLOBALS['meta'][7]['_free_library_bookmarks'], 'and saved books stay' );
+
+// The sites of a network share their people. The same number is another work on each.
+Free_Library_Ratings::set( 7, 42, 5 );
+$GLOBALS['site'] = 1;
+check( array( 42 => 5 ) === Free_Library_Ratings::of( 7 ), 'the first site goes on with what a single one had' );
+$GLOBALS['site'] = 3;
+check( array() === Free_Library_Ratings::of( 7 ) && Free_Library_Ratings::set( 7, 42, 2 ), 'another site knows nothing of it' );
+check( array( 42 => 2 ) === Free_Library_Ratings::of( 7 ) && str_contains( Free_Library_Ratings::select_sql( 7 ), "'_free_library_rating_3_'" ), 'and has its own' );
+$GLOBALS['site'] = 1;
+check( array( 42 => 5 ) === Free_Library_Ratings::of( 7 ), 'neither touches the other' );
+$GLOBALS['site'] = 0;
+
 $sql = Free_Library_Ratings::select_sql( 7 );
 check( str_contains( $sql, 'user_id = 7 ' ) && str_ends_with( $sql, ' AS my_rating' ) && ! str_contains( $sql, '%' ), 'the list is sorted by the stars of one person' );
 

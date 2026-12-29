@@ -24,6 +24,7 @@ class WP_Error {
 		$this->data = $data; }
 }
 
+function is_multisite() { return false; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function __( $value ) { return $value; }
 /**

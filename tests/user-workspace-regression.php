@@ -456,6 +456,7 @@ function free_library_can_user_access_item( $item, $operation, $share_token = ''
     }
     return Free_Library_Policy_Service::allows_legacy_item_access( $item, $operation, $share_token );
 }
+function is_multisite() { return false; }
 function get_option( $name, $fallback = false ) {
     return $GLOBALS['user_workspace_options'][ $name ] ?? $fallback;
 }

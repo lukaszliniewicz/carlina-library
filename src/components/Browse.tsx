@@ -31,7 +31,7 @@ import {
     readHighlightsSeed,
 } from '../utils/cataloguePageRead';
 import { useSettings } from '../contexts/SettingsContext';
-import { recommendationsAreUsed } from '../utils/recommendations';
+import { recommendationsAreUsed } from '../utils/recommendationsUse';
 import Icon from './Icon';
 import { CatalogueResultsSkeleton } from './ui/Skeleton';
 import SearchField from './ui/SearchField';

@@ -58,6 +58,7 @@ final class WP_Error {
 	}
 }
 
+function is_multisite() { return false; }
 function is_wp_error( $value ) {
 	return $value instanceof WP_Error;
 }
@@ -300,6 +301,7 @@ final class Free_Library_Google_Drive_API {
 }
 
 final class Taxonomy_Service_SQL_Test_DB {
+	public $usermeta = 'wp_usermeta';
 	public $prefix          = 'wp_';
 	public $last_error      = '';
     public $last_result     = array();

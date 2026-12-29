@@ -11,7 +11,7 @@ import type {
 } from '../../utils/catalogueMetadata';
 import { getItemLanguageLabel } from '../item-view/languagePresentation';
 import { useSettings } from '../../contexts/SettingsContext';
-import { recommendationsAreUsed } from '../../utils/recommendations';
+import { recommendationsAreUsed } from '../../utils/recommendationsUse';
 type FilterKey =
     'type' | 'category' | 'language' | 'contentLanguage' | 'includeRecommendations' | 'drafts';
 

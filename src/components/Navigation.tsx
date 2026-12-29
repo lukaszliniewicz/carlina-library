@@ -5,7 +5,7 @@ import { catalogueReturnPath } from '../utils/catalogueNavigation';
 import { Link, useLocation } from 'react-router-dom';
 import { __ } from '@wordpress/i18n';
 import { useSettings } from '../contexts/SettingsContext';
-import { recommendationsAreUsed } from '../utils/recommendations';
+import { recommendationsAreUsed } from '../utils/recommendationsUse';
 import Icon from './Icon';
 import { useCarouselDrag } from '../hooks/useCarouselDrag';
 import { useOverflowEdges } from '../hooks/useOverflowEdges';
