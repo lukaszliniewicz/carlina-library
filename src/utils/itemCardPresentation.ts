@@ -18,6 +18,7 @@ interface ItemCardPresentation {
     readonly permalink: string;
     readonly libraryPermalink: string;
     readonly isPrivate: boolean;
+    readonly isDraft: boolean;
     readonly mediaType: string;
     readonly author: string;
     readonly date: string;
@@ -118,6 +119,7 @@ export function readItemCardPresentation(
         permalink: target(value.permalink),
         libraryPermalink: target(value.library_permalink),
         isPrivate: visibility === 'private',
+        isDraft: value.status === 'draft',
         mediaType: text(value.media_type) || 'document',
         author: text(value.item_author),
         date: text(value.date_display).trim(),

@@ -5,7 +5,15 @@ import type { ErrorInfo } from 'react';
 import { InitialViewReadyContext, useInitialViewReady } from './hooks/useInitialViewReady';
 import ScrollToTop from './components/ScrollToTop';
 import apiFetch from '@wordpress/api-fetch';
-import { BrowserRouter, Link, MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
+import {
+    BrowserRouter,
+    Link,
+    MemoryRouter,
+    Navigate,
+    Routes,
+    Route,
+    useLocation,
+} from 'react-router-dom';
 import CatalogueLayout from './components/layout/CatalogueLayout';
 import AppearanceSurface from './components/appearance/AppearanceSurface';
 import { __, sprintf } from '@wordpress/i18n';
@@ -35,6 +43,7 @@ import PrefixedRouteGuard from './components/PrefixedRouteGuard';
 import { normalizeBasename, prefixedInitialEntry, relativeToBasename } from './utils/prefixedRoute';
 import { productName } from './utils/productName';
 import { managementEntry } from './utils/managementEntry';
+import { recommendationsAreUsed } from './utils/recommendationsUse';
 import Icon from './components/Icon';
 import { LoadingStatus } from './components/ui/LoadingStatus';
 import { ReaderLoading } from './components/reader/ReaderLoading';
@@ -234,10 +243,14 @@ const AppRoutes = ({
                                 <Route
                                     path="/recommendations"
                                     element={
-                                        <Browse
-                                            isRecommendationView={true}
-                                            initialData={getInitialData('recommendations')}
-                                        />
+                                        recommendationsAreUsed(settings) ? (
+                                            <Browse
+                                                isRecommendationView={true}
+                                                initialData={getInitialData('recommendations')}
+                                            />
+                                        ) : (
+                                            <Navigate to="/" replace />
+                                        )
                                     }
                                 />
                                 <Route path="/authors" element={<AuthorsList />} />

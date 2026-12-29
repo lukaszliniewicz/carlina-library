@@ -23,7 +23,10 @@ export interface CatalogueFilterState {
     language: string;
     contentLanguage: string;
     includeRecommendations: boolean;
+    /** Published works only, together with the drafts, or the drafts alone. Editors only. */
+    drafts: DraftsChoice;
 }
+export type DraftsChoice = '' | 'with' | 'only';
 const invalid = (): never => {
     throw new Error('Invalid catalogue metadata.');
 };

@@ -4,6 +4,8 @@ export interface LibrarySettingsValues {
     catalogue_visibility: string;
     access_visibility: string;
     comments: string;
+    /** `on` or `off`. */
+    personal_ratings: string;
     /** Missing where the site has its own way to take in members. */
     invitations_enabled?: boolean;
     reading_apps_enabled: boolean;
@@ -22,6 +24,7 @@ export interface LibrarySettingsValues {
     encryption_enable: boolean;
     encryption_mimetypes: string;
     recommendation_settings: {
+        used: boolean;
         enabled: boolean;
         label: string;
         curator_name: string;

@@ -315,7 +315,7 @@ describe('bibliography revision adoption', () => {
             await clickByText('Save bibliography');
             expect(mount.querySelector<HTMLInputElement>('input')?.value).toBe('My unsaved text');
             expect(mount.querySelector('[role="alert"]')?.textContent).toContain(
-                'Another editor changed this item',
+                'This item was changed elsewhere',
             );
             await clickByText('Save Changes');
             expect(fullSaves).toHaveLength(0);

@@ -142,7 +142,7 @@ export default function HighlightsSection({
         return () => window.removeEventListener(HIGHLIGHTS_CHANGED, onChange);
     }, [current]);
     useEffect(() => {
-        if (!canManage && bootstrapSettings?.enabled === false && revision === 0) return undefined;
+        if (bootstrapSettings?.enabled === false && revision === 0) return undefined;
         if (preloadedRead.current) {
             // The first view starts from the preload; later changes read again.
             preloadedRead.current = false;
@@ -169,15 +169,7 @@ export default function HighlightsSection({
                 setError(true);
             });
         return () => controller.abort();
-    }, [
-        canManage,
-        bootstrapSettings?.enabled,
-        contentLanguage,
-        revision,
-        context,
-        current,
-        refuse,
-    ]);
+    }, [bootstrapSettings?.enabled, contentLanguage, revision, context, current, refuse]);
     useEffect(() => {
         const track = trackRef.current;
         if (!track) return undefined;
@@ -233,15 +225,15 @@ export default function HighlightsSection({
         </Suspense>
     );
 
-    if (!valid || ((!settings.enabled || (data && !items.length)) && !canManage)) return null;
-    if (!settings.enabled || (data && !items.length))
+    // Switched off, nothing speaks of them here; the settings are where they are switched on.
+    if (!settings.enabled) return manageOpen ? <>{manager}</> : null;
+    if (!valid || (data && !items.length && !canManage)) return null;
+    if (data && !items.length)
         return (
             <>
                 <div className="fl-highlights-setup mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed fl-border-border px-4 py-3">
                     <p className="text-sm fl-text-muted">
-                        {!settings.enabled
-                            ? __('Home page highlights are off.', 'free-library')
-                            : __('No highlighted items yet.', 'free-library')}
+                        {__('No highlighted items yet.', 'free-library')}
                     </p>
                     {canManage && manage}
                 </div>

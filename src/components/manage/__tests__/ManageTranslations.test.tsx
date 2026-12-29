@@ -95,11 +95,10 @@ const settings = (patch: Partial<FreeLibrarySettings> = {}): FreeLibrarySettings
 });
 
 const tabLabels = () =>
-    [...host.querySelectorAll('nav[aria-label="Tabs"] button')].map((button) =>
+    [...host.querySelectorAll('nav[aria-label="Manage"] button')].map((button) =>
         button.textContent?.trim(),
     );
-const tabStripHidden = () =>
-    host.querySelector('nav[aria-label="Tabs"]')?.parentElement?.hidden ?? true;
+const tabStripHidden = () => host.querySelector('nav[aria-label="Manage"]') === null;
 const heading = (level: 'h1' | 'h2') => host.querySelector(level)?.textContent;
 
 const mount = async (entry: string) => {
@@ -152,7 +151,6 @@ test('a review holder who is not an editor sees one Translations screen', async 
     // Named for what it is, with no strip holding a single tab.
     expect(heading('h1')).toBe('Translations');
     expect(host.textContent).not.toContain('Library Management');
-    expect(tabLabels()).toEqual(['Translations']);
     expect(tabStripHidden()).toBe(true);
     expect(heading('h2')).toBe('Everything in Polish');
     expect(host.textContent).not.toContain('Moderation panel');
@@ -166,7 +164,6 @@ test('a review holder cannot reach another tab by its address', async () => {
         translation_review: translationReview(true),
     });
     await mount('/manage?tab=moderation');
-    expect(tabLabels()).toEqual(['Translations']);
     expect(heading('h1')).toBe('Translations');
     expect(heading('h2')).toBe('Everything in Polish');
     expect(host.textContent).not.toContain('Moderation panel');
@@ -194,7 +191,7 @@ test('a person who only looks after sources sees that screen and no other', asyn
         translation_review: translationReview(false),
     });
     await mount('/manage?tab=moderation');
-    expect(tabLabels()).toEqual(['Sources']);
+    expect(tabStripHidden()).toBe(true);
     expect(heading('h1')).toBe('Sources');
     expect(host.textContent).toContain('Sources panel');
     expect(host.textContent).not.toContain('Moderation panel');
@@ -251,7 +248,7 @@ test('changing tab with unsaved corrections asks first', async () => {
         title.dispatchEvent(new Event('input', { bubbles: true }));
     });
     const moderation = [
-        ...host.querySelectorAll<HTMLButtonElement>('nav[aria-label="Tabs"] button'),
+        ...host.querySelectorAll<HTMLButtonElement>('nav[aria-label="Manage"] button'),
     ].find((button) => button.textContent?.includes('Moderation'))!;
     mockConfirm.mockResolvedValueOnce(false);
     await act(async () => {

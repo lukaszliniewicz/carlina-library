@@ -114,3 +114,20 @@ test('a stored group and description are shown exactly as the editor wrote them'
     expect(mount.textContent).toContain('Monographies');
     expect(mount.textContent).not.toContain('translated:Written Works');
 });
+
+test('where the library has no recommendations, none is offered', () => {
+    render(null);
+    expect(mount.textContent).toContain('This is a Recommendation');
+    act(() =>
+        root.render(
+            <TypeStep
+                types={[editorType({ id: 7, slug: 'book', name: 'A resource' })]}
+                selectedTypeId="7"
+                onSelect={selected}
+                isRecommendation={false}
+            />,
+        ),
+    );
+    expect(mount.textContent).not.toContain('This is a Recommendation');
+    expect(mount.textContent).toContain('A resource');
+});

@@ -32,6 +32,7 @@ if ( ! class_exists( 'Free_Library_Highlight_Service' ) ) {
 require_once dirname( __DIR__ ) . '/core/class-free-library-issue-number.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-issue-order.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-recommendations.php';
+require_once __DIR__ . '/class-free-library-ratings.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-item-row-projection.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-item-outline-cursor.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-author-response-projection.php';
@@ -735,7 +736,7 @@ class Free_Library_Item_Read_Service {
 		}
 
 		// Recommendation filter.
-		if ( isset( $params['is_recommendation'] ) ) {
+		if ( isset( $params['is_recommendation'] ) && Free_Library_Recommendations::are_used() ) {
 			$is_recommendation = rest_sanitize_boolean( $params['is_recommendation'] );
 			$where[]           = 'i.is_recommendation = ' . ( $is_recommendation ? '1' : '0' );
 		}
@@ -1272,7 +1273,7 @@ class Free_Library_Item_Read_Service {
 		$query_params = $query['query_params'];
 
 		// Sorting.
-		$shown_title     = '';
+		$selected        = '';
 		$orderby         = isset( $params['orderby'] ) ? sanitize_key( $params['orderby'] ) : 'date_created';
 		$order           = isset( $params['order'] ) ? strtoupper( sanitize_key( $params['order'] ) ) : 'DESC';
 		$order_direction = 'ASC' === $order ? 'ASC' : 'DESC';
@@ -1303,10 +1304,13 @@ class Free_Library_Item_Read_Service {
 			$sql .= " ORDER BY i.menu_order {$order_direction}, i.id {$order_direction}";
 		} elseif ( 'date_created' === $orderby && empty( $params['author'] ) ) {
 			$sql .= " ORDER BY i.date_created {$order_direction}, i.id {$order_direction}";
+		} elseif ( 'my_rating' === $orderby && get_current_user_id() > 0 && Free_Library_Ratings::are_used() ) {
+			$selected = Free_Library_Ratings::select_sql( get_current_user_id() );
+			$sql     .= " ORDER BY my_rating {$order_direction}, i.date_created DESC, i.id DESC";
 		} elseif ( 'title' === $orderby && $with_document_file ) {
 			// The feed names a part "Whole: part", so it has to stand there too.
 			// The expression is selected because DISTINCT orders by nothing else.
-			$shown_title = ', COALESCE((SELECT CASE WHEN p_shown.title = \'\' OR LOCATE(p_shown.title, i.title) = 1 THEN i.title'
+			$selected = ', COALESCE((SELECT CASE WHEN p_shown.title = \'\' OR LOCATE(p_shown.title, i.title) = 1 THEN i.title'
 				. " ELSE CONCAT(p_shown.title, ': ', i.title) END FROM {$items_table} p_shown WHERE p_shown.id = i.parent_id), i.title) AS shown_title";
 			$sql        .= " ORDER BY shown_title {$order_direction}, i.id {$order_direction}";
 		} else {
@@ -1325,8 +1329,8 @@ class Free_Library_Item_Read_Service {
 		$query_params[] = $per_page;
 		$query_params[] = $offset;
 
-		// Only the page selects the shown title: the count below reads its joins from $sql.
-		$page_sql = substr_replace( $sql, $shown_title, strlen( 'SELECT DISTINCT i.*' ), 0 );
+		// Only the page selects what it is sorted by: the count below reads its joins from $sql.
+		$page_sql = substr_replace( $sql, $selected, strlen( 'SELECT DISTINCT i.*' ), 0 );
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is assembled from fixed fragments; all caller values are passed through the prepare argument list.
 		$items = $wpdb->get_results( $wpdb->prepare( $page_sql, $query_params ) );
 		if ( ! is_array( $items ) || ! empty( $wpdb->last_error ) ) {
@@ -3923,7 +3927,7 @@ class Free_Library_Item_Read_Service {
 		$data['sharing_token'] = '';
 
 		// Cast Booleans to ensure JSON response has true/false instead of "1"/"0".
-		$data['is_recommendation'] = ! empty( $data['is_recommendation'] );
+		$data['is_recommendation'] = ! empty( $data['is_recommendation'] ) && Free_Library_Recommendations::are_used();
 		$data['is_unlisted']       = ! empty( $data['is_unlisted'] );
 		$data['post_to_activity']  = ! empty( $data['post_to_activity'] );
 		$data['lms_mode']          = ! empty( $data['lms_mode'] );

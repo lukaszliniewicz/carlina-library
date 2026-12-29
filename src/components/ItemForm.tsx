@@ -4,6 +4,7 @@ import { __ } from '@wordpress/i18n';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import { useSettings } from '../contexts/SettingsContext';
+import { recommendationsAreUsed } from '../utils/recommendationsUse';
 import { useNotifications } from '../contexts/NotificationsContext';
 import BookSearchModal from './modals/BookSearchModal';
 import type { BookPrefill } from './modals/bookSearchResults';
@@ -116,6 +117,7 @@ const focusIsInOpenDialog = (): boolean => {
 
 const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
     const settings = useSettings();
+    const usesRecommendations = recommendationsAreUsed(settings);
     const { id } = useParams();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
@@ -663,7 +665,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
             extent: data.extent || prev.extent,
             language: data.language || prev.language,
             submission_reason: data.submission_reason || prev.submission_reason,
-            is_recommendation: data.is_recommendation,
+            is_recommendation: data.is_recommendation && usesRecommendations,
             extra_data:
                 Object.keys(data.extra_data).length > 0
                     ? {
@@ -685,7 +687,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
 
         // Handle URL (DOI mapping handled directly via identifier_2 above)
         if (data.ai_source_url) {
-            if (data.is_recommendation) {
+            if (data.is_recommendation && usesRecommendations) {
                 setFileFormats((previous) =>
                     currentInitial() && currentEditorScope.current === editorScope
                         ? updateEditorRecommendationLink(
@@ -876,7 +878,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                 >
                     <p>
                         {__(
-                            'Another editor changed this item. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing.',
+                            'This item was changed elsewhere in the meantime. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing.',
                             'free-library',
                         )}
                     </p>
@@ -969,10 +971,17 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                             setStep(1);
                         }}
                         isRecommendation={formData.is_recommendation}
-                        setIsRecommendation={(val) => {
-                            markDirty();
-                            setFormData((previous) => ({ ...previous, is_recommendation: val }));
-                        }}
+                        setIsRecommendation={
+                            usesRecommendations
+                                ? (val) => {
+                                      markDirty();
+                                      setFormData((previous) => ({
+                                          ...previous,
+                                          is_recommendation: val,
+                                      }));
+                                  }
+                                : undefined
+                        }
                     />
                 )}
 

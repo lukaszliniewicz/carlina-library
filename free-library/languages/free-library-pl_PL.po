@@ -4407,12 +4407,6 @@ msgstr "Nie znaleziono jeszcze materiałów tego autora."
 msgid "Could not load authors. Please try again."
 msgstr "Nie można wczytać autorów. Spróbuj ponownie."
 
-#. translators: %s: configured public catalogue name.
-#: src/components/AuthorsList.tsx:63
-#, js-format
-msgid "Browse contributors whose work is publicly available in the %s."
-msgstr "Przeglądaj współtwórców, których prace są publicznie dostępne w katalogu %s."
-
 #. translators: %d: total number of matching contributors.
 #: src/components/AuthorsList.tsx:75
 #, js-format
@@ -4851,10 +4845,6 @@ msgstr "Nie można wczytać dyskusji."
 #: src/components/comments/CommentsSection.tsx:71
 msgid "Discussion & Reviews"
 msgstr "Dyskusja i recenzje"
-
-#: src/components/comments/CommentsSection.tsx:91
-msgid "No comments yet. Be the first to share your thoughts!"
-msgstr "Nie ma jeszcze komentarzy. Dodaj pierwszą opinię!"
 
 #. translators: %d: star rating index, from 1 to 5.
 #: src/components/comments/StarRating.tsx:40
@@ -6089,10 +6079,6 @@ msgstr "Gotowe"
 msgid "Opening highlight manager…"
 msgstr "Otwieranie menedżera wyróżnień…"
 
-#: src/components/highlights/HighlightsSection.tsx:206
-msgid "Home page highlights are off."
-msgstr "Wyróżnienia na stronie głównej są wyłączone."
-
 #: src/components/highlights/HighlightsSection.tsx:207
 msgid "No highlighted items yet."
 msgstr "Nie ma jeszcze wyróżnionych elementów."
@@ -6503,10 +6489,6 @@ msgstr "Języki materiału"
 msgid "View resource"
 msgstr "Wyświetl materiał"
 
-#: src/components/ItemCard.tsx:443
-msgid "DRAFT"
-msgstr "WERSJA ROBOCZA"
-
 #: src/components/item-view/ItemReadPanel.tsx:69 src/components/ItemCardActions.tsx:101 src/components/reader/ReaderMoreMenu.tsx:112
 msgid "The request could not be confirmed. Saved status has been refreshed."
 msgstr "Nie można potwierdzić żądania. Status zapisania został odświeżony."
@@ -6703,10 +6685,6 @@ msgstr "Otwórz edytor ponownie"
 #: src/components/ItemForm.tsx:1261
 msgid "AI Auto-Fill"
 msgstr "Automatyczne wypełnianie AI"
-
-#: src/components/ItemForm.tsx:1282
-msgid "Another editor changed this item. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing."
-msgstr "Inny redaktor zmienił ten element. Twoja wersja robocza została zachowana. Otwórz najnowszą wersję w nowej karcie, aby porównać zmiany przed kontynuowaniem."
 
 #: src/components/ItemForm.tsx:1293 src/components/translation/TranslationBibliographyPanel.tsx:613
 msgid "Open latest version in a new tab"
@@ -6912,10 +6890,6 @@ msgstr ""
 
 #: src/components/manage/CataloguePresentation.tsx:94
 msgid "Catalogue heading and description"
-msgstr ""
-
-#: src/components/manage/CataloguePresentation.tsx:97
-msgid "Set the public heading and introductory text for your library."
 msgstr ""
 
 #: src/components/AuthorProfile.tsx:299
@@ -7485,10 +7459,6 @@ msgstr ""
 msgid "Reload settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:388
-msgid "Settings sections"
-msgstr ""
-
 #: src/components/manage/LibrarySettings.tsx:420
 msgid "Reload settings to review the saved values before retrying."
 msgstr ""
@@ -7517,24 +7487,8 @@ msgstr ""
 msgid "To create or adopt a catalogue page, open Installation setup."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:471
-msgid "Editorial recommendations"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:472
-msgid "Configure public attribution for selections made by administrators and authorized curators."
-msgstr ""
-
 #: src/components/manage/LibrarySettings.tsx:492
 msgid "Allow editorial selections"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:503
-msgid "Public selection label"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:504
-msgid "Public curator name"
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:536
@@ -9589,10 +9543,6 @@ msgstr "Widoczność profilu"
 msgid "Public profile visibility"
 msgstr "Widoczność profilu publicznego"
 
-#: src/components/my-library/SettingsTab.tsx:48
-msgid "Anyone can view your library bookmarks and contributions."
-msgstr "Każdy może wyświetlić Twoje zakładki biblioteczne i dodane przez Ciebie materiały."
-
 #: src/components/my-library/SettingsTab.tsx:59
 msgid "Private profile visibility"
 msgstr "Widoczność profilu prywatnego"
@@ -9608,12 +9558,6 @@ msgstr "Dodaj element"
 #: src/components/Navigation.tsx:79
 msgid "Main navigation"
 msgstr "Nawigacja główna"
-
-#. translators: %s: configured public catalogue name.
-#: src/components/PublicCollectionsList.tsx:26
-#, js-format
-msgid "Explore curated groups of public resources in the %s."
-msgstr "Przeglądaj wyselekcjonowane grupy publicznych materiałów w katalogu %s."
 
 #: src/components/PublicCollectionsList.tsx:62 src/components/PublicCollectionsList.tsx:63
 msgid "Grid View"
@@ -10961,17 +10905,9 @@ msgstr "Element poza katalogiem"
 msgid "Locked to Unlisted because this is a Group Library resource."
 msgstr "Zablokowano jako element poza katalogiem, ponieważ to materiał z biblioteki grupy."
 
-#: src/components/wizard/ReviewStep.tsx:155
-msgid "Hide this item from public catalogue lists. It will only be accessible via direct link."
-msgstr "Ukryj ten element na publicznych listach katalogu. Będzie dostępny tylko przez bezpośredni link."
-
 #: src/components/wizard/ReviewStep.tsx:165
 msgid "Access Level"
 msgstr "Poziom dostępu"
-
-#: src/components/wizard/ReviewStep.tsx:175
-msgid "Default (Public)"
-msgstr "Domyślny (publiczny)"
 
 #: src/components/wizard/ReviewStep.tsx:176
 msgid "Members Only"
@@ -10980,10 +10916,6 @@ msgstr "Tylko dla członków"
 #: src/components/wizard/ReviewStep.tsx:178
 msgid "Public View (Private Access)"
 msgstr "Widok publiczny (dostęp prywatny)"
-
-#: src/components/wizard/ReviewStep.tsx:186
-msgid "You are about to submit this item. Please verify all details in previous steps."
-msgstr "Za chwilę prześlesz ten element. Sprawdź wszystkie dane z poprzednich kroków."
 
 #: src/components/wizard/TaxonomyStep.tsx:33
 msgid "Classification"
@@ -11309,10 +11241,6 @@ msgstr ""
 msgid "Save installation details"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:463
-msgid "Save public catalogue copy"
-msgstr ""
-
 #: src/setup/SetupAssistant.tsx:484
 msgid "Define this library installation"
 msgstr ""
@@ -11379,26 +11307,6 @@ msgstr ""
 
 #: src/setup/SetupAssistant.tsx:710
 msgid "Current revision:"
-msgstr ""
-
-#: src/setup/SetupAssistant.tsx:724 src/setup/SetupAssistant.tsx:757
-msgid "Public catalogue presentation"
-msgstr ""
-
-#: src/setup/SetupAssistant.tsx:728
-msgid "Loading the public catalogue copy…"
-msgstr ""
-
-#: src/setup/SetupAssistant.tsx:739
-msgid "Retry public catalogue copy"
-msgstr ""
-
-#: src/setup/SetupAssistant.tsx:760
-msgid "These values are public catalogue copy. They are deliberately separate from the private installation identity and are never filled from it automatically."
-msgstr ""
-
-#: src/setup/SetupAssistant.tsx:770
-msgid "Your public-copy draft is still present. Review it, then save again to retry against the newly loaded revision."
 msgstr ""
 
 #: src/setup/SetupAssistant.tsx:780
@@ -11892,22 +11800,6 @@ msgstr ""
 msgid "The setup assistant could not load the current configuration. Please retry."
 msgstr ""
 
-#: src/setup/errors.ts:270
-msgid "You are not allowed to manage public catalogue copy on this site."
-msgstr ""
-
-#: src/setup/errors.ts:276
-msgid "The public catalogue copy changed in another session. The current revision was reloaded; review your draft and retry."
-msgstr ""
-
-#: src/setup/errors.ts:282
-msgid "The public catalogue copy could not be saved. Review the fields and try again."
-msgstr ""
-
-#: src/setup/errors.ts:287
-msgid "The setup assistant could not load the public catalogue copy. Please retry."
-msgstr ""
-
 #: src/setup/useAdoptionWorkflow.ts:298
 msgid "The exposure preview response could not be verified."
 msgstr ""
@@ -11930,10 +11822,6 @@ msgstr ""
 
 #: src/setup/usePublicPresentation.ts:83
 msgid "Review the public catalogue fields before saving."
-msgstr ""
-
-#: src/setup/usePublicPresentation.ts:100
-msgid "Public catalogue copy saved."
 msgstr ""
 
 #. translators: APA citation abbreviation for a work with no date.
@@ -12900,10 +12788,6 @@ msgstr "Powiększenie"
 #: src/components/reader/PdfDisplaySections.tsx:153
 msgid "Darkens faint print on this screen. The file is unchanged."
 msgstr "Przyciemnia blady druk na tym ekranie. Plik pozostaje bez zmian."
-
-#: src/components/reader/ReaderContents.tsx:52
-msgid "You are here"
-msgstr "Jesteś tutaj"
 
 #: src/components/reader/ReaderDisplayPanel.tsx:333
 msgid "Reset to default"
@@ -15637,10 +15521,6 @@ msgstr "Tekst oryginalny"
 #: src/components/layout/LibraryLayout.tsx:21
 msgid "Skip to content"
 msgstr "Przejdź do treści"
-
-#: src/components/Manage.tsx:151
-msgid "Tabs"
-msgstr "Karty"
 
 #. translators: %s: collection title.
 #: src/components/manage/CollectionManager.tsx:378
@@ -22748,15 +22628,6 @@ msgid "Log out"
 msgstr "Wyloguj się"
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:310
-#, js-format
-msgid "%s work is being added as a draft. Look under Added to see it arrive, and publish it there."
-msgid_plural "%s works are being added as drafts. Look under Added to see them arrive, and publish them there."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-
-#. translators: %s: number of works.
 #: src/components/manage/sources/proposalWords.tsx:318
 #, js-format
 msgid "%s work is in the catalogue now."
@@ -22764,10 +22635,6 @@ msgid_plural "%s works are in the catalogue now."
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
-
-#: src/components/manage/sources/ReviewList.tsx:324
-msgid "Publish every draft in this list?"
-msgstr ""
 
 #. translators: %s: number of works.
 #: src/components/manage/sources/ReviewList.tsx:327
@@ -22780,10 +22647,6 @@ msgstr[2] ""
 
 #: src/components/manage/sources/ReviewList.tsx:332
 msgid "Everybody can then find them in the catalogue."
-msgstr ""
-
-#: src/components/manage/sources/ReviewList.tsx:333
-msgid "Everybody who logs in can then find them in the catalogue."
 msgstr ""
 
 #: src/components/manage/sources/proposalWords.tsx:353
@@ -23418,12 +23281,6 @@ msgstr "Zaproszenie do biblioteki „%s”"
 #, php-format
 msgid "Hello %s,"
 msgstr "Cześć, %s,"
-
-#. translators: %s: name of the library.
-#: free-library/includes/services/class-free-library-invitations.php:336
-#, php-format
-msgid "you are invited to %s. Open this address to make your account:"
-msgstr "masz zaproszenie do biblioteki „%s”. Otwórz ten adres, aby założyć konto:"
 
 #. translators: %s: a date.
 #: free-library/includes/services/class-free-library-invitations.php:339
@@ -24236,3 +24093,247 @@ msgstr ""
 #, php-format
 msgid "What changed in each version is described at %s."
 msgstr "Zmiany w poszczególnych wersjach są opisane na stronie %s."
+
+#: free-library/includes/core/class-free-library-privacy-service.php:131
+#: free-library/includes/core/class-free-library-privacy-service.php:193
+#: free-library/includes/core/class-free-library-privacy-service.php:228
+msgid "Free Library ratings"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:224
+msgid "Stars by item ID"
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-users-controller.php:109
+msgid "One to five, or 0 to take the rating away."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-users-controller.php:278
+#: src/components/MyRating.tsx:48
+msgid "The rating could not be saved. Please try again."
+msgstr "Nie udało się zapisać oceny. Spróbuj ponownie."
+
+#: free-library/includes/rest-api/class-free-library-rest-users-controller.php:291
+msgid "Personal ratings are switched off in this library."
+msgstr "Własne oceny są w tej bibliotece wyłączone."
+
+#. translators: %s: name of the library.
+#: free-library/includes/services/class-free-library-invitations.php:489
+#, php-format
+msgid "You are invited to %s. Open this address to make your account:"
+msgstr "Masz zaproszenie do biblioteki „%s”. Otwórz ten adres, aby założyć konto:"
+
+#. translators: %s: name of the library.
+#: src/components/AuthorsList.tsx:65
+#, js-format
+msgid "The people whose work is in the %s."
+msgstr "Osoby, których prace są w katalogu %s."
+
+#: src/components/Browse.tsx:482 src/components/MyRating.tsx:54
+#: src/components/MyRating.tsx:58
+msgid "My rating"
+msgstr "Moja ocena"
+
+#: src/components/collections/NewCollection.tsx:41
+msgid "The collection was created. Add works to it from their menu, or in My Library."
+msgstr "Kolekcja została utworzona. Dodawaj do niej pozycje z ich menu albo w Mojej bibliotece."
+
+#: src/components/collections/NewCollection.tsx:45
+msgid "The collection was created. It is yours alone, and you find it in My Library."
+msgstr "Kolekcja została utworzona. Widzisz ją tylko Ty; znajdziesz ją w Mojej bibliotece."
+
+#: src/components/comments/CommentsSection.tsx:103
+msgid "No comments yet."
+msgstr "Nie ma jeszcze komentarzy."
+
+#: src/components/filters/FilterPanel.tsx:190
+msgid "Leave them out"
+msgstr "Pomiń je"
+
+#: src/components/filters/FilterPanel.tsx:191
+msgid "Show them too"
+msgstr "Pokaż je także"
+
+#: src/components/filters/FilterPanel.tsx:192
+msgid "Only drafts"
+msgstr "Tylko wersje robocze"
+
+#: src/components/ItemForm.tsx:880
+msgid "This item was changed elsewhere in the meantime. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing."
+msgstr "Ten element został w międzyczasie zmieniony gdzie indziej. Twoja wersja robocza została tu zachowana. Otwórz najnowszą wersję w nowej karcie, aby porównać zmiany przed kontynuowaniem."
+
+#: src/components/manage/CataloguePresentation.tsx:100
+msgid "What stands above the list of works."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:523
+msgid "Let people rate works for themselves"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:526
+msgid "One to five stars, without a review. Nobody else sees them, and the catalogue can be sorted by them."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:566
+msgid "People can recommend what is elsewhere, with a link and a word on why. Recommendations have a page of their own, apart from the catalogue. A library for oneself hardly needs them."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:573
+msgid "Have recommendations in this library"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:576
+msgid "Switched off, nothing is lost: a work that was recommended stays in the catalogue as any other, and is a recommendation again when you switch this on."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:588
+msgid "Administrators and curators can then recommend in the name of the library."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:602
+msgid "Label of a selection"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:606
+msgid "Name of the curator"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:1016
+msgid "A row of works above the catalogue, chosen by the people who look after it."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:193
+msgid "Not published: the Library did not accept that. Try again, or publish it on its own page."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:376
+#, js-format
+msgid "%s work is being added to the catalogue."
+msgid_plural "%s works are being added to the catalogue."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:384
+#, js-format
+msgid "%s work is being added as a draft. Look under Drafts to see it arrive, and publish it there."
+msgid_plural "%s works are being added as drafts. Look under Drafts to see them arrive, and publish them there."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:425
+#, js-format
+msgid "%s work follows as soon as it is added."
+msgid_plural "%s works follow as soon as they are added."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ReviewList.tsx:294
+msgid "They are then in the catalogue, for everybody with an account here."
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:313
+#, js-format
+msgid "Add %s work to the catalogue?"
+msgid_plural "Add %s works to the catalogue?"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ReviewList.tsx:328
+msgid "Only drafts can be taken back together, so look through the list first if you are not sure of it."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:465
+#, js-format
+msgid "%s work is still on its way. You can leave this page."
+msgid_plural "%s works are still on their way. You can leave this page."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works, two or more.
+#: src/components/manage/sources/ReviewList.tsx:574
+#, js-format
+msgid "Add all %s to the catalogue"
+msgstr ""
+
+#. translators: %s: number of drafts, two or more.
+#: src/components/manage/sources/ReviewList.tsx:605
+#, js-format
+msgid "Publish all %s drafts"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:729
+msgid "Add to the catalogue"
+msgstr ""
+
+#: src/components/my-library/SettingsTab.tsx:47
+msgid "Whoever can open this library sees your saved books and what you added."
+msgstr "Każdy, kto może otworzyć tę bibliotekę, widzi Twoje zapisane książki i to, co dodano z Twojego konta."
+
+#. translators: %d: stars that the reader gave this item, 1 to 5.
+#: src/components/MyRating.tsx:31
+#, js-format
+msgid "My rating: %d of 5"
+msgstr "Moja ocena: %d z 5"
+
+#. translators: %s: configured public catalogue name.
+#: src/components/PublicCollectionsList.tsx:39
+#, js-format
+msgid "Explore collections in the %s."
+msgstr "Przeglądaj kolekcje w katalogu %s."
+
+#: src/components/wizard/ReviewStep.tsx:168
+msgid "Leave this item out of the lists in the catalogue. It then opens only with its address."
+msgstr "Pomiń ten element na listach katalogu. Otworzy się wtedy tylko pod swoim adresem."
+
+#: src/components/wizard/ReviewStep.tsx:189
+msgid "As set for the whole library"
+msgstr "Jak ustawiono dla całej biblioteki"
+
+#: src/components/wizard/ReviewStep.tsx:205
+msgid "Look through the steps before this one, then save."
+msgstr "Przejrzyj wcześniejsze kroki, a potem zapisz."
+
+#: src/setup/errors.ts:270
+msgid "You may not change the heading and description of this catalogue."
+msgstr ""
+
+#: src/setup/errors.ts:276
+msgid "The heading and description were changed elsewhere in the meantime. What is stored now has been loaded."
+msgstr ""
+
+#: src/setup/errors.ts:282
+msgid "The heading and description could not be saved. Look through the fields and try again."
+msgstr ""
+
+#: src/setup/errors.ts:287
+msgid "The heading and description could not be loaded. Please try again."
+msgstr ""
+
+#: src/setup/SetupAssistant.tsx:324
+msgid "Save heading and description"
+msgstr ""
+
+#: src/setup/SetupAssistant.tsx:590
+msgid "Loading heading and description…"
+msgstr ""
+
+#: src/setup/SetupAssistant.tsx:622
+msgid "What stands above the list of works. It is kept apart from the name of the installation and never filled in from it."
+msgstr ""
+
+#: src/setup/SetupAssistant.tsx:632
+msgid "Your draft is still here. Look through it, then save again."
+msgstr ""
+
+#: src/setup/usePublicPresentation.ts:100
+msgid "Heading and description saved."
+msgstr ""

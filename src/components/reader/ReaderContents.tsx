@@ -8,7 +8,7 @@ interface ReaderContentsProps {
     entries: readonly ReaderContentEntry[];
     onSelect: (entry: ReaderContentEntry) => void;
     onShare: (entry: ReaderContentEntry) => void;
-    /** The entry the reader is in, marked "You are here", with its parents open. */
+    /** The entry the reader is in: its row is marked, with its parents open. */
     currentId?: string;
 }
 
@@ -93,11 +93,6 @@ export default function ReaderContents({
                         <span className={`block line-clamp-2 ${current ? 'font-semibold' : ''}`}>
                             {entry.label}
                         </span>
-                        {current && (
-                            <span className="mt-0.5 block text-[11px] font-semibold fl-text-link">
-                                {__('You are here', 'free-library')}
-                            </span>
-                        )}
                         {entry.byline && (
                             <span className="mt-0.5 block text-[11px] fl-text-muted line-clamp-2">
                                 {entry.byline}

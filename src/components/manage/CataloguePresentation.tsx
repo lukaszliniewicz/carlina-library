@@ -97,10 +97,7 @@ export default function CataloguePresentation({
                 {__('Catalogue heading and description', 'free-library')}
             </h3>
             <p className="text-sm fl-text-muted">
-                {__(
-                    'Set the public heading and introductory text for your library.',
-                    'free-library',
-                )}
+                {__('What stands above the list of works.', 'free-library')}
             </p>
             {error && (
                 <p role="alert" className="fl-text-danger">

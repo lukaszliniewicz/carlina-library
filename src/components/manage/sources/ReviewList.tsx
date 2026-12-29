@@ -18,6 +18,7 @@ import { ProposalEdit } from './ProposalEdit';
 import { ProposalRow } from './ProposalRow';
 import {
     PER_PAGE,
+    type Decision,
     type Proposal,
     type ProposalAction,
     type ProposalEdits,
@@ -57,7 +58,7 @@ export function ReviewList({
     onDirtyChange,
 }: Props) {
     const { confirm } = useNotifications();
-    const { catalogue_visibility: catalogueVisibility } = useSettings();
+    const { catalogue_visibility: catalogueVisibility, own_use: ownUse } = useSettings();
     /** The last answer, and which address it answers. */
     const [list, setList] = useState<(ProposalsPage & { at: string }) | null>(null);
     const [error, setError] = useState('');
@@ -206,20 +207,22 @@ export function ReviewList({
         }
     };
 
-    const decide = (action: ProposalAction, these: Proposal[] = chosen, all = everything) =>
+    const decide = (action: Decision, these: Proposal[] = chosen, all = everything) =>
         work(async () => {
             if (!list) return '';
-            const finish = (done: number, changed: number) => {
-                const sentence = doneSentence(action, done, changed);
-                if (action === 'accept' || action === 'take_back') underway.current = sentence;
+            const finish = (done: number, changed: number, waiting: number) => {
+                const sentence = doneSentence(action, done, changed, waiting);
+                if (waiting || ['accept', 'add', 'take_back'].includes(action))
+                    underway.current = sentence;
                 return sentence;
             };
             if (!all) {
                 const answer = await client.decide(action, these);
-                return finish(answer.done, answer.changed_count);
+                return finish(answer.done, answer.changed_count, answer.waiting);
             }
             let done = 0;
             let changed = 0;
+            let waiting = 0;
             let more = true;
             while (more) {
                 let answer;
@@ -227,15 +230,16 @@ export function ReviewList({
                     answer = await client.decideAll(action, place, list.up_to_id);
                 } catch (reason) {
                     if (!done) throw reason;
-                    return `${doneSentence(action, done, changed)} ${errorSentence(reason)}`;
+                    return `${doneSentence(action, done, changed, waiting)} ${errorSentence(reason)}`;
                 }
                 done += answer.done;
                 changed = answer.changed_count;
+                waiting = answer.waiting;
                 // An answer that took nothing would repeat itself for ever.
                 more = answer.more && answer.done > 0;
                 if (more) setSaid(doneSentence(action, done, 0));
             }
-            return finish(done, changed);
+            return finish(done, changed, waiting);
         });
 
     const closeEdit = (id: string) => {
@@ -271,9 +275,8 @@ export function ReviewList({
     };
 
     /** Works on their way in or out are looked at again until they have arrived. */
-    const moving = rows.some(
-        ({ draft }) => draft?.state === 'creating' || draft?.state === 'taking_back',
-    );
+    const adding = list?.adding ?? 0;
+    const moving = adding > 0 || rows.some(({ draft }) => draft?.state === 'taking_back');
     useEffect(() => {
         if (!moving || reading || working || error) return undefined;
         const timer = window.setTimeout(() => setAttempt((value) => value + 1), MOVING_MS);
@@ -285,24 +288,52 @@ export function ReviewList({
         return () => setSaid((before) => (before === underway.current ? '' : before));
     }, [moving]);
 
-    const addThese = async (all = everything) => {
+    const audience =
+        catalogueVisibility === 'public'
+            ? __('Everybody can then find them in the catalogue.', 'free-library')
+            : __(
+                  'They are then in the catalogue, for everybody with an account here.',
+                  'free-library',
+              );
+    // One's own library has nobody to look over a draft; elsewhere somebody reads a work before others see it.
+    const inOrder = (add: JSX.Element, asDrafts: JSX.Element) =>
+        ownUse ? [add, asDrafts] : [asDrafts, add];
+    const addThese = async (how: 'accept' | 'add', all = everything) => {
         const many = all ? total : number;
+        const drafted = how === 'accept';
+        const question = drafted
+            ? /* translators: %s: number of works. */
+              _n(
+                  'Add %s work as a draft? Only people who look after the Library see it until it is published, and you can take it back.',
+                  'Add %s works as drafts? Only people who look after the Library see them until they are published, and you can take them back.',
+                  many,
+                  'free-library',
+              )
+            : /* translators: %s: number of works. */
+              _n(
+                  'Add %s work to the catalogue?',
+                  'Add %s works to the catalogue?',
+                  many,
+                  'free-library',
+              );
         const sure =
             !all ||
             (await confirm({
-                message: sprintf(
-                    /* translators: %s: number of works. */
-                    _n(
-                        'Add %s work as a draft? Only people who look after the Library see it until it is published, and you can take it back.',
-                        'Add %s works as drafts? Only people who look after the Library see them until they are published, and you can take them back.',
-                        many,
-                        'free-library',
-                    ),
-                    count(many),
-                ),
+                message: [
+                    sprintf(question, count(many)),
+                    ...(drafted
+                        ? []
+                        : [
+                              audience,
+                              __(
+                                  'Only drafts can be taken back together, so look through the list first if you are not sure of it.',
+                                  'free-library',
+                              ),
+                          ]),
+                ].join(' '),
                 confirmLabel: __('Add them', 'free-library'),
             }));
-        if (sure) await decide('accept', chosen, all);
+        if (sure) await decide(how, chosen, all);
     };
     const takeBack = async () => {
         const sure = await confirm({
@@ -321,24 +352,20 @@ export function ReviewList({
         if (sure) await decide('take_back');
     };
     const drafts = chosen.filter(isDraft);
-    const publish = async () => {
-        const question = everything
-            ? __('Publish every draft in this list?', 'free-library')
-            : sprintf(
-                  /* translators: %s: number of works. */
-                  _n('Publish %s work?', 'Publish %s works?', drafts.length, 'free-library'),
-                  count(drafts.length),
-              );
-        const audience =
-            catalogueVisibility === 'public'
-                ? __('Everybody can then find them in the catalogue.', 'free-library')
-                : __('Everybody who logs in can then find them in the catalogue.', 'free-library');
+    const publish = async (all = everything) => {
+        const many = all ? (list?.counts.drafts ?? 0) : drafts.length;
+        const question = sprintf(
+            /* translators: %s: number of works. */
+            _n('Publish %s work?', 'Publish %s works?', many, 'free-library'),
+            count(many),
+        );
         const sure = await confirm({
             message: `${question} ${audience}`,
             confirmLabel: __('Publish', 'free-library'),
         });
-        if (sure) await decide('publish', drafts);
+        if (sure) await decide('publish', drafts, all);
     };
+    const ofAdded = filter === 'added' || filter === 'drafts';
     // A copy is never added, and an item that exists is doubled only by naming the work.
     const addable = everything
         ? filter !== 'copies' && filter !== 'in_library'
@@ -347,7 +374,7 @@ export function ReviewList({
     // The works of a list have no copies, and most libraries have no agent.
     const offered = (each: ReviewPlace['filter']) =>
         !(each === 'copies' && imported) &&
-        !(each === 'by_agent' && filter !== 'by_agent' && !list?.counts.by_agent);
+        !((each === 'by_agent' || each === 'drafts') && filter !== each && !list?.counts[each]);
 
     const action = (name: ProposalAction, text: string, className: string) => (
         <button
@@ -431,6 +458,20 @@ export function ReviewList({
             >
                 {said}
             </p>
+            {adding > 0 && (
+                <p className="m-0 mt-2 text-sm fl-text-muted">
+                    {sprintf(
+                        /* translators: %s: number of works. */
+                        _n(
+                            '%s work is still on its way. You can leave this page.',
+                            '%s works are still on their way. You can leave this page.',
+                            adding,
+                            'free-library',
+                        ),
+                        count(adding),
+                    )}
+                </p>
+            )}
             {error && (
                 <p role="alert" className="m-0 mt-4 text-sm fl-text-danger">
                     {error}{' '}
@@ -517,16 +558,52 @@ export function ReviewList({
                             </button>
                         )}
                         {filter === 'to_review' && number === 0 && total > 1 && (
+                            <div className="ms-auto flex flex-wrap gap-2 py-2">
+                                {inOrder(
+                                    <button
+                                        key="add"
+                                        type="button"
+                                        className={
+                                            ownUse ? primaryButtonClass : secondaryButtonClass
+                                        }
+                                        disabled={busy}
+                                        onClick={() => void addThese('add', true)}
+                                    >
+                                        {sprintf(
+                                            /* translators: %s: number of works, two or more. */
+                                            __('Add all %s to the catalogue', 'free-library'),
+                                            count(total),
+                                        )}
+                                    </button>,
+                                    <button
+                                        key="accept"
+                                        type="button"
+                                        className={
+                                            ownUse ? secondaryButtonClass : primaryButtonClass
+                                        }
+                                        disabled={busy}
+                                        onClick={() => void addThese('accept', true)}
+                                    >
+                                        {sprintf(
+                                            /* translators: %s: number of works, two or more. */
+                                            __('Add all %s as drafts', 'free-library'),
+                                            count(total),
+                                        )}
+                                    </button>,
+                                )}
+                            </div>
+                        )}
+                        {ofAdded && number === 0 && (list?.counts.drafts ?? 0) > 1 && (
                             <button
                                 type="button"
-                                className={`${secondaryButtonClass} ms-auto`}
+                                className={`${primaryButtonClass} my-2 ms-auto`}
                                 disabled={busy}
-                                onClick={() => void addThese(true)}
+                                onClick={() => void publish(true)}
                             >
                                 {sprintf(
-                                    /* translators: %s: number of works, two or more. */
-                                    __('Add all %s as drafts', 'free-library'),
-                                    count(total),
+                                    /* translators: %s: number of drafts, two or more. */
+                                    __('Publish all %s drafts', 'free-library'),
+                                    count(list?.counts.drafts ?? 0),
                                 )}
                             </button>
                         )}
@@ -615,7 +692,7 @@ export function ReviewList({
                     </p>
                     {filter === 'skipped' &&
                         action('restore', __('Put back', 'free-library'), primaryButtonClass)}
-                    {filter === 'added' && (everything || drafts.length > 0) && (
+                    {ofAdded && (everything || drafts.length > 0) && (
                         <button
                             type="button"
                             className={primaryButtonClass}
@@ -625,7 +702,7 @@ export function ReviewList({
                             {__('Publish', 'free-library')}
                         </button>
                     )}
-                    {filter === 'added' && (
+                    {ofAdded && (
                         <button
                             type="button"
                             className={secondaryButtonClass}
@@ -635,17 +712,35 @@ export function ReviewList({
                             {__('Take back', 'free-library')}
                         </button>
                     )}
-                    {filter !== 'skipped' && filter !== 'added' && (
+                    {filter !== 'skipped' && !ofAdded && (
                         <>
                             {addable && (
-                                <button
-                                    type="button"
-                                    className={primaryButtonClass}
-                                    disabled={working}
-                                    onClick={() => void addThese()}
-                                >
-                                    {__('Add as drafts', 'free-library')}
-                                </button>
+                                <>
+                                    {inOrder(
+                                        <button
+                                            key="add"
+                                            type="button"
+                                            className={
+                                                ownUse ? primaryButtonClass : secondaryButtonClass
+                                            }
+                                            disabled={working}
+                                            onClick={() => void addThese('add')}
+                                        >
+                                            {__('Add to the catalogue', 'free-library')}
+                                        </button>,
+                                        <button
+                                            key="accept"
+                                            type="button"
+                                            className={
+                                                ownUse ? secondaryButtonClass : primaryButtonClass
+                                            }
+                                            disabled={working}
+                                            onClick={() => void addThese('accept')}
+                                        >
+                                            {__('Add as drafts', 'free-library')}
+                                        </button>,
+                                    )}
+                                </>
                             )}
                             {action('skip', __('Skip', 'free-library'), secondaryButtonClass)}
                             {!imported &&

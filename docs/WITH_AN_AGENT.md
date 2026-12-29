@@ -149,7 +149,8 @@ running, then `list` with the filter `added`.
 Tell the person how many works there are, how many you corrected, what you could
 not settle, and what you left out. `runs` of `library_source_checks` has the
 numbers, and each row of `added` has under `checked` what was changed and what is
-open. Publish when they say so.
+open. Publish when they say so. Where they want everything in the catalogue
+without looking first, `add` with `publish: true` does both.
 
 For later, `schedule` scans a source daily or weekly by itself. New books then
 wait in the review list.

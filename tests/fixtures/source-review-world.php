@@ -136,12 +136,12 @@ final class Review_World {
 		return array( 'proposal_id' => $row['proposal_id'], 'revision' => $row['revision'] );
 	}
 
-	public function decide( string $action, array $rows, int $actor = 7 ): array {
-		return $this->review->decide( array( 'schema_version' => 1, 'action' => $action, 'actor' => $actor, 'rows' => array_map( array( self::class, 'ref' ), $rows ) ) );
+	public function decide( string $action, array $rows, int $actor = 7, array $with = array() ): array {
+		return $this->review->decide( array( 'schema_version' => 1, 'action' => $action, 'actor' => $actor, 'rows' => array_map( array( self::class, 'ref' ), $rows ) ) + $with );
 	}
 
-	public function decide_all( string $action, string $filter, string $up_to, string $search = '' ): array {
-		return $this->review->decide( array( 'schema_version' => 1, 'action' => $action, 'actor' => 7, 'all' => array( 'source_id' => null, 'filter' => $filter, 'search' => $search, 'up_to_id' => $up_to ) ) );
+	public function decide_all( string $action, string $filter, string $up_to, string $search = '', array $with = array() ): array {
+		return $this->review->decide( array( 'schema_version' => 1, 'action' => $action, 'actor' => 7, 'all' => array( 'source_id' => null, 'filter' => $filter, 'search' => $search, 'up_to_id' => $up_to ) ) + $with );
 	}
 
 	public function edit( array $row, array $edits ): array {

@@ -22,6 +22,7 @@ const mockSettings: FreeLibrarySettings = {
     video_stream_provider: 'original_file',
     video_archive_provider: 'local',
     is_editor_or_admin: true,
+    highlight_settings: { enabled: true, mode: 'carousel', limit: 8 },
 };
 jest.mock('../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
 jest.mock('../../contexts/NotificationsContext', () => ({
@@ -114,4 +115,23 @@ test('removing a highlight in the strip updates the item card actions menu', asy
     expect(menu).not.toBeNull();
     expect(menu?.querySelector('button[title="Highlight item: Shared item"]')).not.toBeNull();
     expect(menu?.querySelector('button[title="Remove highlight: Shared item"]')).toBeNull();
+
+    // Where the library shows no highlights, its menus do not offer one.
+    mockSettings.highlight_settings = { enabled: false, mode: 'carousel', limit: 8 };
+    await act(async () => {
+        root.render(
+            <MemoryRouter>
+                <ItemCardActions item={{ ...item, id: 32, title: 'Other item' }} compact={true} />
+            </MemoryRouter>,
+        );
+        await flush();
+    });
+    await act(async () => {
+        host.querySelector<HTMLButtonElement>(
+            'button[aria-label="Actions for Other item"]',
+        )?.click();
+        await flush();
+    });
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(document.querySelector('[role="dialog"]')?.textContent).not.toContain('ighlight');
 });

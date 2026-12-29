@@ -9,6 +9,7 @@ export const REVIEW_FILTERS = [
     'check',
     'by_agent',
     'skipped',
+    'drafts',
     'added',
 ] as const;
 export type ReviewFilter = (typeof REVIEW_FILTERS)[number];

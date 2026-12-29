@@ -201,6 +201,9 @@ final class Free_Library_Frontend_Assets {
 			'can_manage_sources'            => free_library_user_can_manage_sources(),
 			'can_manage_files'              => current_user_can( 'manage_options' ),
 			'recommendation_settings'       => Free_Library_Recommendations::settings(),
+			// Said to people who are signed in: a stranger learns nothing about whose library it is.
+			'own_use'                       => is_user_logged_in() && Free_Library_Installation_Context::is_for_own_use(),
+			'personal_ratings'              => is_user_logged_in() && Free_Library_Ratings::are_used(),
 			'can_curate_recommendations'    => Free_Library_Recommendations::can_curate(),
 			'highlight_settings'            => class_exists( 'Free_Library_Highlight_Service' ) ? Free_Library_Highlight_Service::get_bootstrap_settings() : array(
 				'enabled' => false,

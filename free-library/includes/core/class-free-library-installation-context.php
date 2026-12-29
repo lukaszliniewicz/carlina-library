@@ -115,6 +115,19 @@ final class Free_Library_Installation_Context {
 	}
 
 	/**
+	 * Whether a person keeps this library for themselves or a few people they know, and nobody else sees it.
+	 *
+	 * What such a library has little use for is off there until somebody switches it on, and what helps with one's own
+	 * books is on. A person who publishes a library for everybody counts as any other publisher.
+	 *
+	 * @return bool
+	 */
+	public static function is_for_own_use(): bool {
+		return self::IDENTITY_KIND_PERSONAL === self::get_current()['identity']['kind']
+			&& 'members_only' === get_option( 'free_library_catalogue_visibility', 'public' );
+	}
+
+	/**
 	 * Whether this is a new library that nobody has set up yet.
 	 *
 	 * Before its setup a new site reads like one from before there was a setup, so what tells them apart is the marker

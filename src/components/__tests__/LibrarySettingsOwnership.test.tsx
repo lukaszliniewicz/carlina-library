@@ -18,7 +18,11 @@ const mockReply = jest.fn<(path: string, method: string, data: unknown) => Promi
 const mockConfirm = jest.fn<(request: unknown) => Promise<boolean>>();
 const mockNotify = jest.fn();
 const dirty = jest.fn<(value: boolean) => void>();
-jest.mock('../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+const mockChangeSettings = jest.fn();
+jest.mock('../../contexts/SettingsContext', () => ({
+    useSettings: () => mockSettings,
+    useChangeSettings: () => mockChangeSettings,
+}));
 jest.mock('../../contexts/NotificationsContext', () => ({
     useNotifications: () => ({ confirm: mockConfirm, notify: mockNotify }),
 }));
@@ -71,11 +75,11 @@ afterEach(() => {
     if (originalAct === undefined) delete controls.IS_REACT_ACT_ENVIRONMENT;
     else controls.IS_REACT_ACT_ENVIRONMENT = originalAct;
 });
-const mount = () =>
+const mount = (section = 'general') =>
     act(async () =>
         root.render(
             <MemoryRouter>
-                <LibrarySettings onDirtyChange={dirty} />
+                <LibrarySettings section={section} onDirtyChange={dirty} />
             </MemoryRouter>,
         ),
     );
@@ -106,7 +110,7 @@ const writes = () =>
 
 test('clearing a numeric setting shows a field message instead of submitting null', async () => {
     await mount();
-    await click('Storage & Google');
+    await mount('google');
     input('direct_upload_threshold', '');
     await submit();
     expect(writes()).toHaveLength(0);
@@ -118,13 +122,51 @@ test('clearing a numeric setting shows a field message instead of submitting nul
     ).toBe('true');
 });
 
+test('ratings and recommendations are switched here, and the page learns what was stored', async () => {
+    await mount();
+    const box = (key: string) => {
+        const found = host.querySelector<HTMLInputElement>(`input[id$="-${key}"]`);
+        if (!found) throw new Error(`Missing fixture checkbox ${key}`);
+        return found;
+    };
+    expect(mockChangeSettings).toHaveBeenLastCalledWith(
+        expect.objectContaining({ personal_ratings: false }),
+    );
+    expect(box('personal-ratings').checked).toBe(false);
+    expect(box('recommendations-used').checked).toBe(true);
+    expect(host.querySelector('input[id$="-recommendation-label"]')).not.toBeNull();
+    act(() => box('personal-ratings').click());
+    act(() => box('recommendations-used').click());
+    // What belongs to recommendations is of no use without them.
+    expect(host.querySelector('input[id$="-recommendation-label"]')).toBeNull();
+    const stored = snapshot();
+    stored.revision = 'b'.repeat(64);
+    stored.values.personal_ratings = 'on';
+    stored.values.recommendation_settings.used = false;
+    mockReply.mockResolvedValueOnce({ status: 200, data: stored });
+    await submit();
+    expect(writes()).toHaveLength(1);
+    expect(writes()[0]?.[2]).toMatchObject({
+        changes: {
+            personal_ratings: 'on',
+            recommendation_settings: { used: false, label: 'Editorial selection' },
+        },
+    });
+    expect(mockChangeSettings).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+            personal_ratings: true,
+            recommendation_settings: expect.objectContaining({ used: false }),
+        }),
+    );
+});
+
 test('a stored enabled encryption toggle stays operable without a key', async () => {
     const stored = snapshot();
     stored.values.encryption_enable = true;
     stored.secrets.encryption_key = false;
     mockReply.mockResolvedValueOnce({ status: 200, data: stored });
     await mount();
-    await click('Encryption');
+    await mount('encryption');
     const toggle = host.querySelector<HTMLInputElement>('input[id$="-encryption_enable"]');
     expect(toggle?.checked).toBe(true);
     expect(toggle?.disabled).toBe(false);
@@ -132,7 +174,7 @@ test('a stored enabled encryption toggle stays operable without a key', async ()
 
 test('a pending key reveal cannot disclose into another principal', async () => {
     await mount();
-    await click('Encryption');
+    await mount('encryption');
     const pending = deferred<Reply>();
     mockReply.mockImplementation(async (path) =>
         path === 'settings/encryption-key' ? pending.promise : { status: 200, data: snapshot() },
@@ -145,7 +187,7 @@ test('a pending key reveal cannot disclose into another principal', async () => 
 
 test('a credential confirmation cannot dispatch after the principal changes', async () => {
     await mount();
-    await click('Storage & Google');
+    await mount('google');
     input('google_oauth_client_id', 'synthetic-replacement-client');
     const pending = deferred<boolean>();
     mockConfirm.mockReturnValueOnce(pending.promise);
@@ -168,7 +210,7 @@ test.each(['nonce', 'endpoint', 'capability', 'logout'])(
     'a pending credential confirmation cannot transfer after %s drift',
     async (kind) => {
         await mount();
-        await click('Storage & Google');
+        await mount('google');
         input('google_oauth_client_id', 'synthetic-replacement-client');
         const pending = deferred<boolean>();
         mockConfirm.mockReturnValueOnce(pending.promise);
@@ -191,7 +233,7 @@ test.each(['nonce', 'endpoint', 'capability', 'logout'])(
 
 test('one synchronous reservation covers duplicate submissions and the pending confirmation', async () => {
     await mount();
-    await click('Storage & Google');
+    await mount('google');
     input('google_oauth_client_id', 'synthetic-replacement-client');
     const pending = deferred<boolean>();
     mockConfirm.mockReturnValueOnce(pending.promise);
@@ -310,7 +352,7 @@ test('a malformed initial read exposes no settings form and can be retried expli
 test('a byte-valid Unicode backup key is displayed exactly and expires after one minute', async () => {
     jest.useFakeTimers();
     await mount();
-    await click('Encryption');
+    await mount('encryption');
     const key = 'é'.repeat(16);
     mockReply.mockResolvedValueOnce({ status: 200, data: { key } });
     await click('Show key for backup');
@@ -321,7 +363,7 @@ test('a byte-valid Unicode backup key is displayed exactly and expires after one
 
 test('a pending key confirmation cannot dispatch after its screen unmounts', async () => {
     await mount();
-    await click('Encryption');
+    await mount('encryption');
     const pending = deferred<boolean>();
     mockConfirm.mockReturnValueOnce(pending.promise);
     await click('Show key for backup');
@@ -336,7 +378,7 @@ test('a pending key confirmation cannot dispatch after its screen unmounts', asy
 
 test('a delayed Google connect response cannot navigate another principal', async () => {
     await mount();
-    await click('Storage & Google');
+    await mount('google');
     const pending = deferred<Reply>();
     mockReply.mockReturnValueOnce(pending.promise);
     const navigationError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -371,7 +413,7 @@ test('unmounting settings clears the management dirty flag', async () => {
 
 test('a displayed key is removed when the current context renders another principal', async () => {
     await mount();
-    await click('Encryption');
+    await mount('encryption');
     mockReply.mockResolvedValueOnce({ status: 200, data: { key: 'T'.repeat(32) } });
     await click('Show key for backup');
     expect(host.querySelector('input[id$="-revealed-key"]')).not.toBeNull();

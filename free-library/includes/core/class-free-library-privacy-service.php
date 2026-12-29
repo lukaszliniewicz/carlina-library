@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Ratings', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-ratings.php';
+}
+
 /**
  * WordPress core personal-data export and erasure callbacks for Free Library.
  *
@@ -123,6 +127,11 @@ class Free_Library_Privacy_Service {
 			'callback'               => array( __CLASS__, 'export_invitations' ),
 		);
 
+		$exporters['free-library-ratings']             = array(
+			'exporter_friendly_name' => __( 'Free Library ratings', 'free-library' ),
+			'callback'               => array( __CLASS__, 'export_ratings' ),
+		);
+
 		return $exporters;
 	}
 
@@ -180,7 +189,68 @@ class Free_Library_Privacy_Service {
 			'eraser_friendly_name' => __( 'Free Library invitations', 'free-library' ),
 			'callback'             => array( __CLASS__, 'erase_invitations' ),
 		);
+		$erasers['free-library-ratings']             = array(
+			'eraser_friendly_name' => __( 'Free Library ratings', 'free-library' ),
+			'callback'             => array( __CLASS__, 'erase_ratings' ),
+		);
 		return $erasers;
+	}
+
+	/**
+	 * Export what a person has rated for themselves, in one part.
+	 *
+	 * @param mixed $email_address Request email.
+	 * @param mixed $page Page number.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function export_ratings( $email_address, $page ) {
+		$page_result = self::normalize_page( $page );
+		if ( is_wp_error( $page_result ) ) {
+			return $page_result;
+		}
+		$user_id = self::resolve_user_id( $email_address );
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+		$ratings = 1 === $page_result ? Free_Library_Ratings::of( $user_id ) : array();
+		if ( array() === $ratings ) {
+			return self::empty_export();
+		}
+		$encoded = wp_json_encode( $ratings );
+		if ( ! is_string( $encoded ) ) {
+			return self::privacy_error();
+		}
+		$field = array(
+			'name'  => __( 'Stars by item ID', 'free-library' ),
+			'value' => $encoded,
+		);
+		return array(
+			'data' => array( self::export_item( 'free-library-ratings', __( 'Free Library ratings', 'free-library' ), 'ratings', array( $field ) ) ),
+			'done' => true,
+		);
+	}
+
+	/**
+	 * Take away what a person has rated.
+	 *
+	 * @param mixed $email_address Request email.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function erase_ratings( $email_address ) {
+		$user_id = self::resolve_user_id( $email_address );
+		if ( is_wp_error( $user_id ) || 0 === $user_id ) {
+			return is_wp_error( $user_id ) ? $user_id : self::empty_eraser();
+		}
+		$removed = Free_Library_Ratings::erase( $user_id );
+		if ( null === $removed ) {
+			return self::privacy_error();
+		}
+		return array(
+			'items_removed'  => $removed > 0,
+			'items_retained' => false,
+			'messages'       => array(),
+			'done'           => true,
+		);
 	}
 
 	/**

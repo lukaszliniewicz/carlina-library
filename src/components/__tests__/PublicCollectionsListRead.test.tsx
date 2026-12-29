@@ -16,8 +16,14 @@ jest.mock('react-router-dom', () => ({
     ),
 }));
 jest.mock('../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+const mockNotify = jest.fn();
+jest.mock('../../contexts/NotificationsContext', () => ({
+    useNotifications: () => ({ notify: mockNotify }),
+}));
+jest.mock('../../services/collectionCreation', () => ({ createCollection: jest.fn() }));
 
 import { libraryReadRequest } from '../../utils/libraryReadRequest';
+import { createCollection } from '../../services/collectionCreation';
 import PublicCollectionsList from '../PublicCollectionsList';
 import { collectionFixture } from '../collection-view/testFixture';
 import type { FreeLibrarySettings } from '../../types';
@@ -28,7 +34,7 @@ const mockedFetch =
     );
 const mockSettings: Pick<
     FreeLibrarySettings,
-    'rest_url' | 'is_logged_in' | 'user_id' | 'rest_nonce'
+    'rest_url' | 'is_logged_in' | 'user_id' | 'rest_nonce' | 'is_editor_or_admin'
 > & {
     presentation?: Pick<NonNullable<FreeLibrarySettings['presentation']>, 'catalogue_name'>;
 } = {
@@ -109,14 +115,12 @@ describe('owned public collections index', () => {
         mockSettings.presentation = { catalogue_name: 'Shared shelves' };
         mockedFetch.mockResolvedValue(page(1));
         await render();
-        expect(document.body.textContent).toContain(
-            'Explore curated groups of public resources in the Shared shelves.',
-        );
+        expect(document.body.textContent).toContain('Explore collections in the Shared shelves.');
         expect(document.body.textContent).toContain('1 collection shown');
         delete mockSettings.presentation;
         await render();
         expect(document.body.textContent).not.toContain('Shared shelves');
-        expect(document.body.textContent).not.toContain('Explore curated groups');
+        expect(document.body.textContent).not.toContain('Explore collections');
         expect(document.body.textContent).toContain('1 collection shown');
         expect(mockedFetch).toHaveBeenCalledTimes(1);
     });
@@ -130,6 +134,58 @@ describe('owned public collections index', () => {
         await render();
         expect(document.body.textContent).toContain('Saved shelves');
         expect(document.body.textContent).not.toContain('Stale context');
+    });
+    test('somebody signed in makes a collection here, and the list is read afresh around it', async () => {
+        const mockedCreate = jest.mocked(createCollection);
+        /** The dialog, which stands in a shadow of its own. */
+        const inDialog = <T extends Element>(selector: string) =>
+            Array.from(document.querySelectorAll('*')).flatMap((each) =>
+                Array.from(each.shadowRoot?.querySelectorAll<T>(selector) ?? []),
+            );
+        const name = (title: string) =>
+            act(async () => {
+                const input = required(inDialog<HTMLInputElement>('#create-collection-title')[0]);
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(
+                    input,
+                    title,
+                );
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        mockedFetch.mockResolvedValueOnce(page(1));
+        await render();
+        expect(document.body.textContent).not.toContain('New collection');
+
+        for (const [isEditor, visibility] of [
+            [false, 'private'],
+            [true, 'public'],
+        ] as const) {
+            act(() => root.unmount());
+            root = createRoot(required(document.getElementById('collections-index-test')));
+            Object.assign(mockSettings, { is_logged_in: true, user_id: 7, rest_nonce: 'n' });
+            Object.assign(mockSettings, { is_editor_or_admin: isEditor });
+            mockedFetch.mockReset();
+            mockedFetch.mockResolvedValueOnce(page(1));
+            mockedCreate.mockReset();
+            mockedCreate.mockResolvedValue({ kind: 'committed', id: 2, followup: 'complete' });
+            mockNotify.mockReset();
+            await render();
+            await act(async () => button('New collection').click());
+            await name('Plays');
+            const reread = deferred();
+            mockedFetch.mockReturnValueOnce(reread.promise);
+            await act(async () =>
+                inDialog<HTMLButtonElement>('button')
+                    .find((each) => each.textContent === 'Create collection')
+                    ?.click(),
+            );
+            expect(mockedCreate.mock.calls[0]?.[0]).toMatchObject({ title: 'Plays', visibility });
+            expect(mockNotify).toHaveBeenCalledWith(expect.any(String), 'success');
+            // What was listed stays in sight until the new list is here.
+            expect(document.body.textContent).toContain('Collection 1');
+            await act(async () => reread.resolve(page(2)));
+            expect(document.body.textContent).toContain('2 collections shown');
+        }
+        Object.assign(mockSettings, { is_editor_or_admin: false });
     });
     test('nonce refusal offers session reload without an automatic retry', async () => {
         mockedFetch.mockRejectedValue({ code: 'rest_cookie_invalid_nonce', data: { status: 403 } });

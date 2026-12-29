@@ -188,7 +188,7 @@ try {
     await goto(page, '');
     await expect(page.getByRole('heading', { level: 1, name: 'Translations' })).toBeVisible();
     await expect(page.getByText('Library Management')).toHaveCount(0);
-    await expect(page.locator('nav[aria-label="Tabs"]')).toBeHidden();
+    await expect(page.locator('nav[aria-label="Manage"]')).toHaveCount(0);
     await expect(
         page.getByRole('heading', { level: 2, name: 'Everything in Polish' }),
     ).toBeVisible();
@@ -274,7 +274,7 @@ try {
     page = staff.page;
     await goto(page, '&language=pl');
     await expect(page.getByRole('heading', { level: 1, name: 'Library Management' })).toBeVisible();
-    await expect(page.locator('nav[aria-label="Tabs"]')).toBeVisible();
+    await expect(page.locator('nav[aria-label="Manage"]')).toBeVisible();
     await page.locator('.iarf-review-filter').filter({ hasText: 'Handed in' }).click();
     await page.getByRole('link', { name: 'Sprawozdanie roczne 2025' }).click();
     await expect(page.getByText('Handed in by Ewa Kowalska')).toBeVisible();

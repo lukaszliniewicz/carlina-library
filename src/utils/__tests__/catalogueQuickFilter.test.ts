@@ -13,6 +13,7 @@ const previous: CatalogueFilterState = {
     language: 'de',
     contentLanguage: 'en',
     includeRecommendations: true,
+    drafts: '',
 };
 
 test('clearing a quick filter resets structural fields and keeps presentation intent', () => {

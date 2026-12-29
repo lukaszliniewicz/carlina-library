@@ -71,7 +71,7 @@ final class Free_Library_Source_Draft_Service {
 	 *
 	 * @param int $reservation_id Reservation.
 	 * @return array{state:'done'|'skipped'|'retry'|'unfinished',reason:string} `skipped` when it has
-	 *         moved on; `unfinished` when the draft was made and its cover is still to be recorded.
+	 *         moved on; `unfinished` when the draft was made, and its cover or its publication is still to come.
 	 */
 	public function run( int $reservation_id ): array {
 		try {
@@ -80,10 +80,14 @@ final class Free_Library_Source_Draft_Service {
 				return false === $work ? self::retry( 'read_failed' ) : self::outcome( 'skipped' );
 			}
 			$outcome = $this->attempt( $work );
-			if ( 'retry' !== $outcome['state'] || ! in_array( $work['state'], array( 'reserved', 'withdrawing' ), true ) ) {
+			if ( 'retry' === $outcome['state'] && in_array( $work['state'], array( 'reserved', 'withdrawing' ), true ) ) {
+				return $this->count_failure( $work, $outcome['reason'] );
+			}
+			if ( 'done' !== $outcome['state'] || 'withdrawing' === $work['state'] ) {
 				return $outcome;
 			}
-			return $this->count_failure( $work, $outcome['reason'] );
+			$published = $this->publish_wished( $reservation_id );
+			return 'retry' === $published['state'] && 'reserved' === $work['state'] ? array_merge( $published, array( 'state' => 'unfinished' ) ) : $published;
 		} catch ( Throwable $exception ) {
 			$this->ports['store']->cancel();
 			return self::retry( 'work_failed' );
@@ -159,7 +163,8 @@ final class Free_Library_Source_Draft_Service {
 				if ( 'applied' === $work['state'] && 'pending' === ( $work['progress']['cover'] ?? null ) ) {
 					return $this->cover( $work );
 				}
-				return self::outcome( 'skipped' );
+				// A run that died after making it left it to be published.
+				return self::outcome( 'applied' === $work['state'] && isset( $work['progress']['publish'] ) ? 'done' : 'skipped' );
 			} finally {
 				wp_set_current_user( $previous );
 			}
@@ -231,7 +236,60 @@ final class Free_Library_Source_Draft_Service {
 		if ( 'withdrawing' === $work['state'] ) {
 			return $this->leave( $work['id'], 'actor' );
 		}
-		return $this->covered( $work, 'none', null );
+		return 'pending' === ( $work['progress']['cover'] ?? null ) ? $this->covered( $work, 'none', null ) : self::outcome( 'done' );
+	}
+
+	/**
+	 * Publish a draft that somebody asked for before it was made, as that person.
+	 *
+	 * Whoever may not publish it, or a draft that is refused a few times, leaves
+	 * it a draft that says so.
+	 *
+	 * @param int $reservation_id Reservation.
+	 * @return array{state:'done'|'skipped'|'retry'|'unfinished',reason:string}
+	 */
+	private function publish_wished( int $reservation_id ): array {
+		$work = $this->ports['store']->read( $reservation_id );
+		if ( ! is_array( $work ) || 'applied' !== $work['state'] || ! isset( $work['progress']['publish'] ) || 'pending' === ( $work['progress']['cover'] ?? null ) ) {
+			return false === $work ? self::retry( 'read_failed' ) : self::outcome( 'done' );
+		}
+		$actor     = (int) $work['progress']['publish'];
+		$allowed   = get_userdata( $actor ) && true === call_user_func( $this->ports['may'], $actor );
+		$published = false;
+		if ( $allowed ) {
+			$previous = (int) get_current_user_id();
+			wp_set_current_user( $actor );
+			try {
+				$published = $this->publish( $actor, $work['item_id'] );
+			} catch ( Throwable $exception ) {
+				$published = false;
+			} finally {
+				wp_set_current_user( $previous );
+			}
+		}
+		$item  = $published ? null : $this->ports['store']->item( $work['item_id'] );
+		$left  = is_array( $item ) && 'draft' === $item['status'];
+		$again = false;
+		// Somebody published or deleted it meanwhile, or the database is the trouble.
+		$settled = false === $item ? self::retry( 'read_failed' ) : $this->settle(
+			$reservation_id,
+			'applied',
+			function ( array $locked ) use ( $allowed, $left, &$again ): bool {
+				$progress = $locked['progress'];
+				$attempts = (int) ( $progress['attempts'] ?? 0 ) + 1;
+				$again    = $left && $allowed && $attempts < self::MAX_ATTEMPTS;
+				if ( $again ) {
+					$progress['attempts'] = $attempts;
+				} else {
+					unset( $progress['publish'], $progress['attempts'] );
+					if ( $left ) {
+						$progress['reason'] = 'not_published';
+					}
+				}
+				return $this->ports['store']->save_reservation( $locked['id'], 'applied', $locked['item_id'], $progress );
+			}
+		);
+		return 'done' === $settled['state'] && $again ? self::retry( 'not_published' ) : $settled;
 	}
 
 	/**
@@ -450,6 +508,9 @@ final class Free_Library_Source_Draft_Service {
 		);
 		if ( $target > 0 ) {
 			$progress['target_item_id'] = $target;
+		} elseif ( isset( $work['progress']['publish'] ) ) {
+			// Asked for before the draft was there.
+			$progress['publish'] = (int) $work['progress']['publish'];
 		}
 		if ( $taken ) {
 			$progress['taken'] = $taken;

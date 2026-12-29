@@ -297,4 +297,14 @@ attribution_assert( false !== strpos( $token_scope['sql'], 'BINARY p_author_pare
 attribution_assert( false !== strpos( implode( "\n", $token_scope['all'] ), 'BINARY i.sharing_token = BINARY %s' ), 'the catalogue token is compared case-sensitively' );
 attribution_assert( in_array( 'AbC123', $token_scope['params'], true ), 'the token is bound unchanged' );
 
+// Drafts beside what is published: for editors, and for nobody else.
+foreach ( array( array( 9, true, true ), array( 7, true, false ), array( 0, false, false ) ) as list( $user, $is_member, $is_editor ) ) {
+	attribution_compile( $user, $is_member, $is_editor );
+	$scope = new Free_Library_Catalogue_Discovery_Scope( array( 'status' => 'with_drafts' ) );
+	$where = implode( "\n", $scope->initial_predicates()['where'] );
+	attribution_assert( $scope->is_valid(), 'the scope with drafts compiles' );
+	attribution_assert( str_contains( $where, "i.status IN ( 'publish', 'draft' )" ) === $is_editor, 'only an editor sees the drafts with the rest' );
+	attribution_assert( str_contains( $where, "'draft'" ) === $is_editor && ( $is_editor || str_contains( $where, "i.status = 'publish'" ) ), 'anybody else sees what is published' );
+}
+
 echo "Author attribution visibility passed.\n";

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "pl_PL",
-  "po_sha256": "d454a31c815832c92aa26a08f1c923f6e8589d5d046427eab09a722179525574",
+  "po_sha256": "27f16d1b192a7acc242d77093e52d9b14e3ba1c3b991a92241dbf913c256fe1d",
   "nplurals": 3,
   "entries": [
     {
@@ -4260,6 +4260,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "134c180fa1",
+      "msgctxt": null,
+      "msgid": "The rating could not be saved. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-users-controller.php",
+        "src/components/MyRating.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie udało się zapisać oceny. Spróbuj ponownie.",
+      "msgstr_plural": null
+    },
+    {
       "id": "13565fcb51",
       "msgctxt": null,
       "msgid": "The slug for the author.",
@@ -4932,6 +4946,23 @@
       ],
       "flags": [],
       "msgstr": "Spis treści wczytany.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "17a1243e1d",
+      "msgctxt": null,
+      "msgid": "You are invited to %s. Open this address to make your account:",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the library."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "Masz zaproszenie do biblioteki „%s”. Otwórz ten adres, aby założyć konto:",
       "msgstr_plural": null
     },
     {
@@ -6074,23 +6105,6 @@
         "php-format"
       ],
       "msgstr": "Przeglądaj %1$s w katalogu %2$s.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "1ccf562485",
-      "msgctxt": null,
-      "msgid": "Explore curated groups of public resources in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: configured public catalogue name."
-      ],
-      "files": [
-        "src/components/PublicCollectionsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "Przeglądaj wyselekcjonowane grupy publicznych materiałów w katalogu %s.",
       "msgstr_plural": null
     },
     {
@@ -9566,19 +9580,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "2d2dde65d9",
-      "msgctxt": null,
-      "msgid": "Home page highlights are off.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/highlights/HighlightsSection.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Wyróżnienia na stronie głównej są wyłączone.",
-      "msgstr_plural": null
-    },
-    {
       "id": "2d4c8515b4",
       "msgctxt": "translation review",
       "msgid": "Taken by %1$s until %2$s",
@@ -10816,19 +10817,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "31a7b1b1d2",
-      "msgctxt": null,
-      "msgid": "Hide this item from public catalogue lists. It will only be accessible via direct link.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/wizard/ReviewStep.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Ukryj ten element na publicznych listach katalogu. Będzie dostępny tylko przez bezpośredni link.",
-      "msgstr_plural": null
-    },
-    {
       "id": "31cc7797b6",
       "msgctxt": null,
       "msgid": "Page %1$d of %2$d",
@@ -11853,19 +11841,6 @@
       ],
       "flags": [],
       "msgstr": "Lokalizacja Biblioteki nie jest włączona.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "365dee9cf1",
-      "msgctxt": null,
-      "msgid": "Another editor changed this item. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/ItemForm.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Inny redaktor zmienił ten element. Twoja wersja robocza została zachowana. Otwórz najnowszą wersję w nowej karcie, aby porównać zmiany przed kontynuowaniem.",
       "msgstr_plural": null
     },
     {
@@ -15916,6 +15891,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "494d4a782a",
+      "msgctxt": null,
+      "msgid": "Only drafts",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/filters/FilterPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tylko wersje robocze",
+      "msgstr_plural": null
+    },
+    {
       "id": "495e1ad333",
       "msgctxt": null,
       "msgid": "Explore related translations and editions.",
@@ -17217,6 +17205,37 @@
       ]
     },
     {
+      "id": "4f7e83106d",
+      "msgctxt": null,
+      "msgid": "My rating",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/Browse.tsx",
+        "src/components/MyRating.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Moja ocena",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4f8a46b8f4",
+      "msgctxt": null,
+      "msgid": "The people whose work is in the %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the library."
+      ],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Osoby, których prace są w katalogu %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "4f8fb56a70",
       "msgctxt": null,
       "msgid": "%d contributor",
@@ -18138,19 +18157,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "53dd5f4b25",
-      "msgctxt": null,
-      "msgid": "DRAFT",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/ItemCard.tsx"
-      ],
-      "flags": [],
-      "msgstr": "WERSJA ROBOCZA",
-      "msgstr_plural": null
-    },
-    {
       "id": "53e8bf64b9",
       "msgctxt": null,
       "msgid": "Line length",
@@ -18548,23 +18554,6 @@
       ],
       "flags": [],
       "msgstr": "Spis treści i notatki",
-      "msgstr_plural": null
-    },
-    {
-      "id": "5624420c42",
-      "msgctxt": null,
-      "msgid": "Browse contributors whose work is publicly available in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: configured public catalogue name."
-      ],
-      "files": [
-        "src/components/AuthorsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "Przeglądaj współtwórców, których prace są publicznie dostępne w katalogu %s.",
       "msgstr_plural": null
     },
     {
@@ -26376,23 +26365,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "79a607492b",
-      "msgctxt": null,
-      "msgid": "you are invited to %s. Open this address to make your account:",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: name of the library."
-      ],
-      "files": [
-        "free-library/includes/services/class-free-library-invitations.php"
-      ],
-      "flags": [
-        "php-format"
-      ],
-      "msgstr": "masz zaproszenie do biblioteki „%s”. Otwórz ten adres, aby założyć konto:",
-      "msgstr_plural": null
-    },
-    {
       "id": "79adcf2c51",
       "msgctxt": null,
       "msgid": "Term deleted successfully.",
@@ -28239,6 +28211,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8190d45e60",
+      "msgctxt": null,
+      "msgid": "Personal ratings are switched off in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-users-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Własne oceny są w tej bibliotece wyłączone.",
+      "msgstr_plural": null
+    },
+    {
       "id": "8195c1caa5",
       "msgctxt": null,
       "msgid": "Copy Text",
@@ -28713,6 +28698,19 @@
       ],
       "flags": [],
       "msgstr": "Przetłumaczony dokument (plik starszego typu)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "83d7ebfd1e",
+      "msgctxt": null,
+      "msgid": "The collection was created. It is yours alone, and you find it in My Library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/collections/NewCollection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kolekcja została utworzona. Widzisz ją tylko Ty; znajdziesz ją w Mojej bibliotece.",
       "msgstr_plural": null
     },
     {
@@ -29281,6 +29279,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "86d1d70807",
+      "msgctxt": null,
+      "msgid": "The collection was created. Add works to it from their menu, or in My Library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/collections/NewCollection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kolekcja została utworzona. Dodawaj do niej pozycje z ich menu albo w Mojej bibliotece.",
+      "msgstr_plural": null
+    },
+    {
       "id": "870815115c",
       "msgctxt": null,
       "msgid": "The author relationships could not be cleaned up.",
@@ -29751,6 +29762,19 @@
       ],
       "flags": [],
       "msgstr": "Wyjdź z pełnego ekranu",
+      "msgstr_plural": null
+    },
+    {
+      "id": "897edcbceb",
+      "msgctxt": null,
+      "msgid": "Leave them out",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/filters/FilterPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Pomiń je",
       "msgstr_plural": null
     },
     {
@@ -30775,19 +30799,6 @@
         "js-format"
       ],
       "msgstr": "%1$s podaje %2$s, a element %3$s",
-      "msgstr_plural": null
-    },
-    {
-      "id": "8e5ea50989",
-      "msgctxt": null,
-      "msgid": "Tabs",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/Manage.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Karty",
       "msgstr_plural": null
     },
     {
@@ -35271,6 +35282,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a39100e313",
+      "msgctxt": null,
+      "msgid": "Leave this item out of the lists in the catalogue. It then opens only with its address.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Pomiń ten element na listach katalogu. Otworzy się wtedy tylko pod swoim adresem.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a3b00c4cc7",
       "msgctxt": null,
       "msgid": "The contents exceed the limits for a complete response.",
@@ -38261,19 +38285,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b0b52ce074",
-      "msgctxt": null,
-      "msgid": "You are here",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderContents.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Jesteś tutaj",
-      "msgstr_plural": null
-    },
-    {
       "id": "b0c693b89e",
       "msgctxt": "translation review",
       "msgid": "Taken",
@@ -38940,19 +38951,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b41642afb6",
-      "msgctxt": null,
-      "msgid": "Anyone can view your library bookmarks and contributions.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Każdy może wyświetlić Twoje zakładki biblioteczne i dodane przez Ciebie materiały.",
-      "msgstr_plural": null
-    },
-    {
       "id": "b41d8f8d2b",
       "msgctxt": null,
       "msgid": "The working reader source changed.",
@@ -39067,6 +39065,19 @@
       ],
       "flags": [],
       "msgstr": "Agent, na podstawie pierwszych stron",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b48ff15bbf",
+      "msgctxt": null,
+      "msgid": "As set for the whole library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Jak ustawiono dla całej biblioteki",
       "msgstr_plural": null
     },
     {
@@ -39404,6 +39415,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b658d5b983",
+      "msgctxt": null,
+      "msgid": "Whoever can open this library sees your saved books and what you added.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/SettingsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Każdy, kto może otworzyć tę bibliotekę, widzi Twoje zapisane książki i to, co dodano z Twojego konta.",
+      "msgstr_plural": null
+    },
+    {
       "id": "b669cea4e6",
       "msgctxt": null,
       "msgid": "When (optional)",
@@ -39699,6 +39723,19 @@
       ],
       "flags": [],
       "msgstr": "Lokalizator JSON",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b7cba9576d",
+      "msgctxt": null,
+      "msgid": "No comments yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/comments/CommentsSection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie ma jeszcze komentarzy.",
       "msgstr_plural": null
     },
     {
@@ -40843,6 +40880,19 @@
       ],
       "flags": [],
       "msgstr": "Oznaczenie strony w druku (opcjonalnie)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bd8ee167a3",
+      "msgctxt": null,
+      "msgid": "Look through the steps before this one, then save.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Przejrzyj wcześniejsze kroki, a potem zapisz.",
       "msgstr_plural": null
     },
     {
@@ -44206,6 +44256,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ce6bac709e",
+      "msgctxt": null,
+      "msgid": "Explore collections in the %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: configured public catalogue name."
+      ],
+      "files": [
+        "src/components/PublicCollectionsList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Przeglądaj kolekcje w katalogu %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ce6c3c4854",
       "msgctxt": null,
       "msgid": "Membership changes require bounded positive item IDs.",
@@ -45850,19 +45917,6 @@
       ],
       "flags": [],
       "msgstr": "Biblioteka: profil i zakładki",
-      "msgstr_plural": null
-    },
-    {
-      "id": "d62186696f",
-      "msgctxt": null,
-      "msgid": "Default (Public)",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/wizard/ReviewStep.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Domyślny (publiczny)",
       "msgstr_plural": null
     },
     {
@@ -51010,16 +51064,16 @@
       "msgstr_plural": null
     },
     {
-      "id": "ee9f67e84c",
+      "id": "ee98e6f6ff",
       "msgctxt": null,
-      "msgid": "No comments yet. Be the first to share your thoughts!",
+      "msgid": "Show them too",
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "src/components/comments/CommentsSection.tsx"
+        "src/components/filters/FilterPanel.tsx"
       ],
       "flags": [],
-      "msgstr": "Nie ma jeszcze komentarzy. Dodaj pierwszą opinię!",
+      "msgstr": "Pokaż je także",
       "msgstr_plural": null
     },
     {
@@ -51522,6 +51576,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f126bfbf11",
+      "msgctxt": null,
+      "msgid": "This item was changed elsewhere in the meantime. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/ItemForm.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ten element został w międzyczasie zmieniony gdzie indziej. Twoja wersja robocza została tu zachowana. Otwórz najnowszą wersję w nowej karcie, aby porównać zmiany przed kontynuowaniem.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f137f0cf07",
       "msgctxt": null,
       "msgid": "The app gets a password of its own. It opens the books you can read here, not your account.",
@@ -51667,6 +51734,23 @@
       ],
       "flags": [],
       "msgstr": "Nie ma jeszcze żadnych linków.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f2018ced72",
+      "msgctxt": null,
+      "msgid": "My rating: %d of 5",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: stars that the reader gave this item, 1 to 5."
+      ],
+      "files": [
+        "src/components/MyRating.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Moja ocena: %d z 5",
       "msgstr_plural": null
     },
     {
@@ -53314,19 +53398,6 @@
       ],
       "flags": [],
       "msgstr": "Część tego jest w zadaniu",
-      "msgstr_plural": null
-    },
-    {
-      "id": "f9e74cb32c",
-      "msgctxt": null,
-      "msgid": "You are about to submit this item. Please verify all details in previous steps.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/wizard/ReviewStep.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Za chwilę prześlesz ten element. Sprawdź wszystkie dane z poprzednich kroków.",
       "msgstr_plural": null
     },
     {

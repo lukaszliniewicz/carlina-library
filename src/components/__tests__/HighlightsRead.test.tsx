@@ -28,7 +28,11 @@ const mockSettings: FreeLibrarySettings = {
 };
 const mockNotify = jest.fn();
 const changed = jest.fn();
-jest.mock('../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+const mockTell = jest.fn();
+jest.mock('../../contexts/SettingsContext', () => ({
+    useSettings: () => mockSettings,
+    useChangeSettings: () => mockTell,
+}));
 jest.mock('../../contexts/NotificationsContext', () => ({
     useNotifications: () => ({ notify: mockNotify }),
 }));
@@ -177,13 +181,16 @@ test('malformed bootstrap settings permit a checked REST refresh', async () => {
     expect(host.textContent).toContain('Admitted highlight card');
 });
 
-test('an explicitly disabled valid bootstrap retains the no-request path', async () => {
-    mockSettings.is_editor_or_admin = false;
-    mockSettings.highlight_settings = { ...settings, enabled: false };
-    await mount(<HighlightsSection />);
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(host.textContent).toBe('');
-});
+test.each([false, true])(
+    'switched off, nothing is asked for or said (editor: %p)',
+    async (editor) => {
+        mockSettings.is_editor_or_admin = editor;
+        mockSettings.highlight_settings = { ...settings, enabled: false };
+        await mount(<HighlightsSection />);
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(host.textContent).toBe('');
+    },
+);
 
 test('an edit response cannot publish another session’s pending selection', async () => {
     let complete: (value: unknown) => void = () => {

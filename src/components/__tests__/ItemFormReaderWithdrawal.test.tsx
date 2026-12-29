@@ -256,7 +256,7 @@ describe('reader withdrawal revision adoption', () => {
 
             expect(text('offer')).toBe('23:null:2301,2302');
             expect(mount.querySelector('[role="alert"]')?.textContent).toContain(
-                'Another editor changed this item',
+                'This item was changed elsewhere',
             );
             await clickByText('Save Changes');
             expect(fullSaves).toHaveLength(0);

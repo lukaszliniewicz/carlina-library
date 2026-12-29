@@ -173,23 +173,20 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
     const location = locatorLabel !== readingFormatLabel(placeFormat) ? locatorLabel : '';
 
     return (
-        <section
-            aria-label={__('Read', 'free-library')}
-            className="fl-item-read-panel rounded-xl border fl-border-border fl-bg-surface p-3 sm:p-5"
-        >
+        <section aria-label={__('Read', 'free-library')} className="fl-item-read-panel mb-6">
             {continueTarget ? (
                 <>
                     <Link
                         to={readOn ? readerPath(readOn.copy) : listenPath(continueTarget.copy)}
-                        className="block rounded-lg fl-bg-action px-4 py-3 fl-text-on-action hover:fl-bg-action-hover sm:px-5"
+                        className="group block max-w-2xl rounded-lg border fl-border-control-border fl-bg-surface px-4 py-3 transition-colors hover:fl-border-action hover:fl-bg-sunken sm:px-5"
                     >
                         <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-                            <span className="text-lg font-bold">
+                            <span className="text-lg font-bold fl-text-text group-hover:fl-text-link">
                                 {readOn
                                     ? __('Continue reading', 'free-library')
                                     : __('Continue listening', 'free-library')}
                             </span>
-                            <span className="text-sm">
+                            <span className="text-sm fl-text-muted">
                                 {[
                                     ...(readOn ? [readOn.copy.format] : []),
                                     location || `${Math.round(continueTarget.percent)}%`,
@@ -198,11 +195,10 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                         </span>
                         <span
                             aria-hidden="true"
-                            className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-current/30"
+                            className="mt-2.5 block h-1.5 overflow-hidden rounded-full fl-bg-sunken"
                         >
-                            {/* The bar takes the button's own text colour, light or dark. */}
                             <span
-                                className="block h-1.5 rounded-full bg-current"
+                                className="block h-1.5 rounded-full fl-bg-action"
                                 style={{ width: `${continueTarget.percent}%` }}
                             />
                         </span>
@@ -249,19 +245,23 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                     )}
                 </>
             ) : (
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2.5 sm:gap-3">
+                <div
+                    className={`grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2.5 sm:gap-3 ${
+                        copies.tiles.length + (recording ? 1 : 0) === 1 ? 'sm:max-w-md' : ''
+                    }`}
+                >
                     {copies.tiles.map((copy) => (
                         <Link
                             key={copy.id}
                             to={readerPath(copy)}
-                            className="flex items-start gap-3 rounded-lg border-[1.5px] fl-border-action fl-bg-info-surface px-4 py-3.5 hover:fl-bg-selection sm:px-5"
+                            className="group flex items-start gap-3 rounded-lg border fl-border-control-border fl-bg-surface px-4 py-3.5 transition-colors hover:fl-border-action hover:fl-bg-sunken sm:px-5"
                         >
                             <Icon
                                 name={copy.format === 'PDF' ? 'pdf' : 'book-alt'}
                                 className="mt-0.5 text-xl fl-text-link"
                             />
                             <span className="flex min-w-0 flex-col">
-                                <span className="text-base font-bold fl-text-link sm:text-lg">
+                                <span className="text-base font-bold fl-text-text group-hover:fl-text-link sm:text-lg">
                                     {copies.tiles.length > 1
                                         ? readLabel(copy)
                                         : __('Read', 'free-library')}
@@ -287,11 +287,11 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                     {recording && (
                         <Link
                             to={listenPath(recording)}
-                            className="flex items-start gap-3 rounded-lg border-[1.5px] fl-border-action fl-bg-info-surface px-4 py-3.5 hover:fl-bg-selection sm:px-5"
+                            className="group flex items-start gap-3 rounded-lg border fl-border-control-border fl-bg-surface px-4 py-3.5 transition-colors hover:fl-border-action hover:fl-bg-sunken sm:px-5"
                         >
                             <Icon name={Headphones} className="mt-0.5 text-xl fl-text-link" />
                             <span className="flex min-w-0 flex-col">
-                                <span className="text-base font-bold fl-text-link sm:text-lg">
+                                <span className="text-base font-bold fl-text-text group-hover:fl-text-link sm:text-lg">
                                     {__('Listen', 'free-library')}
                                 </span>
                                 <span className="text-sm fl-text-muted">

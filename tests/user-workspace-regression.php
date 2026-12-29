@@ -456,6 +456,10 @@ function free_library_can_user_access_item( $item, $operation, $share_token = ''
     }
     return Free_Library_Policy_Service::allows_legacy_item_access( $item, $operation, $share_token );
 }
+function is_multisite() { return false; }
+function get_option( $name, $fallback = false ) {
+    return $GLOBALS['user_workspace_options'][ $name ] ?? $fallback;
+}
 function get_user_meta( $user_id, $key, $single = false ) {
     return $GLOBALS['user_workspace_meta'][ (int) $user_id ][ $key ] ?? '';
 }
@@ -644,13 +648,15 @@ user_workspace_assert( 0 === preg_match( '/\$share_token/', $listing_source ), '
 $expected_routes = array(
     array( '/users/(?P<id>[\d]+)/bookmarks', WP_REST_Server::READABLE, 'get_user_bookmarks', '__return_true' ),
 	array( '/users/me/bookmarks/(?P<item_id>[\d]+)', 'PUT', 'set_bookmark', 'check_logged_in' ),
+	array( '/users/me/ratings', WP_REST_Server::READABLE, 'get_ratings', 'check_logged_in' ),
+	array( '/users/me/ratings/(?P<item_id>[\d]+)', 'PUT', 'set_rating', 'check_logged_in' ),
     array( '/users/me/settings', WP_REST_Server::READABLE, 'get_settings', 'check_logged_in' ),
     array( '/users/me/settings', WP_REST_Server::CREATABLE, 'update_settings', 'check_logged_in' ),
 );
 $actual_routes = array_map( static function( $route ) {
     return array( $route['route'], $route['method'], $route['callback'], $route['permission'] );
 }, $GLOBALS['user_workspace_routes'] );
-user_workspace_assert( $expected_routes === $actual_routes, 'user-workspace-registers-the-exact-four-route-handlers' );
+user_workspace_assert( $expected_routes === $actual_routes, 'user-workspace-registers-the-exact-six-route-handlers' );
 
 if ( '' !== $user_workspace_lms_scenario ) {
     user_workspace_reset();
@@ -1024,6 +1030,23 @@ user_workspace_assert( '' === $response->data['profile_sharing_token'] && ! isse
 $response = $controller->update_settings( new User_Workspace_Request( array( 'profile_visibility' => 'public' ) ) );
 user_workspace_assert( $response instanceof WP_REST_Response && 'public' === $response->data['profile_visibility'], 'user-workspace-accepts-public-profile-visibility' );
 user_workspace_assert( '' === $response->data['profile_sharing_token'] && array() !== $GLOBALS['user_workspace_meta_deletes'], 'user-workspace-public-profile-revokes-an-earlier-token' );
+
+// One's own stars.
+user_workspace_reset();
+$response = $controller->get_ratings();
+user_workspace_assert( user_workspace_error_is( $response, 'ratings_off', 409 ), 'user-workspace-ratings-are-off-until-switched-on' );
+$rate = static fn( int $item, int $stars ) => $controller->set_rating( new User_Workspace_Request( array( 'item_id' => $item, 'stars' => $stars ) ) );
+user_workspace_assert( user_workspace_error_is( $rate( 11, 4 ), 'ratings_off', 409 ) && array() === $GLOBALS['user_workspace_meta_updates'], 'user-workspace-ratings-off-keeps-nothing' );
+$GLOBALS['user_workspace_options']['free_library_personal_ratings'] = 'on';
+$GLOBALS['wpdb']->items = array(
+	11 => (object) array( 'id' => 11, 'status' => 'publish', 'accessible' => true ),
+	12 => (object) array( 'id' => 12, 'status' => 'publish', 'accessible' => false ),
+);
+$response = $rate( 11, 4 );
+user_workspace_assert( $response instanceof WP_REST_Response && array( 'item_id' => 11, 'stars' => 4 ) === $response->data && '4' === $GLOBALS['user_workspace_meta'][7]['_free_library_rating_11'], 'user-workspace-keeps-the-stars-of-the-current-person' );
+user_workspace_assert( user_workspace_error_is( $rate( 12, 4 ), 'rest_not_found', 404 ) && user_workspace_error_is( $rate( 404, 4 ), 'rest_not_found', 404 ), 'user-workspace-does-not-rate-what-the-person-does-not-see' );
+user_workspace_assert( $rate( 12, 0 ) instanceof WP_REST_Response && $rate( 11, 0 ) instanceof WP_REST_Response && ! isset( $GLOBALS['user_workspace_meta'][7]['_free_library_rating_11'] ), 'user-workspace-takes-stars-away-from-any-work' );
+unset( $GLOBALS['user_workspace_options']['free_library_personal_ratings'] );
 
 foreach ( array(
     'owned-ready',

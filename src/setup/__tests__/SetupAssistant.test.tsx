@@ -3699,7 +3699,7 @@ describe('setup assistant', () => {
                 '#free-library-setup-public-catalogue-name',
             )?.value,
         ).toBe('');
-        expect(unconfiguredMount.textContent).toContain('never filled from it automatically');
+        expect(unconfiguredMount.textContent).toContain('never filled in from it');
         expect(
             unconfiguredMount.querySelector<HTMLInputElement>('#free-library-setup-name')?.value,
         ).toBe('Existing Library');
@@ -3738,7 +3738,7 @@ describe('setup assistant', () => {
             'Existing Library',
         );
         expect(mount.textContent).toContain('Explore setup presets');
-        expect(mount.textContent).toContain('could not load the public catalogue copy');
+        expect(mount.textContent).toContain('heading and description could not be loaded');
         expect(mount.textContent).not.toContain('private persistence detail');
         expect(mount.querySelector('#free-library-setup-public-catalogue-name')).toBeNull();
 
@@ -3878,7 +3878,7 @@ describe('setup assistant', () => {
                 ?.click(),
         );
         await settle();
-        expect(errorMount.textContent).toContain('public catalogue copy could not be saved');
+        expect(errorMount.textContent).toContain('heading and description could not be saved');
         expect(errorMount.textContent).not.toContain('private_database_code');
         expect(errorMount.textContent).not.toContain('secret provider detail');
     });
@@ -3927,7 +3927,7 @@ describe('setup assistant', () => {
             mount.querySelector<HTMLInputElement>('#free-library-setup-public-catalogue-name')
                 ?.value,
         ).toBe('Conflict-safe draft');
-        expect(mount.textContent).toContain('public-copy draft is still present');
+        expect(mount.textContent).toContain('Your draft is still here');
         expect(mount.textContent).toContain('Public copy revision:');
         expect(
             mount.querySelector('#free-library-setup-public-presentation-revision')?.textContent,
@@ -4157,7 +4157,7 @@ describe('setup assistant', () => {
         const notices =
             document.querySelector('[data-free-library-notifications="true"]')?.shadowRoot
                 ?.textContent || '';
-        expect(notices).not.toContain('Public catalogue copy saved.');
+        expect(notices).not.toContain('Heading and description saved.');
     });
 
     test('keeps the save control disabled while a save is pending', async () => {

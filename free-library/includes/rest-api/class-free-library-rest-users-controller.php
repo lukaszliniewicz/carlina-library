@@ -1,6 +1,6 @@
 <?php
 /**
- * Profile reads, settings and explicit bookmark state.
+ * Profile reads, settings, explicit bookmark state and a person's own ratings.
  *
  * @package FreeLibrary
  */
@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'Free_Library_Sharing_Token' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-sharing-token.php';
+}
+if ( ! class_exists( 'Free_Library_Ratings', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-ratings.php';
 }
 
 /** Current-principal writes and privacy-filtered profile reads. */
@@ -71,6 +74,43 @@ class Free_Library_REST_Users_Controller {
 							'validate_callback' => static function ( $value ) {
 								return is_bool( $value );
 							},
+						),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/me/ratings',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_ratings' ),
+					'permission_callback' => array( $this, 'check_logged_in' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/me/ratings/(?P<item_id>[\d]+)',
+			array(
+				array(
+					'methods'             => 'PUT',
+					'callback'            => array( $this, 'set_rating' ),
+					'permission_callback' => array( $this, 'check_logged_in' ),
+					'args'                => array(
+						'item_id' => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+						),
+						'stars'   => array(
+							'description' => __( 'One to five, or 0 to take the rating away.', 'free-library' ),
+							'required'    => true,
+							'type'        => 'integer',
+							'minimum'     => 0,
+							'maximum'     => Free_Library_Ratings::MOST,
 						),
 					),
 				),
@@ -157,19 +197,9 @@ class Free_Library_REST_Users_Controller {
 		}
 
 		if ( $is_bookmarked ) {
-			$item = $this->get_bookmark_item( $item_id );
-			if ( is_wp_error( $item ) ) {
-				return $item;
-			}
-			$share_token = free_library_get_request_share_token( $request );
-			if (
-				! $item
-				|| ( 'publish' !== (string) $item->status && ! free_library_user_can_edit_item( $item ) )
-				|| ! function_exists( 'free_library_can_user_access_item' )
-				|| ! class_exists( 'Free_Library_Policy_Service', false )
-				|| empty( Free_Library_Policy_Service::decide_item_metadata_view( $item, $share_token )['allowed'] )
-			) {
-				return new WP_Error( 'rest_not_found', __( 'Library item not found.', 'free-library' ), array( 'status' => 404 ) );
+			$seen = $this->check_item_seen( $item_id, $request );
+			if ( is_wp_error( $seen ) ) {
+				return $seen;
 			}
 		}
 
@@ -185,6 +215,80 @@ class Free_Library_REST_Users_Controller {
 			),
 			200
 		);
+	}
+
+	/**
+	 * Whether the current person sees this work, and so may keep it or rate it.
+	 *
+	 * @param int             $item_id Work.
+	 * @param WP_REST_Request $request Request that may carry a sharing token.
+	 * @return true|WP_Error
+	 */
+	private function check_item_seen( int $item_id, $request ): true|WP_Error {
+		$item = $this->get_bookmark_item( $item_id );
+		if ( is_wp_error( $item ) ) {
+			return $item;
+		}
+		$share_token = free_library_get_request_share_token( $request );
+		if (
+			! $item
+			|| ( 'publish' !== (string) $item->status && ! free_library_user_can_edit_item( $item ) )
+			|| ! function_exists( 'free_library_can_user_access_item' )
+			|| ! class_exists( 'Free_Library_Policy_Service', false )
+			|| empty( Free_Library_Policy_Service::decide_item_metadata_view( $item, $share_token )['allowed'] )
+		) {
+			return new WP_Error( 'rest_not_found', __( 'Library item not found.', 'free-library' ), array( 'status' => 404 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * What the current person has rated. Nobody else can ask for it.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_ratings(): WP_REST_Response|WP_Error {
+		if ( ! Free_Library_Ratings::are_used() ) {
+			return $this->ratings_off();
+		}
+		// An object also when it is empty or its numbers run from 0.
+		return new WP_REST_Response( array( 'ratings' => (object) Free_Library_Ratings::of( get_current_user_id() ) ), 200 );
+	}
+
+	/**
+	 * Keep the current person's stars for a work.
+	 *
+	 * @param WP_REST_Request $request Work and stars.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function set_rating( $request ): WP_REST_Response|WP_Error {
+		if ( ! Free_Library_Ratings::are_used() ) {
+			return $this->ratings_off();
+		}
+		$item_id = (int) ( $request->get_url_params()['item_id'] ?? 0 );
+		$stars   = (int) $request->get_param( 'stars' );
+		// Taking one's stars away stays possible for a work one no longer sees.
+		if ( $stars > 0 ) {
+			$seen = $this->check_item_seen( $item_id, $request );
+			if ( is_wp_error( $seen ) ) {
+				return $seen;
+			}
+		}
+		if ( ! Free_Library_Ratings::set( get_current_user_id(), $item_id, $stars ) ) {
+			return new WP_Error( 'rating_not_saved', __( 'The rating could not be saved. Please try again.', 'free-library' ), array( 'status' => 500 ) );
+		}
+		return new WP_REST_Response(
+			array(
+				'item_id' => $item_id,
+				'stars'   => $stars,
+			),
+			200
+		);
+	}
+
+	/** The answer where nobody can rate anything. */
+	private function ratings_off(): WP_Error {
+		return new WP_Error( 'ratings_off', __( 'Personal ratings are switched off in this library.', 'free-library' ), array( 'status' => 409 ) );
 	}
 
 	/**

@@ -33,6 +33,7 @@ if ( ! class_exists( 'Free_Library_Author_Profile_Input', false ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-recommendations.php';
+require_once __DIR__ . '/class-free-library-ratings.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-youtube-alias-retirement.php';
 require_once __DIR__ . '/class-free-library-item-type-proof.php';
 
@@ -5469,6 +5470,8 @@ class Free_Library_Item_Write_Service {
 					'entity_id'   => $item_id,
 				),
 			),
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The key names one work, and its index is used.
+			array( $wpdb->usermeta, array( 'meta_key' => Free_Library_Ratings::key( $item_id ) ) ),
 		);
 		foreach ( $dependent_deletes as [ $table, $where ] ) {
 			if ( false === $wpdb->delete( $table, $where ) ) {

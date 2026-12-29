@@ -3,6 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useNotifications } from '../../contexts/NotificationsContext';
+import { useChangeSettings } from '../../contexts/SettingsContext';
 import {
     announceHighlightChange,
     DEFAULT_HIGHLIGHT_SETTINGS,
@@ -27,6 +28,7 @@ const SEARCH_PAGE_SIZE = 12;
 
 export default function HighlightManager({ onClose }: HighlightManagerProps) {
     const { notify } = useNotifications();
+    const tellThePage = useChangeSettings();
     const { context, current, refuse, valid } = useHighlightOwner();
     const [settings, setSettings] = useState<HighlightSettings>(DEFAULT_HIGHLIGHT_SETTINGS);
     const [items, setItems] = useState<HighlightItem[]>([]);
@@ -235,6 +237,7 @@ export default function HighlightManager({ onClose }: HighlightManagerProps) {
             dirtyRef.current = false;
             setDirty(false);
             setDiscardPrompt(false);
+            tellThePage({ highlight_settings: desired });
             announceHighlightChange();
             if (activeSave.current !== controller || !current()) return;
             notify(__('Highlight settings saved.', 'free-library'), 'success');

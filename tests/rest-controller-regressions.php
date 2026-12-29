@@ -3780,7 +3780,7 @@ rest_controller_regression_assert(
 );
 rest_controller_regression_assert(
 	isset( $collection_params['orderby'], $collection_params['order'], $collection_params['tags'], $collection_params['is_recommendation'], $collection_params['bp_group_id'] )
-	&& array( 'date_created', 'title', 'author', 'menu_order', 'search_relevance' ) === $collection_params['orderby']['enum']
+	&& array( 'date_created', 'title', 'author', 'menu_order', 'search_relevance', 'my_rating' ) === $collection_params['orderby']['enum']
 	&& array( 'asc', 'desc' ) === $collection_params['order']['enum'],
 	'The public item list schema registers every selector the read service consumes.'
 );

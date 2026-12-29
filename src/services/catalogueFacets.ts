@@ -1,3 +1,5 @@
+import type { DraftsChoice } from '../utils/catalogueMetadata';
+
 export interface FacetValue {
     value: string;
     count: number;
@@ -16,6 +18,7 @@ interface DiscoveryFilters {
     language: string;
     contentLanguage: string;
     includeRecommendations: boolean;
+    drafts: DraftsChoice;
 }
 
 /** One browser-side specification for both list and facet requests. */
@@ -37,6 +40,7 @@ export function catalogueDiscoveryParams(
     if (localization && filters.contentLanguage) params.set('lang', filters.contentLanguage);
     if (recommendations) params.set('is_recommendation', '1');
     else if (!filters.includeRecommendations) params.set('is_recommendation', '0');
+    if (filters.drafts) params.set('status', filters.drafts === 'only' ? 'draft' : 'with_drafts');
     return params;
 }
 

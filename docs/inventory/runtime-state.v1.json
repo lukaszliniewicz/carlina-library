@@ -4655,6 +4655,17 @@
         "anchor": "Free_Library_Comment_Policy::mode"
       }
     },
+    "free_library_personal_ratings": {
+      "domain": "behavioral_configuration",
+      "type": "string",
+      "sensitivity": "behavioral",
+      "public_exposure": "public_runtime",
+      "legacy_default": "",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-ratings.php",
+        "anchor": "Free_Library_Ratings::are_used"
+      }
+    },
     "free_library_hide_catalogue_intro": {
       "domain": "behavioral_configuration",
       "type": "boolean",
@@ -5057,6 +5068,16 @@
       "source": {
         "path": "free-library/includes/core/class-free-library-bookmark-service.php",
         "anchor": "Free_Library_Bookmark_Service"
+      }
+    },
+    {
+      "key": "_free_library_rating_",
+      "classification": "personal_research_state",
+      "public_exposure": "none",
+      "protected_transport": "authenticated_current_user_rest",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-ratings.php",
+        "anchor": "Free_Library_Ratings"
       }
     },
     {
@@ -6314,6 +6335,28 @@
           "route_template": "/users/me/bookmarks/(?P<item_id>[\\d]+)",
           "method": "PUT",
           "callback": "set_bookmark",
+          "permission_callback": "check_logged_in",
+          "controller": "Free_Library_REST_Users_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-users-controller.php",
+            "anchor": "Free_Library_REST_Users_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/users/me/ratings",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_ratings",
+          "permission_callback": "check_logged_in",
+          "controller": "Free_Library_REST_Users_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-users-controller.php",
+            "anchor": "Free_Library_REST_Users_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/users/me/ratings/(?P<item_id>[\\d]+)",
+          "method": "PUT",
+          "callback": "set_rating",
           "permission_callback": "check_logged_in",
           "controller": "Free_Library_REST_Users_Controller",
           "source": {

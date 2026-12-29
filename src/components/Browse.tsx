@@ -31,6 +31,7 @@ import {
     readHighlightsSeed,
 } from '../utils/cataloguePageRead';
 import { useSettings } from '../contexts/SettingsContext';
+import { recommendationsAreUsed } from '../utils/recommendationsUse';
 import Icon from './Icon';
 import { CatalogueResultsSkeleton } from './ui/Skeleton';
 import SearchField from './ui/SearchField';
@@ -53,6 +54,9 @@ import { queryHighlightTerms } from '../utils/searchText';
 import { documentNavigation } from '../utils/documentNavigation';
 import { listingLanguageTarget, prefixedListingLanguage } from '../utils/prefixedRoute';
 
+const readDraftsChoice = (value: string | null): FilterState['drafts'] =>
+    value === 'with' || value === 'only' ? value : '';
+
 interface BrowseProps {
     initialData?: unknown;
     isRecommendationView?: boolean;
@@ -70,6 +74,8 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
     // not ?lang or a stored choice, names the language shown.
     const listingPrefix = isRecommendationView ? '' : prefixedListingLanguage();
     const [searchParams, setSearchParams] = useSearchParams();
+    const usesRecommendations = recommendationsAreUsed(settings);
+    const mayListDrafts = settings.is_editor_or_admin === true && !isRecommendationView;
     const bootstrapLanguageCodes = useMemo<string[]>(
         () =>
             Array.isArray(settings?.languages)
@@ -114,9 +120,18 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
             language: searchParams.get('available_in') || searchParams.get('language') || '',
             contentLanguage: listingPrefix || searchParams.get('lang') || preferredLanguage,
             includeRecommendations:
-                isRecommendationView || searchParams.get('include_recommendations') === '1',
+                isRecommendationView ||
+                (usesRecommendations && searchParams.get('include_recommendations') === '1'),
+            drafts: mayListDrafts ? readDraftsChoice(searchParams.get('drafts')) : '',
         }),
-        [searchParams, isRecommendationView, preferredLanguage, listingPrefix],
+        [
+            searchParams,
+            isRecommendationView,
+            usesRecommendations,
+            preferredLanguage,
+            listingPrefix,
+            mayListDrafts,
+        ],
     );
     // Router navigation may render asynchronously. Keep consecutive user actions
     // based on the most recently requested selection rather than a stale closure.
@@ -153,6 +168,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                         : '',
                 include_recommendations:
                     next.includeRecommendations && !isRecommendationView ? '1' : '',
+                drafts: next.drafts,
             };
             params.delete('s'); // WordPress reserves s for the site-wide search.
             params.delete('language');
@@ -339,6 +355,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
         enabled:
             activeKeyword.trim() !== '' &&
             filters.searchIn !== 'description' &&
+            filters.drafts !== 'only' &&
             !isRecommendationView,
         keepLast: true,
     });
@@ -420,6 +437,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
         filters.category,
         filters.language,
         filters.includeRecommendations && !isRecommendationView,
+        filters.drafts,
     ].filter(Boolean).length;
 
     const renderBrowseOptions = (variant: 'mobile' | 'desktop') => {
@@ -459,6 +477,11 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                             </option>
                             <option value="title-asc">{__('Title (A-Z)', 'free-library')}</option>
                             <option value="title-desc">{__('Title (Z-A)', 'free-library')}</option>
+                            {settings.personal_ratings && (
+                                <option value="my_rating-desc">
+                                    {__('My rating', 'free-library')}
+                                </option>
+                            )}
                         </select>
                         <Icon
                             name="arrow-down-alt2"
@@ -512,6 +535,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                     category: '',
                     language: '',
                     includeRecommendations: isRecommendationView,
+                    drafts: '',
                 }))
             }
             languageLabels={languageLabels}
@@ -532,6 +556,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
             filters={filters}
             onChange={handleFilterChange}
             isRecommendationView={isRecommendationView}
+            mayListDrafts={mayListDrafts}
         />
     );
 
@@ -619,7 +644,8 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                             !filters.keyword &&
                             !filters.category &&
                             !filters.type &&
-                            !filters.language && (
+                            !filters.language &&
+                            !filters.drafts && (
                                 <HighlightsSection
                                     contentLanguage={
                                         localizationEnabled ? effectiveContentLanguage : undefined

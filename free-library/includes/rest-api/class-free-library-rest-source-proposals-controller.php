@@ -241,6 +241,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'total'    => $result['total'],
 				'rows'     => $rows,
 				'counts'   => $result['counts'],
+				'adding'   => $result['adding'],
 				'up_to_id' => $result['up_to_id'],
 			),
 			200
@@ -346,6 +347,9 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		if ( 'attach' === $command['action'] ) {
 			$command['item_id'] = self::number( $request->get_param( 'item_id' ) );
 		}
+		if ( null !== $request->get_param( 'publish' ) ) {
+			$command['publish'] = $request->get_param( 'publish' );
+		}
 		if ( null !== $rows ) {
 			$command['rows'] = self::store_rows( $rows );
 		} else {
@@ -381,6 +385,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				),
 				'changed_count' => $result['changed_count'],
 				'more'          => $result['more'],
+				'waiting'       => $result['waiting'],
 			),
 			200
 		);
@@ -645,7 +650,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'needs_check'          => $payload['needs_check'],
 				'ignored'              => true === ( $payload['ignored'] ?? null ),
 				'draft'                => $this->draft( $row ),
-				'returned'             => $row['reservation']['progress']['reason'] ?? null,
+				'returned'             => $this->returned( $row ),
 			);
 		}
 		return $rows;
@@ -677,6 +682,21 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			// The item was there before, and only got the files.
 			'attached' => isset( $row['reservation']['progress']['target_item_id'] ),
 		);
+	}
+
+	/**
+	 * Why something that was asked for did not happen, while that still matters.
+	 *
+	 * @param array<string,mixed> $row Stored row.
+	 */
+	private function returned( array $row ): ?string {
+		$reason = $row['reservation']['progress']['reason'] ?? null;
+		if ( 'not_published' === $reason ) {
+			$item = $this->seen_to_edit( (int) $row['reservation']['item_id'] );
+			// Somebody has published it since.
+			return 'draft' === ( $item['status'] ?? null ) ? $reason : null;
+		}
+		return $reason;
 	}
 
 	/**

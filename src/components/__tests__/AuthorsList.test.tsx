@@ -144,9 +144,7 @@ it('uses current configured presentation and singular/plural contributor counts'
     mockSettings.presentation = { catalogue_name: 'Shared shelves', catalogue_summary: '' };
     mockResponse.mockResolvedValue(response([author(1)]));
     await render();
-    expect(text()).toContain(
-        'Browse contributors whose work is publicly available in the Shared shelves.',
-    );
+    expect(text()).toContain('The people whose work is in the Shared shelves.');
     expect(text()).toContain('1 contributor');
     delete mockSettings.presentation;
     await render();

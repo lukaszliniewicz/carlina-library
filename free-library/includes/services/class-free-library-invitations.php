@@ -486,7 +486,7 @@ final class Free_Library_Invitations {
 				/* translators: %s: the name of the person invited. */
 				sprintf( __( 'Hello %s,', 'free-library' ), $name ),
 				/* translators: %s: name of the library. */
-				sprintf( __( 'you are invited to %s. Open this address to make your account:', 'free-library' ), $library ),
+				sprintf( __( 'You are invited to %s. Open this address to make your account:', 'free-library' ), $library ),
 				$url,
 				/* translators: %s: a date. */
 				sprintf( __( 'The link works once, until %s.', 'free-library' ), wp_date( (string) get_option( 'date_format' ), (int) strtotime( $expires . ' UTC' ) ) ),

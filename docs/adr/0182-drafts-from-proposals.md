@@ -37,6 +37,9 @@ interrupted, and the person has to be able to undo a run that went wrong.
 8. **Publishing added drafts needs no job.** `publish` saves each draft through the item write service, in the request
    and in time slices, with the person's right to publish and edit that item, and posts nothing to activity. A work
    that cannot be published is counted and stays a draft, and a draft that only got files from here is not published; a published one is not deleted by taking it back.
+   Amended on 2026-12-29: publishing "all" also covers works whose drafts are still being made. They are marked, and
+   each is published as soon as its draft is complete. Works can also go straight into the catalogue: accepting
+   takes `publish`, and is then both decisions in one.
 
 ## Consequences
 
