@@ -41,6 +41,7 @@ final class Free_Library_Search_Query {
 		$phrases        = array();
 		$excluded       = array();
 		$positive_order = array();
+		$dash           = false;
 		$positive_seen  = array();
 		$excluded_seen  = array();
 		$length         = strlen( $raw );
@@ -58,7 +59,7 @@ final class Free_Library_Search_Query {
 			if ( $is_excluded ) {
 				++$offset;
 				if ( $offset >= $length || self::is_whitespace_at( $raw, $offset ) ) {
-					$positive_order[] = '-'; // A dash between words: part of a title, nothing to search for.
+					$dash = array() !== $positive_order; // A dash between words: part of a title, nothing to search for.
 					continue;
 				}
 			}
@@ -93,8 +94,11 @@ final class Free_Library_Search_Query {
 					$is_phrase = false;
 					$fragment  = '';
 					$offset    = $start;
-					if ( $offset >= $length || self::is_whitespace_at( $raw, $offset ) ) {
-						continue;
+					while ( $offset < $length && self::is_whitespace_at( $raw, $offset ) ) {
+						$offset += self::character_bytes_at( $raw, $offset );
+					}
+					if ( $offset >= $length ) {
+						break;
 					}
 				}
 			}
@@ -134,7 +138,8 @@ final class Free_Library_Search_Query {
 				continue;
 			}
 
-			$positive_order[] = $fragment;
+			$positive_order[] = $dash ? '- ' . $fragment : $fragment;
+			$dash             = false;
 			// A pasted title may have more words than one search asks for. The first ten find it.
 			if ( count( $terms ) + count( $phrases ) >= 10 ) {
 				continue;
@@ -166,7 +171,7 @@ final class Free_Library_Search_Query {
 			'search_terms'     => $terms,
 			'search_exact'     => $phrases,
 			'search_exclude'   => $excluded,
-			'search_rank_term' => trim( implode( ' ', $positive_order ), ' -' ),
+			'search_rank_term' => implode( ' ', $positive_order ),
 		);
 	}
 

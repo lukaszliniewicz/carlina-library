@@ -1272,6 +1272,9 @@ foreach (
 		'The 5" disk'                => array( array( 'The', '5"', 'disk' ), array(), 'The 5" disk' ),
 		'("Felt sense") again'       => array( array( '("Felt', 'sense")', 'again' ), array(), '("Felt sense") again' ),
 		'unmatched "phrase of words' => array( array( 'unmatched', 'phrase', 'of', 'words' ), array(), 'unmatched phrase of words' ),
+		'C-- - C#'                   => array( array( 'C--', 'C#' ), array(), 'C-- - C#' ),
+		'- C--'                      => array( array( 'C--' ), array(), 'C--' ),
+		'a " b'                      => array( array( 'a', 'b' ), array(), 'a b' ),
 		'still typing "'             => array( array( 'still', 'typing' ), array(), 'still typing' ),
 		$long_title                  => array( array( 'sentence' ), array(), 'sentence' ),
 		'中 ' . str_repeat( '文', 199 ) => array( array( '中' ), array(), '中' ),
@@ -1294,6 +1297,7 @@ $invalid_search_inputs = array(
     'positive ' . implode( ' ', array_map( static function( $index ) { return '-skip' . $index; }, range( 1, 6 ) ) ),
     str_repeat( 'x', 65 ),
     '-excluded',
+    '-" excluded',
 );
 foreach ( $invalid_search_inputs as $invalid_search_input ) {
     $invalid_search = Free_Library_Search_Query::parse( $invalid_search_input );
