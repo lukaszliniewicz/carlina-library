@@ -45,12 +45,37 @@ final class Folders_WPDB {
 			return '%i' === $found[0] ? $value : $this->pdo->quote( (string) $value );
 		}, $query );
 	}
-	// SQLite has no LEFT(), and only newer versions have IF().
-	private function ask( $sql ) { return $this->pdo->query( str_replace( array( 'LEFT(', ' IF(', 'IF(LOCATE' ), array( 'FIRST_BYTES(', ' CHOOSE(', 'CHOOSE(LOCATE' ), $sql ) ); }
-	public function get_results( $sql ) { return $this->ask( $sql )->fetchAll( PDO::FETCH_ASSOC ); }
-	public function get_col( $sql ) { return $this->ask( $sql )->fetchAll( PDO::FETCH_COLUMN ); }
-	public function get_var( $sql ) { return $this->ask( $sql )->fetchColumn(); }
-	public function suppress_errors( $on ) { return false; }
+	/** Whether the database answers nothing at all. */
+	public bool $gone = false;
+	/** The errors that WordPress would write to the log. */
+	public array $logged = array();
+	private bool $quiet  = false;
+	// SQLite has no LEFT(), only newer versions have IF(), and it lists its tables in one of its own.
+	private function ask( $sql ) {
+		$this->last_error = '';
+		try {
+			$sql = str_replace( array( 'LEFT(', ' IF(', 'IF(LOCATE', 'SHOW TABLES LIKE' ), array( 'FIRST_BYTES(', ' CHOOSE(', 'CHOOSE(LOCATE', 'SELECT name FROM sqlite_master WHERE name =' ), $sql );
+			return $this->pdo->query( $this->gone ? 'SELECT 1 FROM gone_away' : $sql );
+		} catch ( PDOException $error ) {
+			$this->last_error = $error->getMessage();
+			if ( ! $this->quiet ) {
+				$this->logged[] = $this->last_error;
+			}
+			return null;
+		}
+	}
+	public function get_results( $sql ) { return $this->ask( $sql )?->fetchAll( PDO::FETCH_ASSOC ); }
+	public function get_col( $sql ) { return $this->ask( $sql )?->fetchAll( PDO::FETCH_COLUMN ) ?? array(); }
+	public function get_var( $sql ) {
+		$value = $this->ask( $sql )?->fetchColumn();
+		return false === $value ? null : $value;
+	}
+	public function esc_like( $text ) { return $text; }
+	public function suppress_errors( $on ) {
+		$before      = $this->quiet;
+		$this->quiet = $on;
+		return $before;
+	}
 }
 $wpdb = new Folders_WPDB();
 
@@ -68,6 +93,16 @@ function same( $expected, $actual, string $what ): void {
 		exit( 1 );
 	}
 }
+
+// The tables of sources are only made where somebody sets sources up.
+$without = new Free_Library_Source_Folders( array( 'may' => static fn() => true ) );
+same( false, Free_Library_Source_Folders::are_there(), 'no page in the menu of a library without the tables' );
+same( array( 'sources' => array(), 'unread' => 0 ), $without->start(), 'a library without the tables has no folders, and that is an answer' );
+same( array(), $wpdb->logged, 'and nothing is logged as an error' );
+$wpdb->gone = true;
+same( 503, $without->start()->get_error_data()['status'], 'a database that does not answer is not taken for a library without sources' );
+$wpdb->gone   = false;
+$wpdb->logged = array();
 
 foreach ( array( 'CREATE TABLE sources (id INTEGER, source_uuid TEXT)', 'CREATE TABLE objects (id INTEGER, locator_ref BLOB)', 'CREATE TABLE links (id INTEGER PRIMARY KEY, item_id INTEGER, source_id INTEGER, source_object_id INTEGER)', 'CREATE TABLE wp_items (id INTEGER, title TEXT, parent_id INTEGER)' ) as $table ) {
 	$wpdb->pdo->exec( $table );
@@ -162,4 +197,5 @@ $may = false;
 foreach ( array( $folders->start(), $folders->level( BOOKS, '' ), $folders->works_below( BOOKS, '' ) ) as $answer ) {
 	same( 403, $answer->get_error_data()['status'] ?? null, 'names of folders are for people who manage sources' );
 }
+same( array(), $wpdb->logged, 'no statement failed on the way' );
 echo "source folders: {$checks} checks passed\n";

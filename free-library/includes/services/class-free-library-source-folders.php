@@ -69,9 +69,21 @@ final class Free_Library_Source_Folders {
 	public function start(): array|WP_Error {
 		global $wpdb;
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
+		if ( null === $tables ) {
+			return self::unavailable();
+		}
+		// The tables of sources are only there where sources were set up.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Whether the plugin's own table exists.
+		$there = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $tables['source_version_links'] ) ) );
+		if ( null === $there && '' === (string) $wpdb->last_error ) {
+			return array(
+				'sources' => array(),
+				'unread'  => 0,
+			);
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder -- The plugin's own tables.
-		$ids = null === $tables ? array() : $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT s.source_uuid FROM %i l INNER JOIN %i s ON s.id = l.source_id', $tables['source_version_links'], $tables['catalogue_sources'] ) );
-		if ( null === $tables || '' !== (string) $wpdb->last_error ) {
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT s.source_uuid FROM %i l INNER JOIN %i s ON s.id = l.source_id', $tables['source_version_links'], $tables['catalogue_sources'] ) );
+		if ( '' !== (string) $wpdb->last_error ) {
 			return self::unavailable();
 		}
 		$known  = array_filter( $this->places( array_map( 'strval', $ids ) ), static fn( array $place ): bool => ! $place['missing'] );
