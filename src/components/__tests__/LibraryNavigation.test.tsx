@@ -19,8 +19,14 @@ jest.mock('react-router-dom', () => {
     return jest.requireActual('react-router-dom');
 });
 let mockRecommendations: { used: boolean } | undefined;
+let mockNamed: Record<string, unknown> = {};
 jest.mock('../../contexts/SettingsContext', () => ({
-    useSettings: () => ({ is_logged_in: true, recommendation_settings: mockRecommendations }),
+    useSettings: () => ({
+        is_logged_in: true,
+        recommendation_settings: mockRecommendations,
+        ...mockNamed,
+    }),
+    useChangeSettings: () => () => undefined,
 }));
 jest.mock('../appearance/AppearanceControl', () => ({ __esModule: true, default: () => null }));
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -79,6 +85,38 @@ test.each([
         act(() => root.unmount());
     }
 });
+
+test.each([
+    [false, []],
+    [true, ['/']],
+])(
+    'the bar carries the name only where the theme asks for it (%j), as a way to the catalogue',
+    (named, addresses) => {
+        mockNamed = {
+            presentation: { catalogue_name: 'Example shelf', catalogue_summary: 'Books.' },
+            name_in_bar: named,
+        };
+        const host = document.createElement('div');
+        const root = createRoot(host);
+        try {
+            act(() =>
+                root.render(
+                    <MemoryRouter initialEntries={['/authors']}>
+                        <LibraryLayout />
+                    </MemoryRouter>,
+                ),
+            );
+            const names = [...host.querySelectorAll('a')].filter(
+                (link) => link.textContent === 'Example shelf',
+            );
+            expect(names.map((link) => link.getAttribute('href'))).toEqual(addresses);
+            expect(host.querySelector('nav')?.textContent).not.toContain('Example shelf');
+        } finally {
+            mockNamed = {};
+            act(() => root.unmount());
+        }
+    },
+);
 
 test('the Library layout offers a skip link past its navigation to the routed content', () => {
     const host = document.createElement('div');

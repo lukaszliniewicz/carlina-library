@@ -81,12 +81,12 @@ test('standalone video editor exposes separate dub uploads and recut timelines',
 
 test('administrators can safely enable localization after the controlled migration', () => {
     const settings = read('src/components/manage/LibrarySettings.tsx');
+    const offered = read('src/components/manage/WhatIsOffered.tsx');
     const service = read('free-library/includes/services/class-free-library-settings-service.php');
     const assets = read('free-library/includes/class-free-library-frontend-assets.php');
-    assert.match(settings, /Translation & profiles/);
-    assert.match(settings, /snapshot.status.localization_ready/);
-    assert.match(settings, /!draft.localization_enabled/);
-    assert.match(settings, /!draft.variant_player_enabled/);
+    assert.match(settings, /localizationReady=\{snapshot\.status\.localization_ready\}/);
+    assert.match(offered, /!localizationReady && !draft\.localization_enabled/);
+    assert.match(offered, /!localizationReady && !draft\.variant_player_enabled/);
     assert.match(service, /free_library_localization_migration_ready/);
     assert.match(service, /'localization_not_ready'/);
     assert.match(

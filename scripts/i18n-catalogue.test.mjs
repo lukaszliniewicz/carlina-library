@@ -421,6 +421,39 @@ test('bare i18n:merge brings a language file in step with the template', () => {
     }
 });
 
+test('a text that the application no longer uses takes its places from the template', () => {
+    const folder = catalogueFolder({ fuzzyEntry: false });
+    try {
+        const poPath = join(folder, 'languages', 'free-library-pl_PL.po');
+        const potPath = join(folder, 'languages', 'free-library.pot');
+        const place = (path, msgid, places) => {
+            const text = readFileSync(path, 'utf8');
+            const entry = byMsgid(parsePo(text), msgid);
+            const lines = entry.block.split('\n').filter((line) => !line.startsWith('#:'));
+            writeFileSync(
+                path,
+                text.replace(entry.block, () =>
+                    [...places.map((each) => `#: ${each}`), ...lines].join('\n'),
+                ),
+            );
+        };
+        const references = (msgid) =>
+            byMsgid(parsePo(readFileSync(poPath, 'utf8')), msgid).references;
+        place(poPath, 'Save', ['includes/one.php:10', 'src/One.tsx:4']);
+        place(potPath, 'Save', ['includes/one.php:12']);
+        const before = byMsgid(parsePo(readFileSync(poPath, 'utf8')), 'Save').msgstr;
+        assert.equal(runI18n(['merge'], folder).status, 0);
+        assert.deepEqual(references('Save'), ['includes/one.php:12']);
+        assert.deepEqual(byMsgid(parsePo(readFileSync(poPath, 'utf8')), 'Save').msgstr, before);
+        // A line that has moved is no reason to touch the file.
+        place(potPath, 'Save', ['includes/one.php:99']);
+        assert.equal(runI18n(['merge'], folder).status, 0);
+        assert.deepEqual(references('Save'), ['includes/one.php:12']);
+    } finally {
+        rmSync(folder, { recursive: true, force: true });
+    }
+});
+
 test('a correction round-trips quotes, backslashes, newlines and continuations', () => {
     const po = [
         'msgid ""',

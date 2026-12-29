@@ -3,7 +3,8 @@
 **Status:** Accepted; built in parts.\
 **Date:** 2026-12-27\
 **Depends on:** ADR-0017, ADR-0018, ADR-0179, ADR-0190\
-**Amends:** ADR-0019
+**Amends:** ADR-0019\
+**Added to:** 2026-12-29 (the name in the bar, point 2)
 
 ## Context
 
@@ -16,6 +17,7 @@ the Library stands in a narrow column under another header, nobody can log out f
 1. **A theme of its own, for sites that are only a library.** It gives the application the whole window and styles the login page. It holds looks and nothing else, has its own version and ZIP, is built from
    the same tag, and is never installed or switched on by the plugin.
 2. **The plugin offers what a site's header offers elsewhere, and a theme asks for it by name.** `carlina-library-account-menu` adds a menu with the person's name, their profile, the people, WordPress's administration for those who may, and "Log out".
+   `carlina-library-name` puts the library's name into the same bar, on every page and as a way to the catalogue; the large heading above the catalogue then goes, and its description stays unless it is switched off.
    `carlina-library-start-page` leads the bare start address to the catalogue when WordPress would show its blog there, and a login that names no destination as well. Any theme can declare either. The plugin never asks how it is installed.
 3. **The catalogue keeps an address of its own,** `/library/` in the package. ADR-0019 wanted the root of a site as well. With the catalogue as WordPress's front page its inner addresses do not work yet; that is a
    later part, and until then the start address leads on.

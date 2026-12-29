@@ -1,4 +1,5 @@
 import AccountMenu from './AccountMenu';
+import LibraryName from './LibraryName';
 import AppearanceControl from './appearance/AppearanceControl';
 import AppearanceSurface from './appearance/AppearanceSurface';
 import { catalogueReturnPath } from '../utils/catalogueNavigation';
@@ -10,8 +11,13 @@ import Icon from './Icon';
 import { useCarouselDrag } from '../hooks/useCarouselDrag';
 import { useOverflowEdges } from '../hooks/useOverflowEdges';
 
-const Navigation = ({ embedded = false }: { embedded?: boolean }) => {
+/**
+ * The menu of the Library. Where the theme has no header of its own
+ * (`name_in_bar`), it is the header: the library's name, the menu, the account.
+ */
+const Navigation = () => {
     const settings = useSettings();
+    const named = settings.name_in_bar === true;
     const drag = useCarouselDrag<HTMLElement>();
     const location = useLocation();
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
@@ -96,11 +102,10 @@ const Navigation = ({ embedded = false }: { embedded?: boolean }) => {
 
     return (
         <AppearanceSurface
-            className={`free-library-navigation border-b fl-border-border ${embedded ? '' : 'fl-bg-surface sticky top-0 z-30'}`}
+            className={`free-library-navigation border-b fl-border-border ${named ? 'free-library-site-bar' : ''}`}
         >
-            <div
-                className={`min-w-0 flex items-center gap-2 ${embedded ? '' : 'mx-auto max-w-7xl px-2 sm:px-6 lg:px-8'}`}
-            >
+            <div className="free-library-navigation-row min-w-0 flex items-center gap-2">
+                <LibraryName />
                 <nav
                     ref={drag.ref}
                     {...drag.events}
@@ -120,8 +125,10 @@ const Navigation = ({ embedded = false }: { embedded?: boolean }) => {
                         </Link>
                     ))}
                 </nav>
-                <AppearanceControl />
-                <AccountMenu />
+                <div className="free-library-navigation-tools flex flex-none items-center gap-2">
+                    <AppearanceControl />
+                    <AccountMenu />
+                </div>
             </div>
         </AppearanceSurface>
     );

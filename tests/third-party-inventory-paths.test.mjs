@@ -20,14 +20,9 @@ test('important bundled attribution paths are derived from current build output 
     const pdfjsEntry = attribution.find((entry) => entry.component === 'pdfjs-dist');
     assert.ok(pdfjsEntry, 'pdfjs attribution entry must exist');
     assert.deepEqual(pdfjsEntry.shipped_paths, [...pdfjs.worker, ...pdfjs.stylesheets]);
-    assert.ok(pdfjsEntry.shipped_paths.includes('build/pdf.worker.1d04ddfc4bfeb5016e76.js'));
-    assert.ok(pdfjsEntry.shipped_paths.includes('build/726.css'));
-    assert.ok(pdfjsEntry.shipped_paths.includes('build/726-rtl.css'));
-    assert.ok(
-        !pdfjsEntry.shipped_paths.some(
-            (path) => path.includes('86fda56f8fe08cb10bdf') || path.includes('723'),
-        ),
-    );
+    // The numbers change with every build; both directions of the stylesheet ship.
+    assert.ok(pdfjsEntry.shipped_paths.some((path) => /^build\/\d+\.css$/.test(path)));
+    assert.ok(pdfjsEntry.shipped_paths.some((path) => /^build\/\d+-rtl\.css$/.test(path)));
 
     const lucideEntry = attribution.find((entry) => entry.component === 'lucide-react');
     assert.ok(lucideEntry, 'lucide attribution entry must exist');

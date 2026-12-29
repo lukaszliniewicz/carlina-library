@@ -26,7 +26,7 @@ const PublicCollectionsList = () => {
     } = useCollectionIndexRead(readEditorSession(settings), settings.rest_url);
     useInitialViewReady(!isLoading || loaded);
     const [viewMode, setViewMode] = useState<'grid' | 'compact'>('grid');
-    // A saved presentation updates the bootstrap; the settings context is static.
+    // A saved presentation stands in the bootstrap.
     const presentation = window.freeLibrarySettings?.presentation ?? settings?.presentation ?? null;
     const collectionCount = sprintf(
         /* translators: %s: number of currently displayed collections. */

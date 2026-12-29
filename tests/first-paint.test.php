@@ -21,6 +21,7 @@ $GLOBALS['first_paint_asserts']      = 0;
 $GLOBALS['first_paint_html_lang']    = null;
 $GLOBALS['first_paint_manager']      = false;
 $GLOBALS['first_paint_localised']    = true;
+$GLOBALS['first_paint_named']        = false;
 
 /**
  * Preserve a synthetic translated label.
@@ -132,6 +133,18 @@ function free_library_localization_feature_enabled() {
 	return $GLOBALS['first_paint_localised']; }
 
 // phpcs:disable Generic.Classes.DuplicateClassName -- Isolated fakes for the plugin's own classes.
+/**
+ * Synthetic answer to whether the theme leaves the name to the bar.
+ */
+final class Free_Library_Account_Menu {
+	/**
+	 * Whether the bar carries the name.
+	 *
+	 * @return bool Observed fixture result.
+	 */
+	public static function carries_name() {
+		return $GLOBALS['first_paint_named']; }
+}
 /**
  * Synthetic site text for the request.
  */
@@ -281,6 +294,15 @@ first_paint_assert( false === strpos( free_library_render_first_paint_intro( $un
 $GLOBALS['first_paint_manager'] = true;
 first_paint_assert( false !== strpos( free_library_render_first_paint_intro( free_library_first_paint_catalogue() ), '</h1><span class="free-library-boot__intro-tool" aria-hidden="true"></span></div>' ), 'A manager\'s heading leaves room for the edit button beside it.' );
 $GLOBALS['first_paint_manager'] = false;
+
+// A theme without a header: the bar carries the name, on the page of an item as well.
+$GLOBALS['first_paint_named'] = true;
+$named                        = first_paint_visible( free_library_render_boot_placeholder( $fallback, false, 'catalogue', free_library_first_paint_catalogue() ) );
+first_paint_assert( 1 === substr_count( $named, '>Carlina Library</span><div class="free-library-boot__tabs" aria-hidden="true">' ), 'The name is printed in the bar, readable for everybody, before the shapes of the menu.' );
+first_paint_assert( 1 === substr_count( $named, '<h1' ) && false !== strpos( $named, '<h1 class="screen-reader-text' ) && false !== strpos( $named, 'Explore the library.</p>' ), 'The page keeps a heading for screen readers and shows the description.' );
+first_paint_assert( false !== strpos( first_paint_visible( free_library_render_boot_skeleton( 'item' ) ), 'free-library-boot__name' ) && false === strpos( first_paint_visible( free_library_render_boot_skeleton( 'reader' ) ), 'free-library-boot__name' ), 'Every page with the bar has the name, the reader has no bar.' );
+$GLOBALS['first_paint_named'] = false;
+first_paint_assert( false === strpos( first_paint_visible( free_library_render_boot_skeleton( 'item' ) ), 'free-library-boot__name' ), 'Under a theme with a header the bar has no name.' );
 
 $plain = first_paint_visible( free_library_render_boot_placeholder( $fallback, false, 'catalogue' ) );
 first_paint_assert( false === strpos( $plain, '<h1' ) && false !== strpos( $plain, '<div aria-hidden="true"><span class="free-library-boot__block free-library-boot__heading"></span>' ), 'Without first content the catalogue keeps its hidden heading shape.' );

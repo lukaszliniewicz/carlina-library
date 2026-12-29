@@ -28,8 +28,8 @@ msgstr ""
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:342
-#: src/components/manage/LibrarySettings.tsx:444
-#: src/components/Navigation.tsx:24
+#: src/components/manage/LibrarySettings.tsx:325
+#: src/components/Navigation.tsx:30
 #: src/setup/SetupAssistant.tsx:861
 msgid "Catalogue"
 msgstr ""
@@ -188,8 +188,8 @@ msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:112
 #: src/components/Manage.tsx:170
-#: src/components/manage/LibrarySettings.tsx:413
-#: src/components/MyLibrary.tsx:1124
+#: src/components/manage/LibrarySettings.tsx:286
+#: src/components/MyLibrary.tsx:1125
 msgid "Settings"
 msgstr ""
 
@@ -349,7 +349,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-collection-deletion-service.php:328
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1851
-#: src/components/MyLibrary.tsx:2033
+#: src/components/MyLibrary.tsx:2034
 msgid "The collection could not be deleted."
 msgstr ""
 
@@ -1492,10 +1492,11 @@ msgstr ""
 #: src/components/Manage.tsx:377
 #: src/components/Manage.tsx:388
 #: src/components/Manage.tsx:396
-#: src/components/manage/CataloguePresentation.tsx:114
-#: src/components/manage/files/WhereFilesGo.tsx:141
-#: src/components/manage/LibrarySettings.tsx:1015
-#: src/components/manage/LibrarySettings.tsx:1039
+#: src/components/manage/CataloguePresentation.tsx:113
+#: src/components/manage/files/PlacesForFiles.tsx:131
+#: src/components/manage/LibrarySettings.tsx:314
+#: src/components/manage/LibrarySettings.tsx:722
+#: src/components/manage/LibrarySettings.tsx:746
 #: src/components/manage/PendingComments.tsx:123
 #: src/components/sharing/SharedPage.tsx:81
 #: src/components/sharing/SharedWork.tsx:49
@@ -1504,7 +1505,7 @@ msgstr ""
 #: src/index.tsx:685
 #: src/index.tsx:771
 #: src/setup/SetupAssistant.tsx:352
-#: src/setup/wizard/Done.tsx:106
+#: src/setup/wizard/Done.tsx:112
 #: src/setup/wizard/GuidedSetup.tsx:272
 #: src/setup/wizard/GuidedSetup.tsx:310
 #: src/setup/wizard/GuidedSetup.tsx:316
@@ -1884,17 +1885,17 @@ msgstr ""
 msgid "Read Full Thread"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:36
-#: src/components/CatalogueIntro.tsx:71
+#: free-library/includes/free-library-first-paint.php:63
+#: src/hooks/useLibraryPresentation.ts:28
 msgid "Explore books, articles, recordings, and other resources in the library."
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:167
+#: free-library/includes/free-library-first-paint.php:207
 #: src/components/item-view/HeroSection.tsx:115
 msgid "Ed."
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:168
+#: free-library/includes/free-library-first-paint.php:208
 #: src/components/manage/sources/importWords.ts:11
 #: src/components/reader/ReaderView.tsx:104
 #: src/components/toc/VersionTocEditor.tsx:36
@@ -1902,7 +1903,7 @@ msgstr ""
 msgid "Translator"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:169
+#: free-library/includes/free-library-first-paint.php:209
 #: src/components/reader/ReaderView.tsx:106
 #: src/components/toc/VersionTocEditor.tsx:37
 #: src/utils/contributorRoles.ts:8
@@ -1910,7 +1911,7 @@ msgid "Compiler"
 msgstr ""
 
 #. translators: APA citation role label for a contributor to a recording.
-#: free-library/includes/free-library-first-paint.php:170
+#: free-library/includes/free-library-first-paint.php:210
 #: free-library/includes/services/class-free-library-invitations.php:73
 #: src/components/invitations/invitationWords.ts:14
 #: src/components/reader/ReaderView.tsx:110
@@ -1920,14 +1921,14 @@ msgstr ""
 msgid "Contributor"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:171
+#: free-library/includes/free-library-first-paint.php:211
 #: src/components/reader/ReaderView.tsx:108
 #: src/components/toc/VersionTocEditor.tsx:39
 #: src/utils/contributorRoles.ts:10
 msgid "Corporate author"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:356
+#: free-library/includes/free-library-first-paint.php:401
 #: src/components/item-view/HeroSection.tsx:157
 msgid "by"
 msgstr ""
@@ -2088,7 +2089,7 @@ msgstr ""
 #: src/components/details/details.ts:125
 #: src/components/filters/AuthorFilter.tsx:59
 #: src/components/Manage.tsx:123
-#: src/components/Navigation.tsx:66
+#: src/components/Navigation.tsx:72
 #: src/components/ScrollToTop.tsx:62
 msgid "Authors"
 msgstr ""
@@ -2100,7 +2101,7 @@ msgstr ""
 #: src/components/CollectionView.tsx:252
 #: src/components/Manage.tsx:117
 #: src/components/manage/CollectionManager.tsx:444
-#: src/components/Navigation.tsx:50
+#: src/components/Navigation.tsx:56
 #: src/components/people/ReachChoice.tsx:269
 #: src/components/PublicCollectionsList.tsx:69
 #: src/components/ScrollToTop.tsx:64
@@ -2529,7 +2530,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1606
 #: src/components/form/CollectionSelector.tsx:68
 #: src/components/manage/CollectionManager.tsx:220
-#: src/components/MyLibrary.tsx:1823
+#: src/components/MyLibrary.tsx:1824
 msgid "The collection was created, but the catalogue refresh is incomplete."
 msgstr ""
 
@@ -2540,7 +2541,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1637
 #: src/components/form/CollectionSelector.tsx:72
 #: src/components/manage/CollectionManager.tsx:224
-#: src/components/MyLibrary.tsx:1827
+#: src/components/MyLibrary.tsx:1828
 msgid "The collection was created, but its details could not be refreshed."
 msgstr ""
 
@@ -2562,13 +2563,13 @@ msgid "Authentication required."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1710
-#: src/components/MyLibrary.tsx:1416
+#: src/components/MyLibrary.tsx:1417
 msgid "Collection members were saved, but the catalogue refresh is incomplete."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1829
 #: src/components/manage/CollectionManager.tsx:326
-#: src/components/MyLibrary.tsx:2019
+#: src/components/MyLibrary.tsx:2020
 msgid "The collection was deleted, but the catalogue refresh is incomplete."
 msgstr ""
 
@@ -8113,7 +8114,6 @@ msgid "A bucket needs a key to encrypt its secret. Define CARLINA_LIBRARY_SECRET
 msgstr ""
 
 #: free-library/includes/services/class-free-library-upload-storage.php:247
-#: src/components/manage/files/WhereFilesGo.tsx:322
 msgid "No bucket is connected."
 msgstr ""
 
@@ -8298,6 +8298,7 @@ msgstr ""
 
 #: src/components/AccountMenu.tsx:48
 #: src/components/Manage.tsx:160
+#: src/components/manage/WhatIsOffered.tsx:157
 #: src/components/people/PeopleManager.tsx:11
 msgid "People"
 msgstr ""
@@ -8398,13 +8399,13 @@ msgstr ""
 #: src/components/folders/FolderWorks.tsx:96
 #: src/components/FoldersPage.tsx:156
 #: src/components/FoldersPage.tsx:236
-#: src/components/layout/LibraryLayout.tsx:30
+#: src/components/layout/LibraryLayout.tsx:38
 #: src/components/manage/AuthorManager.tsx:267
 #: src/components/manage/CategoryManager.tsx:391
 #: src/components/manage/CollectionManager.tsx:553
 #: src/components/manage/TypeManager.tsx:337
-#: src/components/MyLibrary.tsx:2294
-#: src/components/MyLibrary.tsx:2439
+#: src/components/MyLibrary.tsx:2295
+#: src/components/MyLibrary.tsx:2440
 msgid "Loading..."
 msgstr ""
 
@@ -8460,8 +8461,8 @@ msgstr ""
 #: src/components/listen/ListenView.tsx:240
 #: src/components/manage/AuthorManager.tsx:262
 #: src/components/manage/ConnectAssistant.tsx:207
-#: src/components/manage/files/WhereFilesGo.tsx:137
-#: src/components/manage/FilesManager.tsx:307
+#: src/components/manage/files/PlacesForFiles.tsx:127
+#: src/components/manage/FilesManager.tsx:308
 #: src/components/manage/LibraryDoctor.tsx:133
 #: src/components/manage/LinksManager.tsx:141
 #: src/components/manage/PendingComments.tsx:146
@@ -8477,8 +8478,8 @@ msgstr ""
 #: src/components/modals/MergeAuthorsModal.tsx:375
 #: src/components/my-library/ReadingAppsTab.tsx:173
 #: src/components/my-library/SavedReadingTab.tsx:149
-#: src/components/MyLibrary.tsx:2476
-#: src/components/MyLibrary.tsx:2543
+#: src/components/MyLibrary.tsx:2477
+#: src/components/MyLibrary.tsx:2545
 #: src/components/people/AccountsList.tsx:190
 #: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:227
@@ -8710,9 +8711,9 @@ msgstr[1] ""
 #: src/components/highlights/HighlightManager.tsx:373
 #: src/components/highlights/HighlightManager.tsx:521
 #: src/components/highlights/HighlightsSection.tsx:314
-#: src/components/manage/CataloguePresentation.tsx:111
+#: src/components/manage/CataloguePresentation.tsx:110
 #: src/components/manage/CollectionManager.tsx:548
-#: src/components/manage/LibrarySettings.tsx:149
+#: src/components/manage/LibrarySettings.tsx:150
 #: src/components/reader/ReaderView.tsx:1521
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
@@ -8835,7 +8836,7 @@ msgstr ""
 #: src/components/browse/CatalogueBar.tsx:189
 #: src/components/details/DetailsDialog.tsx:146
 #: src/components/item-view/ItemNotFound.tsx:57
-#: src/components/manage/FilesManager.tsx:488
+#: src/components/manage/FilesManager.tsx:489
 #: src/components/manage/sources/ReviewList.tsx:452
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
@@ -8864,21 +8865,21 @@ msgstr ""
 msgid "Show more"
 msgstr ""
 
-#: src/components/CatalogueIntro.tsx:33
+#: src/components/CatalogueIntro.tsx:24
 msgid "Discard changes?"
 msgstr ""
 
-#: src/components/CatalogueIntro.tsx:34
+#: src/components/CatalogueIntro.tsx:25
 msgid "Your catalogue introduction has unsaved changes."
 msgstr ""
 
-#: src/components/CatalogueIntro.tsx:35
+#: src/components/CatalogueIntro.tsx:26
 #: src/components/editions/WaitingEditions.tsx:347
 #: src/components/reader/ReaderNote.tsx:484
 msgid "Discard"
 msgstr ""
 
-#: src/components/CatalogueIntro.tsx:36
+#: src/components/CatalogueIntro.tsx:27
 #: src/components/form/ItemLocalizationPanel.tsx:205
 #: src/components/form/useEditorLeaveGuard.ts:41
 #: src/components/highlights/HighlightManager.tsx:344
@@ -8886,8 +8887,8 @@ msgstr ""
 msgid "Keep editing"
 msgstr ""
 
-#: src/components/CatalogueIntro.tsx:62
-#: src/components/CatalogueIntro.tsx:79
+#: src/components/CatalogueIntro.tsx:46
+#: src/components/CatalogueIntro.tsx:86
 msgid "Edit catalogue introduction"
 msgstr ""
 
@@ -8902,7 +8903,7 @@ msgstr ""
 #: src/components/collections/NewCollection.tsx:55
 #: src/components/form/CollectionSelector.tsx:82
 #: src/components/manage/CollectionManager.tsx:233
-#: src/components/MyLibrary.tsx:1836
+#: src/components/MyLibrary.tsx:1837
 msgid "The collection could not be created. Check the details and your permissions before trying again."
 msgstr ""
 
@@ -8910,7 +8911,7 @@ msgstr ""
 #: src/components/form/CollectionSelector.tsx:92
 #: src/components/form/CollectionSelector.tsx:193
 #: src/components/manage/CollectionManager.tsx:241
-#: src/components/MyLibrary.tsx:1844
+#: src/components/MyLibrary.tsx:1845
 msgid "Creation could not be confirmed. Review the collection list before starting another."
 msgstr ""
 
@@ -9070,8 +9071,8 @@ msgstr ""
 #: src/components/my-library/ReadingAppsTab.tsx:298
 #: src/components/my-library/SavedReadingCard.tsx:265
 #: src/components/my-library/SavedReadingCard.tsx:381
-#: src/components/MyLibrary.tsx:935
-#: src/components/MyLibrary.tsx:1946
+#: src/components/MyLibrary.tsx:936
+#: src/components/MyLibrary.tsx:1947
 #: src/components/people/AccountsList.tsx:82
 #: src/components/reader/ReaderNote.tsx:512
 #: src/components/reader/ReaderNotesPanel.tsx:670
@@ -9139,7 +9140,7 @@ msgstr ""
 #: src/components/manage/TypeManager.tsx:146
 #: src/components/manage/TypeManager.tsx:396
 #: src/components/my-library/SavedReadingActions.tsx:69
-#: src/components/MyLibrary.tsx:934
+#: src/components/MyLibrary.tsx:935
 #: src/components/reader/ReaderNotesPanel.tsx:582
 msgid "Delete"
 msgstr ""
@@ -9891,7 +9892,7 @@ msgstr ""
 
 #: src/components/filters/FilterPanel.tsx:197
 #: src/components/manage/sources/proposalWords.tsx:26
-#: src/components/MyLibrary.tsx:1113
+#: src/components/MyLibrary.tsx:1114
 msgid "Drafts"
 msgstr ""
 
@@ -9908,8 +9909,7 @@ msgid "Only drafts"
 msgstr ""
 
 #: src/components/filters/FilterPanel.tsx:231
-#: src/components/manage/LibrarySettings.tsx:574
-#: src/components/Navigation.tsx:42
+#: src/components/Navigation.tsx:48
 #: src/components/ScrollToTop.tsx:60
 msgid "Recommendations"
 msgstr ""
@@ -10093,7 +10093,7 @@ msgstr ""
 #: src/components/FoldersPage.tsx:200
 #: src/components/FoldersPage.tsx:252
 #: src/components/FoldersPage.tsx:271
-#: src/components/Navigation.tsx:58
+#: src/components/Navigation.tsx:64
 #: src/components/ScrollToTop.tsx:66
 msgid "Folders"
 msgstr ""
@@ -10192,7 +10192,7 @@ msgstr ""
 #: src/components/manage/sources/SourceRow.tsx:267
 #: src/components/manage/sources/SourceRow.tsx:271
 #: src/components/my-library/SavedBooksTab.tsx:296
-#: src/components/MyLibrary.tsx:1945
+#: src/components/MyLibrary.tsx:1946
 #: src/components/translation/TranslationBibliographyPanel.tsx:775
 msgid "Remove"
 msgstr ""
@@ -10289,7 +10289,7 @@ msgstr ""
 
 #: src/components/form/CollectionSelector.tsx:101
 #: src/components/manage/CollectionManager.tsx:248
-#: src/components/MyLibrary.tsx:1851
+#: src/components/MyLibrary.tsx:1852
 msgid "The collection list could not be refreshed."
 msgstr ""
 
@@ -10496,7 +10496,7 @@ msgstr ""
 #: src/components/form/FileFormats.tsx:239
 #: src/components/Manage.tsx:86
 #: src/components/manage/files/Totals.tsx:21
-#: src/components/manage/FilesManager.tsx:385
+#: src/components/manage/FilesManager.tsx:386
 msgid "Files"
 msgstr ""
 
@@ -10908,9 +10908,9 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:312
 #: src/components/highlights/HighlightButton.tsx:143
 #: src/components/highlights/HighlightManager.tsx:474
-#: src/components/manage/CataloguePresentation.tsx:169
+#: src/components/manage/CataloguePresentation.tsx:168
 #: src/components/manage/CategoryEditor.tsx:118
-#: src/components/manage/LibrarySettings.tsx:1007
+#: src/components/manage/LibrarySettings.tsx:714
 #: src/components/manage/sources/ProposalEdit.tsx:246
 #: src/components/reader/ReaderNote.tsx:521
 #: src/components/reader/ReaderNotesPanel.tsx:679
@@ -11609,7 +11609,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:315
 #: src/components/highlights/HighlightsSection.tsx:213
 #: src/components/Manage.tsx:266
-#: src/components/manage/LibrarySettings.tsx:1032
+#: src/components/manage/LibrarySettings.tsx:739
 msgid "Manage highlights"
 msgstr ""
 
@@ -11627,7 +11627,7 @@ msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:378
 #: src/components/highlights/HighlightsSection.tsx:319
-#: src/components/Manage.tsx:425
+#: src/components/Manage.tsx:426
 msgid "Loading highlights…"
 msgstr ""
 
@@ -11728,7 +11728,7 @@ msgid "No highlighted items yet."
 msgstr ""
 
 #: src/components/highlights/HighlightsSection.tsx:260
-#: src/components/manage/LibrarySettings.tsx:1022
+#: src/components/manage/LibrarySettings.tsx:729
 msgid "Highlights"
 msgstr ""
 
@@ -11791,7 +11791,6 @@ msgid "The invitation is taken back."
 msgstr ""
 
 #: src/components/invitations/InvitationsManager.tsx:142
-#: src/components/manage/LibrarySettings.tsx:544
 #: src/components/people/PeopleManager.tsx:26
 #: src/setup/SetupAssistant.tsx:77
 msgid "Invitations"
@@ -12533,7 +12532,7 @@ msgid "Deleted"
 msgstr ""
 
 #: src/components/ItemCardActions.tsx:175
-#: src/components/MyLibrary.tsx:2394
+#: src/components/MyLibrary.tsx:2395
 msgid "Deleting..."
 msgstr ""
 
@@ -12576,7 +12575,7 @@ msgid "Classify"
 msgstr ""
 
 #: src/components/ItemForm.tsx:523
-#: src/components/MyLibrary.tsx:2460
+#: src/components/MyLibrary.tsx:2461
 msgid "Please log in."
 msgstr ""
 
@@ -12704,7 +12703,7 @@ msgstr ""
 msgid "Watch"
 msgstr ""
 
-#: src/components/layout/LibraryLayout.tsx:21
+#: src/components/layout/LibraryLayout.tsx:23
 msgid "Skip to content"
 msgstr ""
 
@@ -12928,7 +12927,7 @@ msgid "Start the setup"
 msgstr ""
 
 #: src/components/Manage.tsx:408
-#: src/components/manage/LibrarySettings.tsx:143
+#: src/components/manage/LibrarySettings.tsx:144
 msgid "Loading settings…"
 msgstr ""
 
@@ -13011,47 +13010,47 @@ msgstr ""
 msgid "Showing up to %d matches. Use search to refine this list."
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:82
+#: src/components/manage/CataloguePresentation.tsx:81
 msgid "Library settings could not initialize. Reload this page to try again."
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:91
+#: src/components/manage/CataloguePresentation.tsx:90
 #: src/setup/SetupAssistant.tsx:329
 #: src/setup/wizard/GuidedSetup.tsx:251
 msgid "The session changed. Reload before managing setup."
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:97
+#: src/components/manage/CataloguePresentation.tsx:96
 #: src/setup/SetupAssistant.tsx:586
 #: src/setup/SetupAssistant.tsx:619
 msgid "Catalogue heading and description"
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:100
+#: src/components/manage/CataloguePresentation.tsx:99
 msgid "What stands above the list of works."
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:120
+#: src/components/manage/CataloguePresentation.tsx:119
 msgid "Catalogue heading"
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:134
+#: src/components/manage/CataloguePresentation.tsx:133
 msgid "Plain text, one line, maximum 190 bytes."
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:142
+#: src/components/manage/CataloguePresentation.tsx:141
 msgid "Catalogue description"
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:156
+#: src/components/manage/CataloguePresentation.tsx:155
 msgid "Plain text, one line, maximum 500 bytes."
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:170
+#: src/components/manage/CataloguePresentation.tsx:169
 msgid "Save catalogue presentation"
 msgstr ""
 
-#: src/components/manage/CataloguePresentation.tsx:173
+#: src/components/manage/CataloguePresentation.tsx:172
 msgid "Catalogue presentation saved."
 msgstr ""
 
@@ -13085,7 +13084,6 @@ msgid "Unavailable parent (#%d)"
 msgstr ""
 
 #: src/components/manage/CategoryEditor.tsx:118
-#: src/components/manage/files/WhereFilesGo.tsx:232
 #: src/components/manage/sources/ProposalEdit.tsx:246
 #: src/components/people/AccountsList.tsx:74
 #: src/contexts/NotificationsContext.tsx:381
@@ -13259,9 +13257,9 @@ msgstr ""
 
 #: src/components/manage/ConnectAssistant.tsx:149
 #: src/components/manage/ConnectAssistant.tsx:377
-#: src/components/manage/files/WhereFilesGo.tsx:315
-#: src/components/manage/LibrarySettings.tsx:380
-#: src/components/manage/useLibrarySettings.ts:228
+#: src/components/manage/files/PlacesForFiles.tsx:201
+#: src/components/manage/LibrarySettings.tsx:253
+#: src/components/manage/useLibrarySettings.ts:243
 #: src/components/my-library/ReadingAppsTab.tsx:141
 #: src/components/my-library/ReadingAppsTab.tsx:363
 msgid "Disconnect"
@@ -13350,7 +13348,7 @@ msgid "It gets a password of its own and works with your rights. The program has
 msgstr ""
 
 #: src/components/manage/ConnectAssistant.tsx:336
-#: src/setup/wizard/Done.tsx:122
+#: src/setup/wizard/Done.tsx:128
 msgid "Connect an assistant"
 msgstr ""
 
@@ -13891,7 +13889,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/files/ChooseFiles.tsx:112
-#: src/components/manage/files/WhereFilesGo.tsx:264
+#: src/components/manage/files/WhereFilesGo.tsx:77
 msgid "Move…"
 msgstr ""
 
@@ -13934,8 +13932,8 @@ msgid "Change the key of the bucket"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:71
-#: src/components/manage/files/WhereFilesGo.tsx:165
-#: src/components/manage/files/WhereFilesGo.tsx:328
+#: src/components/manage/files/PlacesForFiles.tsx:154
+#: src/components/manage/files/PlacesForFiles.tsx:212
 msgid "Connect a bucket"
 msgstr ""
 
@@ -13995,12 +13993,12 @@ msgid "Trying the bucket…"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:155
-#: src/components/manage/files/WhereFilesGo.tsx:301
+#: src/components/manage/files/PlacesForFiles.tsx:187
 msgid "Change the key"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:156
-#: src/components/manage/LibrarySettings.tsx:371
+#: src/components/manage/LibrarySettings.tsx:244
 #: src/components/manage/sources/ConnectServer.tsx:351
 #: src/components/my-library/ReadingAppsTab.tsx:288
 msgid "Connect"
@@ -14110,7 +14108,6 @@ msgid "On the server, private folder"
 msgstr ""
 
 #: src/components/manage/files/fileWords.ts:11
-#: src/components/manage/files/WhereFilesGo.tsx:272
 msgid "S3 bucket"
 msgstr ""
 
@@ -14433,9 +14430,90 @@ msgstr ""
 msgid "Files to move"
 msgstr ""
 
+#: src/components/manage/files/PlacesForFiles.tsx:21
+msgid "New files are stored on this server."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:22
+msgid "New files are stored in Google Drive."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:23
+msgid "New files are stored in the S3 bucket."
+msgstr ""
+
+#. translators: 1: folder, 2: name of an S3 bucket, 3: address of the storage.
+#: src/components/manage/files/PlacesForFiles.tsx:31
+#: src/components/manage/sources/sourceWords.ts:81
+#, js-format
+msgid "%1$s in the bucket %2$s on %3$s"
+msgstr ""
+
+#. translators: 1: name of an S3 bucket, 2: address of the storage.
+#: src/components/manage/files/PlacesForFiles.tsx:38
+#: src/components/manage/sources/sourceWords.ts:88
+#, js-format
+msgid "The whole bucket %1$s on %2$s"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:146
+msgid "The key is changed."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:147
+msgid "The bucket is connected."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:171
+msgid "The bucket can be disconnected when no files are left in it."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:197
+msgid "The bucket is disconnected."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:241
+msgid "New files go here"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:256
+msgid "Put new files here"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:268
+msgid "Connect Google Drive"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:282
+msgid "Covers, photographs and subtitles are always kept on this server."
+msgstr ""
+
+#. translators: %d: size of a file in megabytes.
+#: src/components/manage/files/PlacesForFiles.tsx:291
+#, js-format
+msgid "Files over %d MB go from the browser straight to Google Drive."
+msgstr ""
+
 #: src/components/manage/files/RunProgress.tsx:36
 #: src/components/manage/sources/SourceRow.tsx:226
 msgid "Stop"
+msgstr ""
+
+#: src/components/manage/files/StorageSettings.tsx:25
+#: src/components/manage/files/WhereFilesGo.tsx:116
+msgid "Where new files are stored"
+msgstr ""
+
+#: src/components/manage/files/StorageSettings.tsx:26
+msgid "What somebody uploads goes to one of these places. A choice counts at once, and files that are already stored stay where they are."
+msgstr ""
+
+#: src/components/manage/files/StorageSettings.tsx:40
+msgid "Move files that are already stored"
+msgstr ""
+
+#: src/components/manage/files/StorageSettings.tsx:44
+msgid "Take in books from a folder or a Nextcloud"
 msgstr ""
 
 #: src/components/manage/files/Totals.tsx:16
@@ -14443,7 +14521,7 @@ msgid "Stored files and their size, by place"
 msgstr ""
 
 #: src/components/manage/files/Totals.tsx:20
-#: src/components/manage/FilesManager.tsx:497
+#: src/components/manage/FilesManager.tsx:498
 msgid "Place"
 msgstr ""
 
@@ -14472,144 +14550,83 @@ msgid_plural "%s more files are read from sources. They stay there and are not l
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:27
-msgid "New files are stored on this server."
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:28
-msgid "New files are stored in Google Drive."
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:29
-msgid "New files are stored in the S3 bucket."
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:35
+#: src/components/manage/files/WhereFilesGo.tsx:20
 msgid "New files should go to Google Drive, which cannot be used at the moment. They are stored on this server instead."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:39
+#: src/components/manage/files/WhereFilesGo.tsx:24
 msgid "New files should go to the S3 bucket, which cannot be used at the moment. They are stored on this server instead."
 msgstr ""
 
-#. translators: 1: folder, 2: name of an S3 bucket, 3: address of the storage.
-#: src/components/manage/files/WhereFilesGo.tsx:50
-#: src/components/manage/sources/sourceWords.ts:81
-#, js-format
-msgid "%1$s in the bucket %2$s on %3$s"
-msgstr ""
-
-#. translators: 1: name of an S3 bucket, 2: address of the storage.
-#: src/components/manage/files/WhereFilesGo.tsx:57
-#: src/components/manage/sources/sourceWords.ts:88
-#, js-format
-msgid "The whole bucket %1$s on %2$s"
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:157
-msgid "The key is changed."
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:158
-msgid "The bucket is connected."
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:186
-msgid "Back to the files"
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:194
-#: src/components/manage/files/WhereFilesGo.tsx:216
-msgid "Where new files are stored"
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:197
-msgid "Covers, photographs and subtitles are always kept on this server."
-msgstr ""
-
-#. translators: %d: size of a file in megabytes.
-#: src/components/manage/files/WhereFilesGo.tsx:206
-#, js-format
-msgid "Files over %d MB go from the browser straight to Google Drive."
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:238
+#: src/components/manage/files/WhereFilesGo.tsx:51
 msgid "Files that are already stored"
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:241
+#: src/components/manage/files/WhereFilesGo.tsx:54
 msgid "They stay where they are until you move them. To move only some, choose them in the list under “Used”."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:285
-msgid "The bucket can be disconnected when no files are left in it."
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:291
-msgid "It holds no files of the Library."
-msgstr ""
-
-#: src/components/manage/files/WhereFilesGo.tsx:311
-msgid "The bucket is disconnected."
-msgstr ""
-
-#: src/components/manage/FilesManager.tsx:263
-msgid "The file is off the list. It stays in Google Drive."
+#: src/components/manage/files/WhereFilesGo.tsx:108
+msgid "Back to the files"
 msgstr ""
 
 #: src/components/manage/FilesManager.tsx:264
+msgid "The file is off the list. It stays in Google Drive."
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:265
 msgid "The file is on the list again."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:355
-#: src/components/manage/FilesManager.tsx:533
+#: src/components/manage/FilesManager.tsx:356
+#: src/components/manage/FilesManager.tsx:534
 #: src/components/manage/sources/LinkedFiles.tsx:256
 msgid "Loading files…"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:387
+#: src/components/manage/FilesManager.tsx:388
 msgid "Every file that the Library keeps, where it is stored and what uses it. Nothing is deleted unless you delete it here."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:400
+#: src/components/manage/FilesManager.tsx:401
 msgid "Look through the files"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:401
+#: src/components/manage/FilesManager.tsx:402
 msgid "Look again"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:426
+#: src/components/manage/FilesManager.tsx:427
 msgctxt "where new files are stored"
 msgid "Change"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:455
+#: src/components/manage/FilesManager.tsx:456
 #: src/components/manage/sources/ReviewList.tsx:411
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
-#: src/components/MyLibrary.tsx:2062
+#: src/components/MyLibrary.tsx:2063
 #: src/components/reader/ReaderNotesPanel.tsx:788
 msgid "Show"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:481
+#: src/components/manage/FilesManager.tsx:482
 msgid "Search files and titles"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:482
+#: src/components/manage/FilesManager.tsx:483
 msgid "File or title"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:503
+#: src/components/manage/FilesManager.tsx:504
 msgid "Every place"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:514
+#: src/components/manage/FilesManager.tsx:515
 msgid "Order"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:546
+#: src/components/manage/FilesManager.tsx:547
 msgid "Nothing here matches."
 msgstr ""
 
@@ -14630,7 +14647,7 @@ msgid "Setup styles could not load. Reload this page to try again."
 msgstr ""
 
 #: src/components/manage/InstallationSetup.tsx:94
-#: src/components/manage/LibrarySettings.tsx:1057
+#: src/components/manage/LibrarySettings.tsx:764
 msgid "Loading installation setup…"
 msgstr ""
 
@@ -14708,75 +14725,67 @@ msgstr[1] ""
 msgid "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:26
+#: src/components/manage/LibrarySettings.tsx:22
 msgid "Google Books API key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:27
+#: src/components/manage/LibrarySettings.tsx:23
 msgid "Shared client secret"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:28
+#: src/components/manage/LibrarySettings.tsx:24
 msgid "Drive client secret"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:29
+#: src/components/manage/LibrarySettings.tsx:25
 msgid "YouTube client secret"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:131
+#: src/components/manage/LibrarySettings.tsx:132
 msgid "Only administrators can manage installation settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:137
+#: src/components/manage/LibrarySettings.tsx:138
 msgid "The session changed or settings could not be initialized. Reload before managing settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:195
-msgid "Enter a number for this setting."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:270
-msgid "Unrecognized stored value"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:288
+#: src/components/manage/LibrarySettings.tsx:165
 msgid "· Configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:289
+#: src/components/manage/LibrarySettings.tsx:166
 msgid "· Not configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:300
+#: src/components/manage/LibrarySettings.tsx:177
 msgid "Leave blank to keep the saved value"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:315
+#: src/components/manage/LibrarySettings.tsx:192
 msgid "Remove saved value on save"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:341
+#: src/components/manage/LibrarySettings.tsx:214
 msgid "Connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:342
+#: src/components/manage/LibrarySettings.tsx:215
 msgid "Not connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:346
+#: src/components/manage/LibrarySettings.tsx:219
 msgid "Status reflects the saved authorization; it does not contact Google."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:353
+#: src/components/manage/LibrarySettings.tsx:226
 msgid "Authorization expiry:"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:370
+#: src/components/manage/LibrarySettings.tsx:243
 msgid "Reconnect"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:388
+#: src/components/manage/LibrarySettings.tsx:261
 #: src/components/modals/EditCollectionModal.tsx:175
 #: src/components/my-library/CollectionCard.tsx:72
 #: src/components/my-library/SettingsTab.tsx:45
@@ -14788,408 +14797,284 @@ msgstr ""
 msgid "Public"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:389
+#: src/components/manage/LibrarySettings.tsx:262
 #: src/setup/labels.ts:6
 #: src/setup/SetupAssistant.tsx:793
 #: src/setup/SetupAssistant.tsx:817
 msgid "Members only"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:400
+#: src/components/manage/LibrarySettings.tsx:273
 msgid "Google authorization did not complete. Review the connection status and try connecting again."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:404
+#: src/components/manage/LibrarySettings.tsx:277
 msgid "Google connection settings updated. Review each service’s status below."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:416
+#: src/components/manage/LibrarySettings.tsx:289
 msgid "Configure this Library. Changes apply to everyone using it."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:423
+#: src/components/manage/LibrarySettings.tsx:296
 #: src/components/manage/QuickFiltersManager.tsx:158
 msgid "Reload settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:433
+#: src/components/manage/LibrarySettings.tsx:306
 msgid "Reload settings to review the saved values before retrying."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:445
+#: src/components/manage/LibrarySettings.tsx:326
 msgid "Choose the catalogue page and default access. Existing item permissions remain unchanged."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:451
+#: src/components/manage/LibrarySettings.tsx:332
 msgid "Library page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:452
+#: src/components/manage/LibrarySettings.tsx:333
 msgid "No catalogue page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:460
+#: src/components/manage/LibrarySettings.tsx:341
 msgid "Default catalogue visibility"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:465
+#: src/components/manage/LibrarySettings.tsx:346
 msgid "Default file and video access"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:471
-msgid "Long lists in the catalogue"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:473
-msgid "In pages"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:474
-msgid "Go on while you scroll"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:479
-msgid "Leave out the heading and description above the catalogue"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:483
-msgid "The page then starts with the search box. The name of the library stays in the title of the browser tab."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:489
+#: src/components/manage/LibrarySettings.tsx:351
 msgid "To create or adopt a catalogue page, open Installation setup."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:498
+#: src/components/manage/LibrarySettings.tsx:360
 msgid "Access from elsewhere"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:500
+#: src/components/manage/LibrarySettings.tsx:362
 msgid "The library opens on this computer only. Other devices and other people need an address that they can reach, with HTTPS."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:504
+#: src/components/manage/LibrarySettings.tsx:366
 msgid "The library has an address without HTTPS. Passwords can be read on the way, and assistants cannot be connected."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:513
-msgid "Comments and reviews"
+#: src/components/manage/LibrarySettings.tsx:375
+msgid "Profiles of authors"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:514
-msgid "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable."
+#: src/components/manage/LibrarySettings.tsx:376
+msgid "Where BuddyPress is installed, an author who is a member brings a biography from there."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:519
-msgid "Who can comment"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:520
-msgid "Everybody who logs in"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:523
-msgid "Everybody who logs in, once an editor has approved it"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:528
-msgid "Nobody"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:532
-msgid "Let people rate works for themselves"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:535
-msgid "One to five stars, without a review. Nobody else sees them, and the catalogue can be sorted by them."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:545
-msgid "An invitation is a link with which one person makes one account in this library."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:551
-msgid "Let administrators invite people"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:552
-msgid "You invite somebody under \"People\", once the page is loaded again. Switched off, no invitation works."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:559
-#: src/components/MyLibrary.tsx:1119
-msgid "Reading apps"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:560
-msgid "Members can add this library to an app on their phone, tablet or e-reader, find books there and download them."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:566
-msgid "Let members connect reading apps"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:567
-msgid "Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:575
-msgid "People can recommend what is elsewhere, with a link and a word on why. Recommendations have a page of their own, apart from the catalogue. A library for oneself hardly needs them."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:582
-msgid "Have recommendations in this library"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:585
-msgid "Switched off, nothing is lost: a work that was recommended stays in the catalogue as any other, and is a recommendation again when you switch this on."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:594
-msgid "Allow editorial selections"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:597
-msgid "Administrators and curators can then recommend in the name of the library."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:611
-msgid "Label of a selection"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:615
-msgid "Name of the curator"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:636
-msgid "Display editorial notes"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:645
-msgid "Translation & profiles"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:646
-msgid "Enable translation features once the installation is ready."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:653
-msgid "Translation features need the localization migration to be applied and verified before they can be enabled."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:661
-msgid "Translation workspace"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:668
-msgid "Localized media variants"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:675
+#: src/components/manage/LibrarySettings.tsx:382
 msgid "BuddyPress biography field"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:676
-msgid "Exact profile field name, such as Bio. Used when BuddyPress is available."
+#: src/components/manage/LibrarySettings.tsx:383
+msgid "Exact profile field name, such as Bio."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:686
-msgid "Upload & video defaults"
+#: src/components/manage/LibrarySettings.tsx:397
+#: src/utils/typeLabels.ts:75
+msgid "Videos"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:687
-msgid "How videos are kept and played, and the folder in Google Drive."
+#: src/components/manage/LibrarySettings.tsx:398
+msgid "Where videos are played from and kept."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:695
+#: src/components/manage/LibrarySettings.tsx:403
 msgid "Video streaming"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:698
+#: src/components/manage/LibrarySettings.tsx:406
 msgid "Original file"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:703
+#: src/components/manage/LibrarySettings.tsx:411
 msgid "Video archive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:706
+#: src/components/manage/LibrarySettings.tsx:414
 msgid "Local storage"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:711
-msgid "Google Drive upload folder ID"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:715
-msgid "Direct upload threshold (MB)"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:716
-msgid "Larger files upload directly from the browser to Google Drive."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:724
+#: src/components/manage/LibrarySettings.tsx:419
 msgid "Unlisted YouTube videos and shareable Google Drive links are not strictly private."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:730
-msgid "New files are stored on this server, in Google Drive or in an S3 bucket."
+#: src/components/manage/LibrarySettings.tsx:427
+msgid "Files in Google Drive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:738
-msgid "Choose where"
+#: src/components/manage/LibrarySettings.tsx:428
+msgid "For files that are stored in Google Drive, and for large ones while it is connected."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:744
-msgid "Google connections"
+#: src/components/manage/LibrarySettings.tsx:435
+msgid "Google Drive upload folder ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:745
-msgid "Save your credentials, then connect each service. Use one shared OAuth web client with the Drive and YouTube APIs enabled."
+#: src/components/manage/LibrarySettings.tsx:439
+msgid "Direct upload threshold (MB)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:752
-msgid "The Google client library is unavailable. Install the complete Library plugin package to connect."
+#: src/components/manage/LibrarySettings.tsx:440
+msgid "Larger files upload directly from the browser to Google Drive."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:760
-msgid "Shared OAuth client ID"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:768
-msgid "Authorized redirect URI"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:778
-msgid "Register this exact address in Google Cloud. Existing callback registrations continue to work."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:786
-msgid "Save or discard your changes before managing connections."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:798
-msgid "Legacy service credentials"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:802
-msgid "These remain available as fallbacks when shared credentials are not configured."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:809
-msgid "Drive client ID"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:823
-msgid "Use Drive credentials for both services"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:830
-msgid "YouTube client ID"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:844
-msgid "Use YouTube credentials for both services"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:854
-msgid "Book metadata"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:855
-msgid "An optional Google Books API key enables ISBN lookups."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:864
-msgid "File encryption"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:865
-msgid "Encrypt supported uploads before storing them, both locally and on Google Drive. Videos and subtitles stay unencrypted for streaming."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:872
-msgid "Encrypt supported uploads (local and Google Drive)"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:882
-msgid "Encryption key configured"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:883
-msgid "No encryption key configured"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:886
-msgid "Keep a secure backup of this key. Losing or replacing it makes existing encrypted files unreadable."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:904
-msgid "Show key for backup"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:905
-msgid "Generate encryption key"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:914
-msgid "Encryption key · hides after one minute"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:935
-msgid "Hide key"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:945
-msgid "Encrypted file MIME types"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:958
-msgid "One MIME type per line. Videos and recognized video formats are always excluded."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:965
-msgid "Only new uploads are encrypted. Existing files keep their current storage."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:973
+#: src/components/manage/LibrarySettings.tsx:449
 msgid "PDF covers"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:975
+#: src/components/manage/LibrarySettings.tsx:451
 msgid "Imagick is available for PDF cover generation."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:979
+#: src/components/manage/LibrarySettings.tsx:455
 msgid "Imagick is unavailable. Automatic PDF cover generation is disabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:991
+#: src/components/manage/LibrarySettings.tsx:464
+msgid "Google connections"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:465
+msgid "Save your credentials, then connect each service. Use one shared OAuth web client with the Drive and YouTube APIs enabled."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:472
+msgid "The Google client library is unavailable. Install the complete Library plugin package to connect."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:480
+msgid "Shared OAuth client ID"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:488
+msgid "Authorized redirect URI"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:498
+msgid "Register this exact address in Google Cloud. Existing callback registrations continue to work."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:506
+msgid "Save or discard your changes before managing connections."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:518
+msgid "Legacy service credentials"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:522
+msgid "These remain available as fallbacks when shared credentials are not configured."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:529
+msgid "Drive client ID"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:543
+msgid "Use Drive credentials for both services"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:550
+msgid "YouTube client ID"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:564
+msgid "Use YouTube credentials for both services"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:574
+msgid "Book metadata"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:575
+msgid "An optional Google Books API key enables ISBN lookups."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:584
+msgid "File encryption"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:585
+msgid "Encrypt supported uploads before storing them, both locally and on Google Drive. Videos and subtitles stay unencrypted for streaming."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:592
+msgid "Encrypt supported uploads (local and Google Drive)"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:602
+msgid "Encryption key configured"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:603
+msgid "No encryption key configured"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:606
+msgid "Keep a secure backup of this key. Losing or replacing it makes existing encrypted files unreadable."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:624
+msgid "Show key for backup"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:625
+msgid "Generate encryption key"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:634
+msgid "Encryption key · hides after one minute"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:655
+msgid "Hide key"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:665
+msgid "Encrypted file MIME types"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:678
+msgid "One MIME type per line. Videos and recognized video formats are always excluded."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:685
+msgid "Only new uploads are encrypted. Existing files keep their current storage."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:698
 msgid "Working…"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:993
+#: src/components/manage/LibrarySettings.tsx:700
 msgid "You have unsaved changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:995
+#: src/components/manage/LibrarySettings.tsx:702
 msgid "You have unsaved catalogue presentation changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:999
+#: src/components/manage/LibrarySettings.tsx:706
 msgid "Settings are up to date."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:1008
+#: src/components/manage/LibrarySettings.tsx:715
 msgid "Save settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:1025
+#: src/components/manage/LibrarySettings.tsx:732
 msgid "A row of works above the catalogue, chosen by the people who look after it."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:1047
+#: src/components/manage/LibrarySettings.tsx:754
 msgid "Save your settings in another section (or reload to discard them), and save the catalogue presentation, before opening installation setup."
 msgstr ""
 
@@ -15279,8 +15164,8 @@ msgid "End"
 msgstr ""
 
 #: src/components/manage/ManageMenu.tsx:59
-#: src/components/Navigation.tsx:80
-#: src/components/Navigation.tsx:89
+#: src/components/Navigation.tsx:86
+#: src/components/Navigation.tsx:95
 msgid "Manage"
 msgstr ""
 
@@ -17105,27 +16990,43 @@ msgid_plural "Published. %d passages were changed meanwhile and need your decisi
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/components/manage/settingsFields.tsx:63
+msgid "Enter a number for this setting."
+msgstr ""
+
+#: src/components/manage/settingsFields.tsx:137
+msgid "Unrecognized stored value"
+msgstr ""
+
 #: src/components/manage/settingsSections.ts:5
 msgid "General"
 msgstr ""
 
 #: src/components/manage/settingsSections.ts:6
-msgid "Catalogue presentation"
+msgid "Where files are kept"
 msgstr ""
 
 #: src/components/manage/settingsSections.ts:7
-msgid "Storage & Google"
+msgid "What this library offers"
 msgstr ""
 
 #: src/components/manage/settingsSections.ts:8
-msgid "Encryption"
+msgid "Catalogue presentation"
 msgstr ""
 
 #: src/components/manage/settingsSections.ts:9
-msgid "Assistants"
+msgid "Google account"
 msgstr ""
 
 #: src/components/manage/settingsSections.ts:10
+msgid "Encryption"
+msgstr ""
+
+#: src/components/manage/settingsSections.ts:11
+msgid "Assistants"
+msgstr ""
+
+#: src/components/manage/settingsSections.ts:12
 msgid "Installation setup"
 msgstr ""
 
@@ -19288,56 +19189,192 @@ msgstr ""
 msgid "Configure"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:132
+#: src/components/manage/useLibrarySettings.ts:136
 msgid "Discard your unsaved settings and load the current values?"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:136
+#: src/components/manage/useLibrarySettings.ts:140
 msgid "Discard and reload"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:158
+#: src/components/manage/useLibrarySettings.ts:173
 msgid "Enter a number for every numeric setting."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:177
+#: src/components/manage/useLibrarySettings.ts:192
 msgid "Changing Google credentials disconnects the saved Drive and YouTube authorizations. Save these credentials and reconnect the services afterwards?"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:181
+#: src/components/manage/useLibrarySettings.ts:196
 msgid "Save credentials"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:192
+#: src/components/manage/useLibrarySettings.ts:207
 msgid "Settings saved. Reload the Library to use the updated configuration."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:218
+#: src/components/manage/useLibrarySettings.ts:233
 msgid "Disconnect this Google service? Existing files remain stored with the provider."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:222
+#: src/components/manage/useLibrarySettings.ts:237
 msgid "Use this service’s saved credentials for both Drive and YouTube? A service using another client will need to reconnect."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:229
+#: src/components/manage/useLibrarySettings.ts:244
 msgid "Use shared credentials"
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:246
+#: src/components/manage/useLibrarySettings.ts:261
 msgid "Google connection settings updated."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:266
+#: src/components/manage/useLibrarySettings.ts:281
 msgid "Show the encryption key on this screen for backup? Anyone who can see it can use it to decrypt your encrypted files. It will be hidden again after one minute."
 msgstr ""
 
-#: src/components/manage/useLibrarySettings.ts:270
+#: src/components/manage/useLibrarySettings.ts:285
 msgid "Show key"
 msgstr ""
 
 #: src/components/manage/useModerationQueue.ts:128
 msgid "Reject this submission?"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:20
+msgid "Have recommendations in this library"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:23
+msgid "People can recommend what is elsewhere, with a link and a word on why, on a page of its own. Switched off, nothing is lost: a work that was recommended stays in the catalogue."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:32
+msgid "Allow editorial selections"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:35
+msgid "Administrators and curators can then recommend in the name of the library."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:49
+msgid "Label of a selection"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:50
+msgid "Name of the curator"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:64
+msgid "Display editorial notes"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:90
+msgid "In the catalogue"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:91
+msgid "Long lists in the catalogue"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:92
+msgid "In pages"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:93
+msgid "Go on while you scroll"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:98
+msgid "Leave out the description above the catalogue"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:99
+msgid "Leave out the heading and description above the catalogue"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:104
+msgid "The page then starts with the search box. The name of the library stays in the bar above."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:108
+msgid "The page then starts with the search box. The name of the library stays in the title of the browser tab."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:114
+msgid "Reading"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:117
+msgid "Let members connect reading apps"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:118
+msgid "They can add this library to an app on their phone, tablet or e-reader. Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:125
+msgid "Let people rate works for themselves"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:128
+msgid "One to five stars, without a review. Nobody else sees them, and the catalogue can be sorted by them."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:134
+msgid "Talking about works"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:137
+msgid "Who can comment"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:139
+msgid "Everybody who logs in"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:142
+msgid "Everybody who logs in, once an editor has approved it"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:147
+msgid "Nobody"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:149
+msgid "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:160
+msgid "Let administrators invite people"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:161
+msgid "An invitation is a link with which one person makes one account. You invite somebody under \"People\", once the page is loaded again. Switched off, no invitation works."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:168
+msgid "Other languages"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:171
+msgid "Translation features need the localization migration to be applied and verified before they can be enabled."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:179
+msgid "Translation workspace"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:180
+msgid "Titles, descriptions and contents can be translated, and readers see them in their language."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:188
+msgid "Localized media variants"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:189
+msgid "A video or recording can have a version for each language."
 msgstr ""
 
 #: src/components/Modal.tsx:151
@@ -19950,7 +19987,7 @@ msgstr ""
 #: src/components/my-library/ReadingExportMenu.tsx:48
 #: src/components/my-library/SavedReadingActions.tsx:66
 #: src/components/my-library/SavedReadingCard.tsx:104
-#: src/components/MyLibrary.tsx:2332
+#: src/components/MyLibrary.tsx:2333
 #: src/components/reader/ReaderNotesPanel.tsx:730
 #: src/components/reader/ReaderSelectionToolbar.tsx:234
 msgid "Copied"
@@ -19986,11 +20023,11 @@ msgstr ""
 #: src/components/my-library/ContinueReadingStrip.tsx:107
 #: src/components/my-library/readingExport.ts:153
 #: src/components/my-library/SavedReadingCard.tsx:86
-#: src/components/MyLibrary.tsx:537
-#: src/components/MyLibrary.tsx:624
-#: src/components/MyLibrary.tsx:646
-#: src/components/MyLibrary.tsx:661
-#: src/components/MyLibrary.tsx:1690
+#: src/components/MyLibrary.tsx:538
+#: src/components/MyLibrary.tsx:625
+#: src/components/MyLibrary.tsx:647
+#: src/components/MyLibrary.tsx:662
+#: src/components/MyLibrary.tsx:1691
 msgid "Untitled resource"
 msgstr ""
 
@@ -20154,7 +20191,7 @@ msgstr ""
 
 #: src/components/modals/EmbedCollectionModal.tsx:133
 #: src/components/my-library/SavedReadingResourceContext.tsx:133
-#: src/components/MyLibrary.tsx:2092
+#: src/components/MyLibrary.tsx:2093
 msgid "All resources"
 msgstr ""
 
@@ -20672,7 +20709,7 @@ msgid "Collection actions"
 msgstr ""
 
 #: src/components/my-library/CollectionCard.tsx:207
-#: src/components/MyLibrary.tsx:2007
+#: src/components/MyLibrary.tsx:2008
 msgid "Delete collection"
 msgstr ""
 
@@ -21110,7 +21147,7 @@ msgstr ""
 
 #. translators: %d: the most books one change can add or remove.
 #: src/components/my-library/SavedBooksTab.tsx:303
-#: src/components/MyLibrary.tsx:1440
+#: src/components/MyLibrary.tsx:1441
 #, js-format
 msgid "Select no more than %d books at a time."
 msgstr ""
@@ -21231,7 +21268,7 @@ msgid "Search notes & highlights"
 msgstr ""
 
 #: src/components/my-library/SavedReadingTab.tsx:142
-#: src/components/MyLibrary.tsx:1322
+#: src/components/MyLibrary.tsx:1323
 msgid "Could not load the reading collection filter."
 msgstr ""
 
@@ -21307,7 +21344,7 @@ msgstr ""
 
 #: src/components/my-library/WorkspaceSidebar.tsx:154
 #: src/components/my-library/WorkspaceSidebar.tsx:192
-#: src/components/Navigation.tsx:32
+#: src/components/Navigation.tsx:38
 #: src/components/reader/ReaderView.tsx:941
 #: src/components/ScrollToTop.tsx:78
 msgid "My Library"
@@ -21323,7 +21360,7 @@ msgstr ""
 
 #: src/components/my-library/WorkspaceToolbar.tsx:80
 #: src/components/my-library/WorkspaceToolbar.tsx:156
-#: src/components/MyLibrary.tsx:2182
+#: src/components/MyLibrary.tsx:2183
 #: src/components/reader/ReaderNotesPanel.tsx:784
 msgid "Filter"
 msgstr ""
@@ -21339,172 +21376,176 @@ msgstr ""
 msgid "Clear filters"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:455
+#: src/components/MyLibrary.tsx:456
 msgid "My Library could not be refreshed."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:744
+#: src/components/MyLibrary.tsx:745
 msgid "Could not load more saved reading items."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:854
+#: src/components/MyLibrary.tsx:855
 msgid "Could not save all selected reading tags. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:858
+#: src/components/MyLibrary.tsx:859
 msgid "Could not save the reading annotation. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:923
+#: src/components/MyLibrary.tsx:924
 msgid "Delete from Notes & highlights?"
 msgstr ""
 
 #. translators: %d: number of selected bookmarks, highlights, notes and citations.
-#: src/components/MyLibrary.tsx:926
+#: src/components/MyLibrary.tsx:927
 #, js-format
 msgid "Delete %d selected item? This cannot be undone."
 msgid_plural "Delete %d selected items? This cannot be undone."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:953
+#: src/components/MyLibrary.tsx:954
 msgid "Could not delete the saved reading items."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:990
+#: src/components/MyLibrary.tsx:991
 #: src/components/reader/useReaderAnnotationActions.ts:488
 #: src/components/reader/useReaderAnnotationActions.ts:561
 msgid "Undo"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1034
+#: src/components/MyLibrary.tsx:1035
 msgid "Could not delete. It is back in Notes & highlights."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1049
+#: src/components/MyLibrary.tsx:1050
 #: src/components/reader/useReaderAnnotationActions.ts:491
 msgid "Bookmark removed"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1051
+#: src/components/MyLibrary.tsx:1052
 #: src/components/reader/useReaderAnnotationActions.ts:493
 msgid "Highlight deleted"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1053
+#: src/components/MyLibrary.tsx:1054
 #: src/components/reader/useReaderAnnotationActions.ts:495
 msgid "Citation deleted"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1054
+#: src/components/MyLibrary.tsx:1055
 #: src/components/reader/useReaderAnnotationActions.ts:496
 msgid "Note deleted"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1083
+#: src/components/MyLibrary.tsx:1084
 msgid "My Books"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1089
+#: src/components/MyLibrary.tsx:1090
 msgid "Notes & highlights"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1095
+#: src/components/MyLibrary.tsx:1096
 msgid "My Resources"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1101
+#: src/components/MyLibrary.tsx:1102
 msgid "My collections"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1107
+#: src/components/MyLibrary.tsx:1108
 msgid "Shared with Me"
 msgstr ""
 
+#: src/components/MyLibrary.tsx:1120
+msgid "Reading apps"
+msgstr ""
+
 #. translators: 1: number of items shown, 2: total number of items.
-#: src/components/MyLibrary.tsx:1199
+#: src/components/MyLibrary.tsx:1200
 #, js-format
 msgid "Showing the first %1$d of %2$d."
 msgstr ""
 
 #. translators: %d: number of items shown before the rest.
-#: src/components/MyLibrary.tsx:1205
+#: src/components/MyLibrary.tsx:1206
 #, js-format
 msgid "Showing the first %d."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1226
+#: src/components/MyLibrary.tsx:1227
 msgid "Your profile setting could not be saved. Please try again."
 msgstr ""
 
 #. translators: %d: number of saved books added to the collection.
-#: src/components/MyLibrary.tsx:1402
+#: src/components/MyLibrary.tsx:1403
 #, js-format
 msgid "%d book added to the collection."
 msgid_plural "%d books added to the collection."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:1410
+#: src/components/MyLibrary.tsx:1411
 msgid "Selected books were already in this collection."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1424
+#: src/components/MyLibrary.tsx:1425
 msgid "Collection changes could not be confirmed. The library is being refreshed before another attempt."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1495
-#: src/components/MyLibrary.tsx:1663
+#: src/components/MyLibrary.tsx:1496
+#: src/components/MyLibrary.tsx:1664
 msgid "Could not copy the saved reading items. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1530
+#: src/components/MyLibrary.tsx:1531
 msgid "Could not download the selected reading items. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1698
+#: src/components/MyLibrary.tsx:1699
 msgid "Export limit reached. Narrow the filters and try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1699
+#: src/components/MyLibrary.tsx:1700
 msgid "Could not prepare the reading export. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1706
-#: src/components/MyLibrary.tsx:2284
+#: src/components/MyLibrary.tsx:1707
+#: src/components/MyLibrary.tsx:2285
 msgid "No saved reading items match these filters."
 msgstr ""
 
 #. translators: %d: number of books added to the new collection.
-#: src/components/MyLibrary.tsx:1883
+#: src/components/MyLibrary.tsx:1884
 #, js-format
 msgid "The collection was created with %d book."
 msgid_plural "The collection was created with %d books."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:1897
+#: src/components/MyLibrary.tsx:1898
 msgid "The books were added, but the catalogue refresh is incomplete."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1901
+#: src/components/MyLibrary.tsx:1902
 msgid "The collection was created, but the books could not be added. Add them from My Books."
 msgstr ""
 
 #. translators: %d: number of books to remove from My Books.
-#: src/components/MyLibrary.tsx:1936
+#: src/components/MyLibrary.tsx:1937
 #, js-format
 msgid "Remove %d book from My Books?"
 msgid_plural "Remove %d books from My Books?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:1944
+#: src/components/MyLibrary.tsx:1945
 msgid "Your notes and reading places are kept."
 msgstr ""
 
 #. translators: %d: number of books that could not be removed.
-#: src/components/MyLibrary.tsx:1968
+#: src/components/MyLibrary.tsx:1969
 #, js-format
 msgid "%d book could not be removed. The list has been refreshed."
 msgid_plural "%d books could not be removed. The list has been refreshed."
@@ -21512,7 +21553,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of books removed from My Books.
-#: src/components/MyLibrary.tsx:1978
+#: src/components/MyLibrary.tsx:1979
 #, js-format
 msgid "%d book removed from My Books."
 msgid_plural "%d books removed from My Books."
@@ -21520,144 +21561,144 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: collection title.
-#: src/components/MyLibrary.tsx:2000
+#: src/components/MyLibrary.tsx:2001
 #, js-format
 msgid "Delete “%s”?"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2003
+#: src/components/MyLibrary.tsx:2004
 msgid "The books in it and your notes are kept. Only the collection goes, and this cannot be undone."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2008
+#: src/components/MyLibrary.tsx:2009
 msgid "Keep it"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2018
+#: src/components/MyLibrary.tsx:2019
 msgid "Collection deleted."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2028
+#: src/components/MyLibrary.tsx:2029
 msgid "This collection holds other collections. Move or delete them first."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2034
+#: src/components/MyLibrary.tsx:2035
 msgid "Deletion could not be confirmed. The list has been refreshed."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2088
+#: src/components/MyLibrary.tsx:2089
 msgid "Filter by resource"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2108
+#: src/components/MyLibrary.tsx:2109
 msgid "Filter by collection"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2112
+#: src/components/MyLibrary.tsx:2113
 msgid "All collections"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2121
+#: src/components/MyLibrary.tsx:2122
 msgid "Filter by date"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2138
+#: src/components/MyLibrary.tsx:2139
 msgid "Filter by tag"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2147
+#: src/components/MyLibrary.tsx:2148
 msgid "All tags"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2163
+#: src/components/MyLibrary.tsx:2164
 msgid "Sort saved reading items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2195
+#: src/components/MyLibrary.tsx:2196
 msgid "Clear all"
 msgstr ""
 
 #. translators: %d: number of saved items the filters show.
-#: src/components/MyLibrary.tsx:2204
+#: src/components/MyLibrary.tsx:2205
 #, js-format
 msgid "Show %d item"
 msgid_plural "Show %d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:2277
+#: src/components/MyLibrary.tsx:2278
 msgid "Loading saved items…"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2295
-#: src/components/MyLibrary.tsx:2440
+#: src/components/MyLibrary.tsx:2296
+#: src/components/MyLibrary.tsx:2441
 msgid "Load more saved items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2312
+#: src/components/MyLibrary.tsx:2313
 msgid "Selected items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2330
+#: src/components/MyLibrary.tsx:2331
 msgid "Copying..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2333
+#: src/components/MyLibrary.tsx:2334
 msgid "Copy selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2346
+#: src/components/MyLibrary.tsx:2347
 msgid "Preparing..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2347
+#: src/components/MyLibrary.tsx:2348
 msgid "Download selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2353
+#: src/components/MyLibrary.tsx:2354
 msgid "Tags to add"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2359
+#: src/components/MyLibrary.tsx:2360
 msgid "Add tags..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2378
+#: src/components/MyLibrary.tsx:2379
 msgid "Tagging..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2379
+#: src/components/MyLibrary.tsx:2380
 #: src/components/reader/ReaderNotesPanel.tsx:544
 msgid "Add tags"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2392
+#: src/components/MyLibrary.tsx:2393
 msgid "Confirming..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2395
+#: src/components/MyLibrary.tsx:2396
 msgid "Delete selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2444
+#: src/components/MyLibrary.tsx:2445
 msgid "More loaded items may appear only if they match the current filters."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2464
+#: src/components/MyLibrary.tsx:2465
 msgid "Loading library..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2494
+#: src/components/MyLibrary.tsx:2496
 msgid "User Library"
 msgstr ""
 
 #. translators: %s: comma-separated names of the library sections that could not be loaded.
-#: src/components/MyLibrary.tsx:2529
+#: src/components/MyLibrary.tsx:2531
 #, js-format
 msgid "Some of My Library could not be loaded: %s."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2754
+#: src/components/MyLibrary.tsx:2756
 msgid "Reading apps are switched off on this site."
 msgstr ""
 
@@ -21667,11 +21708,11 @@ msgstr ""
 msgid "My rating: %d of 5"
 msgstr ""
 
-#: src/components/Navigation.tsx:74
+#: src/components/Navigation.tsx:80
 msgid "Add Item"
 msgstr ""
 
-#: src/components/Navigation.tsx:108
+#: src/components/Navigation.tsx:113
 msgid "Main navigation"
 msgstr ""
 
@@ -25737,11 +25778,15 @@ msgstr ""
 msgid "Open the catalogue"
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:103
+#: src/setup/wizard/Done.tsx:102
+msgid "Files that you upload are kept on this server. Google Drive and S3 storage can be chosen instead, in the settings under Where files are kept."
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:109
 msgid "Do you work with an AI assistant?"
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:112
+#: src/setup/wizard/Done.tsx:118
 msgid "It can take in your books and check their details for you. You can also connect it later, in the settings under Assistants."
 msgstr ""
 
@@ -26236,10 +26281,6 @@ msgstr ""
 
 #: src/utils/typeLabels.ts:73
 msgid "Articles"
-msgstr ""
-
-#: src/utils/typeLabels.ts:75
-msgid "Videos"
 msgstr ""
 
 #: src/utils/typeLabels.ts:77

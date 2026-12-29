@@ -25,7 +25,7 @@ interface FreeLibraryInstallationContext {
     plugin_version: string;
 }
 
-interface FreeLibraryPublicPresentation {
+export interface FreeLibraryPublicPresentation {
     catalogue_name: string;
     catalogue_summary: string;
     /** Language of the served values; `en` when no published translation answered. */
@@ -100,6 +100,8 @@ export interface FreeLibrarySettings {
     reading_apps?: boolean;
     /** The catalogue starts with its search box, without heading and description. */
     hide_catalogue_intro?: boolean;
+    /** Whether the theme leaves it to the application's bar to carry the library's name. */
+    name_in_bar?: boolean;
     settings_url?: string;
     setup_css_url?: string;
     management_entry?: boolean;

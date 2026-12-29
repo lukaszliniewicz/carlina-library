@@ -20,6 +20,14 @@ const NO_WRITE_REFUSALS = new Set([
     'encryption_key_invalid',
 ]);
 
+/** The settings of a draft that differ from what is stored. */
+const changedValues = (draft: LibrarySettingsValues, stored: LibrarySettingsValues) =>
+    Object.fromEntries(
+        (Object.keys(draft) as Array<keyof LibrarySettingsValues>)
+            .filter((key) => JSON.stringify(draft[key]) !== JSON.stringify(stored[key]))
+            .map((key) => [key, draft[key]]),
+    );
+
 /** One settings draft and one confirmed command belong to the original mounted management client. */
 export function useLibrarySettings(
     client: LibrarySettingsClient | null,
@@ -40,12 +48,8 @@ export function useLibrarySettings(
     const inFlight = useRef(false);
     const generation = useRef(0);
     const changes = useMemo(() => {
-        const result: Record<string, unknown> = {};
-        if (snapshot && draft)
-            for (const key of Object.keys(draft) as Array<keyof LibrarySettingsValues>) {
-                if (JSON.stringify(draft[key]) !== JSON.stringify(snapshot.values[key]))
-                    result[key] = draft[key];
-            }
+        const result: Record<string, unknown> =
+            snapshot && draft ? changedValues(draft, snapshot.values) : {};
         for (const key of Object.keys(secrets) as SettingsSecret[]) {
             if (secrets[key] && !clearSecrets.includes(key)) result[key] = secrets[key];
         }
@@ -145,6 +149,17 @@ export function useLibrarySettings(
         } finally {
             finish(token);
         }
+    };
+    /** Something beside this form counts at once and is stored: go on from there, and keep what was typed. */
+    const catchUp = async () => {
+        const data = await client?.getSnapshot().catch(() => null);
+        if (!data || !isCurrent()) return;
+        setDraft((now) =>
+            now && snapshot
+                ? { ...data.values, ...changedValues(now, snapshot.values) }
+                : data.values,
+        );
+        setSnapshot(data);
     };
     const save = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -323,6 +338,7 @@ export function useLibrarySettings(
         clearSecret,
         hideKey: () => setRevealedKey(''),
         reload,
+        catchUp,
         save,
         googleAction,
         keyAction,

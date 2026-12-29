@@ -407,7 +407,7 @@ function free_library_render_boot_skeleton( $shape, $first_paint = null ) {
 		return '<span class="free-library-boot__block' . ( '' !== $modifier ? ' free-library-boot__' . $modifier : '' ) . '"></span>';
 	};
 	$card  = '<div class="free-library-boot__card">' . $block( 'cover' ) . '<div class="free-library-boot__lines">' . str_repeat( $block(), 3 ) . '</div></div>';
-	$bar   = '<div class="free-library-boot__bar" aria-hidden="true"><div class="free-library-boot__tabs">' . str_repeat( $block(), 5 ) . '</div></div>';
+	$bar   = in_array( $shape, array( 'catalogue', 'item' ), true ) ? free_library_render_first_paint_bar( str_repeat( $block(), 5 ) ) : '';
 	if ( 'item' === $shape ) {
 		// Without the server's own read the page keeps its shapes: a book's, the common case.
 		$content = 'item' === $kind ? $first_paint : array(

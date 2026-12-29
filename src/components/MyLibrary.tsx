@@ -1,6 +1,7 @@
 import type { LibraryListItem } from '../utils/itemListRecords';
 import { getLoginUrl } from '../utils/libraryAccess';
 import AccountMenu from './AccountMenu';
+import LibraryName from './LibraryName';
 import AppearanceControl from './appearance/AppearanceControl';
 import CreateCollectionDialog, {
     type CollectionSeedBook,
@@ -2483,7 +2484,8 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
             className={`${isOwner ? 'flex h-full min-h-0 w-full flex-col overflow-hidden fl-bg-sunken px-3 py-2 sm:px-4 sm:py-3 lg:px-5' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'} relative font-sans animate-fade-in`}
             onClickCapture={rememberListScroll}
         >
-            <div className="flex shrink-0 justify-end">
+            <div className="flex shrink-0 items-center justify-end">
+                <LibraryName />
                 <AppearanceControl />
                 <AccountMenu />
             </div>

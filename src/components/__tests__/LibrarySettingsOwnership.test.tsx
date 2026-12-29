@@ -79,7 +79,11 @@ const mount = (section = 'general') =>
     act(async () =>
         root.render(
             <MemoryRouter>
-                <LibrarySettings section={section} onDirtyChange={dirty} />
+                <LibrarySettings
+                    section={section}
+                    onDirtyChange={dirty}
+                    onSection={() => undefined}
+                />
             </MemoryRouter>,
         ),
     );

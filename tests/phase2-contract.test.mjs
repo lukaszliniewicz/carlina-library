@@ -1403,7 +1403,7 @@ test('Free Library mobile catalogue keeps dense navigation and secondary control
         path.join(repoRoot, 'src/components/layout/LibraryLayout.tsx'),
         'utf8',
     );
-    assert.match(shell, /<Navigation embedded \/>/);
+    assert.match(shell, /<Navigation \/>/);
     assert.match(layout, /px-3 py-4/);
     assert.match(navigation, /touch-auto[\s\S]*overflow-x-auto/);
     // The filters stand at the side of a wide screen; a narrow one opens them from the bar.

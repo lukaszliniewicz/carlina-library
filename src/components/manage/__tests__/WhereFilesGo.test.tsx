@@ -6,6 +6,7 @@ import { SettingsProvider, useSettings } from '../../../contexts/SettingsContext
 import type { FreeLibrarySettings } from '../../../types';
 import FilesManager from '../FilesManager';
 import type { StorageAnswer } from '../files/storageClient';
+import StorageSettings from '../files/StorageSettings';
 
 interface Call {
     method: string;
@@ -115,10 +116,8 @@ const press = async (name: string) => {
     await settle();
 };
 const input = (id: string) => host.querySelector<HTMLInputElement>(`#${id}`);
-const pick = async (id: string) => {
-    await act(async () => input(id)!.click());
-    await settle();
-};
+/** The card of the place where new files go. */
+const current = () => host.querySelector('[aria-current="true"] :is(h3, h4)')?.textContent;
 const fill = async (values: Record<string, string>) => {
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
     await act(async () => {
@@ -165,10 +164,10 @@ test('the Files tab says where new files go and leads to the choice and back', a
     await act(async () => link!.click());
     await settle();
     expect(host.ownerDocument.activeElement?.textContent).toBe('Where new files are stored');
-    expect(input('fl-store-server')?.checked).toBe(true);
-    expect(input('fl-store-bucket')?.disabled).toBe(true);
+    expect(current()).toBe('On this server');
+    expect(button('Put new files here: In Google Drive')).toBeDefined();
+    expect(button('Put new files here: In an S3 bucket')).toBeUndefined();
     expect(said()).toContain('Connect a bucket first.');
-    expect(button('Save')?.disabled).toBe(true);
     await press('Back to the files');
     expect(said()).toContain('New files are stored on this server.');
 });
@@ -180,17 +179,16 @@ test('a chosen place that cannot be used is said on the Files tab', async () => 
     expect(said()).not.toContain('New files are stored on this server.');
 });
 
-test('a choice is kept only when it is saved', async () => {
+test('a choice counts at once, for the rest of the page too', async () => {
     answers(storage(), () => ({ data: storage({ destination: 'google_drive' }) }));
     await show();
-    await pick('fl-store-google_drive');
     expect(sent()).toEqual([]);
-    await press('Save');
+    await press('Put new files here: In Google Drive');
     expect(sent()).toEqual([
         { method: 'POST', path: 'storage', data: { destination: 'google_drive' } },
     ]);
     expect(mockNotify).toHaveBeenCalledWith('New files are stored in Google Drive.', 'success');
-    expect(button('Save')?.disabled).toBe(true);
+    expect(current()).toBe('In Google Drive');
     // The forms that upload know it without the page being loaded again.
     expect(told).toMatchObject({ upload_storage: 'google_drive', gdrive_only_uploads: '1' });
     await press('Back to the files');
@@ -199,10 +197,10 @@ test('a choice is kept only when it is saved', async () => {
 
 test('while files go to this server, the way of large ones is said', async () => {
     const large = 'Files over 100 MB go from the browser straight to Google Drive.';
-    answers(connected());
+    answers(connected(), () => ({ data: connected({ destination: 'bucket' }) }));
     await show();
     expect(said()).toContain(large);
-    await pick('fl-store-bucket');
+    await press('Put new files here: In an S3 bucket');
     expect(said()).not.toContain(large);
 });
 
@@ -224,19 +222,17 @@ test('files of which no size is known are not said to be empty', async () => {
     expect(said()).not.toContain('0 kB');
 });
 
-test('a refused choice says why and stays unsaved', async () => {
+test('a refused choice says why and changes nothing', async () => {
     answers(storage(), () => ({
         status: 409,
         data: { code: 'storage_not_usable', message: 'Google Drive is not connected any more.' },
     }));
     await show();
-    await pick('fl-store-google_drive');
-    await press('Save');
+    await press('Put new files here: In Google Drive');
     expect(host.querySelector('[role="alert"]')?.textContent).toBe(
         'Google Drive is not connected any more.',
     );
-    expect(input('fl-store-google_drive')?.checked).toBe(true);
-    expect(button('Save')?.disabled).toBe(false);
+    expect(current()).toBe('On this server');
 });
 
 test('a bucket is tried, connected and offered, not chosen by itself', async () => {
@@ -275,9 +271,10 @@ test('a bucket is tried, connected and offered, not chosen by itself', async () 
     });
     expect(said()).toContain('library in the bucket books on s3.storage.test');
     expect(said()).not.toContain('SECRET');
-    expect(input('fl-store-bucket')?.checked).toBe(true);
+    expect(host.ownerDocument.activeElement?.textContent).toBe('In an S3 bucket');
+    expect(current()).toBe('On this server');
     expect(sent()).toHaveLength(2);
-    await press('Save');
+    await press('Put new files here: In an S3 bucket');
     expect(sent()[2]?.data).toEqual({ destination: 'bucket' });
 });
 
@@ -299,7 +296,7 @@ test('the key of a connected bucket is changed without asking for its address', 
         secret: 'OTHER',
     });
     expect(mockNotify).toHaveBeenCalledWith('The key is changed.', 'success');
-    expect(input('fl-store-bucket')?.checked).toBe(true);
+    expect(current()).toBe('In an S3 bucket');
 });
 
 test('a bucket with files cannot be disconnected and leads to them', async () => {
@@ -318,7 +315,7 @@ test('an empty bucket is disconnected', async () => {
     await show();
     await press('Disconnect');
     expect(sent()).toEqual([{ method: 'DELETE', path: 'storage/bucket' }]);
-    expect(said()).toContain('No bucket is connected.');
+    expect(button('Connect a bucket')).toBeDefined();
 });
 
 test('without a key in wp-config.php the page says what to add', async () => {
@@ -327,5 +324,39 @@ test('without a key in wp-config.php the page says what to add', async () => {
     await press('Connect a bucket');
     expect(said()).toContain('CARLINA_LIBRARY_SECRETS_KEY');
     await press('Back');
-    expect(host.ownerDocument.activeElement?.textContent).toBe('Where new files are stored');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('In an S3 bucket');
+});
+
+test('the settings show the same places and lead to where Google Drive is connected', async () => {
+    answers(
+        storage({
+            choices: storage().choices.map((choice) =>
+                choice.id === 'google_drive'
+                    ? { ...choice, usable: false, why_not: 'Google Drive is not connected.' }
+                    : choice,
+            ),
+        }),
+    );
+    const connect = jest.fn();
+    const changed = jest.fn();
+    await act(async () =>
+        root.render(
+            <SettingsProvider
+                settings={{ ...settings, gdrive_enabled: false, can_manage_sources: true }}
+            >
+                <MemoryRouter initialEntries={['/manage?tab=settings']}>
+                    <StorageSettings onConnectDrive={connect} onChanged={changed} />
+                </MemoryRouter>
+            </SettingsProvider>,
+        ),
+    );
+    await settle();
+    expect(current()).toBe('On this server');
+    expect(said()).toContain('Google Drive is not connected.');
+    await press('Connect Google Drive');
+    expect(connect).toHaveBeenCalled();
+    expect([...host.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+        '/manage?tab=files&storage=1',
+        '/manage?tab=sources',
+    ]);
 });

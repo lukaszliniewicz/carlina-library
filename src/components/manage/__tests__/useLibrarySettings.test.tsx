@@ -107,3 +107,24 @@ test('reload still asks before discarding a settings draft', async () => {
     expect(notifications.__mock.confirm).toHaveBeenCalledTimes(1);
     expect(jest.mocked(client.getSnapshot)).toHaveBeenCalledTimes(1);
 });
+
+test('what is stored beside the form does not make it out of date, and leaves what was typed', async () => {
+    await render();
+    act(() => latest!.change('bp_bio_field_name', '17'));
+    const now = librarySettingsFixture();
+    now.revision = 'a later one';
+    now.values.gdrive_only_uploads = !now.values.gdrive_only_uploads;
+    jest.mocked(client.getSnapshot).mockResolvedValueOnce(now);
+    await act(async () => latest!.catchUp());
+    await submit();
+    expect(client.save).toHaveBeenCalledWith({
+        expected_revision: 'a later one',
+        changes: { bp_bio_field_name: '17' },
+        clear_secrets: [],
+    });
+    // Without an answer everything stays as it was.
+    jest.mocked(client.getSnapshot).mockRejectedValueOnce(new Error('gone'));
+    act(() => latest!.change('bp_bio_field_name', '18'));
+    await act(async () => latest!.catchUp());
+    expect(latest!.draft?.bp_bio_field_name).toBe('18');
+});

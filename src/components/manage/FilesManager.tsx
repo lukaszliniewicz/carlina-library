@@ -57,7 +57,8 @@ import { MoveFiles } from './files/MoveFiles';
 import { RunProgress } from './files/RunProgress';
 import { createStorageClient, destinationOf, type StorageAnswer } from './files/storageClient';
 import { Totals } from './files/Totals';
-import { destinationSentence, fallbackSentence, WhereFilesGo } from './files/WhereFilesGo';
+import { destinationSentence } from './files/PlacesForFiles';
+import { fallbackSentence, WhereFilesGo } from './files/WhereFilesGo';
 
 const REFRESH_MS = 4000;
 const NONE: Chosen = new Map();

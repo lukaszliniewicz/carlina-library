@@ -42,6 +42,9 @@
     line-height: 1.625;
     letter-spacing: normal;
 }
+.free-library-boot__intro--named .free-library-boot__summary {
+    margin-block: 0.25rem;
+}
 .free-library-boot__heading {
     width: min(18rem, 70%);
     height: 2.25rem !important;

@@ -3,8 +3,10 @@ import { __ } from '@wordpress/i18n';
 
 export const settingsSections = (): ReadonlyArray<readonly [id: string, label: string]> => [
     ['general', __('General', 'free-library')],
+    ['files', __('Where files are kept', 'free-library')],
+    ['offers', __('What this library offers', 'free-library')],
     ['presentation', __('Catalogue presentation', 'free-library')],
-    ['google', __('Storage & Google', 'free-library')],
+    ['google', __('Google account', 'free-library')],
     ['encryption', __('Encryption', 'free-library')],
     ['assistant', __('Assistants', 'free-library')],
     ['setup', __('Installation setup', 'free-library')],
@@ -25,6 +27,10 @@ export const googleAnswer = (notice: SettingsNotice = {}): 'failed' | 'done' | n
         : null;
 };
 
+/** The part that an address asks for, when there is such a part. */
+export const askedSection = (asked: string | null): string | null =>
+    settingsSections().some(([id]) => id === asked) ? asked : null;
+
 /** Where the settings open. */
-export const openingSection = (notice: SettingsNotice, toSetup: boolean): string =>
-    googleAnswer(notice) ? 'google' : toSetup ? 'setup' : 'general';
+export const openingSection = (notice: SettingsNotice, asked: string | null): string =>
+    googleAnswer(notice) ? 'google' : (askedSection(asked) ?? 'general');

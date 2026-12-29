@@ -2,8 +2,9 @@
 /**
  * Carlina Library App: looks for a site that is only a library.
  *
- * What the site does stays with the plugin. The theme asks it for an account
- * menu and a start page, because it has no header that would offer them.
+ * What the site does stays with the plugin. The theme asks it for the library's
+ * name, an account menu and a start page, because it has no header that would
+ * offer them.
  *
  * @package Carlina_Library_App
  */
@@ -15,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action(
 	'after_setup_theme',
 	static function (): void {
+		add_theme_support( 'carlina-library-name' );
 		add_theme_support( 'carlina-library-account-menu' );
 		add_theme_support( 'carlina-library-start-page' );
 		// A library has no news to subscribe to; reading apps have their own feed.
