@@ -51,6 +51,16 @@ const Navigation = ({ embedded = false }: { embedded?: boolean }) => {
             icon: 'portfolio',
             active: pathname === '/collections' || pathname.startsWith('/collection/'),
         },
+        ...(settings.source_folders
+            ? [
+                  {
+                      to: '/folders',
+                      label: __('Folders', 'free-library'),
+                      icon: 'folder',
+                      active: pathname === '/folders',
+                  },
+              ]
+            : []),
         {
             to: '/authors',
             label: __('Authors', 'free-library'),

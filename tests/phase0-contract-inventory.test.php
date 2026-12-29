@@ -3686,6 +3686,11 @@ $expected_authorization_route_controllers = array(
 		'anchor' => 'Free_Library_REST_Source_Proposals_Controller::register_routes',
 	),
 	array(
+		'class'  => 'Free_Library_REST_Source_Folders_Controller',
+		'path'   => 'free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php',
+		'anchor' => 'Free_Library_REST_Source_Folders_Controller::register_routes',
+	),
+	array(
 		'class'  => 'Free_Library_REST_Source_Checks_Controller',
 		'path'   => 'free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php',
 		'anchor' => 'Free_Library_REST_Source_Checks_Controller::register_routes',
@@ -3938,7 +3943,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 172 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 172.' );
+phase0_contract_inventory_assert( 173 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 173.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3953,9 +3958,9 @@ phase0_contract_inventory_assert(
 		'action'       => 100,
 		'activation'   => 2,
 		'deactivation' => 1,
-		'filter'       => 69,
+		'filter'       => 70,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 100 actions, 69 filters, two activation hooks (one refuses where PHP or WordPress lack something), and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 100 actions, 70 filters, two activation hooks (one refuses where PHP or WordPress lack something), and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(

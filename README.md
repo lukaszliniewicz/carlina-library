@@ -356,6 +356,11 @@ nobody has worked on it. The tab uses the REST routes under
 `free-library/v1/sources` and `free-library/v1/source-proposals`; see the
 [API reference](free-library/API_REFERENCE.md).
 
+Once works from a source are in the Library, whoever may manage sources also finds
+**Folders** in the menu: the same works by the folders their files lie in, one
+level at a time. "Make a collection" turns a folder into a collection, with the
+works of its subfolders or without.
+
 Each later scan is also compared with what is already in the Library. A moved or
 renamed file is followed to its new place, and a deleted one is marked missing.
 A changed file is accepted for a draft or a private item and held for review on

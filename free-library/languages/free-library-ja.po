@@ -24146,3 +24146,112 @@ msgstr "ファイルと同じ場所の画像"
 #, js-format
 msgid "Explore collections in “%s”."
 msgstr "「%s」のコレクションをご覧ください。"
+
+#: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:79
+#: free-library/includes/services/class-free-library-source-folders.php:176
+#: free-library/includes/services/class-free-library-source-folders.php:180
+msgid "There is no such folder."
+msgstr "そのフォルダーはありません。"
+
+#: free-library/includes/services/class-free-library-source-folders.php:312
+msgid "The folders could not be read. Please try again."
+msgstr "フォルダーを読み込めませんでした。もう一度お試しください。"
+
+#. translators: %s: number of works.
+#: src/components/folders/CollectFolder.tsx:25
+#: src/components/FoldersPage.tsx:26
+#, js-format
+msgid "%s work"
+msgid_plural "%s works"
+msgstr[0] "%s件"
+
+#: src/components/folders/CollectFolder.tsx:130
+#: src/components/FoldersPage.tsx:227
+msgid "Make a collection"
+msgstr "コレクションを作る"
+
+#: src/components/folders/CollectFolder.tsx:147
+msgid "A new collection"
+msgstr "新しいコレクション"
+
+#: src/components/folders/CollectFolder.tsx:148
+msgid "An existing collection"
+msgstr "既存のコレクション"
+
+#: src/components/folders/CollectFolder.tsx:216
+msgid "Choose one"
+msgstr "選択してください"
+
+#: src/components/folders/CollectFolder.tsx:236
+msgid "With the works in its folders"
+msgstr "サブフォルダー内の作品も含める"
+
+#: src/components/folders/CollectFolder.tsx:247
+msgid "Add to the collection"
+msgstr "コレクションに追加"
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:262
+#, js-format
+msgid "%1$s of %2$s works…"
+msgstr "%2$s件中%1$s件…"
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:271
+#, js-format
+msgid "Added to the collection: %s."
+msgstr "コレクションに追加しました：%s。"
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:276
+#, js-format
+msgid "Added to the collection: %s. The others were in it already."
+msgstr "コレクションに追加しました：%s。残りはすでに入っていました。"
+
+#: src/components/folders/CollectFolder.tsx:283
+msgid "It is not clear whether the collection was made. Look at the list of collections before you try again."
+msgstr "コレクションが作成されたかどうか確認できません。もう一度試す前に、コレクションの一覧をご確認ください。"
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:291
+#, js-format
+msgid "This stopped after %1$s of %2$s works. The collection keeps those it has."
+msgstr "%2$s件中%1$s件で止まりました。追加済みの作品はコレクションに残ります。"
+
+#: src/components/folders/CollectFolder.tsx:304
+msgid "Open the collection"
+msgstr "コレクションを開く"
+
+#: src/components/folders/CollectFolder.tsx:313
+msgid "Go on"
+msgstr "続ける"
+
+#: src/components/FoldersPage.tsx:35
+msgid "The folders could not be read."
+msgstr "フォルダーを読み込めませんでした。"
+
+#: src/components/FoldersPage.tsx:64 src/components/FoldersPage.tsx:70
+msgid "Find a folder"
+msgstr "フォルダーを探す"
+
+#: src/components/FoldersPage.tsx:100
+msgid "No folder has such a name."
+msgstr "その名前のフォルダーはありません。"
+
+#: src/components/FoldersPage.tsx:147
+msgid "Works in this folder"
+msgstr "このフォルダー内の作品"
+
+#: src/components/FoldersPage.tsx:193 src/components/FoldersPage.tsx:234
+#: src/components/FoldersPage.tsx:289 src/components/FoldersPage.tsx:293
+#: src/components/Navigation.tsx:58 src/components/ScrollToTop.tsx:66
+msgid "Folders"
+msgstr "フォルダー"
+
+#: src/components/FoldersPage.tsx:245
+msgid "No work of the library lies here."
+msgstr "ここにライブラリの作品はありません。"
+
+#: src/components/FoldersPage.tsx:302
+msgid "No work of the library comes from a folder yet."
+msgstr "フォルダーから取り込んだ作品はまだありません。"

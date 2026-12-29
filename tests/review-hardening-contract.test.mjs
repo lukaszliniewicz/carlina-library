@@ -12,7 +12,7 @@ test('standalone and BuddyPress routes have explicit client contracts', () => {
     const bp = read('free-library', 'includes', 'class-free-library-bp-integration.php');
     const app = read('src', 'index.tsx');
 
-    assert.match(router, /collections\|authors\|recommendations\|manage\|my-library/);
+    assert.match(router, /collections\|authors\|folders\|recommendations\|manage\|my-library/);
     assert.match(bp, /data-free-library-route="my-library"/);
     assert.match(bp, /data-free-library-router-base=/);
     assert.match(app, /<BrowserRouter basename=\{basename\}>/);

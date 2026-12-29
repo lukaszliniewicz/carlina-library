@@ -1,0 +1,314 @@
+<?php
+/**
+ * The folders that the works of the library lie in (ADR-0223).
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Reads the library by the folders of its sources, one level at a time.
+ *
+ * A work is where its files are. A part, such as a volume or an issue, counts
+ * as the whole it belongs to. Which works there are is what the catalogue would
+ * show the person who asks; names of folders are for people who manage sources.
+ */
+final class Free_Library_Source_Folders {
+	/** How long the name of a folder must be for a longer title to count as cut short in it. */
+	const CUT_SHORT = 20;
+
+	/** From how many on it is quicker to ask about all works than to name them. */
+	const MANY = 5000;
+
+	/**
+	 * Collaborators: sources (source service), works (item read service). Callable: may.
+	 *
+	 * @var array<string,mixed>
+	 */
+	private array $ports;
+
+	/**
+	 * Take the collaborators.
+	 *
+	 * @param array<string,mixed> $ports Replacements for tests.
+	 */
+	public function __construct( array $ports = array() ) {
+		$this->ports = $ports + array(
+			'sources' => null,
+			'works'   => null,
+			'may'     => 'free_library_user_can_manage_sources',
+		);
+	}
+
+	/**
+	 * Whether there is anything to show, for the menu.
+	 */
+	public static function are_there(): bool {
+		global $wpdb;
+		$tables = Free_Library_Source_Boundary_Storage::table_names();
+		if ( null === $tables ) {
+			return false;
+		}
+		// A library that never had a source may have no such table.
+		$before = $wpdb->suppress_errors( true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder -- The plugin's own table, one row by its key.
+		$link = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i ORDER BY id LIMIT 1', $tables['source_version_links'] ) );
+		$wpdb->suppress_errors( $before );
+		return (int) $link > 0;
+	}
+
+	/**
+	 * Where to begin: the sources that have works in the library, or the folder of the
+	 * only one.
+	 *
+	 * @return array<string,mixed>|WP_Error With `sources`, or as level().
+	 */
+	public function start(): array|WP_Error {
+		global $wpdb;
+		$tables = Free_Library_Source_Boundary_Storage::table_names();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder -- The plugin's own tables.
+		$ids = null === $tables ? array() : $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT s.source_uuid FROM %i l INNER JOIN %i s ON s.id = l.source_id', $tables['source_version_links'], $tables['catalogue_sources'] ) );
+		if ( null === $tables || '' !== (string) $wpdb->last_error ) {
+			return self::unavailable();
+		}
+		$places = array_filter( $this->places( array_map( 'strval', $ids ) ), static fn( array $place ): bool => null !== $place['folder'] );
+		if ( 1 === count( $places ) ) {
+			return $this->level( (string) array_key_first( $places ), '' );
+		}
+		$works = $this->works( 's.source_uuid AS name', '1 = 1', array() );
+		if ( is_wp_error( $works ) ) {
+			return $works;
+		}
+		$sources = array();
+		foreach ( array_intersect_key( $places, $works ) as $id => $place ) {
+			$sources[] = array(
+				'id'    => (string) $id,
+				'name'  => (string) $place['label'],
+				'works' => count( $works[ $id ] ),
+			);
+		}
+		usort( $sources, static fn( array $a, array $b ): int => strnatcasecmp( $a['name'], $b['name'] ) );
+		return array( 'sources' => $sources );
+	}
+
+	/**
+	 * One folder: the folders in it with the number of their works, and the works that lie here, by title.
+	 *
+	 * A folder that holds nothing but one work and is named after it is not told
+	 * as a folder: its work is told as one that lies here.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @param string $folder    Path within the source; empty for the source itself.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public function level( string $source_id, string $folder ): array|WP_Error {
+		$place = $this->place( $source_id, $folder );
+		if ( is_wp_error( $place ) ) {
+			return $place;
+		}
+		// The next part of the path, or nothing for a file that lies here.
+		$rest = 'SUBSTRING(o.locator_ref, ' . ( strlen( $place['prefix'] ) + 1 ) . ')';
+		$in   = $this->works( "IF(LOCATE('/', {$rest}) = 0, '', SUBSTRING_INDEX({$rest}, '/', 1)) AS name", $place['sql'], $place['values'] );
+		if ( is_wp_error( $in ) ) {
+			return $in;
+		}
+		$all    = array_replace( array(), ...array_values( $in ) );
+		$works  = $in[''] ?? array();
+		$alone  = array_filter( $in, static fn( array $ids ): bool => 1 === count( $ids ) );
+		$titles = $this->titles( array_keys( array_replace( $works, ...array_values( $alone ) ) ) );
+		if ( is_wp_error( $titles ) ) {
+			return $titles;
+		}
+		unset( $in[''] );
+		$folders = array();
+		foreach ( $in as $name => $ids ) {
+			$name = (string) $name;
+			if ( 1 === count( $ids ) && self::is_named_after( $name, $titles[ array_key_first( $ids ) ] ?? '' ) ) {
+				$works += $ids;
+				continue;
+			}
+			$folders[] = array(
+				'name'  => $name,
+				'path'  => ( '' === $folder ? '' : $folder . '/' ) . $name,
+				'works' => count( $ids ),
+			);
+		}
+		$works = array_keys( $works );
+		usort( $works, static fn( int $a, int $b ): int => strnatcasecmp( remove_accents( $titles[ $a ] ?? '' ), remove_accents( $titles[ $b ] ?? '' ) ) ? : $a <=> $b );
+		usort( $folders, static fn( array $a, array $b ): int => strnatcasecmp( $a['name'], $b['name'] ) ? : strcmp( $a['name'], $b['name'] ) );
+		return array(
+			'source'  => array(
+				'id'   => $source_id,
+				'name' => $place['name'],
+			),
+			'folder'  => $folder,
+			'folders' => $folders,
+			'works'   => $works,
+			'total'   => count( $all ),
+		);
+	}
+
+	/**
+	 * Every work in a folder and in all folders below it.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @param string $folder    Path within the source.
+	 * @return array{works:list<int>}|WP_Error
+	 */
+	public function works_below( string $source_id, string $folder ): array|WP_Error {
+		$place = $this->place( $source_id, $folder );
+		$works = is_wp_error( $place ) ? $place : $this->works( "'' AS name", $place['sql'], $place['values'] );
+		return is_wp_error( $works ) ? $works : array( 'works' => array_keys( $works[''] ?? array() ) );
+	}
+
+	/**
+	 * Where a folder is, as a condition on the paths of files.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @param string $folder    Path within the source.
+	 * @return array{name:string,prefix:string,sql:string,values:list<string>}|WP_Error
+	 */
+	private function place( string $source_id, string $folder ): array|WP_Error {
+		if ( 1 !== preg_match( '/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/D', $source_id ) || ( '' !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) ) {
+			return new WP_Error( 'source_folders_invalid', __( 'There is no such folder.', 'free-library' ), array( 'status' => 400 ) );
+		}
+		$place = $this->places( array( $source_id ) )[ $source_id ] ?? null;
+		if ( null === ( $place['folder'] ?? null ) ) {
+			return new WP_Error( 'source_folders_not_found', __( 'There is no such folder.', 'free-library' ), array( 'status' => 404 ) );
+		}
+		$prefix = implode( '/', array_filter( array( $place['folder'], $folder ), static fn( string $part ): bool => '' !== $part ) );
+		$prefix = '' === $prefix ? '' : $prefix . '/';
+		return array(
+			'name'   => (string) $place['label'],
+			'prefix' => $prefix,
+			// Paths are stored as bytes, so this compares exactly, and nothing in a name is a wildcard.
+			'sql'    => 's.source_uuid = %s AND LEFT(o.locator_ref, ' . strlen( $prefix ) . ') = %s',
+			'values' => array( $source_id, $prefix ),
+		);
+	}
+
+	/**
+	 * The names of sources and the folders they read.
+	 *
+	 * @param list<string> $source_ids Source UUIDs.
+	 * @return array<string,array{label:string|null,folder:string|null}>
+	 */
+	private function places( array $source_ids ): array {
+		return ( $this->ports['sources'] ?? new Free_Library_Source_Service() )->places( $source_ids );
+	}
+
+	/**
+	 * The works that have files in some place, by a name that each file gives.
+	 *
+	 * The paths are read first and the works after them: to ask about each work
+	 * while reading paths takes seconds in a library of many thousand.
+	 *
+	 * @param string       $name   Gives `name`, fixed in the code: `s` is the source, `o` the file.
+	 * @param string       $where  Condition, fixed in the code.
+	 * @param list<string> $values Values of the condition.
+	 * @return array<array-key,array<int,true>>|WP_Error Work IDs as keys, by name.
+	 */
+	private function works( string $name, string $where, array $values ): array|WP_Error {
+		global $wpdb;
+		if ( ! call_user_func( $this->ports['may'] ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to manage sources.', 'free-library' ), array( 'status' => 403 ) );
+		}
+		$tables = Free_Library_Source_Boundary_Storage::table_names();
+		if ( null === $tables ) {
+			return self::unavailable();
+		}
+		$sql = "SELECT l.item_id, {$name} FROM {$tables['source_version_links']} l INNER JOIN {$tables['catalogue_sources']} s ON s.id = l.source_id INNER JOIN {$tables['source_objects']} o ON o.id = l.source_object_id WHERE {$where}";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- The plugin's own tables; the statement is made of fixed fragments, and every value is passed to prepare().
+		$files = $wpdb->get_results( $values ? $wpdb->prepare( $sql, $values ) : $sql, ARRAY_A );
+		if ( ! is_array( $files ) || '' !== (string) $wpdb->last_error ) {
+			return self::unavailable();
+		}
+		$items  = array_values( array_unique( array_map( 'intval', array_column( $files, 'item_id' ) ) ) );
+		$wholes = $this->wholes( $items );
+		if ( is_wp_error( $wholes ) ) {
+			return $wholes;
+		}
+		$among = array_values( array_unique( array_map( static fn( int $id ): int => $wholes[ $id ] ?? $id, $items ) ) );
+		$seen  = ( $this->ports['works'] ?? new Free_Library_Item_Read_Service() )->get_catalogue_work_ids( count( $among ) > self::MANY ? null : $among );
+		if ( is_wp_error( $seen ) ) {
+			return $seen;
+		}
+		$seen  = array_fill_keys( $seen, true );
+		$works = array();
+		foreach ( $files as $file ) {
+			$work = $wholes[ (int) $file['item_id'] ] ?? (int) $file['item_id'];
+			if ( isset( $seen[ $work ] ) ) {
+				$works[ $file['name'] ][ $work ] = true;
+			}
+		}
+		return $works;
+	}
+
+	/**
+	 * The works that parts belong to, such as the periodical of an issue.
+	 *
+	 * @param list<int> $items Items.
+	 * @return array<int,int>|WP_Error By part. A work of its own is not in it.
+	 */
+	private function wholes( array $items ): array|WP_Error {
+		global $wpdb;
+		if ( ! $items ) {
+			return array();
+		}
+		$table = Free_Library_Database::instance()->get_table_name( 'items' );
+		$among = count( $items ) > self::MANY ? '' : ' AND part.id IN (' . implode( ',', $items ) . ')';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- The plugin's own table and integers.
+		$rows = $wpdb->get_results( "SELECT part.id, COALESCE(NULLIF(whole.parent_id, 0), part.parent_id) AS work FROM {$table} part LEFT JOIN {$table} whole ON whole.id = part.parent_id WHERE part.parent_id > 0{$among}", ARRAY_A );
+		return is_array( $rows ) && '' === (string) $wpdb->last_error ? array_map( 'intval', array_column( $rows, 'work', 'id' ) ) : self::unavailable();
+	}
+
+	/**
+	 * The titles of works.
+	 *
+	 * @param list<int> $ids Works.
+	 * @return array<int,string>|WP_Error
+	 */
+	private function titles( array $ids ): array|WP_Error {
+		global $wpdb;
+		$table  = Free_Library_Database::instance()->get_table_name( 'items' );
+		$titles = array();
+		foreach ( array_chunk( $ids, self::MANY ) as $some ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- The plugin's own table and integers.
+			$rows = $wpdb->get_results( "SELECT id, title FROM {$table} WHERE id IN (" . implode( ',', $some ) . ')', ARRAY_A );
+			if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
+				return self::unavailable();
+			}
+			$titles += array_map( array( Free_Library_Stored_Text::class, 'read' ), array_column( $rows, 'title', 'id' ) );
+		}
+		return $titles;
+	}
+
+	/**
+	 * Whether a folder is named after the one work in it, as Calibre and many people do.
+	 *
+	 * @param string $folder Name of the folder.
+	 * @param string $title  Title of the work.
+	 */
+	private static function is_named_after( string $folder, string $title ): bool {
+		$words = static fn( string $text ): string => trim( (string) preg_replace( '/[^\p{L}\p{N}]+/u', ' ', mb_strtolower( remove_accents( $text ) ) ) );
+		$name  = $words( $folder );
+		$main  = $words( (string) preg_replace( '/(?:: | [-–—(\[]).*$/us', '', $title ) );
+		if ( '' === $name || '' === $main ) {
+			return false;
+		}
+		if ( str_contains( " {$name} ", " {$main} " ) ) {
+			return true;
+		}
+		// Calibre cuts long titles short and adds a number.
+		$short = $words( (string) preg_replace( '/ \(\d+\)$/D', '', $folder ) );
+		return mb_strlen( $short ) >= self::CUT_SHORT && str_starts_with( $words( $title ), $short );
+	}
+
+	/** The answer when the database gives none. */
+	private static function unavailable(): WP_Error {
+		return new WP_Error( 'source_folders_unavailable', __( 'The folders could not be read. Please try again.', 'free-library' ), array( 'status' => 503 ) );
+	}
+}

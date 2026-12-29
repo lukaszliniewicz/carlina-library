@@ -24,7 +24,7 @@ msgstr ""
 msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
 msgstr ""
 
-#: free-library/free-library.php:672
+#: free-library/free-library.php:674
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:342
@@ -34,23 +34,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:770
+#: free-library/free-library.php:772
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:771
+#: free-library/free-library.php:773
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:783
+#: free-library/free-library.php:785
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:803
+#: free-library/free-library.php:805
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:819
+#: free-library/free-library.php:821
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -200,12 +200,12 @@ msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:176
 #: src/components/Manage.tsx:249
-#: src/components/ScrollToTop.tsx:78
+#: src/components/ScrollToTop.tsx:80
 msgid "Library Management"
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:180
-#: src/index.tsx:704
+#: src/index.tsx:715
 msgid "Loading Library Management…"
 msgstr ""
 
@@ -502,8 +502,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-edition-service.php:1177
 #: free-library/includes/services/class-free-library-item-command-service.php:650
 #: free-library/includes/services/class-free-library-item-details.php:306
-#: free-library/includes/services/class-free-library-item-read-service.php:3292
-#: free-library/includes/services/class-free-library-item-read-service.php:3367
+#: free-library/includes/services/class-free-library-item-read-service.php:3315
+#: free-library/includes/services/class-free-library-item-read-service.php:3390
 msgid "You do not have permission to edit this item."
 msgstr ""
 
@@ -513,7 +513,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:419
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:458
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:460
-#: free-library/includes/services/class-free-library-item-read-service.php:1105
+#: free-library/includes/services/class-free-library-item-read-service.php:1128
 #: free-library/includes/services/class-free-library-localization-service.php:3240
 #: free-library/includes/services/class-free-library-network-search-provider.php:370
 msgid "The catalogue is temporarily unavailable."
@@ -696,6 +696,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-privacy-service.php:400
 #: free-library/includes/core/class-free-library-privacy-service.php:822
 #: free-library/includes/core/class-free-library-privacy-service.php:884
+#: src/components/folders/CollectFolder.tsx:170
 #: src/components/manage/AuthorManager.tsx:282
 #: src/components/manage/EditTypeModal.tsx:304
 #: src/components/manage/sources/ChooseFolder.tsx:265
@@ -1499,9 +1500,9 @@ msgstr ""
 #: src/components/sharing/SharedPage.tsx:81
 #: src/components/sharing/SharedWork.tsx:49
 #: src/components/toc/contributions/EntryKinds.tsx:90
-#: src/index.tsx:659
-#: src/index.tsx:674
-#: src/index.tsx:760
+#: src/index.tsx:670
+#: src/index.tsx:685
+#: src/index.tsx:771
 #: src/setup/SetupAssistant.tsx:352
 #: src/setup/wizard/Done.tsx:106
 #: src/setup/wizard/GuidedSetup.tsx:272
@@ -2086,7 +2087,7 @@ msgstr ""
 #: src/components/AuthorsList.tsx:59
 #: src/components/details/details.ts:125
 #: src/components/Manage.tsx:123
-#: src/components/Navigation.tsx:56
+#: src/components/Navigation.tsx:66
 #: src/components/ScrollToTop.tsx:62
 msgid "Authors"
 msgstr ""
@@ -2882,7 +2883,7 @@ msgid "Order saved."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:562
-#: free-library/includes/services/class-free-library-item-read-service.php:1788
+#: free-library/includes/services/class-free-library-item-read-service.php:1811
 msgid "Catalogue facets are temporarily unavailable."
 msgstr ""
 
@@ -2962,7 +2963,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:1602
 #: free-library/includes/services/class-free-library-document-resource-service.php:122
 #: free-library/includes/services/class-free-library-document-resource-service.php:1536
-#: free-library/includes/services/class-free-library-item-read-service.php:2210
+#: free-library/includes/services/class-free-library-item-read-service.php:2233
 msgid "The item could not be loaded."
 msgstr ""
 
@@ -3059,7 +3060,7 @@ msgid "Token for secret link access."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2778
-#: free-library/includes/services/class-free-library-item-read-service.php:1257
+#: free-library/includes/services/class-free-library-item-read-service.php:1280
 msgid "The selected hierarchy projection is invalid."
 msgstr ""
 
@@ -3087,11 +3088,11 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:390
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:993
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1000
-#: free-library/includes/services/class-free-library-item-read-service.php:2214
-#: free-library/includes/services/class-free-library-item-read-service.php:2221
-#: free-library/includes/services/class-free-library-item-read-service.php:2230
 #: free-library/includes/services/class-free-library-item-read-service.php:2237
-#: free-library/includes/services/class-free-library-item-read-service.php:2881
+#: free-library/includes/services/class-free-library-item-read-service.php:2244
+#: free-library/includes/services/class-free-library-item-read-service.php:2253
+#: free-library/includes/services/class-free-library-item-read-service.php:2260
+#: free-library/includes/services/class-free-library-item-read-service.php:2904
 #: free-library/includes/services/class-free-library-localization-service.php:270
 #: free-library/includes/services/class-free-library-localization-service.php:467
 #: free-library/includes/services/class-free-library-localization-service.php:781
@@ -3176,8 +3177,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1002
 #: free-library/includes/services/class-free-library-bibliography-service.php:135
 #: free-library/includes/services/class-free-library-document-resource-service.php:142
-#: free-library/includes/services/class-free-library-item-read-service.php:2223
-#: free-library/includes/services/class-free-library-item-read-service.php:2239
+#: free-library/includes/services/class-free-library-item-read-service.php:2246
+#: free-library/includes/services/class-free-library-item-read-service.php:2262
 msgid "You do not have permission to view this item."
 msgstr ""
 
@@ -3602,6 +3603,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:703
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1075
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:35
+#: free-library/includes/services/class-free-library-source-folders.php:217
 msgid "You do not have permission to manage sources."
 msgstr ""
 
@@ -3651,6 +3653,12 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:319
 #, php-format
 msgid "Nothing was written. The answer for %1$s %2$s."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:79
+#: free-library/includes/services/class-free-library-source-folders.php:176
+#: free-library/includes/services/class-free-library-source-folders.php:180
+msgid "There is no such folder."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:534
@@ -4697,10 +4705,10 @@ msgid "The contents entries are temporarily unavailable."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-contents-search.php:226
-#: free-library/includes/services/class-free-library-item-read-service.php:1055
-#: free-library/includes/services/class-free-library-item-read-service.php:1063
-#: free-library/includes/services/class-free-library-item-read-service.php:1079
-#: free-library/includes/services/class-free-library-item-read-service.php:1087
+#: free-library/includes/services/class-free-library-item-read-service.php:1078
+#: free-library/includes/services/class-free-library-item-read-service.php:1086
+#: free-library/includes/services/class-free-library-item-read-service.php:1102
+#: free-library/includes/services/class-free-library-item-read-service.php:1110
 msgid "The selected search fields are invalid."
 msgstr ""
 
@@ -5599,25 +5607,25 @@ msgstr ""
 msgid "The PDF cover operation could not be completed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1044
+#: free-library/includes/services/class-free-library-item-read-service.php:1067
 msgid "The selected search mode is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1118
+#: free-library/includes/services/class-free-library-item-read-service.php:1141
 msgid "The contents exceed the limits for a complete response."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1141
+#: free-library/includes/services/class-free-library-item-read-service.php:1164
 msgid "The response exceeds the catalogue size limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2268
-#: free-library/includes/services/class-free-library-item-read-service.php:2293
-#: free-library/includes/services/class-free-library-item-read-service.php:2317
+#: free-library/includes/services/class-free-library-item-read-service.php:2291
+#: free-library/includes/services/class-free-library-item-read-service.php:2316
+#: free-library/includes/services/class-free-library-item-read-service.php:2340
 msgid "The item collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2875
+#: free-library/includes/services/class-free-library-item-read-service.php:2898
 msgid "The item could not be loaded for editing."
 msgstr ""
 
@@ -7522,6 +7530,10 @@ msgstr ""
 msgid "The key that protects the stored password or key is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
 msgstr ""
 
+#: free-library/includes/services/class-free-library-source-folders.php:312
+msgid "The folders could not be read. Please try again."
+msgstr ""
+
 #: free-library/includes/services/class-free-library-stored-file.php:151
 msgid "Invalid file path."
 msgstr ""
@@ -8367,6 +8379,8 @@ msgstr ""
 #: src/components/AuthorProfile.tsx:178
 #: src/components/CollectionView.tsx:116
 #: src/components/EmbedItem.tsx:13
+#: src/components/FoldersPage.tsx:167
+#: src/components/FoldersPage.tsx:280
 #: src/components/layout/LibraryLayout.tsx:30
 #: src/components/manage/AuthorManager.tsx:267
 #: src/components/manage/CategoryManager.tsx:391
@@ -8414,6 +8428,8 @@ msgstr ""
 #: src/components/EmbedCollection.tsx:196
 #: src/components/EmbedItem.tsx:30
 #: src/components/filters/CategoryFilter.tsx:208
+#: src/components/folders/CollectFolder.tsx:318
+#: src/components/FoldersPage.tsx:37
 #: src/components/form/ChildItemManager.tsx:194
 #: src/components/form/issue/IssueFields.tsx:107
 #: src/components/form/ItemLocalizationPanel.tsx:95
@@ -8659,7 +8675,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceSidebar.tsx:192
 #: src/components/Navigation.tsx:32
 #: src/components/reader/ReaderView.tsx:953
-#: src/components/ScrollToTop.tsx:76
+#: src/components/ScrollToTop.tsx:78
 msgid "My Library"
 msgstr ""
 
@@ -8686,7 +8702,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:82
 #: src/components/modals/BookSearchModal.tsx:103
 #: src/components/reader/ReaderView.tsx:100
-#: src/components/ScrollToTop.tsx:68
+#: src/components/ScrollToTop.tsx:70
 #: src/components/toc/VersionTocEditor.tsx:34
 #: src/utils/contributorRoles.ts:4
 msgid "Author"
@@ -8852,10 +8868,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/CollectionView.tsx:189
+#: src/components/FoldersPage.tsx:202
 msgid "Breadcrumb"
 msgstr ""
 
 #: src/components/CollectionView.tsx:217
+#: src/components/folders/CollectFolder.tsx:201
 #: src/components/form/CollectionSelector.tsx:171
 #: src/components/item-view/ItemCollections.tsx:79
 #: src/components/ItemCard.tsx:304
@@ -8923,6 +8941,8 @@ msgid "Some items could not be loaded."
 msgstr ""
 
 #: src/components/CollectionView.tsx:377
+#: src/components/FoldersPage.tsx:109
+#: src/components/FoldersPage.tsx:178
 #: src/components/sharing/SharedPage.tsx:127
 msgid "Show more"
 msgstr ""
@@ -8958,6 +8978,7 @@ msgstr ""
 #: src/components/comments/CommentForm.tsx:118
 #: src/components/comments/CommentItem.tsx:204
 #: src/components/editions/PublishEdition.tsx:62
+#: src/components/folders/CollectFolder.tsx:250
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:389
 #: src/components/invitations/InvitationsManager.tsx:257
@@ -9311,6 +9332,7 @@ msgstr ""
 
 #. translators: After an action on translations that the site refused for an unexpected reason or could not receive.
 #: src/components/details/DetailsDialog.tsx:37
+#: src/components/folders/CollectFolder.tsx:298
 #: src/components/manage/ConnectAssistant.tsx:22
 #: src/components/manage/translations/reviewWords.tsx:86
 #: src/components/my-library/ReadingAppsTab.tsx:21
@@ -9384,6 +9406,7 @@ msgid "Details and cover"
 msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:492
+#: src/components/folders/CollectFolder.tsx:266
 msgid "One moment…"
 msgstr ""
 
@@ -9403,7 +9426,7 @@ msgstr ""
 #: src/components/ItemCardActions.tsx:631
 #: src/components/ItemForm.tsx:822
 #: src/components/ItemForm.tsx:861
-#: src/components/ScrollToTop.tsx:82
+#: src/components/ScrollToTop.tsx:84
 msgid "Edit Item"
 msgstr ""
 
@@ -9658,7 +9681,8 @@ msgid "Loading collection…"
 msgstr ""
 
 #: src/components/EmbedCollection.tsx:209
-#: src/components/ScrollToTop.tsx:70
+#: src/components/folders/CollectFolder.tsx:209
+#: src/components/ScrollToTop.tsx:72
 msgid "Collection"
 msgstr ""
 
@@ -9844,6 +9868,145 @@ msgid "Show all %d type"
 msgid_plural "Show all %d types"
 msgstr[0] ""
 msgstr[1] ""
+
+#. translators: %s: number of works.
+#: src/components/folders/CollectFolder.tsx:25
+#: src/components/FoldersPage.tsx:26
+#, js-format
+msgid "%s work"
+msgid_plural "%s works"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/folders/CollectFolder.tsx:130
+#: src/components/FoldersPage.tsx:227
+msgid "Make a collection"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:144
+#: src/components/manage/files/MoveFiles.tsx:98
+#: src/components/manage/files/MoveFiles.tsx:101
+msgid "Where to"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:147
+msgid "A new collection"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:148
+msgid "An existing collection"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:181
+#: src/components/my-library/CreateCollectionDialog.tsx:103
+#: src/setup/wizard/Questions.tsx:145
+#: src/setup/wizard/stepNames.ts:11
+msgid "Who can see it"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:195
+#: src/components/my-library/CreateCollectionDialog.tsx:108
+msgid "Anyone with access to the Library"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:216
+msgid "Choose one"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:236
+msgid "With the works in its folders"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:246
+#: src/components/my-library/CollectionsTab.tsx:101
+#: src/components/my-library/CollectionsTab.tsx:111
+#: src/components/my-library/CreateCollectionDialog.tsx:220
+msgid "Create collection"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:247
+msgid "Add to the collection"
+msgstr ""
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:262
+#, js-format
+msgid "%1$s of %2$s works…"
+msgstr ""
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:271
+#, js-format
+msgid "Added to the collection: %s."
+msgstr ""
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:276
+#, js-format
+msgid "Added to the collection: %s. The others were in it already."
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:283
+msgid "It is not clear whether the collection was made. Look at the list of collections before you try again."
+msgstr ""
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:291
+#, js-format
+msgid "This stopped after %1$s of %2$s works. The collection keeps those it has."
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:304
+msgid "Open the collection"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:317
+msgid "Go on"
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:326
+#: src/components/modals/CitationModal.tsx:132
+#: src/components/modals/ShareModal.tsx:942
+#: src/components/reader/ReaderOverlayPanel.tsx:102
+#: src/components/reader/ReaderOverlayPanel.tsx:103
+#: src/components/reader/ReaderPopover.tsx:242
+#: src/components/reader/ReaderPopover.tsx:243
+msgid "Close"
+msgstr ""
+
+#: src/components/FoldersPage.tsx:35
+msgid "The folders could not be read."
+msgstr ""
+
+#: src/components/FoldersPage.tsx:64
+#: src/components/FoldersPage.tsx:70
+msgid "Find a folder"
+msgstr ""
+
+#: src/components/FoldersPage.tsx:100
+msgid "No folder has such a name."
+msgstr ""
+
+#: src/components/FoldersPage.tsx:147
+msgid "Works in this folder"
+msgstr ""
+
+#: src/components/FoldersPage.tsx:193
+#: src/components/FoldersPage.tsx:234
+#: src/components/FoldersPage.tsx:289
+#: src/components/FoldersPage.tsx:293
+#: src/components/Navigation.tsx:58
+#: src/components/ScrollToTop.tsx:66
+msgid "Folders"
+msgstr ""
+
+#: src/components/FoldersPage.tsx:245
+msgid "No work of the library lies here."
+msgstr ""
+
+#: src/components/FoldersPage.tsx:302
+msgid "No work of the library comes from a folder yet."
+msgstr ""
 
 #: src/components/form/AuthorRepeater.tsx:89
 msgid "This author is already added to the item."
@@ -12308,7 +12471,7 @@ msgstr ""
 
 #: src/components/ItemForm.tsx:823
 #: src/components/ItemForm.tsx:862
-#: src/components/ScrollToTop.tsx:80
+#: src/components/ScrollToTop.tsx:82
 msgid "Add New Item"
 msgstr ""
 
@@ -12489,7 +12652,7 @@ msgid "Details and files"
 msgstr ""
 
 #: src/components/listen/ListenView.tsx:205
-#: src/components/ScrollToTop.tsx:74
+#: src/components/ScrollToTop.tsx:76
 msgid "Recording"
 msgstr ""
 
@@ -14130,11 +14293,6 @@ msgid_plural "%s selected files are already there."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/files/MoveFiles.tsx:98
-#: src/components/manage/files/MoveFiles.tsx:101
-msgid "Where to"
-msgstr ""
-
 #: src/components/manage/files/MoveFiles.tsx:109
 msgid "The Library copies each file, compares the copy with the original and then uses the copy. Items, notes and reading places stay as they are."
 msgstr ""
@@ -14985,8 +15143,8 @@ msgid "End"
 msgstr ""
 
 #: src/components/manage/ManageMenu.tsx:59
-#: src/components/Navigation.tsx:70
-#: src/components/Navigation.tsx:79
+#: src/components/Navigation.tsx:80
+#: src/components/Navigation.tsx:89
 msgid "Manage"
 msgstr ""
 
@@ -19362,15 +19520,6 @@ msgstr ""
 msgid "Citation is unavailable."
 msgstr ""
 
-#: src/components/modals/CitationModal.tsx:132
-#: src/components/modals/ShareModal.tsx:942
-#: src/components/reader/ReaderOverlayPanel.tsx:102
-#: src/components/reader/ReaderOverlayPanel.tsx:103
-#: src/components/reader/ReaderPopover.tsx:242
-#: src/components/reader/ReaderPopover.tsx:243
-msgid "Close"
-msgstr ""
-
 #: src/components/modals/CitationModal.tsx:146
 msgid "Copy Text"
 msgstr ""
@@ -20405,12 +20554,6 @@ msgstr ""
 msgid "Sort collections"
 msgstr ""
 
-#: src/components/my-library/CollectionsTab.tsx:101
-#: src/components/my-library/CollectionsTab.tsx:111
-#: src/components/my-library/CreateCollectionDialog.tsx:220
-msgid "Create collection"
-msgstr ""
-
 #: src/components/my-library/ContinueReadingStrip.tsx:89
 msgid "Show fewer"
 msgstr ""
@@ -20444,16 +20587,6 @@ msgstr ""
 
 #: src/components/my-library/CreateCollectionDialog.tsx:89
 msgid "(optional)"
-msgstr ""
-
-#: src/components/my-library/CreateCollectionDialog.tsx:103
-#: src/setup/wizard/Questions.tsx:145
-#: src/setup/wizard/stepNames.ts:11
-msgid "Who can see it"
-msgstr ""
-
-#: src/components/my-library/CreateCollectionDialog.tsx:108
-msgid "Anyone with access to the Library"
 msgstr ""
 
 #: src/components/my-library/CreateCollectionDialog.tsx:135
@@ -21396,11 +21529,11 @@ msgstr ""
 msgid "My rating: %d of 5"
 msgstr ""
 
-#: src/components/Navigation.tsx:64
+#: src/components/Navigation.tsx:74
 msgid "Add Item"
 msgstr ""
 
-#: src/components/Navigation.tsx:98
+#: src/components/Navigation.tsx:108
 msgid "Main navigation"
 msgstr ""
 
@@ -22466,7 +22599,7 @@ msgid "Citation copied"
 msgstr ""
 
 #: src/components/reader/ReaderView.tsx:861
-#: src/index.tsx:208
+#: src/index.tsx:209
 msgid "Loading reader..."
 msgstr ""
 
@@ -22667,17 +22800,17 @@ msgstr ""
 msgid "Could not load saved annotations."
 msgstr ""
 
-#: src/components/ScrollToTop.tsx:66
+#: src/components/ScrollToTop.tsx:68
 msgid "Item"
 msgstr ""
 
-#: src/components/ScrollToTop.tsx:72
+#: src/components/ScrollToTop.tsx:74
 msgctxt "page on which a work is read"
 msgid "Reader"
 msgstr ""
 
-#: src/components/ScrollToTop.tsx:84
-#: src/index.tsx:341
+#: src/components/ScrollToTop.tsx:86
+#: src/index.tsx:352
 msgid "Page not found"
 msgstr ""
 
@@ -24113,38 +24246,38 @@ msgstr ""
 msgid "The upload could not be confirmed. Check your files before trying again."
 msgstr ""
 
-#: src/index.tsx:128
+#: src/index.tsx:129
 msgid "Something went wrong."
 msgstr ""
 
-#: src/index.tsx:129
+#: src/index.tsx:130
 msgid "Please refresh the page or try a different view."
 msgstr ""
 
-#: src/index.tsx:131
+#: src/index.tsx:132
 msgid "Reload Library"
 msgstr ""
 
 #. translators: %s: Library name.
-#: src/index.tsx:162
+#: src/index.tsx:163
 #, js-format
 msgid "The catalogue page is not configured yet. Configure it in %s Settings to enable canonical sharing links."
 msgstr ""
 
-#: src/index.tsx:173
+#: src/index.tsx:174
 msgid "Open Settings"
 msgstr ""
 
-#: src/index.tsx:344
+#: src/index.tsx:355
 msgid "This Library address does not match an available view."
 msgstr ""
 
-#: src/index.tsx:350
-#: src/index.tsx:695
+#: src/index.tsx:361
+#: src/index.tsx:706
 msgid "Return to the Library"
 msgstr ""
 
-#: src/index.tsx:395
+#: src/index.tsx:406
 msgid "The Library could not be loaded. Reload this page to try again."
 msgstr ""
 

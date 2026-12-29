@@ -24301,3 +24301,113 @@ msgstr "Egy kép a fájl mellett"
 #, js-format
 msgid "Explore collections in “%s”."
 msgstr "Fedezze fel a(z) „%s” katalógus gyűjteményeit."
+
+#: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:79
+#: free-library/includes/services/class-free-library-source-folders.php:176
+#: free-library/includes/services/class-free-library-source-folders.php:180
+msgid "There is no such folder."
+msgstr "Nincs ilyen mappa."
+
+#: free-library/includes/services/class-free-library-source-folders.php:312
+msgid "The folders could not be read. Please try again."
+msgstr "A mappákat nem sikerült beolvasni. Kérjük, próbálja újra."
+
+#. translators: %s: number of works.
+#: src/components/folders/CollectFolder.tsx:25
+#: src/components/FoldersPage.tsx:26
+#, js-format
+msgid "%s work"
+msgid_plural "%s works"
+msgstr[0] "%s mű"
+msgstr[1] "%s mű"
+
+#: src/components/folders/CollectFolder.tsx:130
+#: src/components/FoldersPage.tsx:227
+msgid "Make a collection"
+msgstr "Gyűjtemény létrehozása"
+
+#: src/components/folders/CollectFolder.tsx:147
+msgid "A new collection"
+msgstr "Új gyűjtemény"
+
+#: src/components/folders/CollectFolder.tsx:148
+msgid "An existing collection"
+msgstr "Meglévő gyűjtemény"
+
+#: src/components/folders/CollectFolder.tsx:216
+msgid "Choose one"
+msgstr "Válasszon"
+
+#: src/components/folders/CollectFolder.tsx:236
+msgid "With the works in its folders"
+msgstr "Az almappákban lévő művekkel együtt"
+
+#: src/components/folders/CollectFolder.tsx:247
+msgid "Add to the collection"
+msgstr "Hozzáadás a gyűjteményhez"
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:262
+#, js-format
+msgid "%1$s of %2$s works…"
+msgstr "%2$s műből %1$s…"
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:271
+#, js-format
+msgid "Added to the collection: %s."
+msgstr "Hozzáadva a gyűjteményhez: %s."
+
+#. translators: %s: number of works, such as "12 works".
+#: src/components/folders/CollectFolder.tsx:276
+#, js-format
+msgid "Added to the collection: %s. The others were in it already."
+msgstr "Hozzáadva a gyűjteményhez: %s. A többi már benne volt."
+
+#: src/components/folders/CollectFolder.tsx:283
+msgid "It is not clear whether the collection was made. Look at the list of collections before you try again."
+msgstr "Nem egyértelmű, hogy létrejött-e a gyűjtemény. Mielőtt újra próbálná, nézze meg a gyűjtemények listáját."
+
+#. translators: 1: number of works done, 2: number of all works.
+#: src/components/folders/CollectFolder.tsx:291
+#, js-format
+msgid "This stopped after %1$s of %2$s works. The collection keeps those it has."
+msgstr "%2$s műből %1$s után leállt. A már hozzáadottak a gyűjteményben maradnak."
+
+#: src/components/folders/CollectFolder.tsx:304
+msgid "Open the collection"
+msgstr "A gyűjtemény megnyitása"
+
+#: src/components/folders/CollectFolder.tsx:313
+msgid "Go on"
+msgstr "Folytatás"
+
+#: src/components/FoldersPage.tsx:35
+msgid "The folders could not be read."
+msgstr "A mappákat nem sikerült beolvasni."
+
+#: src/components/FoldersPage.tsx:64 src/components/FoldersPage.tsx:70
+msgid "Find a folder"
+msgstr "Mappa keresése"
+
+#: src/components/FoldersPage.tsx:100
+msgid "No folder has such a name."
+msgstr "Nincs ilyen nevű mappa."
+
+#: src/components/FoldersPage.tsx:147
+msgid "Works in this folder"
+msgstr "Művek ebben a mappában"
+
+#: src/components/FoldersPage.tsx:193 src/components/FoldersPage.tsx:234
+#: src/components/FoldersPage.tsx:289 src/components/FoldersPage.tsx:293
+#: src/components/Navigation.tsx:58 src/components/ScrollToTop.tsx:66
+msgid "Folders"
+msgstr "Mappák"
+
+#: src/components/FoldersPage.tsx:245
+msgid "No work of the library lies here."
+msgstr "A könyvtár egyetlen műve sincs itt."
+
+#: src/components/FoldersPage.tsx:302
+msgid "No work of the library comes from a folder yet."
+msgstr "A könyvtár egyetlen műve sem mappából származik még."

@@ -62,6 +62,8 @@ const routeLabel = (pathname: string): string => {
             return __('Authors', 'free-library');
         case 'collections':
             return __('Collections', 'free-library');
+        case 'folders':
+            return __('Folders', 'free-library');
         case 'item':
             return __('Item', 'free-library');
         case 'author':

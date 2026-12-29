@@ -347,7 +347,7 @@ test('the language-prefixed catalogue listing keeps one SEO and routing contract
         'free-library/includes/rest-api/class-free-library-rest-items-controller.php',
     );
 
-    assert.match(router, /const REWRITE_RULES_VERSION = 7;/);
+    assert.match(router, /const REWRITE_RULES_VERSION = 8;/);
     assert.match(router, /add_rewrite_rule\( self::prefixed_listing_rule\( \$page_slug \)/);
     assert.match(router, /add_rewrite_rule\( self::prefixed_reader_rule\( \$page_slug \)/);
     assert.match(router, /add_rewrite_rule\( self::prefixed_view_rule\( \$page_slug \)/);

@@ -1696,7 +1696,7 @@ pe_assert( false !== $pe_listing_at && 'index.php?page_id=23&free_library_conten
 pe_assert( array( 'top' ) === array_values( array_unique( array_column( $pe_rules, 2 ) ) ), 'every-library-rule-is-a-top-rule' );
 pe_assert( '^library/reader/([0-9]+)/?$' === Free_Library_Router::reader_rule( 'library' ) && in_array( Free_Library_Router::reader_rule( 'library' ), $pe_regexes, true ), 'the-reader-rule-is-the-registered-reader-route' );
 pe_assert( count( $pe_rules ) - 1 === $pe_fallback_at, 'fallback-rule-is-registered-last-among-the-library-rules' );
-pe_assert( 7 === Free_Library_Router::REWRITE_RULES_VERSION, 'rewrite-version-is-bumped-so-installs-flush-once' );
+pe_assert( 8 === Free_Library_Router::REWRITE_RULES_VERSION, 'rewrite-version-is-bumped-so-installs-flush-once' );
 $pe_reader_prefixed = Free_Library_Router::prefixed_reader_rule( 'library' );
 $pe_view_prefixed   = Free_Library_Router::prefixed_view_rule( 'library' );
 $pe_reader_at       = array_search( $pe_reader_prefixed, $pe_regexes, true );

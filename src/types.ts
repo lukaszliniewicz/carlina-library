@@ -91,6 +91,8 @@ export interface FreeLibrarySettings {
     /** The guided setup works on this site. */
     guided_setup?: boolean;
     can_manage_sources?: boolean;
+    /** Works came from the folders of a source, and this person may see their names (ADR-0223). */
+    source_folders?: boolean;
     can_manage_files?: boolean;
     /** Members may connect reading apps (ADR-0192). */
     reading_apps?: boolean;

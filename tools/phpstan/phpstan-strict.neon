@@ -74,6 +74,7 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-contributions.php
 		- ../../free-library/includes/services/class-free-library-origins.php
 		- ../../free-library/includes/services/class-free-library-item-details.php
+		- ../../free-library/includes/services/class-free-library-source-folders.php
 		- ../../free-library/includes/services/class-free-library-ratings.php
 		- ../../free-library/includes/core/class-free-library-derived-editions.php
 		- ../../free-library/includes/services/trait-free-library-author-writes.php
@@ -177,6 +178,7 @@ parameters:
 		- ../../free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-item-files-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-item-details-controller.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php
 		- ../../free-library/includes/free-library-public-cache.php
 		- ../../free-library/includes/services/class-free-library-poppler-pdf-renderer.php
 		- ../../free-library/includes/core/class-free-library-sharing-token.php
