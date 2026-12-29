@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "ja",
-  "po_sha256": "04d102eda733874c50930e9f03596be22988a0144ca748ce28e495befb3f32bb",
+  "po_sha256": "b640c00e5f1da0ec1dbc974ec893bf7441cd0d2df29f8746e7c91e4bf88e56f6",
   "nplurals": 1,
   "entries": [
     {
@@ -4250,6 +4250,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "134c180fa1",
+      "msgctxt": null,
+      "msgid": "The rating could not be saved. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-users-controller.php",
+        "src/components/MyRating.tsx"
+      ],
+      "flags": [],
+      "msgstr": "評価を保存できませんでした。もう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "13565fcb51",
       "msgctxt": null,
       "msgid": "The slug for the author.",
@@ -4922,6 +4936,23 @@
       ],
       "flags": [],
       "msgstr": "目次を読み込みました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "17a1243e1d",
+      "msgctxt": null,
+      "msgid": "You are invited to %s. Open this address to make your account:",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the library."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "%sに招待されました。次のアドレスを開いてアカウントを作成してください。",
       "msgstr_plural": null
     },
     {
@@ -6064,23 +6095,6 @@
         "php-format"
       ],
       "msgstr": "%2$sで%1$sを閲覧",
-      "msgstr_plural": null
-    },
-    {
-      "id": "1ccf562485",
-      "msgctxt": null,
-      "msgid": "Explore curated groups of public resources in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: configured public catalogue name."
-      ],
-      "files": [
-        "src/components/PublicCollectionsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "%sで公開リソースの厳選されたグループを探せます。",
       "msgstr_plural": null
     },
     {
@@ -9550,19 +9564,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "2d2dde65d9",
-      "msgctxt": null,
-      "msgid": "Home page highlights are off.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/highlights/HighlightsSection.tsx"
-      ],
-      "flags": [],
-      "msgstr": "ホームページのハイライトはオフです。",
-      "msgstr_plural": null
-    },
-    {
       "id": "2d4c8515b4",
       "msgctxt": "translation review",
       "msgid": "Taken by %1$s until %2$s",
@@ -10798,19 +10799,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "31a7b1b1d2",
-      "msgctxt": null,
-      "msgid": "Hide this item from public catalogue lists. It will only be accessible via direct link.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/wizard/ReviewStep.tsx"
-      ],
-      "flags": [],
-      "msgstr": "このアイテムを公開カタログの一覧に表示しません。直接リンクからのみアクセスできます。",
-      "msgstr_plural": null
-    },
-    {
       "id": "31cc7797b6",
       "msgctxt": null,
       "msgid": "Page %1$d of %2$d",
@@ -11835,19 +11823,6 @@
       ],
       "flags": [],
       "msgstr": "ライブラリのローカライズが有効になっていません。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "365dee9cf1",
-      "msgctxt": null,
-      "msgid": "Another editor changed this item. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/ItemForm.tsx"
-      ],
-      "flags": [],
-      "msgstr": "別の編集者がこのアイテムを変更しました。下書きはここに保持されています。続行する前に、新しいタブで最新バージョンを開いて変更を比較してください。",
       "msgstr_plural": null
     },
     {
@@ -15880,6 +15855,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "494d4a782a",
+      "msgctxt": null,
+      "msgid": "Only drafts",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/filters/FilterPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "下書きのみ",
+      "msgstr_plural": null
+    },
+    {
       "id": "495e1ad333",
       "msgctxt": null,
       "msgid": "Explore related translations and editions.",
@@ -17173,6 +17161,37 @@
       ]
     },
     {
+      "id": "4f7e83106d",
+      "msgctxt": null,
+      "msgid": "My rating",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/Browse.tsx",
+        "src/components/MyRating.tsx"
+      ],
+      "flags": [],
+      "msgstr": "マイ評価",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4f8a46b8f4",
+      "msgctxt": null,
+      "msgid": "The people whose work is in the %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the library."
+      ],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sに作品がある人々です。",
+      "msgstr_plural": null
+    },
+    {
       "id": "4f8fb56a70",
       "msgctxt": null,
       "msgid": "%d contributor",
@@ -18092,19 +18111,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "53dd5f4b25",
-      "msgctxt": null,
-      "msgid": "DRAFT",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/ItemCard.tsx"
-      ],
-      "flags": [],
-      "msgstr": "下書き",
-      "msgstr_plural": null
-    },
-    {
       "id": "53e8bf64b9",
       "msgctxt": null,
       "msgid": "Line length",
@@ -18502,23 +18508,6 @@
       ],
       "flags": [],
       "msgstr": "目次とノート",
-      "msgstr_plural": null
-    },
-    {
-      "id": "5624420c42",
-      "msgctxt": null,
-      "msgid": "Browse contributors whose work is publicly available in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: configured public catalogue name."
-      ],
-      "files": [
-        "src/components/AuthorsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "%sで作品が公開されている協力者を閲覧します。",
       "msgstr_plural": null
     },
     {
@@ -26302,23 +26291,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "79a607492b",
-      "msgctxt": null,
-      "msgid": "you are invited to %s. Open this address to make your account:",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: name of the library."
-      ],
-      "files": [
-        "free-library/includes/services/class-free-library-invitations.php"
-      ],
-      "flags": [
-        "php-format"
-      ],
-      "msgstr": "%sに招待されました。次のアドレスを開いてアカウントを作成してください。",
-      "msgstr_plural": null
-    },
-    {
       "id": "79adcf2c51",
       "msgctxt": null,
       "msgid": "Term deleted successfully.",
@@ -28163,6 +28135,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8190d45e60",
+      "msgctxt": null,
+      "msgid": "Personal ratings are switched off in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-users-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "このライブラリでは個人の評価は無効になっています。",
+      "msgstr_plural": null
+    },
+    {
       "id": "8195c1caa5",
       "msgctxt": null,
       "msgid": "Copy Text",
@@ -28637,6 +28622,19 @@
       ],
       "flags": [],
       "msgstr": "翻訳文書（レガシーファイル）",
+      "msgstr_plural": null
+    },
+    {
+      "id": "83d7ebfd1e",
+      "msgctxt": null,
+      "msgid": "The collection was created. It is yours alone, and you find it in My Library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/collections/NewCollection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "コレクションを作成しました。自分だけのもので、マイライブラリにあります。",
       "msgstr_plural": null
     },
     {
@@ -29203,6 +29201,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "86d1d70807",
+      "msgctxt": null,
+      "msgid": "The collection was created. Add works to it from their menu, or in My Library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/collections/NewCollection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "コレクションを作成しました。作品はそれぞれのメニューまたはマイライブラリから追加できます。",
+      "msgstr_plural": null
+    },
+    {
       "id": "870815115c",
       "msgctxt": null,
       "msgid": "The author relationships could not be cleaned up.",
@@ -29673,6 +29684,19 @@
       ],
       "flags": [],
       "msgstr": "全画面表示を終了",
+      "msgstr_plural": null
+    },
+    {
+      "id": "897edcbceb",
+      "msgctxt": null,
+      "msgid": "Leave them out",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/filters/FilterPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "表示しない",
       "msgstr_plural": null
     },
     {
@@ -30695,19 +30719,6 @@
         "js-format"
       ],
       "msgstr": "%1$sでは%2$s、アイテムでは%3$s",
-      "msgstr_plural": null
-    },
-    {
-      "id": "8e5ea50989",
-      "msgctxt": null,
-      "msgid": "Tabs",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/Manage.tsx"
-      ],
-      "flags": [],
-      "msgstr": "タブ",
       "msgstr_plural": null
     },
     {
@@ -35177,6 +35188,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a39100e313",
+      "msgctxt": null,
+      "msgid": "Leave this item out of the lists in the catalogue. It then opens only with its address.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このアイテムをカタログの一覧に表示しません。アドレスからのみ開けます。",
+      "msgstr_plural": null
+    },
+    {
       "id": "a3b00c4cc7",
       "msgctxt": null,
       "msgid": "The contents exceed the limits for a complete response.",
@@ -38159,19 +38183,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b0b52ce074",
-      "msgctxt": null,
-      "msgid": "You are here",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderContents.tsx"
-      ],
-      "flags": [],
-      "msgstr": "現在位置",
-      "msgstr_plural": null
-    },
-    {
       "id": "b0c693b89e",
       "msgctxt": "translation review",
       "msgid": "Taken",
@@ -38838,19 +38849,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b41642afb6",
-      "msgctxt": null,
-      "msgid": "Anyone can view your library bookmarks and contributions.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "誰でもあなたのライブラリのブックマークと投稿を閲覧できます。",
-      "msgstr_plural": null
-    },
-    {
       "id": "b41d8f8d2b",
       "msgctxt": null,
       "msgid": "The working reader source changed.",
@@ -38965,6 +38963,19 @@
       ],
       "flags": [],
       "msgstr": "エージェント（冒頭のページから）",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b48ff15bbf",
+      "msgctxt": null,
+      "msgid": "As set for the whole library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ライブラリ全体の設定に従う",
       "msgstr_plural": null
     },
     {
@@ -39300,6 +39311,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b658d5b983",
+      "msgctxt": null,
+      "msgid": "Whoever can open this library sees your saved books and what you added.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/SettingsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このライブラリを開ける人は、保存した本と追加したものを見ることができます。",
+      "msgstr_plural": null
+    },
+    {
       "id": "b669cea4e6",
       "msgctxt": null,
       "msgid": "When (optional)",
@@ -39593,6 +39617,19 @@
       ],
       "flags": [],
       "msgstr": "ロケーターJSON",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b7cba9576d",
+      "msgctxt": null,
+      "msgid": "No comments yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/comments/CommentsSection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "まだコメントはありません。",
       "msgstr_plural": null
     },
     {
@@ -40735,6 +40772,19 @@
       ],
       "flags": [],
       "msgstr": "印刷されたページ表記（任意）",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bd8ee167a3",
+      "msgctxt": null,
+      "msgid": "Look through the steps before this one, then save.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "前の手順を確認してから保存してください。",
       "msgstr_plural": null
     },
     {
@@ -44084,6 +44134,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ce6bac709e",
+      "msgctxt": null,
+      "msgid": "Explore collections in the %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: configured public catalogue name."
+      ],
+      "files": [
+        "src/components/PublicCollectionsList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sのコレクションをご覧ください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "ce6c3c4854",
       "msgctxt": null,
       "msgid": "Membership changes require bounded positive item IDs.",
@@ -45722,19 +45789,6 @@
       ],
       "flags": [],
       "msgstr": "ライブラリのプロフィールとブックマーク",
-      "msgstr_plural": null
-    },
-    {
-      "id": "d62186696f",
-      "msgctxt": null,
-      "msgid": "Default (Public)",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/wizard/ReviewStep.tsx"
-      ],
-      "flags": [],
-      "msgstr": "既定（公開）",
       "msgstr_plural": null
     },
     {
@@ -50874,16 +50928,16 @@
       "msgstr_plural": null
     },
     {
-      "id": "ee9f67e84c",
+      "id": "ee98e6f6ff",
       "msgctxt": null,
-      "msgid": "No comments yet. Be the first to share your thoughts!",
+      "msgid": "Show them too",
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "src/components/comments/CommentsSection.tsx"
+        "src/components/filters/FilterPanel.tsx"
       ],
       "flags": [],
-      "msgstr": "まだコメントはありません。最初の感想を投稿してみませんか。",
+      "msgstr": "下書きも表示",
       "msgstr_plural": null
     },
     {
@@ -51382,6 +51436,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f126bfbf11",
+      "msgctxt": null,
+      "msgid": "This item was changed elsewhere in the meantime. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/ItemForm.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このアイテムはその間に別の場所で変更されました。下書きはここに保持されています。続行する前に、新しいタブで最新バージョンを開いて変更を比較してください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "f137f0cf07",
       "msgctxt": null,
       "msgid": "The app gets a password of its own. It opens the books you can read here, not your account.",
@@ -51527,6 +51594,23 @@
       ],
       "flags": [],
       "msgstr": "リンクはまだありません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f2018ced72",
+      "msgctxt": null,
+      "msgid": "My rating: %d of 5",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: stars that the reader gave this item, 1 to 5."
+      ],
+      "files": [
+        "src/components/MyRating.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "マイ評価: 5点中%d点",
       "msgstr_plural": null
     },
     {
@@ -53170,19 +53254,6 @@
       ],
       "flags": [],
       "msgstr": "この一部は作業に含まれています",
-      "msgstr_plural": null
-    },
-    {
-      "id": "f9e74cb32c",
-      "msgctxt": null,
-      "msgid": "You are about to submit this item. Please verify all details in previous steps.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/wizard/ReviewStep.tsx"
-      ],
-      "flags": [],
-      "msgstr": "このアイテムを投稿しようとしています。前のステップの内容をすべて確認してください。",
       "msgstr_plural": null
     },
     {

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "hi_IN",
-  "po_sha256": "b4f44d7eadf4b83df8d5134695815bfd5bad0fc9d7dcf00d3cf83fee5ff66686",
+  "po_sha256": "72c193ba7e6e1f5e7d8ef73696ad6f13cac27575d83d2f2513efe74bc35dc776",
   "nplurals": 2,
   "entries": [
     {
@@ -4255,6 +4255,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "134c180fa1",
+      "msgctxt": null,
+      "msgid": "The rating could not be saved. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-users-controller.php",
+        "src/components/MyRating.tsx"
+      ],
+      "flags": [],
+      "msgstr": "रेटिंग सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "13565fcb51",
       "msgctxt": null,
       "msgid": "The slug for the author.",
@@ -4927,6 +4941,23 @@
       ],
       "flags": [],
       "msgstr": "विषय-सूची लोड हो गई।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "17a1243e1d",
+      "msgctxt": null,
+      "msgid": "You are invited to %s. Open this address to make your account:",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the library."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-invitations.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "आपको %s में आमंत्रित किया गया है। अपना खाता बनाने के लिए यह पता खोलें:",
       "msgstr_plural": null
     },
     {
@@ -6069,23 +6100,6 @@
         "php-format"
       ],
       "msgstr": "%2$s में %1$s ब्राउज़ करें।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "1ccf562485",
-      "msgctxt": null,
-      "msgid": "Explore curated groups of public resources in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: configured public catalogue name."
-      ],
-      "files": [
-        "src/components/PublicCollectionsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "%s में सार्वजनिक संसाधनों के क्यूरेट किए गए समूह देखें।",
       "msgstr_plural": null
     },
     {
@@ -9558,19 +9572,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "2d2dde65d9",
-      "msgctxt": null,
-      "msgid": "Home page highlights are off.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/highlights/HighlightsSection.tsx"
-      ],
-      "flags": [],
-      "msgstr": "होम पेज हाइलाइट बंद हैं।",
-      "msgstr_plural": null
-    },
-    {
       "id": "2d4c8515b4",
       "msgctxt": "translation review",
       "msgid": "Taken by %1$s until %2$s",
@@ -10807,19 +10808,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "31a7b1b1d2",
-      "msgctxt": null,
-      "msgid": "Hide this item from public catalogue lists. It will only be accessible via direct link.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/wizard/ReviewStep.tsx"
-      ],
-      "flags": [],
-      "msgstr": "इस आइटम को सार्वजनिक कैटलॉग सूचियों से छिपाएँ। यह केवल सीधे लिंक से खुल सकेगा।",
-      "msgstr_plural": null
-    },
-    {
       "id": "31cc7797b6",
       "msgctxt": null,
       "msgid": "Page %1$d of %2$d",
@@ -11844,19 +11832,6 @@
       ],
       "flags": [],
       "msgstr": "लाइब्रेरी लोकलाइज़ेशन सक्षम नहीं है।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "365dee9cf1",
-      "msgctxt": null,
-      "msgid": "Another editor changed this item. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/ItemForm.tsx"
-      ],
-      "flags": [],
-      "msgstr": "किसी अन्य संपादक ने यह आइटम बदल दिया है। आपका ड्राफ़्ट यहाँ सुरक्षित रखा गया है। जारी रखने से पहले अपने बदलावों की तुलना करने के लिए नए टैब में नवीनतम संस्करण खोलें।",
       "msgstr_plural": null
     },
     {
@@ -15898,6 +15873,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "494d4a782a",
+      "msgctxt": null,
+      "msgid": "Only drafts",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/filters/FilterPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "केवल ड्राफ़्ट",
+      "msgstr_plural": null
+    },
+    {
       "id": "495e1ad333",
       "msgctxt": null,
       "msgid": "Explore related translations and editions.",
@@ -17195,6 +17183,37 @@
       ]
     },
     {
+      "id": "4f7e83106d",
+      "msgctxt": null,
+      "msgid": "My rating",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/Browse.tsx",
+        "src/components/MyRating.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मेरी रेटिंग",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4f8a46b8f4",
+      "msgctxt": null,
+      "msgid": "The people whose work is in the %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the library."
+      ],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "वे लोग जिनका काम %s में है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "4f8fb56a70",
       "msgctxt": null,
       "msgid": "%d contributor",
@@ -18115,19 +18134,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "53dd5f4b25",
-      "msgctxt": null,
-      "msgid": "DRAFT",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/ItemCard.tsx"
-      ],
-      "flags": [],
-      "msgstr": "ड्राफ़्ट",
-      "msgstr_plural": null
-    },
-    {
       "id": "53e8bf64b9",
       "msgctxt": null,
       "msgid": "Line length",
@@ -18525,23 +18531,6 @@
       ],
       "flags": [],
       "msgstr": "विषय-सूची और नोट्स",
-      "msgstr_plural": null
-    },
-    {
-      "id": "5624420c42",
-      "msgctxt": null,
-      "msgid": "Browse contributors whose work is publicly available in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: configured public catalogue name."
-      ],
-      "files": [
-        "src/components/AuthorsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "%s में उन योगदानकर्ताओं को ब्राउज़ करें जिनका काम सार्वजनिक रूप से उपलब्ध है।",
       "msgstr_plural": null
     },
     {
@@ -26339,23 +26328,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "79a607492b",
-      "msgctxt": null,
-      "msgid": "you are invited to %s. Open this address to make your account:",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: name of the library."
-      ],
-      "files": [
-        "free-library/includes/services/class-free-library-invitations.php"
-      ],
-      "flags": [
-        "php-format"
-      ],
-      "msgstr": "आपको %s में आमंत्रित किया गया है। अपना खाता बनाने के लिए यह पता खोलें:",
-      "msgstr_plural": null
-    },
-    {
       "id": "79adcf2c51",
       "msgctxt": null,
       "msgid": "Term deleted successfully.",
@@ -28201,6 +28173,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8190d45e60",
+      "msgctxt": null,
+      "msgid": "Personal ratings are switched off in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-users-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "इस लाइब्रेरी में व्यक्तिगत रेटिंग बंद हैं।",
+      "msgstr_plural": null
+    },
+    {
       "id": "8195c1caa5",
       "msgctxt": null,
       "msgid": "Copy Text",
@@ -28675,6 +28660,19 @@
       ],
       "flags": [],
       "msgstr": "अनूदित दस्तावेज़ (पुरानी फ़ाइल)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "83d7ebfd1e",
+      "msgctxt": null,
+      "msgid": "The collection was created. It is yours alone, and you find it in My Library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/collections/NewCollection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "संग्रह बना दिया गया है। यह केवल आपका है और मेरी लाइब्रेरी में मिलेगा।",
       "msgstr_plural": null
     },
     {
@@ -29242,6 +29240,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "86d1d70807",
+      "msgctxt": null,
+      "msgid": "The collection was created. Add works to it from their menu, or in My Library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/collections/NewCollection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "संग्रह बना दिया गया है। इसमें रचनाएँ उनके मेनू से या मेरी लाइब्रेरी में जोड़ें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "870815115c",
       "msgctxt": null,
       "msgid": "The author relationships could not be cleaned up.",
@@ -29712,6 +29723,19 @@
       ],
       "flags": [],
       "msgstr": "फ़ुल स्क्रीन से बाहर निकलें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "897edcbceb",
+      "msgctxt": null,
+      "msgid": "Leave them out",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/filters/FilterPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "उन्हें न दिखाएँ",
       "msgstr_plural": null
     },
     {
@@ -30735,19 +30759,6 @@
         "js-format"
       ],
       "msgstr": "%1$s में %2$s है, आइटम में %3$s",
-      "msgstr_plural": null
-    },
-    {
-      "id": "8e5ea50989",
-      "msgctxt": null,
-      "msgid": "Tabs",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/Manage.tsx"
-      ],
-      "flags": [],
-      "msgstr": "टैब",
       "msgstr_plural": null
     },
     {
@@ -35224,6 +35235,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a39100e313",
+      "msgctxt": null,
+      "msgid": "Leave this item out of the lists in the catalogue. It then opens only with its address.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस आइटम को कैटलॉग की सूचियों से बाहर रखें। तब यह केवल अपने पते से खुलेगा।",
+      "msgstr_plural": null
+    },
+    {
       "id": "a3b00c4cc7",
       "msgctxt": null,
       "msgid": "The contents exceed the limits for a complete response.",
@@ -38210,19 +38234,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b0b52ce074",
-      "msgctxt": null,
-      "msgid": "You are here",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderContents.tsx"
-      ],
-      "flags": [],
-      "msgstr": "आप यहाँ हैं",
-      "msgstr_plural": null
-    },
-    {
       "id": "b0c693b89e",
       "msgctxt": "translation review",
       "msgid": "Taken",
@@ -38889,19 +38900,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "b41642afb6",
-      "msgctxt": null,
-      "msgid": "Anyone can view your library bookmarks and contributions.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/my-library/SettingsTab.tsx"
-      ],
-      "flags": [],
-      "msgstr": "कोई भी आपके लाइब्रेरी बुकमार्क और योगदान देख सकता है।",
-      "msgstr_plural": null
-    },
-    {
       "id": "b41d8f8d2b",
       "msgctxt": null,
       "msgid": "The working reader source changed.",
@@ -39016,6 +39014,19 @@
       ],
       "flags": [],
       "msgstr": "एक एजेंट, शुरुआती पन्नों से",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b48ff15bbf",
+      "msgctxt": null,
+      "msgid": "As set for the whole library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जैसा पूरी लाइब्रेरी के लिए तय है",
       "msgstr_plural": null
     },
     {
@@ -39352,6 +39363,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b658d5b983",
+      "msgctxt": null,
+      "msgid": "Whoever can open this library sees your saved books and what you added.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/SettingsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जो भी यह लाइब्रेरी खोल सकता है, वह आपकी सहेजी हुई पुस्तकें और आपका जोड़ा हुआ देख सकता है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "b669cea4e6",
       "msgctxt": null,
       "msgid": "When (optional)",
@@ -39646,6 +39670,19 @@
       ],
       "flags": [],
       "msgstr": "लोकेटर JSON",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b7cba9576d",
+      "msgctxt": null,
+      "msgid": "No comments yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/comments/CommentsSection.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अभी कोई टिप्पणी नहीं।",
       "msgstr_plural": null
     },
     {
@@ -40789,6 +40826,19 @@
       ],
       "flags": [],
       "msgstr": "छपा हुआ पृष्ठ लेबल (वैकल्पिक)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bd8ee167a3",
+      "msgctxt": null,
+      "msgid": "Look through the steps before this one, then save.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पिछले चरण देख लें, फिर सहेजें।",
       "msgstr_plural": null
     },
     {
@@ -44145,6 +44195,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ce6bac709e",
+      "msgctxt": null,
+      "msgid": "Explore collections in the %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: configured public catalogue name."
+      ],
+      "files": [
+        "src/components/PublicCollectionsList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s में संग्रह देखें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "ce6c3c4854",
       "msgctxt": null,
       "msgid": "Membership changes require bounded positive item IDs.",
@@ -45786,19 +45853,6 @@
       ],
       "flags": [],
       "msgstr": "लाइब्रेरी प्रोफ़ाइल और बुकमार्क",
-      "msgstr_plural": null
-    },
-    {
-      "id": "d62186696f",
-      "msgctxt": null,
-      "msgid": "Default (Public)",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/wizard/ReviewStep.tsx"
-      ],
-      "flags": [],
-      "msgstr": "डिफ़ॉल्ट (सार्वजनिक)",
       "msgstr_plural": null
     },
     {
@@ -50942,16 +50996,16 @@
       "msgstr_plural": null
     },
     {
-      "id": "ee9f67e84c",
+      "id": "ee98e6f6ff",
       "msgctxt": null,
-      "msgid": "No comments yet. Be the first to share your thoughts!",
+      "msgid": "Show them too",
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "src/components/comments/CommentsSection.tsx"
+        "src/components/filters/FilterPanel.tsx"
       ],
       "flags": [],
-      "msgstr": "अभी कोई टिप्पणी नहीं। अपने विचार साझा करने वाले पहले व्यक्ति बनें!",
+      "msgstr": "उन्हें भी दिखाएँ",
       "msgstr_plural": null
     },
     {
@@ -51452,6 +51506,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f126bfbf11",
+      "msgctxt": null,
+      "msgid": "This item was changed elsewhere in the meantime. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/ItemForm.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस बीच यह आइटम कहीं और बदल दिया गया है। आपका ड्राफ़्ट यहाँ सुरक्षित रखा गया है। जारी रखने से पहले अपने बदलावों की तुलना करने के लिए नए टैब में नवीनतम संस्करण खोलें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "f137f0cf07",
       "msgctxt": null,
       "msgid": "The app gets a password of its own. It opens the books you can read here, not your account.",
@@ -51597,6 +51664,23 @@
       ],
       "flags": [],
       "msgstr": "अभी तक कोई लिंक नहीं है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f2018ced72",
+      "msgctxt": null,
+      "msgid": "My rating: %d of 5",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: stars that the reader gave this item, 1 to 5."
+      ],
+      "files": [
+        "src/components/MyRating.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "मेरी रेटिंग: 5 में से %d",
       "msgstr_plural": null
     },
     {
@@ -53242,19 +53326,6 @@
       ],
       "flags": [],
       "msgstr": "इसका एक हिस्सा किसी काम में है",
-      "msgstr_plural": null
-    },
-    {
-      "id": "f9e74cb32c",
-      "msgctxt": null,
-      "msgid": "You are about to submit this item. Please verify all details in previous steps.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/wizard/ReviewStep.tsx"
-      ],
-      "flags": [],
-      "msgstr": "आप यह आइटम सबमिट करने वाले हैं। कृपया पिछले चरणों के सभी विवरण जाँच लें।",
       "msgstr_plural": null
     },
     {
