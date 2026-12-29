@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-document-files.php';
+
 if ( ! class_exists( 'Free_Library_Membership_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-membership-adapter.php';
 }
@@ -873,7 +875,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		$previews           = array();
 		$extracted_metadata = null;
 		$file_path          = $file['tmp_name'];
-		$mime_type          = function_exists( 'mime_content_type' ) ? mime_content_type( $file_path ) : '';
+		$mime_type          = Free_Library_Document_Files::detected_type( $file_path );
 		if ( ! $mime_type ) {
 			return new WP_Error( 'invalid_mime', __( 'The uploaded file type could not be verified.', 'free-library' ), array( 'status' => 415 ) );
 		}

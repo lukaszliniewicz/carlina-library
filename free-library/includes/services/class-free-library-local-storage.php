@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-document-files.php';
+
 /** Shared upload and path contract for the bundled local driver. */
 interface Free_Library_Storage_Driver {
 	/**
@@ -531,12 +533,7 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 			return false;
 		}
 
-		$detected_mime = function_exists( 'mime_content_type' ) ? mime_content_type( $path ) : false;
-		if ( ! $detected_mime && class_exists( 'finfo' ) ) {
-			$finfo         = new finfo( FILEINFO_MIME_TYPE );
-			$detected_mime = $finfo->file( $path );
-		}
-		$detected_mime = strtolower( trim( (string) $detected_mime ) );
+		$detected_mime = Free_Library_Document_Files::detected_type( (string) $path );
 		return '' !== $detected_mime && in_array( $detected_mime, $allowed_by_extension[ $ext ], true );
 	}
 

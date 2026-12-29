@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-document-files.php';
 if ( ! class_exists( 'Free_Library_File_Store', false ) ) {
 	require_once __DIR__ . '/class-free-library-file-store.php';
 }
@@ -350,7 +351,7 @@ final class Free_Library_Copy_Into_Library {
 		if ( '' === pathinfo( $name, PATHINFO_EXTENSION ) ) {
 			$name .= '.' . strtolower( (string) $version->file_type );
 		}
-		$type   = function_exists( 'mime_content_type' ) ? (string) mime_content_type( $partial ) : '';
+		$type   = Free_Library_Document_Files::detected_type( $partial );
 		$stored = $this->file_store()->put( $partial, sanitize_file_name( $name ), '' === $type ? self::type_by_name( $version ) : $type, true, $provider );
 		if ( is_wp_error( $stored ) ) {
 			$reason = array(
