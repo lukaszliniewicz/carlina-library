@@ -428,10 +428,18 @@ async function writeMergedFiles(writes) {
 function followUse(text, template) {
     const inApplication = (entry) => entry.files.some((file) => !file.endsWith('.php'));
     const wanted = new Map(template.entries.map((entry) => [entry.key, entry]));
-    let next = text;
+    // The blocks are taken in their order: one may end like another that has a context besides.
+    let next = '';
+    let from = 0;
     for (const entry of parsePo(text).entries) {
+        const at = text.indexOf(entry.block, from);
+        next += text.slice(from, at);
+        from = at + entry.block.length;
         const now = wanted.get(entry.key);
-        if (!now || inApplication(entry) === inApplication(now)) continue;
+        if (!now || inApplication(entry) === inApplication(now)) {
+            next += entry.block;
+            continue;
+        }
         const lines = entry.block.split('\n');
         const place = lines.findIndex((line) => line.startsWith('#:'));
         const rest = lines.filter((line) => !line.startsWith('#:'));
@@ -440,9 +448,9 @@ function followUse(text, template) {
             0,
             ...now.references.map((reference) => `#: ${reference}`),
         );
-        next = next.replace(entry.block, () => rest.join('\n'));
+        next += rest.join('\n');
     }
-    return next;
+    return next + text.slice(from);
 }
 
 async function merge({ config, languages, options }) {

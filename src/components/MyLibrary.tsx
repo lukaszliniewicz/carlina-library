@@ -2462,10 +2462,21 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 </a>
             </div>
         );
-    if (isLoading) return <WorkspaceSkeleton label={__('Loading library...', 'free-library')} />;
+    // The name stays in its place while the shelves are read, and when they cannot be.
+    const name = <LibraryName catalogue={routeBaseUrl} />;
+    if (isLoading)
+        return (
+            <>
+                {settings.name_in_bar === true && (
+                    <div className="flex px-3 pt-2 sm:px-4 sm:pt-3 lg:px-5">{name}</div>
+                )}
+                <WorkspaceSkeleton label={__('Loading library...', 'free-library')} />
+            </>
+        );
     if (workspaceReadError)
         return (
             <div className="p-8 text-center fl-bg-canvas fl-text-text">
+                {name}
                 <p role="alert" className="mb-4 fl-text-danger">
                     {workspaceReadError}
                 </p>
@@ -2485,7 +2496,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
             onClickCapture={rememberListScroll}
         >
             <div className="flex shrink-0 items-center justify-end">
-                <LibraryName />
+                {name}
                 <AppearanceControl />
                 <AccountMenu />
             </div>

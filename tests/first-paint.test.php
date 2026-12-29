@@ -22,6 +22,7 @@ $GLOBALS['first_paint_html_lang']    = null;
 $GLOBALS['first_paint_manager']      = false;
 $GLOBALS['first_paint_localised']    = true;
 $GLOBALS['first_paint_named']        = false;
+$GLOBALS['first_paint_page']         = 0;
 
 /**
  * Preserve a synthetic translated label.
@@ -33,6 +34,22 @@ $GLOBALS['first_paint_named']        = false;
 function __( $value, $domain = '' ) {
 	unset( $domain );
 	return $value; }
+/**
+ * The synthetic page of the library.
+ *
+ * @param string $name Fixture option.
+ * @return mixed Observed fixture result.
+ */
+function get_option( $name ) {
+	return 'free_library_page_id' === $name ? $GLOBALS['first_paint_page'] : false; }
+/**
+ * The address of the synthetic page.
+ *
+ * @param int $page Fixture page.
+ * @return string Observed fixture result.
+ */
+function get_permalink( $page ) {
+	return "https://books.example.org/?page_id={$page}&a=1"; }
 /**
  * Escape synthetic plain text.
  *
@@ -301,8 +318,19 @@ $named                        = first_paint_visible( free_library_render_boot_pl
 first_paint_assert( 1 === substr_count( $named, '>Carlina Library</span><div class="free-library-boot__tabs" aria-hidden="true">' ), 'The name is printed in the bar, readable for everybody, before the shapes of the menu.' );
 first_paint_assert( 1 === substr_count( $named, '<h1' ) && false !== strpos( $named, '<h1 class="screen-reader-text' ) && false !== strpos( $named, 'Explore the library.</p>' ), 'The page keeps a heading for screen readers and shows the description.' );
 first_paint_assert( false !== strpos( first_paint_visible( free_library_render_boot_skeleton( 'item' ) ), 'free-library-boot__name' ) && false === strpos( first_paint_visible( free_library_render_boot_skeleton( 'reader' ) ), 'free-library-boot__name' ), 'Every page with the bar has the name, the reader has no bar.' );
+$GLOBALS['first_paint_page'] = 7;
+foreach ( array( 'catalogue', 'item', 'workspace', 'page' ) as $shape ) {
+	first_paint_assert( 1 === preg_match( '~<a href="https://books\.example\.org/\?page_id=7&(?:amp|#038);a=1" class="free-library-boot__name"[^>]*>Carlina Library</a>~', first_paint_visible( free_library_render_boot_skeleton( $shape ) ) ), "The name leads to the catalogue while the application loads ({$shape})." );
+}
+first_paint_assert( false === strpos( first_paint_visible( free_library_render_boot_skeleton( 'compact' ) ), 'free-library-boot__name' ), 'A card among other content has no name of the library.' );
+first_paint_assert( false === strpos( first_paint_visible( free_library_render_boot_skeleton( 'workspace' ) ), 'free-library-boot__tabs' ), 'My Library has the name without the menu.' );
+first_paint_assert( 'page' === free_library_boot_placeholder_shape( 'manage' ), 'Library Management is a page of the application.' );
+$GLOBALS['first_paint_page'] = 0;
 $GLOBALS['first_paint_named'] = false;
 first_paint_assert( false === strpos( first_paint_visible( free_library_render_boot_skeleton( 'item' ) ), 'free-library-boot__name' ), 'Under a theme with a header the bar has no name.' );
+foreach ( array( 'page', 'workspace' ) as $shape ) {
+	first_paint_assert( false === strpos( first_paint_visible( free_library_render_boot_skeleton( $shape ) ), 'free-library-boot__bar' ), 'There the pages without a bar stay as they were.' );
+}
 
 $plain = first_paint_visible( free_library_render_boot_placeholder( $fallback, false, 'catalogue' ) );
 first_paint_assert( false === strpos( $plain, '<h1' ) && false !== strpos( $plain, '<div aria-hidden="true"><span class="free-library-boot__block free-library-boot__heading"></span>' ), 'Without first content the catalogue keeps its hidden heading shape.' );

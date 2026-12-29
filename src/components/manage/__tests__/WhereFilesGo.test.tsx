@@ -183,12 +183,15 @@ test('a choice counts at once, for the rest of the page too', async () => {
     answers(storage(), () => ({ data: storage({ destination: 'google_drive' }) }));
     await show();
     expect(sent()).toEqual([]);
+    act(() => button('Put new files here: In Google Drive')!.focus());
     await press('Put new files here: In Google Drive');
     expect(sent()).toEqual([
         { method: 'POST', path: 'storage', data: { destination: 'google_drive' } },
     ]);
     expect(mockNotify).toHaveBeenCalledWith('New files are stored in Google Drive.', 'success');
     expect(current()).toBe('In Google Drive');
+    // The button is gone with the choice; the card of the place has the focus.
+    expect(host.ownerDocument.activeElement?.textContent).toBe('In Google Drive');
     // The forms that upload know it without the page being loaded again.
     expect(told).toMatchObject({ upload_storage: 'google_drive', gdrive_only_uploads: '1' });
     await press('Back to the files');

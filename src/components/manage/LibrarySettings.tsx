@@ -54,6 +54,7 @@ export default function LibrarySettings({
     const id = useId();
     const [setupOpened, setSetupOpened] = useState(section === 'setup');
     const [presentationOpened, setPresentationOpened] = useState(section === 'presentation');
+    const [filesOpened, setFilesOpened] = useState(section === 'files');
     const [presentationDirty, setPresentationDirty] = useState(false);
     const client = useMemo(() => {
         const bootstrap = validateManagementBootstrap({
@@ -91,6 +92,7 @@ export default function LibrarySettings({
         hideKey,
         reload,
         catchUp,
+        behind,
         save,
         googleAction,
         keyAction,
@@ -116,6 +118,7 @@ export default function LibrarySettings({
     useEffect(() => {
         if (section === 'setup') setSetupOpened(true);
         if (section === 'presentation') setPresentationOpened(true);
+        if (section === 'files') setFilesOpened(true);
         // A key that was shown does not stay in sight behind another part.
         return () => forgetKey.current();
     }, [section]);
@@ -310,13 +313,31 @@ export default function LibrarySettings({
                     </span>
                 </div>
             )}
-            {section === 'files' && (
-                <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                    <StorageSettings
-                        onConnectDrive={() => onSection('google')}
-                        onChanged={() => void catchUp()}
-                    />
-                </Suspense>
+            {behind === 'failed' && (
+                <div
+                    role="alert"
+                    className="flex flex-wrap items-center gap-3 rounded-lg border fl-border-border p-4 text-sm fl-text-text"
+                >
+                    <p className="m-0 min-w-0 flex-1 basis-72">
+                        {__(
+                            'The place for new files is stored, but the settings could not be read again. What you have changed here is kept, and can be saved after that.',
+                            'free-library',
+                        )}
+                    </p>
+                    <button type="button" className={buttonClass} onClick={() => void catchUp()}>
+                        {__('Try again', 'free-library')}
+                    </button>
+                </div>
+            )}
+            {filesOpened && (
+                <div hidden={section !== 'files'}>
+                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                        <StorageSettings
+                            onConnectDrive={() => onSection('google')}
+                            onChanged={() => void catchUp()}
+                        />
+                    </Suspense>
+                </div>
             )}
             <form onSubmit={save} hidden={section === 'presentation' || section === 'assistant'}>
                 <fieldset disabled={busy} className="m-0 min-w-0 space-y-6 border-0 p-0">
@@ -707,7 +728,7 @@ export default function LibrarySettings({
                         </p>
                         <button
                             type="submit"
-                            disabled={busy || reviewRequired || !settingsDirty}
+                            disabled={busy || reviewRequired || behind !== '' || !settingsDirty}
                             className="rounded-lg fl-bg-action px-5 py-2.5 text-sm font-semibold fl-text-on-action hover:fl-bg-action-hover disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {busy

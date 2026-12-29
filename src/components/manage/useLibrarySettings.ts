@@ -47,6 +47,19 @@ export function useLibrarySettings(
     const [revealedKey, setRevealedKey] = useState('');
     const inFlight = useRef(false);
     const generation = useRef(0);
+    /** What was last read, which a draft is compared with when it is read again. */
+    const stored = useRef<LibrarySettingsSnapshot | null>(null);
+    /** The latest second reading; an earlier one that is still under way counts for nothing. */
+    const reading = useRef(0);
+    /** Something beside the form was stored, and this form has not read it yet. */
+    const [behind, setBehind] = useState<'' | 'reading' | 'failed'>('');
+    const isBehind = useRef(false);
+    /** To be read as soon as the running command has ended. */
+    const again = useRef(false);
+    const fallBehind = (how: '' | 'reading' | 'failed') => {
+        isBehind.current = how !== '';
+        setBehind(how);
+    };
     const changes = useMemo(() => {
         const result: Record<string, unknown> =
             snapshot && draft ? changedValues(draft, snapshot.values) : {};
@@ -58,6 +71,10 @@ export function useLibrarySettings(
     const settingsDirty = Object.keys(changes).length > 0 || clearSecrets.length > 0;
     const dirty = settingsDirty || presentationDirty;
     const accept = useCallback((data: LibrarySettingsSnapshot) => {
+        reading.current += 1;
+        isBehind.current = false;
+        setBehind('');
+        stored.current = data;
         setSnapshot(data);
         setDraft(data.values);
         setSecrets({});
@@ -99,11 +116,37 @@ export function useLibrarySettings(
         inFlight.current = true;
         return ++generation.current;
     };
+    /** Something beside this form counts at once and is stored: go on from there, and keep what was typed. */
+    const catchUp = async () => {
+        if (!client || !isCurrent()) return;
+        const mine = ++reading.current;
+        fallBehind('reading');
+        // While a command runs its answer comes first; `finish` reads after it.
+        again.current = inFlight.current;
+        if (again.current) return;
+        const data = await client.getSnapshot().catch(() => null);
+        if (mine !== reading.current || !isCurrent()) return;
+        if (!data) {
+            fallBehind('failed');
+            return;
+        }
+        const before = stored.current;
+        stored.current = data;
+        setDraft((now) =>
+            now && before ? { ...data.values, ...changedValues(now, before.values) } : data.values,
+        );
+        setSnapshot(data);
+        fallBehind('');
+    };
     const owns = (token: number) => token === generation.current && isCurrent();
     const finish = (token: number) => {
         if (token !== generation.current) return;
         inFlight.current = false;
         if (isCurrent()) setBusy(false);
+        if (again.current) {
+            again.current = false;
+            void catchUp();
+        }
     };
     const start = () => {
         setBusy(true);
@@ -150,20 +193,9 @@ export function useLibrarySettings(
             finish(token);
         }
     };
-    /** Something beside this form counts at once and is stored: go on from there, and keep what was typed. */
-    const catchUp = async () => {
-        const data = await client?.getSnapshot().catch(() => null);
-        if (!data || !isCurrent()) return;
-        setDraft((now) =>
-            now && snapshot
-                ? { ...data.values, ...changedValues(now, snapshot.values) }
-                : data.values,
-        );
-        setSnapshot(data);
-    };
     const save = async (event: React.FormEvent) => {
         event.preventDefault();
-        if (!client || !snapshot || !settingsDirty || reviewRequired) return;
+        if (!client || !snapshot || !settingsDirty || reviewRequired || isBehind.current) return;
         // A cleared number input is NaN in the draft and would travel as null.
         if (
             Object.values(changes).some(
@@ -220,7 +252,7 @@ export function useLibrarySettings(
         service: GoogleService,
         action: 'connect' | 'disconnect' | 'migrate',
     ) => {
-        if (!client || !snapshot || dirty || reviewRequired) return;
+        if (!client || !snapshot || dirty || reviewRequired || isBehind.current) return;
         const token = reserve();
         if (token === null) return;
         let dispatched = false;
@@ -270,7 +302,7 @@ export function useLibrarySettings(
         }
     };
     const keyAction = async (action: 'generate' | 'reveal') => {
-        if (!client || !snapshot || dirty || reviewRequired) return;
+        if (!client || !snapshot || dirty || reviewRequired || isBehind.current) return;
         const token = reserve();
         if (token === null) return;
         let dispatched = false;
@@ -331,6 +363,7 @@ export function useLibrarySettings(
         busy,
         error,
         reviewRequired,
+        behind,
         revealedKey,
         settingsDirty,
         change,

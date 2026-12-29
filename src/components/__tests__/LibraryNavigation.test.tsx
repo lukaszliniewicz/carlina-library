@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import LibraryLayout from '../layout/LibraryLayout';
+import LibraryName from '../LibraryName';
 import ItemContributors from '../item-view/ItemContributors';
 import { readItemHeader } from '../item-view/itemHeader';
 import { ItemHeader } from '../item-view/HeroSection';
@@ -82,6 +83,25 @@ test.each([
         expect(labels).toContain('Collections');
     } finally {
         mockRecommendations = undefined;
+        act(() => root.unmount());
+    }
+});
+
+test('in a profile the name leads to the catalogue, not to the start of the profile', () => {
+    mockNamed = { presentation: { catalogue_name: 'Example shelf' }, name_in_bar: true };
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    try {
+        act(() =>
+            root.render(
+                <MemoryRouter>
+                    <LibraryName catalogue="https://books.example.org/library/" />
+                </MemoryRouter>,
+            ),
+        );
+        expect(host.querySelector('a')?.href).toBe('https://books.example.org/library/');
+    } finally {
+        mockNamed = {};
         act(() => root.unmount());
     }
 });

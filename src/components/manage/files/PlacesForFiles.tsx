@@ -69,9 +69,12 @@ export function PlacesForFiles({
     const [working, setWorking] = useState(false);
     const [error, setError] = useState('');
     const [attempt, setAttempt] = useState(0);
-    const bucketCard = useRef<HTMLHeadingElement>(null);
+    const bucketCard = useRef<HTMLHeadingElement | null>(null);
     /** Whether somebody comes back from the form, and to its card. */
     const back = useRef(false);
+    const chosenCard = useRef<HTMLHeadingElement | null>(null);
+    /** Whether a place has just been chosen here. */
+    const chosen = useRef(false);
 
     useEffect(() => {
         let live = true;
@@ -91,6 +94,15 @@ export function PlacesForFiles({
             bucketCard.current?.focus();
         }
     }, [connecting]);
+
+    // The button that chose a place is gone with the choice: its card takes the focus, unless somebody went on.
+    useEffect(() => {
+        const heading = chosen.current ? chosenCard.current : null;
+        if (!heading || working) return;
+        chosen.current = false;
+        const page = heading.ownerDocument;
+        if (!page.activeElement || page.activeElement === page.body) heading.focus();
+    }, [storage, working]);
 
     const take = (answer: StorageAnswer) => {
         setStorage(answer);
@@ -225,7 +237,10 @@ export function PlacesForFiles({
                             className={`m-0 flex flex-col rounded-lg border p-4 ${current ? 'fl-border-action' : 'fl-border-border'}`}
                         >
                             <Heading
-                                ref={id === 'bucket' ? bucketCard : undefined}
+                                ref={(element: HTMLHeadingElement | null) => {
+                                    if (id === 'bucket') bucketCard.current = element;
+                                    if (current && element) chosenCard.current = element;
+                                }}
                                 tabIndex={-1}
                                 className="m-0 text-base font-bold fl-text-text"
                             >
@@ -247,10 +262,11 @@ export function PlacesForFiles({
                                             className={secondaryButtonClass}
                                             disabled={working}
                                             onClick={() =>
-                                                void run(
-                                                    () => client.choose(id),
-                                                    destinationSentence(id),
-                                                )
+                                                void run(async () => {
+                                                    const answer = await client.choose(id);
+                                                    chosen.current = true;
+                                                    return answer;
+                                                }, destinationSentence(id))
                                             }
                                         >
                                             {__('Put new files here', 'free-library')}

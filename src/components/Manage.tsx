@@ -205,7 +205,11 @@ const Manage = () => {
     useLeaveGuard(confirmLeave, settingsDirty || screenDirty);
 
     // The settings open where they always do, unless somebody is led to the setup.
+    const ledTo = useRef(`${selectedTab} ${asked}`);
     useEffect(() => {
+        // Where they opened first stands: an answer from Google goes before the part in the address.
+        if (ledTo.current === `${selectedTab} ${asked}`) return;
+        ledTo.current = `${selectedTab} ${asked}`;
         if (selectedTab !== 'settings') setSettingsSection('general');
         else setSettingsSection((now) => askedSection(asked) ?? now);
     }, [selectedTab, asked]);

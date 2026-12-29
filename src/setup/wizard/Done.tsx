@@ -100,7 +100,7 @@ export function Done({
             </div>
             <p className="m-0 mt-6 max-w-2xl fl-text-muted">
                 {__(
-                    'Files that you upload are kept on this server. Google Drive and S3 storage can be chosen instead, in the settings under Where files are kept.',
+                    'The settings say under Where files are kept where the files go that you upload: to this server, to Google Drive or to S3 storage.',
                     'free-library',
                 )}
             </p>

@@ -35,7 +35,11 @@ const flush = async () =>
     act(async () => {
         for (let turn = 0; turn < 8; turn++) await Promise.resolve();
     });
-const submit = () => act(async () => latest!.save({ preventDefault() {} } as React.FormEvent));
+const submit = () =>
+    act(async () => {
+        void latest!.save({ preventDefault() {} } as React.FormEvent);
+        for (let turn = 0; turn < 8; turn++) await Promise.resolve();
+    });
 
 beforeEach(async () => {
     notifications.__mock.confirm.mockReset().mockResolvedValue(true);
@@ -127,4 +131,68 @@ test('what is stored beside the form does not make it out of date, and leaves wh
     act(() => latest!.change('bp_bio_field_name', '18'));
     await act(async () => latest!.catchUp());
     expect(latest!.draft?.bp_bio_field_name).toBe('18');
+    // It is said, and nothing is sent under a number that is out of date, until it could be read.
+    expect(latest!.behind).toBe('failed');
+    jest.mocked(client.save).mockClear();
+    await submit();
+    expect(client.save).not.toHaveBeenCalled();
+    jest.mocked(client.getSnapshot).mockResolvedValueOnce({ ...now, revision: 'the latest' });
+    await act(async () => latest!.catchUp());
+    expect(latest!.behind).toBe('');
+    await submit();
+    expect(client.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+            expected_revision: 'the latest',
+            changes: { bp_bio_field_name: '18' },
+        }),
+    );
+});
+
+test('of two readings only the later one counts, in whatever order they come back', async () => {
+    await render();
+    act(() => latest!.change('bp_bio_field_name', '17'));
+    const [first, second] = ['first', 'second'].map((revision, index) => {
+        const data = librarySettingsFixture();
+        data.revision = revision;
+        data.values.gdrive_only_uploads = index === 0;
+        return data;
+    });
+    const waiting: ((data: typeof first) => void)[] = [];
+    jest.mocked(client.getSnapshot).mockImplementation(
+        () => new Promise((resolve) => waiting.push(resolve as (typeof waiting)[number])),
+    );
+    await act(async () => {
+        void latest!.catchUp();
+        void latest!.catchUp();
+    });
+    await act(async () => waiting[1]!(second));
+    await act(async () => waiting[0]!(first));
+    expect(latest!.snapshot?.revision).toBe('second');
+    await submit();
+    // What the readings brought is not taken for something that was typed.
+    expect(client.save).toHaveBeenCalledWith({
+        expected_revision: 'second',
+        changes: { bp_bio_field_name: '17' },
+        clear_secrets: [],
+    });
+});
+
+test('a reading waits for a command that is under way', async () => {
+    await render();
+    act(() => latest!.change('bp_bio_field_name', '17'));
+    let answer: (data: ReturnType<typeof librarySettingsFixture>) => void = () => {};
+    jest.mocked(client.save).mockImplementationOnce(
+        () => new Promise((resolve) => (answer = resolve)),
+    );
+    await submit();
+    const reads = jest.mocked(client.getSnapshot).mock.calls.length;
+    await act(async () => latest!.catchUp());
+    expect(client.getSnapshot).toHaveBeenCalledTimes(reads);
+    const later = { ...librarySettingsFixture(), revision: 'after both' };
+    jest.mocked(client.getSnapshot).mockResolvedValueOnce(later);
+    await act(async () => answer(librarySettingsFixture()));
+    await flush();
+    expect(client.getSnapshot).toHaveBeenCalledTimes(reads + 1);
+    expect(latest!.snapshot?.revision).toBe('after both');
+    expect(latest!.behind).toBe('');
 });

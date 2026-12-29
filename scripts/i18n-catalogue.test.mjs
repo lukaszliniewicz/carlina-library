@@ -454,6 +454,34 @@ test('a text that the application no longer uses takes its places from the templ
     }
 });
 
+test('an entry that ends like one with a context keeps its places to itself', () => {
+    const folder = catalogueFolder({ fuzzyEntry: false });
+    try {
+        const poPath = join(folder, 'languages', 'free-library-pl_PL.po');
+        const potPath = join(folder, 'languages', 'free-library.pot');
+        const pair = (places, word) =>
+            `\n${places[0]}msgctxt "verb"\nmsgid "Keep"\nmsgstr "${word}"\n\n${places[1]}msgid "Keep"\nmsgstr "${word}"\n`;
+        writeFileSync(
+            poPath,
+            `${readFileSync(poPath, 'utf8').trimEnd()}\n${pair(['', ''], 'Zachowaj')}`,
+        );
+        writeFileSync(
+            potPath,
+            `${readFileSync(potPath, 'utf8').trimEnd()}\n${pair(['#: src/One.tsx:4\n', '#: src/Two.tsx:5\n'], '')}`,
+        );
+        assert.equal(runI18n(['merge'], folder).status, 0);
+        const kept = parsePo(readFileSync(poPath, 'utf8')).entries.filter(
+            (entry) => entry.msgid === 'Keep',
+        );
+        assert.deepEqual(
+            kept.map((entry) => entry.references),
+            [['src/One.tsx:4'], ['src/Two.tsx:5']],
+        );
+    } finally {
+        rmSync(folder, { recursive: true, force: true });
+    }
+});
+
 test('a correction round-trips quotes, backslashes, newlines and continuations', () => {
     const po = [
         'msgid ""',

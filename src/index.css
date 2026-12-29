@@ -1386,15 +1386,12 @@ a.fl-edition-card:focus-visible {
     }
 }
 @media (width >= 90rem) {
-    .free-library-site-bar .free-library-navigation-row {
-        flex-wrap: nowrap;
-    }
     .free-library-site-name {
         flex: 0 1 auto;
         max-width: 22rem;
     }
     .free-library-site-bar .free-library-navigation-track {
-        flex: 1 1 0;
+        flex: 1 1 28rem;
         order: 2;
     }
     .free-library-site-bar .free-library-navigation-tools {

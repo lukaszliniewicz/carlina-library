@@ -81,9 +81,12 @@ function free_library_render_first_paint_bar( string $tabs ): string {
 		return '<div class="free-library-boot__bar" aria-hidden="true"><div class="free-library-boot__tabs">' . $tabs . '</div></div>';
 	}
 	$text = free_library_first_paint_presentation();
+	$page = (int) get_option( 'free_library_page_id' );
+	$home = $page ? (string) get_permalink( $page ) : '';
+	$name = 'class="free-library-boot__name"' . free_library_first_paint_lang_attribute( $text['lang'] ) . '>' . esc_html( $text['name'] );
 	return '<div class="free-library-boot__bar free-library-boot__bar--site"><div class="free-library-boot__bar-row">'
-		. '<span class="free-library-boot__name"' . free_library_first_paint_lang_attribute( $text['lang'] ) . '>' . esc_html( $text['name'] ) . '</span>'
-		. '<div class="free-library-boot__tabs" aria-hidden="true">' . $tabs . '</div></div></div>';
+		. ( '' === $home ? "<span {$name}</span>" : '<a href="' . esc_url( $home ) . '" ' . "{$name}</a>" )
+		. ( '' === $tabs ? '' : '<div class="free-library-boot__tabs" aria-hidden="true">' . $tabs . '</div>' ) . '</div></div>';
 }
 
 /**
