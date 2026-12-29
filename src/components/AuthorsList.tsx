@@ -164,20 +164,22 @@ const AuthorsList = () => {
                                         <h2 className="text-base font-bold fl-text-text break-words group-hover:fl-text-link">
                                             {author.name}
                                         </h2>
-                                        <p className="mt-1 text-sm fl-text-muted">
-                                            {author.works
-                                                ? sprintf(
-                                                      /* translators: %d: number of works. */
-                                                      _n(
-                                                          '%d work',
-                                                          '%d works',
+                                        {author.works !== null && (
+                                            <p className="mt-1 text-sm fl-text-muted">
+                                                {author.works
+                                                    ? sprintf(
+                                                          /* translators: %d: number of works. */
+                                                          _n(
+                                                              '%d work',
+                                                              '%d works',
+                                                              author.works,
+                                                              'free-library',
+                                                          ),
                                                           author.works,
-                                                          'free-library',
-                                                      ),
-                                                      author.works,
-                                                  )
-                                                : __('No works', 'free-library')}
-                                        </p>
+                                                      )
+                                                    : __('No works', 'free-library')}
+                                            </p>
+                                        )}
                                         {bio && (
                                             <p className="mt-2 text-sm leading-relaxed line-clamp-2 fl-text-muted">
                                                 {bio}

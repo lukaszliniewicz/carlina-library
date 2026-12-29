@@ -159,9 +159,10 @@ it('says how many works there are of each person', async () => {
     );
     await render();
     const said = Array.from(mount.querySelectorAll('h2')).map(
-        (name) => name.nextElementSibling?.textContent,
+        (name) => /(?:\d+|No) works?/.exec(name.parentElement?.textContent ?? '')?.[0],
     );
-    expect(said).toEqual(['1 work', '1204 works', 'No works', 'No works']);
+    // Where the answer does not say, neither does the card.
+    expect(said).toEqual(['1 work', '1204 works', 'No works', undefined]);
 });
 it('begins again at the first page when the order changes', async () => {
     mockResponse.mockResolvedValue(response([author(1)], '50'));

@@ -1,6 +1,7 @@
 /**
  * One bar over the catalogue: what to look for, in which order, and as cards or as a list. Where a pointer can rest on
- * a symbol it says there what it does; on touch screens and in E-ink the words stand beside it.
+ * a symbol it says there what it does; on touch screens and in E-ink the words stand beside it. A phone has room for
+ * those of the filters and the order only.
  */
 import { useEffect, useId, useRef, useState } from '@wordpress/element';
 import type { FormEvent, ReactNode } from 'react';

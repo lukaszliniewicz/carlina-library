@@ -266,6 +266,19 @@ if (process.env.EINK_REVIEW) {
         const select = page.locator('select[aria-label="Sort"]:visible');
         await select.scrollIntoViewIfNeeded();
         const arrow = select.locator('..').locator('[data-free-library-icon="arrow-down-alt2"]');
+        if (!(await arrow.isVisible())) {
+            // With a mouse and a usual screen the list lies unseen over a symbol, which says what it is.
+            const symbol = await select.locator('..').boundingBox();
+            const list = await select.boundingBox();
+            assert.ok(symbol && list && symbol.width >= 44 && symbol.height >= 44);
+            assert.ok(
+                Math.abs(symbol.width - list.width) <= 1 &&
+                    Math.abs(symbol.height - list.height) <= 1,
+                'The whole symbol opens the list',
+            );
+            await expect(select.locator('..')).toHaveAttribute('data-hint', /^Sort/);
+            return;
+        }
         const [box, arrowBox] = await Promise.all([select.boundingBox(), arrow.boundingBox()]);
         assert.ok(box && arrowBox && box.height >= 44);
         assert.ok(Math.abs(box.y + box.height / 2 - arrowBox.y - arrowBox.height / 2) <= 1);
