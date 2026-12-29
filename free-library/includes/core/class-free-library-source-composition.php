@@ -949,6 +949,7 @@ final class Free_Library_Source_Composition {
 				'matcher'   => new Free_Library_Catalogue_Work_Matcher( $wpdb, $wpdb->prefix ),
 				'covers'    => self::cover_service(),
 				'checks'    => self::checks(),
+				'marks'     => static fn( int $item_id ): array => ( new Free_Library_Item_Details() )->marks_of( $item_id ),
 				'may'       => static function ( int $actor ): bool {
 					return free_library_user_can_manage_sources( $actor ) && Free_Library_Source_Review_Store::may_create_items( $actor );
 				},

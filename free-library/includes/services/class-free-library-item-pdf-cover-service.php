@@ -490,6 +490,37 @@ class Free_Library_Item_PDF_Cover_Service {
 	}
 
 	/**
+	 * Whether an item still has the cover that was made from its file.
+	 *
+	 * The mark stays when somebody chooses another cover, so its presence alone says nothing.
+	 *
+	 * @param object                 $item  Item row.
+	 * @param array<array-key,mixed> $extra Its decoded `extra_data`.
+	 */
+	public static function has_marked_cover( object $item, array $extra ): bool {
+		$marker      = $extra[ self::PROVENANCE_KEY ] ?? null;
+		$fingerprint = is_array( $marker ) ? ( $marker['fingerprint'] ?? null ) : null;
+		$identity    = is_array( $marker ) ? ( $marker['cover_identity'] ?? null ) : null;
+		if ( ! is_string( $fingerprint ) || ! is_string( $identity ) || '' === (string) ( $item->thumbnail_path ?? '' ) ) {
+			return false;
+		}
+		$source = Free_Library_Cover_Derivatives::source_of( $item, $extra );
+		$tuple  = array(
+			'thumbnail_id'        => $item->thumbnail_id ?? 0,
+			'thumbnail_gdrive_id' => $item->thumbnail_gdrive_id ?? '',
+			'og_thumbnail_id'     => $item->og_thumbnail_id ?? 0,
+		);
+		$before = self::cover_identity_fingerprint(
+			$tuple + array(
+				'thumbnail_path' => $source,
+				'og_image_path'  => $source,
+			),
+			$fingerprint
+		);
+		return hash_equals( $identity, self::cover_identity_fingerprint( $item, $fingerprint ) ) || hash_equals( $identity, $before );
+	}
+
+	/**
 	 * Match a replay whose cover tuple the derivative worker rewrote.
 	 *
 	 * The recorded source is the tuple the marker was written for; the

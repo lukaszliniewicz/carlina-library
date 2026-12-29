@@ -1844,6 +1844,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Item_Details_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-item-details-controller.php",
+          "anchor": "Free_Library_REST_Item_Details_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Source_Proposals_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -5462,6 +5475,11 @@
             "anchor": "Free_Library_REST_Item_Files_Controller::register_routes"
           },
           {
+            "class": "Free_Library_REST_Item_Details_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-item-details-controller.php",
+            "anchor": "Free_Library_REST_Item_Details_Controller::register_routes"
+          },
+          {
             "class": "Free_Library_REST_Delegated_Uploads_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-delegated-uploads-controller.php",
             "anchor": "Free_Library_REST_Delegated_Uploads_Controller::register_routes"
@@ -7289,6 +7307,39 @@
           }
         },
         {
+          "route_template": "/items/(?P<id>\\d+)/details",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_details",
+          "permission_callback": "permissions_check",
+          "controller": "Free_Library_REST_Item_Details_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-item-details-controller.php",
+            "anchor": "Free_Library_REST_Item_Details_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/items/(?P<id>\\d+)/details",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "replace_details",
+          "permission_callback": "permissions_check",
+          "controller": "Free_Library_REST_Item_Details_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-item-details-controller.php",
+            "anchor": "Free_Library_REST_Item_Details_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/items/(?P<id>\\d+)/details/lookup",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "look_up",
+          "permission_callback": "permissions_check",
+          "controller": "Free_Library_REST_Item_Details_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-item-details-controller.php",
+            "anchor": "Free_Library_REST_Item_Details_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/items/(?P<id>[\\d]+)/files/reinstate",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "reinstate_file",
@@ -8454,6 +8505,10 @@
       {
         "class": "Free_Library_REST_Item_Files_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-item-files-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Item_Details_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-item-details-controller.php"
       },
       {
         "class": "Free_Library_REST_Delegated_Uploads_Controller",

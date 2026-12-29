@@ -59,6 +59,7 @@ class Free_Library_REST_API {
 		return array(
 			'Free_Library_REST_Items_Controller',
 			'Free_Library_REST_Item_Files_Controller',
+			'Free_Library_REST_Item_Details_Controller',
 			'Free_Library_REST_Authors_Controller',
 			'Free_Library_REST_Taxonomies_Controller',
 			'Free_Library_REST_Collections_Controller',

@@ -831,6 +831,8 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `POST`                          | `/items/{id}/files/rollback-epub` | Item editors                                                                       |
 | `POST`                          | `/items/{id}/files/withdraw`      | Item editors                                                                       |
 | `POST`                          | `/items/{id}/files/reinstate`     | Item editors                                                                       |
+| `GET, POST`                     | `/items/{id}/details`             | Item editors                                                                       |
+| `POST`                          | `/items/{id}/details/lookup`      | Item editors                                                                       |
 
 ### Reader and reading
 
@@ -1513,6 +1515,26 @@ memberships. An existing author credit with a different explicit display name
 conflicts on add; use replace for an intentional credit change. These commands
 do not edit canonical author profiles. All target and collection permissions
 must pass before the atomic change; the revision advances once only if changed.
+
+### `GET /items/{id}/details`
+
+What an item says of itself and where that came from (ADR-0222). A recommendation answers editors and administrators only.
+
+- **Response:** `{ title, fields, cover, added, labels, books }`. A field is `{ field, value, mark, origin }`, where `field` is `title`, `authors`, `published`, `publisher`, `language`, `isbn`, `doi`, `container`, `volume`, `issue`, `pages` or `description`, and `value` is a text, or a list of names for `authors`. `cover` is `{ url, mark, origin }`.
+- `origin` is `null` when nothing is known, or `{ from, provider, at, by, still }`. `from` is `file_name`, `epub`, `pdf_info`, `pdf_text`, `opf`, `catalogue`, `lookup`, `entered` or `agent`, and for a cover also `pdf_page` or `beside`. `still` is `true` when the value is the one that came from there, `false` when it was changed since, and `null` when that cannot be told.
+- `added` says how the item came into the Library, `labels` holds the names that its type gives to details, and `books` whether book catalogues know works of its type.
+
+### `POST /items/{id}/details/lookup`
+
+Ask the book catalogues about one book with `{ "isbn": "9780141439518", "provider": "google" }`; `provider` (`google` or `openlibrary`) is asked first and the other fills gaps.
+
+- **Response:** `{ token, link, found }`. An entry of `found` is `{ field, value, provider, same }`; for the field `cover` the value is an address. The Library keeps the answer for an hour, for this account and item, and a new lookup takes its place.
+
+### `POST /items/{id}/details`
+
+Take over some of what the lookup found: `{ "token": "…", "take": { "publisher": "<mark>", "cover": "<mark>" } }`. The marks are those of `GET /items/{id}/details`. Values are never sent. Only credits with the role of author are replaced. The response is that of the read.
+
+- **Errors:** `410 details_lookup_expired`, `409 details_changed` (one of these details was changed meanwhile, and nothing was saved), `409 author_name_ambiguous`, `400 details_invalid_choice`, and `502 details_cover_unavailable` (nothing was saved).
 
 ### `POST /items/{id}/activity`
 

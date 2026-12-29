@@ -37,6 +37,7 @@ import Icon from './Icon';
 import ItemLocalizationPanel from './form/ItemLocalizationPanel';
 import TranslationBibliographyPanel from './translation/TranslationBibliographyPanel';
 import {
+    canonicalContributorRole,
     hasActualFileContent,
     mergeBibliographyIntoExtraData,
 } from '../translation/resourceTranslation';
@@ -705,6 +706,17 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
         }
     };
 
+    /** A catalogue names the authors only. Translators, editors and others stay as they are. */
+    const replaceAuthors = (found: readonly Author[]) =>
+        setAuthors((before) => [
+            ...found,
+            ...before.filter(
+                (person) =>
+                    canonicalContributorRole(person.role) !== 'author' &&
+                    Boolean(person.id || person.name?.trim()),
+            ),
+        ]);
+
     const populateFormWithBookData = ({
         metadata: data,
         authors: resolvedAuthors,
@@ -752,7 +764,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
             );
         }
 
-        if (resolvedAuthors !== null) setAuthors(resolvedAuthors);
+        if (resolvedAuthors !== null) replaceAuthors(resolvedAuthors);
     };
 
     const handleArticleSelect = (article: ArticleMetadata) => {
@@ -778,7 +790,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                 role: 'Author',
                 type: 'custom',
             }));
-            setAuthors(newAuthors);
+            replaceAuthors(newAuthors);
         }
         setShowArticleSearch(false);
     };

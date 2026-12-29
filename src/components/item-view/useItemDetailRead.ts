@@ -297,6 +297,12 @@ export function useItemDetailRead({
             owner.current = null;
             setAttempt((previous) => previous + 1);
         },
+        /** Read it again, after something in it was changed on this page. */
+        reload: () => {
+            if (!current() || !visible || read.status !== 'ready') return;
+            owner.current = null;
+            setAttempt((previous) => previous + 1);
+        },
         updateVisibility,
     };
 }

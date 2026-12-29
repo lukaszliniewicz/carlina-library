@@ -115,7 +115,7 @@ describe('owned public collections index', () => {
         mockSettings.presentation = { catalogue_name: 'Shared shelves' };
         mockedFetch.mockResolvedValue(page(1));
         await render();
-        expect(document.body.textContent).toContain('Explore collections in the Shared shelves.');
+        expect(document.body.textContent).toContain('Explore collections in “Shared shelves”.');
         expect(document.body.textContent).toContain('1 collection shown');
         delete mockSettings.presentation;
         await render();

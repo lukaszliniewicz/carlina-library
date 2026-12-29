@@ -10,8 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * One row for each arrival of a file, and one for the details of an item that was
- * made from a source or a list. A row is written once and nothing changes it; it
+ * One row for each arrival of a file, one for the details of an item that was
+ * made from a source or a list, and one for each time details were taken from a
+ * lookup later (ADR-0222). A row is written once and nothing changes it; it
  * is swept after its version or item has gone. What arrived before the records
  * were kept is looked up once, in the background, and marked as found later.
  */
@@ -25,7 +26,7 @@ final class Free_Library_Origins {
 	const SECONDS    = 20;
 	const REMEMBERED = 5000;
 	const REFUSALS   = 3;
-	const ROUTES     = array( '', 'upload', 'agent', 'drive', 'source', 'list' );
+	const ROUTES     = array( '', 'upload', 'agent', 'drive', 'source', 'list', 'lookup' );
 
 	/**
 	 * Whether files that arrive now are brought by an agent.
@@ -76,14 +77,46 @@ final class Free_Library_Origins {
 	}
 
 	/**
-	 * Keep where the details of an item came from. One per item.
+	 * Keep where the details of an item came from when it was made. One per item.
 	 *
 	 * @param int                 $item_id Item.
-	 * @param array<string,mixed> $origin  Route (`source` or `list`), place, name, user_id, facts (fields, lookups).
+	 * @param array<string,mixed> $origin  Route (`source` or `list`), place, name, user_id, facts (fields, lookups, marks).
 	 * @return bool False when nothing could be written.
 	 */
 	public static function record_details( int $item_id, array $origin ): bool {
 		return self::write( 'item_id', $item_id, $origin, false );
+	}
+
+	/**
+	 * Keep that somebody took details from a catalogue on the web. As often as it happens.
+	 *
+	 * @param int                 $item_id Item.
+	 * @param array<string,mixed> $facts   Fields, lookups, and for each field its provider and the mark of the value saved.
+	 * @return bool False when nothing could be written.
+	 */
+	public static function record_taken( int $item_id, array $facts ): bool {
+		return self::write(
+			'item_id',
+			$item_id,
+			array(
+				'route' => 'lookup',
+				'facts' => $facts,
+			),
+			true
+		);
+	}
+
+	/**
+	 * Every record of an item's details, the newest first.
+	 *
+	 * @param int $item_id Item.
+	 * @return list<array<string,mixed>>|null Null when they could not be read.
+	 */
+	public static function of_details( int $item_id ): ?array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder -- The plugin's own table, read for an editor.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE item_id = %d ORDER BY id DESC', self::table( 'origins' ), $item_id ), ARRAY_A );
+		return is_array( $rows ) && '' === (string) $wpdb->last_error ? array_map( array( self::class, 'answer' ), array_values( $rows ) ) : null;
 	}
 
 	/**
@@ -110,7 +143,8 @@ final class Free_Library_Origins {
 			);
 			foreach ( $rows as $row ) {
 				if ( null === $row['version_id'] ) {
-					$found['details'] = self::answer( $row );
+					// What was taken from a lookup later is told where each detail is (ADR-0222).
+					$found['details'] = 'lookup' === $row['route'] ? $found['details'] : self::answer( $row );
 				} else {
 					$found['files'][ (int) $row['version_id'] ] = self::answer( $row );
 				}
@@ -507,7 +541,7 @@ final class Free_Library_Origins {
 			$valid = match ( $key ) {
 				'drive'              => is_array( $value ),
 				'folder', 'modified' => is_string( $value ),
-				'fields'             => is_array( $value ) && $value === array_filter( $value, 'is_string' ),
+				'fields', 'providers', 'marks' => is_array( $value ) && $value === array_filter( $value, 'is_string' ),
 				'lookups'            => is_array( $value ) && array_is_list( $value )
 					&& $value === array_filter( $value, static fn( $lookup ): bool => isset( $lookup['provider'], $lookup['at'] ) && is_string( $lookup['provider'] ) && is_string( $lookup['at'] ) ),
 				'stored_hash'        => self::is_hash( $value ),

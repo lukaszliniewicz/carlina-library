@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.197",
   "locale": "de_DE_formal",
-  "po_sha256": "e5bb73b56bf10ebd493d0e930982f5b916e1ccdce4dce317c10ae459ef53cbf7",
+  "po_sha256": "0393050220d285ee6f43100efe692fd8df9b825e3bd43a62cc430eb9a7fc86b7",
   "nplurals": 2,
   "entries": [
     {
@@ -746,6 +746,19 @@
       ],
       "flags": [],
       "msgstr": "Weitere gespeicherte Leseeinträge konnten nicht geladen werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "02fcd32fe0",
+      "msgctxt": null,
+      "msgid": "Now empty",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Jetzt leer",
       "msgstr_plural": null
     },
     {
@@ -2228,6 +2241,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0a20261c18",
+      "msgctxt": null,
+      "msgid": "Look it up",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nachschlagen",
+      "msgstr_plural": null
+    },
+    {
       "id": "0a30a815d6",
       "msgctxt": null,
       "msgid": "Page",
@@ -2923,6 +2949,23 @@
       ],
       "flags": [],
       "msgstr": "Downloads und Ressourcen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0d709b0749",
+      "msgctxt": null,
+      "msgid": "The same in both: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: names of details, such as \"Title, Date\"."
+      ],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "In beiden gleich: %s",
       "msgstr_plural": null
     },
     {
@@ -4179,6 +4222,19 @@
         "js-format"
       ],
       "msgstr": "%s (neutral)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "12fc9bd917",
+      "msgctxt": null,
+      "msgid": "The details could not be read. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-details.php"
+      ],
+      "flags": [],
+      "msgstr": "Die Angaben konnten nicht gelesen werden. Bitte versuchen Sie es erneut.",
       "msgstr_plural": null
     },
     {
@@ -7421,6 +7477,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "22f257b646",
+      "msgctxt": null,
+      "msgid": "Details and cover",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx",
+        "src/components/ItemCardActions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Angaben und Cover",
+      "msgstr_plural": null
+    },
+    {
       "id": "2302b8cb0f",
       "msgctxt": null,
       "msgid": "Name to log in with",
@@ -7522,6 +7592,23 @@
       ],
       "flags": [],
       "msgstr": "Die zu lesende Dateiversion.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "23ce452348",
+      "msgctxt": null,
+      "msgid": "When it was added: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: where a detail came from, such as \"The e-book itself\"."
+      ],
+      "files": [
+        "src/components/details/details.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Beim Hinzufügen: %s",
       "msgstr_plural": null
     },
     {
@@ -8137,6 +8224,19 @@
       ],
       "flags": [],
       "msgstr": "Der Autoren-Slug konnte nicht erzeugt werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "26f37ad6ff",
+      "msgctxt": null,
+      "msgid": "Page of the book",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Seite des Buches",
       "msgstr_plural": null
     },
     {
@@ -11275,6 +11375,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "33c2def7e9",
+      "msgctxt": null,
+      "msgid": "Changed since. Before: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: where the earlier value of a detail came from, such as \"The e-book itself\"."
+      ],
+      "files": [
+        "src/components/details/details.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Seitdem geändert. Vorher: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "33cef7170a",
       "msgctxt": null,
       "msgid": "Quick-filter settings changed. Reload before saving.",
@@ -13586,6 +13703,19 @@
         "js-format"
       ],
       "msgstr": "%s einbetten",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3f32de002d",
+      "msgctxt": null,
+      "msgid": "Part of",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/details.ts"
+      ],
+      "flags": [],
+      "msgstr": "Teil von",
       "msgstr_plural": null
     },
     {
@@ -21148,6 +21278,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "61f6ee36d8",
+      "msgctxt": null,
+      "msgid": "Take over what is ticked",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Markiertes übernehmen",
+      "msgstr_plural": null
+    },
+    {
       "id": "621ed4606d",
       "msgctxt": null,
       "msgid": "My Library could not be refreshed.",
@@ -24262,6 +24405,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "70af260da5",
+      "msgctxt": null,
+      "msgid": "Several people in the library have the name of one of these authors. Leave the authors out here, and choose the right person in the form.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mehrere Personen in der Bibliothek heißen wie einer dieser Autoren. Lassen Sie die Autoren hier weg und wählen Sie die richtige Person im Formular aus.",
+      "msgstr_plural": null
+    },
+    {
       "id": "70b93b2bff",
       "msgctxt": null,
       "msgid": "Invalid collection unsharing intent.",
@@ -25667,6 +25823,19 @@
       ],
       "flags": [],
       "msgstr": "Kommentartext",
+      "msgstr_plural": null
+    },
+    {
+      "id": "761abae07e",
+      "msgctxt": null,
+      "msgid": "What to take over",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Was übernommen werden soll",
       "msgstr_plural": null
     },
     {
@@ -27128,6 +27297,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7ce83d4536",
+      "msgctxt": null,
+      "msgid": "One moment…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Einen Moment…",
+      "msgstr_plural": null
+    },
+    {
       "id": "7d1deee967",
       "msgctxt": null,
       "msgid": "For this visit only. Browser storage is unavailable.",
@@ -28157,6 +28339,23 @@
         "php-format"
       ],
       "msgstr": "Eine Einladung zu %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "81661d68c6",
+      "msgctxt": null,
+      "msgid": "Explore collections in “%s”.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: configured public catalogue name."
+      ],
+      "files": [
+        "src/components/PublicCollectionsList.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Entdecken Sie Sammlungen im Katalog „%s“.",
       "msgstr_plural": null
     },
     {
@@ -30317,6 +30516,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "8beab96aa6",
+      "msgctxt": null,
+      "msgid": "Now: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: value of a detail as it is now, such as a title."
+      ],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Jetzt: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "8c0aeb4c87",
       "msgctxt": "detail of a book, inside a sentence",
       "msgid": "DOI",
@@ -30366,6 +30582,19 @@
       ],
       "flags": [],
       "msgstr": "Sprache:",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c37c0cee2",
+      "msgctxt": null,
+      "msgid": "A picture beside the file",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ein Bild neben der Datei",
       "msgstr_plural": null
     },
     {
@@ -32177,6 +32406,19 @@
       ],
       "flags": [],
       "msgstr": "Nur ein vom LMS beanspruchter kanonischer Quelluntertitel kann ersetzt werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "950a8eda16",
+      "msgctxt": null,
+      "msgid": "The cover could not be fetched, so nothing was changed. Try again, or leave the cover out.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-details.php"
+      ],
+      "flags": [],
+      "msgstr": "Das Cover konnte nicht abgerufen werden, daher wurde nichts geändert. Versuchen Sie es erneut oder lassen Sie das Cover weg.",
       "msgstr_plural": null
     },
     {
@@ -35192,6 +35434,23 @@
       ],
       "flags": [],
       "msgstr": "Danach nicht mehr vorhanden",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a319bc8b54",
+      "msgctxt": null,
+      "msgid": "Taken over: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: names of details, such as \"Publisher, Cover\"."
+      ],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Übernommen: %s",
       "msgstr_plural": null
     },
     {
@@ -38509,6 +38768,19 @@
       ],
       "flags": [],
       "msgstr": "Synchronisiertes Video hinzufügen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b1bb924cf6",
+      "msgctxt": null,
+      "msgid": "Choose at least one of the details that were found.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-details.php"
+      ],
+      "flags": [],
+      "msgstr": "Bitte wählen Sie mindestens eine der gefundenen Angaben aus.",
       "msgstr_plural": null
     },
     {
@@ -43032,6 +43304,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c89133c8d3",
+      "msgctxt": null,
+      "msgid": "What was found is no longer kept. Look the book up again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-details.php"
+      ],
+      "flags": [],
+      "msgstr": "Was gefunden wurde, ist nicht mehr gespeichert. Bitte schlagen Sie das Buch erneut nach.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c894bba9c3",
       "msgctxt": null,
       "msgid": "Setting up…",
@@ -44192,23 +44477,6 @@
       ],
       "flags": [],
       "msgstr": "Aufzählung",
-      "msgstr_plural": null
-    },
-    {
-      "id": "ce6bac709e",
-      "msgctxt": null,
-      "msgid": "Explore collections in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: configured public catalogue name."
-      ],
-      "files": [
-        "src/components/PublicCollectionsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "Entdecken Sie Sammlungen im Katalog „%s“.",
       "msgstr_plural": null
     },
     {
@@ -45439,6 +45707,19 @@
       ],
       "flags": [],
       "msgstr": "Buchtext durchsuchen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d41afe3d2a",
+      "msgctxt": null,
+      "msgid": "Another book",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ein anderes Buch",
       "msgstr_plural": null
     },
     {
@@ -47305,6 +47586,19 @@
       ],
       "flags": [],
       "msgstr": "Ihr Kommentar ist zu lang. Kürzen Sie ihn und versuchen Sie es erneut.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dcc21eca00",
+      "msgctxt": null,
+      "msgid": "Somebody has changed one of these details meanwhile. Look at them again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-details.php"
+      ],
+      "flags": [],
+      "msgstr": "Jemand hat eine dieser Angaben inzwischen geändert. Bitte sehen Sie sie noch einmal durch.",
       "msgstr_plural": null
     },
     {
@@ -49317,6 +49611,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e729764bae",
+      "msgctxt": null,
+      "msgid": "The first pages of the PDF",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Die ersten Seiten des PDFs",
+      "msgstr_plural": null
+    },
+    {
       "id": "e734ac69a6",
       "msgctxt": null,
       "msgid": "Delete collection",
@@ -49693,6 +50000,19 @@
         "js-format"
       ],
       "msgstr": "Revision %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e888155d8c",
+      "msgctxt": null,
+      "msgid": "Compare",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Vergleichen",
       "msgstr_plural": null
     },
     {
@@ -51898,6 +52218,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f2eae198e2",
+      "msgctxt": null,
+      "msgid": "No books found. Only books with an ISBN can be found here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Keine Bücher gefunden. Hier lassen sich nur Bücher mit ISBN finden.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f2f2905798",
       "msgctxt": null,
       "msgid": "Tables of contents could not be searched.",
@@ -52602,6 +52935,19 @@
       ],
       "flags": [],
       "msgstr": "Englische Seite öffnen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f6c076aee9",
+      "msgctxt": null,
+      "msgid": "The first page of the PDF",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Die erste Seite des PDFs",
       "msgstr_plural": null
     },
     {
@@ -53486,6 +53832,32 @@
       ],
       "flags": [],
       "msgstr": "Andere Seitenfarbe wählen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fa8d845666",
+      "msgctxt": null,
+      "msgid": "Cover",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/details.ts"
+      ],
+      "flags": [],
+      "msgstr": "Cover",
+      "msgstr_plural": null
+    },
+    {
+      "id": "faa903b617",
+      "msgctxt": null,
+      "msgid": "No catalogue knows this ISBN. Search by title instead.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/details/DetailsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kein Katalog kennt diese ISBN. Suchen Sie stattdessen nach dem Titel.",
       "msgstr_plural": null
     },
     {

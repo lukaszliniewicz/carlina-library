@@ -36,7 +36,7 @@ const PublicCollectionsList = () => {
     const presentationSummary = presentation
         ? sprintf(
               /* translators: %s: configured public catalogue name. */
-              __('Explore collections in the %s.', 'free-library'),
+              __('Explore collections in “%s”.', 'free-library'),
               presentation.catalogue_name,
           )
         : null;

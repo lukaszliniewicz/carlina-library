@@ -24129,12 +24129,6 @@ msgstr "Aki meg tudja nyitni ezt a könyvtárat, látja a mentett könyveit és 
 msgid "My rating: %d of 5"
 msgstr "Saját értékelésem: 5-ből %d"
 
-#. translators: %s: configured public catalogue name.
-#: src/components/PublicCollectionsList.tsx:39
-#, js-format
-msgid "Explore collections in the %s."
-msgstr "Fedezze fel a gyűjteményeket itt: %s."
-
 #: src/components/wizard/ReviewStep.tsx:168
 msgid "Leave this item out of the lists in the catalogue. It then opens only with its address."
 msgstr "Az elem kihagyása a katalógus listáiból. Ekkor csak a címével nyitható meg."
@@ -24182,3 +24176,128 @@ msgstr ""
 #: src/setup/usePublicPresentation.ts:100
 msgid "Heading and description saved."
 msgstr ""
+
+#: free-library/includes/services/class-free-library-item-details.php:162
+msgid "What was found is no longer kept. Look the book up again."
+msgstr "A talált adatokat már nem őrizzük. Keresse meg újra a könyvet."
+
+#: free-library/includes/services/class-free-library-item-details.php:165
+msgid "Choose at least one of the details that were found."
+msgstr "Válasszon ki legalább egyet a talált adatok közül."
+
+#: free-library/includes/services/class-free-library-item-details.php:203
+msgid "Somebody has changed one of these details meanwhile. Look at them again."
+msgstr "Valaki időközben módosította az egyik adatot. Nézze át őket újra."
+
+#: free-library/includes/services/class-free-library-item-details.php:279
+msgid "The details could not be read. Please try again."
+msgstr "Az adatokat nem sikerült beolvasni. Kérjük, próbálja újra."
+
+#: free-library/includes/services/class-free-library-item-details.php:607
+msgid "The cover could not be fetched, so nothing was changed. Try again, or leave the cover out."
+msgstr "A borítót nem sikerült letölteni, ezért semmi sem változott. Próbálja újra, vagy hagyja ki a borítót."
+
+#: src/components/details/details.ts:137
+msgid "Part of"
+msgstr "Része ennek"
+
+#: src/components/details/details.ts:147
+msgid "Cover"
+msgstr "Borító"
+
+#. translators: %s: where a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:174
+#, js-format
+msgid "When it was added: %s"
+msgstr "Hozzáadáskor: %s"
+
+#. translators: %s: where the earlier value of a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:181
+#, js-format
+msgid "Changed since. Before: %s"
+msgstr "Azóta módosítva. Korábban: %s"
+
+#: src/components/details/DetailsDialog.tsx:27
+msgid "Several people in the library have the name of one of these authors. Leave the authors out here, and choose the right person in the form."
+msgstr "A könyvtárban többen is viselik az egyik szerző nevét. Itt hagyja ki a szerzőket, és az űrlapon válassza ki a megfelelő személyt."
+
+#: src/components/details/DetailsDialog.tsx:32
+msgid "No catalogue knows this ISBN. Search by title instead."
+msgstr "Egyik katalógus sem ismeri ezt az ISBN-t. Keressen inkább cím szerint."
+
+#: src/components/details/DetailsDialog.tsx:158
+msgid "No books found. Only books with an ISBN can be found here."
+msgstr "Nincs találat. Itt csak ISBN-nel rendelkező könyvek találhatók meg."
+
+#: src/components/details/DetailsDialog.tsx:194
+msgid "Compare"
+msgstr "Összehasonlítás"
+
+#: src/components/details/DetailsDialog.tsx:235
+msgid "Page of the book"
+msgstr "A könyv oldala"
+
+#: src/components/details/DetailsDialog.tsx:244
+msgid "What to take over"
+msgstr "Mit vegyünk át"
+
+#. translators: %s: value of a detail as it is now, such as a title.
+#: src/components/details/DetailsDialog.tsx:299
+#, js-format
+msgid "Now: %s"
+msgstr "Most: %s"
+
+#: src/components/details/DetailsDialog.tsx:302
+msgid "Now empty"
+msgstr "Most üres"
+
+#. translators: %s: names of details, such as "Title, Date".
+#: src/components/details/DetailsDialog.tsx:320
+#, js-format
+msgid "The same in both: %s"
+msgstr "Mindkettőben azonos: %s"
+
+#. translators: %s: names of details, such as "Publisher, Cover".
+#: src/components/details/DetailsDialog.tsx:436
+#, js-format
+msgid "Taken over: %s"
+msgstr "Átvéve: %s"
+
+#: src/components/details/DetailsDialog.tsx:460
+#: src/components/ItemCardActions.tsx:648
+msgid "Details and cover"
+msgstr "Adatok és borító"
+
+#: src/components/details/DetailsDialog.tsx:466
+msgid "One moment…"
+msgstr "Egy pillanat…"
+
+#: src/components/details/DetailsDialog.tsx:500
+msgid "Take over what is ticked"
+msgstr "A bejelöltek átvétele"
+
+#: src/components/details/DetailsDialog.tsx:511
+msgid "Another book"
+msgstr "Másik könyv"
+
+#: src/components/details/DetailsDialog.tsx:526
+msgid "Look it up"
+msgstr "Keresés katalógusokban"
+
+#: src/components/form/OriginNotes.tsx:97
+msgid "The first pages of the PDF"
+msgstr "A PDF első oldalai"
+
+#: src/components/form/OriginNotes.tsx:103
+msgid "The first page of the PDF"
+msgstr "A PDF első oldala"
+
+#: src/components/form/OriginNotes.tsx:104
+msgid "A picture beside the file"
+msgstr "Egy kép a fájl mellett"
+
+#. translators: %s: configured public catalogue name.
+#: src/components/PublicCollectionsList.tsx:39
+#, js-format
+msgid "Explore collections in “%s”."
+msgstr "Fedezze fel a(z) „%s” katalógus gyűjteményeit."

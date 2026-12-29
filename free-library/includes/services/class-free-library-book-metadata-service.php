@@ -51,6 +51,13 @@ class Free_Library_Book_Metadata_Service {
 	private $throttled;
 
 	/**
+	 * Fields of the last ISBN lookup that the second provider gave.
+	 *
+	 * @var array<string,string>
+	 */
+	private array $filled = array();
+
+	/**
 	 * Only identity fields are wanted, under a User-Agent that names no site.
 	 *
 	 * @var bool
@@ -73,6 +80,15 @@ class Free_Library_Book_Metadata_Service {
 	 */
 	public function throttled(): ?array {
 		return $this->throttled;
+	}
+
+	/**
+	 * The fields of the last ISBN lookup that the second provider gave, each with that provider.
+	 *
+	 * @return array<string,string>
+	 */
+	public function filled(): array {
+		return $this->filled;
 	}
 
 	/**
@@ -189,6 +205,7 @@ class Free_Library_Book_Metadata_Service {
 	public function lookup_by_isbn( $isbn, $source ) {
 		$this->provider_deadline = null;
 		$this->throttled         = null;
+		$this->filled            = array();
 		$clean_isbn = $this->normalize_book_isbn( $isbn, true );
 		if ( is_wp_error( $clean_isbn ) ) {
 			return $clean_isbn;
@@ -245,7 +262,8 @@ class Free_Library_Book_Metadata_Service {
 						// enrichment is already needed, a real OL cover is a
 						// better result even when that URL was non-empty.
 						if ( 'thumbnail_url' === $key && $is_google_primary && 'openlibrary' === $fallback_result['provider'] ) {
-							$result[ $key ] = $value;
+							$result[ $key ]       = $value;
+							$this->filled[ $key ] = $fallback_result['provider'];
 							continue;
 						}
 						// When Google is primary and enrichment already ran,
@@ -257,7 +275,8 @@ class Free_Library_Book_Metadata_Service {
 							continue;
 						}
 						if ( $this->book_metadata_value_is_missing( $result[ $key ] ?? null ) ) {
-							$result[ $key ] = $value;
+							$result[ $key ]       = $value;
+							$this->filled[ $key ] = $fallback_result['provider'];
 						}
 					}
 				}

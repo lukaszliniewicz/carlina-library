@@ -23974,12 +23974,6 @@ msgstr "このライブラリを開ける人は、保存した本と追加した
 msgid "My rating: %d of 5"
 msgstr "マイ評価: 5点中%d点"
 
-#. translators: %s: configured public catalogue name.
-#: src/components/PublicCollectionsList.tsx:39
-#, js-format
-msgid "Explore collections in the %s."
-msgstr "%sのコレクションをご覧ください。"
-
 #: src/components/wizard/ReviewStep.tsx:168
 msgid "Leave this item out of the lists in the catalogue. It then opens only with its address."
 msgstr "このアイテムをカタログの一覧に表示しません。アドレスからのみ開けます。"
@@ -24027,3 +24021,128 @@ msgstr ""
 #: src/setup/usePublicPresentation.ts:100
 msgid "Heading and description saved."
 msgstr ""
+
+#: free-library/includes/services/class-free-library-item-details.php:162
+msgid "What was found is no longer kept. Look the book up again."
+msgstr "見つかった情報の保存期間が過ぎました。もう一度本を検索してください。"
+
+#: free-library/includes/services/class-free-library-item-details.php:165
+msgid "Choose at least one of the details that were found."
+msgstr "見つかった項目から少なくとも1つ選んでください。"
+
+#: free-library/includes/services/class-free-library-item-details.php:203
+msgid "Somebody has changed one of these details meanwhile. Look at them again."
+msgstr "この間に他の人が項目の1つを変更しました。もう一度ご確認ください。"
+
+#: free-library/includes/services/class-free-library-item-details.php:279
+msgid "The details could not be read. Please try again."
+msgstr "情報を読み込めませんでした。もう一度お試しください。"
+
+#: free-library/includes/services/class-free-library-item-details.php:607
+msgid "The cover could not be fetched, so nothing was changed. Try again, or leave the cover out."
+msgstr "表紙を取得できなかったため、何も変更していません。もう一度試すか、表紙を外してください。"
+
+#: src/components/details/details.ts:137
+msgid "Part of"
+msgstr "掲載元"
+
+#: src/components/details/details.ts:147
+msgid "Cover"
+msgstr "表紙"
+
+#. translators: %s: where a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:174
+#, js-format
+msgid "When it was added: %s"
+msgstr "追加時：%s"
+
+#. translators: %s: where the earlier value of a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:181
+#, js-format
+msgid "Changed since. Before: %s"
+msgstr "その後変更済み。以前：%s"
+
+#: src/components/details/DetailsDialog.tsx:27
+msgid "Several people in the library have the name of one of these authors. Leave the authors out here, and choose the right person in the form."
+msgstr "ライブラリには、これらの著者の1人と同じ名前の人が複数います。ここでは著者を外し、フォームで正しい人を選んでください。"
+
+#: src/components/details/DetailsDialog.tsx:32
+msgid "No catalogue knows this ISBN. Search by title instead."
+msgstr "このISBNはどの目録にもありません。タイトルで検索してください。"
+
+#: src/components/details/DetailsDialog.tsx:158
+msgid "No books found. Only books with an ISBN can be found here."
+msgstr "本が見つかりませんでした。ここで見つかるのはISBNのある本だけです。"
+
+#: src/components/details/DetailsDialog.tsx:194
+msgid "Compare"
+msgstr "比較"
+
+#: src/components/details/DetailsDialog.tsx:235
+msgid "Page of the book"
+msgstr "この本のページ"
+
+#: src/components/details/DetailsDialog.tsx:244
+msgid "What to take over"
+msgstr "取り込む項目"
+
+#. translators: %s: value of a detail as it is now, such as a title.
+#: src/components/details/DetailsDialog.tsx:299
+#, js-format
+msgid "Now: %s"
+msgstr "現在：%s"
+
+#: src/components/details/DetailsDialog.tsx:302
+msgid "Now empty"
+msgstr "現在は空欄"
+
+#. translators: %s: names of details, such as "Title, Date".
+#: src/components/details/DetailsDialog.tsx:320
+#, js-format
+msgid "The same in both: %s"
+msgstr "両方で同じ：%s"
+
+#. translators: %s: names of details, such as "Publisher, Cover".
+#: src/components/details/DetailsDialog.tsx:436
+#, js-format
+msgid "Taken over: %s"
+msgstr "取り込み済み：%s"
+
+#: src/components/details/DetailsDialog.tsx:460
+#: src/components/ItemCardActions.tsx:648
+msgid "Details and cover"
+msgstr "詳細と表紙"
+
+#: src/components/details/DetailsDialog.tsx:466
+msgid "One moment…"
+msgstr "少々お待ちください…"
+
+#: src/components/details/DetailsDialog.tsx:500
+msgid "Take over what is ticked"
+msgstr "チェックした項目を取り込む"
+
+#: src/components/details/DetailsDialog.tsx:511
+msgid "Another book"
+msgstr "別の本"
+
+#: src/components/details/DetailsDialog.tsx:526
+msgid "Look it up"
+msgstr "目録で調べる"
+
+#: src/components/form/OriginNotes.tsx:97
+msgid "The first pages of the PDF"
+msgstr "PDFの最初の数ページ"
+
+#: src/components/form/OriginNotes.tsx:103
+msgid "The first page of the PDF"
+msgstr "PDFの1ページ目"
+
+#: src/components/form/OriginNotes.tsx:104
+msgid "A picture beside the file"
+msgstr "ファイルと同じ場所の画像"
+
+#. translators: %s: configured public catalogue name.
+#: src/components/PublicCollectionsList.tsx:39
+#, js-format
+msgid "Explore collections in “%s”."
+msgstr "「%s」のコレクションをご覧ください。"

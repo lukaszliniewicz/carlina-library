@@ -24129,12 +24129,6 @@ msgstr "Wie deze bibliotheek kan openen, ziet je opgeslagen boeken en wat je heb
 msgid "My rating: %d of 5"
 msgstr "Mijn beoordeling: %d van 5"
 
-#. translators: %s: configured public catalogue name.
-#: src/components/PublicCollectionsList.tsx:39
-#, js-format
-msgid "Explore collections in the %s."
-msgstr "Bekijk collecties in de %s."
-
 #: src/components/wizard/ReviewStep.tsx:168
 msgid "Leave this item out of the lists in the catalogue. It then opens only with its address."
 msgstr "Laat dit item weg uit de lijsten in de catalogus. Het opent dan alleen via zijn adres."
@@ -24182,3 +24176,128 @@ msgstr ""
 #: src/setup/usePublicPresentation.ts:100
 msgid "Heading and description saved."
 msgstr ""
+
+#: free-library/includes/services/class-free-library-item-details.php:162
+msgid "What was found is no longer kept. Look the book up again."
+msgstr "Wat er is gevonden, wordt niet meer bewaard. Zoek het boek opnieuw op."
+
+#: free-library/includes/services/class-free-library-item-details.php:165
+msgid "Choose at least one of the details that were found."
+msgstr "Kies minstens één van de gevonden gegevens."
+
+#: free-library/includes/services/class-free-library-item-details.php:203
+msgid "Somebody has changed one of these details meanwhile. Look at them again."
+msgstr "Iemand heeft een van deze gegevens intussen gewijzigd. Bekijk ze opnieuw."
+
+#: free-library/includes/services/class-free-library-item-details.php:279
+msgid "The details could not be read. Please try again."
+msgstr "De gegevens konden niet worden gelezen. Probeer het opnieuw."
+
+#: free-library/includes/services/class-free-library-item-details.php:607
+msgid "The cover could not be fetched, so nothing was changed. Try again, or leave the cover out."
+msgstr "De omslag kon niet worden opgehaald, dus er is niets gewijzigd. Probeer het opnieuw of laat de omslag weg."
+
+#: src/components/details/details.ts:137
+msgid "Part of"
+msgstr "Onderdeel van"
+
+#: src/components/details/details.ts:147
+msgid "Cover"
+msgstr "Omslag"
+
+#. translators: %s: where a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:174
+#, js-format
+msgid "When it was added: %s"
+msgstr "Bij het toevoegen: %s"
+
+#. translators: %s: where the earlier value of a detail came from, such as "The e-book itself".
+#: src/components/details/details.ts:181
+#, js-format
+msgid "Changed since. Before: %s"
+msgstr "Sindsdien gewijzigd. Eerder: %s"
+
+#: src/components/details/DetailsDialog.tsx:27
+msgid "Several people in the library have the name of one of these authors. Leave the authors out here, and choose the right person in the form."
+msgstr "Meerdere personen in de bibliotheek hebben de naam van een van deze auteurs. Laat de auteurs hier weg en kies de juiste persoon in het formulier."
+
+#: src/components/details/DetailsDialog.tsx:32
+msgid "No catalogue knows this ISBN. Search by title instead."
+msgstr "Geen enkele catalogus kent dit ISBN. Zoek in plaats daarvan op titel."
+
+#: src/components/details/DetailsDialog.tsx:158
+msgid "No books found. Only books with an ISBN can be found here."
+msgstr "Geen boeken gevonden. Hier zijn alleen boeken met een ISBN te vinden."
+
+#: src/components/details/DetailsDialog.tsx:194
+msgid "Compare"
+msgstr "Vergelijken"
+
+#: src/components/details/DetailsDialog.tsx:235
+msgid "Page of the book"
+msgstr "Pagina van het boek"
+
+#: src/components/details/DetailsDialog.tsx:244
+msgid "What to take over"
+msgstr "Wat overnemen"
+
+#. translators: %s: value of a detail as it is now, such as a title.
+#: src/components/details/DetailsDialog.tsx:299
+#, js-format
+msgid "Now: %s"
+msgstr "Nu: %s"
+
+#: src/components/details/DetailsDialog.tsx:302
+msgid "Now empty"
+msgstr "Nu leeg"
+
+#. translators: %s: names of details, such as "Title, Date".
+#: src/components/details/DetailsDialog.tsx:320
+#, js-format
+msgid "The same in both: %s"
+msgstr "In beide hetzelfde: %s"
+
+#. translators: %s: names of details, such as "Publisher, Cover".
+#: src/components/details/DetailsDialog.tsx:436
+#, js-format
+msgid "Taken over: %s"
+msgstr "Overgenomen: %s"
+
+#: src/components/details/DetailsDialog.tsx:460
+#: src/components/ItemCardActions.tsx:648
+msgid "Details and cover"
+msgstr "Gegevens en omslag"
+
+#: src/components/details/DetailsDialog.tsx:466
+msgid "One moment…"
+msgstr "Een ogenblik…"
+
+#: src/components/details/DetailsDialog.tsx:500
+msgid "Take over what is ticked"
+msgstr "Aangevinkte gegevens overnemen"
+
+#: src/components/details/DetailsDialog.tsx:511
+msgid "Another book"
+msgstr "Een ander boek"
+
+#: src/components/details/DetailsDialog.tsx:526
+msgid "Look it up"
+msgstr "Opzoeken"
+
+#: src/components/form/OriginNotes.tsx:97
+msgid "The first pages of the PDF"
+msgstr "De eerste pagina’s van de PDF"
+
+#: src/components/form/OriginNotes.tsx:103
+msgid "The first page of the PDF"
+msgstr "De eerste pagina van de PDF"
+
+#: src/components/form/OriginNotes.tsx:104
+msgid "A picture beside the file"
+msgstr "Een afbeelding naast het bestand"
+
+#. translators: %s: configured public catalogue name.
+#: src/components/PublicCollectionsList.tsx:39
+#, js-format
+msgid "Explore collections in “%s”."
+msgstr "Bekijk collecties in ‘%s’."
