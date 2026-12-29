@@ -502,8 +502,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-edition-service.php:1177
 #: free-library/includes/services/class-free-library-item-command-service.php:650
 #: free-library/includes/services/class-free-library-item-details.php:306
-#: free-library/includes/services/class-free-library-item-read-service.php:3503
-#: free-library/includes/services/class-free-library-item-read-service.php:3578
+#: free-library/includes/services/class-free-library-item-read-service.php:3504
+#: free-library/includes/services/class-free-library-item-read-service.php:3579
 msgid "You do not have permission to edit this item."
 msgstr ""
 
@@ -2888,7 +2888,7 @@ msgid "Order saved."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:568
-#: free-library/includes/services/class-free-library-item-read-service.php:1999
+#: free-library/includes/services/class-free-library-item-read-service.php:2000
 msgid "Catalogue facets are temporarily unavailable."
 msgstr ""
 
@@ -2968,7 +2968,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:1602
 #: free-library/includes/services/class-free-library-document-resource-service.php:122
 #: free-library/includes/services/class-free-library-document-resource-service.php:1536
-#: free-library/includes/services/class-free-library-item-read-service.php:2421
+#: free-library/includes/services/class-free-library-item-read-service.php:2422
 msgid "The item could not be loaded."
 msgstr ""
 
@@ -3093,11 +3093,11 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:390
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:993
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1000
-#: free-library/includes/services/class-free-library-item-read-service.php:2425
-#: free-library/includes/services/class-free-library-item-read-service.php:2432
-#: free-library/includes/services/class-free-library-item-read-service.php:2441
-#: free-library/includes/services/class-free-library-item-read-service.php:2448
-#: free-library/includes/services/class-free-library-item-read-service.php:3092
+#: free-library/includes/services/class-free-library-item-read-service.php:2426
+#: free-library/includes/services/class-free-library-item-read-service.php:2433
+#: free-library/includes/services/class-free-library-item-read-service.php:2442
+#: free-library/includes/services/class-free-library-item-read-service.php:2449
+#: free-library/includes/services/class-free-library-item-read-service.php:3093
 #: free-library/includes/services/class-free-library-localization-service.php:270
 #: free-library/includes/services/class-free-library-localization-service.php:467
 #: free-library/includes/services/class-free-library-localization-service.php:781
@@ -3182,8 +3182,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1002
 #: free-library/includes/services/class-free-library-bibliography-service.php:135
 #: free-library/includes/services/class-free-library-document-resource-service.php:142
-#: free-library/includes/services/class-free-library-item-read-service.php:2434
-#: free-library/includes/services/class-free-library-item-read-service.php:2450
+#: free-library/includes/services/class-free-library-item-read-service.php:2435
+#: free-library/includes/services/class-free-library-item-read-service.php:2451
 msgid "You do not have permission to view this item."
 msgstr ""
 
@@ -5624,21 +5624,21 @@ msgstr ""
 msgid "The response exceeds the catalogue size limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1679
+#: free-library/includes/services/class-free-library-item-read-service.php:1680
 msgid "author_search must be a string."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1688
+#: free-library/includes/services/class-free-library-item-read-service.php:1689
 msgid "author_search must be at most 100 characters."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2479
-#: free-library/includes/services/class-free-library-item-read-service.php:2504
-#: free-library/includes/services/class-free-library-item-read-service.php:2528
+#: free-library/includes/services/class-free-library-item-read-service.php:2480
+#: free-library/includes/services/class-free-library-item-read-service.php:2505
+#: free-library/includes/services/class-free-library-item-read-service.php:2529
 msgid "The item collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:3086
+#: free-library/includes/services/class-free-library-item-read-service.php:3087
 msgid "The item could not be loaded for editing."
 msgstr ""
 
@@ -7199,8 +7199,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-settings-service.php:236
 #: free-library/includes/services/class-free-library-settings-service.php:251
 #: free-library/includes/services/class-free-library-settings-service.php:341
-#: free-library/includes/services/class-free-library-settings-service.php:1167
-#: free-library/includes/services/class-free-library-settings-service.php:1176
+#: free-library/includes/services/class-free-library-settings-service.php:1171
+#: free-library/includes/services/class-free-library-settings-service.php:1180
 msgid "Google authorization is not available. Check the provider configuration and try again."
 msgstr ""
 
@@ -7335,22 +7335,22 @@ msgstr ""
 msgid "Encryption requires an existing valid 32-character key."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1000
-#: free-library/includes/services/class-free-library-settings-service.php:1011
+#: free-library/includes/services/class-free-library-settings-service.php:1004
+#: free-library/includes/services/class-free-library-settings-service.php:1015
 msgid "Existing Google authorization could not be cleared safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1041
-#: free-library/includes/services/class-free-library-settings-service.php:1067
+#: free-library/includes/services/class-free-library-settings-service.php:1045
+#: free-library/includes/services/class-free-library-settings-service.php:1071
 #: free-library/includes/services/class-free-library-upload-storage.php:96
 msgid "Settings could not be saved completely. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1102
+#: free-library/includes/services/class-free-library-settings-service.php:1106
 msgid "Another settings update is in progress. Please retry shortly."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1104
+#: free-library/includes/services/class-free-library-settings-service.php:1108
 msgid "Settings are temporarily unavailable. Please retry."
 msgstr ""
 
@@ -8394,10 +8394,10 @@ msgstr ""
 #: src/components/browse/FurtherPages.tsx:238
 #: src/components/CollectionView.tsx:116
 #: src/components/EmbedItem.tsx:13
-#: src/components/folders/FolderTree.tsx:124
+#: src/components/folders/FolderTree.tsx:127
 #: src/components/folders/FolderWorks.tsx:96
 #: src/components/FoldersPage.tsx:156
-#: src/components/FoldersPage.tsx:232
+#: src/components/FoldersPage.tsx:236
 #: src/components/layout/LibraryLayout.tsx:30
 #: src/components/manage/AuthorManager.tsx:267
 #: src/components/manage/CategoryManager.tsx:391
@@ -8448,7 +8448,7 @@ msgstr ""
 #: src/components/filters/CategoryFilter.tsx:208
 #: src/components/folders/CollectFolder.tsx:371
 #: src/components/folders/FoldersFailed.tsx:9
-#: src/components/folders/FolderTree.tsx:128
+#: src/components/folders/FolderTree.tsx:131
 #: src/components/form/ChildItemManager.tsx:194
 #: src/components/form/issue/IssueFields.tsx:107
 #: src/components/form/ItemLocalizationPanel.tsx:95
@@ -8858,7 +8858,7 @@ msgstr ""
 #: src/components/browse/FurtherPages.tsx:252
 #: src/components/CollectionView.tsx:377
 #: src/components/filters/AuthorFilter.tsx:130
-#: src/components/folders/FolderTree.tsx:156
+#: src/components/folders/FolderTree.tsx:159
 #: src/components/folders/FolderWorks.tsx:107
 #: src/components/sharing/SharedPage.tsx:127
 msgid "Show more"
@@ -10078,32 +10078,32 @@ msgid "Close"
 msgstr ""
 
 #: src/components/folders/FoldersFailed.tsx:7
-#: src/components/folders/FolderTree.tsx:127
+#: src/components/folders/FolderTree.tsx:130
 msgid "The folders could not be read."
 msgstr ""
 
 #. translators: %s: name of a folder.
-#: src/components/folders/FolderTree.tsx:86
+#: src/components/folders/FolderTree.tsx:89
 #, js-format
 msgid "Folders in %s"
 msgstr ""
 
-#: src/components/folders/FolderTree.tsx:240
+#: src/components/folders/FolderTree.tsx:255
 #: src/components/FoldersPage.tsx:44
-#: src/components/FoldersPage.tsx:196
-#: src/components/FoldersPage.tsx:248
-#: src/components/FoldersPage.tsx:267
+#: src/components/FoldersPage.tsx:200
+#: src/components/FoldersPage.tsx:252
+#: src/components/FoldersPage.tsx:271
 #: src/components/Navigation.tsx:58
 #: src/components/ScrollToTop.tsx:66
 msgid "Folders"
 msgstr ""
 
-#: src/components/folders/FolderTree.tsx:244
-#: src/components/folders/FolderTree.tsx:250
+#: src/components/folders/FolderTree.tsx:259
+#: src/components/folders/FolderTree.tsx:265
 msgid "Find among the open folders"
 msgstr ""
 
-#: src/components/folders/FolderTree.tsx:259
+#: src/components/folders/FolderTree.tsx:277
 msgid "No open folder has such a name."
 msgstr ""
 
@@ -10123,16 +10123,16 @@ msgstr ""
 msgid "The works lie in the folders inside."
 msgstr ""
 
-#: src/components/FoldersPage.tsx:200
-#: src/components/FoldersPage.tsx:258
+#: src/components/FoldersPage.tsx:204
+#: src/components/FoldersPage.tsx:262
 msgid "Not all sources could be read."
 msgstr ""
 
-#: src/components/FoldersPage.tsx:201
+#: src/components/FoldersPage.tsx:205
 msgid "No work of the library comes from a folder yet."
 msgstr ""
 
-#: src/components/FoldersPage.tsx:227
+#: src/components/FoldersPage.tsx:231
 #: src/components/manage/sources/ChooseFolder.tsx:129
 msgid "All folders"
 msgstr ""
