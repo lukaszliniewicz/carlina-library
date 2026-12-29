@@ -31,6 +31,8 @@ export interface LibraryListItem {
     permalink: string;
     library_permalink: string;
     visibility: 'public' | 'private' | null;
+    /** Whether it is published yet; left out where the answer does not say. */
+    status?: string;
     // The producer forwards this VARCHAR unchanged; it is not an enum or a grant.
     access_level: string;
     media_type: string;
@@ -247,6 +249,7 @@ function readItem(value: unknown): LibraryListItem {
         permalink: value.permalink,
         library_permalink: value.library_permalink,
         visibility: value.visibility,
+        ...(typeof value.status === 'string' ? { status: value.status } : {}),
         access_level: value.access_level,
         media_type: value.media_type ?? 'document',
         date_display: value.date_display,

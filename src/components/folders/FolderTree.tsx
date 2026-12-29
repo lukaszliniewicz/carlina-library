@@ -62,6 +62,8 @@ interface Tree {
     readonly open: ReadonlySet<string>;
     /** While something is looked for: what is shown, and whether something in it was found. */
     readonly found: ReadonlyMap<string, boolean> | null;
+    /** What somebody closed although something in it was found. */
+    readonly shut: ReadonlySet<string>;
     readonly onOpen: (row: Row, open: boolean) => void;
     readonly onRetry: (row: Row) => void;
     readonly onGo: () => void;
@@ -70,7 +72,8 @@ interface Tree {
 function Branch({ row, tree }: { row: Row; tree: Tree }) {
     const key = keyOf(row);
     const here = row.source === tree.source && row.path === tree.folder;
-    const open = row.folders && (tree.open.has(key) || tree.found?.get(key) === true);
+    const open =
+        row.folders && (tree.found?.get(key) === true ? !tree.shut.has(key) : tree.open.has(key));
     return (
         <li>
             <div
@@ -196,6 +199,7 @@ interface FolderTreeProps {
 export default function FolderTree({ levels, ask, source, folder, onGo }: FolderTreeProps) {
     const id = useId();
     const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+    const [shut, setShut] = useState<ReadonlySet<string>>(new Set());
     const [words, setWords] = useState('');
     const looked = plain(words.trim());
     useEffect(() => {
@@ -224,8 +228,19 @@ export default function FolderTree({ levels, ask, source, folder, onGo }: Folder
         folder,
         open,
         found,
+        shut,
         onOpen: (row, opened) => {
             if (opened) ask(row.source, row.path);
+            // Closing one in which something was found is for this search only.
+            if (found?.get(keyOf(row))) {
+                setShut((before) => {
+                    const next = new Set(before);
+                    if (opened) next.delete(keyOf(row));
+                    else next.add(keyOf(row));
+                    return next;
+                });
+                return;
+            }
             setOpen((before) => {
                 const next = new Set(before);
                 if (opened) next.add(keyOf(row));
@@ -248,7 +263,10 @@ export default function FolderTree({ levels, ask, source, folder, onGo }: Folder
                         type="search"
                         value={words}
                         placeholder={__('Find among the open folders', 'free-library')}
-                        onChange={(event) => setWords(event.target.value)}
+                        onChange={(event) => {
+                            setWords(event.target.value);
+                            setShut(new Set());
+                        }}
                         className="h-10 w-full rounded-md border px-3 text-sm fl-border-control-border fl-bg-surface pointer-coarse:h-11 pointer-coarse:text-base"
                     />
                 </div>

@@ -183,6 +183,10 @@ export default function FoldersPage() {
     const [chosen, setChosen] = useState(readFolderView);
     const [drawer, setDrawer] = useState(false);
     const wide = useWide();
+    // Beside the works the tree needs no drawer, and must not come back as one.
+    useEffect(() => {
+        if (wide) setDrawer(false);
+    }, [wide]);
     const level = levels.get(here);
     useInitialViewReady(level !== undefined);
     const choose = (view: FolderView) => {

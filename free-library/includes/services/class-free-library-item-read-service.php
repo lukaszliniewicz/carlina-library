@@ -1639,7 +1639,8 @@ class Free_Library_Item_Read_Service {
 				unset( $facet_params['bibliographic_author_ids'] );
 			}
 
-			$query = $this->build_catalogue_query( $facet_params, true );
+			// The filter by author finds parts of works too, so they count.
+			$query = $this->build_catalogue_query( $facet_params, true, false, 'author' === $facet );
 			if ( ! $query['catalogue_scope']->is_valid() ) {
 				return $this->facets_unavailable();
 			}
@@ -1883,7 +1884,7 @@ class Free_Library_Item_Read_Service {
             FROM {$authors} a
             LEFT JOIN {$author_rel} iar ON iar.author_id = a.id
             LEFT JOIN ({$candidate_sql}) candidates ON candidates.item_id = iar.item_id
-            WHERE a.id IN ({$chosen_places}) AND ({$visibility['sql']})
+            WHERE a.id IN ({$chosen_places}) AND (candidates.item_id IS NOT NULL OR ({$visibility['sql']}))
             GROUP BY a.id, a.name
             ORDER BY facet_count DESC, a.name ASC, a.id ASC";
 		$chosen_rows   = $this->prepared_facet_results( $chosen_sql, array_merge( $base_params, $chosen_ids, $visibility['query_params'] ) );

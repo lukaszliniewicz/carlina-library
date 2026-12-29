@@ -703,11 +703,11 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                                             : 'fl-catalogue-cards'
                                     }
                                 >
-                                    {longList.before.map(furtherPage)}
+                                    {longList.on && longList.before.map(furtherPage)}
                                     <div data-page={currentPage} className="fl-catalogue-page">
                                         {cards(items, pageRead.modelQuery)}
                                     </div>
-                                    {longList.after.map(furtherPage)}
+                                    {longList.on && longList.after.map(furtherPage)}
                                 </div>
                             </>
                         ) : nothingFound ? (

@@ -945,6 +945,10 @@ final class Free_Library_Settings_Service {
 		foreach ( self::$value_options as $key => $option ) {
 			$desired = $prepared['desired'][ $key ];
 			$old     = $current['values'][ $key ];
+			// Until somebody chooses, these follow the kind of library, which the same request may change.
+			if ( isset( $prepared['changes'][ $key ] ) && in_array( $key, array( 'catalogue_paging', 'personal_ratings' ), true ) ) {
+				$old = get_option( $option, '' );
+			}
 			if ( $desired === $old ) {
 				continue;
 			}

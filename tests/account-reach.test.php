@@ -438,7 +438,7 @@ $facet_author->setAccessible( true );
 $facet_query = static function ( array $params ) use ( $facet_reader, $facet_build, $facet_author ): array|WP_Error {
 	$facet_params = $params;
 	unset( $facet_params['bibliographic_author_ids'] );
-	$query = $facet_build->invoke( $facet_reader, $facet_params, true );
+	$query = $facet_build->invoke( $facet_reader, $facet_params, true, false, true );
 	if ( ! $query['catalogue_scope']->is_valid() ) {
 		return new WP_Error( 'facets_unavailable' );
 	}
@@ -491,6 +491,17 @@ $facet_name_search = $facet_reader->get_facets( array( 'include' => $facet_ids, 
 $check( 'author search also finds by name', array( array( 'value' => '103', 'name' => 'Grace Hopper', 'count' => 2 ) ), $facet_name_search['author'] );
 $facet_too_long = $facet_reader->get_facets( array( 'author_search' => str_repeat( 'a', 101 ) ) );
 $check( 'author search over 100 characters is refused with 400', array( 400, 'rest_invalid_param' ), array( is_wp_error( $facet_too_long ) ? $facet_too_long->get_error_data()['status'] ?? 0 : 0, is_wp_error( $facet_too_long ) ? $facet_too_long->get_error_code() : '' ) );
+
+// The filter by author finds chapters too, so they count, and an editor sees who has drafts only.
+$wpdb->exec( "INSERT INTO wp_free_library_authors (id, name) VALUES (122, 'Chapter Author'), (123, 'Draft Author')" );
+$wpdb->exec( "INSERT INTO wp_free_library_items (id, title, slug, status, visibility, access_level, is_unlisted, author_id, parent_id) VALUES (1103, 'A chapter', 'a-chapter', 'publish', 'public', 'public', 0, 2, 1001), (1104, 'A draft', 'a-draft', 'draft', 'public', 'public', 0, 2, 0)" );
+$wpdb->exec( 'INSERT INTO wp_free_library_term_relationships VALUES (1103, 1), (1104, 1)' );
+$wpdb->exec( 'INSERT INTO wp_free_library_item_author_relationships VALUES (1103, 122), (1104, 123)' );
+$facet_of = static fn( array $params, int $author ) => array_values( array_filter( $facet_query( $params ), static fn( $entry ) => (string) $author === $entry['value'] ) );
+$check( 'an author of a chapter counts it, as choosing them shows it', array( array( 'value' => '122', 'name' => 'Chapter Author', 'count' => 1 ) ), $facet_of( array( 'bibliographic_author_ids' => array( 122 ) ), 122 ) );
+$check( 'an editor who sees drafts keeps a chosen author of drafts', array( array( 'value' => '123', 'name' => 'Draft Author', 'count' => 1 ) ), $facet_of( array( 'status' => 'with_drafts', 'bibliographic_author_ids' => array( 123 ) ), 123 ) );
+$GLOBALS['now'] = 3;
+$check( 'others are not told of them', array(), $facet_of( array( 'status' => 'with_drafts', 'bibliographic_author_ids' => array( 123 ) ), 123 ) );
 
 $GLOBALS['options'] = array( 'free_library_catalogue_visibility' => 'members_only', 'free_library_access_visibility' => 'members_only' );
 $GLOBALS['now']     = 3;

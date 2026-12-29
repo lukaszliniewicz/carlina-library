@@ -2,7 +2,7 @@ import { _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { isRecord } from '../../utils/records';
 
-export interface Folder {
+interface Folder {
     readonly name: string;
     /** Path within the source. */
     readonly path: string;

@@ -231,6 +231,35 @@ describe('the library by its folders', () => {
         expect(find('button[aria-haspopup=dialog]').textContent).toBe('All folders');
     });
 
+    it('does not bring the drawer back when the window was wide in between', async () => {
+        const heard = new Set<() => void>();
+        let matches = false;
+        Object.defineProperty(window, 'matchMedia', {
+            configurable: true,
+            value: () => ({
+                get matches() {
+                    return matches;
+                },
+                addEventListener: (_: string, listener: () => void) => heard.add(listener),
+                removeEventListener: (_: string, listener: () => void) => heard.delete(listener),
+            }),
+        });
+        const turn = (wider: boolean) =>
+            act(async () => {
+                matches = wider;
+                heard.forEach((listener) => listener());
+            });
+        serve();
+        await open();
+        const drawer = () => find('button[aria-haspopup=dialog]').getAttribute('aria-expanded');
+        await press('All folders');
+        expect(drawer()).toBe('true');
+        await turn(true);
+        expect(mount.querySelector('aside')).not.toBeNull();
+        await turn(false);
+        expect(drawer()).toBe('false');
+    });
+
     it('begins with the sources when there are several', async () => {
         answers['GET source-folders?'] = () => ({
             sources: [
@@ -264,6 +293,31 @@ describe('the library by its folders', () => {
         expect(tree()).toEqual(['- Books', 'Żywoty']);
         await write(find<HTMLInputElement>('input[type=search]'), 'nothing like it');
         expect(text()).toContain('No open folder has such a name.');
+    });
+
+    it('lets one close a folder in which something was found', async () => {
+        const many = Array.from({ length: 12 }, (_, index) => folder(`Shelf ${index}`));
+        answers['GET source-folders?'] = ({ path }) =>
+            path.includes('folder=Fiction')
+                ? level({ folder: 'Fiction', folders: [folder('Fiction/Novels')], total: 1 })
+                : level({
+                      folders: [{ ...folder('Fiction'), folders: true }, ...many],
+                      total: 13,
+                  });
+        await open(`/folders?source=${ID}&folder=Fiction`);
+        const field = find<HTMLInputElement>('input[type=search]');
+        const toggle = () =>
+            act(async () => find<HTMLButtonElement>('[aria-label="Folders in Fiction"]').click());
+        await write(field, 'novels');
+        expect(tree()).toEqual(['- Books', '- Fiction', 'Fiction/Novels']);
+        await toggle();
+        expect(tree()).toEqual(['- Books', '+ Fiction']);
+        await toggle();
+        expect(tree()).toHaveLength(3);
+        await toggle();
+        // The next search shows again what it finds.
+        await write(field, 'novel');
+        expect(tree()).toHaveLength(3);
     });
 
     it('can be asked again after a failure, on the page and in the tree', async () => {
