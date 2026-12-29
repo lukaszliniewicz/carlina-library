@@ -100,10 +100,12 @@ export default function ActionPopover({
     }, [anchor, onClose, align, width]);
 
     useLayoutEffect(() => {
-        if (position.ready)
-            panel.current
-                ?.querySelector<HTMLElement>('a[href], button:not(:disabled)')
-                ?.focus({ preventScroll: true });
+        const menu = panel.current;
+        // A panel of text alone has the focus itself, or the next Tab would close it unread.
+        if (position.ready && menu)
+            (menu.querySelector<HTMLElement>('a[href], button:not(:disabled)') ?? menu).focus({
+                preventScroll: true,
+            });
     }, [position.ready]);
 
     return target
@@ -114,7 +116,8 @@ export default function ActionPopover({
                       ref={panel}
                       role="dialog"
                       aria-label={label}
-                      className="fl-action-popover fl-bg-surface border fl-border-border rounded-lg shadow-xl py-1.5 text-sm font-medium fl-text-text"
+                      tabIndex={-1}
+                      className="fl-action-popover outline-none fl-bg-surface border fl-border-border rounded-lg shadow-xl py-1.5 text-sm font-medium fl-text-text"
                       style={{
                           position: 'fixed',
                           zIndex: 10000,

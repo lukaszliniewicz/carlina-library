@@ -38,7 +38,11 @@ function useSearchKey(form: { readonly current: HTMLFormElement | null }) {
             const field = form.current?.querySelector('input');
             const root = field?.getRootNode();
             if (!field || !(root instanceof Document || root instanceof ShadowRoot)) return;
-            if (event.defaultPrevented || root.querySelector('[aria-modal="true"]')) return;
+            // A dialog may stand in the same root, or be a root of its own that keeps the focus.
+            const open = '[aria-modal="true"]';
+            if (event.defaultPrevented || root.querySelector(open)) return;
+            if (event.composedPath().some((part) => part instanceof Element && part.matches(open)))
+                return;
             event.preventDefault();
             field.focus();
             field.select();

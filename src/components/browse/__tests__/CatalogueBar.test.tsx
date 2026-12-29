@@ -106,6 +106,20 @@ it('takes no key from an open dialog', async () => {
     document.body.appendChild(dialog);
     expect((await press({ key: 'k', ctrlKey: true })).defaultPrevented).toBe(false);
     dialog.remove();
+    // The drawer with the filters is a root of its own.
+    const drawer = document.body.appendChild(document.createElement('div'));
+    const shadow = drawer.attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<div role="dialog" aria-modal="true"><button></button></div>';
+    const event = new KeyboardEvent('keydown', {
+        key: 'k',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+    });
+    shadow.querySelector('button')?.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    drawer.remove();
 });
 
 it('keeps the hints behind a button, and with the field for screen readers', async () => {
@@ -121,6 +135,7 @@ it('keeps the hints behind a button, and with the field for screen readers', asy
     const shown = find('[role="dialog"][aria-label="How to search"]');
     expect(shown.textContent).toContain(words);
     expect(shown.textContent).toContain('Ctrl+K');
+    expect(shown.ownerDocument.activeElement).toBe(shown);
 });
 
 it('searches at once when the field is sent', async () => {

@@ -257,11 +257,11 @@ final class Free_Library_Policy_Service {
 		}
 		$found = $works->initial_predicates();
 		$items = Free_Library_Database::instance()->get_table_name( 'items' );
-		$ids   = implode( ',', array_map( 'intval', $authors ) );
+		$ids   = implode( ',', array_fill( 0, count( $authors ), '%d' ) );
 		$only  = '' === $ids ? '' : "author_credit.author_id IN ({$ids}) AND ";
 		return array(
 			'sql'          => "SELECT author_credit.author_id, COUNT(DISTINCT i.id) AS works FROM {$index->credit_source()} author_credit INNER JOIN {$items} i ON i.id = author_credit.item_id WHERE {$only}{$owned} AND (" . implode( ') AND (', $found['where'] ) . ') GROUP BY author_credit.author_id',
-			'query_params' => array_values( $found['query_params'] ),
+			'query_params' => array_merge( $authors, array_values( $found['query_params'] ) ),
 		);
 	}
 

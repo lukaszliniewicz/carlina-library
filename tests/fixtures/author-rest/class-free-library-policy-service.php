@@ -44,8 +44,8 @@ final class Free_Library_Policy_Service {
 	 */
 	public static function author_works_sql( array $authors = array() ): ?array {
 		return self::$works_known ? array(
-			'sql'          => 'SELECT author_id, works FROM counted_works WHERE author_id IN (' . implode( ',', $authors ) . ') OR %d = 0',
-			'query_params' => array( 7 ),
+			'sql'          => 'SELECT author_id, works FROM counted_works WHERE author_id IN (' . implode( ',', array_fill( 0, count( $authors ), '%d' ) ) . ')',
+			'query_params' => $authors,
 		) : null;
 	}
 

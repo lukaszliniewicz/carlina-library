@@ -1177,7 +1177,7 @@ class Free_Library_REST_Authors_Controller {
 			return null;
 		}
 		try {
-			$query = array() === $counted['query_params'] ? $counted['sql'] : $wpdb->prepare( $counted['sql'], $counted['query_params'] ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The policy owns the statement, binds its values and casts the ids.
+			$query = $wpdb->prepare( $counted['sql'], $counted['query_params'] ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The policy owns the statement and hands over a value for each of its placeholders.
 
 			$wpdb->last_error = '';
 			$rows             = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
