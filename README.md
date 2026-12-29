@@ -104,10 +104,13 @@ The next steps, roughly in order:
    [starts with one command](docs/CONTAINER.md) and asks one person two
    questions before it is ready. This came with 1.7.195. Since 1.7.196 a library
    can move between it and an ordinary WordPress site, and the image is
-   ready-made; a listing on WordPress.org follows.
+   ready-made. Since 1.7.197 its settings help to connect an assistant, and a
+   [guide](docs/ACCESS.md) says how others reach it over the internet; a listing
+   on WordPress.org follows.
 7. **Sharing.** Links with a name and an end for people without an account,
    invitations, and comments that can wait for approval or be off. This came
-   with 1.7.195.
+   with 1.7.195. Since 1.7.197 each person can be limited to chosen collections
+   and categories.
 8. **Assistants on WordPress's own foundations.** Moving the MCP server onto
    the WordPress Abilities API, if a trial shows it works as well.
 
