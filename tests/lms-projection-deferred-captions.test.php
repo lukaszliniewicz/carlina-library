@@ -959,7 +959,8 @@ $drifts                = array(
 	array( 101, 'version_role', 'subtitle', 'library_projection_caption_source_changed' ),
 	array( 101, 'readiness_status', 'trashed', 'library_projection_caption_source_changed' ),
 	array( 201, null, null, 'library_projection_version_missing' ),
-	array( 201, 'item_id', 0, 'library_projection_caption_source_changed' ),
+	array( 201, 'item_id', array( 0 ), 'library_projection_caption_source_changed' ),
+	array( 201, 'item_id', -1, 'library_projection_caption_source_changed' ),
 	array( 201, 'language_code', array( 'en' ), 'library_projection_caption_source_changed' ),
 	array( 201, 'source_hash', str_repeat( 'f', 64 ), 'library_projection_deferred_delivery_unavailable' ),
 	array( 201, 'source_value', 'another-local-path', 'library_projection_caption_source_changed' ),
@@ -1011,6 +1012,39 @@ $db->versions[9999]                     = array(
 $db->versions[101]['source_version_id'] = 9999;
 $source_rows                            = $db->versions;
 deferred_assert( ! is_wp_error( $worker->synchronize_published_captions( 9, 6 ) ) && $source_rows === $db->versions, 'Cross-item subtitle and unrelated lineage remain accepted without following source_version_id or mutating sources.' );
+// Media of a course may belong to no item. The subtitle may do so on its own, as it may belong to another item.
+$db                           = $reset_coordination();
+$db->versions[201]['item_id'] = 0;
+deferred_assert( ! is_wp_error( $worker->synchronize_published_captions( 9, 6 ) ) && 1 === count( $db->bindings ), 'A subtitle that belongs to no item is accepted.' );
+$without_item = static function () use ( $reset_coordination ): Deferred_Test_DB {
+	$db = $reset_coordination();
+	foreach ( array_keys( $db->versions ) as $id ) {
+		$db->versions[ $id ]['item_id'] = 0;
+	}
+	return $db;
+};
+$db           = $without_item();
+$contract     = $worker->get_staged_caption_requirements( 9, 6 );
+deferred_assert( ! is_wp_error( $worker->synchronize_published_captions( 9, 6 ) ), 'Captions of a video that belongs to no item are published.' );
+deferred_assert( 0 === (int) $db->bindings['101:201']['item_id'] && 'synced' === $db->bindings['101:201']['sync_status'] && 'finalized' === $db->sagas['9:6:101:201']['saga_status'], 'Their binding is committed without an item, and nothing waits any longer.' );
+// Activated and without a binding: the state in which such captions were left before.
+$db->bindings                            = array();
+$db->sagas['9:6:101:201']['saga_status'] = 'activated';
+$youtube->calls                          = array();
+deferred_assert( ! is_wp_error( $worker->synchronize_published_captions( 9, 6 ) ) && 1 === count( $db->bindings ) && 'finalized' === $db->sagas['9:6:101:201']['saga_status'] && array() === $youtube->calls, 'A retry finishes them without asking YouTube.' );
+$db->sagas = array();
+deferred_assert( ! is_wp_error( $worker->synchronize_published_captions( 9, 6 ) ) && 1 === count( $db->bindings ), 'A binding without an item counts as current.' );
+foreach ( array( 70, '00', -1, null ) as $other ) {
+	$db                           = $without_item();
+	$db->versions[101]['item_id'] = $other;
+	$result                       = $locked_commit->invoke( $worker, 9, 6, $contract );
+	deferred_assert( is_wp_error( $result ) && 'library_projection_caption_source_changed' === $result->get_error_code() && array() === $db->bindings, 'A video that got an item, or has a damaged number, is not what was captured.' );
+}
+$db            = $without_item();
+$without_field = $contract;
+unset( $without_field['requirements'][0]['item_id'] );
+$result = $locked_commit->invoke( $worker, 9, 6, $without_field );
+deferred_assert( is_wp_error( $result ) && 'library_projection_caption_source_changed' === $result->get_error_code(), 'A contract that names no item is not taken for one of a video without an item.' );
 list( $db, $contract ) = $seed_coordination();
 // Every upsert is checked even when the pre-provider contract says active.
 $contract['requirements'][0]['activated'] = true;

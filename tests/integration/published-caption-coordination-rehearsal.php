@@ -35,7 +35,7 @@ function editorial_rehearsal_published_caption_coordination( array $users ): arr
 	add_filter( 'pre_http_request', $block_http );
 	try {
 		wp_set_current_user( $users['admin'] );
-		foreach ( array( 'ordinary', 'cross_item', 'video_missing', 'subtitle_missing', 'subtitle_digest', 'native_unready', 'writer_first', 'deletion_first', 'lost_commit' ) as $case ) {
+		foreach ( array( 'ordinary', 'without_item', 'cross_item', 'video_missing', 'subtitle_missing', 'subtitle_digest', 'native_unready', 'writer_first', 'deletion_first', 'lost_commit' ) as $case ) {
 			$db   = new Editorial_Caption_Coordination_DB( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
 			$peer = editorial_rehearsal_prepare_child_db();
 			$db->set_prefix( $original->prefix );
@@ -53,6 +53,8 @@ function editorial_rehearsal_published_caption_coordination( array $users ): arr
 					$owned[] = editorial_rehearsal_item( 'caption-source-' . bin2hex( random_bytes( 4 ) ), $users['admin'], 'publish', 'public' );
 				}
 				$course = $owned[0];
+				// Media of a course may belong to no item; the course keeps its number.
+				$item   = 'without_item' === $case ? 0 : $course;
 				$now    = '2026-10-06 12:00:00';
 				$hash   = hash( 'sha256', 'WEBVTT synthetic caption' );
 				$seed   = array(
@@ -82,7 +84,7 @@ function editorial_rehearsal_published_caption_coordination( array $users ): arr
 				);
 				foreach ( $seed as $name => $data ) {
 					$data += array(
-						'item_id'          => 'subtitle' === $name ? end( $owned ) : $course,
+						'item_id'          => 'cross_item' === $case && 'subtitle' === $name ? end( $owned ) : $item,
 						'author_id'        => $users['admin'],
 						'readiness_status' => 'ready',
 						'timeline_group'   => 'original',
@@ -156,7 +158,7 @@ function editorial_rehearsal_published_caption_coordination( array $users ): arr
 				$requirement = array(
 					'requirement_key'          => $versions['video'] . ':' . $versions['subtitle'],
 					'operation_type'           => 'upsert',
-					'item_id'                  => $course,
+					'item_id'                  => $item,
 					'youtube_video_version_id' => $versions['video'],
 					'youtube_video_id'         => 'fixture1234',
 					'subtitle_version_id'      => $versions['subtitle'],
@@ -238,14 +240,14 @@ function editorial_rehearsal_published_caption_coordination( array $users ): arr
 				$result                  = $method->invoke( $service, $course, $course, $contract );
 				$db->caption_hook        = null;
 				$refused                 = in_array( $case, array( 'video_missing', 'subtitle_missing', 'subtitle_digest', 'native_unready', 'deletion_first' ), true );
-				$count                   = (int) $peer->get_var( $peer->prepare( 'SELECT COUNT(*) FROM %i WHERE item_id = %d', $tables['youtube_caption_bindings'], $course ) );
+				$count                   = (int) $peer->get_var( $peer->prepare( 'SELECT COUNT(*) FROM %i WHERE youtube_video_version_id = %d', $tables['youtube_caption_bindings'], $versions['video'] ) );
 				$saved                   = $peer->get_row( $peer->prepare( 'SELECT * FROM %i WHERE id = %d', $tables['youtube_caption_sagas'], $saga_id ), ARRAY_A );
 				editorial_rehearsal_assert( $observed && false === Free_Library_Transaction_State::is_active( $db ) && false === Free_Library_Transaction_State::is_active( $peer ), 'Caption native completion or observation failed.' );
 				if ( $refused ) {
 					editorial_rehearsal_assert( $mutated && is_wp_error( $result ) && 0 === $count && $preimage === $saved, 'Caption refusal changed binding or saved candidate.' );
 				} else {
 					editorial_rehearsal_assert( 1 === $count && is_array( $saved ) && 'committed' === $saved['saga_status'] && 'synthetic-caption' === $saved['candidate_caption_id'], 'Caption native binding did not commit.' );
-					$binding = $peer->get_row( $peer->prepare( 'SELECT * FROM %i WHERE item_id = %d', $tables['youtube_caption_bindings'], $course ), ARRAY_A );
+					$binding = $peer->get_row( $peer->prepare( 'SELECT * FROM %i WHERE youtube_video_version_id = %d', $tables['youtube_caption_bindings'], $versions['video'] ), ARRAY_A );
 					foreach ( array( 'item_id', 'youtube_video_version_id', 'subtitle_version_id', 'source_hash' ) as $field ) {
 						editorial_rehearsal_assert( is_array( $binding ) && (string) $requirement[ $field ] === (string) $binding[ $field ], 'Caption persisted reference tuple mismatch.' );
 					}
@@ -257,7 +259,7 @@ function editorial_rehearsal_published_caption_coordination( array $users ): arr
 					if ( 'lost_commit' === $case ) {
 						editorial_rehearsal_assert( is_wp_error( $result ) && 'unknown' === ( $result->get_error_data()['transaction_outcome'] ?? null ), 'Caption lost response claimed known completion.' );
 						editorial_rehearsal_require_success( $method->invoke( $service, $course, $course, $contract ), 'Caption committed retry failed' );
-						editorial_rehearsal_assert( 1 === (int) $peer->get_var( $peer->prepare( 'SELECT COUNT(*) FROM %i WHERE item_id = %d', $tables['youtube_caption_bindings'], $course ) ), 'Caption retry duplicated binding.' );
+						editorial_rehearsal_assert( 1 === (int) $peer->get_var( $peer->prepare( 'SELECT COUNT(*) FROM %i WHERE youtube_video_version_id = %d', $tables['youtube_caption_bindings'], $versions['video'] ) ), 'Caption retry duplicated binding.' );
 					} else {
 						editorial_rehearsal_require_success( $result, 'Caption local commit failed' );
 					}
@@ -279,11 +281,11 @@ function editorial_rehearsal_published_caption_coordination( array $users ): arr
 					$connection->close();
 				}
 				foreach ( array(
-					'youtube_caption_bindings' => 'item_id',
-					'youtube_caption_sagas'    => 'lms_course_id',
-					'lms_projection_revisions' => 'lms_course_id',
-				) as $logical => $field ) {
-					editorial_rehearsal_assert( false !== $original->delete( $tables[ $logical ], array( $field => $course ) ), 'Caption fixture exact dependent cleanup failed.' );
+					'youtube_caption_bindings' => array( 'youtube_video_version_id' => $versions['video'] ?? 0 ),
+					'youtube_caption_sagas'    => array( 'lms_course_id' => $course ),
+					'lms_projection_revisions' => array( 'lms_course_id' => $course ),
+				) as $logical => $where ) {
+					editorial_rehearsal_assert( false !== $original->delete( $tables[ $logical ], $where ), 'Caption fixture exact dependent cleanup failed.' );
 				}
 				foreach ( $versions as $id ) {
 					editorial_rehearsal_assert( false !== $original->delete( $tables['item_versions'], array( 'id' => $id ) ), 'Caption fixture exact version cleanup failed.' );
