@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { useId } from '@wordpress/element';
+import AuthorFilter from './AuthorFilter';
 import CategoryFilter from './CategoryFilter';
 import TypeFilter from './TypeFilter';
 import Icon from '../Icon';
@@ -13,12 +14,20 @@ import { getItemLanguageLabel } from '../item-view/languagePresentation';
 import { useSettings } from '../../contexts/SettingsContext';
 import { recommendationsAreUsed } from '../../utils/recommendationsUse';
 type FilterKey =
-    'type' | 'category' | 'language' | 'contentLanguage' | 'includeRecommendations' | 'drafts';
+    | 'type'
+    | 'category'
+    | 'language'
+    | 'authors'
+    | 'contentLanguage'
+    | 'includeRecommendations'
+    | 'drafts';
 
 interface FilterPanelProps {
     showHeading: boolean;
     types: readonly CatalogueTypeChoice[];
     facets: CatalogueFacets | null;
+    /** What the catalogue is asked now. */
+    question: string;
     availability: 'ready' | 'loading' | 'unavailable' | 'session';
     onRetry: () => void;
     onClear: () => void;
@@ -43,6 +52,7 @@ const FilterPanel = ({
     isRecommendationView,
     mayListDrafts = false,
     facets,
+    question,
     availability,
     onRetry,
     onClear,
@@ -146,6 +156,13 @@ const FilterPanel = ({
                         />
                     </div>
 
+                    <AuthorFilter
+                        authors={facets?.author ?? null}
+                        question={question}
+                        chosen={filters.authors}
+                        onChange={(authors) => onChange('authors', authors)}
+                    />
+
                     {/* Language */}
                     {(visibleLanguages.length > 0 || filters.language) && (
                         <div>
@@ -222,6 +239,7 @@ const FilterPanel = ({
             {(filters.type ||
                 filters.category ||
                 filters.language ||
+                filters.authors ||
                 filters.drafts ||
                 (offersRecommendations && filters.includeRecommendations)) && (
                 <div className="mt-6 pt-4 border-t fl-border-border flex justify-end">

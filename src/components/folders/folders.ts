@@ -1,3 +1,4 @@
+import { _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { isRecord } from '../../utils/records';
 
@@ -5,7 +6,10 @@ interface Folder {
     readonly name: string;
     /** Path within the source. */
     readonly path: string;
+    /** In it and below. */
     readonly works: number;
+    /** Whether there are folders in it. */
+    readonly folders: boolean;
 }
 
 export interface Level {
@@ -63,6 +67,7 @@ function readFolders(value: unknown): Level | Sources {
                 name: text(folder.name),
                 path: text(folder.path),
                 works: count(folder.works),
+                folders: folder.folders === true,
             };
         }),
         works: list(row.works).map(count),
@@ -83,12 +88,18 @@ export const folderPath = (source = '', folder = ''): string => {
     return `/folders${address ? `?${address}` : ''}`;
 };
 
-export const askFolder = async (source: string, folder: string, signal: AbortSignal) =>
-    readFolders(
-        await apiFetch<unknown>({ path: `source-folders?${query(source, folder)}`, signal }),
+export const askFolder = async (source: string, folder: string) =>
+    readFolders(await apiFetch<unknown>({ path: `source-folders?${query(source, folder)}` }));
+
+/** How many works, as said in a list or to a screen reader. */
+export const works = (number: number) =>
+    sprintf(
+        /* translators: %s: number of works. */
+        _n('%s work', '%s works', number, 'free-library'),
+        number.toLocaleString(),
     );
 
-/** Every work in a folder and below it. */
+/** Every work in a folder and below it, by title. */
 export const askWorksBelow = async (source: string, folder: string): Promise<number[]> =>
     list(
         record(

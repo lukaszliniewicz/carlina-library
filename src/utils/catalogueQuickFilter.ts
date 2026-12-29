@@ -21,6 +21,7 @@ export function applyCatalogueQuickFilter(
         type: '',
         category: '',
         language: '',
+        authors: '',
         keyword: '',
     };
     if (params === null) return next;

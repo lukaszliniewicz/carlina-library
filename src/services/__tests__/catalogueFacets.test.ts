@@ -1,6 +1,7 @@
 import { describe, expect, test } from '@jest/globals';
 import {
     catalogueDiscoveryParams,
+    chosenAuthors,
     facetChoices,
     isCatalogueFacets,
     readCatalogueFacets,
@@ -13,6 +14,7 @@ describe('catalogue facet request and response boundary', () => {
             type: [row],
             content_category: [],
             language: [],
+            author: [{ value: '7', name: 'Ada', count: 0, private_extra: 'ignored' }],
         };
         const model = readCatalogueFacets(value);
         row.count = 99;
@@ -20,6 +22,7 @@ describe('catalogue facet request and response boundary', () => {
             type: [{ value: 'book', count: 3 }],
             content_category: [],
             language: [],
+            author: [{ value: '7', name: 'Ada', count: 0 }],
         });
         expect(() => readCatalogueFacets({ type: [] })).toThrow('Invalid catalogue facets');
     });
@@ -29,6 +32,7 @@ describe('catalogue facet request and response boundary', () => {
             category: 'history',
             type: 'book',
             language: 'de',
+            authors: '',
             contentLanguage: 'en',
             includeRecommendations: false,
             drafts: '' as const,
@@ -57,6 +61,11 @@ describe('catalogue facet request and response boundary', () => {
                 false,
             ).has('is_recommendation'),
         ).toBe(false);
+        expect(
+            catalogueDiscoveryParams({ ...filters, authors: '7,12' }, '', true, false).getAll(
+                'bibliographic_author_ids[]',
+            ),
+        ).toEqual(['7', '12']);
         const status = (drafts: '' | 'with' | 'only') =>
             catalogueDiscoveryParams({ ...filters, drafts }, '', true, false).get('status');
         expect([status(''), status('with'), status('only')]).toEqual([
@@ -66,17 +75,29 @@ describe('catalogue facet request and response boundary', () => {
         ]);
     });
     test('does not interpret malformed or failed responses as authoritative empty availability', () => {
-        expect(isCatalogueFacets({ type: [], content_category: [], language: [] })).toBe(true);
+        const none = { type: [], content_category: [], language: [], author: [] };
+        expect(isCatalogueFacets(none)).toBe(true);
+        expect(isCatalogueFacets({ type: [], content_category: [], language: [] })).toBe(false);
         for (const value of [
             null,
             [],
             {},
             { type: [] },
-            { type: [{ value: 'book', count: -1 }], content_category: [], language: [] },
-            { type: [{ value: 'book', count: '1' }], content_category: [], language: [] },
+            { ...none, type: [{ value: 'book', count: -1 }] },
+            { ...none, type: [{ value: 'book', count: '1' }] },
+            { ...none, type: [{ value: 'book', count: 0 }] },
+            { ...none, author: [{ value: '7', count: 1 }] },
+            { ...none, author: [{ value: '7', name: 'Ada', count: -1 }] },
         ]) {
             expect(isCatalogueFacets(value)).toBe(false);
         }
+    });
+    test('asks for the people chosen, each once and only by their numbers', () => {
+        expect(chosenAuthors('7,12,7,0,-3,x,,1e3, 9')).toEqual(['7', '12']);
+        expect(chosenAuthors('')).toEqual([]);
+        expect(chosenAuthors(Array.from({ length: 120 }, (_, i) => i + 1).join(','))).toHaveLength(
+            100,
+        );
     });
     test('selected unavailable and missing vocabulary values remain removable', () => {
         expect(facetChoices([{ value: 'book', count: 3 }], 'book,missing')).toEqual([

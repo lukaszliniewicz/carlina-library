@@ -69,6 +69,8 @@ export interface FreeLibrarySettings {
     rest_nonce: string;
     /** Somebody keeps this library for themselves or a few people; told only to those signed in. */
     own_use?: boolean;
+    /** The catalogue in pages, or going on while one scrolls. */
+    catalogue_paging?: string;
     /** People can rate items for themselves. */
     personal_ratings?: boolean;
     /** Who may comment: at once, after approval, or nobody. */

@@ -11,6 +11,7 @@ const previous: CatalogueFilterState = {
     category: 'old-category',
     type: 'video',
     language: 'de',
+    authors: '7',
     contentLanguage: 'en',
     includeRecommendations: true,
     drafts: '',
@@ -23,6 +24,7 @@ test('clearing a quick filter resets structural fields and keeps presentation in
         category: '',
         type: '',
         language: '',
+        authors: '',
     });
     expect(previous.type).toBe('video');
 });
@@ -37,6 +39,7 @@ test('admits known string fields without executing or discarding unknown configu
         type: 'book',
         category: '',
         language: '',
+        authors: '',
         keyword: 'religion',
         contentLanguage: 'de',
     });

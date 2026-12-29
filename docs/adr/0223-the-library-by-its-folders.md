@@ -18,6 +18,8 @@ Many people keep their books in folders, and the folders say something: Fiction,
 6. **A collection does not follow its folder.** It is made once and belongs to whoever arranges it from then on.
 7. **Paths are compared as bytes.** `History` and `history` are two folders where the disk has two, and no character in a name has a meaning of its own.
 
+8. **A tree stands beside the works** (added on 29 December 2026). The first form showed one level as the page itself, and going from one folder to its neighbour meant going back. The tree is read level by level, each folder once while the page is open, and the server says of each folder whether there are folders in it, so that nothing opens to show nothing. The works of a folder include those of the folders inside unless somebody unticks it; most people keep their books at the lowest level, and a page that said "nothing here" would be the usual one. The choice and cards or list are kept in the browser. Where there is no room for two columns the folders are in the page as before, and the tree is in a drawer. The field above the tree looks among the folders that are open, and says so.
+
 ## Consequences
 
 - One request reads the paths of a folder and all below it, asks once which works the person sees, and counts in memory. With 50,000 works from sources the first page takes one to two seconds on a small server, and a folder of a thousand works a third of a second. Usual libraries do not notice it.

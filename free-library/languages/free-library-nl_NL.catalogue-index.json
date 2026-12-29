@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.198",
   "locale": "nl_NL",
-  "po_sha256": "677176b1bb41df89adee1748423f2ede56551a10e7c01604101edfd132d60bfd",
+  "po_sha256": "bba332faec585ba3165c534b11f814745c65baf04867654dba72b8f4020431a3",
   "nplurals": 2,
   "entries": [
     {
@@ -4248,6 +4248,23 @@
       ],
       "flags": [],
       "msgstr": "Zijbalk van de lezer aanpassen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "12ea399652",
+      "msgctxt": null,
+      "msgid": "Folders in %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a folder."
+      ],
+      "files": [
+        "src/components/folders/FolderTree.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Mappen in %s",
       "msgstr_plural": null
     },
     {
@@ -9700,6 +9717,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2cecb2e766",
+      "msgctxt": null,
+      "msgid": "Include the folders inside",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Met de mappen erin",
+      "msgstr_plural": null
+    },
+    {
       "id": "2cedf35139",
       "msgctxt": null,
       "msgid": "Choose “%1$s” in “%2$s”",
@@ -10098,19 +10128,6 @@
       ],
       "flags": [],
       "msgstr": "Deze cursus wordt extern gehost. De regels van de aanbieder voor inschrijving en prijzen gelden.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "2eaa08111b",
-      "msgctxt": null,
-      "msgid": "Find a folder",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/FoldersPage.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Map zoeken",
       "msgstr_plural": null
     },
     {
@@ -15307,6 +15324,19 @@
       ],
       "flags": [],
       "msgstr": "Binnen de artikelkolom",
+      "msgstr_plural": null
+    },
+    {
+      "id": "45c0d501e2",
+      "msgctxt": null,
+      "msgid": "Only authors whose name or alias contains this text, up to 100 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-items-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Alleen auteurs met deze tekst in hun naam of alias, maximaal 100 tekens.",
       "msgstr_plural": null
     },
     {
@@ -25860,6 +25890,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7550775dac",
+      "msgctxt": null,
+      "msgid": "Nobody of that name among the results.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/filters/AuthorFilter.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Niemand met die naam in de resultaten.",
+      "msgstr_plural": null
+    },
+    {
       "id": "75552704ba",
       "msgctxt": "translation review",
       "msgid": "Reviewers read this site’s translations, correct what is wrong and confirm what is right. If you read one of our languages well and would like to help, write to us and we will set you up.",
@@ -26941,6 +26984,19 @@
         "js-format"
       ],
       "msgstr": "Titel voor %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7aa50c8738",
+      "msgctxt": null,
+      "msgid": "Go on while you scroll",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Doorgaan tijdens het scrollen",
       "msgstr_plural": null
     },
     {
@@ -28302,6 +28358,19 @@
       ],
       "flags": [],
       "msgstr": "Opgeslagen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8066b1d2b6",
+      "msgctxt": null,
+      "msgid": "author_search must be a string.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-read-service.php"
+      ],
+      "flags": [],
+      "msgstr": "author_search moet een tekenreeks zijn.",
       "msgstr_plural": null
     },
     {
@@ -30927,6 +30996,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8cad93180b",
+      "msgctxt": null,
+      "msgid": "No open folder has such a name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/FolderTree.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Geen geopende map heeft die naam.",
+      "msgstr_plural": null
+    },
+    {
       "id": "8ccf2027d2",
       "msgctxt": null,
       "msgid": "Link unavailable",
@@ -31380,6 +31462,19 @@
       ],
       "flags": [],
       "msgstr": "Versleutelde bestanden kunnen niet per bytebereik worden gestreamd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8f0f4a9e4a",
+      "msgctxt": null,
+      "msgid": "Long lists in the catalogue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Lange lijsten in de catalogus",
       "msgstr_plural": null
     },
     {
@@ -32870,6 +32965,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "95d10314ce",
+      "msgctxt": null,
+      "msgid": "Show previous works",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/Browse.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Vorige werken tonen",
+      "msgstr_plural": null
+    },
+    {
       "id": "95d18a2218",
       "msgctxt": null,
       "msgid": "Author details could not be verified. Search again before selecting.",
@@ -33449,6 +33557,23 @@
       ],
       "flags": [],
       "msgstr": "Mensen die nergens worden genoemd",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9857e1605a",
+      "msgctxt": null,
+      "msgid": "%1$s to %2$s of %3$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of the first work shown, 2: number of the last, 3: number of all results."
+      ],
+      "files": [
+        "src/components/browse/FurtherPages.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s tot %2$s van %3$s",
       "msgstr_plural": null
     },
     {
@@ -41740,6 +41865,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "bf40cf86a8",
+      "msgctxt": null,
+      "msgid": "%d author",
+      "msgid_plural": "%d authors",
+      "comments": [
+        "translators: %d: number of people found."
+      ],
+      "files": [
+        "src/components/filters/AuthorFilter.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d auteur",
+        "%d auteurs"
+      ]
+    },
+    {
       "id": "bf4d8f3823",
       "msgctxt": null,
       "msgid": "Readers can open the e-book now.",
@@ -43148,6 +43293,19 @@
       ],
       "flags": [],
       "msgstr": "De reactie kon niet worden verwijderd",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c65ba0a0eb",
+      "msgctxt": null,
+      "msgid": "author_search must be at most 100 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-read-service.php"
+      ],
+      "flags": [],
+      "msgstr": "author_search mag maximaal 100 tekens lang zijn.",
       "msgstr_plural": null
     },
     {
@@ -45687,6 +45845,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d24adf2db7",
+      "msgctxt": null,
+      "msgid": "The works lie in the folders inside.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/FoldersPage.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De werken staan in de mappen erin.",
+      "msgstr_plural": null
+    },
+    {
       "id": "d26528ffa4",
       "msgctxt": null,
       "msgid": "A referenced media version cannot be cancelled as a staged upload.",
@@ -47476,6 +47647,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d9da7393a8",
+      "msgctxt": null,
+      "msgid": "Find among the open folders",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/folders/FolderTree.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zoeken in de geopende mappen",
+      "msgstr_plural": null
+    },
+    {
       "id": "d9da8a40ef",
       "msgctxt": null,
       "msgid": "Expand %s",
@@ -48538,19 +48722,6 @@
       ],
       "flags": [],
       "msgstr": "De fase van de rolrechten vereist de huidige installatie-uitvoerder en de bevoegdheid om de installatie te beheren.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "df55e78d90",
-      "msgctxt": null,
-      "msgid": "No folder has such a name.",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/FoldersPage.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Geen map heeft die naam.",
       "msgstr_plural": null
     },
     {
@@ -52325,6 +52496,19 @@
       ],
       "flags": [],
       "msgstr": "Dit item is intussen elders gewijzigd. Je concept is hier bewaard. Open de nieuwste versie in een nieuw tabblad om je wijzigingen te vergelijken voordat je verdergaat.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f12c6104ee",
+      "msgctxt": null,
+      "msgid": "In pages",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Op pagina’s",
       "msgstr_plural": null
     },
     {

@@ -259,6 +259,7 @@ const facetResponse = (count = 3) => ({
         type: [{ value: 'book', count }],
         content_category: [],
         language: [],
+        author: [],
     },
 });
 
@@ -277,7 +278,7 @@ it('never presents previous-query facet counts as current availability, includin
     await settle(() =>
         operation(2).resolve({
             ...response(),
-            data: { type: [], content_category: [], language: [] },
+            data: { type: [], content_category: [], language: [], author: [] },
         }),
     );
     expect(latestFacets.status).toBe('ready');

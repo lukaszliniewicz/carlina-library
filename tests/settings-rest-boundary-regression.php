@@ -535,6 +535,17 @@ $switched = Free_Library_Settings_Service::update(
 settings_test_assert( is_array( $switched ) && true === $switched['values']['hide_catalogue_intro'] && true === (bool) get_option( 'free_library_hide_catalogue_intro' ), 'an administrator can leave out the heading and description' );
 $snapshot = Free_Library_Settings_Service::read();
 
+$as_it_is = $snapshot['values']['catalogue_paging'];
+$chosen   = Free_Library_Settings_Service::update(
+	array(
+		'expected_revision' => $snapshot['revision'],
+		'changes'           => array( 'catalogue_paging' => $as_it_is ),
+	)
+);
+settings_test_assert( is_array( $chosen ) && get_option( 'free_library_catalogue_paging' ) === $as_it_is, 'a choice that is the same as the default is kept, because the default can change' );
+unset( $GLOBALS['settings_test_options']['free_library_catalogue_paging'] );
+$snapshot = Free_Library_Settings_Service::read();
+
 $revision = $snapshot['revision'];
 $invalid  = Free_Library_Settings_Service::update(
 	array(

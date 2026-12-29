@@ -4,6 +4,8 @@ export interface LibrarySettingsValues {
     catalogue_visibility: string;
     access_visibility: string;
     comments: string;
+    /** `pages` or `scroll`. */
+    catalogue_paging: string;
     /** `on` or `off`. */
     personal_ratings: string;
     /** Missing where the site has its own way to take in members. */

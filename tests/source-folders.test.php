@@ -34,7 +34,8 @@ final class Folders_WPDB {
 		// Bytes, as MariaDB counts them in a binary column.
 		$this->pdo->sqliteCreateFunction( 'LOCATE', static fn( $needle, $text ) => false === strpos( $text, $needle ) ? 0 : strpos( $text, $needle ) + 1 );
 		$this->pdo->sqliteCreateFunction( 'SUBSTRING', static fn( $text, $from ) => substr( $text, $from - 1 ) );
-		$this->pdo->sqliteCreateFunction( 'SUBSTRING_INDEX', static fn( $text, $by, $count ) => explode( $by, $text )[0] );
+		$this->pdo->sqliteCreateFunction( 'SUBSTRING_INDEX', static fn( $text, $by, $count ) => implode( $by, array_slice( explode( $by, $text ), 0, $count ) ) );
+		$this->pdo->sqliteCreateFunction( 'CONCAT', static fn( ...$parts ) => implode( '', $parts ) );
 		$this->pdo->sqliteCreateFunction( 'CHOOSE', static fn( $true, $one, $other ) => $true ? $one : $other );
 		$this->pdo->sqliteCreateFunction( 'FIRST_BYTES', static fn( $text, $count ) => substr( $text, 0, $count ) );
 	}
@@ -165,8 +166,10 @@ same( array( 1, 9, 8 ), $root['works'], 'what lies here, and the works whose fol
 same( 10, $root['total'], 'each work counts once, hidden ones and those of other folders do not' );
 same( array( 'id' => BOOKS, 'name' => 'Books' ), $root['source'], 'the source by its name' );
 
+same( array( 'Fiction' ), array_column( array_filter( $root['folders'], static fn( $each ) => $each['folders'] ), 'name' ), 'and which of them have folders in them' );
+
 $fiction = $folders->level( BOOKS, 'Fiction' );
-same( array( array( 'name' => 'Novels', 'path' => 'Fiction/Novels', 'works' => 1 ) ), $fiction['folders'], 'a shelf with one book stays a shelf, and the path leads on' );
+same( array( array( 'name' => 'Novels', 'path' => 'Fiction/Novels', 'works' => 1, 'folders' => false ) ), $fiction['folders'], 'a shelf with one book stays a shelf, and the path leads on' );
 same( array( 3 ), $fiction['works'], 'a work that this person may not see is not told' );
 same( array( 2 ), $folders->level( BOOKS, 'Fiction/Novels' )['works'], 'two files of one work are one work' );
 same( array( 20 ), $folders->level( BOOKS, 'Set' )['works'], 'a part, and a part of a part of a part, stand for the whole, and a circle ends' );
@@ -193,6 +196,12 @@ foreach ( array( '../up', '/abs', 'a//b', "a\0b" ) as $wrong ) {
 }
 same( 'source_folders_invalid', $folders->level( "x' OR 1", '' )->get_error_code(), 'a source has a proper identity' );
 same( 404, $folders->level( '33333333-3333-4333-8333-333333333333', '' )->get_error_data()['status'], 'a source that is not there' );
+$add( 40, 'Second book', 'Shelf/An Author/Second book (2)/b.epub' );
+$add( 41, 'First book', 'Shelf/An Author/First book (1)/a.epub' );
+$add( 42, 'A year', 'Shelf/1984/Winter/a.pdf' );
+$inside = array_column( $folders->level( BOOKS, '' )['folders'], 'folders', 'name' );
+same( array( false, true ), array( $inside['An Author'], $inside[1984] ), 'folders that are works are no folders, and a name may be a number' );
+same( array( 41, 40 ), $folders->works_below( BOOKS, 'An Author' )['works'], 'works below are in the order of their titles' );
 $may = false;
 foreach ( array( $folders->start(), $folders->level( BOOKS, '' ), $folders->works_below( BOOKS, '' ) ) as $answer ) {
 	same( 403, $answer->get_error_data()['status'] ?? null, 'names of folders are for people who manage sources' );

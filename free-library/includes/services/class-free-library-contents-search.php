@@ -213,7 +213,7 @@ final class Free_Library_Contents_Search {
 	 * Read and check what is asked.
 	 *
 	 * @param array<array-key,mixed> $params Arguments.
-	 * @return array{words:list<string>,excluded:list<string>,rank:string,search_in:string,author_id:int,filters:array<string,mixed>}|WP_Error
+	 * @return array{words:list<string>,excluded:list<string>,rank:string,search_in:string,author_ids:list<int>,filters:array<string,mixed>}|WP_Error
 	 */
 	private function question( array $params ): array|WP_Error {
 		$search = $params['search'] ?? '';
@@ -225,18 +225,19 @@ final class Free_Library_Contents_Search {
 		if ( ! is_string( $search_in ) || ! in_array( $search_in, array( 'all', 'title', 'description', 'author' ), true ) ) {
 			return new WP_Error( 'search_invalid_field', __( 'The selected search fields are invalid.', 'free-library' ), array( 'status' => 400 ) );
 		}
-		$words     = array_merge( $parsed['search_terms'], $parsed['search_exact'] );
-		$author_id = max( 0, (int) ( $params['author_id'] ?? 0 ) );
-		if ( array() === $words && 0 === $author_id ) {
+		$words = array_merge( $parsed['search_terms'], $parsed['search_exact'] );
+		// One person, or any of those chosen in the catalogue.
+		$author_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $params['bibliographic_author_ids'] ?? $params['author_id'] ?? array() ) ) ) ) );
+		if ( array() === $words && array() === $author_ids ) {
 			return new WP_Error( 'toc_entries_no_question', __( 'Give words to search for, or a person.', 'free-library' ), array( 'status' => 400 ) );
 		}
 		return array(
-			'words'     => $words,
-			'excluded'  => $parsed['search_exclude'],
-			'rank'      => $parsed['search_rank_term'],
-			'search_in' => $search_in,
-			'author_id' => $author_id,
-			'filters'   => array_intersect_key( $params, array_flip( self::FILTERS ) ),
+			'words'      => $words,
+			'excluded'   => $parsed['search_exclude'],
+			'rank'       => $parsed['search_rank_term'],
+			'search_in'  => $search_in,
+			'author_ids' => $author_ids,
+			'filters'    => array_intersect_key( $params, array_flip( self::FILTERS ) ),
 		);
 	}
 
@@ -362,9 +363,10 @@ final class Free_Library_Contents_Search {
 			$where[] = 'NOT ' . $part['sql'];
 			array_push( $values, ...$part['values'] );
 		}
-		if ( $question['author_id'] > 0 ) {
-			$where[]  = "EXISTS ({$link} AND r.author_id = %d)";
-			$values[] = $question['author_id'];
+		if ( array() !== $question['author_ids'] ) {
+			$places  = implode( ', ', array_fill( 0, count( $question['author_ids'] ), '%d' ) );
+			$where[] = "EXISTS ({$link} AND r.author_id IN ({$places}))";
+			array_push( $values, ...$question['author_ids'] );
 		}
 		return array(
 			'sql'    => implode( ' AND ', $where ),

@@ -107,7 +107,7 @@
         text-overflow: ellipsis;
     }
     /* Beside the filters and the order there is no room for two more words. */
-    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-views .fl-bar-word {
+    .fl-bar-views:not([data-free-library-display='eink'] *) .fl-bar-word {
         display: none;
     }
     [data-free-library-display='eink'] .fl-bar-options {
@@ -116,7 +116,7 @@
 }
 /* With a pointer that can rest on them, symbols are enough. E-ink cannot show what comes and goes, and keeps the words. */
 @media (hover: hover) and (pointer: fine) {
-    .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-word {
+    :is(.fl-browse-controls, .fl-bar-views):not([data-free-library-display='eink'] *) .fl-bar-word {
         display: none;
     }
     .fl-browse-controls:not([data-free-library-display='eink'] *) .fl-bar-sort {

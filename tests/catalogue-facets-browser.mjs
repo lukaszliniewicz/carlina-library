@@ -124,6 +124,30 @@ try {
     await panel.getByRole('button', { name: '1 selected' }).click();
     await ready();
     assert.equal(new URL(page.url()).searchParams.get('category'), 'history');
+    // Two people: one of those with most works, one found by name.
+    const person = (name) => panel.getByRole('checkbox', { name });
+    const chosen = (authors) =>
+        page.waitForURL((url) => url.searchParams.get('authors') === authors);
+    // The address holds the choice, and the box follows it: click and wait for the address.
+    await person(/^Ann Example/).click();
+    await chosen('1');
+    await expect(person(/^Hana Vzor/)).toHaveCount(0);
+    await panel.getByLabel('Find an author').fill('nora');
+    await expect(person(/^Ann Example/)).toHaveCount(0);
+    await person(/^Nora Esempio/).click();
+    await chosen('1,14');
+    await panel.getByLabel('Find an author').fill('');
+    await expect(person(/^Nora Esempio/)).toBeChecked();
+    await expect(person(/^Ann Example/)).toBeChecked();
+    await ready();
+    await capture('desktop-authors');
+    // Somebody who is no longer chosen, and not among the first five, leaves the list.
+    await person(/^Nora Esempio/).click();
+    await chosen('1');
+    await expect(person(/^Nora Esempio/)).toHaveCount(0);
+    await person(/^Ann Example/).click();
+    await chosen(null);
+    await ready();
     await panel.getByRole('button', { name: 'Book', exact: true }).click();
     await expect(panel.getByRole('button', { name: 'Book', exact: true })).toHaveAttribute(
         'aria-pressed',

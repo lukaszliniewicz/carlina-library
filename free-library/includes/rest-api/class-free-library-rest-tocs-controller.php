@@ -56,35 +56,44 @@ class Free_Library_REST_TOCs_Controller {
 					'callback'            => array( $this, 'find_entries' ),
 					'permission_callback' => '__return_true',
 					'args'                => array(
-						'search'            => array(
+						'search'                   => array(
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_text_field',
 						),
-						'search_mode'       => array(
+						'search_mode'              => array(
 							'type'              => 'string',
 							'enum'              => array( 'terms' ),
 							'sanitize_callback' => 'sanitize_key',
 						),
-						'search_in'         => array(
+						'search_in'                => array(
 							'type'              => 'string',
 							'enum'              => array( 'all', 'title', 'description', 'author' ),
 							'default'           => 'all',
 							'sanitize_callback' => 'sanitize_key',
 						),
-						'author_id'         => array( 'sanitize_callback' => 'absint' ),
-						'page'              => array(
+						'author_id'                => array( 'sanitize_callback' => 'absint' ),
+						'bibliographic_author_ids' => array(
+							'type'     => 'array',
+							'items'    => array(
+								'type'    => 'integer',
+								'minimum' => 1,
+							),
+							'minItems' => 1,
+							'maxItems' => 100,
+						),
+						'page'                     => array(
 							'default'           => 1,
 							'sanitize_callback' => 'absint',
 						),
-						'per_page'          => array(
+						'per_page'                 => array(
 							'default'           => 10,
 							'sanitize_callback' => 'absint',
 						),
-						'content_category'  => array(),
-						'type'              => array(), // Slugs: text clean-up would strip one that is not in Latin letters.
-						'available_in'      => array( 'sanitize_callback' => 'sanitize_text_field' ),
-						'lang'              => array( 'sanitize_callback' => 'sanitize_text_field' ),
-						'is_recommendation' => array(
+						'content_category'         => array(),
+						'type'                     => array(), // Slugs: text clean-up would strip one that is not in Latin letters.
+						'available_in'             => array( 'sanitize_callback' => 'sanitize_text_field' ),
+						'lang'                     => array( 'sanitize_callback' => 'sanitize_text_field' ),
+						'is_recommendation'        => array(
 							'type'              => 'boolean',
 							'sanitize_callback' => 'rest_sanitize_boolean',
 						),

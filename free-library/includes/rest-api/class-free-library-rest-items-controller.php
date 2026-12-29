@@ -149,7 +149,13 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_facets' ),
 					'permission_callback' => '__return_true',
-					'args'                => $this->get_collection_params(),
+					'args'                => $this->get_collection_params() + array(
+						// The service trims and measures it.
+						'author_search' => array(
+							'type'        => 'string',
+							'description' => __( 'Only authors whose name or alias contains this text, up to 100 characters.', 'free-library' ),
+						),
+					),
 				),
 			)
 		);
@@ -537,7 +543,7 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 		$cache_key    = '';
 		$cache_params = free_library_public_cache_enabled() && free_library_public_items_cache_params_are_safe( $params ) ? $this->facets_cache_params( $params ) : null;
 		if ( null !== $cache_params ) {
-			$cache_key = free_library_public_read_cache_key( 'rest_facets_v1', array( 'params' => $cache_params ) );
+			$cache_key = free_library_public_read_cache_key( 'rest_facets_v2', array( 'params' => $cache_params ) );
 			$cached    = free_library_public_read_cache_get( $cache_key );
 			if ( is_array( $cached ) ) {
 				$response = new WP_REST_Response( $cached, 200 );
@@ -729,6 +735,9 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 	 * @return array<string,string>|null Content language and recommendation flag, or null when not cacheable.
 	 */
 	private function facets_cache_params( array $params ) {
+		if ( array_key_exists( 'author_search', $params ) || array_key_exists( 'bibliographic_author_ids', $params ) ) {
+			return null;
+		}
 		$registered = $this->get_collection_params();
 		$ignored    = array( 'page', 'per_page', 'order', 'orderby', 'count_total', 'search_rank_term' );
 		$kept       = array();

@@ -93,9 +93,12 @@ export function saveReaderHideControls(hide: boolean): void {
 }
 
 const singleKeysKey = 'free-library-reader-single-keys-v1';
+/** What was chosen on this page, where the browser keeps nothing. */
+let singleKeysHere: boolean | undefined;
 
 /** Whether single letters do something in the reader. On unless somebody turned them off. */
 export function readReaderSingleKeys(): boolean {
+    if (singleKeysHere !== undefined) return singleKeysHere;
     try {
         return localStorage.getItem(singleKeysKey) !== 'off';
     } catch {
@@ -107,8 +110,9 @@ export function saveReaderSingleKeys(use: boolean): void {
     try {
         if (use) localStorage.removeItem(singleKeysKey);
         else localStorage.setItem(singleKeysKey, 'off');
+        singleKeysHere = undefined;
     } catch {
-        /* Storage is optional. */
+        singleKeysHere = use;
     }
 }
 

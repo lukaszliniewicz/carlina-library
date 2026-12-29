@@ -1235,6 +1235,7 @@ function free_library_public_cache_enabled(): bool {
  * @return string Synthetic key.
  */
 function free_library_public_read_cache_key( $cache_namespace, $parts = array() ): string {
+	$GLOBALS['rest_controller_regression_read_cache_namespaces'][] = (string) $cache_namespace;
 	return 'read-key-' . md5( (string) json_encode( array( $cache_namespace, $parts ) ) );
 }
 /**
@@ -1636,6 +1637,7 @@ $facet_read->facets_result = [
     'type' => [ [ 'value' => 'book', 'count' => 2 ] ],
     'content_category' => [],
     'language' => [ [ 'value' => 'en', 'count' => 2 ] ],
+    'author' => [ [ 'value' => '42', 'name' => 'Ada Lovelace', 'count' => 2 ] ],
 ];
 $facet_controller = rest_controller_regression_items_controller( new Rest_Controller_Regression_Item_Write_Service(), $facet_read );
 $facet_success = $facet_controller->get_facets( new Rest_Controller_Regression_Request(
@@ -1681,12 +1683,15 @@ $facet_cache_read->facets_result          = [
     'type' => [ [ 'value' => 'book', 'count' => 1 ] ],
     'content_category' => [],
     'language' => [],
+    'author' => [ [ 'value' => '42', 'name' => 'Ada Lovelace', 'count' => 1 ] ],
 ];
 $facet_cache_controller                   = rest_controller_regression_items_controller( new Rest_Controller_Regression_Item_Write_Service(), $facet_cache_read );
-$GLOBALS['rest_controller_regression_catalogue_cache'] = true;
-$GLOBALS['rest_controller_regression_read_cache']      = [];
+$GLOBALS['rest_controller_regression_catalogue_cache']         = true;
+$GLOBALS['rest_controller_regression_read_cache']              = [];
+$GLOBALS['rest_controller_regression_read_cache_namespaces']   = [];
 $facet_miss = $facet_cache_controller->get_facets( new Rest_Controller_Regression_Request( [ 'lang' => 'en' ] ) );
 $facet_hit  = $facet_cache_controller->get_facets( new Rest_Controller_Regression_Request( [ 'lang' => 'en' ] ) );
+rest_controller_regression_assert( in_array( 'rest_facets_v2', $GLOBALS['rest_controller_regression_read_cache_namespaces'], true ) && ! in_array( 'rest_facets_v1', $GLOBALS['rest_controller_regression_read_cache_namespaces'], true ), 'Facet cache keys use the raised namespace so answers without author are never served.' );
 rest_controller_regression_assert( 1 === count( $facet_cache_read->facet_reads ), 'A second anonymous facet read in the same language is served from the cache.' );
 rest_controller_regression_assert( $facet_miss->get_data() === $facet_hit->get_data() && 200 === $facet_hit->get_status(), 'A cached facet read returns the same payload.' );
 rest_controller_regression_assert( [ 'Cache-Control' => 'private, no-store' ] === $facet_hit->get_headers(), 'A cached facet read is still private to the browser.' );
@@ -1742,11 +1747,14 @@ rest_controller_regression_assert(
 $facet_scope_controller->get_facets( new Rest_Controller_Regression_Request( [ 'is_recommendation' => 0, 'lang' => 'de' ] ) );
 rest_controller_regression_assert( 2 === count( $GLOBALS['rest_controller_regression_read_cache'] ), 'A German start-up read is not served from the English entry.' );
 foreach ( [
-	'an unknown parameter' => [ 'lang' => 'en', 'is_recommendation' => '0', 'zz_fuzz' => '1' ],
-	'an unknown language'  => [ 'lang' => 'xx', 'is_recommendation' => '0' ],
-	'a search'             => [ 'lang' => 'en', 'is_recommendation' => '0', 'search' => 'abc' ],
-	'a filter'             => [ 'lang' => 'en', 'type' => 'book' ],
-	'a bad flag'           => [ 'lang' => 'en', 'is_recommendation' => '7' ],
+	'an unknown parameter'  => [ 'lang' => 'en', 'is_recommendation' => '0', 'zz_fuzz' => '1' ],
+	'an unknown language'   => [ 'lang' => 'xx', 'is_recommendation' => '0' ],
+	'a search'              => [ 'lang' => 'en', 'is_recommendation' => '0', 'search' => 'abc' ],
+	'a filter'              => [ 'lang' => 'en', 'type' => 'book' ],
+	'a bad flag'            => [ 'lang' => 'en', 'is_recommendation' => '7' ],
+	'an author search'      => [ 'lang' => 'en', 'is_recommendation' => '0', 'author_search' => 'Ada' ],
+	'an empty author search' => [ 'lang' => 'en', 'is_recommendation' => '0', 'author_search' => '' ],
+	'a chosen author'       => [ 'lang' => 'en', 'is_recommendation' => '0', 'bibliographic_author_ids' => [ 42 ] ],
 ] as $label => $open_params ) {
 	$reads_before = count( $facet_scope_read->facet_reads );
 	$facet_scope_controller->get_facets( new Rest_Controller_Regression_Request( $open_params ) );
@@ -5866,6 +5874,10 @@ $invalid_author_ids = $items_controller->validate_bibliographic_author_ids( [ '0
 rest_controller_regression_assert(
     $invalid_author_ids instanceof WP_Error && 'rest_invalid_param' === $invalid_author_ids->get_error_code(),
     'The bibliographic-author REST filter rejects non-canonical or non-integer query values.'
+);
+rest_controller_regression_assert(
+    ! array_key_exists( 'author_search', $items_controller->get_collection_params() ),
+    'Looking for authors by name is a question to the filters, not to the list of items.'
 );
 
 // A completed writer cannot turn a failed response read into an HTTP success.

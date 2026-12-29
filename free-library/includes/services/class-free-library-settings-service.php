@@ -50,6 +50,7 @@ final class Free_Library_Settings_Service {
 		'variant_player_enabled'  => 'free_library_variant_player_enabled',
 		'reading_apps_enabled'    => 'free_library_reading_apps_enabled',
 		'hide_catalogue_intro'    => 'free_library_hide_catalogue_intro',
+		'catalogue_paging'        => 'free_library_catalogue_paging',
 		'comments'                => 'free_library_comments',
 		'personal_ratings'        => 'free_library_personal_ratings',
 		'invitations_enabled'     => 'free_library_invitations_enabled',
@@ -519,6 +520,21 @@ final class Free_Library_Settings_Service {
 	}
 
 	/**
+	 * How the catalogue shows a long list: `pages`, or `scroll` when it goes on by itself.
+	 *
+	 * Until somebody chooses, the kind of library decides: a library for one's own use goes on.
+	 *
+	 * @return 'pages'|'scroll'
+	 */
+	public static function catalogue_paging(): string {
+		$chosen = get_option( 'free_library_catalogue_paging', '' );
+		if ( 'pages' === $chosen || 'scroll' === $chosen ) {
+			return $chosen;
+		}
+		return Free_Library_Installation_Context::is_for_own_use() ? 'scroll' : 'pages';
+	}
+
+	/**
 	 * Read current public option values.
 	 *
 	 * @return array<string,mixed>
@@ -541,6 +557,7 @@ final class Free_Library_Settings_Service {
 			'variant_player_enabled'  => self::truth( get_option( 'free_library_variant_player_enabled', false ) ),
 			'reading_apps_enabled'    => self::truth( get_option( 'free_library_reading_apps_enabled', false ) ),
 			'hide_catalogue_intro'    => self::truth( get_option( 'free_library_hide_catalogue_intro', false ) ),
+			'catalogue_paging'        => self::catalogue_paging(),
 			'comments'                => Free_Library_Comment_Policy::mode(),
 			'personal_ratings'        => Free_Library_Ratings::are_used() ? 'on' : 'off',
 			'invitations_enabled'     => self::truth( get_option( 'free_library_invitations_enabled', false ) ),
@@ -820,6 +837,9 @@ final class Free_Library_Settings_Service {
 		if ( 'comments' === $key ) {
 			return is_string( $value ) && in_array( $value, Free_Library_Comment_Policy::MODES, true ) ? $value : self::error( 'invalid_settings_field', __( 'The selected comments setting is invalid.', 'free-library' ), 400 );
 		}
+		if ( 'catalogue_paging' === $key ) {
+			return in_array( $value, array( 'pages', 'scroll' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid value.', 'free-library' ), 400 );
+		}
 		if ( 'personal_ratings' === $key ) {
 			return in_array( $value, array( 'on', 'off' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid value.', 'free-library' ), 400 );
 		}
@@ -925,6 +945,10 @@ final class Free_Library_Settings_Service {
 		foreach ( self::$value_options as $key => $option ) {
 			$desired = $prepared['desired'][ $key ];
 			$old     = $current['values'][ $key ];
+			// Until somebody chooses, these follow the kind of library, which the same request may change.
+			if ( isset( $prepared['changes'][ $key ] ) && in_array( $key, array( 'catalogue_paging', 'personal_ratings' ), true ) ) {
+				$old = get_option( $option, '' );
+			}
 			if ( $desired === $old ) {
 				continue;
 			}

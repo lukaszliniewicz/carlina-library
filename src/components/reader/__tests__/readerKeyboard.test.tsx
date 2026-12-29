@@ -90,6 +90,17 @@ it('does nothing with single keys once somebody has turned them off', () => {
     expect(pressed('d')).toBe('d');
 });
 
+it('keeps that choice on the page where the browser stores nothing', () => {
+    const refuse = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('no storage');
+    });
+    saveReaderSingleKeys(false);
+    refuse.mockRestore();
+    expect(pressed('d')).toBe('');
+    saveReaderSingleKeys(true);
+    expect(pressed('d')).toBe('d');
+});
+
 it('hears the keys here and those that the frame of a book hands on', () => {
     const run = jest.fn<(key: string) => boolean>().mockImplementation((key) => key === 'd');
     const Listener = () => {

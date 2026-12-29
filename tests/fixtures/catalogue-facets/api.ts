@@ -10,6 +10,12 @@ const typeRow = (slug: string, name: string) => ({
 const extraTypes = ['audio', 'article', 'periodical', 'audiobook', 'course', 'event', 'image', 'podcast'].map((slug) =>
     typeRow(slug, slug[0].toUpperCase() + slug.slice(1)),
 );
+/** Twenty people, the first with most works. */
+const people = [
+    'Ann Example', 'Bertrand Long-Hyphenated-Surname of the Synthetic Institute', 'Clara Sample', 'Dirk Beispiel',
+    'Ewa Przykład', 'Farah Mithal', 'Gyula Példa', 'Hana Vzor', 'Iben Eksempel', 'Jun Rei', 'Kiran Udaharan', 'Lena Muster',
+    'Milo Ejemplo', 'Nora Esempio', 'Otto Beispiel', 'Pia Exemplo', 'Quentin Exemple', 'Rosa Ornek', 'Sven Exempel', 'Tea Primjer',
+].map((name, place) => ({ value: String(place + 1), name, count: 20 - place }));
 const fixture = { requests: [] as string[], fail: false, slow: false };
 (window as any).facetFixture = fixture;
 const json = (data: unknown, headers: Record<string, string> = {}) =>
@@ -77,7 +83,13 @@ window.fetch = async (input, init) => {
                 item_count: 0,
             },
         ]);
-    if (url.pathname === '/api/items/facets')
+    if (url.pathname === '/api/items/facets') {
+        const words = url.searchParams.get('author_search')?.toLowerCase();
+        const chosen = url.searchParams.getAll('bibliographic_author_ids[]');
+        const author = words
+            ? people.filter(({ name }) => name.toLowerCase().includes(words))
+            : people.filter(({ value }, place) => place < 12 || chosen.includes(value));
+        if (words) return json({ type: [], content_category: [], language: [], author });
         return json({
             type:
                 term === 'many'
@@ -106,7 +118,9 @@ window.fetch = async (input, init) => {
                     ? []
                     : [{ value: term === 'long' ? 'long' : 'history', count: 2 }],
             language: term === 'none' ? [] : [{ value: 'en', count: 2 }],
+            author: term === 'none' ? [] : author,
         });
+    }
     if (url.pathname === '/api/items') {
         const items =
             term === 'long' || term === 'many'

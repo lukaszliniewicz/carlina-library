@@ -35,7 +35,7 @@ LMS fail-closed behavior remain unchanged; facets add no independent authority.
 The shared-cache sentence above is wrong about the implementation. When the
 public read cache is enabled and the request parameters are safe to key on, the
 facets endpoint reads and fills the server-side public read cache
-(`rest_facets_v1`) through `get_facets_with_authority()`, which reports whether
+(`rest_facets_v2`) through `get_facets_with_authority()`, which reports whether
 LMS authority leaves the result cacheable. Browser responses remain
 `Cache-Control: private, no-store`; the cache is server-side only. Uncached,
 uncacheable and cache-disabled requests behave as this record describes.

@@ -67,6 +67,7 @@ const facets = {
     type: [{ value: 'book', count: 2 }],
     content_category: [],
     language: [{ value: 'en', count: 2 }],
+    author: [{ value: '7', name: 'Ada', count: 1 }],
 };
 const highlights = {
     settings: { enabled: true, mode: 'carousel', limit: 8 },

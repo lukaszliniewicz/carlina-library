@@ -59,8 +59,8 @@ export const readerActionKey = (event: KeyboardEvent): string => {
     )
         return '';
     const under = elementsUnder(event);
-    // The key that opened a panel closes it again, also from within.
-    const own = under.some((element) => element.dataset.readerKey === key);
+    // A key that opens a panel closes it again, also from within.
+    const own = under.some((element) => element.dataset.readerKey?.includes(key));
     const typing = own
         ? under.some((element) =>
               element.matches('input:not([type="checkbox"], [type="radio"]), textarea, select'),

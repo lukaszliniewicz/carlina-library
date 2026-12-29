@@ -79,18 +79,32 @@ export async function checkReaderKeys(page) {
                     frame.contentWindow.getComputedStyle(frame.contentDocument.body).fontSize,
                 ),
             );
+    const reaches = async (holds, message) => {
+        for (const end = Date.now() + 10_000; !holds(await textSize());) {
+            assert.ok(Date.now() < end, message);
+            await page.waitForTimeout(50);
+        }
+    };
+    // Two frames after a key, what it does has been drawn.
+    const drawn = () =>
+        page.evaluate(
+            () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
     // D opens Display, and closes it from within.
     await inTheBook('d');
     await dialog('Display').waitFor();
     await page.keyboard.press('d');
     await dialog('Display').waitFor({ state: 'detached' });
+    await inTheBook('d');
+    await drawn();
+    assert.equal(await dialog('Display').count(), 1, 'Display is there two frames after D');
+    await page.keyboard.press('d');
+    await dialog('Display').waitFor({ state: 'detached' });
     const before = await textSize();
     await inTheBook('+');
-    await page.waitForTimeout(600);
-    assert.ok((await textSize()) > before, 'Plus makes the text larger');
+    await reaches((size) => size > before, 'Plus makes the text larger');
     await inTheBook('-');
-    await page.waitForTimeout(600);
-    assert.equal(await textSize(), before, 'and minus brings it back');
+    await reaches((size) => size === before, 'and minus brings it back');
     // What is typed into the search stays there.
     await inTheBook('/');
     const field = page.getByRole('search').getByRole('textbox');
@@ -106,7 +120,7 @@ export async function checkReaderKeys(page) {
     await page.keyboard.press('Escape');
     await dialog('Keyboard shortcuts').waitFor({ state: 'detached' });
     await inTheBook('d');
-    await page.waitForTimeout(300);
+    await drawn();
     assert.equal(await dialog('Display').count(), 0, 'D does nothing once single keys are off');
     await page.evaluate(() => localStorage.removeItem('free-library-reader-single-keys-v1'));
 }

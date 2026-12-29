@@ -24216,14 +24216,6 @@ msgstr "続ける"
 msgid "The folders could not be read."
 msgstr "フォルダーを読み込めませんでした。"
 
-#: src/components/FoldersPage.tsx:64 src/components/FoldersPage.tsx:70
-msgid "Find a folder"
-msgstr "フォルダーを探す"
-
-#: src/components/FoldersPage.tsx:100
-msgid "No folder has such a name."
-msgstr "その名前のフォルダーはありません。"
-
 #: src/components/FoldersPage.tsx:147
 msgid "Works in this folder"
 msgstr "このフォルダー内の作品"
@@ -24310,3 +24302,71 @@ msgstr "音声入力を使うときや、誤って押した文字が邪魔にな
 #: src/components/reader/ReaderView.tsx:1442
 msgid "Display: theme, page and text (D)"
 msgstr "表示：テーマ、ページ、テキスト（D）"
+
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:156
+msgid "Only authors whose name or alias contains this text, up to 100 characters."
+msgstr "名前または別名にこの文字列を含む著者のみ（100文字以内）。"
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1679
+msgid "author_search must be a string."
+msgstr "author_searchは文字列でなければなりません。"
+
+#: free-library/includes/services/class-free-library-item-read-service.php:1688
+msgid "author_search must be at most 100 characters."
+msgstr "author_searchは100文字以内でなければなりません。"
+
+#: src/components/Browse.tsx:694
+msgid "Show previous works"
+msgstr "前の作品を表示"
+
+#. translators: 1: number of the first work shown, 2: number of the last, 3: number of all results.
+#: src/components/browse/FurtherPages.tsx:233
+#, js-format
+msgid "%1$s to %2$s of %3$s"
+msgstr "%3$s件中%1$s～%2$s件"
+
+#. translators: %d: number of people found.
+#: src/components/filters/AuthorFilter.tsx:118
+#, js-format
+msgid "%d author"
+msgid_plural "%d authors"
+msgstr[0] "%d人の著者"
+
+#: src/components/filters/AuthorFilter.tsx:121
+msgid "Nobody of that name among the results."
+msgstr "検索結果にその名前の人はいません。"
+
+#. translators: %s: name of a folder.
+#: src/components/folders/FolderTree.tsx:86
+#, js-format
+msgid "Folders in %s"
+msgstr "%s内のフォルダー"
+
+#: src/components/folders/FolderTree.tsx:244
+#: src/components/folders/FolderTree.tsx:250
+msgid "Find among the open folders"
+msgstr "開いているフォルダーから探す"
+
+#: src/components/folders/FolderTree.tsx:259
+msgid "No open folder has such a name."
+msgstr "開いているフォルダーにその名前のものはありません。"
+
+#: src/components/FoldersPage.tsx:127
+msgid "Include the folders inside"
+msgstr "中のフォルダーも含める"
+
+#: src/components/FoldersPage.tsx:167
+msgid "The works lie in the folders inside."
+msgstr "作品は中のフォルダーにあります。"
+
+#: src/components/manage/LibrarySettings.tsx:471
+msgid "Long lists in the catalogue"
+msgstr "カタログの長いリスト"
+
+#: src/components/manage/LibrarySettings.tsx:473
+msgid "In pages"
+msgstr "ページに分ける"
+
+#: src/components/manage/LibrarySettings.tsx:474
+msgid "Go on while you scroll"
+msgstr "スクロールで続きを表示"

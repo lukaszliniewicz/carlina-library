@@ -13,6 +13,8 @@ import {
 import ItemCard from './ItemCard';
 import CataloguePageLink from './CataloguePageLink';
 import CatalogueBar from './browse/CatalogueBar';
+import { FurtherPage, LongListEnd, useLongList } from './browse/FurtherPages';
+import { secondaryButtonClass } from './ui/buttonStyles';
 import HighlightsSection from './highlights/HighlightsSection';
 import EmbedModal from './modals/EmbedModal';
 import ContentsSearchResults from './contents-entries/ContentsSearchResults';
@@ -22,7 +24,7 @@ import QuickFilters from './QuickFilters';
 import { applyCatalogueQuickFilter } from '../utils/catalogueQuickFilter';
 import { getDeepActiveElement } from '../utils/focusTrap';
 import FilterPanel from './filters/FilterPanel';
-import { catalogueDiscoveryParams } from '../services/catalogueFacets';
+import { catalogueDiscoveryParams, chosenAuthors } from '../services/catalogueFacets';
 import { useCatalogueFacets } from '../hooks/useCatalogueFacets';
 import { useCatalogueRead } from '../hooks/useCatalogueRead';
 import {
@@ -118,6 +120,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
             category: searchParams.get('category') || '',
             type: searchParams.get('type') || '',
             language: searchParams.get('available_in') || searchParams.get('language') || '',
+            authors: chosenAuthors(searchParams.get('authors') || '').join(','),
             contentLanguage: listingPrefix || searchParams.get('lang') || preferredLanguage,
             includeRecommendations:
                 isRecommendationView ||
@@ -159,6 +162,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                 category: next.category,
                 type: next.type,
                 available_in: next.language,
+                authors: next.authors,
                 lang:
                     localizationEnabled &&
                     !listingPrefix &&
@@ -366,11 +370,9 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
     const totalPages = pageRead.model?.pages || 1;
     const totalItems = pageRead.model?.total ?? null;
     const resultParams = new URLSearchParams(pageRead.modelQuery);
-    const resultKeyword = resultParams.get('search') || '';
     const contentsTerms = queryHighlightTerms(
         new URLSearchParams(contentsRead.answered).get('search') || '',
     );
-    const resultLanguage = resultParams.get('lang') || effectiveContentLanguage;
     // A stale bookmark can name a page past the end: the list is empty and Prev
     // would step back one page at a time. Move the address to the last real page
     // once the reply for this page says how many there are.
@@ -394,6 +396,52 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
               ? __('Could not load results. Please try again.', 'free-library')
               : '';
     const fetchItems = pageRead.retry;
+    const longList = useLongList({
+        // Scrolling redraws the whole screen of an e-ink device.
+        on: settings.catalogue_paging === 'scroll' && displayPolicy.profile !== 'eink',
+        keepsAddress: !listingPrefix,
+        question: `${facetQuery}&${effectiveSort}&${filters.sortOrder}`,
+        page: currentPage,
+        pages: totalPages,
+        ready: pageRead.status === 'ready' && items.length > 0,
+        // What was found inside books stands below the list and has to stay within reach.
+        byItself: contentsRead.total === 0,
+    });
+    const cards = (works: typeof items, answered: string) => {
+        const asked = new URLSearchParams(answered);
+        return works.map((item) => (
+            <ItemCard
+                key={item.id}
+                item={item.value}
+                viewMode={viewMode}
+                // Cover-left cards adapt to the available catalogue column.
+                layout="horizontal"
+                catalogueCard
+                searchQuery={asked.get('search') || ''}
+                contentLanguage={
+                    localizationEnabled ? asked.get('lang') || effectiveContentLanguage : undefined
+                }
+                prefixLanguage={listingPrefix || undefined}
+                showLanguageCoverage
+                onEmbed={() => setEmbedItemId(item.id)}
+            />
+        ));
+    };
+    const furtherPage = (page: number) => {
+        const query = new URLSearchParams(listParams);
+        query.set('page', String(page));
+        return (
+            <FurtherPage
+                key={page}
+                page={page}
+                query={query.toString()}
+                onRead={longList.onRead}
+                waiting={<CatalogueResultsSkeleton viewMode={viewMode} count={3} />}
+            >
+                {cards}
+            </FurtherPage>
+        );
+    };
     const nothingFound =
         items.length === 0 &&
         !searchError &&
@@ -436,6 +484,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
         filters.type,
         filters.category,
         filters.language,
+        filters.authors,
         filters.includeRecommendations && !isRecommendationView,
         filters.drafts,
     ].filter(Boolean).length;
@@ -445,6 +494,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
             showHeading={isDesktop}
             types={types}
             facets={facets.data}
+            question={facetQuery}
             availability={facets.status}
             onRetry={facets.retry}
             onClear={() =>
@@ -453,6 +503,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                     type: '',
                     category: '',
                     language: '',
+                    authors: '',
                     includeRecommendations: isRecommendationView,
                     drafts: '',
                 }))
@@ -536,6 +587,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                             !filters.category &&
                             !filters.type &&
                             !filters.language &&
+                            !filters.authors &&
                             !filters.drafts && (
                                 <HighlightsSection
                                     contentLanguage={
@@ -628,31 +680,36 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                             // The status line above already announces the wait.
                             <CatalogueResultsSkeleton viewMode={viewMode} />
                         ) : items.length > 0 ? (
-                            <div
-                                className={
-                                    viewMode === 'compact'
-                                        ? 'flex flex-col gap-2'
-                                        : 'fl-catalogue-cards'
-                                }
-                            >
-                                {items.map((item) => (
-                                    <ItemCard
-                                        key={item.id}
-                                        item={item.value}
-                                        viewMode={viewMode}
-                                        // Cover-left cards adapt to the available catalogue column.
-                                        layout="horizontal"
-                                        catalogueCard
-                                        searchQuery={resultKeyword}
-                                        contentLanguage={
-                                            localizationEnabled ? resultLanguage : undefined
-                                        }
-                                        prefixLanguage={listingPrefix || undefined}
-                                        showLanguageCoverage
-                                        onEmbed={() => setEmbedItemId(item.id)}
-                                    />
-                                ))}
-                            </div>
+                            <>
+                                {longList.on && longList.first > 1 && (
+                                    <CataloguePageLink
+                                        prefix={listingPrefix}
+                                        search={pageSearch(longList.first - 1)}
+                                        className={secondaryButtonClass}
+                                        onClick={(event) => {
+                                            event.preventDefault();
+                                            longList.earlier();
+                                        }}
+                                    >
+                                        {__('Show previous works', 'free-library')}
+                                    </CataloguePageLink>
+                                )}
+                                <div
+                                    ref={longList.list}
+                                    onClickCapture={(event) => longList.opens(event.target)}
+                                    className={
+                                        viewMode === 'compact'
+                                            ? 'flex flex-col gap-2'
+                                            : 'fl-catalogue-cards'
+                                    }
+                                >
+                                    {longList.on && longList.before.map(furtherPage)}
+                                    <div data-page={currentPage} className="fl-catalogue-page">
+                                        {cards(items, pageRead.modelQuery)}
+                                    </div>
+                                    {longList.on && longList.after.map(furtherPage)}
+                                </div>
+                            </>
                         ) : nothingFound ? (
                             <div className="text-center py-16 fl-bg-sunken rounded-xl border-2 border-dashed fl-border-control-border">
                                 <Icon name="search" className="text-4xl fl-text-muted mb-3" />
@@ -674,6 +731,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                                             category: '',
                                             type: '',
                                             language: '',
+                                            authors: '',
                                         });
                                     }}
                                 >
@@ -683,7 +741,17 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                         ) : null}
                     </div>
 
-                    {totalPages > 1 && (
+                    {longList.on && totalPages > 1 && items.length > 0 && !searchError && (
+                        <LongListEnd
+                            list={longList}
+                            total={totalItems ?? 0}
+                            size={10}
+                            prefix={listingPrefix}
+                            search={pageSearch}
+                        />
+                    )}
+
+                    {!longList.on && totalPages > 1 && (
                         <nav
                             aria-label={__('Catalogue pages', 'free-library')}
                             className="scrollbar-hide -mx-1 mt-8 flex touch-pan-x items-center justify-start space-x-1 overflow-x-auto overscroll-x-contain px-1 pb-1 sm:mx-0 sm:mt-12 sm:justify-center sm:space-x-2 sm:px-0"

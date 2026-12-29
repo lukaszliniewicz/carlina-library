@@ -173,6 +173,7 @@ beforeEach(() => {
                   type: [{ value: 'book', count: 1 }],
                   content_category: [],
                   language: [{ value: 'en', count: 1 }],
+                  author: [],
               }
             : options.path.startsWith('tocs/entries?')
               ? { entries: [], total: 0, page: 1, pages: 0, complete: true }
@@ -230,6 +231,7 @@ const preloadedFacets = {
     type: [{ value: 'book', count: 3 }],
     content_category: [],
     language: [{ value: 'en', count: 3 }],
+    author: [],
 };
 
 it('starts the filters from the preloaded facets and asks again only when the filters change', async () => {
@@ -385,7 +387,7 @@ it('keeps the submitted keyword while the debounce catches up with a new edit', 
 it('moves an out-of-range page address to the last page', async () => {
     pages.mockImplementation(async (options) => ({
         data: options.path.startsWith('items/facets?')
-            ? { type: [], content_category: [], language: [] }
+            ? { type: [], content_category: [], language: [], author: [] }
             : [{ id: 8, title: 'Current title' }],
         headers: {
             get: (name) => (name === 'X-WP-Total' ? '12' : name === 'X-WP-TotalPages' ? '2' : null),
@@ -431,7 +433,7 @@ const contentsCalls = () =>
 const answerSearch = (entries: unknown[], items: unknown[]) =>
     pages.mockImplementation(async (options) => ({
         data: options.path.startsWith('items/facets?')
-            ? { type: [], content_category: [], language: [] }
+            ? { type: [], content_category: [], language: [], author: [] }
             : options.path.startsWith('tocs/entries?')
               ? pageFixture(entries)
               : items,

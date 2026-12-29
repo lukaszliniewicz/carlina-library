@@ -79,6 +79,24 @@ const typeInto = (textarea: HTMLTextAreaElement, value: string) => {
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
 };
 
+test('the keys that open the drawer close it from within, and no others do', async () => {
+    const onClose = jest.fn();
+    const press = async (activeTab: 'contents' | 'annotations', key: string) => {
+        await act(async () =>
+            root.render(<MobileReaderSidebar {...props({ activeTab })} isOpen onClose={onClose} />),
+        );
+        onClose.mockClear();
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        await act(async () => drawer()?.dispatchEvent(event));
+        // Handled here, so the reader does not open it again.
+        expect(event.defaultPrevented).toBe(onClose.mock.calls.length === 1);
+        return onClose.mock.calls.length;
+    };
+    expect([await press('contents', 'c'), await press('contents', 's')]).toEqual([1, 1]);
+    expect([await press('contents', 'm'), await press('contents', 'd')]).toEqual([0, 0]);
+    expect([await press('annotations', 'm'), await press('annotations', 'c')]).toEqual([1, 0]);
+});
+
 test('a new note opened with the drawer keeps the focus; Escape in it cancels the note only', async () => {
     const onClose = jest.fn();
     const onCancel = jest.fn();

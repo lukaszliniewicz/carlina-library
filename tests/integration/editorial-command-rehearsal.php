@@ -1489,7 +1489,7 @@ function editorial_rehearsal_catalogue_facets( array $users ): array {
 			foreach ( $cases as $case_name => $case_params ) {
 				$params = array_merge( $case_params, array( 'include' => $include ) );
 				$facets = $read_service->get_facets( $params );
-				$check( is_array( $facets ) && array( 'type', 'content_category', 'language' ) === array_keys( $facets ), "{$actor_name}/{$case_name} returned malformed facets." );
+				$check( is_array( $facets ) && array( 'type', 'content_category', 'language', 'author' ) === array_keys( $facets ), "{$actor_name}/{$case_name} returned malformed facets." );
 				$first_page = $read_service->get_facets( array_merge( $params, array( 'per_page' => 1, 'page' => 1 ) ) );
 				$late_page = $read_service->get_facets( array_merge( $params, array( 'per_page' => 100, 'page' => 99 ) ) );
 				$check( is_array( $first_page ) && is_array( $late_page ) && $canonicalize( $first_page ) === $canonicalize( $late_page ), "{$actor_name}/{$case_name} facet counts changed with pagination." );
