@@ -15,6 +15,9 @@ if ( ! class_exists( 'Free_Library_Database' ) ) {
 if ( ! class_exists( 'Free_Library_LMS_Projection_Classifier' ) ) {
 	require_once __DIR__ . '/class-free-library-lms-projection-classifier.php';
 }
+if ( ! class_exists( 'Free_Library_Recommendations' ) ) {
+	require_once __DIR__ . '/class-free-library-recommendations.php';
+}
 if ( ! class_exists( 'Free_Library_Version_Withdrawal' ) ) {
 	require_once __DIR__ . '/class-free-library-version-withdrawal.php';
 }
@@ -279,7 +282,7 @@ final class Free_Library_Anonymous_Index_Query_Spec {
 		if ( $state->args['top_level'] ) {
 			$where[] = 'i.parent_id = 0';
 		}
-		if ( $state->args['exclude_recommendations'] ) {
+		if ( $state->args['exclude_recommendations'] && Free_Library_Recommendations::are_used() ) {
 			$where[] = 'i.is_recommendation = 0';
 		}
 		if ( $state->args['author_id'] > 0 ) {

@@ -1,4 +1,4 @@
-import type { RecommendationPresentation } from '../types';
+import type { FreeLibrarySettings, RecommendationPresentation } from '../types';
 import { readMediaDeliveryUrl } from './mediaDeliveryUrl';
 
 interface RecommendationDestination {
@@ -20,6 +20,11 @@ const absoluteUrl = (value: unknown): string | null => {
         return null;
     return readMediaDeliveryUrl(value);
 };
+
+/** Whether this library has recommendations at all. */
+export const recommendationsAreUsed = (
+    settings: Pick<FreeLibrarySettings, 'recommendation_settings'>,
+): boolean => settings.recommendation_settings?.used !== false;
 
 /** Finite public attribution; a provider URL is not a resource destination. */
 export const getEditorialRecommendation = (item: unknown): RecommendationPresentation | null => {

@@ -6,6 +6,10 @@ interface StarRatingProps {
     rating: number;
     onChange?: (rating: number) => void;
     readOnly?: boolean;
+    /** What is rated; read out in place of the usual words. */
+    label?: string;
+    /** As high as the text around it. */
+    small?: boolean;
 }
 
 const STAR_INDEXES = [1, 2, 3, 4, 5] as const;
@@ -20,7 +24,13 @@ const ratingText = (rating: number): string =>
         rating,
     );
 
-const StarRating = ({ rating, onChange, readOnly = false }: StarRatingProps) => {
+const StarRating = ({
+    rating,
+    onChange,
+    readOnly = false,
+    label,
+    small = false,
+}: StarRatingProps) => {
     const [hoverRating, setHoverRating] = useState(0);
     const buttons = useRef<Array<HTMLButtonElement | null>>([]);
     const value = clampRating(rating);
@@ -28,17 +38,20 @@ const StarRating = ({ rating, onChange, readOnly = false }: StarRatingProps) => 
     if (readOnly) {
         return (
             <span className="inline-flex items-center gap-2">
-                <span aria-hidden="true" className="inline-flex items-center space-x-1">
+                <span
+                    aria-hidden="true"
+                    className={`inline-flex items-center ${small ? '' : 'space-x-1'}`}
+                >
                     {STAR_INDEXES.map((index) => (
                         <span
                             key={index}
-                            className={`text-2xl ${value >= index ? 'fl-text-warning' : 'fl-text-muted'}`}
+                            className={`${small ? 'text-sm leading-none' : 'text-2xl'} ${value >= index ? 'fl-text-warning' : 'fl-text-muted'}`}
                         >
                             {value >= index ? '★' : '☆'}
                         </span>
                     ))}
                 </span>
-                <span className="sr-only">{ratingText(value)}</span>
+                <span className="sr-only">{label ?? ratingText(value)}</span>
             </span>
         );
     }
@@ -70,7 +83,7 @@ const StarRating = ({ rating, onChange, readOnly = false }: StarRatingProps) => 
     return (
         <div
             role="radiogroup"
-            aria-label={__('Rating', 'free-library')}
+            aria-label={label ?? __('Rating', 'free-library')}
             tabIndex={-1}
             className="flex items-center space-x-1"
             onMouseLeave={() => setHoverRating(0)}

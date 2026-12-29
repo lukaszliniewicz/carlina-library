@@ -238,7 +238,7 @@ try {
                 decodeURIComponent(response.url()).includes('setup/presentation') &&
                 response.request().method() !== 'GET',
         ),
-        page.getByRole('button', { name: 'Save public catalogue copy', exact: true }).click(),
+        page.getByRole('button', { name: 'Save heading and description', exact: true }).click(),
     ]);
     assert.equal(presentationSave.status(), 200);
     assert.equal(

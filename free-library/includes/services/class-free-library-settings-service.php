@@ -17,6 +17,10 @@ if ( ! class_exists( 'Free_Library_Comment_Policy', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-comment-policy.php';
 }
 
+if ( ! class_exists( 'Free_Library_Ratings', false ) ) {
+	require_once __DIR__ . '/class-free-library-ratings.php';
+}
+
 /**
  * Administrator-only settings read/write boundary.
  *
@@ -47,6 +51,7 @@ final class Free_Library_Settings_Service {
 		'reading_apps_enabled'    => 'free_library_reading_apps_enabled',
 		'hide_catalogue_intro'    => 'free_library_hide_catalogue_intro',
 		'comments'                => 'free_library_comments',
+		'personal_ratings'        => 'free_library_personal_ratings',
 		'invitations_enabled'     => 'free_library_invitations_enabled',
 		'video_stream_provider'   => 'free_library_video_stream_provider',
 		'video_archive_provider'  => 'free_library_video_archive_provider',
@@ -522,6 +527,7 @@ final class Free_Library_Settings_Service {
 		$recommendation = class_exists( 'Free_Library_Recommendations' )
 			? Free_Library_Recommendations::settings()
 			: array(
+				'used'         => true,
 				'enabled'      => false,
 				'label'        => 'Editorial selection',
 				'curator_name' => '',
@@ -536,6 +542,7 @@ final class Free_Library_Settings_Service {
 			'reading_apps_enabled'    => self::truth( get_option( 'free_library_reading_apps_enabled', false ) ),
 			'hide_catalogue_intro'    => self::truth( get_option( 'free_library_hide_catalogue_intro', false ) ),
 			'comments'                => Free_Library_Comment_Policy::mode(),
+			'personal_ratings'        => Free_Library_Ratings::are_used() ? 'on' : 'off',
 			'invitations_enabled'     => self::truth( get_option( 'free_library_invitations_enabled', false ) ),
 			'video_stream_provider'   => (string) get_option( 'free_library_video_stream_provider', 'youtube' ),
 			'video_archive_provider'  => (string) get_option( 'free_library_video_archive_provider', 'google_drive' ),
@@ -813,6 +820,9 @@ final class Free_Library_Settings_Service {
 		if ( 'comments' === $key ) {
 			return is_string( $value ) && in_array( $value, Free_Library_Comment_Policy::MODES, true ) ? $value : self::error( 'invalid_settings_field', __( 'The selected comments setting is invalid.', 'free-library' ), 400 );
 		}
+		if ( 'personal_ratings' === $key ) {
+			return in_array( $value, array( 'on', 'off' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid value.', 'free-library' ), 400 );
+		}
 		if ( 'video_stream_provider' === $key ) {
 			return is_string( $value ) && in_array( $value, array( 'youtube', 'original_file' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The selected streaming provider is invalid.', 'free-library' ), 400 );
 		}
@@ -823,12 +833,12 @@ final class Free_Library_Settings_Service {
 			if ( ! is_array( $value ) ) {
 				return self::error( 'invalid_settings_field', __( 'Recommendation settings must be an object.', 'free-library' ), 400 );
 			}
-			$allowed = array( 'enabled', 'label', 'curator_name', 'show_note' );
+			$allowed = array( 'used', 'enabled', 'label', 'curator_name', 'show_note' );
 			if ( array_diff( array_keys( $value ), $allowed ) ) {
 				return self::error( 'invalid_settings_field', __( 'Recommendation settings contain an unknown field.', 'free-library' ), 400 );
 			}
 			foreach ( $value as $nested_key => $nested_value ) {
-				if ( in_array( $nested_key, array( 'enabled', 'show_note' ), true ) && ! is_bool( $nested_value ) ) {
+				if ( in_array( $nested_key, array( 'used', 'enabled', 'show_note' ), true ) && ! is_bool( $nested_value ) ) {
 					return self::error( 'invalid_settings_field', __( 'Recommendation booleans are invalid.', 'free-library' ), 400 );
 				}
 				if ( 'label' === $nested_key && ( ! is_string( $nested_value ) || self::length( $nested_value ) > 120 ) ) {

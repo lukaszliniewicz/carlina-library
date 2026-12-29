@@ -59,6 +59,17 @@ function __( $text, $domain = '' ) { // phpcs:ignore Universal.Files.SeparateFun
 function is_wp_error( $value ) {
 	return $value instanceof WP_Error; }
 /**
+ * No option is stored.
+ *
+ * @param string $name     Option.
+ * @param mixed  $fallback Answer without one.
+ * @return mixed
+ */
+function get_option( $name, $fallback = false ) {
+	unset( $name );
+	return $fallback;
+}
+/**
  * Preserve the existing writable guard and its explicit current principal input.
  *
  * @param mixed $item Current item.

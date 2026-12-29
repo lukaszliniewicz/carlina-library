@@ -321,7 +321,7 @@ export const SetupAssistant = ({ client, onUnsaved }: SetupAssistantProps) => {
             ? __('Saving…', 'free-library')
             : publicPresentationStatus === 'saved'
               ? __('Saved', 'free-library')
-              : __('Save public catalogue copy', 'free-library');
+              : __('Save heading and description', 'free-library');
 
     if (!owner.valid)
         return (
@@ -583,11 +583,11 @@ export const SetupAssistant = ({ client, onUnsaved }: SetupAssistantProps) => {
                         aria-labelledby="free-library-setup-public-presentation-heading"
                     >
                         <h3 id="free-library-setup-public-presentation-heading">
-                            {__('Public catalogue presentation', 'free-library')}
+                            {__('Catalogue heading and description', 'free-library')}
                         </h3>
                         {publicPresentationStatus === 'loading' ? (
                             <p className="free-library-setup-loading" aria-live="polite">
-                                {__('Loading the public catalogue copy…', 'free-library')}
+                                {__('Loading heading and description…', 'free-library')}
                             </p>
                         ) : (
                             <div className="free-library-setup-error" role="alert">
@@ -598,7 +598,7 @@ export const SetupAssistant = ({ client, onUnsaved }: SetupAssistantProps) => {
                                     className="button"
                                     onClick={() => void loadPublicPresentation()}
                                 >
-                                    {__('Retry public catalogue copy', 'free-library')}
+                                    {__('Try again', 'free-library')}
                                 </button>
                             </div>
                         )}
@@ -616,11 +616,11 @@ export const SetupAssistant = ({ client, onUnsaved }: SetupAssistantProps) => {
                 >
                     <fieldset disabled={publicPresentationStatus === 'saving'}>
                         <legend id="free-library-setup-public-presentation-heading">
-                            {__('Public catalogue presentation', 'free-library')}
+                            {__('Catalogue heading and description', 'free-library')}
                         </legend>
                         <p className="free-library-setup-help">
                             {__(
-                                'These values are public catalogue copy. They are deliberately separate from the private installation identity and are never filled from it automatically.',
+                                'What stands above the list of works. It is kept apart from the name of the installation and never filled in from it.',
                                 'free-library',
                             )}
                         </p>
@@ -630,7 +630,7 @@ export const SetupAssistant = ({ client, onUnsaved }: SetupAssistantProps) => {
                                 {publicPresentationStatus === 'conflict' && (
                                     <p>
                                         {__(
-                                            'Your public-copy draft is still present. Review it, then save again to retry against the newly loaded revision.',
+                                            'Your draft is still here. Look through it, then save again.',
                                             'free-library',
                                         )}
                                     </p>

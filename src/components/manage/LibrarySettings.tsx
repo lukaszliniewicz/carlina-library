@@ -1,12 +1,13 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useState } from '@wordpress/element';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Link } from 'react-router-dom';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { onThisComputerOnly, ReachGuide, withoutHttps } from '../ui/ReachNote';
-import { useSettings } from '../../contexts/SettingsContext';
+import { useChangeSettings, useSettings } from '../../contexts/SettingsContext';
 import { useManagementOwner } from '../../hooks/useManagementOwner';
 import { createLibrarySettingsClient } from '../../services/librarySettings';
 import { captureManagementOwner, validateManagementBootstrap } from '../../utils/managementSession';
+import { googleAnswer } from './settingsSections';
 import { useLibrarySettings } from './useLibrarySettings';
 import type {
     GoogleService,
@@ -29,15 +30,19 @@ const secretLabels: Record<SettingsSecret, string> = {
 };
 export default function LibrarySettings({
     onDirtyChange,
-    toSetup = false,
+    section,
     onSetUp,
+    onHighlights,
 }: {
     onDirtyChange: (dirty: boolean) => void;
-    /** Open at the setup, where the management page leads somebody new. */
-    toSetup?: boolean;
+    /** Which of the parts is shown. The others keep what was typed into them. */
+    section: string;
     onSetUp?: () => void;
+    /** Opens the highlights, for those who may choose them. */
+    onHighlights?: () => void;
 }) {
     const runtime = useSettings();
+    const changeSettings = useChangeSettings();
     const {
         rest_url: restUrl,
         rest_nonce: restNonce,
@@ -45,23 +50,10 @@ export default function LibrarySettings({
         is_logged_in: isLoggedIn,
         can_manage_settings: canManageSettings,
     } = runtime;
-    const notice = runtime.settings_notice || {};
-    const callbackFailed = Boolean(
-        notice.auth_error || notice.yt_auth_error || notice.google_oauth_migration_error,
-    );
-    const callbackSucceeded = Boolean(
-        notice.auth_success ||
-        notice.yt_auth_success ||
-        notice.deauth_success ||
-        notice.deauth_yt_success ||
-        notice.google_oauth_migrated,
-    );
+    const googled = googleAnswer(runtime.settings_notice);
     const id = useId();
-    const [section, setSection] = useState(
-        callbackFailed || callbackSucceeded ? 'google' : toSetup ? 'setup' : 'general',
-    );
-    const [setupOpened, setSetupOpened] = useState(toSetup);
-    const [presentationOpened, setPresentationOpened] = useState(false);
+    const [setupOpened, setSetupOpened] = useState(section === 'setup');
+    const [presentationOpened, setPresentationOpened] = useState(section === 'presentation');
     const [presentationDirty, setPresentationDirty] = useState(false);
     const client = useMemo(() => {
         const bootstrap = validateManagementBootstrap({
@@ -107,6 +99,24 @@ export default function LibrarySettings({
     useEffect(() => {
         if (isCurrent()) onDirtyChange(dirty);
     }, [dirty, onDirtyChange, isCurrent]);
+    // What was saved shows on the rest of this page too, not only after the next visit.
+    const values = snapshot?.values;
+    useEffect(() => {
+        if (values)
+            changeSettings({
+                personal_ratings: values.personal_ratings === 'on',
+                recommendation_settings: values.recommendation_settings,
+                hide_catalogue_intro: values.hide_catalogue_intro,
+            });
+    }, [values, changeSettings]);
+    const forgetKey = useRef(hideKey);
+    forgetKey.current = hideKey;
+    useEffect(() => {
+        if (section === 'setup') setSetupOpened(true);
+        if (section === 'presentation') setPresentationOpened(true);
+        // A key that was shown does not stay in sight behind another part.
+        return () => forgetKey.current();
+    }, [section]);
     useEffect(
         () => () => {
             onDirtyChange(false);
@@ -194,9 +204,11 @@ export default function LibrarySettings({
             )}
         </label>
     );
-    const toggle = (
-        key: keyof LibrarySettingsValues,
+    const checkbox = (
+        key: string,
         label: string,
+        checked: boolean,
+        onChange: (checked: boolean) => void,
         help?: string,
         disabled = false,
     ) => (
@@ -206,9 +218,9 @@ export default function LibrarySettings({
                     id={`${id}-${key}`}
                     type="checkbox"
                     className="mt-0.5 shrink-0"
-                    checked={Boolean(draft[key])}
+                    checked={checked}
                     disabled={disabled}
-                    onChange={(event) => change(key, event.target.checked)}
+                    onChange={(event) => onChange(event.target.checked)}
                 />
                 <span className="font-semibold fl-text-text">{label}</span>
             </span>
@@ -217,6 +229,23 @@ export default function LibrarySettings({
             )}
         </label>
     );
+    const toggle = (
+        key: keyof LibrarySettingsValues,
+        label: string,
+        help?: string,
+        disabled = false,
+    ) =>
+        checkbox(
+            key,
+            label,
+            Boolean(draft[key]),
+            (checked) => change(key, checked),
+            help,
+            disabled,
+        );
+    const recommendations = draft.recommendation_settings;
+    const changeRecommendations = (part: Partial<typeof recommendations>) =>
+        change('recommendation_settings', { ...recommendations, ...part });
     const select = (
         key: keyof LibrarySettingsValues,
         label: string,
@@ -358,23 +387,15 @@ export default function LibrarySettings({
         ['public', __('Public', 'free-library')],
         ['members_only', __('Members only', 'free-library')],
     ];
-    const sections: ReadonlyArray<readonly [string, string]> = [
-        ['general', __('General', 'free-library')],
-        ['presentation', __('Catalogue presentation', 'free-library')],
-        ['google', __('Storage & Google', 'free-library')],
-        ['encryption', __('Encryption', 'free-library')],
-        ['assistant', __('Assistants', 'free-library')],
-        ['setup', __('Installation setup', 'free-library')],
-    ];
 
     return (
         <div className="space-y-5">
-            {(callbackFailed || callbackSucceeded) && (
+            {googled && (
                 <p
-                    role={callbackFailed ? 'alert' : 'status'}
+                    role={googled === 'failed' ? 'alert' : 'status'}
                     className="rounded-lg border fl-border-border fl-bg-sunken p-4 text-sm fl-text-text"
                 >
-                    {callbackFailed
+                    {googled === 'failed'
                         ? __(
                               'Google authorization did not complete. Review the connection status and try connecting again.',
                               'free-library',
@@ -401,32 +422,6 @@ export default function LibrarySettings({
                     {__('Reload settings', 'free-library')}
                 </button>
             </div>
-            <nav
-                aria-label={__('Settings sections', 'free-library')}
-                className="flex flex-wrap gap-2"
-            >
-                {sections.map(([value, label]) => (
-                    <button
-                        type="button"
-                        key={value}
-                        disabled={busy}
-                        aria-current={section === value ? 'page' : undefined}
-                        onClick={() => {
-                            setSection(value);
-                            if (value === 'setup') setSetupOpened(true);
-                            if (value === 'presentation') setPresentationOpened(true);
-                            hideKey();
-                        }}
-                        className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-                            section === value
-                                ? 'fl-bg-action fl-text-on-action'
-                                : 'fl-bg-sunken fl-text-muted hover:fl-bg-selection'
-                        }`}
-                    >
-                        {label}
-                    </button>
-                ))}
-            </nav>
             {error && (
                 <div
                     role="alert"
@@ -511,17 +506,29 @@ export default function LibrarySettings({
                                 'Below each item, people can say what they think of it. Switched off, comments that are already there stay readable.',
                                 'free-library',
                             ),
-                            select('comments', __('Who can comment', 'free-library'), [
-                                ['open', __('Everybody who logs in', 'free-library')],
-                                [
-                                    'approval',
+                            <>
+                                {select('comments', __('Who can comment', 'free-library'), [
+                                    ['open', __('Everybody who logs in', 'free-library')],
+                                    [
+                                        'approval',
+                                        __(
+                                            'Everybody who logs in, once an editor has approved it',
+                                            'free-library',
+                                        ),
+                                    ],
+                                    ['off', __('Nobody', 'free-library')],
+                                ])}
+                                {checkbox(
+                                    'personal-ratings',
+                                    __('Let people rate works for themselves', 'free-library'),
+                                    draft.personal_ratings === 'on',
+                                    (on) => change('personal_ratings', on ? 'on' : 'off'),
                                     __(
-                                        'Everybody who logs in, once an editor has approved it',
+                                        'One to five stars, without a review. Nobody else sees them, and the catalogue can be sorted by them.',
                                         'free-library',
                                     ),
-                                ],
-                                ['off', __('Nobody', 'free-library')],
-                            ]),
+                                )}
+                            </>,
                         )}
                         {draft.invitations_enabled !== undefined &&
                             card(
@@ -555,73 +562,74 @@ export default function LibrarySettings({
                             ),
                         )}
                         {card(
-                            __('Editorial recommendations', 'free-library'),
+                            __('Recommendations', 'free-library'),
                             __(
-                                'Configure public attribution for selections made by administrators and authorized curators.',
+                                'People can recommend what is elsewhere, with a link and a word on why. Recommendations have a page of their own, apart from the catalogue. A library for oneself hardly needs them.',
                                 'free-library',
                             ),
                             <>
-                                <label
-                                    htmlFor={`${id}-recommendations-enabled`}
-                                    className="flex items-center gap-2 text-sm font-semibold"
-                                >
-                                    <input
-                                        id={`${id}-recommendations-enabled`}
-                                        type="checkbox"
-                                        checked={draft.recommendation_settings.enabled}
-                                        onChange={(event) =>
-                                            change('recommendation_settings', {
-                                                ...draft.recommendation_settings,
-                                                enabled: event.target.checked,
-                                            })
-                                        }
-                                    />
-                                    {__('Allow editorial selections', 'free-library')}
-                                </label>
-                                <div className="grid gap-5 sm:grid-cols-2">
-                                    {(['label', 'curator_name'] as const).map((key) => (
-                                        <label
-                                            key={key}
-                                            htmlFor={`${id}-recommendation-${key}`}
-                                            className="block space-y-1.5 text-sm"
-                                        >
-                                            <span className="block font-semibold">
-                                                {key === 'label'
-                                                    ? __('Public selection label', 'free-library')
-                                                    : __('Public curator name', 'free-library')}
-                                            </span>
-                                            <input
-                                                id={`${id}-recommendation-${key}`}
-                                                className={fieldClass}
-                                                maxLength={key === 'label' ? 120 : 190}
-                                                value={draft.recommendation_settings[key]}
-                                                onChange={(event) =>
-                                                    change('recommendation_settings', {
-                                                        ...draft.recommendation_settings,
-                                                        [key]: event.target.value,
-                                                    })
-                                                }
-                                            />
-                                        </label>
-                                    ))}
-                                </div>
-                                <label
-                                    htmlFor={`${id}-recommendation-show-note`}
-                                    className="flex items-center gap-2 text-sm"
-                                >
-                                    <input
-                                        id={`${id}-recommendation-show-note`}
-                                        type="checkbox"
-                                        checked={draft.recommendation_settings.show_note}
-                                        onChange={(event) =>
-                                            change('recommendation_settings', {
-                                                ...draft.recommendation_settings,
-                                                show_note: event.target.checked,
-                                            })
-                                        }
-                                    />
-                                    {__('Display editorial notes', 'free-library')}
-                                </label>
+                                {checkbox(
+                                    'recommendations-used',
+                                    __('Have recommendations in this library', 'free-library'),
+                                    recommendations.used,
+                                    (used) => changeRecommendations({ used }),
+                                    __(
+                                        'Switched off, nothing is lost: a work that was recommended stays in the catalogue as any other, and is a recommendation again when you switch this on.',
+                                        'free-library',
+                                    ),
+                                )}
+                                {recommendations.used && (
+                                    <>
+                                        {checkbox(
+                                            'recommendations-enabled',
+                                            __('Allow editorial selections', 'free-library'),
+                                            recommendations.enabled,
+                                            (enabled) => changeRecommendations({ enabled }),
+                                            __(
+                                                'Administrators and curators can then recommend in the name of the library.',
+                                                'free-library',
+                                            ),
+                                        )}
+                                        <div className="grid gap-5 sm:grid-cols-2">
+                                            {(['label', 'curator_name'] as const).map((key) => (
+                                                <label
+                                                    key={key}
+                                                    htmlFor={`${id}-recommendation-${key}`}
+                                                    className="block space-y-1.5 text-sm"
+                                                >
+                                                    <span className="block font-semibold">
+                                                        {key === 'label'
+                                                            ? __(
+                                                                  'Label of a selection',
+                                                                  'free-library',
+                                                              )
+                                                            : __(
+                                                                  'Name of the curator',
+                                                                  'free-library',
+                                                              )}
+                                                    </span>
+                                                    <input
+                                                        id={`${id}-recommendation-${key}`}
+                                                        className={fieldClass}
+                                                        maxLength={key === 'label' ? 120 : 190}
+                                                        value={recommendations[key]}
+                                                        onChange={(event) =>
+                                                            changeRecommendations({
+                                                                [key]: event.target.value,
+                                                            })
+                                                        }
+                                                    />
+                                                </label>
+                                            ))}
+                                        </div>
+                                        {checkbox(
+                                            'recommendation-show-note',
+                                            __('Display editorial notes', 'free-library'),
+                                            recommendations.show_note,
+                                            (shown) => changeRecommendations({ show_note: shown }),
+                                        )}
+                                    </>
+                                )}
                             </>,
                         )}
                         {card(
@@ -998,6 +1006,24 @@ export default function LibrarySettings({
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
                         <CataloguePresentation onDirtyChange={setPresentationDirty} />
                     </Suspense>
+                    {onHighlights && (
+                        <section className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl border fl-border-border p-5">
+                            <div className="min-w-0 flex-1 basis-80">
+                                <h3 className="text-lg font-semibold">
+                                    {__('Highlights', 'free-library')}
+                                </h3>
+                                <p className="mt-1 text-sm fl-text-muted">
+                                    {__(
+                                        'A row of works above the catalogue, chosen by the people who look after it.',
+                                        'free-library',
+                                    )}
+                                </p>
+                            </div>
+                            <button type="button" className={buttonClass} onClick={onHighlights}>
+                                {__('Manage highlights', 'free-library')}
+                            </button>
+                        </section>
+                    )}
                 </div>
             )}
             {section === 'assistant' && (

@@ -6,11 +6,13 @@ import { useState, useEffect, useRef, useCallback, useId, useMemo } from '@wordp
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import ShareModal from './modals/ShareModal';
+import { highlightsAreOn } from '../utils/highlightRecords';
 import { useSettings } from '../contexts/SettingsContext';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { canReadLibraryItemContent, getLibraryUrl, getLoginUrl } from '../utils/libraryAccess';
 import Icon from './Icon';
 import ActionPopover from './ActionPopover';
+import MyRating from './MyRating';
 import { getRecommendationDestination } from '../utils/recommendations';
 import useShareToken, { withShareTokenFragment } from '../hooks/useShareToken';
 import ReaderFormatChooser from './reader/ReaderFormatChooser';
@@ -183,6 +185,7 @@ const CurrentItemCardActions = ({
         !hideHighlightAction &&
         !isEmbedded &&
         globalSettings.is_editor_or_admin === true &&
+        highlightsAreOn(globalSettings.highlight_settings) &&
         management.highlight;
     const managementNotice = management.unavailable ? (
         <p role="status" className="mt-2 text-xs fl-text-muted">
@@ -550,6 +553,9 @@ const CurrentItemCardActions = ({
                                       ? __('Remove from My Books', 'free-library')
                                       : __('Save to My Books', 'free-library')}
                             </button>
+                        )}
+                        {!managementOnly && isLoggedIn && (
+                            <MyRating itemId={data.id} className="px-4 py-2" />
                         )}
                         {!managementOnly && canCopyLink && (
                             <button

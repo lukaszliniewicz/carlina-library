@@ -4,6 +4,7 @@ import { readItemResources } from './item-view/itemResources';
 import { getItemLanguageLabel } from './item-view/languagePresentation';
 import ItemContributors from './item-view/ItemContributors';
 import ItemCardActions from './ItemCardActions';
+import MyRating from './MyRating';
 import { catalogueReturnPath } from '../utils/catalogueNavigation';
 import { useInitialViewReady } from '../hooks/useInitialViewReady';
 import { useId, useMemo, useRef, useState, useEffect } from '@wordpress/element';
@@ -361,7 +362,7 @@ const ItemView = () => {
                     {itemSlug && (
                         <button
                             onClick={() => openModal('share')}
-                            className="button button-small fl-item-toolbar-button flex items-center gap-1 fl-bg-selection fl-text-link hover:fl-bg-selection"
+                            className="button button-small fl-item-toolbar-button flex items-center gap-1"
                         >
                             <Icon name="share" />
                             {__('Share', 'free-library')}
@@ -398,6 +399,7 @@ const ItemView = () => {
                             readingLayout ? <ItemCoverThumb cover={coverPresentation} /> : undefined
                         }
                     />
+                    <MyRating itemId={item.id} className="mt-4" />
                 </div>
 
                 {/* A book's page reads from one panel under its title. */}

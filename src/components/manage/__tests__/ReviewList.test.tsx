@@ -17,7 +17,7 @@ const SOURCE = '11111111-1111-4111-8111-111111111111';
 // The first test loads the whole screen, which takes a while on a busy machine.
 jest.setTimeout(30_000);
 
-const mockSettings = {
+const mockSettings: Record<string, unknown> = {
     rest_url: 'https://library.test/wp-json/fl/v1/',
     rest_nonce: 'nonce',
     catalogue_visibility: 'members_only',
@@ -426,10 +426,27 @@ test('a work from a list shows its details, and nothing about files', async () =
 
     await tick('fl-tick-page');
     const offered = [...host.querySelectorAll('[role="region"] button')].map(named);
-    expect(offered).toEqual(['Add to the catalogue', 'Add as drafts', 'Skip', 'Clear']);
+    expect(offered).toEqual(['Add as drafts', 'Add to the catalogue', 'Skip', 'Clear']);
     await press('Edit: Work 1');
     expect(host.textContent).not.toContain('Use the file name');
     expect(host.textContent).toContain('Go back to what the list says');
+});
+
+test('in a library of one’s own, going straight into the catalogue comes first', async () => {
+    mockSettings.own_use = true;
+    try {
+        await show(new Server([work(1, {}), work(2, {})]));
+        const all = [...host.querySelectorAll('button')].map(named);
+        expect(all.indexOf('Add all 2 to the catalogue')).toBeGreaterThan(-1);
+        expect(all.indexOf('Add all 2 to the catalogue')).toBeLessThan(
+            all.indexOf('Add all 2 as drafts'),
+        );
+        await tick('fl-tick-page');
+        const offered = [...host.querySelectorAll('[role="region"] button')].map(named);
+        expect(offered.slice(0, 2)).toEqual(['Add to the catalogue', 'Add as drafts']);
+    } finally {
+        delete mockSettings.own_use;
+    }
 });
 
 test('the credit names the authors, else the editors or translators, and the others follow', async () => {
@@ -583,7 +600,7 @@ test('everything that was found can go straight into the catalogue', async () =>
     expect(mockConfirm).toHaveBeenLastCalledWith(
         expect.objectContaining({
             message: expect.stringContaining(
-                'Add 512 works to the catalogue? Everybody who logs in can then find them',
+                'Add 512 works to the catalogue? They are then in the catalogue, for everybody',
             ),
         }),
     );
@@ -615,7 +632,8 @@ test('every draft can be published with one button, also those still to come', a
     await press('Publish all 59 drafts');
     expect(mockConfirm).toHaveBeenLastCalledWith(
         expect.objectContaining({
-            message: 'Publish 59 works? Everybody who logs in can then find them in the catalogue.',
+            message:
+                'Publish 59 works? They are then in the catalogue, for everybody with an account here.',
         }),
     );
     expect(sent()[0]?.data).toMatchObject({ action: 'publish', all: { filter: 'added' } });
@@ -1070,7 +1088,8 @@ test('drafts are published after a question that says who will find them', async
     await press('Publish');
     expect(mockConfirm).toHaveBeenCalledWith(
         expect.objectContaining({
-            message: 'Publish 2 works? Everybody who logs in can then find them in the catalogue.',
+            message:
+                'Publish 2 works? They are then in the catalogue, for everybody with an account here.',
         }),
     );
     // The one that is published already and the one that was there before are not sent.

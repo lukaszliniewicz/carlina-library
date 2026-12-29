@@ -18,8 +18,9 @@ jest.mock('react-router-dom', () => {
     Object.assign(globalThis, { TextEncoder });
     return jest.requireActual('react-router-dom');
 });
+let mockRecommendations: { used: boolean } | undefined;
 jest.mock('../../contexts/SettingsContext', () => ({
-    useSettings: () => ({ is_logged_in: true }),
+    useSettings: () => ({ is_logged_in: true, recommendation_settings: mockRecommendations }),
 }));
 jest.mock('../appearance/AppearanceControl', () => ({ __esModule: true, default: () => null }));
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -51,6 +52,31 @@ test('item routes inherit the shared Library menu with My Library immediately af
     } finally {
         act(() => root.unmount());
         host.remove();
+    }
+});
+
+test.each([
+    [undefined, true],
+    [{ used: true }, true],
+    [{ used: false }, false],
+])('the menu leads to recommendations where the library has them: %j', (stored, shown) => {
+    mockRecommendations = stored;
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    try {
+        act(() =>
+            root.render(
+                <MemoryRouter>
+                    <LibraryLayout />
+                </MemoryRouter>,
+            ),
+        );
+        const labels = [...host.querySelectorAll('nav a')].map((link) => link.textContent);
+        expect(labels.includes('Recommendations')).toBe(shown);
+        expect(labels).toContain('Collections');
+    } finally {
+        mockRecommendations = undefined;
+        act(() => root.unmount());
     }
 });
 

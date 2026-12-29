@@ -68,16 +68,19 @@ function WorkspaceNavigation({
                 )}
                 <Link
                     to={catalogueDestination}
-                    className={`mt-1 flex h-9 items-center rounded px-2 text-sm font-medium fl-text-muted transition-colors hover:fl-bg-sunken hover:fl-text-text ${
+                    className={`mt-1 flex h-10 items-center rounded px-2 text-sm font-bold fl-text-link transition-colors hover:fl-bg-sunken ${
                         isCollapsed ? 'gap-3 lg:justify-center lg:gap-0' : 'gap-3'
                     }`}
                     title={__('Back to catalogue', 'free-library')}
                 >
-                    <Icon name="book-alt" className="flex-shrink-0 text-base" />
+                    <Icon
+                        name="arrow-left-alt"
+                        className="flex-shrink-0 text-base rtl:-scale-x-100"
+                    />
                     <span
                         className={`${isCollapsed ? 'lg:hidden' : ''} min-w-0 flex-1 truncate text-start`}
                     >
-                        {__('Catalogue', 'free-library')}
+                        {__('Back to catalogue', 'free-library')}
                     </span>
                 </Link>
             </div>
@@ -139,17 +142,26 @@ export function WorkspaceSidebar(props: WorkspaceSidebarProps) {
     };
     return (
         <>
-            <button
-                type="button"
-                onClick={() => setIsDrawerOpen(true)}
-                aria-haspopup="dialog"
-                aria-expanded={isDrawerOpen}
-                className="inline-flex min-h-11 max-w-full flex-shrink-0 items-center gap-2 self-start rounded-lg border fl-border-border fl-bg-surface px-3 text-sm font-semibold fl-text-link lg:hidden"
-            >
-                <Icon name="menu-alt" className="text-lg" />
-                {__('My Library', 'free-library')}
-                <Icon name="arrow-down-alt2" className="text-sm" />
-            </button>
+            <div className="flex flex-shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:hidden">
+                <button
+                    type="button"
+                    onClick={() => setIsDrawerOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={isDrawerOpen}
+                    className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border fl-border-border fl-bg-surface px-3 text-sm font-semibold fl-text-link"
+                >
+                    <Icon name="menu-alt" className="text-lg" />
+                    {__('My Library', 'free-library')}
+                    <Icon name="arrow-down-alt2" className="text-sm" />
+                </button>
+                <Link
+                    to={props.catalogueDestination}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-bold fl-text-link hover:underline"
+                >
+                    <Icon name="arrow-left-alt" className="text-base rtl:-scale-x-100" />
+                    {__('Back to catalogue', 'free-library')}
+                </Link>
+            </div>
             <aside
                 aria-label={__('Library workspace', 'free-library')}
                 className={`relative hidden min-h-0 flex-shrink-0 flex-col overflow-hidden rounded-lg border fl-border-border fl-bg-surface shadow-sm lg:flex ${isCollapsed ? 'lg:w-16' : 'lg:w-[var(--free-library-workspace-sidebar-width)]'}`}

@@ -268,24 +268,21 @@ export const publicPresentationErrorMessage = (
     const status = candidate?.status ?? candidate?.data?.status;
     if (status === 401 || status === 403) {
         return __(
-            'You are not allowed to manage public catalogue copy on this site.',
+            'You may not change the heading and description of this catalogue.',
             'free-library',
         );
     }
     if (isPublicPresentationConflict(error)) {
         return __(
-            'The public catalogue copy changed in another session. The current revision was reloaded; review your draft and retry.',
+            'The heading and description were changed elsewhere in the meantime. What is stored now has been loaded.',
             'free-library',
         );
     }
     if (operation === 'save') {
         return __(
-            'The public catalogue copy could not be saved. Review the fields and try again.',
+            'The heading and description could not be saved. Look through the fields and try again.',
             'free-library',
         );
     }
-    return __(
-        'The setup assistant could not load the public catalogue copy. Please retry.',
-        'free-library',
-    );
+    return __('The heading and description could not be loaded. Please try again.', 'free-library');
 };

@@ -100,12 +100,7 @@ const CommentsSection = ({ itemId }: { itemId: number }) => {
                 ) : (
                     <div className="text-center py-8 fl-text-muted fl-bg-sunken rounded-lg">
                         <Icon name="format-chat" className="text-4xl mb-2 opacity-50" />
-                        <p>
-                            {__(
-                                'No comments yet. Be the first to share your thoughts!',
-                                'free-library',
-                            )}
-                        </p>
+                        <p>{__('No comments yet.', 'free-library')}</p>
                     </div>
                 )}
             </div>

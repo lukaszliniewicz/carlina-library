@@ -9,15 +9,17 @@ import AuthorManager from './manage/AuthorManager';
 import ModerationQueue from './manage/ModerationQueue';
 import QuickFiltersManager from './manage/QuickFiltersManager';
 import { useSettings } from '../contexts/SettingsContext';
-import Icon from './Icon';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { SINGLE } from './manage/reviewWording';
 import { REVIEW_KEYS } from './manage/translations/reviewRoute';
 import { SOURCES_KEYS } from './manage/sources/reviewPlace';
 import { FILES_KEYS } from './manage/files/filesPlace';
 import { DOCTOR_KEYS } from './manage/doctor/doctorPlace';
+import { highlightsAreOn } from '../utils/highlightRecords';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { primaryButtonClass } from './ui/buttonStyles';
+import ManageMenu, { type ManageSection } from './manage/ManageMenu';
+import { openingSection, settingsSections } from './manage/settingsSections';
 
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
@@ -40,6 +42,7 @@ const Manage = () => {
     /** The settings of this page are from before the setup that was finished on it. */
     const [setUp, setSetUp] = useState(false);
     const [showHighlights, setShowHighlights] = useState(false);
+    const toSetup = params.get('section') === 'setup';
     // Set by the Translations and Sources tabs: whether they may be left, asking first about
     // unsaved corrections.
     const screenLeave = useRef<(() => Promise<boolean>) | null>(null);
@@ -47,6 +50,11 @@ const Manage = () => {
     const [screenDirty, setScreenDirty] = useState(false);
     const { confirm } = useNotifications();
     const settings = useSettings();
+    // Not in the address: a section that is left keeps its unsaved changes, and an address would ask.
+    const [settingsSection, setSettingsSection] = useState(() =>
+        openingSection(settings.settings_notice, toSetup),
+    );
+    const highlightsOn = highlightsAreOn(settings.highlight_settings);
     const isEditorOrAdmin = settings?.is_editor_or_admin;
     const canManageSettings = Boolean(settings.can_manage_settings);
     const canReviewTranslations = settings.translation_review?.access === true;
@@ -57,43 +65,90 @@ const Manage = () => {
         id: 'translations',
         label: SINGLE.Translations(),
         icon: 'translation',
+        group: 'work' as const,
     };
     // For people who look after sources or translations and nothing else here.
-    const ownTabs = [
+    const ownTabs: ManageSection[] = [
         ...(canManageSources
-            ? [{ id: 'sources', label: __('Sources', 'free-library'), icon: 'folder' }]
+            ? [
+                  {
+                      id: 'sources',
+                      label: __('Sources', 'free-library'),
+                      icon: 'folder',
+                      group: 'work' as const,
+                  },
+              ]
             : []),
         ...(canManageFiles
-            ? [{ id: 'files', label: __('Files', 'free-library'), icon: 'database' }]
+            ? [
+                  {
+                      id: 'files',
+                      label: __('Files', 'free-library'),
+                      icon: 'database',
+                      group: 'work' as const,
+                  },
+              ]
             : []),
         ...(canReviewTranslations ? [translationsTab] : []),
     ];
-    const tabs = !hasFullManageAccess
+    const tabs: ManageSection[] = !hasFullManageAccess
         ? ownTabs
         : [
-              ...(canManageSettings
-                  ? [
-                        {
-                            id: 'settings',
-                            label: __('Settings', 'free-library'),
-                            icon: 'admin-generic',
-                        },
-                    ]
-                  : []),
-              { id: 'moderation', label: __('Moderation', 'free-library'), icon: 'shield' },
-              { id: 'types', label: __('Item Types', 'free-library'), icon: 'networking' },
-              { id: 'categories', label: __('Categories', 'free-library'), icon: 'category' },
-              { id: 'authors', label: __('Authors', 'free-library'), icon: 'businessman' },
-              { id: 'collections', label: __('Collections', 'free-library'), icon: 'portfolio' },
-              { id: 'filters', label: __('Quick Filters', 'free-library'), icon: 'filter' },
+              {
+                  id: 'moderation',
+                  label: __('Moderation', 'free-library'),
+                  icon: 'shield',
+                  group: 'work',
+              },
+              ...ownTabs,
               // For editors, as the server has it: somebody who only changes settings is refused there.
               ...(isEditorOrAdmin
                   ? [
-                        { id: 'links', label: __('Links', 'free-library'), icon: 'admin-links' },
                         {
                             id: 'doctor',
                             label: __('Library Doctor', 'free-library'),
                             icon: 'stethoscope',
+                            group: 'work' as const,
+                        },
+                    ]
+                  : []),
+              {
+                  id: 'collections',
+                  label: __('Collections', 'free-library'),
+                  icon: 'portfolio',
+                  group: 'catalogue',
+              },
+              {
+                  id: 'authors',
+                  label: __('Authors', 'free-library'),
+                  icon: 'businessman',
+                  group: 'catalogue',
+              },
+              {
+                  id: 'categories',
+                  label: __('Categories', 'free-library'),
+                  icon: 'category',
+                  group: 'catalogue',
+              },
+              {
+                  id: 'types',
+                  label: __('Item Types', 'free-library'),
+                  icon: 'networking',
+                  group: 'catalogue',
+              },
+              {
+                  id: 'filters',
+                  label: __('Quick Filters', 'free-library'),
+                  icon: 'filter',
+                  group: 'catalogue',
+              },
+              ...(isEditorOrAdmin
+                  ? [
+                        {
+                            id: 'links',
+                            label: __('Links', 'free-library'),
+                            icon: 'admin-links',
+                            group: 'catalogue' as const,
                         },
                     ]
                   : []),
@@ -104,10 +159,20 @@ const Manage = () => {
                             id: 'people',
                             label: __('People', 'free-library'),
                             icon: 'admin-users',
+                            group: 'library' as const,
                         },
                     ]
                   : []),
-              ...ownTabs,
+              ...(canManageSettings
+                  ? [
+                        {
+                            id: 'settings',
+                            label: __('Settings', 'free-library'),
+                            icon: 'admin-generic',
+                            group: 'library' as const,
+                        },
+                    ]
+                  : []),
           ];
     const selectedTab = tabs.some((tab) => tab.id === activeTab)
         ? activeTab
@@ -139,17 +204,11 @@ const Manage = () => {
     }, [confirm, settingsDirty]);
     useLeaveGuard(confirmLeave, settingsDirty || screenDirty);
 
-    // In a narrow column the bar scrolls sideways, and an address can name a tab beyond its edge.
-    const tabBar = useRef<HTMLElement>(null);
+    // The settings open where they always do, unless somebody is led to the setup.
     useEffect(() => {
-        const bar = tabBar.current;
-        const tab = bar?.querySelector('[aria-current="page"]');
-        if (!bar || !tab) return;
-        const outer = bar.getBoundingClientRect();
-        const inner = tab.getBoundingClientRect();
-        if (inner.left < outer.left || inner.right > outer.right)
-            bar.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2;
-    }, [selectedTab]);
+        if (selectedTab !== 'settings') setSettingsSection('general');
+        else if (toSetup) setSettingsSection('setup');
+    }, [selectedTab, toSetup]);
 
     if (!tabs.length)
         return (
@@ -198,7 +257,7 @@ const Manage = () => {
                         </p>
                     )}
                 </div>
-                {isEditorOrAdmin && (
+                {isEditorOrAdmin && highlightsOn && (
                     <button
                         type="button"
                         onClick={() => setShowHighlights(true)}
@@ -238,124 +297,128 @@ const Manage = () => {
                     </section>
                 )}
 
-            {/* Elegant Tab Navigation, left out when there is only the one tab */}
-            <div className="border-b fl-border-border mb-8" hidden={tabs.length < 2}>
-                <nav
-                    ref={tabBar}
-                    className="-mb-px flex space-x-8 overflow-x-auto scrollbar-hide"
-                    aria-label={__('Tabs', 'free-library')}
-                >
-                    {tabs.map((tab) => {
-                        const isActive = selectedTab === tab.id;
-                        return (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                aria-current={selectedTab === tab.id ? 'page' : undefined}
-                                onClick={() => changeTab(tab.id)}
-                                className={`
-                                    group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap transition-colors duration-200
-                                    ${
-                                        isActive
-                                            ? 'fl-border-action fl-text-link'
-                                            : 'border-transparent fl-text-muted hover:fl-text-text hover:fl-border-control-border'
-                                    }
-                                `}
-                            >
-                                <Icon
-                                    name={tab.icon}
-                                    className={`mr-2.5 text-lg ${isActive ? 'fl-text-link' : 'fl-text-muted group-hover:fl-text-muted'}`}
-                                />
-                                {tab.label}
-                            </button>
-                        );
-                    })}
-                </nav>
-            </div>
-
-            {/* Content Area */}
-            <div className="animate-fade-in min-h-[500px]">
-                {selectedTab === 'moderation' && (
-                    <>
-                        {isEditorOrAdmin && (
-                            <Suspense fallback={null}>
-                                <WaitingEditions />
-                            </Suspense>
-                        )}
-                        <ModerationQueue />
-                        {isEditorOrAdmin && (
-                            <Suspense fallback={null}>
-                                <PendingComments />
-                            </Suspense>
-                        )}
-                    </>
-                )}
-
-                {selectedTab === 'types' && <TypeManager />}
-
-                {selectedTab === 'categories' && <CategoryManager />}
-
-                {selectedTab === 'authors' && (
-                    <AuthorManager
-                        lookFor={(params.get('q') ?? '').slice(0, 100)}
-                        compare={(params.get('merge') ?? '').split(',')}
+            <div
+                className={
+                    tabs.length > 1
+                        ? 'lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10'
+                        : undefined
+                }
+            >
+                {tabs.length > 1 && (
+                    <ManageMenu
+                        sections={tabs}
+                        selected={selectedTab}
+                        onSelect={(tab) => void changeTab(tab)}
+                        {...(selectedTab === 'settings' && {
+                            parts: settingsSections(),
+                            part: settingsSection,
+                            onSelectPart: setSettingsSection,
+                        })}
                     />
                 )}
+                <div className="animate-fade-in min-h-[500px] min-w-0">
+                    {selectedTab === 'moderation' && (
+                        <>
+                            {isEditorOrAdmin && (
+                                <Suspense fallback={null}>
+                                    <WaitingEditions />
+                                </Suspense>
+                            )}
+                            <ModerationQueue />
+                            {isEditorOrAdmin && (
+                                <Suspense fallback={null}>
+                                    <PendingComments />
+                                </Suspense>
+                            )}
+                        </>
+                    )}
 
-                {selectedTab === 'collections' && <CollectionManager />}
+                    {selectedTab === 'types' && <TypeManager />}
 
-                {selectedTab === 'filters' && <QuickFiltersManager />}
+                    {selectedTab === 'categories' && <CategoryManager />}
 
-                {selectedTab === 'links' && (
-                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <LinksManager />
-                    </Suspense>
-                )}
-
-                {selectedTab === 'people' && (
-                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <PeopleManager invitations={settings.invitations === true} />
-                    </Suspense>
-                )}
-
-                {selectedTab === 'doctor' && (
-                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <LibraryDoctor />
-                    </Suspense>
-                )}
-
-                {selectedTab === 'sources' && canManageSources && (
-                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <SourcesManager leaveGuard={screenLeave} onDirtyChange={setScreenDirty} />
-                    </Suspense>
-                )}
-
-                {selectedTab === 'files' && canManageFiles && (
-                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <FilesManager />
-                    </Suspense>
-                )}
-
-                {selectedTab === 'translations' && canReviewTranslations && (
-                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <TranslationsManager
-                            leaveGuard={screenLeave}
-                            onDirtyChange={setScreenDirty}
+                    {selectedTab === 'authors' && (
+                        <AuthorManager
+                            lookFor={(params.get('q') ?? '').slice(0, 100)}
+                            compare={(params.get('merge') ?? '').split(',')}
                         />
-                    </Suspense>
-                )}
+                    )}
 
-                {selectedTab === 'settings' && canManageSettings && (
-                    <Suspense
-                        fallback={<LoadingStatus label={__('Loading settings…', 'free-library')} />}
-                    >
-                        <LibrarySettings
-                            onDirtyChange={setSettingsDirty}
-                            toSetup={params.get('section') === 'setup'}
-                            onSetUp={() => setSetUp(true)}
-                        />
-                    </Suspense>
-                )}
+                    {selectedTab === 'collections' && <CollectionManager />}
+
+                    {selectedTab === 'filters' && <QuickFiltersManager />}
+
+                    {selectedTab === 'links' && (
+                        <Suspense
+                            fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}
+                        >
+                            <LinksManager />
+                        </Suspense>
+                    )}
+
+                    {selectedTab === 'people' && (
+                        <Suspense
+                            fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}
+                        >
+                            <PeopleManager invitations={settings.invitations === true} />
+                        </Suspense>
+                    )}
+
+                    {selectedTab === 'doctor' && (
+                        <Suspense
+                            fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}
+                        >
+                            <LibraryDoctor />
+                        </Suspense>
+                    )}
+
+                    {selectedTab === 'sources' && canManageSources && (
+                        <Suspense
+                            fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}
+                        >
+                            <SourcesManager
+                                leaveGuard={screenLeave}
+                                onDirtyChange={setScreenDirty}
+                            />
+                        </Suspense>
+                    )}
+
+                    {selectedTab === 'files' && canManageFiles && (
+                        <Suspense
+                            fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}
+                        >
+                            <FilesManager />
+                        </Suspense>
+                    )}
+
+                    {selectedTab === 'translations' && canReviewTranslations && (
+                        <Suspense
+                            fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}
+                        >
+                            <TranslationsManager
+                                leaveGuard={screenLeave}
+                                onDirtyChange={setScreenDirty}
+                            />
+                        </Suspense>
+                    )}
+
+                    {selectedTab === 'settings' && canManageSettings && (
+                        <Suspense
+                            fallback={
+                                <LoadingStatus label={__('Loading settings…', 'free-library')} />
+                            }
+                        >
+                            <LibrarySettings
+                                onDirtyChange={setSettingsDirty}
+                                section={settingsSection}
+                                onSetUp={() => setSetUp(true)}
+                                {...(isEditorOrAdmin && {
+                                    onHighlights: () => setShowHighlights(true),
+                                })}
+                            />
+                        </Suspense>
+                    )}
+                </div>
             </div>
             {showHighlights && (
                 <Suspense

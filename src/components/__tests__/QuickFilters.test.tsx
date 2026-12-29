@@ -33,6 +33,7 @@ const baseFilters: CatalogueFilterState = {
     language: '',
     contentLanguage: 'en',
     includeRecommendations: false,
+    drafts: '',
 };
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;

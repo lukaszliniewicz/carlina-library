@@ -205,5 +205,5 @@ test('compact catalogue cards keep the Embed action the caller passes', () => {
 
 test('the draft badge appears on the compact cards the drafts tab uses', () => {
     renderCompactCard({ context: 'draft' });
-    expect(host.textContent).toContain('DRAFT');
+    expect(host.textContent).toContain('Draft');
 });

@@ -160,6 +160,27 @@ check(
 $downgraded = Free_Library_Recommendations::prepare_storage( array( 'recommendation_kind' => 'community' ), $item );
 check( ! isset( $downgraded['extra_data']['recommendation_v1'] ) && $downgraded['extra_data']['custom'] === 'preserve', 'explicit downgrade removes only provenance envelope' );
 check( Free_Library_Recommendations::project( array( 'id' => 1 ), array( 'is_recommendation' => false ) ) === array( 'id' => 1 ), 'non-recommendation DTOs remain unchanged' );
+
+// Where recommendations are switched off, nothing shows one, nobody makes one, and what is stored stays.
+$GLOBALS['editorial_options'][ Free_Library_Recommendations::OPTION_NAME ]['used'] = false;
+check( error_is( Free_Library_Recommendations::validate_write( array( 'is_recommendation' => 1 ) ), 'recommendations_off' ), 'a new recommendation is refused' );
+check( error_is( Free_Library_Recommendations::validate_write( $claim ), 'recommendations_off' ), 'so is an editorial one' );
+check( error_is( Free_Library_Recommendations::validate_write( $forged ), 'reserved_recommendation_metadata' ), 'provenance still cannot be forged' );
+$form = array(
+	'title'               => 'Changed',
+	'is_recommendation'   => '0',
+	'recommendation_kind' => 'community',
+);
+check( true === Free_Library_Recommendations::validate_write( $form, $item ), 'the form, which does not know of the recommendation, can be saved' );
+$kept = Free_Library_Recommendations::prepare_storage( $form, $item );
+check( ! array_key_exists( 'is_recommendation', $kept ) && $kept['extra_data']['recommendation_v1'] === $item['extra_data']['recommendation_v1'], 'and leaves it as it is' );
+$plain = Free_Library_Recommendations::project( $item + array( 'submitter' => 'Somebody' ), $item, true );
+check( false === $plain['is_recommendation'] && 'Somebody' === $plain['submitter'] && ! isset( $plain['recommendation'], $plain['recommendation_kind'] ) && ! isset( $plain['extra_data']['recommendation_v1'] ), 'the work is shown as any other' );
+check( 0 === Free_Library_Recommendations::project( array( 'is_recommendation' => 1 ), $item, true )['is_recommendation'], 'in the kind of number that was there' );
+$GLOBALS['editorial_caps'] = array();
+check( error_is( Free_Library_Recommendations::validate_write( array( 'title' => 'Hijacked' ), $item ), 'editorial_recommendation_forbidden' ), 'whoever may not curate still may not change it' );
+check( false === Free_Library_Recommendations::settings()['used'] && true === Free_Library_Recommendations::sanitize_settings( array() )['used'] && false === Free_Library_Recommendations::sanitize_settings( array( 'used' => false ) )['used'], 'the switch is read and kept' );
+
 $source = file_get_contents( __DIR__ . '/../free-library/includes/services/class-free-library-item-write-service.php' );
 check( substr_count( $source, 'Free_Library_Recommendations::validate_write' ) >= 4 && strpos( $source, 'Free_Library_Recommendations::prepare_storage' ) !== false, 'canonical create/update and storage boundary are wired' );
 echo "Editorial recommendation runtime tests passed ({$checks} assertions).\n";

@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Installation_Context', false ) ) {
+	require_once __DIR__ . '/class-free-library-installation-context.php';
+}
+
 /** Own curation authority, protected provenance and redacted recommendations. */
 final class Free_Library_Recommendations {
 	const META_KEY    = 'recommendation_v1';
@@ -31,13 +35,14 @@ final class Free_Library_Recommendations {
 	/**
 	 * Read public configuration without exposing private installation identity.
 	 *
-	 * @return array{enabled:bool,label:string,curator_name:string,show_note:bool}
+	 * @return array{used:bool,enabled:bool,label:string,curator_name:string,show_note:bool}
 	 */
 	public static function settings() {
 		$raw   = get_option( self::OPTION_NAME, array() );
 		$raw   = is_array( $raw ) ? $raw : array();
 		$label = self::text( $raw['label'] ?? '', 120 );
 		return array(
+			'used'         => self::are_used(),
 			'enabled'      => self::truth( $raw['enabled'] ?? false ),
 			'label'        => $label ? $label : __( 'Editorial selection', 'free-library' ),
 			'curator_name' => self::text( $raw['curator_name'] ?? '', 190 ),
@@ -49,16 +54,30 @@ final class Free_Library_Recommendations {
 	 * Sanitize configuration for the administrator-only Settings API writer.
 	 *
 	 * @param mixed $raw Submitted settings.
-	 * @return array{enabled:bool,label:string,curator_name:string,show_note:bool}
+	 * @return array{used:bool,enabled:bool,label:string,curator_name:string,show_note:bool}
 	 */
 	public static function sanitize_settings( $raw ) {
 		$raw = is_array( $raw ) ? $raw : array();
 		return array(
+			'used'         => self::truth( $raw['used'] ?? true ),
 			'enabled'      => self::truth( $raw['enabled'] ?? false ),
 			'label'        => self::text( $raw['label'] ?? '', 120 ),
 			'curator_name' => self::text( $raw['curator_name'] ?? '', 190 ),
 			'show_note'    => self::truth( $raw['show_note'] ?? false ),
 		);
+	}
+
+	/**
+	 * Whether this library has recommendations at all.
+	 *
+	 * Where it does not, what was recommended earlier is shown as any other work, nothing new can be recommended, and the
+	 * stored recommendation is kept for the day somebody switches them on again.
+	 *
+	 * @return bool
+	 */
+	public static function are_used(): bool {
+		$raw = get_option( self::OPTION_NAME, array() );
+		return is_array( $raw ) && array_key_exists( 'used', $raw ) ? self::truth( $raw['used'] ) : ! Free_Library_Installation_Context::is_for_own_use();
 	}
 
 	/**
@@ -133,7 +152,15 @@ final class Free_Library_Recommendations {
 			}
 		}
 		$old_kind = self::kind( $existing );
-		$kind     = $data['recommendation_kind'] ?? $old_kind;
+		if ( ! self::are_used() ) {
+			if ( self::truth( $data['is_recommendation'] ?? false ) || 'editorial' === ( $data['recommendation_kind'] ?? '' ) ) {
+				return self::error( 'recommendations_off', 'Recommendations are switched off in this library.', 409 );
+			}
+			return 'editorial' !== $old_kind || self::can_curate()
+				? true
+				: self::error( 'editorial_recommendation_forbidden', 'Editorial selections require curation permission.', 403 );
+		}
+		$kind = $data['recommendation_kind'] ?? $old_kind;
 		if ( ! is_string( $kind ) || ! in_array( $kind, array( 'community', 'editorial' ), true ) ) {
 			return self::error( 'invalid_recommendation_kind', 'Recommendation kind must be community or editorial.', 400 );
 		}
@@ -178,6 +205,12 @@ final class Free_Library_Recommendations {
 	 * @return array<array-key,mixed>
 	 */
 	public static function prepare_storage( array $data, $existing = null ) {
+		if ( ! self::are_used() ) {
+			// Nobody saw that it is a recommendation, so nobody meant to change that.
+			foreach ( array( 'is_recommendation', 'recommendation_kind', 'recommendation_provider_name', 'recommendation_provider_url', 'recommendation_editorial_note' ) as $field ) {
+				unset( $data[ $field ] );
+			}
+		}
 		$extra = array_key_exists( 'extra_data', $data ) ? self::extra( $data ) : self::extra( $existing );
 		unset( $extra[ self::META_KEY ] );
 		$kind = $data['recommendation_kind'] ?? self::kind( $existing );
@@ -263,7 +296,11 @@ final class Free_Library_Recommendations {
 	 */
 	public static function project( array $data, $item, $editable = false ) {
 		$record = (array) $item;
-		if ( ! self::truth( $record['is_recommendation'] ?? false ) ) {
+		$used   = self::are_used();
+		if ( ! $used && ! empty( $data['is_recommendation'] ) ) {
+			$data['is_recommendation'] = is_bool( $data['is_recommendation'] ) ? false : 0;
+		}
+		if ( ! $used || ! self::truth( $record['is_recommendation'] ?? false ) ) {
 			if ( isset( $data['extra_data'] ) && is_array( $data['extra_data'] ) ) {
 				unset( $data['extra_data'][ self::META_KEY ] );
 			}

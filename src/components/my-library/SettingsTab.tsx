@@ -45,7 +45,7 @@ export default function SettingsTab({
                                 <span className="font-medium">{__('Public', 'free-library')}</span>
                                 <p className="text-xs fl-text-muted">
                                     {__(
-                                        'Anyone can view your library bookmarks and contributions.',
+                                        'Whoever can open this library sees your saved books and what you added.',
                                         'free-library',
                                     )}
                                 </p>

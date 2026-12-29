@@ -24,6 +24,7 @@ jest.mock('react-router-dom', () => {
     return jest.requireActual('react-router-dom');
 });
 jest.mock('../ItemCardActions', () => ({ __esModule: true, default: () => null }));
+jest.mock('../MyRating', () => ({ MyStars: () => null }));
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;

@@ -98,7 +98,8 @@ interface TypeStepProps {
     selectedTypeId: string | number;
     onSelect: (id: number) => void;
     isRecommendation: boolean;
-    setIsRecommendation: (val: boolean) => void;
+    /** Missing where the library has no recommendations. */
+    setIsRecommendation?: ((val: boolean) => void) | undefined;
 }
 
 const TypeStep = ({
@@ -160,31 +161,33 @@ const TypeStep = ({
             </p>
 
             {/* Recommendation Toggle - Styled as a callout */}
-            <button
-                type="button"
-                aria-pressed={isRecommendation}
-                className={`mb-8 p-4 border rounded-lg transition-colors duration-200 cursor-pointer flex items-start gap-4 w-full text-left ${isRecommendation ? 'fl-bg-warning-surface fl-border-border shadow-sm' : 'fl-bg-sunken fl-border-border hover:fl-bg-sunken'}`}
-                onClick={() => setIsRecommendation(!isRecommendation)}
-            >
-                <div
-                    className={`mt-1 w-5 h-5 rounded border flex items-center justify-center ${isRecommendation ? 'bg-amber-500 border-amber-500 text-white' : 'fl-bg-surface fl-border-control-border'}`}
+            {setIsRecommendation && (
+                <button
+                    type="button"
+                    aria-pressed={isRecommendation}
+                    className={`mb-8 p-4 border rounded-lg transition-colors duration-200 cursor-pointer flex items-start gap-4 w-full text-left ${isRecommendation ? 'fl-bg-warning-surface fl-border-border shadow-sm' : 'fl-bg-sunken fl-border-border hover:fl-bg-sunken'}`}
+                    onClick={() => setIsRecommendation(!isRecommendation)}
                 >
-                    {isRecommendation && <Icon name="yes" className="text-sm" />}
-                </div>
-                <div>
-                    <span
-                        className={`block font-bold ${isRecommendation ? 'fl-text-warning' : 'fl-text-text'}`}
+                    <div
+                        className={`mt-1 w-5 h-5 rounded border flex items-center justify-center ${isRecommendation ? 'bg-amber-500 border-amber-500 text-white' : 'fl-bg-surface fl-border-control-border'}`}
                     >
-                        {__('This is a Recommendation', 'free-library')}
-                    </span>
-                    <span className="text-sm fl-text-muted">
-                        {__(
-                            'Select this if you are linking to an external resource (e.g. Amazon, JSTOR, YouTube) rather than uploading a file directly.',
-                            'free-library',
-                        )}
-                    </span>
-                </div>
-            </button>
+                        {isRecommendation && <Icon name="yes" className="text-sm" />}
+                    </div>
+                    <div>
+                        <span
+                            className={`block font-bold ${isRecommendation ? 'fl-text-warning' : 'fl-text-text'}`}
+                        >
+                            {__('This is a Recommendation', 'free-library')}
+                        </span>
+                        <span className="text-sm fl-text-muted">
+                            {__(
+                                'Select this if you are linking to an external resource (e.g. Amazon, JSTOR, YouTube) rather than uploading a file directly.',
+                                'free-library',
+                            )}
+                        </span>
+                    </div>
+                </button>
+            )}
 
             <div className="space-y-8">
                 {Object.entries(groupedTypes).map(([group, groupTypes]) => (

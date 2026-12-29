@@ -264,6 +264,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-transac
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-sharing-token.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-public-cache-completion.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-bookmark-service.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-ratings.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-collection-record-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-sharing-removal-input.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-sharing-input.php';

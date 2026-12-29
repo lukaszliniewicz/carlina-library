@@ -850,6 +850,8 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | ----------- | ------------------------------- | --------------- |
 | `GET`       | `/users/{id}/bookmarks`         | Anyone          |
 | `PUT`       | `/users/me/bookmarks/{item_id}` | Signed-in users |
+| `GET`       | `/users/me/ratings`             | Signed-in users |
+| `PUT`       | `/users/me/ratings/{item_id}`   | Signed-in users |
 | `GET, POST` | `/users/me/settings`            | Signed-in users |
 
 ### Media, uploads and downloads
@@ -1025,8 +1027,8 @@ Folders the library reads: on its own server, on a Nextcloud or another WebDAV s
 - A catalogue file: `POST /sources/imports/files` (multipart, field `file`) answers `201` with a reading: `{ upload, name, size_bytes, before, format, encoding, layout: { delimiter, has_heading, columns: [ { heading, field, samples } ] }, records, left_out, examples }`. `format` is `csv`, `ris` or `bibtex`, and `layout` is `null` for the last two; `records` counts what has a title, `left_out` what has none; `columns` has at most 200, and further ones of a wider table are not read; `examples` are the fields of the first five works, each with `item_type` and `needs_check`; `before` is `null` or `{ source_id, label, added_at }` of the newest import of the same content. `POST /sources/imports/files/{upload}` with any of `encoding` (`utf-8`, `utf-16le`, `utf-16be`, `windows-1252`, `windows-1250`, `iso-8859-1`), `delimiter` (`,`, `;`, tab, `|`), `has_heading` and `fields` (one per column) answers `200` with a reading made with those choices; what is not sent is guessed. Only the person who uploaded a file can go on with it. `DELETE` on it answers `{ deleted: true }`, also when it was gone. A file nobody went on with is deleted after a day, and so is one that could not be deleted when it was asked for.
 - `POST /sources/imports` with `upload`, `label` and the choices as the last reading had them (all four for `csv`, only `encoding` for the others) answers `201` with the source. Its `kind` is `catalogue_file`, `place`, `answer`, `service`, `lookups` and `last_scan` are `null`, `reachable` is `true`, the file and link counts are `0`, and `import` is `{ name, format, records, read, left_out }`. `activity.state` is `importing` (`found` is the works read), then `creating`, `taking_back` or `idle`, or `failed` with `reason` `import_stopped`; `POST /sources/{uuid}/scan` goes on with a stopped import. `pause`, `cancel`, `resume`, `lookups`, `schedule` and `confirm-absent` answer `409` `source_unsupported_type`.
 - Refusals of an import carry `source_file_missing`, `source_spreadsheet_file`, `source_format_unknown` (no text, no rows, or no table), `source_no_works` (no record has a title), `source_too_many_works`, `source_invalid_request` (400), `source_upload_gone` (404), `source_busy` (409), `source_file_too_large` (413), `source_no_private_folder` or `source_file_unreadable` (500).
-- `GET /source-proposals?source=&filter=&search=&page=&per_page=&up_to_id=` answers `{ total, rows, counts, up_to_id }`; with the `up_to_id` of an earlier answer, later works are left out. `filter` is `to_review` (default), `in_library`, `copies`, `check`, `skipped`, `all_open`, `added` (accepted and applied works) or `by_agent` (open works where a check run's correction stands or it was unsure, the run not undone); `counts` has a number for each. A row is `{ id, revision, state, kind, source, folder, title, title_from_file_name, file_title, authors, contributors, tags, published, language, isbn, doi, item_type, publisher, series, series_index, container, volume, issue, pages, edition, place, imported, edited, checked, looked_up, files, cover, matches, version_of, copy_of, needs_check, ignored, draft, returned }`; `state` is `open`, `deferred`, `accepted` or `applied`. `edited` lists every corrected field. `checked` is `null`, or `{ was, back, why, unsure }` where a check run's correction stands or it was unsure: `was` maps each such field to what taking the correction back would show (`""` or `[]` for nothing), and `back` to the edit that does it (`null` where none stood before). `contributors` is a list of `{ name, role }` with `role` `editor`, `translator` or `contributor`, and `tags` a list of texts; a correction changes neither. A draft takes both. `looked_up` lists the fields (`title`, `authors`, `published`, `language`, `publisher`) whose value an online lookup gave and nobody has edited. `draft` is `null` unless the work was accepted, else `{ state, item }` with `state` `creating`, `made`, `taking_back` or `gone` (the item was deleted) and `item` `null`, `{ hidden: true }` or `{ item_id, title, url, status, edit_url }`. `returned` is `null` or why a work came back (`actor`, `files_changed`, `known_now`, `refused`, `no_usable_file`, `failed`) or was not taken back (`touched`, `actor`, `failed`). `imported` is `true` for a work of a catalogue file, which has no files and cannot be ignored, attached, merged or split. `folder` is the path within the folder of the source, or `null` (also for a catalogue file) while the settings of the source cannot be read. A match is `{ item_id, title, url, reason }`, or `{ hidden: true, reason }` for an item the person may not see. `version_of` (for `new_version`) is such an item without the reason; `copy_of` is `{ item }` of that form, or `{ name, folder }` of another file, with `source` when it is in another one.
-- `POST /source-proposals/decide` takes `{ action, rows: [{ id, revision }] }` (at most 200) or `{ action, all: { source, filter, search, up_to_id } }`, with `action` `skip`, `ignore`, `restore` (opens a skipped or ignored proposal), `accept` (make a draft item of an open work; with `all`, works the catalogue already has are left out, and a copy is never accepted), `attach` (rows only, with `item_id`: add the files of an open new or known work to that item), `take_back` (delete the untouched draft, or remove the files that were added, of an applied work) or `publish` (publish the draft item that was made for an applied work, telling nobody; a draft that only got files is left out; it needs the right to edit and publish each item, is done at once without a job, and counts in `changed` what it could not publish; with `all`, those are told only by the answer whose `more` is `false`). `accept`, `attach` and `take_back` also need the right to create items (`403` `source_cannot_create`), and `attach` the right to edit the item (`403` `source_cannot_edit`). A background job does the work of all but `publish`; the answer is `{ done, changed, changed_count, more }`, and on `more`, send the same request again.
+- `GET /source-proposals?source=&filter=&search=&page=&per_page=&up_to_id=` answers `{ total, rows, counts, adding, up_to_id }`; with the `up_to_id` of an earlier answer, later works are left out. `filter` is `to_review` (default), `in_library`, `copies`, `check`, `skipped`, `all_open`, `added` (accepted and applied works), `drafts` (those of them that are not published, also while the draft is still being made) or `by_agent` (open works where a check run's correction stands or it was unsure, the run not undone); `counts` has a number for each, and `adding` is how many works are still being made. A row is `{ id, revision, state, kind, source, folder, title, title_from_file_name, file_title, authors, contributors, tags, published, language, isbn, doi, item_type, publisher, series, series_index, container, volume, issue, pages, edition, place, imported, edited, checked, looked_up, files, cover, matches, version_of, copy_of, needs_check, ignored, draft, returned }`; `state` is `open`, `deferred`, `accepted` or `applied`. `edited` lists every corrected field. `checked` is `null`, or `{ was, back, why, unsure }` where a check run's correction stands or it was unsure: `was` maps each such field to what taking the correction back would show (`""` or `[]` for nothing), and `back` to the edit that does it (`null` where none stood before). `contributors` is a list of `{ name, role }` with `role` `editor`, `translator` or `contributor`, and `tags` a list of texts; a correction changes neither. A draft takes both. `looked_up` lists the fields (`title`, `authors`, `published`, `language`, `publisher`) whose value an online lookup gave and nobody has edited. `draft` is `null` unless the work was accepted, else `{ state, item }` with `state` `creating`, `made`, `taking_back` or `gone` (the item was deleted) and `item` `null`, `{ hidden: true }` or `{ item_id, title, url, status, edit_url }`. `returned` is `null` or why a work came back (`actor`, `files_changed`, `known_now`, `refused`, `no_usable_file`, `failed`), was not published although that was asked for (`not_published`) or was not taken back (`touched`, `actor`, `failed`). `imported` is `true` for a work of a catalogue file, which has no files and cannot be ignored, attached, merged or split. `folder` is the path within the folder of the source, or `null` (also for a catalogue file) while the settings of the source cannot be read. A match is `{ item_id, title, url, reason }`, or `{ hidden: true, reason }` for an item the person may not see. `version_of` (for `new_version`) is such an item without the reason; `copy_of` is `{ item }` of that form, or `{ name, folder }` of another file, with `source` when it is in another one.
+- `POST /source-proposals/decide` takes `{ action, rows: [{ id, revision }] }` (at most 200) or `{ action, all: { source, filter, search, up_to_id } }`, with `action` `skip`, `ignore`, `restore` (opens a skipped or ignored proposal), `accept` (make a draft item of an open work; with `all`, works the catalogue already has are left out, and a copy is never accepted; with `publish: true` each work is published as soon as its draft is complete), `attach` (rows only, with `item_id`: add the files of an open new or known work to that item), `take_back` (delete the untouched draft, or remove the files that were added, of an applied work) or `publish` (publish the draft item that was made for an applied work, telling nobody; a draft that only got files is left out; it needs the right to edit and publish each item, is done at once without a job, and counts in `changed` what it could not publish; with `all`, those are told only by the answer whose `more` is `false`). `accept`, `attach` and `take_back` also need the right to create items (`403` `source_cannot_create`), and `attach` the right to edit the item (`403` `source_cannot_edit`). A background job does the work of all but `publish`; a work whose draft is still being made is marked, and that job publishes it. The answer is `{ done, changed, changed_count, more, waiting }`, with `waiting` the works that are published once they are made. On `more`, send the same request again.
 - `POST /source-proposals/{uuid}` takes `{ revision, edits }` (`title`, `authors`, `published`, `language`, `isbn`, `doi`, `item_type` (`book` or `article`), `publisher`, `series`, `series_index`; `null` takes an edit back, and an empty text or list, except as title, says there is none). `merge` takes `{ rows }` and `split` takes `{ revision }`. All three answer `{ rows }` with the changed rows.
 - `GET /source-proposals/{uuid}/cover` answers with the image itself, at most 160 px wide (WebP, or JPEG), and `Cache-Control: private, max-age=86400`. The cover is an image file beside the book or the one inside its EPUB; `404` without one that may be shown, `503` when the folder does not answer. A server without an image editor sends the original when it is under 200 KiB.
 - `GET /source-proposals/{uuid}/pages/{n}` (`n` from 1 to 8) answers with a page of the work's PDF as an image at most 1,200 px wide, under the same permission, folder rule and private caching as the cover. An EPUB or an image has its cover as page 1 only.
@@ -1046,12 +1048,12 @@ Folders the library reads: on its own server, on a Nextcloud or another WebDAV s
 
 A share link lends one published item with its parts, a collection or a bookmark list to someone without an account. It opens reading, listening, covers and downloads of what it names, whatever the item's visibility and access level, and nothing else: no lists, search, comments or related items. A link works while it has not ended, its last day has not passed and its maker may still make it. Editors and administrators may lend any item; others only a private item whose secret link they may issue. A collection is lent by those who manage it (a group's collection by editors), a bookmark list by its owner. A course's own material is never lent.
 
-| Methods        | Path                  | Who may call it                                     |
-| -------------- | --------------------- | --------------------------------------------------- |
-| `GET, POST`    | `/share-links`        | Approved members, for what they may share           |
-| `DELETE`       | `/share-links/{uuid}` | Maker, editors, or whoever may share the object     |
-| `DELETE`       | `/share-links/earlier` | Whoever may share the object                       |
-| `GET`          | `/shared`             | Anybody who holds a link, in the header             |
+| Methods     | Path                   | Who may call it                                 |
+| ----------- | ---------------------- | ----------------------------------------------- |
+| `GET, POST` | `/share-links`         | Approved members, for what they may share       |
+| `DELETE`    | `/share-links/{uuid}`  | Maker, editors, or whoever may share the object |
+| `DELETE`    | `/share-links/earlier` | Whoever may share the object                    |
+| `GET`       | `/shared`              | Anybody who holds a link, in the header         |
 
 All answers are `private, no-store`, and so is every answer to a request whose header holds a link token.
 
@@ -1085,10 +1087,10 @@ Used and ended invitations are deleted 90 days later, as are those that ran out.
 
 Administrators who may invite people (`manage_options`, `create_users`) and edit users (`edit_users`) can list accounts and limit an account to chosen collections and categories. These routes exist where invitations can exist, whatever the invitation switch says, and do not need invitations to be switched on.
 
-| Methods | Path | Who may call it |
-| --- | --- | --- |
-| `GET` | `/accounts` | Administrators with `manage_options`, `create_users` and `edit_users` |
-| `POST, PUT, PATCH` | `/accounts/{id}/reach` | The same, and `edit_user` for that account |
+| Methods            | Path                   | Who may call it                                                       |
+| ------------------ | ---------------------- | --------------------------------------------------------------------- |
+| `GET`              | `/accounts`            | Administrators with `manage_options`, `create_users` and `edit_users` |
+| `POST, PUT, PATCH` | `/accounts/{id}/reach` | The same, and `edit_user` for that account                            |
 
 All answers are `private, no-store`.
 
@@ -1366,6 +1368,8 @@ Retrieve a paginated list of library items.
     - `type` (string): Taxonomy slug (e.g., `book`).
     - `parent_id` (int): Get children of a specific container. When omitted without `include`, `search`, `type`, `author` or `bibliographic_author_ids`, the listing covers top-level items only (`parent_id = 0`); with any of those filters it returns matching items at every level.
     - `include` (string): Comma-separated list of IDs.
+    - `status` (string): `publish` (default); for editors also `draft`, `pending`, or `with_drafts` for published items and drafts together. Anybody else gets published items.
+    - `orderby` (`date_created`, `title`, `author`, `menu_order`, `search_relevance`, `my_rating`) and `order` (`asc`, `desc`). `my_rating` sorts by the [stars of the current user](#get-usersmeratings), where personal ratings are on; otherwise the newest come first.
     - `author` (string): Exact canonical bibliographic author name.
     - `submitter` (int): Owning WordPress user ID (`items.author_id`), not a bibliographic author ID.
     - `bibliographic_author_ids` (array of 1–100 unique positive integers): Restrict results through the item-author relationship table.
@@ -2083,6 +2087,14 @@ revoked. Repeated desired state is safe and preserves other saved IDs. Storage o
 completion failures return an error, including explicit uncertainty when completion
 cannot be proved. The former toggle route is retired.
 
+### `GET /users/me/ratings`
+
+What the current user has rated for themselves, as stars by item ID: `{ "ratings": { "42": 4 } }`. Nobody else can ask for it, and it is no part of the public reviews. Where personal ratings are switched off the answer is `409 ratings_off`.
+
+### `PUT /users/me/ratings/{item_id}`
+
+Rate an item with `{ "stars": 1 }` to `5`, or take the rating away with `0`. A new rating requires that the user sees the item; taking one away stays possible afterwards. The response repeats `item_id` and `stars`. `GET /items?orderby=my_rating` sorts by these stars.
+
 ### `GET /users/me/settings`
 
 Retrieve the current user's profile privacy settings.
@@ -2426,15 +2438,15 @@ Administrators only. It does the whole guided setup from one set of answers, thr
 
 Every answer is checked before the first write. A run that broke off goes on where it stopped when it is asked for again with the same `type`; what was applied cannot be changed by it.
 
-| Code                                | Status | When                                                               |
-| ----------------------------------- | ------ | ------------------------------------------------------------------ |
-| `free_library_setup_finished`       | 409    | The library has been set up.                                       |
-| `free_library_setup_unavailable`    | 409    | This installation has no guided setup.                             |
-| `free_library_setup_stuck`          | 409    | The unfinished setup has to be settled on the advanced screen.     |
-| `free_library_setup_invalid_answer` | 400    | An answer is missing or cannot be used; `data.field` names it.     |
-| `free_library_setup_busy`           | 409    | Another run is under way.                                          |
-| `rest_not_logged_in`                | 401    | Nobody is signed in.                                               |
-| `rest_forbidden`                    | 403    | The account does not manage the site.                              |
+| Code                                | Status | When                                                           |
+| ----------------------------------- | ------ | -------------------------------------------------------------- |
+| `free_library_setup_finished`       | 409    | The library has been set up.                                   |
+| `free_library_setup_unavailable`    | 409    | This installation has no guided setup.                         |
+| `free_library_setup_stuck`          | 409    | The unfinished setup has to be settled on the advanced screen. |
+| `free_library_setup_invalid_answer` | 400    | An answer is missing or cannot be used; `data.field` names it. |
+| `free_library_setup_busy`           | 409    | Another run is under way.                                      |
+| `rest_not_logged_in`                | 401    | Nobody is signed in.                                           |
+| `rest_forbidden`                    | 403    | The account does not manage the site.                          |
 
 The command and the MCP tool refuse such an account with `free_library_setup_forbidden`. A stage can also fail with the code of the service behind it, such as `free_library_setup_adoption_*`.
 

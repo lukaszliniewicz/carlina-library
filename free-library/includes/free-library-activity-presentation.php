@@ -182,7 +182,7 @@ function free_library_get_activity_card_html( $item, ?array $presentation = null
 		: stripslashes( (string) $item->title );
 
 	// 1. Determine Context
-	$is_recommendation = ! empty( $item->is_recommendation );
+	$is_recommendation = ! empty( $item->is_recommendation ) && Free_Library_Recommendations::are_used();
 
 	// 2. Image Logic (High Res)
 	$thumbnail_src = '';

@@ -100,3 +100,7 @@ export function readHighlightsResponse(value: unknown, edit = false): Highlights
 export function readHighlightSearchResults(value: unknown): HighlightItem[] {
     return readItems(value, 12, false).filter((item) => item.capabilities.highlight);
 }
+
+/** Whether this library shows highlights at all; where it does not, nothing speaks of them. */
+export const highlightsAreOn = (settings: unknown): boolean =>
+    isRecord(settings) && settings.enabled === true;

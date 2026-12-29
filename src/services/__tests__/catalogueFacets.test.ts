@@ -31,6 +31,7 @@ describe('catalogue facet request and response boundary', () => {
             language: 'de',
             contentLanguage: 'en',
             includeRecommendations: false,
+            drafts: '' as const,
         };
         expect(
             Object.fromEntries(catalogueDiscoveryParams(filters, 'belief', true, false)),
@@ -56,6 +57,13 @@ describe('catalogue facet request and response boundary', () => {
                 false,
             ).has('is_recommendation'),
         ).toBe(false);
+        const status = (drafts: '' | 'with' | 'only') =>
+            catalogueDiscoveryParams({ ...filters, drafts }, '', true, false).get('status');
+        expect([status(''), status('with'), status('only')]).toEqual([
+            null,
+            'with_drafts',
+            'draft',
+        ]);
     });
     test('does not interpret malformed or failed responses as authoritative empty availability', () => {
         expect(isCatalogueFacets({ type: [], content_category: [], language: [] })).toBe(true);

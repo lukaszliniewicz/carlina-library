@@ -611,7 +611,7 @@ test('Free Library reader keeps its saved workspace compact and keyboard-accessi
     assert.match(reader, /readerChapterFor\(format, annotation\.locator, contents, spine\)/);
     assert.match(reader, /Actions for this %s/);
     assert.match(reader, /label: __\('Delete', 'free-library'\),\s*danger: true/);
-    assert.match(reader, /You are here/);
+    assert.match(reader, /aria-current=\{current \? 'location' : undefined\}/);
     assert.match(reader, /Expand all/);
     assert.match(reader, /role="separator"[\s\S]*aria-valuenow=\{sidebarWidth\}/);
     assert.match(

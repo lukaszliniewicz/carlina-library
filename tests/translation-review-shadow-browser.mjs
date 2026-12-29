@@ -128,15 +128,12 @@ try {
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(origin + '/manage?tab=translations');
     await page.locator('#free-library-app-root.mounted').waitFor();
-    // A review holder who is not an editor reaches Manage, named Translations, with only that
-    // tab, whose one-tab strip is left out.
+    // A review holder who is not an editor reaches Manage, named Translations, without
+    // the list of sections, which would hold only that one.
     await expect(
         page.getByRole('heading', { level: 1, name: 'Translations', exact: true }),
     ).toBeVisible();
-    const tabs = page.locator('nav[aria-label="Tabs"] button');
-    assert.equal(await tabs.count(), 1, 'only the Translations tab is offered');
-    assert.equal((await tabs.first().textContent()).trim(), 'Translations');
-    await expect(page.locator('nav[aria-label="Tabs"]')).toBeHidden();
+    await expect(page.locator('nav[aria-label="Manage"]')).toHaveCount(0);
     // The screens asked for the summary; this fixture's empty answer is not one, so they say
     // the page could not be loaded instead of drawing half a screen.
     assert.deepEqual(apiReads, ['/api/translation-review/summary']);

@@ -97,7 +97,7 @@ export function usePublicPresentation(
             setDraft(publicPresentationDraftFromState(next));
             setErrors({});
             setStatus('saved');
-            notify?.(__('Public catalogue copy saved.', 'free-library'), { kind: 'success' });
+            notify?.(__('Heading and description saved.', 'free-library'), { kind: 'success' });
             return owns() ? next : null;
         } catch (error) {
             if (!owns() || token !== generation.current) return null;

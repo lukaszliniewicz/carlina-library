@@ -912,7 +912,7 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 			);
 		}
 
-		if ( ! empty( $params['is_recommendation'] ) && 1 == $params['is_recommendation'] ) {
+		if ( ! empty( $params['is_recommendation'] ) && 1 == $params['is_recommendation'] && Free_Library_Recommendations::are_used() ) {
 			return true;
 		}
 
@@ -2818,6 +2818,7 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 			'status'                   => array(
 				'default'           => 'publish',
 				'sanitize_callback' => 'sanitize_key',
+				'description'       => 'publish; draft, also of others for editors; for editors pending, or with_drafts for what is published together with the drafts.',
 			),
 			'author'                   => array( 'sanitize_callback' => 'sanitize_text_field' ),
 			'submitter'                => array( 'sanitize_callback' => 'absint' ),
@@ -2851,7 +2852,7 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 			// service-side sanitisation, so the schema only documents them.
 			'orderby'                  => array(
 				'type'              => 'string',
-				'enum'              => array( 'date_created', 'title', 'author', 'menu_order', 'search_relevance' ),
+				'enum'              => array( 'date_created', 'title', 'author', 'menu_order', 'search_relevance', 'my_rating' ),
 				'default'           => 'date_created',
 				'sanitize_callback' => 'sanitize_key',
 			),

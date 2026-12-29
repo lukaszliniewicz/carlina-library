@@ -58,7 +58,7 @@ export function ReviewList({
     onDirtyChange,
 }: Props) {
     const { confirm } = useNotifications();
-    const { catalogue_visibility: catalogueVisibility } = useSettings();
+    const { catalogue_visibility: catalogueVisibility, own_use: ownUse } = useSettings();
     /** The last answer, and which address it answers. */
     const [list, setList] = useState<(ProposalsPage & { at: string }) | null>(null);
     const [error, setError] = useState('');
@@ -291,7 +291,13 @@ export function ReviewList({
     const audience =
         catalogueVisibility === 'public'
             ? __('Everybody can then find them in the catalogue.', 'free-library')
-            : __('Everybody who logs in can then find them in the catalogue.', 'free-library');
+            : __(
+                  'They are then in the catalogue, for everybody with an account here.',
+                  'free-library',
+              );
+    // One's own library has nobody to look over a draft; elsewhere somebody reads a work before others see it.
+    const inOrder = (add: JSX.Element, asDrafts: JSX.Element) =>
+        ownUse ? [add, asDrafts] : [asDrafts, add];
     const addThese = async (how: 'accept' | 'add', all = everything) => {
         const many = all ? total : number;
         const drafted = how === 'accept';
@@ -553,30 +559,38 @@ export function ReviewList({
                         )}
                         {filter === 'to_review' && number === 0 && total > 1 && (
                             <div className="ms-auto flex flex-wrap gap-2 py-2">
-                                <button
-                                    type="button"
-                                    className={secondaryButtonClass}
-                                    disabled={busy}
-                                    onClick={() => void addThese('accept', true)}
-                                >
-                                    {sprintf(
-                                        /* translators: %s: number of works, two or more. */
-                                        __('Add all %s as drafts', 'free-library'),
-                                        count(total),
-                                    )}
-                                </button>
-                                <button
-                                    type="button"
-                                    className={primaryButtonClass}
-                                    disabled={busy}
-                                    onClick={() => void addThese('add', true)}
-                                >
-                                    {sprintf(
-                                        /* translators: %s: number of works, two or more. */
-                                        __('Add all %s to the catalogue', 'free-library'),
-                                        count(total),
-                                    )}
-                                </button>
+                                {inOrder(
+                                    <button
+                                        key="add"
+                                        type="button"
+                                        className={
+                                            ownUse ? primaryButtonClass : secondaryButtonClass
+                                        }
+                                        disabled={busy}
+                                        onClick={() => void addThese('add', true)}
+                                    >
+                                        {sprintf(
+                                            /* translators: %s: number of works, two or more. */
+                                            __('Add all %s to the catalogue', 'free-library'),
+                                            count(total),
+                                        )}
+                                    </button>,
+                                    <button
+                                        key="accept"
+                                        type="button"
+                                        className={
+                                            ownUse ? secondaryButtonClass : primaryButtonClass
+                                        }
+                                        disabled={busy}
+                                        onClick={() => void addThese('accept', true)}
+                                    >
+                                        {sprintf(
+                                            /* translators: %s: number of works, two or more. */
+                                            __('Add all %s as drafts', 'free-library'),
+                                            count(total),
+                                        )}
+                                    </button>,
+                                )}
                             </div>
                         )}
                         {ofAdded && number === 0 && (list?.counts.drafts ?? 0) > 1 && (
@@ -702,22 +716,30 @@ export function ReviewList({
                         <>
                             {addable && (
                                 <>
-                                    <button
-                                        type="button"
-                                        className={primaryButtonClass}
-                                        disabled={working}
-                                        onClick={() => void addThese('add')}
-                                    >
-                                        {__('Add to the catalogue', 'free-library')}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className={secondaryButtonClass}
-                                        disabled={working}
-                                        onClick={() => void addThese('accept')}
-                                    >
-                                        {__('Add as drafts', 'free-library')}
-                                    </button>
+                                    {inOrder(
+                                        <button
+                                            key="add"
+                                            type="button"
+                                            className={
+                                                ownUse ? primaryButtonClass : secondaryButtonClass
+                                            }
+                                            disabled={working}
+                                            onClick={() => void addThese('add')}
+                                        >
+                                            {__('Add to the catalogue', 'free-library')}
+                                        </button>,
+                                        <button
+                                            key="accept"
+                                            type="button"
+                                            className={
+                                                ownUse ? secondaryButtonClass : primaryButtonClass
+                                            }
+                                            disabled={working}
+                                            onClick={() => void addThese('accept')}
+                                        >
+                                            {__('Add as drafts', 'free-library')}
+                                        </button>,
+                                    )}
                                 </>
                             )}
                             {action('skip', __('Skip', 'free-library'), secondaryButtonClass)}

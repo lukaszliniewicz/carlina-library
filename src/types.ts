@@ -67,6 +67,10 @@ export interface FreeLibraryAccountMenu {
 export interface FreeLibrarySettings {
     rest_url: string;
     rest_nonce: string;
+    /** Somebody keeps this library for themselves or a few people; told only to those signed in. */
+    own_use?: boolean;
+    /** People can rate items for themselves. */
+    personal_ratings?: boolean;
     /** Who may comment: at once, after approval, or nobody. */
     comments?: 'open' | 'approval' | 'off';
     pdfjs_wasm_url: string;
@@ -140,6 +144,8 @@ export interface FreeLibrarySettings {
     /** Stored source copy, for editing paths; `presentation` carries the reader language. */
     presentationSource?: FreeLibraryPublicPresentation | null;
     recommendation_settings?: {
+        /** Whether the library has recommendations at all; missing means yes. */
+        used?: boolean;
         enabled: boolean;
         label: string;
         curator_name: string;

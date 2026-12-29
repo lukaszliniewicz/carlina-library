@@ -61,11 +61,8 @@ const AuthorsList = () => {
                     {presentation && (
                         <p className="fl-text-muted mt-2">
                             {sprintf(
-                                /* translators: %s: configured public catalogue name. */
-                                __(
-                                    'Browse contributors whose work is publicly available in the %s.',
-                                    'free-library',
-                                ),
+                                /* translators: %s: name of the library. */
+                                __('The people whose work is in the %s.', 'free-library'),
                                 presentation.catalogue_name,
                             )}
                         </p>

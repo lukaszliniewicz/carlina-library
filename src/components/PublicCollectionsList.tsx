@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import { CardGridSkeleton, SkeletonBlock } from './ui/Skeleton';
 import CollectionCover from './collections/CollectionCover';
+import NewCollection from './collections/NewCollection';
 import { useSettings } from '../contexts/SettingsContext';
 import { readEditorSession } from '../utils/editorSession';
 import { slugSegment } from '../utils/itemPath';
@@ -12,8 +13,17 @@ import { useCollectionIndexRead } from './collection-view/useCollectionIndexRead
 
 const PublicCollectionsList = () => {
     const settings = useSettings();
-    const { collections, loaded, isLoading, error, requiresReload, hasMore, loadMore, retry } =
-        useCollectionIndexRead(readEditorSession(settings), settings.rest_url);
+    const {
+        collections,
+        loaded,
+        isLoading,
+        error,
+        requiresReload,
+        hasMore,
+        loadMore,
+        retry,
+        refresh,
+    } = useCollectionIndexRead(readEditorSession(settings), settings.rest_url);
     useInitialViewReady(!isLoading || loaded);
     const [viewMode, setViewMode] = useState<'grid' | 'compact'>('grid');
     // A saved presentation updates the bootstrap; the settings context is static.
@@ -26,7 +36,7 @@ const PublicCollectionsList = () => {
     const presentationSummary = presentation
         ? sprintf(
               /* translators: %s: configured public catalogue name. */
-              __('Explore curated groups of public resources in the %s.', 'free-library'),
+              __('Explore collections in the %s.', 'free-library'),
               presentation.catalogue_name,
           )
         : null;
@@ -64,29 +74,32 @@ const PublicCollectionsList = () => {
                     {loaded && <p className="text-sm fl-text-muted mt-1">{collectionCount}</p>}
                 </div>
 
-                <div className="flex fl-bg-surface rounded-lg shadow-sm border fl-border-control-border p-1 gap-1 w-full sm:w-auto">
-                    <button
-                        type="button"
-                        onClick={() => setViewMode('grid')}
-                        aria-pressed={viewMode === 'grid'}
-                        className={`flex-1 sm:flex-none flex items-center justify-center px-3 py-1.5 rounded-md transition-colors text-sm font-medium ${viewMode === 'grid' ? 'fl-bg-sunken fl-text-link shadow-sm' : 'fl-text-muted hover:fl-text-text hover:fl-bg-sunken'}`}
-                        title={__('Grid View', 'free-library')}
-                        aria-label={__('Grid View', 'free-library')}
-                    >
-                        <Icon name="grid-view" className="sm:mr-1.5" />
-                        <span className="hidden sm:inline">{__('Grid', 'free-library')}</span>
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setViewMode('compact')}
-                        aria-pressed={viewMode === 'compact'}
-                        className={`flex-1 sm:flex-none flex items-center justify-center px-3 py-1.5 rounded-md transition-colors text-sm font-medium ${viewMode === 'compact' ? 'fl-bg-sunken fl-text-link shadow-sm' : 'fl-text-muted hover:fl-text-text hover:fl-bg-sunken'}`}
-                        title={__('Compact View', 'free-library')}
-                        aria-label={__('Compact View', 'free-library')}
-                    >
-                        <Icon name="list-view" className="sm:mr-1.5" />
-                        <span className="hidden sm:inline">{__('List', 'free-library')}</span>
-                    </button>
+                <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-shrink-0">
+                    {settings.is_logged_in && <NewCollection onCreated={refresh} />}
+                    <div className="flex fl-bg-surface rounded-lg shadow-sm border fl-border-control-border p-1 gap-1">
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('grid')}
+                            aria-pressed={viewMode === 'grid'}
+                            className={`flex-1 sm:flex-none flex items-center justify-center px-3 py-1.5 rounded-md transition-colors text-sm font-medium ${viewMode === 'grid' ? 'fl-bg-sunken fl-text-link shadow-sm' : 'fl-text-muted hover:fl-text-text hover:fl-bg-sunken'}`}
+                            title={__('Grid View', 'free-library')}
+                            aria-label={__('Grid View', 'free-library')}
+                        >
+                            <Icon name="grid-view" className="sm:mr-1.5" />
+                            <span className="hidden sm:inline">{__('Grid', 'free-library')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('compact')}
+                            aria-pressed={viewMode === 'compact'}
+                            className={`flex-1 sm:flex-none flex items-center justify-center px-3 py-1.5 rounded-md transition-colors text-sm font-medium ${viewMode === 'compact' ? 'fl-bg-sunken fl-text-link shadow-sm' : 'fl-text-muted hover:fl-text-text hover:fl-bg-sunken'}`}
+                            title={__('Compact View', 'free-library')}
+                            aria-label={__('Compact View', 'free-library')}
+                        >
+                            <Icon name="list-view" className="sm:mr-1.5" />
+                            <span className="hidden sm:inline">{__('List', 'free-library')}</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 

@@ -4,9 +4,16 @@ import CategoryFilter from './CategoryFilter';
 import TypeFilter from './TypeFilter';
 import Icon from '../Icon';
 import { CatalogueFacets, facetChoices } from '../../services/catalogueFacets';
-import type { CatalogueFilterState, CatalogueTypeChoice } from '../../utils/catalogueMetadata';
+import type {
+    CatalogueFilterState,
+    CatalogueTypeChoice,
+    DraftsChoice,
+} from '../../utils/catalogueMetadata';
 import { getItemLanguageLabel } from '../item-view/languagePresentation';
-type FilterKey = 'type' | 'category' | 'language' | 'contentLanguage' | 'includeRecommendations';
+import { useSettings } from '../../contexts/SettingsContext';
+import { recommendationsAreUsed } from '../../utils/recommendations';
+type FilterKey =
+    'type' | 'category' | 'language' | 'contentLanguage' | 'includeRecommendations' | 'drafts';
 
 interface FilterPanelProps {
     showHeading: boolean;
@@ -22,6 +29,8 @@ interface FilterPanelProps {
     metadataStatus: 'ready' | 'error' | 'session';
     onRetryMetadata: () => void;
     isRecommendationView: boolean;
+    /** Whether this person looks after the catalogue and so may see what is not published yet. */
+    mayListDrafts?: boolean;
 }
 
 const FilterPanel = ({
@@ -32,6 +41,7 @@ const FilterPanel = ({
     filters,
     onChange,
     isRecommendationView,
+    mayListDrafts = false,
     facets,
     availability,
     onRetry,
@@ -41,7 +51,10 @@ const FilterPanel = ({
 }: FilterPanelProps) => {
     const fieldIdPrefix = useId();
     const languageId = `${fieldIdPrefix}-language`;
+    const usesRecommendations = recommendationsAreUsed(useSettings());
+    const offersRecommendations = usesRecommendations && !isRecommendationView;
     const recommendationsId = `${fieldIdPrefix}-recommendations`;
+    const draftsId = `${fieldIdPrefix}-drafts`;
     const languageLabel = (code: string) =>
         Object.prototype.hasOwnProperty.call(languageLabels, code)
             ? languageLabels[code]
@@ -158,8 +171,31 @@ const FilterPanel = ({
                         </div>
                     )}
 
+                    {mayListDrafts && (
+                        <div>
+                            <label
+                                htmlFor={draftsId}
+                                className="block text-xs font-bold fl-text-muted uppercase tracking-wide mb-2"
+                            >
+                                {__('Drafts', 'free-library')}
+                            </label>
+                            <select
+                                id={draftsId}
+                                value={filters.drafts}
+                                onChange={(event) =>
+                                    onChange('drafts', event.target.value as DraftsChoice)
+                                }
+                                className="block w-full rounded-md fl-border-control-border shadow-sm focus:fl-border-focus focus:fl-ring-focus sm:text-sm p-2.5 border fl-bg-surface"
+                            >
+                                <option value="">{__('Leave them out', 'free-library')}</option>
+                                <option value="with">{__('Show them too', 'free-library')}</option>
+                                <option value="only">{__('Only drafts', 'free-library')}</option>
+                            </select>
+                        </div>
+                    )}
+
                     {/* Toggles */}
-                    {!isRecommendationView && (
+                    {offersRecommendations && (
                         <div className="flex items-end">
                             <label
                                 htmlFor={recommendationsId}
@@ -186,7 +222,8 @@ const FilterPanel = ({
             {(filters.type ||
                 filters.category ||
                 filters.language ||
-                (!isRecommendationView && filters.includeRecommendations)) && (
+                filters.drafts ||
+                (offersRecommendations && filters.includeRecommendations)) && (
                 <div className="mt-6 pt-4 border-t fl-border-border flex justify-end">
                     <button
                         type="button"

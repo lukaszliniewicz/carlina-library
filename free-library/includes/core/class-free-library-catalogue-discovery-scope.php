@@ -446,6 +446,8 @@ final class Free_Library_Catalogue_Discovery_Scope {
 
 		if ( 'pending' === $status && $state->editor ) {
 			$state->where = array( "i.status = 'pending'" );
+		} elseif ( 'with_drafts' === $status && $state->editor ) {
+			$state->where = array( "i.status IN ( 'publish', 'draft' )" );
 		} elseif ( 'draft' === $status && $state->has_member_access ) {
 			$state->where = array( "i.status = 'draft'" );
 			if ( ! $state->editor ) {

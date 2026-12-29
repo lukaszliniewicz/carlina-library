@@ -43,6 +43,7 @@ function values(value: unknown): LibrarySettingsValues {
         catalogue_visibility: text(row.catalogue_visibility),
         access_visibility: text(row.access_visibility),
         comments: text(row.comments),
+        personal_ratings: text(row.personal_ratings),
         ...(row.invitations_enabled === undefined
             ? {}
             : { invitations_enabled: flag(row.invitations_enabled) }),
@@ -62,6 +63,7 @@ function values(value: unknown): LibrarySettingsValues {
         encryption_enable: flag(row.encryption_enable),
         encryption_mimetypes: text(row.encryption_mimetypes),
         recommendation_settings: {
+            used: flag(recommendation.used),
             enabled: flag(recommendation.enabled),
             label: text(recommendation.label),
             curator_name: text(recommendation.curator_name),

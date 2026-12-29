@@ -172,6 +172,7 @@ if ( '--child' === ( $argv[1] ?? '' ) && 'item' === ( $argv[2] ?? '' ) ) {
     }
     function free_library_get_item_permalink( $item_id ) { return 'https://example.test/library/' . (int) $item_id . '/'; }
     function get_current_user_id() { return 7; }
+    function get_option( $name, $fallback = false ) { unset( $name ); return $fallback; }
     function absint( $value ) { return abs( (int) $value ); }
     function current_time( $type ) { unset( $type ); return '2026-08-22 15:00:00'; }
     function wp_unslash( $value ) { return $value; }

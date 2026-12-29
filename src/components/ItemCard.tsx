@@ -2,6 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { useMemo, useState } from '@wordpress/element';
 import { Link, useLocation } from 'react-router-dom';
 import ItemCardActions from './ItemCardActions';
+import { MyStars } from './MyRating';
 import Icon from './Icon';
 import FauxCover from './FauxCover';
 import CoverImage from './cover/CoverImage';
@@ -203,6 +204,7 @@ const ItemCard = ({
         languages: coverage,
     } = presentation;
     const dateLabel = presentation.date;
+    const isDraft = context === 'draft' || presentation.isDraft;
     const equivalentUrl = prefixLanguage ? itemEquivalentUrl(item, prefixLanguage) : '';
     // Only an item that can have a page under the prefix links there.
     const prefixServed = Boolean(prefixLanguage) && servedUnderPrefix(item);
@@ -302,9 +304,9 @@ const ItemCard = ({
                                 {__('Private', 'free-library')}
                             </span>
                         )}
-                        {context === 'draft' && (
+                        {isDraft && (
                             <span className="fl-bg-warning-surface fl-text-warning px-1.5 py-0.5 rounded font-bold uppercase text-[9px] border fl-border-border">
-                                {__('DRAFT', 'free-library')}
+                                {__('Draft', 'free-library')}
                             </span>
                         )}
                         {typeLabel && (
@@ -320,6 +322,7 @@ const ItemCard = ({
                         {dateLabel && (
                             <span className="fl-metadata-item whitespace-nowrap">{dateLabel}</span>
                         )}
+                        <MyStars itemId={presentation.id} />
                         {coverage.length > 0 && (
                             <span className="fl-metadata-item whitespace-nowrap">
                                 {coverage.map((code) => getItemLanguageLabel(code)).join(', ')}
@@ -434,6 +437,11 @@ const ItemCard = ({
                                 {__('Private', 'free-library')}
                             </span>
                         )}
+                        {isDraft && (
+                            <span className="fl-bg-warning-surface fl-text-warning px-2 py-0.5 rounded-full font-bold uppercase text-[10px] border fl-border-border">
+                                {__('Draft', 'free-library')}
+                            </span>
+                        )}
                         {author && (
                             <span className="fl-metadata-item font-semibold fl-text-text">
                                 <HighlightedText text={author || ''} terms={highlightTerms} />
@@ -442,6 +450,7 @@ const ItemCard = ({
                         {dateLabel && (
                             <span className="fl-metadata-item whitespace-nowrap">{dateLabel}</span>
                         )}
+                        <MyStars itemId={presentation.id} />
                     </div>
                     {coverage.length > 0 && (
                         <div
@@ -512,13 +521,6 @@ const ItemCard = ({
                     </div>
                 )}
             </div>
-
-            {/* Draft Badge */}
-            {context === 'draft' && (
-                <div className="absolute top-3 right-3 fl-bg-warning-surface fl-text-warning text-[10px] font-bold px-2 py-1 rounded shadow-sm border fl-border-border uppercase tracking-widest z-10">
-                    {__('DRAFT', 'free-library')}
-                </div>
-            )}
         </div>
     );
 };

@@ -262,7 +262,7 @@ class Free_Library_REST_Digest_Controller {
 		}
 
 		$out['description']       = wp_kses_post( stripslashes( (string) ( $item->description ?? '' ) ) );
-		$out['is_recommendation'] = (bool) $item->is_recommendation;
+		$out['is_recommendation'] = (bool) $item->is_recommendation && Free_Library_Recommendations::are_used();
 
 		$out = Free_Library_Recommendations::project( $out, $item );
 		if ( $out['is_recommendation'] && 'community' === $out['recommendation_kind'] ) {

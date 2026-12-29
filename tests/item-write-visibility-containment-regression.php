@@ -2111,6 +2111,7 @@ if ( is_file( $visibility_sibling_helper ) ) {
 }
 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Standalone PHP fixture requires private disposable files without WordPress filesystem initialization.
 chmod( $visibility_test_plugin_dir . 'includes/services/selected-item-writer.php', 0600 );
+copy( dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-ratings.php', $visibility_test_plugin_dir . 'includes/services/class-free-library-ratings.php' );
 symlink( dirname( __DIR__ ) . '/free-library/includes/core', $visibility_test_plugin_dir . 'includes/core' );
 require_once $visibility_test_plugin_dir . 'includes/services/selected-item-writer.php';
 

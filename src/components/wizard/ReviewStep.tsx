@@ -166,7 +166,7 @@ function ReviewStep<T extends ReviewStepDraft>({
                                       'free-library',
                                   )
                                 : __(
-                                      'Hide this item from public catalogue lists. It will only be accessible via direct link.',
+                                      'Leave this item out of the lists in the catalogue. It then opens only with its address.',
                                       'free-library',
                                   )}
                         </span>
@@ -185,7 +185,9 @@ function ReviewStep<T extends ReviewStepDraft>({
                         }
                         className="w-full p-2 border fl-border-control-border rounded max-w-xs focus:fl-border-focus focus:fl-ring-focus"
                     >
-                        <option value="default">{__('Default (Public)', 'free-library')}</option>
+                        <option value="default">
+                            {__('As set for the whole library', 'free-library')}
+                        </option>
                         {/* Set by other ways in. Without it the choice would show something else. */}
                         {formData.access_level === 'public' && (
                             <option value="public">{__('Public', 'free-library')}</option>
@@ -200,10 +202,7 @@ function ReviewStep<T extends ReviewStepDraft>({
 
             <div className="fl-bg-selection p-4 rounded border fl-border-border text-sm fl-text-link flex items-start">
                 <Icon name="info" className="mr-2 mt-0.5" />
-                {__(
-                    'You are about to submit this item. Please verify all details in previous steps.',
-                    'free-library',
-                )}
+                {__('Look through the steps before this one, then save.', 'free-library')}
             </div>
         </div>
     );

@@ -402,6 +402,7 @@ php_tests=(
   tests/uploads-media-delivery-regression.php
   tests/upload-encryption-staging-regression.php
   tests/bookmark-service-regression.php
+  tests/ratings.test.php
   tests/user-workspace-regression.php
   tests/wp-cli-synopsis-contract.test.php
   tests/wp-cli-exit-status-contract.test.php

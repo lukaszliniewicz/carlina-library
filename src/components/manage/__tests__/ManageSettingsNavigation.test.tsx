@@ -56,18 +56,18 @@ jest.mock('../LibrarySettings', () => {
     const { createElement, useState } = jest.requireActual('react') as typeof import('react');
     function SettingsPanel({
         onDirtyChange,
-        toSetup,
+        section,
         onSetUp,
     }: {
         onDirtyChange: (dirty: boolean) => void;
-        toSetup: boolean;
+        section: string;
         onSetUp: () => void;
     }) {
         const [draft, setDraft] = useState('');
         return createElement(
             'div',
             { 'data-testid': 'settings-panel' },
-            toSetup ? 'Settings panel at the setup' : 'Settings panel',
+            section === 'setup' ? 'Settings panel at the setup' : `Settings panel (${section})`,
             createElement('button', { onClick: onSetUp }, 'Finish'),
             createElement('input', {
                 'aria-label': 'Settings draft',
@@ -148,7 +148,7 @@ const click = async (element: HTMLElement) => {
 
 const tabButton = (label: string) => {
     const button = Array.from(
-        host.querySelectorAll<HTMLButtonElement>('nav[aria-label="Tabs"] button'),
+        host.querySelectorAll<HTMLButtonElement>('nav[aria-label="Manage"] button'),
     ).find((element) => element.textContent?.trim() === label);
     if (!button) throw new Error(`Missing tab ${label}`);
     return button;
@@ -290,6 +290,39 @@ test('a library that is not set up leads its administrator to the setup, and nob
         await mountMemory('/manage?tab=moderation');
         expect(card()).toBeNull();
     }
+});
+
+test('the parts of the settings are listed below them, and switching keeps what was typed', async () => {
+    await mountMemory('/manage?tab=settings');
+    await waitFor(() => draftInput() !== null, 'Settings draft did not mount.');
+    expect(host.textContent).toContain('Settings panel (general)');
+    await typeDraft('Draft title');
+    await click(tabButton('Encryption'));
+    expect(host.textContent).toContain('Settings panel (encryption)');
+    expect(tabButton('Encryption').getAttribute('aria-current')).toBe('true');
+    expect(tabButton('Settings').getAttribute('aria-current')).toBe('page');
+    expect(draftInput()?.value).toBe('Draft title');
+    expect(mockConfirm).not.toHaveBeenCalled();
+    await click(tabButton('Moderation'));
+    await waitFor(() => host.textContent?.includes('Moderation panel') === true);
+    expect(() => tabButton('Encryption')).toThrow();
+    await click(tabButton('Settings'));
+    await waitFor(() => host.textContent?.includes('Settings panel (general)') === true);
+});
+
+test('where there is no room, a button names the section and opens the list', async () => {
+    await mountMemory('/manage?tab=settings');
+    await waitFor(() => draftInput() !== null, 'Settings draft did not mount.');
+    const menu = host.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
+    const list = document.getElementById(menu.getAttribute('aria-controls')!)!;
+    expect(menu.textContent).toBe('Settings: General');
+    expect(list.classList.contains('hidden')).toBe(true);
+    await click(menu);
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
+    expect(list.classList.contains('hidden')).toBe(false);
+    await click(tabButton('Assistants'));
+    expect(menu.textContent).toBe('Settings: Assistants');
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
 });
 
 test('unsaved settings ask before an in-app layout link and stay on rejection', async () => {

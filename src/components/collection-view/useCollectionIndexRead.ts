@@ -67,7 +67,7 @@ export function useCollectionIndexRead(session: EditorSession, restUrl: string) 
         [scope],
     );
     const requestPage = useCallback(
-        (page: number) => {
+        (page: number, afresh = false) => {
             if (!isCurrent() || (operation.current?.scope === scope && operation.current.pending))
                 return;
             const owned = { scope, controller: new AbortController(), pending: true };
@@ -95,7 +95,8 @@ export function useCollectionIndexRead(session: EditorSession, restUrl: string) 
                     const rows = readCollectionIndexPage(data);
                     setRead((previous) => {
                         if (!active()) return previous;
-                        const current = previous.scope === scope ? previous : emptyRead(scope);
+                        const current =
+                            previous.scope === scope && !afresh ? previous : emptyRead(scope);
                         if (current.page !== page - 1) return previous;
                         const byId = new Map(current.collections.map((row) => [row.id, row]));
                         rows.forEach((row) => byId.set(row.id, row));
@@ -113,7 +114,7 @@ export function useCollectionIndexRead(session: EditorSession, restUrl: string) 
                     setRead((previous) =>
                         active()
                             ? {
-                                  ...(failure !== 'session' && previous.scope === scope
+                                  ...(failure !== 'session' && !afresh && previous.scope === scope
                                       ? previous
                                       : emptyRead(scope)),
                                   pending: false,
@@ -149,7 +150,15 @@ export function useCollectionIndexRead(session: EditorSession, restUrl: string) 
     const retry = () => {
         if (visible && !read.pending && read.failure === 'read') requestPage(read.page + 1);
     };
+    /** Read the list afresh for somebody who has just changed it; what is shown stays until then. */
+    const refresh = () => {
+        if (!isCurrent()) return;
+        operation.current?.controller.abort();
+        operation.current = null;
+        requestPage(1, true);
+    };
     return {
+        refresh,
         collections: visible ? read.collections : [],
         loaded: visible && read.page > 0,
         isLoading: sessionCurrent && (!visible || read.pending),

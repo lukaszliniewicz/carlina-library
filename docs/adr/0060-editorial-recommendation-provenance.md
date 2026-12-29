@@ -55,3 +55,8 @@ recommendation-archetype editors and per-field note translations are not introdu
 in this tranche. A provider URL is stored separately from the course destination.
 Each installation chooses its public curator wording explicitly. Live content
 conversion is a reviewed operation after the new framework has been deployed.
+
+## Amendment, 2026-12-29
+
+A library can do without recommendations (ADR-0221). While they are switched off, no
+recommendation is shown or accepted, and the envelope and the flag stay stored as they are.
