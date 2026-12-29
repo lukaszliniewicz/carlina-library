@@ -4482,17 +4482,9 @@ msgstr "タイトル（A-Z）"
 msgid "Title (Z-A)"
 msgstr "タイトル（Z-A）"
 
-#: src/components/Browse.tsx:388
-msgid "Card View"
-msgstr "カード表示"
-
 #: src/components/Browse.tsx:392 src/components/highlights/HighlightsSection.tsx:261
 msgid "Cards"
 msgstr "カード"
-
-#: src/components/Browse.tsx:398
-msgid "List View"
-msgstr "リスト表示"
 
 #: src/components/Browse.tsx:402 src/components/PublicCollectionsList.tsx:77
 msgid "List"
@@ -23823,12 +23815,6 @@ msgstr "このライブラリでは個人の評価は無効になっています
 msgid "You are invited to %s. Open this address to make your account:"
 msgstr "%sに招待されました。次のアドレスを開いてアカウントを作成してください。"
 
-#. translators: %s: name of the library.
-#: src/components/AuthorsList.tsx:65
-#, js-format
-msgid "The people whose work is in the %s."
-msgstr "%sに作品がある人々です。"
-
 #: src/components/Browse.tsx:482 src/components/MyRating.tsx:54
 #: src/components/MyRating.tsx:58
 msgid "My rating"
@@ -24273,3 +24259,38 @@ msgstr "カタログへの反映には少し時間がかかることがありま
 #: src/components/FoldersPage.tsx:307
 msgid "Not all sources could be read."
 msgstr "一部のソースを読み込めませんでした。"
+
+#: src/components/AuthorsList.tsx:62
+msgid "The people whose work is in the library."
+msgstr "ライブラリに作品がある人々です。"
+
+#: src/components/AuthorsList.tsx:87
+msgid "Most works first"
+msgstr "作品の多い順"
+
+#: src/components/AuthorsList.tsx:179
+msgid "No works"
+msgstr "作品なし"
+
+#: src/components/browse/CatalogueBar.tsx:55
+msgid "How to search"
+msgstr "検索のしかた"
+
+#. translators: %s: keys such as Ctrl+K.
+#: src/components/browse/CatalogueBar.tsx:83
+#, js-format
+msgid "%s brings you to the search field."
+msgstr "%s で検索欄に移動します。"
+
+#: src/components/browse/CatalogueBar.tsx:174
+#, js-format
+msgid "Sort: %s"
+msgstr "並べ替え: %s"
+
+#: src/components/manage/doctor/doctorWords.ts:67
+msgid "People whose name is not one"
+msgstr "名前になっていない人"
+
+#: src/components/manage/doctor/doctorWords.ts:68
+msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
+msgstr "名前があるべき場所に、記号や文字化け、または「Administrator」のような語が入っています。「著者」で修正してください。"

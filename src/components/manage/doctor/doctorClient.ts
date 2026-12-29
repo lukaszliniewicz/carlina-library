@@ -10,6 +10,7 @@ export type Check =
     | 'file_year'
     | 'same_number'
     | 'same_person'
+    | 'odd_name'
     | 'no_type'
     | 'no_cover'
     | 'no_description'

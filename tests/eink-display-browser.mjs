@@ -371,10 +371,18 @@ if (process.env.EINK_REVIEW) {
         await sortSelect.selectOption('title-asc');
         await expect(sortSelect).toHaveValue('title-asc');
         await sortSelect.selectOption('date_created-desc');
-        await expect(page.locator('button[title="List View"]:visible')).toHaveAttribute(
-            'aria-pressed',
-            'true',
-        );
+        const views = page.locator('.fl-bar-views');
+        const cardViewButton = views.getByRole('button', { name: 'Cards', exact: true });
+        const listViewButton = views.getByRole('button', { name: 'List', exact: true });
+        // E-ink starts with cards like the other themes, and says in words what a symbol does elsewhere.
+        await expect(cardViewButton).toHaveAttribute('aria-pressed', 'true');
+        for (const [control, word] of [
+            [cardViewButton, 'Cards'],
+            [listViewButton, 'List'],
+        ])
+            await expect(control.getByText(word, { exact: true })).toBeVisible();
+        await listViewButton.click();
+        await expect(listViewButton).toHaveAttribute('aria-pressed', 'true');
         await checkCatalogueOverflow(
             page.getByRole('button', { name: 'Actions for Reading on paper', exact: true }).last(),
         );
@@ -400,11 +408,7 @@ if (process.env.EINK_REVIEW) {
         await expect(moreTypes).toHaveCSS('outline-style', 'solid');
         // Every semantic button stays white; the pressed "All" filter is boxed instead.
         for (const [control, background, color] of [
-            [
-                page.getByRole('button', { name: 'Search', exact: true }),
-                'rgb(255, 255, 255)',
-                'rgb(17, 17, 17)',
-            ],
+            [listViewButton, 'rgb(255, 255, 255)', 'rgb(17, 17, 17)'],
             [
                 page.locator('#free-library-catalogue-filters').getByRole('button', {
                     name: 'All',
@@ -464,18 +468,14 @@ if (process.env.EINK_REVIEW) {
             await expect(badge).toHaveCSS('border-top-style', 'solid');
             await expect(badge).toHaveCSS('border-top-color', 'rgb(85, 85, 85)');
         }
-        await page.locator('button[title="Card View"]:visible').click();
+        await cardViewButton.click();
         const cardMenuFrame = page.locator('.fl-catalogue-cards .fl-item-card-menu').first();
         await expect(cardMenuFrame).toHaveCSS('border-top-width', '0px');
         await checkCatalogueOverflow(cardMenuFrame.getByRole('button'));
-        const cardViewButton = page.locator('button[title="Card View"]:visible');
         await expect(cardViewButton).toHaveCSS('background-color', 'rgb(255, 255, 255)');
         await expect(cardViewButton).toHaveCSS('border-top-color', 'rgb(17, 17, 17)');
         await expect(cardViewButton).toHaveCSS('font-weight', '700');
-        await expect(page.locator('button[title="List View"]:visible')).toHaveCSS(
-            'border-top-color',
-            'rgba(0, 0, 0, 0)',
-        );
+        await expect(listViewButton).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
         await expect(page.getByRole('combobox', { name: 'Sort', exact: true }).last()).toHaveCSS(
             'border-top-width',
             '1px',

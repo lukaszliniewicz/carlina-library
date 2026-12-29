@@ -869,10 +869,21 @@ final class Author_Boundary_WPDB {
 		}
 		return $this->merge_ack( $commit_mode, 0 );
 	}
+	/**
+	 * Numbers of works by author.
+	 *
+	 * @var array<int,object>
+	 */
+	public array $works_rows = array();
+
 	public function get_results( $query, $output = null ) {
 		$this->queries[] = (string) $query;
 		if ( str_contains( (string) $query, 'FROM wp_free_library_author_identifiers' ) ) {
 			return $this->identifier_rows;
+		}
+		if ( str_starts_with( (string) $query, 'SELECT author_id, works FROM counted_works' ) ) {
+			$this->last_error = 'works-read-error' === $this->author_list_fault ? 'private count detail' : '';
+			return $this->works_rows;
 		}
 		if ( false !== strpos( (string) $query, 'FROM wp_free_library_authors' ) && false !== strpos( (string) $query, 'ORDER BY name ASC' ) ) {
 			if ( isset( $this->sync_faults['author_page_rows'] ) ) {
@@ -2408,7 +2419,7 @@ $directory_collection_data = $directory_collection_response->get_data()[0] ?? ar
 $directory_fields          = array_keys( $directory_collection_data );
 sort( $directory_fields );
 author_assert(
-	array( 'bio', 'entity_type', 'id', 'name', 'network_user_avatar', 'permalink', 'photo_url', 'slug' ) === $directory_fields,
+	array( 'bio', 'entity_type', 'id', 'name', 'network_user_avatar', 'permalink', 'photo_url', 'slug', 'works' ) === $directory_fields,
 	'Directory context must project only the explicit small allowlist for editors.'
 );
 author_assert(
@@ -2984,6 +2995,27 @@ author_assert(
 		) === $author_response->get_headers(),
 	'A genuine empty author page with a zero total remains a successful empty response.'
 );
+
+$author_list_db->item_count         = 2;
+$author_list_db->collection_authors = array( author_fixture( 31, 'much-read', 'Much Read' ), author_fixture( 32, 'without-works', 'Without Works' ) );
+$author_list_db->works_rows         = array( (object) array( 'author_id' => '31', 'works' => '12' ) );
+foreach ( array( 'name', 'works' ) as $author_order ) {
+	$author_list_db->queries = array();
+	$author_response         = $controller->get_authors( new WP_REST_Request( 'GET', '', array( 'context' => 'directory', 'orderby' => $author_order ) ) );
+	author_assert( $author_response instanceof WP_REST_Response && array( 12, 0 ) === array_column( $author_response->get_data(), 'works' ), 'The directory says how many works there are of each person: ' . $author_order );
+	author_assert( 1 === count( preg_grep( '/^SELECT author_id, works FROM counted_works WHERE author_id IN \(31,32\)/', $author_list_db->queries ) ), 'Works are counted for the people of the page alone: ' . $author_order );
+	$sorted = preg_grep( '/LEFT JOIN \(SELECT author_id, works FROM counted_works.*\) author_works ON author_works\.author_id = .+ ORDER BY COALESCE\(author_works\.works, 0\) DESC, name ASC, id ASC LIMIT/s', $author_list_db->queries );
+	author_assert( ( 'works' === $author_order ? 1 : 0 ) === count( $sorted ), 'Most works come first only when asked for: ' . $author_order );
+}
+author_assert( author_error_is( $controller->get_authors( new WP_REST_Request( 'GET', '', array( 'orderby' => 'photo' ) ) ), 'rest_invalid_param', 400 ), 'Another order is refused.' );
+$author_list_db->author_list_fault = 'works-read-error';
+author_assert( author_error_is( $controller->get_authors( new WP_REST_Request( 'GET', '', array( 'context' => 'directory' ) ) ), 'db_error', 500 ), 'Works that could not be counted are not said to be none.' );
+author_assert( $controller->get_authors( new WP_REST_Request() ) instanceof WP_REST_Response, 'Other lists of people do not count works.' );
+$author_list_db->author_list_fault          = '';
+Free_Library_Policy_Service::$works_known = false;
+author_assert( author_error_is( $controller->get_authors( new WP_REST_Request( 'GET', '', array( 'context' => 'directory', 'orderby' => 'works' ) ) ), 'db_error', 500 ), 'A count that cannot be asked for fails as the list does.' );
+Free_Library_Policy_Service::$works_known = true;
+$author_list_db->works_rows               = array();
 
 $GLOBALS['author_profile_active']  = true;
 $GLOBALS['author_user']            = (object) array(
@@ -6806,7 +6838,7 @@ foreach ( $context_control_contexts as $context ) {
 			)
 		);
 		author_assert( $case['result'] instanceof WP_REST_Response && 200 === $case['result']->status && 11 === ( $author_context_data( $case, $context )['id'] ?? null ), 'Stable author read context keeps complete canonical data: ' . $context . '/' . ( $editor ? 'editor' : 'public' ) );
-		$expected_directory_fields = array( 'bio', 'entity_type', 'id', 'name', 'network_user_avatar', 'permalink', 'photo_url', 'slug' );
+		$expected_directory_fields = array( 'bio', 'entity_type', 'id', 'name', 'network_user_avatar', 'permalink', 'photo_url', 'slug', 'works' );
 		$actual_directory_fields   = array_keys( $author_context_data( $case, $context ) );
 		sort( $actual_directory_fields );
 		if ( 'directory_collection' === $context ) {

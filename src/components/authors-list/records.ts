@@ -10,6 +10,8 @@ interface DirectoryAuthor extends Pick<AuthorSearchResult, 'id' | 'name' | 'slug
     network_user_avatar: string;
     bio: string;
     entity_type: string;
+    /** Works that this reader finds of the person. */
+    works: number;
 }
 
 const invalid = (): never => {
@@ -36,6 +38,7 @@ function readAuthor(value: unknown): DirectoryAuthor {
             network_user_avatar: readAuthorPhotoUrl(row.network_user_avatar),
             bio: text(row.bio),
             entity_type: text(row.entity_type),
+            works: Number.isSafeInteger(row.works) && Number(row.works) > 0 ? Number(row.works) : 0,
         };
     } catch {
         return invalid();

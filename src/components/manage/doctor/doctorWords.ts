@@ -63,6 +63,13 @@ export const CHECKS: Record<Check, () => Words> = {
             'free-library',
         ),
     }),
+    odd_name: () => ({
+        title: __('People whose name is not one', 'free-library'),
+        why: __(
+            'A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors.',
+            'free-library',
+        ),
+    }),
     no_type: () => ({
         title: __('Items without a type', 'free-library'),
         why: __(

@@ -18,6 +18,20 @@ final class Free_Library_Person_Name {
 	/** Articles, conjunctions and prepositions: a title has them and a name does not. */
 	const TITLE_WORDS = ' the a an of and or in on to for with from at is das die ein eine und oder im zur zum les des une et au aux los las un una il lo gli nel w i z na o do od po и в на о с к ';
 
+	/** What stands where a name should: a word for nobody, Calibre's in the language of its user, or the name of an account. */
+	const NOBODY = '/^[<(\[]?(?:(?:unknown|unbekannt|inconnu|desconocido|desconhecido|sconosciuto|onbekend|nieznany|неизвестен|неизвестно)(?: author|er autor)?|admin(?:istrator)?|user|owner|author|microsoft office user|windows user)[>)\]]?$/iu';
+
+	/**
+	 * Whether a text in the place of a name names nobody: neither letter nor digit in it, a letter lost to a
+	 * wrong encoding, or a word that a program puts there.
+	 *
+	 * @param string $name One line.
+	 * @return bool
+	 */
+	public static function is_nobody( string $name ): bool {
+		return 1 !== preg_match( '/[\pL\pN]/u', $name ) || 1 === preg_match( '/\x{FFFD}/u', $name ) || 1 === preg_match( self::NOBODY, trim( $name ) );
+	}
+
 	/**
 	 * Write "Last, First, 1863-1948" and "Last, First, author" as "First Last",
 	 * and "Last, First, Jr." as "First Last Jr.".

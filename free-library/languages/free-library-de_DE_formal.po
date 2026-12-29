@@ -4486,17 +4486,9 @@ msgstr "Titel (A–Z)"
 msgid "Title (Z-A)"
 msgstr "Titel (Z–A)"
 
-#: src/components/Browse.tsx:388
-msgid "Card View"
-msgstr "Kartenansicht"
-
 #: src/components/Browse.tsx:392 src/components/highlights/HighlightsSection.tsx:261
 msgid "Cards"
 msgstr "Karten"
-
-#: src/components/Browse.tsx:398
-msgid "List View"
-msgstr "Listenansicht"
 
 #: src/components/Browse.tsx:402 src/components/PublicCollectionsList.tsx:77
 msgid "List"
@@ -23973,12 +23965,6 @@ msgstr "Persönliche Bewertungen sind in dieser Bibliothek ausgeschaltet."
 msgid "You are invited to %s. Open this address to make your account:"
 msgstr "Sie sind zu %s eingeladen. Öffnen Sie diese Adresse, um Ihr Konto anzulegen:"
 
-#. translators: %s: name of the library.
-#: src/components/AuthorsList.tsx:65
-#, js-format
-msgid "The people whose work is in the %s."
-msgstr "Die Personen, deren Werke im Katalog „%s“ stehen."
-
 #: src/components/Browse.tsx:482 src/components/MyRating.tsx:54
 #: src/components/MyRating.tsx:58
 msgid "My rating"
@@ -24429,3 +24415,38 @@ msgstr "Der Katalog zeigt das vielleicht erst etwas später."
 #: src/components/FoldersPage.tsx:307
 msgid "Not all sources could be read."
 msgstr "Nicht alle Quellen konnten gelesen werden."
+
+#: src/components/AuthorsList.tsx:62
+msgid "The people whose work is in the library."
+msgstr "Die Menschen, deren Werke in der Bibliothek stehen."
+
+#: src/components/AuthorsList.tsx:87
+msgid "Most works first"
+msgstr "Meiste Werke zuerst"
+
+#: src/components/AuthorsList.tsx:179
+msgid "No works"
+msgstr "Keine Werke"
+
+#: src/components/browse/CatalogueBar.tsx:55
+msgid "How to search"
+msgstr "So suchen Sie"
+
+#. translators: %s: keys such as Ctrl+K.
+#: src/components/browse/CatalogueBar.tsx:83
+#, js-format
+msgid "%s brings you to the search field."
+msgstr "%s führt Sie zum Suchfeld."
+
+#: src/components/browse/CatalogueBar.tsx:174
+#, js-format
+msgid "Sort: %s"
+msgstr "Sortierung: %s"
+
+#: src/components/manage/doctor/doctorWords.ts:67
+msgid "People whose name is not one"
+msgstr "Personen, deren Name keiner ist"
+
+#: src/components/manage/doctor/doctorWords.ts:68
+msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
+msgstr "Wo der Name stehen sollte, steht ein Zeichen, ein verlorener Buchstabe oder ein Wort wie „Administrator“. Korrigieren Sie das unter „Autoren“."

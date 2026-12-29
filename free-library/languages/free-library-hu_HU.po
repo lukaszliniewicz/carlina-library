@@ -4486,17 +4486,9 @@ msgstr "Cím (A–Z)"
 msgid "Title (Z-A)"
 msgstr "Cím (Z–A)"
 
-#: src/components/Browse.tsx:388
-msgid "Card View"
-msgstr "Kártyanézet"
-
 #: src/components/Browse.tsx:392 src/components/highlights/HighlightsSection.tsx:261
 msgid "Cards"
 msgstr "Kártyák"
-
-#: src/components/Browse.tsx:398
-msgid "List View"
-msgstr "Listanézet"
 
 #: src/components/Browse.tsx:402 src/components/PublicCollectionsList.tsx:77
 msgid "List"
@@ -23973,12 +23965,6 @@ msgstr "A saját értékelések ebben a könyvtárban ki vannak kapcsolva."
 msgid "You are invited to %s. Open this address to make your account:"
 msgstr "Meghívást kapott ide: %s. A fiók létrehozásához nyissa meg ezt a címet:"
 
-#. translators: %s: name of the library.
-#: src/components/AuthorsList.tsx:65
-#, js-format
-msgid "The people whose work is in the %s."
-msgstr "Azok, akiknek a munkái itt megtalálhatók: %s."
-
 #: src/components/Browse.tsx:482 src/components/MyRating.tsx:54
 #: src/components/MyRating.tsx:58
 msgid "My rating"
@@ -24429,3 +24415,38 @@ msgstr "A katalógusban ez kicsit később jelenhet meg."
 #: src/components/FoldersPage.tsx:307
 msgid "Not all sources could be read."
 msgstr "Nem minden forrást sikerült beolvasni."
+
+#: src/components/AuthorsList.tsx:62
+msgid "The people whose work is in the library."
+msgstr "Akiknek a művei megtalálhatók a könyvtárban."
+
+#: src/components/AuthorsList.tsx:87
+msgid "Most works first"
+msgstr "Legtöbb mű elöl"
+
+#: src/components/AuthorsList.tsx:179
+msgid "No works"
+msgstr "Nincs mű"
+
+#: src/components/browse/CatalogueBar.tsx:55
+msgid "How to search"
+msgstr "Keresési tippek"
+
+#. translators: %s: keys such as Ctrl+K.
+#: src/components/browse/CatalogueBar.tsx:83
+#, js-format
+msgid "%s brings you to the search field."
+msgstr "%s: ugrás a keresőmezőhöz."
+
+#: src/components/browse/CatalogueBar.tsx:174
+#, js-format
+msgid "Sort: %s"
+msgstr "Rendezés: %s"
+
+#: src/components/manage/doctor/doctorWords.ts:67
+msgid "People whose name is not one"
+msgstr "Személyek, akiknek a neve nem név"
+
+#: src/components/manage/doctor/doctorWords.ts:68
+msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
+msgstr "A név helyén egy jel, egy elveszett betű vagy egy olyan szó áll, mint az „Administrator”. Javítsa a Szerzők oldalon."

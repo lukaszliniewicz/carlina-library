@@ -175,7 +175,7 @@ final class Free_Library_Catalogue_Record {
 			} else {
 				$name = Free_Library_Person_Name::natural( $name );
 			}
-			if ( '' !== $name && ! preg_match( Free_Library_Source_File_Metadata::NO_AUTHOR, $name ) ) {
+			if ( ! Free_Library_Person_Name::is_nobody( $name ) ) {
 				$clean[] = $name;
 			}
 		}

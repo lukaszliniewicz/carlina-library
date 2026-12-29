@@ -24,6 +24,7 @@ final class Free_Library_Doctor {
 		'file_year'         => array( 'odd', 'content' ),
 		'same_number'       => array( 'odd', 'details' ),
 		'same_person'       => array( 'odd', '' ),
+		'odd_name'          => array( 'odd', '' ),
 		'no_type'           => array( 'odd', 'type' ),
 		'no_cover'          => array( 'missing', 'content' ),
 		'no_description'    => array( 'missing', 'details' ),
@@ -37,7 +38,7 @@ final class Free_Library_Doctor {
 		'contents_names'    => array( 'missing', 'content' ),
 		'unused_person'     => array( 'missing', '' ),
 	);
-	const PEOPLE = array( 'same_person', 'unused_person' );
+	const PEOPLE = array( 'same_person', 'odd_name', 'unused_person' );
 	// Checks that read the versions of an item, and those that read its contents lists.
 	const FILES    = array( 'file_gone', 'no_file', 'file_waiting', 'file_year', 'contents_outdated', 'no_contents', 'contents_draft', 'contents_names' );
 	const CONTENTS = array( 'contents_outdated', 'no_contents', 'contents_draft', 'contents_names' );
@@ -924,15 +925,20 @@ final class Free_Library_Doctor {
 			'entries' => count( $person['entries'] ),
 		);
 
-		if ( self::wants( $wanted, 'unused_person' ) ) {
-			$this->people['unused_person'] = array();
-			foreach ( $people as $person ) {
-				if ( 'custom' === $person['author_type'] && ! $person['items'] && ! $person['listed'] ) {
-					$this->people['unused_person'][] = array(
+		$alone = array(
+			// The name of an account is put right in the account.
+			'odd_name'      => static fn( array $person ): bool => 'custom' === $person['author_type'] && Free_Library_Person_Name::is_nobody( $person['name'] ),
+			'unused_person' => static fn( array $person ): bool => 'custom' === $person['author_type'] && ! $person['items'] && ! $person['listed'],
+		);
+		foreach ( $alone as $check => $is_found ) {
+			if ( self::wants( $wanted, $check ) ) {
+				$this->people[ $check ] = array_map(
+					static fn( array $person ): array => array(
 						'people' => array( $shown( $person ) ),
 						'detail' => (object) array(),
-					);
-				}
+					),
+					array_values( array_filter( $people, $is_found ) )
+				);
 			}
 		}
 		if ( ! self::wants( $wanted, 'same_person' ) ) {

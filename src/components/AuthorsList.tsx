@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { useDebounce } from '../hooks/useDebounce';
 import Icon from './Icon';
 import SearchField from './ui/SearchField';
+import SelectField from './ui/SelectField';
 import { CardGridSkeleton } from './ui/Skeleton';
 import { AUTHOR_DIRECTORY_PAGE_SIZE as PAGE_SIZE } from './authors-list/records';
 import { useAuthorDirectoryRead } from './authors-list/useAuthorDirectoryRead';
@@ -24,21 +25,20 @@ const biographyExcerpt = (html: string) => {
 const AuthorsList = () => {
     const settings = useSettings();
     const [searchQuery, setSearchQuery] = useState('');
+    const [order, setOrder] = useState<'name' | 'works'>('name');
     const search = useDebounce(searchQuery.trim(), 350);
     const query = searchQuery.trim();
     const { isLoggedIn, userId, nonce } = readEditorSession(settings);
     const restUrl = settings.rest_url;
     const scope = useMemo(
-        () => ({ query, restUrl, session: { isLoggedIn, userId, nonce } }),
-        [query, restUrl, isLoggedIn, userId, nonce],
+        () => ({ query, order, restUrl, session: { isLoggedIn, userId, nonce } }),
+        [query, order, restUrl, isLoggedIn, userId, nonce],
     );
     const { authors, total, page, status, retire, retry, previous, next } = useAuthorDirectoryRead(
         scope,
         search,
     );
     useInitialViewReady(status !== 'loading');
-    // A saved presentation updates the bootstrap; the settings context is static.
-    const presentation = window.freeLibrarySettings?.presentation ?? settings.presentation;
     const pending = status === 'loading';
     const error =
         status === 'session'
@@ -58,15 +58,9 @@ const AuthorsList = () => {
                     <h1 className="text-3xl font-bold fl-text-text">
                         {__('Authors', 'free-library')}
                     </h1>
-                    {presentation && (
-                        <p className="fl-text-muted mt-2">
-                            {sprintf(
-                                /* translators: %s: name of the library. */
-                                __('The people whose work is in the %s.', 'free-library'),
-                                presentation.catalogue_name,
-                            )}
-                        </p>
-                    )}
+                    <p className="fl-text-muted mt-2">
+                        {__('The people whose work is in the library.', 'free-library')}
+                    </p>
                     {total !== null && (
                         <p className="text-sm fl-text-muted mt-2" role="status">
                             {sprintf(
@@ -77,19 +71,35 @@ const AuthorsList = () => {
                         </p>
                     )}
                 </div>
-                <SearchField
-                    type="search"
-                    aria-label={__('Find an author', 'free-library')}
-                    placeholder={__('Find an author…', 'free-library')}
-                    value={searchQuery}
-                    disabled={status === 'session'}
-                    onChange={(event) => {
-                        if (event.target.value.trim() !== query) retire();
-                        setSearchQuery(event.target.value);
-                    }}
-                    shellClassName="w-full @xl:w-72 @xl:mt-1"
-                    inputClassName="pr-4 py-2 border fl-border-control-border fl-bg-surface rounded-lg"
-                />
+                <div className="flex w-full flex-col gap-3 @md:flex-row @xl:mt-1 @xl:w-auto">
+                    <SelectField
+                        shellClassName="@md:w-44"
+                        className="w-full rounded-lg border py-2 fl-border-control-border fl-bg-surface"
+                        aria-label={__('Sort', 'free-library')}
+                        value={order}
+                        disabled={status === 'session'}
+                        onChange={(event) => {
+                            retire();
+                            setOrder(event.target.value === 'works' ? 'works' : 'name');
+                        }}
+                    >
+                        <option value="name">{__('By name', 'free-library')}</option>
+                        <option value="works">{__('Most works first', 'free-library')}</option>
+                    </SelectField>
+                    <SearchField
+                        type="search"
+                        aria-label={__('Find an author', 'free-library')}
+                        placeholder={__('Find an author…', 'free-library')}
+                        value={searchQuery}
+                        disabled={status === 'session'}
+                        onChange={(event) => {
+                            if (event.target.value.trim() !== query) retire();
+                            setSearchQuery(event.target.value);
+                        }}
+                        shellClassName="w-full @xl:w-72"
+                        inputClassName="pr-4 py-2 border fl-border-control-border fl-bg-surface rounded-lg"
+                    />
+                </div>
             </div>
             {error && (
                 <div
@@ -154,6 +164,20 @@ const AuthorsList = () => {
                                         <h2 className="text-base font-bold fl-text-text break-words group-hover:fl-text-link">
                                             {author.name}
                                         </h2>
+                                        <p className="mt-1 text-sm fl-text-muted">
+                                            {author.works
+                                                ? sprintf(
+                                                      /* translators: %d: number of works. */
+                                                      _n(
+                                                          '%d work',
+                                                          '%d works',
+                                                          author.works,
+                                                          'free-library',
+                                                      ),
+                                                      author.works,
+                                                  )
+                                                : __('No works', 'free-library')}
+                                        </p>
                                         {bio && (
                                             <p className="mt-2 text-sm leading-relaxed line-clamp-2 fl-text-muted">
                                                 {bio}

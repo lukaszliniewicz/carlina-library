@@ -94,6 +94,7 @@ test('Tailwind candidate extraction is limited to presentation source', () => {
 test('Free Library search fields use a centered icon slot', () => {
     const searchField = read('src/components/ui/SearchField.tsx');
     const browse = read('src/components/Browse.tsx');
+    const catalogueBar = read('src/components/browse/CatalogueBar.tsx');
     const authors = read('src/components/AuthorsList.tsx');
     const authorManager = read('src/components/manage/AuthorManager.tsx');
     const authorPicker = read('src/components/modals/AuthorPickerModal.tsx');
@@ -107,11 +108,11 @@ test('Free Library search fields use a centered icon slot', () => {
     assert.match(searchField, /absolute\s+inset-y-0\s+(left|start)-0/);
     assert.match(searchField, /flex\s+w-10\s+items-center\s+justify-center/);
     assert.match(searchField, /block\s+w-full\s+!(pl|ps)-10/);
-    assert.match(browse, /import\s+SearchField\s+from\s+['"]\.\/ui\/SearchField['"]/);
+    assert.match(catalogueBar, /import\s+SearchField\s+from\s+['"]\.\.\/ui\/SearchField['"]/);
     assert.match(authors, /import\s+SearchField\s+from\s+['"]\.\/ui\/SearchField['"]/);
     assert.match(authorManager, /import\s+SearchField\s+from\s+['"]\.\.\/ui\/SearchField['"]/);
     assert.match(authorPicker, /import\s+SearchField\s+from\s+['"]\.\.\/ui\/SearchField['"]/);
-    assert.match(browse, /<SearchField[\s\S]*Search library/);
+    assert.match(catalogueBar, /<SearchField[\s\S]*Search library/);
     assert.match(authors, /<SearchField[\s\S]*Find an author/);
     assert.match(authorManager, /<SearchField[\s\S]*Search authors/);
     assert.match(authorPicker, /<SearchField[\s\S]*Search by name/);

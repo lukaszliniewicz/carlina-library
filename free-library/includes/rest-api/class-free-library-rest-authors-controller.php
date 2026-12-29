@@ -126,6 +126,12 @@ class Free_Library_REST_Authors_Controller {
 							'enum'    => array( 'view', 'directory' ),
 							'default' => 'view',
 						),
+						// By name, or those with most works first.
+						'orderby'       => array(
+							'type'    => 'string',
+							'enum'    => array( 'name', 'works' ),
+							'default' => 'name',
+						),
 						'page'          => array(
 							'type'              => 'integer',
 							'default'           => 1,
@@ -943,7 +949,18 @@ class Free_Library_REST_Authors_Controller {
 			return $this->author_list_read_error();
 		}
 
-		$sql     .= ' ORDER BY name ASC, id ASC';
+		$order = ' ORDER BY name ASC, id ASC';
+		if ( 'works' === $input['orderby'] ) {
+			$counted = Free_Library_Policy_Service::author_works_sql();
+			$start   = 'SELECT * FROM %i';
+			if ( null === $counted || ! str_starts_with( $sql, $start ) ) {
+				return $this->author_list_read_error();
+			}
+			$sql    = "SELECT %i.* FROM %i LEFT JOIN ({$counted['sql']}) author_works ON author_works.author_id = %i.id" . substr( $sql, strlen( $start ) );
+			$params = array_merge( array( $authors_table, $authors_table ), $counted['query_params'], $params );
+			$order  = ' ORDER BY COALESCE(author_works.works, 0) DESC, name ASC, id ASC';
+		}
+		$sql     .= $order;
 		$per_page = $input['per_page'];
 		$sql     .= ' LIMIT %d OFFSET %d';
 		$params[] = $per_page;
@@ -973,6 +990,14 @@ class Free_Library_REST_Authors_Controller {
 		}
 		foreach ( $authors as $author ) {
 			if ( ! is_object( $author ) ) {
+				return $this->author_list_read_error();
+			}
+		}
+
+		$works = array();
+		if ( 'directory' === $context && ! empty( $authors ) ) {
+			$works = $this->read_author_works( $wpdb, $authors, $read_context );
+			if ( null === $works ) {
 				return $this->author_list_read_error();
 			}
 		}
@@ -1054,6 +1079,8 @@ class Free_Library_REST_Authors_Controller {
 					'network_user_avatar',
 				);
 				$collection_data  = array_intersect_key( (array) $collection_data, array_fill_keys( $directory_fields, true ) );
+
+				$collection_data['works'] = $works[ (int) $author->id ] ?? 0;
 			} elseif ( $read_context['is_editor'] ) {
 				$collection_data = $this->with_editor_certainty( (array) $collection_data, $author, $preloaded_identifiers );
 				if ( is_wp_error( $collection_data ) ) {
@@ -1077,7 +1104,7 @@ class Free_Library_REST_Authors_Controller {
 	 * Admit author collection parameters before any required read or policy work.
 	 *
 	 * @param WP_REST_Request $request Current REST request.
-	 * @return array{context:'view'|'directory',search:string,is_structured:bool|null,certainty:string,page:int,per_page:int,offset:int}|WP_Error Checked collection inputs or a finite input error.
+	 * @return array{context:'view'|'directory',search:string,is_structured:bool|null,certainty:string,orderby:'name'|'works',page:int,per_page:int,offset:int}|WP_Error Checked collection inputs or a finite input error.
 	 */
 	private function author_list_request_input( WP_REST_Request $request ): array|WP_Error {
 		$context = $request->get_param( 'context' );
@@ -1102,6 +1129,10 @@ class Free_Library_REST_Authors_Controller {
 		if ( '' !== $certainty && ! in_array( $certainty, Free_Library_Author_Identifiers::CERTAINTIES, true ) ) {
 			return $this->author_read_input_error( 'certainty' );
 		}
+		$orderby = $request->get_param( 'orderby' ) ?? 'name';
+		if ( ! in_array( $orderby, array( 'name', 'works' ), true ) ) {
+			return $this->author_read_input_error( 'orderby' );
+		}
 		$page = $this->author_read_page_value( $request->get_param( 'page' ), 1, 'page' );
 		if ( is_wp_error( $page ) ) {
 			return $page;
@@ -1121,10 +1152,46 @@ class Free_Library_REST_Authors_Controller {
 			'search'        => (string) $search,
 			'is_structured' => null === $structured ? null : $this->author_boolean_value( $structured ),
 			'certainty'     => (string) $certainty,
+			'orderby'       => $orderby,
 			'page'          => $page,
 			'per_page'      => $per_page,
 			'offset'        => $offset,
 		);
+	}
+
+	/**
+	 * How many works the reader finds of each of these people.
+	 *
+	 * @param mixed        $wpdb         Local database driver.
+	 * @param list<object> $authors      Rows of one page.
+	 * @param mixed        $read_context Captured read context.
+	 * @return array<int,int>|null Number by author, or null when it could not be read.
+	 */
+	private function read_author_works( mixed $wpdb, array $authors, mixed $read_context ): ?array {
+		$ids = array();
+		foreach ( $authors as $author ) {
+			$ids[] = (int) ( $author->id ?? 0 );
+		}
+		$counted = Free_Library_Policy_Service::author_works_sql( $ids );
+		if ( null === $counted || ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
+			return null;
+		}
+		try {
+			$query = array() === $counted['query_params'] ? $counted['sql'] : $wpdb->prepare( $counted['sql'], $counted['query_params'] ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The policy owns the statement, binds its values and casts the ids.
+
+			$wpdb->last_error = '';
+			$rows             = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
+			if ( ! is_array( $rows ) || ! $this->author_read_context_is_current( $wpdb, $read_context, true ) ) {
+				return null;
+			}
+		} catch ( Throwable $throwable ) {
+			return null;
+		}
+		$works = array();
+		foreach ( $rows as $row ) {
+			$works[ (int) ( $row->author_id ?? 0 ) ] = (int) ( $row->works ?? 0 );
+		}
+		return $works;
 	}
 
 	/**

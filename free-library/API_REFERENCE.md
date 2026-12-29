@@ -543,7 +543,9 @@ their normal ensure authority on neutral installations. Public author reads rema
 to publicly discoverable standalone/linked Library items, as a credit on the
 item or as a person named in its published contents list, and expose only
 presentation fields. `public_item_count` counts credited items only. The list's
-`search` looks at names and aliases. A person without a credited item needs a
+`search` looks at names and aliases. `context=directory` gives fewer fields and adds `works`, the
+number of works that the reader finds of each person, by credit or by a chapter; `orderby=works` puts those
+with most of them first (`name` is the default). A person without a credited item needs a
 biography or two contents entries to be in the sitemap; otherwise their page
 asks not to be indexed.
 
@@ -1251,7 +1253,7 @@ What is broken, odd or missing in the Library (ADR-0205). The route looks when i
 
 - Query: `check` (one of the ids below), `item` (this item and everything below it), `drafts` (`true` or `false`, default `false`: also items in `draft` or `pending`), `page` and `per_page` (at most 100, default 50). Other values answer `400`.
 - The items looked at are not trashed, are published (or drafts, when asked), are not looked after by a course and may be edited by the person asking. A private item counts only for the person it belongs to, also when an administrator asks: it is no finding, and its title is not given as a parent or as another issue.
-- Without `check`: `{ looked_at: { items, people }, complete, files_as_of, checks: [ { check, group, found } ] }`, every check in the order below. With `item`, the checks about people (`same_person`, `unused_person`) are left out and `people` is `0`; asking for one answers an empty list. An `item` that is not there or may not be edited answers `404` `doctor_item_not_found`.
+- Without `check`: `{ looked_at: { items, people }, complete, files_as_of, checks: [ { check, group, found } ] }`, every check in the order below. With `item`, the checks about people (`same_person`, `odd_name`, `unused_person`) are left out and `people` is `0`; asking for one answers an empty list. An `item` that is not there or may not be edited answers `404` `doctor_item_not_found`.
 - With `check`: `{ check, group, total, page, pages, complete, files_as_of, rows }`. `files_as_of` is the end of the last finished look at the stored files, or `null` (then `file_gone` counts only files read from a source). `complete` is `false` when the pass ran out of time, after about 15 seconds.
 - A row about an item, ordered by title, is `{ item: { id, title, type, type_label, status, parent: { id, title } | null, url, edit_url }, detail }`. `edit_url` ends in `?step=details`, `content` or `type`. A row about people is `{ people: [ { id, name, slug, network, items, entries } ], detail }`, where `detail` of `same_person` is `{ reason }` with `same_name`, `other_name` or `initials`.
 - A failed read answers `503` `doctor_unavailable`, never an empty list.
@@ -1267,6 +1269,7 @@ A file counts when it is offered to readers, ready and has a source.
 | odd     | `file_year`         | Every year in the name of a PDF or EPUB is more than a year from every year of the item and its parent | `{ file, file_years, item_years }`                                                                                     |
 | odd     | `same_number`       | Issues of one periodical with the same number                                                          | `{ number, others: [ { id, title } ] }`                                                                                |
 | odd     | `same_person`       | People whose names suggest that they are one                                                           | `{ reason }`                                                                                                           |
+| odd     | `odd_name`          | A person without an account whose name is a sign, has a lost letter or is a word such as “Administrator” | `{}`                                                                                                                     |
 | odd     | `no_type`           | No type                                                                                                | `{}`                                                                                                                   |
 | missing | `no_cover`          | No cover or social image, except auxiliary types                                                       | `{}`                                                                                                                   |
 | missing | `no_description`    | A description that says nothing                                                                        | `{}`                                                                                                                   |

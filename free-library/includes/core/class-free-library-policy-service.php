@@ -237,6 +237,35 @@ final class Free_Library_Policy_Service {
 	}
 
 	/**
+	 * SQL for the number of works that the current reader finds of each person: those they are named with, and those in
+	 * which a chapter or paper is theirs. A work counts once.
+	 *
+	 * @param list<int> $authors Only these people, or everybody when empty.
+	 * @return array{sql:string,query_params:array<int,mixed>}|null Rows of author_id and works, or null when the works could not be asked for.
+	 */
+	public static function author_works_sql( array $authors = array() ): ?array {
+		$index = self::begin_anonymous_index_query( array( 'top_level' => false ) );
+		$works = self::begin_catalogue_discovery(
+			array(
+				'attributed_works' => true,
+				'include_parts'    => true,
+			)
+		);
+		$owned = $index->library_owned_predicate( 'i' );
+		if ( ! $works->is_valid() || '' === $owned ) {
+			return null;
+		}
+		$found = $works->initial_predicates();
+		$items = Free_Library_Database::instance()->get_table_name( 'items' );
+		$ids   = implode( ',', array_map( 'intval', $authors ) );
+		$only  = '' === $ids ? '' : "author_credit.author_id IN ({$ids}) AND ";
+		return array(
+			'sql'          => "SELECT author_credit.author_id, COUNT(DISTINCT i.id) AS works FROM {$index->credit_source()} author_credit INNER JOIN {$items} i ON i.id = author_credit.item_id WHERE {$only}{$owned} AND (" . implode( ') AND (', $found['where'] ) . ') GROUP BY author_credit.author_id',
+			'query_params' => array_values( $found['query_params'] ),
+		);
+	}
+
+	/**
 	 * Whether a refusal has to sound as if there were no such work: a limited
 	 * account is not told that there is one (ADR-0220).
 	 *

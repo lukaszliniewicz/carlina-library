@@ -37,6 +37,26 @@ final class Free_Library_Policy_Service {
 	}
 
 	/**
+	 * A statement that the database double knows; what it counts is for account-reach.test.php.
+	 *
+	 * @param list<int> $authors Only these people, or everybody when empty.
+	 * @return array{sql:string,query_params:array<int,mixed>}|null
+	 */
+	public static function author_works_sql( array $authors = array() ): ?array {
+		return self::$works_known ? array(
+			'sql'          => 'SELECT author_id, works FROM counted_works WHERE author_id IN (' . implode( ',', $authors ) . ') OR %d = 0',
+			'query_params' => array( 7 ),
+		) : null;
+	}
+
+	/**
+	 * Whether the works can be asked for.
+	 *
+	 * @var bool
+	 */
+	public static bool $works_known = true;
+
+	/**
 	 * Exact rows, token, principal and argument count observed for each entry.
 	 *
 	 * @var list<array>

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.198",
   "locale": "de_DE_formal",
-  "po_sha256": "3d0fed3f5e1d75967372db7118b9fe119c0a37298edfae4c7c55cc8346c90b00",
+  "po_sha256": "63293e33b9a9141272f086a534c679622ed88fb358fd4296d15dace589663dbf",
   "nplurals": 2,
   "entries": [
     {
@@ -692,6 +692,23 @@
       ],
       "flags": [],
       "msgstr": "Katalogübersetzungen konnten nicht geladen werden. Bestehende Änderungen bleiben unten erhalten.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "02c6618097",
+      "msgctxt": null,
+      "msgid": "%s brings you to the search field.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: keys such as Ctrl+K."
+      ],
+      "files": [
+        "src/components/browse/CatalogueBar.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s führt Sie zum Suchfeld.",
       "msgstr_plural": null
     },
     {
@@ -1965,19 +1982,6 @@
       ],
       "flags": [],
       "msgstr": "Zeitschriftenausgabe",
-      "msgstr_plural": null
-    },
-    {
-      "id": "08b05a8354",
-      "msgctxt": null,
-      "msgid": "Card View",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/Browse.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Kartenansicht",
       "msgstr_plural": null
     },
     {
@@ -3471,6 +3475,19 @@
       ],
       "flags": [],
       "msgstr": "Derzeit dunkel.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0faa5688da",
+      "msgctxt": null,
+      "msgid": "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "Wo der Name stehen sollte, steht ein Zeichen, ein verlorener Buchstabe oder ein Wort wie „Administrator“. Korrigieren Sie das unter „Autoren“.",
       "msgstr_plural": null
     },
     {
@@ -6436,6 +6453,19 @@
       ],
       "flags": [],
       "msgstr": "Seiten",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e10da2705",
+      "msgctxt": null,
+      "msgid": "The people whose work is in the library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Die Menschen, deren Werke in der Bibliothek stehen.",
       "msgstr_plural": null
     },
     {
@@ -15884,19 +15914,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "48627bdf5d",
-      "msgctxt": null,
-      "msgid": "List View",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/Browse.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Listenansicht",
-      "msgstr_plural": null
-    },
-    {
       "id": "4862f96c48",
       "msgctxt": null,
       "msgid": "Any Language",
@@ -17452,23 +17469,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "4f8a46b8f4",
-      "msgctxt": null,
-      "msgid": "The people whose work is in the %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: name of the library."
-      ],
-      "files": [
-        "src/components/AuthorsList.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "Die Personen, deren Werke im Katalog „%s“ stehen.",
-      "msgstr_plural": null
-    },
-    {
       "id": "4f8fb56a70",
       "msgctxt": null,
       "msgid": "%d contributor",
@@ -18204,6 +18204,19 @@
       ],
       "flags": [],
       "msgstr": "Für die eigene Sprache dieses Eintrags werden keine Vorschläge entgegengenommen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5295dc172b",
+      "msgctxt": null,
+      "msgid": "How to search",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/CatalogueBar.tsx"
+      ],
+      "flags": [],
+      "msgstr": "So suchen Sie",
       "msgstr_plural": null
     },
     {
@@ -21844,6 +21857,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "63c61fa129",
+      "msgctxt": null,
+      "msgid": "No works",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Keine Werke",
+      "msgstr_plural": null
+    },
+    {
       "id": "63c9f5a6b2",
       "msgctxt": null,
       "msgid": "This is not a number of this register. Please check it for a typing mistake.",
@@ -23198,6 +23224,19 @@
       ],
       "flags": [],
       "msgstr": "Einträge anderer löschen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6a750b30ea",
+      "msgctxt": null,
+      "msgid": "Most works first",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorsList.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Meiste Werke zuerst",
       "msgstr_plural": null
     },
     {
@@ -36139,6 +36178,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a54e98bfb0",
+      "msgctxt": null,
+      "msgid": "People whose name is not one",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "Personen, deren Name keiner ist",
+      "msgstr_plural": null
+    },
+    {
       "id": "a5545e4a71",
       "msgctxt": null,
       "msgid": "Invalid item ID for media attachment.",
@@ -40370,6 +40422,21 @@
       ],
       "flags": [],
       "msgstr": "Nach Schlagwort filtern",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b9406c3468",
+      "msgctxt": null,
+      "msgid": "Sort: %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/CatalogueBar.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Sortierung: %s",
       "msgstr_plural": null
     },
     {

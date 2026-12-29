@@ -98,7 +98,7 @@ final class Free_Library_MCP_Tool_Schemas {
 	}
 
 	/** The checks of the Library Doctor, in the order its overview lists them. */
-	const DOCTOR_CHECKS = array( 'file_gone', 'no_file', 'file_waiting', 'contents_outdated', 'file_year', 'same_number', 'same_person', 'no_type', 'no_cover', 'no_description', 'no_date', 'no_language', 'nobody_named', 'no_publisher', 'no_number', 'no_contents', 'contents_draft', 'contents_names', 'unused_person' );
+	const DOCTOR_CHECKS = array( 'file_gone', 'no_file', 'file_waiting', 'contents_outdated', 'file_year', 'same_number', 'same_person', 'odd_name', 'no_type', 'no_cover', 'no_description', 'no_date', 'no_language', 'nobody_named', 'no_publisher', 'no_number', 'no_contents', 'contents_draft', 'contents_names', 'unused_person' );
 
 	/**
 	 * Read schema with closed resource, slug, configuration, highlights and trash branches.

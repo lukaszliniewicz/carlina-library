@@ -1834,7 +1834,7 @@ msgstr ""
 
 #: free-library/includes/free-library-activity-presentation.php:211
 #: free-library/includes/services/class-free-library-translation-review-item-view.php:127
-#: src/components/Browse.tsx:623
+#: src/components/browse/CatalogueBar.tsx:156
 #: src/components/details/details.ts:145
 #: src/components/form/RelatedMaterials.tsx:480
 #: src/components/form/StructureBuilder.tsx:404
@@ -2170,52 +2170,52 @@ msgstr ""
 msgid "Administrator"
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:177
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:183
 msgid "Canonical WordPress/Network user ID."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:183
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:189
 msgid "Optional LMS course context. Zero denotes new-course/global authority."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:212
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:223
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:234
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:218
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:229
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:240
 msgid "The slug for the author."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:256
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:262
 msgid "Invalid merge parameters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:320
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:326
 msgid "You do not have permission to resolve a Network author."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:327
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:333
 #: free-library/includes/services/class-free-library-network-author-service.php:40
 #: free-library/includes/services/class-free-library-network-author-service.php:45
 #: free-library/includes/services/class-free-library-network-author-service.php:124
 msgid "Network user not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:336
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:835
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:342
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:841
 msgid "The canonical Library author resolver is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:345
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:351
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:357
 msgid "Could not resolve the canonical Library author."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:380
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:386
 msgid "A Library author controls public attribution only. LMS editing requires a separate course-manager assignment; learner access requires enrollment or an applicable course access mode."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:400
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:468
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:593
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:406
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:474
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:599
 #: free-library/includes/services/class-free-library-author-service.php:241
 #: free-library/includes/services/class-free-library-author-service.php:938
 #: free-library/includes/services/class-free-library-item-write-service.php:401
@@ -2223,117 +2223,117 @@ msgstr ""
 msgid "A valid author identity is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:414
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:478
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:420
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:484
 #: src/components/AuthorProfile.tsx:210
 msgid "Author not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:463
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:469
 msgid "The session changed. Reload before saving this name."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:485
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:491
 msgid "This author has changed. Reload the profile before trying again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:504
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:549
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:510
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:555
 #: free-library/includes/services/class-free-library-author-service.php:220
 #: free-library/includes/services/class-free-library-author-service.php:279
 msgid "The author save could not be confirmed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:602
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:608
 msgid "The author deletion transaction could not be started."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:609
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:615
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:621
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:627
 msgid "The author could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:618
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1613
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1638
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1958
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:624
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1680
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1705
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:2025
 msgid "Invalid author slug."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:632
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:638
 msgid "This author is still referenced by an integration."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:643
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:649
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:661
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:655
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:667
 msgid "The author relationships could not be checked."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:653
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:664
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:659
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:670
 msgid "This author cannot be deleted because they are associated with items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:684
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:692
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:690
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:698
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:704
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:709
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:731
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:770
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:710
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:715
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:737
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:776
 msgid "The author could not be deleted."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:715
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:721
 msgid "The author relationships could not be cleaned up."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:718
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:724
 msgid "The author deletion could not be committed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:725
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:731
 msgid "Author deleted successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:745
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:751
 msgid "The author was deleted, but final processing could not be confirmed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:770
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:776
 #: free-library/includes/services/class-free-library-author-merge.php:236
 #: free-library/includes/services/class-free-library-author-merge.php:248
 msgid "The authors could not be merged safely."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:813
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:819
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:825
 msgid "The LMS author identity authority is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:821
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:827
 msgid "You do not have permission to resolve a Network author for this course."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:848
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:854
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1078
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:263
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:827
-#: free-library/includes/services/class-free-library-doctor.php:211
+#: free-library/includes/services/class-free-library-doctor.php:212
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1180
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1247
 msgid "Provide a valid author query parameter."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1204
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1271
 msgid "The author list could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1260
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1327
 #: src/components/AuthorProfile.tsx:188
 msgid "The author profile could not be loaded."
 msgstr ""
@@ -2762,7 +2762,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:531
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:836
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
-#: free-library/includes/services/class-free-library-doctor.php:168
+#: free-library/includes/services/class-free-library-doctor.php:169
 #: free-library/includes/services/class-free-library-edition-service.php:1160
 #: free-library/includes/services/class-free-library-upload-storage.php:80
 msgid "The request is incomplete or a value in it is not valid. Check what you typed."
@@ -4029,7 +4029,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:412
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:417
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:428
-#: free-library/includes/services/class-free-library-doctor.php:231
+#: free-library/includes/services/class-free-library-doctor.php:232
 #: free-library/includes/services/class-free-library-edition-service.php:1176
 #: free-library/includes/services/class-free-library-item-file-service.php:4800
 msgid "The item was not found."
@@ -4780,7 +4780,7 @@ msgstr ""
 msgid "The copying stopped unexpectedly. Start it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-doctor.php:1129
+#: free-library/includes/services/class-free-library-doctor.php:1135
 msgid "The Library could not be looked through just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -7813,7 +7813,7 @@ msgid "There is no such version."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-translation-review-item-view.php:127
-#: src/components/Browse.tsx:620
+#: src/components/browse/CatalogueBar.tsx:154
 #: src/components/CollectionView.tsx:318
 #: src/components/details/details.ts:123
 #: src/components/form/StructureBuilder.tsx:381
@@ -8404,7 +8404,7 @@ msgid "Your session could not be verified. Reload the library to continue."
 msgstr ""
 
 #: src/components/AuthorProfile.tsx:202
-#: src/components/AuthorsList.tsx:106
+#: src/components/AuthorsList.tsx:116
 #: src/components/CollectionView.tsx:136
 #: src/components/comments/CommentsSection.tsx:69
 #: src/components/EmbedItem.tsx:29
@@ -8422,7 +8422,7 @@ msgid "Reload library"
 msgstr ""
 
 #: src/components/AuthorProfile.tsx:203
-#: src/components/AuthorsList.tsx:107
+#: src/components/AuthorsList.tsx:117
 #: src/components/CollectionView.tsx:137
 #: src/components/CollectionView.tsx:351
 #: src/components/editions/WaitingEditions.tsx:236
@@ -8499,8 +8499,8 @@ msgstr[1] ""
 #. translators: %d: number of papers and chapters found in tables of contents.
 #. translators: %d: number of papers and chapters.
 #: src/components/AuthorProfile.tsx:286
-#: src/components/Browse.tsx:750
-#: src/components/manage/doctor/doctorWords.ts:216
+#: src/components/Browse.tsx:598
+#: src/components/manage/doctor/doctorWords.ts:223
 #: src/components/modals/merge/MergeChanges.tsx:103
 #, js-format
 msgid "%d paper or chapter"
@@ -8509,7 +8509,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/AuthorProfile.tsx:306
-#: src/components/AuthorsList.tsx:163
+#: src/components/AuthorsList.tsx:187
 #: src/components/item-view/ItemContributors.tsx:63
 msgid "View profile"
 msgstr ""
@@ -8533,37 +8533,65 @@ msgstr ""
 msgid "Could not load authors. Please try again."
 msgstr ""
 
-#. translators: %s: name of the library.
-#: src/components/AuthorsList.tsx:65
-#, js-format
-msgid "The people whose work is in the %s."
+#: src/components/AuthorsList.tsx:62
+msgid "The people whose work is in the library."
 msgstr ""
 
 #. translators: %d: total number of matching contributors.
-#: src/components/AuthorsList.tsx:74
+#: src/components/AuthorsList.tsx:68
 #, js-format
 msgid "%d contributor"
 msgid_plural "%d contributors"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/AuthorsList.tsx:82
+#: src/components/AuthorsList.tsx:78
+#: src/components/browse/CatalogueBar.tsx:175
+#: src/components/browse/CatalogueBar.tsx:180
+msgid "Sort"
+msgstr ""
+
+#: src/components/AuthorsList.tsx:86
+#: src/components/manage/files/fileWords.ts:81
+msgid "By name"
+msgstr ""
+
+#: src/components/AuthorsList.tsx:87
+msgid "Most works first"
+msgstr ""
+
+#: src/components/AuthorsList.tsx:91
 msgid "Find an author"
 msgstr ""
 
-#: src/components/AuthorsList.tsx:83
+#: src/components/AuthorsList.tsx:92
 msgid "Find an author…"
 msgstr ""
 
-#: src/components/AuthorsList.tsx:114
+#: src/components/AuthorsList.tsx:124
 msgid "Loading authors…"
 msgstr ""
 
-#: src/components/AuthorsList.tsx:174
+#. translators: %d: number of works.
+#. translators: %d: number of works that credit a person.
+#: src/components/AuthorsList.tsx:171
+#: src/components/modals/merge/MergeChanges.tsx:97
+#: src/components/sharing/SharedPage.tsx:111
+#, js-format
+msgid "%d work"
+msgid_plural "%d works"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/AuthorsList.tsx:179
+msgid "No works"
+msgstr ""
+
+#: src/components/AuthorsList.tsx:198
 msgid "No authors found matching your search."
 msgstr ""
 
-#: src/components/AuthorsList.tsx:181
+#: src/components/AuthorsList.tsx:205
 msgid "Author pages"
 msgstr ""
 
@@ -8571,7 +8599,7 @@ msgstr ""
 #. translators: 1: this page, 2: number of pages.
 #. translators: 1: current pending page, 2: total pages.
 #. translators: 1: current page number, 2: total number of pages.
-#: src/components/AuthorsList.tsx:187
+#: src/components/AuthorsList.tsx:211
 #: src/components/invitations/InvitationsManager.tsx:335
 #: src/components/manage/LinksManager.tsx:213
 #: src/components/manage/ModerationQueue.tsx:222
@@ -8582,7 +8610,7 @@ msgstr ""
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: src/components/AuthorsList.tsx:199
+#: src/components/AuthorsList.tsx:223
 #: src/components/editions/WaitingEditions.tsx:210
 #: src/components/invitations/InvitationsManager.tsx:331
 #: src/components/manage/LinksManager.tsx:209
@@ -8593,8 +8621,8 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: src/components/AuthorsList.tsx:207
-#: src/components/Browse.tsx:910
+#: src/components/AuthorsList.tsx:231
+#: src/components/Browse.tsx:758
 #: src/components/editions/WaitingEditions.tsx:224
 #: src/components/invitations/InvitationsManager.tsx:345
 #: src/components/ItemForm.tsx:1125
@@ -8617,140 +8645,37 @@ msgstr ""
 msgid "Could not load results. Please try again."
 msgstr ""
 
-#: src/components/Browse.tsx:456
-#: src/components/Browse.tsx:460
-msgid "Sort"
-msgstr ""
-
-#: src/components/Browse.tsx:470
-msgid "Relevance"
-msgstr ""
-
-#: src/components/Browse.tsx:473
-msgid "Recently added"
-msgstr ""
-
-#: src/components/Browse.tsx:476
-msgid "Earliest added"
-msgstr ""
-
-#: src/components/Browse.tsx:478
-msgid "Title (A-Z)"
-msgstr ""
-
-#: src/components/Browse.tsx:479
-msgid "Title (Z-A)"
-msgstr ""
-
-#: src/components/Browse.tsx:482
-#: src/components/MyRating.tsx:54
-#: src/components/MyRating.tsx:58
-msgid "My rating"
-msgstr ""
-
-#: src/components/Browse.tsx:503
-msgid "Card View"
-msgstr ""
-
-#: src/components/Browse.tsx:507
-#: src/components/highlights/HighlightsSection.tsx:291
-msgid "Cards"
-msgstr ""
-
-#: src/components/Browse.tsx:513
-msgid "List View"
-msgstr ""
-
-#: src/components/Browse.tsx:517
-#: src/components/PublicCollectionsList.tsx:100
-msgid "List"
-msgstr ""
-
-#: src/components/Browse.tsx:570
-#: src/components/Browse.tsx:932
+#: src/components/Browse.tsx:489
+#: src/components/Browse.tsx:780
 msgid "Catalogue filters"
 msgstr ""
 
-#: src/components/Browse.tsx:579
-#: src/components/my-library/WorkspaceSidebar.tsx:154
-#: src/components/my-library/WorkspaceSidebar.tsx:192
-#: src/components/Navigation.tsx:32
-#: src/components/reader/ReaderView.tsx:953
-#: src/components/ScrollToTop.tsx:78
-msgid "My Library"
-msgstr ""
-
-#: src/components/Browse.tsx:601
-#: src/components/item-view/ItemNotFound.tsx:50
-msgid "Search library…"
-msgstr ""
-
-#: src/components/Browse.tsx:605
-#: src/components/item-view/ItemNotFound.tsx:49
-msgid "Search library"
-msgstr ""
-
-#: src/components/Browse.tsx:614
-msgid "Search in"
-msgstr ""
-
-#: src/components/Browse.tsx:619
-msgid "All Fields"
-msgstr ""
-
-#: src/components/Browse.tsx:621
-#: src/components/manage/sources/importWords.ts:9
-#: src/components/modals/ArticleSearchModal.tsx:82
-#: src/components/modals/BookSearchModal.tsx:103
-#: src/components/reader/ReaderView.tsx:100
-#: src/components/ScrollToTop.tsx:70
-#: src/components/toc/VersionTocEditor.tsx:34
-#: src/utils/contributorRoles.ts:4
-msgid "Author"
-msgstr ""
-
-#: src/components/Browse.tsx:632
-#: src/components/details/DetailsDialog.tsx:146
-#: src/components/item-view/ItemNotFound.tsx:57
-#: src/components/manage/FilesManager.tsx:488
-#: src/components/manage/sources/ReviewList.tsx:448
-#: src/components/modals/ArticleSearchModal.tsx:98
-#: src/components/modals/BookSearchModal.tsx:165
-#: src/components/people/AccountsList.tsx:182
-#: src/components/reader/ReaderView.tsx:1182
-msgid "Search"
-msgstr ""
-
-#: src/components/Browse.tsx:636
-msgid "Use words together, \"a quoted phrase\", or -word to exclude a term."
-msgstr ""
-
-#: src/components/Browse.tsx:688
+#: src/components/Browse.tsx:523
 #: src/components/filters/FilterPanel.tsx:76
 msgid "Filters"
 msgstr ""
 
-#: src/components/Browse.tsx:717
+#: src/components/Browse.tsx:565
 msgid "Updating results…"
 msgstr ""
 
-#: src/components/Browse.tsx:720
+#: src/components/Browse.tsx:568
 msgid "Showing the previous results."
 msgstr ""
 
-#: src/components/Browse.tsx:721
+#: src/components/Browse.tsx:569
 msgid "Results are unavailable."
 msgstr ""
 
 #. translators: %d: number of catalogue results.
-#: src/components/Browse.tsx:725
+#: src/components/Browse.tsx:573
 #, js-format
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/Browse.tsx:774
+#: src/components/Browse.tsx:622
 #: src/components/comments/CommentsSection.tsx:70
 #: src/components/contents-entries/AuthorContributions.tsx:68
 #: src/components/contents-entries/ContentsSearchResults.tsx:47
@@ -8772,32 +8697,128 @@ msgstr[1] ""
 msgid "Retry"
 msgstr ""
 
-#: src/components/Browse.tsx:812
+#: src/components/Browse.tsx:660
 #: src/components/form/ItemAutocomplete.tsx:35
 msgid "No items found."
 msgstr ""
 
-#: src/components/Browse.tsx:815
+#: src/components/Browse.tsx:663
 msgid "Try adjusting your filters or search terms."
 msgstr ""
 
-#: src/components/Browse.tsx:832
+#: src/components/Browse.tsx:680
 msgid "Clear all filters"
 msgstr ""
 
-#: src/components/Browse.tsx:840
+#: src/components/Browse.tsx:688
 msgid "Catalogue pages"
 msgstr ""
 
-#: src/components/Browse.tsx:851
+#: src/components/Browse.tsx:699
 #: src/components/modals/ArticleSearchModal.tsx:221
 #: src/components/modals/BookSearchModal.tsx:322
 msgid "Prev"
 msgstr ""
 
-#: src/components/Browse.tsx:946
+#: src/components/Browse.tsx:793
 #: src/components/reader/BookSearch.tsx:323
 msgid "Show results"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:55
+msgid "How to search"
+msgstr ""
+
+#. translators: %s: keys such as Ctrl+K.
+#: src/components/browse/CatalogueBar.tsx:83
+#, js-format
+msgid "%s brings you to the search field."
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:109
+msgid "Relevance"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:110
+msgid "Recently added"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:111
+msgid "Earliest added"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:112
+msgid "Title (A-Z)"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:113
+msgid "Title (Z-A)"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:114
+#: src/components/MyRating.tsx:54
+#: src/components/MyRating.tsx:58
+msgid "My rating"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:118
+msgid "Use words together, \"a quoted phrase\", or -word to exclude a term."
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:127
+#: src/components/highlights/HighlightsSection.tsx:291
+msgid "Cards"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:128
+#: src/components/PublicCollectionsList.tsx:100
+msgid "List"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:137
+#: src/components/item-view/ItemNotFound.tsx:50
+msgid "Search library…"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:142
+#: src/components/item-view/ItemNotFound.tsx:49
+msgid "Search library"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:149
+msgid "Search in"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:153
+msgid "All Fields"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:155
+#: src/components/manage/sources/importWords.ts:9
+#: src/components/modals/ArticleSearchModal.tsx:82
+#: src/components/modals/BookSearchModal.tsx:103
+#: src/components/reader/ReaderView.tsx:100
+#: src/components/ScrollToTop.tsx:70
+#: src/components/toc/VersionTocEditor.tsx:34
+#: src/utils/contributorRoles.ts:4
+msgid "Author"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:160
+#: src/components/details/DetailsDialog.tsx:146
+#: src/components/item-view/ItemNotFound.tsx:57
+#: src/components/manage/FilesManager.tsx:488
+#: src/components/manage/sources/ReviewList.tsx:448
+#: src/components/modals/ArticleSearchModal.tsx:98
+#: src/components/modals/BookSearchModal.tsx:165
+#: src/components/people/AccountsList.tsx:182
+#: src/components/reader/ReaderView.tsx:1182
+msgid "Search"
+msgstr ""
+
+#: src/components/browse/CatalogueBar.tsx:174
+#, js-format
+msgid "Sort: %s"
 msgstr ""
 
 #: src/components/CatalogueIntro.tsx:33
@@ -8860,7 +8881,7 @@ msgstr ""
 #. translators: %s: number of items that credit a person.
 #: src/components/CollectionView.tsx:182
 #: src/components/EmbedCollection.tsx:312
-#: src/components/manage/doctor/doctorWords.ts:210
+#: src/components/manage/doctor/doctorWords.ts:217
 #: src/components/my-library/CollectionCard.tsx:58
 #: src/components/PublicCollectionsList.tsx:179
 #, js-format
@@ -13346,158 +13367,166 @@ msgid "Their names are alike. If they are one person, merge them under Authors. 
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:67
-msgid "Items without a type"
+msgid "People whose name is not one"
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:68
-msgid "The Library cannot tell what they are, so filters leave them out."
+msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:74
-msgid "Items without a cover"
+msgid "Items without a type"
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:75
-msgid "Readers see a plain cover with the title."
+msgid "The Library cannot tell what they are, so filters leave them out."
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:78
-msgid "Items without a description"
-msgstr ""
-
-#: src/components/manage/doctor/doctorWords.ts:79
-msgid "Readers and search engines have only the title to go by."
+#: src/components/manage/doctor/doctorWords.ts:81
+msgid "Items without a cover"
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:82
-msgid "Items without a date"
+msgid "Readers see a plain cover with the title."
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:83
-msgid "Readers cannot see when it was published or recorded, and sorting by date misplaces it."
+#: src/components/manage/doctor/doctorWords.ts:85
+msgid "Items without a description"
+msgstr ""
+
+#: src/components/manage/doctor/doctorWords.ts:86
+msgid "Readers and search engines have only the title to go by."
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:89
-msgid "Items without a language"
+msgid "Items without a date"
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:90
-msgid "Whoever chooses a language does not find them."
+msgid "Readers cannot see when it was published or recorded, and sorting by date misplaces it."
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:93
-msgid "Items that name nobody"
-msgstr ""
-
-#: src/components/manage/doctor/doctorWords.ts:94
-msgid "No author, editor, speaker or organisation is given."
+#: src/components/manage/doctor/doctorWords.ts:96
+msgid "Items without a language"
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:97
-msgid "Books and periodicals without a publisher"
+msgid "Whoever chooses a language does not find them."
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:98
-msgid "An issue is listed only when its periodical has no publisher either."
+#: src/components/manage/doctor/doctorWords.ts:100
+msgid "Items that name nobody"
+msgstr ""
+
+#: src/components/manage/doctor/doctorWords.ts:101
+msgid "No author, editor, speaker or organisation is given."
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:104
-msgid "Issues without a number"
+msgid "Books and periodicals without a publisher"
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:105
+msgid "An issue is listed only when its periodical has no publisher either."
+msgstr ""
+
+#: src/components/manage/doctor/doctorWords.ts:111
+msgid "Issues without a number"
+msgstr ""
+
+#: src/components/manage/doctor/doctorWords.ts:112
 msgid "Neither the volume nor the number is given."
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:108
+#: src/components/manage/doctor/doctorWords.ts:115
 msgid "Books and issues without a table of contents"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:109
+#: src/components/manage/doctor/doctorWords.ts:116
 msgid "The search cannot find their chapters and papers, and readers cannot jump to them."
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:115
+#: src/components/manage/doctor/doctorWords.ts:122
 msgid "Tables of contents that were never published"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:116
+#: src/components/manage/doctor/doctorWords.ts:123
 msgid "Only editors see the draft. Check it and publish it."
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:119
+#: src/components/manage/doctor/doctorWords.ts:126
 msgid "Names in tables of contents that lead to nobody"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:120
+#: src/components/manage/doctor/doctorWords.ts:127
 msgid "The name is printed there but not linked to a person, so it has no page."
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:126
+#: src/components/manage/doctor/doctorWords.ts:133
 msgid "People whom nothing names"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:127
+#: src/components/manage/doctor/doctorWords.ts:134
 msgid "No item and no table of contents names them."
 msgstr ""
 
 #. translators: 1: names, separated by commas, 2: number of further ones.
-#: src/components/manage/doctor/doctorWords.ts:147
+#: src/components/manage/doctor/doctorWords.ts:154
 #, js-format
 msgid "%1$s and %2$s more"
 msgid_plural "%1$s and %2$s more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/doctor/doctorWords.ts:154
+#: src/components/manage/doctor/doctorWords.ts:161
 msgid "on the server"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:155
+#: src/components/manage/doctor/doctorWords.ts:162
 msgid "in Google Drive"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:156
+#: src/components/manage/doctor/doctorWords.ts:163
 msgid "in the bucket"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:157
+#: src/components/manage/doctor/doctorWords.ts:164
 msgid "in its source"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:165
+#: src/components/manage/doctor/doctorWords.ts:172
 msgid "a file without a name"
 msgstr ""
 
 #. translators: 1: name of a file, 2: years in that name, 3: years given at the item.
-#: src/components/manage/doctor/doctorWords.ts:174
+#: src/components/manage/doctor/doctorWords.ts:181
 #, js-format
 msgid "%1$s says %2$s, the item says %3$s"
 msgstr ""
 
 #. translators: 1: number of an issue, as "Vol. 2, No. 3", 2: titles of other issues.
-#: src/components/manage/doctor/doctorWords.ts:185
+#: src/components/manage/doctor/doctorWords.ts:192
 #, js-format
 msgid "%1$s, as %2$s"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:196
+#: src/components/manage/doctor/doctorWords.ts:203
 msgid "They have the same identifier"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:197
+#: src/components/manage/doctor/doctorWords.ts:204
 msgid "The same name"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:199
+#: src/components/manage/doctor/doctorWords.ts:206
 msgid "One is given as another name of the other"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:200
+#: src/components/manage/doctor/doctorWords.ts:207
 msgid "The initials fit the longer name"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:219
+#: src/components/manage/doctor/doctorWords.ts:226
 #: src/components/modals/merge/MergeChanges.tsx:108
 msgid "has an account here"
 msgstr ""
@@ -14111,10 +14140,6 @@ msgstr ""
 
 #: src/components/manage/files/fileWords.ts:79
 msgid "Largest first"
-msgstr ""
-
-#: src/components/manage/files/fileWords.ts:81
-msgid "By name"
 msgstr ""
 
 #. translators: %s: number of files.
@@ -20115,16 +20140,6 @@ msgstr ""
 msgid "One is a person, the other an organisation."
 msgstr ""
 
-#. translators: %d: number of works that credit a person.
-#. translators: %d: number of works.
-#: src/components/modals/merge/MergeChanges.tsx:97
-#: src/components/sharing/SharedPage.tsx:111
-#, js-format
-msgid "%d work"
-msgid_plural "%d works"
-msgstr[0] ""
-msgstr[1] ""
-
 #: src/components/modals/merge/MergeChanges.tsx:109
 msgid "has a biography"
 msgstr ""
@@ -21195,6 +21210,14 @@ msgstr ""
 
 #: src/components/my-library/WorkspaceSidebar.tsx:87
 msgid "Library sections"
+msgstr ""
+
+#: src/components/my-library/WorkspaceSidebar.tsx:154
+#: src/components/my-library/WorkspaceSidebar.tsx:192
+#: src/components/Navigation.tsx:32
+#: src/components/reader/ReaderView.tsx:953
+#: src/components/ScrollToTop.tsx:78
+msgid "My Library"
 msgstr ""
 
 #: src/components/my-library/WorkspaceSidebar.tsx:166
