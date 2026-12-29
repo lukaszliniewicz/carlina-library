@@ -24450,3 +24450,19 @@ msgstr "Személyek, akiknek a neve nem név"
 #: src/components/manage/doctor/doctorWords.ts:68
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "A név helyén egy jel, egy elveszett betű vagy egy olyan szó áll, mint az „Administrator”. Javítsa a Szerzők oldalon."
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:85
+msgid "Highlight the selected text"
+msgstr "A kijelölt szöveg kiemelése"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:105
+msgid "Use single keys too"
+msgstr "Egyetlen billentyűk használata is"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:109
+msgid "Switch them off if you dictate, or if letters you type by accident get in the way."
+msgstr "Kapcsolja ki őket, ha diktál, vagy ha a véletlenül leütött betűk zavarják."
+
+#: src/components/reader/ReaderView.tsx:1442
+msgid "Display: theme, page and text (D)"
+msgstr "Megjelenítés: téma, oldal és szöveg (D)"

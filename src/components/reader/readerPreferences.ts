@@ -92,6 +92,26 @@ export function saveReaderHideControls(hide: boolean): void {
     }
 }
 
+const singleKeysKey = 'free-library-reader-single-keys-v1';
+
+/** Whether single letters do something in the reader. On unless somebody turned them off. */
+export function readReaderSingleKeys(): boolean {
+    try {
+        return localStorage.getItem(singleKeysKey) !== 'off';
+    } catch {
+        return true;
+    }
+}
+
+export function saveReaderSingleKeys(use: boolean): void {
+    try {
+        if (use) localStorage.removeItem(singleKeysKey);
+        else localStorage.setItem(singleKeysKey, 'off');
+    } catch {
+        /* Storage is optional. */
+    }
+}
+
 const inRange = (value: unknown, min: number, max: number): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
 

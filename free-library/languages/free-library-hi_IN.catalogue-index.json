@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.198",
   "locale": "hi_IN",
-  "po_sha256": "53fe8ceef0dea2e961bb876dfee86a1a485507e01a07f09e4edbc199d070f4bb",
+  "po_sha256": "71834244aef4fe9bf4fccaaa326490395f8c400a425e127722d7dbf9a66f2e51",
   "nplurals": 2,
   "entries": [
     {
@@ -1316,6 +1316,19 @@
       ],
       "flags": [],
       "msgstr": "संग्रह प्रकार लोड नहीं हो सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "059c3f8bc5",
+      "msgctxt": null,
+      "msgid": "Display: theme, page and text (D)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "प्रदर्शन: थीम, पेज और टेक्स्ट (D)",
       "msgstr_plural": null
     },
     {
@@ -20348,6 +20361,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5d7bee8c0e",
+      "msgctxt": null,
+      "msgid": "Highlight the selected text",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "चुने गए टेक्स्ट को हाइलाइट करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "5d9ab77b20",
       "msgctxt": null,
       "msgid": "Available parts",
@@ -26751,6 +26777,19 @@
       ],
       "flags": [],
       "msgstr": "पढ़ना शुरू करें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "79f424c937",
+      "msgctxt": null,
+      "msgid": "Switch them off if you dictate, or if letters you type by accident get in the way.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अगर आप बोलकर लिखते हैं या गलती से दबे अक्षर परेशानी करते हैं, तो इन्हें बंद कर दें।",
       "msgstr_plural": null
     },
     {
@@ -49975,6 +50014,19 @@
       ],
       "flags": [],
       "msgstr": "सहायक आइटम खोजने के लिए शीर्षक टाइप करें...",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e70a999659",
+      "msgctxt": null,
+      "msgid": "Use single keys too",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अकेली कुंजियाँ भी इस्तेमाल करें",
       "msgstr_plural": null
     },
     {

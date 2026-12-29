@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.198",
   "locale": "nl_NL",
-  "po_sha256": "d6956bc16df2cad4f1d015de8d0119fec8f42d3134042c55ecd8e9910f2978cc",
+  "po_sha256": "677176b1bb41df89adee1748423f2ede56551a10e7c01604101edfd132d60bfd",
   "nplurals": 2,
   "entries": [
     {
@@ -1316,6 +1316,19 @@
       ],
       "flags": [],
       "msgstr": "Het collectietype kon niet worden geladen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "059c3f8bc5",
+      "msgctxt": null,
+      "msgid": "Display: theme, page and text (D)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Weergave: thema, pagina en tekst (D)",
       "msgstr_plural": null
     },
     {
@@ -20348,6 +20361,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5d7bee8c0e",
+      "msgctxt": null,
+      "msgid": "Highlight the selected text",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De geselecteerde tekst markeren",
+      "msgstr_plural": null
+    },
+    {
       "id": "5d9ab77b20",
       "msgctxt": null,
       "msgid": "Available parts",
@@ -26751,6 +26777,19 @@
       ],
       "flags": [],
       "msgstr": "Beginnen met lezen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "79f424c937",
+      "msgctxt": null,
+      "msgid": "Switch them off if you dictate, or if letters you type by accident get in the way.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zet ze uit als je dicteert of als per ongeluk getypte letters in de weg zitten.",
       "msgstr_plural": null
     },
     {
@@ -49975,6 +50014,19 @@
       ],
       "flags": [],
       "msgstr": "Typ een titel om aanvullende items te zoeken...",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e70a999659",
+      "msgctxt": null,
+      "msgid": "Use single keys too",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ook losse toetsen gebruiken",
       "msgstr_plural": null
     },
     {

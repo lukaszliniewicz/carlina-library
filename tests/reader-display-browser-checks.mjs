@@ -1,6 +1,8 @@
 // Shared helpers for the reader's Display and More panels, used by the browser scripts.
 // The panels are dialogs named "Display" and "More"; they close on Escape or a press outside.
 
+import assert from 'node:assert/strict';
+
 const visibleButton = (page, name) =>
     page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
 
@@ -56,4 +58,55 @@ export async function setFullscreenViaMore(page, on) {
     // Reveal auto-hidden controls first, as a key press does in the shell.
     await page.keyboard.press('Shift');
     await visibleButton(page, on ? 'Full screen' : 'Exit full screen').click();
+}
+
+/** The single keys, pressed where they matter: with the focus in the frame of the book. */
+export async function checkReaderKeys(page) {
+    const inTheBook = async (key) => {
+        await page
+            .locator('iframe')
+            .first()
+            .evaluate((frame) => frame.contentWindow.focus());
+        await page.keyboard.press(key);
+    };
+    const dialog = (name) => page.getByRole('dialog', { name, exact: true });
+    const textSize = () =>
+        page
+            .locator('iframe')
+            .first()
+            .evaluate((frame) =>
+                Number.parseFloat(
+                    frame.contentWindow.getComputedStyle(frame.contentDocument.body).fontSize,
+                ),
+            );
+    // D opens Display, and closes it from within.
+    await inTheBook('d');
+    await dialog('Display').waitFor();
+    await page.keyboard.press('d');
+    await dialog('Display').waitFor({ state: 'detached' });
+    const before = await textSize();
+    await inTheBook('+');
+    await page.waitForTimeout(600);
+    assert.ok((await textSize()) > before, 'Plus makes the text larger');
+    await inTheBook('-');
+    await page.waitForTimeout(600);
+    assert.equal(await textSize(), before, 'and minus brings it back');
+    // What is typed into the search stays there.
+    await inTheBook('/');
+    const field = page.getByRole('search').getByRole('textbox');
+    await field.waitFor();
+    await page.keyboard.type('bcdn/?');
+    assert.equal(await field.inputValue(), 'bcdn/?');
+    assert.equal(await dialog('Display').count(), 0);
+    await page.keyboard.press('Escape');
+    // The list of keys, and doing without the single ones.
+    await inTheBook('?');
+    await dialog('Keyboard shortcuts').waitFor();
+    await page.getByRole('checkbox', { name: 'Use single keys too' }).uncheck();
+    await page.keyboard.press('Escape');
+    await dialog('Keyboard shortcuts').waitFor({ state: 'detached' });
+    await inTheBook('d');
+    await page.waitForTimeout(300);
+    assert.equal(await dialog('Display').count(), 0, 'D does nothing once single keys are off');
+    await page.evaluate(() => localStorage.removeItem('free-library-reader-single-keys-v1'));
 }

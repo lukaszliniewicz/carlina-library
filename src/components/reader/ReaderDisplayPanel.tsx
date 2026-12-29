@@ -386,6 +386,7 @@ export const ReaderDisplayPanel = ({
             open={open}
             sheet={sheet}
             title={__('Display', 'free-library')}
+            actionKey="d"
             onClose={onClose}
             triggerRef={triggerRef}
             footer={

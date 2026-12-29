@@ -24450,3 +24450,19 @@ msgstr "लोग जिनका नाम असल में नाम नह
 #: src/components/manage/doctor/doctorWords.ts:68
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "जहाँ नाम होना चाहिए, वहाँ कोई चिह्न, खोया हुआ अक्षर या “Administrator” जैसा शब्द है। इसे “लेखक” में ठीक करें।"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:85
+msgid "Highlight the selected text"
+msgstr "चुने गए टेक्स्ट को हाइलाइट करें"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:105
+msgid "Use single keys too"
+msgstr "अकेली कुंजियाँ भी इस्तेमाल करें"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:109
+msgid "Switch them off if you dictate, or if letters you type by accident get in the way."
+msgstr "अगर आप बोलकर लिखते हैं या गलती से दबे अक्षर परेशानी करते हैं, तो इन्हें बंद कर दें।"
+
+#: src/components/reader/ReaderView.tsx:1442
+msgid "Display: theme, page and text (D)"
+msgstr "प्रदर्शन: थीम, पेज और टेक्स्ट (D)"

@@ -10,6 +10,7 @@ import type {
     SearchBook,
 } from './bookSearchTypes';
 import { activeSearchHitBox } from './bookSearchHighlights';
+import { useReaderActionKeys } from './readerKeyboard';
 import { isApplePlatform } from '../../utils/platform';
 import {
     otherSearchPanelBox,
@@ -151,6 +152,12 @@ export function BookSearch({
         window.addEventListener('keydown', key);
         return () => window.removeEventListener('keydown', key);
     }, [open, close]);
+    useReaderActionKeys((key) => {
+        if (key !== '/') return false;
+        setOpen(true);
+        input.current?.focus();
+        return true;
+    });
     const run = async () => {
         if (!search || query.trim().length < 2) return;
         controller.current?.abort();

@@ -2,6 +2,7 @@ import { readerMetadataFixture } from './fixtures/reader/records.mjs';
 import { checkReaderEnhancements } from './reader-enhancements-browser-checks.mjs';
 import { checkReaderControls } from './reader-controls-browser-checks.mjs';
 import {
+    checkReaderKeys,
     chooseDisplay,
     closeDisplay,
     openDisplay,
@@ -217,6 +218,7 @@ try {
             { touch: width < 600 && engineName === 'chromium' },
         );
         await checkEpubPageNavigation(page);
+        if (width >= 900) await checkReaderKeys(page);
         if (width < 600 && engineName === 'chromium') await checkEpubTouchNavigation(page);
     }
     const firstLayout = await page.evaluate(() => {

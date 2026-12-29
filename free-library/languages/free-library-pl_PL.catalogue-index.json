@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.198",
   "locale": "pl_PL",
-  "po_sha256": "155dbcfd49012695b0db031a08b8f68e4f2b117aacc9b171c6fe8cd002318fed",
+  "po_sha256": "eac9209ead464fdd54a41cffd32015456cbec7bed40971072b07f5a84f7ebca4",
   "nplurals": 3,
   "entries": [
     {
@@ -1317,6 +1317,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można wczytać typu kolekcji.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "059c3f8bc5",
+      "msgctxt": null,
+      "msgid": "Display: theme, page and text (D)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyświetlanie: motyw, strona i tekst (D)",
       "msgstr_plural": null
     },
     {
@@ -20374,6 +20387,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5d7bee8c0e",
+      "msgctxt": null,
+      "msgid": "Highlight the selected text",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zakreśl zaznaczony tekst",
+      "msgstr_plural": null
+    },
+    {
       "id": "5d9ab77b20",
       "msgctxt": null,
       "msgid": "Available parts",
@@ -26788,6 +26814,19 @@
       ],
       "flags": [],
       "msgstr": "Zacznij czytać",
+      "msgstr_plural": null
+    },
+    {
+      "id": "79f424c937",
+      "msgctxt": null,
+      "msgid": "Switch them off if you dictate, or if letters you type by accident get in the way.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyłącz je, jeśli dyktujesz lub jeśli przeszkadzają przypadkowo wpisane litery.",
       "msgstr_plural": null
     },
     {
@@ -50042,6 +50081,19 @@
       ],
       "flags": [],
       "msgstr": "Wpisz tytuł, aby wyszukać elementy pomocnicze…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e70a999659",
+      "msgctxt": null,
+      "msgid": "Use single keys too",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Używaj też pojedynczych klawiszy",
       "msgstr_plural": null
     },
     {

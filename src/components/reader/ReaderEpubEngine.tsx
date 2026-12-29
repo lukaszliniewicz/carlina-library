@@ -12,6 +12,8 @@ import {
     READER_ACTION_SHORTCUT_EVENT,
     isReaderKeyboardEventEditable,
     isReaderKeyboardEventControl,
+    readerActionKey,
+    useReaderActionKeys,
 } from './readerKeyboard';
 import {
     clearReaderTextSelection,
@@ -52,6 +54,7 @@ import {
     marginSteps,
     type MarginStep,
     useCompactReaderScreen,
+    stepEpubFontSize,
 } from './readerDisplaySteps';
 import { readerPlaceDetail } from './readerPlace';
 import { createEpubNoteController, type EpubNoteState } from './epubNotes';
@@ -314,6 +317,11 @@ const EpubReader = ({
     const [canGoNextPage, setCanGoNextPage] = useState(true);
     const [progress, setProgress] = useState(0);
     const [fontSize, setFontSize] = useState(preferences.fontSize ?? 100);
+    useReaderActionKeys((key) => {
+        if (key !== '+' && key !== '-') return false;
+        setFontSize((size) => stepEpubFontSize(size, key === '+' ? 1 : -1));
+        return true;
+    });
     const [font, setFont] = useState<EpubFont>(preferences.font ?? 'system');
     const [requestedFont, setRequestedFont] = useState<EpubFont>(preferences.font ?? 'system');
     const [fontLoading, setFontLoading] = useState(false);
@@ -676,12 +684,21 @@ const EpubReader = ({
                     );
                     return;
                 }
+                // The frame hears the key first; the reader outside does what it stands for.
+                const action = readerActionKey(event);
+                if (action) {
+                    event.preventDefault();
+                    window.dispatchEvent(
+                        new CustomEvent(READER_ACTION_SHORTCUT_EVENT, { detail: action }),
+                    );
+                    return;
+                }
                 if (
                     event.defaultPrevented ||
                     event.altKey ||
                     event.ctrlKey ||
                     event.metaKey ||
-                    (event.shiftKey && event.key !== '?') ||
+                    event.shiftKey ||
                     isReaderKeyboardEventEditable(event)
                 )
                     return;
@@ -694,16 +711,6 @@ const EpubReader = ({
                     settingsAnchorRef.current = '';
                     if (direction === 'next') renditionRef.current?.next();
                     else renditionRef.current?.prev();
-                } else if (
-                    !event.repeat &&
-                    ['b', 'n', 'f', 's', '?'].includes(event.key.toLocaleLowerCase())
-                ) {
-                    event.preventDefault();
-                    window.dispatchEvent(
-                        new CustomEvent(READER_ACTION_SHORTCUT_EVENT, {
-                            detail: event.key.toLocaleLowerCase(),
-                        }),
-                    );
                 }
             };
             noteCleanups.set(doc, () => {

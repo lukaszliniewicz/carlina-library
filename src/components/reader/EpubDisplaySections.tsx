@@ -10,6 +10,8 @@ import {
     nearestStep,
     type LineSpacingStep,
     type MarginStep,
+    EPUB_FONT_SIZE,
+    stepEpubFontSize,
 } from './readerDisplaySteps';
 import {
     DisplayChoice,
@@ -18,8 +20,6 @@ import {
     DisplayStepper,
     DisplaySwatches,
 } from './ReaderDisplayPanel';
-
-const EPUB_FONT_SIZE = { min: 80, max: 180, step: 10 } as const;
 
 interface Props {
     compact: boolean;
@@ -79,12 +79,7 @@ export const EpubDisplaySections = (props: Props) => {
     );
     const custom = props.customBackground;
     const sizeStep = (direction: -1 | 1) =>
-        props.onFontSizeChange(
-            Math.min(
-                EPUB_FONT_SIZE.max,
-                Math.max(EPUB_FONT_SIZE.min, props.fontSize + direction * EPUB_FONT_SIZE.step),
-            ),
-        );
+        props.onFontSizeChange(stepEpubFontSize(props.fontSize, direction));
     return (
         <>
             <DisplaySection title={__('Page colour', 'free-library')}>

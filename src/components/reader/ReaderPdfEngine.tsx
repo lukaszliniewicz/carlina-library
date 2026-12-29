@@ -29,7 +29,11 @@ import { useReaderDisplaySlot, useReaderPager } from './ReaderDisplayPanel';
 import { PdfDisplaySections } from './PdfDisplaySections';
 import { pdfBackdropColour, type PdfBackdrop } from './readerDisplaySteps';
 import { useDisplayPolicy, useDisplayVariant } from '../../display/useLibraryDisplay';
-import { isReaderKeyboardEventEditable, isReaderKeyboardEventControl } from './readerKeyboard';
+import {
+    isReaderKeyboardEventEditable,
+    isReaderKeyboardEventControl,
+    useReaderActionKeys,
+} from './readerKeyboard';
 import {
     getSelectionBoundsFromRect,
     getSelectionBoundsFromValues,
@@ -704,6 +708,12 @@ const PdfReader = ({
         rememberPosition();
         setZoom(1);
     };
+    useReaderActionKeys((key) => {
+        if (key === '+') zoomPdfIn();
+        else if (key === '-') zoomPdfOut();
+        else return false;
+        return true;
+    });
     useReaderZoomShortcuts(pdfRootRef, {
         onZoomIn: zoomPdfIn,
         onZoomOut: zoomPdfOut,
