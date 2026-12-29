@@ -1,4 +1,5 @@
 import type { MOBI, MobiBook } from '../../../vendor/foliate-js/mobi.js';
+import { plainCss, plainSvg } from './kindlePlain';
 import { pad5 } from './kindleXhtml';
 
 interface PackagedFile {
@@ -70,16 +71,6 @@ function sniffResource(bytes: Uint8Array, hint?: string): { ext: string; mediaTy
     return result(hinted ?? 'bin');
 }
 
-function sanitizeSvgBytes(bytes: Uint8Array): Uint8Array {
-    const text = new TextDecoder().decode(bytes);
-    if (!/<script\b|\son[a-z]+\s*=|javascript:/i.test(text)) return bytes;
-    return new TextEncoder().encode(
-        text
-            .replace(/<script\b[\s\S]*?<\/script\s*>|<script\b[^>]*\/?>/gi, '')
-            .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, ''),
-    );
-}
-
 function hrefFrom(resource: { path: string } | null, directory: 'styles' | 'text') {
     if (!resource) return null;
     return resource.path.startsWith(`${directory}/`)
@@ -103,7 +94,11 @@ async function cachedResource(
         let bytes: Uint8Array = new Uint8Array(raw as ArrayBuffer);
         if (bytes.length === 0) return null;
         const sniffed = sniffResource(bytes, hint);
-        if (sniffed.ext === 'svg') bytes = sanitizeSvgBytes(bytes);
+        if (sniffed.ext === 'svg') {
+            const drawing = plainSvg(bytes);
+            if (!drawing) return null;
+            bytes = drawing;
+        }
         const path = `${prefix}${sniffed.ext}`;
         const id = path.replace('/', '-').replace(/\.[^.]+$/, '');
         const resource = { path, id, mediaType: sniffed.mediaType, bytes };
@@ -221,18 +216,25 @@ export async function rewriteCss(
     css: string,
     directory: 'styles' | 'text',
 ) {
-    const imports = /@import\s+(?:url\(\s*(['"]?)(.*?)\1\s*\)|(['"])(.*?)\3)[^;]*;?/gi;
-    const body = await replaceAsync(css, imports, async (match) => {
+    // The end of the file closes what is still open, so it counts as an end here too.
+    const imports = /@import\s*(?:url\(\s*(['"]?)(.*?)\1\s*(?:\)|$)|(['"])(.*?)(?:\3|$))[^;]*;?/gi;
+    const body = await replaceAsync(plainCss(css), imports, async (match) => {
         const parsed = parseKindleResourceUri(match[2] ?? match[4] ?? '');
         if (parsed?.kind !== 'flow') return '';
         const stylesheet = await flowCss(ctx, parsed.id);
         return stylesheet ? `@import url("${hrefFrom(stylesheet, directory)}");` : '';
     });
-    return replaceAsync(body, /url\(\s*(['"]?)(.*?)\1\s*\)/gi, async (match) => {
+    const addresses = /url\(\s*(['"]?)(.*?)\1\s*(?:\)|$)/gi;
+    const own = await replaceAsync(body, addresses, async (match) => {
         const value = (match[2] ?? '').trim();
         const resolved = value ? await resolveResourceUrl(ctx, value, directory, true) : null;
         return resolved ? `url("${resolved.replace(/"/g, '%22')}")` : 'none';
     });
+    // image-set() takes an address without url().
+    if (!/image-set\(/i.test(own)) return own;
+    return own.replace(/(["'])(.*?)\1/g, (text, _, value: string) =>
+        isRemoteOrData(value) ? '""' : text,
+    );
 }
 
 export async function loadCover(ctx: ConversionContext) {

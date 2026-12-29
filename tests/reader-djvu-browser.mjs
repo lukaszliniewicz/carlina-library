@@ -74,6 +74,7 @@ try {
             let dark = 0;
             for (let index = 0; index < image.data.length; index += 4) {
                 if (
+                    image.data[index + 3] > 200 &&
                     image.data[index] < 80 &&
                     image.data[index + 1] < 80 &&
                     image.data[index + 2] < 80
@@ -96,6 +97,37 @@ try {
         assert.ok(state.width > 100 && state.height > 100, 'canvas has a real backing store');
         assert.ok(state.text.includes('Pelican'), 'hidden text layer is present');
         return { width: state.width, height: state.height, dark: state.dark };
+    });
+
+    // Where the word stands in the middle of its box, as a share of the page (tests/fixtures/djvu/make-fixtures.py).
+    const wordPlace = (number, word) =>
+        page.evaluate(
+            ([wanted, text]) => {
+                const shadow = document.getElementById('root').shadowRoot;
+                const sheet = shadow.querySelector(`[data-reader-page-number="${wanted}"]`);
+                const canvas = sheet.querySelector('canvas.react-pdf__Page__canvas');
+                const span = [...sheet.querySelectorAll('.textLayer span')].find(
+                    (element) => element.textContent.trim() === text,
+                );
+                const box = span.getBoundingClientRect();
+                const whole = canvas.getBoundingClientRect();
+                return {
+                    x: (box.left + box.width / 2 - whole.left) / whole.width,
+                    y: (box.top + box.height / 2 - whole.top) / whole.height,
+                };
+            },
+            [number, word],
+        );
+    const near = (place, x, y) =>
+        assert.ok(
+            Math.abs(place.x - x) < 0.03 && Math.abs(place.y - y) < 0.03,
+            `expected the word at ${x}, ${y}, found ${JSON.stringify(place)}`,
+        );
+
+    await check('the hidden words lie on the printed ones', async () => {
+        near(await wordPlace(1, 'Pelican'), 123.5 / 600, 242 / 800);
+        near(await wordPlace(1, 'Cobalt'), 120 / 600, 322 / 800);
+        return wordPlace(1, 'Pelican');
     });
 
     await check(
@@ -189,6 +221,7 @@ try {
             let dark = 0;
             for (let index = 0; index < image.data.length; index += 4) {
                 if (
+                    image.data[index + 3] > 200 &&
                     image.data[index] < 80 &&
                     image.data[index + 1] < 80 &&
                     image.data[index + 2] < 80
@@ -213,9 +246,10 @@ try {
         assert.ok(state.dark > 500, `rotated page must draw, saw ${state.dark} dark pixels`);
         assert.ok(state.text.includes('Rotated'), 'rotated page hidden text is present');
         assert.ok(
-            state.transform.includes('rotate(90deg)'),
-            `rotated text must be turned, got ${state.transform}`,
+            /rotate\((?:-90|270)deg\)/.test(state.transform),
+            `text must be turned to the left with its page, got ${state.transform}`,
         );
+        near(await wordPlace(3, 'Rotated'), 242 / 800, 1 - 127.5 / 600);
         return state;
     });
 

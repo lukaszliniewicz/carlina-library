@@ -28,16 +28,19 @@ def font(size, bold=False):
 
 
 def text_layer(lines):
-    """S-expression hidden text layer from top-origin word boxes."""
+    """S-expression hidden text layer from top-origin word boxes. DjVu counts from the bottom."""
     line_nodes = []
     all_boxes = []
     for line in lines:
         word_nodes = []
+        line_boxes = []
         for word, x, y, w, h in line:
-            word_nodes.append(f'(word {x} {y} {x + w} {y + h} "{word}")')
-            all_boxes.append((x, y, x + w, y + h))
-        line_nodes.append((min(b[1] for b in line), min(b[2] for b in line),
-                           max(b[1] + b[3] for b in line), max(b[2] + b[4] for b in line),
+            box = (x, HEIGHT - y - h, x + w, HEIGHT - y)
+            word_nodes.append('(word %d %d %d %d "%s")' % (*box, word))
+            line_boxes.append(box)
+        all_boxes.extend(line_boxes)
+        line_nodes.append((min(b[0] for b in line_boxes), min(b[1] for b in line_boxes),
+                           max(b[2] for b in line_boxes), max(b[3] for b in line_boxes),
                            word_nodes))
     x0 = min(box[0] for box in all_boxes)
     y0 = min(box[1] for box in all_boxes)

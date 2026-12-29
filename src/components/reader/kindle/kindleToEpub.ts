@@ -1,6 +1,6 @@
 import { MOBI } from '../../../vendor/foliate-js/mobi.js';
 import type { MobiBook } from '../../../vendor/foliate-js/mobi.js';
-import { normalizeLanguage, writeEpub } from './epubPackage';
+import { normalizeLanguage, pageSize, writeEpub } from './epubPackage';
 import { failUnreadable, preflightKindle } from './kindleHeader';
 import type { ConversionContext } from './kindleResources';
 import { loadCover } from './kindleResources';
@@ -48,7 +48,7 @@ async function convertBook(mobi: MOBI, book: MobiBook, identifier: string) {
     const toc = resolveToc(ctx, book.toc, docs, targets);
     await processDocuments(ctx, docs, targets);
     const coverPath = await loadCover(ctx);
-    const sections = buildSectionFiles(docs, book.sections, title, language);
+    const sections = buildSectionFiles(docs, book.sections, title, language, pageSize(book));
     return writeEpub({
         identifier,
         title,

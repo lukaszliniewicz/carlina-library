@@ -1,10 +1,9 @@
 import { beforeAll, describe, expect, test } from '@jest/globals';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { Blob as NodeBlob } from 'node:buffer';
-import { TextDecoder as NodeTextDecoder, TextEncoder as NodeTextEncoder } from 'node:util';
 import JSZip from 'jszip';
+import '../__fixtures__/browser';
 import { kindleToEpub } from '../kindleToEpub';
 
 const FIXTURE_DIR = path.join(__dirname, '../../../../../tests/fixtures/kindle');
@@ -26,47 +25,6 @@ const RESULT_SHA256: Record<BookName, string> = {
 const TITLE = 'The Lantern of Quiet Harbour';
 const AUTHOR = 'Mara Fenwick';
 const SPECIAL_TEXT = 'Polish letters: ąęłóśż ĄĘŁÓŚŻ. 日本語の文章。 Emoji: 😊📚';
-
-function installJsdomPolyfills(): void {
-    Object.defineProperty(globalThis, 'TextDecoder', {
-        configurable: true,
-        writable: true,
-        value: NodeTextDecoder,
-    });
-    Object.defineProperty(globalThis, 'TextEncoder', {
-        configurable: true,
-        writable: true,
-        value: NodeTextEncoder,
-    });
-    Object.defineProperty(globalThis, 'Blob', {
-        configurable: true,
-        writable: true,
-        value: NodeBlob,
-    });
-    Object.defineProperty(globalThis, 'crypto', {
-        configurable: true,
-        writable: true,
-        value: webcrypto,
-    });
-    const css = (globalThis.CSS ?? {}) as { escape?: (value: string) => string };
-    if (typeof css.escape !== 'function') {
-        css.escape = (value: string) =>
-            value.replace(
-                /(^-?\d)|[^a-zA-Z0-9_-]/g,
-                (character, leadingDigit: string | undefined) => {
-                    if (leadingDigit) return `\\3${leadingDigit} `;
-                    return `\\${character}`;
-                },
-            );
-        Object.defineProperty(globalThis, 'CSS', {
-            configurable: true,
-            writable: true,
-            value: css,
-        });
-    }
-}
-
-installJsdomPolyfills();
 
 function fixtureBuffer(name: string): ArrayBuffer {
     const bytes = readFileSync(path.join(FIXTURE_DIR, name));

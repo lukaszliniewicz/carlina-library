@@ -271,6 +271,8 @@ const huffcdic = async (mobi, loadRecord) => {
     const table1 = Array.from({ length: 256 }, (_, i) => offset1 + i * 4)
         .map(offset => getUint(huffRecord.slice(offset, offset + 4)))
         .map(x => [x & 0b1000_0000, x & 0b1_1111, x >>> 8])
+    // Carlina Library: a code of no length would be read again and again for ever
+    if (table1.some(([found, codeLength]) => found && !codeLength)) throw new Error('Invalid HUFF record')
 
     // table2 is indexed by code length
     const table2 = [null].concat(Array.from({ length: 32 }, (_, i) => offset2 + i * 8)
@@ -401,6 +403,8 @@ const getIndexData = async (indxIndex, loadRecord) => {
                     let count = 0
                     while (count < valueBytes) {
                         const { value, length } = getVarLen(array, pos)
+                        // Carlina Library: past the end of the record nothing is read, and nothing counted
+                        if (!length) throw new Error('Invalid INDX record')
                         values.push(value)
                         pos += length
                         count += length
@@ -1167,7 +1171,11 @@ class KF8 {
     }
     async createDocument(section) {
         const str = await this.loadText(section)
-        return this.parser.parseFromString(str, this.#type)
+        const doc = this.parser.parseFromString(str, this.#type)
+        // Carlina Library: as in loadSection(), but for this section alone
+        return doc.querySelector('parsererror') || !doc.documentElement?.namespaceURI
+            ? this.parser.parseFromString(str, MIME.HTML)
+            : doc
     }
     async loadSection(section) {
         if (this.#cache.has(section)) return this.#cache.get(section)

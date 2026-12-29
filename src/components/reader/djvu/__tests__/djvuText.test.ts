@@ -1,6 +1,8 @@
 import { describe, expect, test } from '@jest/globals';
 import type { TextItem, TextMarkedContent } from 'pdfjs-dist/types/src/display/api';
 import { openBook, defaultSizes, FakeWorker } from '../__fixtures__/fakeWorker';
+import { readRotations } from '../djvuRotation';
+import { textContentFromZones } from '../djvuText';
 
 const row = (item: TextItem | TextMarkedContent): item is TextItem => 'str' in item;
 
@@ -52,10 +54,11 @@ describe('text items', () => {
             ok: true,
             result: {
                 dpi: 300,
+                height: 1650,
                 zones: [
-                    { t: 'Alpha', x: 96, y: 1478, w: 121, h: 56 },
-                    { t: 'beta', x: 243, y: 1478, w: 104, h: 56 },
-                    { t: 'gamma delta', x: 96, y: 1392, w: 300, h: 56 },
+                    { t: 'Alpha', x: 96, y: 116, w: 121, h: 56 },
+                    { t: 'beta', x: 243, y: 116, w: 104, h: 56 },
+                    { t: 'gamma delta', x: 96, y: 202, w: 300, h: 56 },
                 ],
             },
         });
@@ -115,11 +118,12 @@ describe('text items', () => {
             ok: true,
             result: {
                 dpi: 150,
+                height: 600,
                 zones: [
-                    { t: 'Rotated', x: 536, y: 405, w: 44, h: 135 },
-                    { t: 'page', x: 536, y: 287, w: 44, h: 92 },
-                    { t: 'Turned', x: 456, y: 418, w: 44, h: 122 },
-                    { t: 'quarter', x: 456, y: 268, w: 44, h: 124 },
+                    { t: 'Rotated', x: 536, y: 60, w: 44, h: 135 },
+                    { t: 'page', x: 536, y: 221, w: 44, h: 92 },
+                    { t: 'Turned', x: 456, y: 60, w: 44, h: 122 },
+                    { t: 'quarter', x: 456, y: 208, w: 44, h: 124 },
                 ],
             },
         });
@@ -166,9 +170,10 @@ describe('text items', () => {
             ok: true,
             result: {
                 dpi: 150,
+                height: 800,
                 zones: [
-                    { t: 'First', x: 100, y: 100, w: 30, h: 80 },
-                    { t: 'Second', x: 100, y: 200, w: 30, h: 90 },
+                    { t: 'First', x: 100, y: 620, w: 30, h: 80 },
+                    { t: 'Second', x: 100, y: 510, w: 30, h: 90 },
                 ],
             },
         });
@@ -201,7 +206,11 @@ describe('text items', () => {
             type: 'response',
             id: message.id,
             ok: true,
-            result: { dpi: 150, zones: [{ t: 'Pelican', x: 10, y: 20, w: 40, h: 10 }] },
+            result: {
+                dpi: 150,
+                height: 800,
+                zones: [{ t: 'Pelican', x: 10, y: 20, w: 40, h: 10 }],
+            },
         });
         const chunk = await next;
         expect(chunk.done).toBe(false);
@@ -219,8 +228,73 @@ describe('text items', () => {
             type: 'response',
             id: message.id,
             ok: true,
-            result: { dpi: 150, zones: [] },
+            result: { dpi: 150, height: 800, zones: [] },
         });
         expect((await pending).items).toEqual([]);
+    });
+});
+
+describe('letters', () => {
+    const words = (zones: { t: string; x: number; y: number; w: number; h: number }[], turn = 0) =>
+        textContentFromZones({ dpi: 300, height: 1000, zones }, turn).items.map((item) =>
+            row(item) ? item.str : '',
+        );
+    // "cat on" over "mat", a box for each letter.
+    const letters = [
+        ...[...'cat'].map((t, at) => ({ t, x: 100 + at * 22, y: 100, w: 20, h: 40 })),
+        ...[...'on'].map((t, at) => ({ t, x: 190 + at * 22, y: 100, w: 20, h: 40 })),
+        ...[...'mat'].map((t, at) => ({ t, x: 100 + at * 22, y: 160, w: 20, h: 40 })),
+    ];
+
+    test('a box for each letter still gives words', () => {
+        expect(words(letters)).toEqual(['cat ', 'on', 'mat']);
+        const down = letters.map(({ t, x, y, w, h }) => ({ t, x: 900 - y, y: x, w: h, h: w }));
+        expect(words(down, 1)).toEqual(['cat ', 'on', 'mat']);
+    });
+
+    test('words of one letter stay words where the boxes hold words', () => {
+        expect(
+            words([
+                { t: 'I', x: 100, y: 100, w: 8, h: 40 },
+                { t: 'a', x: 112, y: 100, w: 20, h: 40 },
+                { t: 'harbour', x: 150, y: 100, w: 140, h: 40 },
+                { t: 'lantern', x: 310, y: 100, w: 140, h: 40 },
+            ]),
+        ).toEqual(['I ', 'a ', 'harbour ', 'lantern']);
+    });
+});
+
+describe('turned pages', () => {
+    const chunk = (id: string, data: number[]) => [
+        ...[...id].map((letter) => letter.charCodeAt(0)),
+        ...[0, 0, Math.floor(data.length / 256), data.length % 256],
+        ...data,
+        ...(data.length % 2 ? [0] : []),
+    ];
+    const text = (value: string) => [...value].map((letter) => letter.charCodeAt(0));
+    // 600 by 800 pixels, 300 dpi, as DjVuLibre writes it; the last byte says how the page is turned.
+    const info = (turn: number) => chunk('INFO', [2, 88, 3, 32, 24, 0, 44, 1, 22, turn]);
+    const page = (inner: number[]) => chunk('FORM', [...text('DJVU'), ...inner]);
+    const file = (form: number[]) => new Uint8Array([...text('AT&T'), ...form]);
+
+    test('DjVuLibre writes 1, 6, 2 and 5 for no turn, one to the left, two and one to the right', () => {
+        expect([1, 6, 2, 5].map((turn) => readRotations(file(page(info(turn)))))).toEqual([
+            [0],
+            [3],
+            [2],
+            [1],
+        ]);
+    });
+
+    test('a page that does not say how it is turned keeps its place among the others', () => {
+        const old = chunk('INFO', [2, 88, 3, 32, 24]);
+        const shared = chunk('FORM', [...text('DJVI'), ...chunk('Djbz', [1, 2, 3])]);
+        const pages = [page(old), shared, page(chunk('Sjbz', [1])), page(info(5))].flat();
+        expect(readRotations(file(chunk('FORM', [...text('DJVM'), ...pages])))).toEqual([0, 0, 1]);
+    });
+
+    test('something else has no pages to turn', () => {
+        expect(readRotations(new Uint8Array(4))).toEqual([]);
+        expect(readRotations(new Uint8Array(40))).toEqual([]);
     });
 });

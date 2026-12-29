@@ -1,7 +1,7 @@
-// Turn djvu-rs text zones into pdf.js text content. Zones are in display
-// pixels with a bottom-origin y, already turned by the page rotation.
+// Turn djvu-rs text zones into pdf.js text content. Zones are in display pixels, already turned
+// with the page and counted from its top; a PDF counts from the bottom, and so does all code below.
 import type { TextContent, TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
-import type { DjvuWorkerZone } from './djvu.worker';
+import type { DjvuPageText, DjvuWorkerZone } from './djvu.worker';
 
 const TEXT_STYLE: TextStyle = {
     fontFamily: 'sans-serif',
@@ -53,14 +53,49 @@ const splitZone = (zone: DjvuWorkerZone, rotation: number): Word[] | null => {
     });
 };
 
-const wordOrder = (rotation: number) =>
-    rotation === 0
-        ? (a: Word, b: Word) => a.x - b.x
-        : rotation === 1
-          ? (a: Word, b: Word) => b.y - a.y
-          : rotation === 2
-            ? (a: Word, b: Word) => b.x - a.x
-            : (a: Word, b: Word) => a.y - b.y;
+/** Where a box begins and ends in the direction of reading. */
+const along = ({ x, y, w, h }: Omit<Word, 'text'>, rotation: number): [number, number] => {
+    if (rotation === 1) return [-y - h, -y];
+    if (rotation === 2) return [-x - w, -x];
+    return rotation === 3 ? [y, y + h] : [x, x + w];
+};
+
+const isLetter = ({ t }: DjvuWorkerZone) => [...t.trim()].length === 1;
+
+/** Some files hold a box for each letter. Letters that stand close together are one word. */
+const joinLetters = (zones: readonly DjvuWorkerZone[], rotation: number): DjvuWorkerZone[] => {
+    if (zones.filter(isLetter).length * 2 <= zones.length) return [...zones];
+    const vertical = rotation === 1 || rotation === 3;
+    const words: DjvuWorkerZone[] = [];
+    let open = false;
+    for (const zone of zones) {
+        const last = words[words.length - 1];
+        const size = vertical ? zone.w : zone.h;
+        if (last && open && isLetter(zone)) {
+            const lastSize = vertical ? last.w : last.h;
+            const gap = along(zone, rotation)[0] - along(last, rotation)[1];
+            const near = Math.max(size, lastSize) * 0.25;
+            const sameLine = vertical
+                ? overlaps(last.x, last.w, zone.x, zone.w)
+                : overlaps(last.y, last.h, zone.y, zone.h);
+            if (sameLine && gap < near && gap > -near * 2) {
+                const x = Math.min(last.x, zone.x);
+                const y = Math.min(last.y, zone.y);
+                words[words.length - 1] = {
+                    t: last.t.trim() + zone.t.trim(),
+                    x,
+                    y,
+                    w: Math.max(last.x + last.w, zone.x + zone.w) - x,
+                    h: Math.max(last.y + last.h, zone.y + zone.h) - y,
+                };
+                continue;
+            }
+        }
+        open = isLetter(zone);
+        words.push(zone);
+    }
+    return words;
+};
 
 const lineWords = (zones: readonly DjvuWorkerZone[], rotation: number): Word[][] => {
     const vertical = rotation === 1 || rotation === 3;
@@ -77,7 +112,9 @@ const lineWords = (zones: readonly DjvuWorkerZone[], rotation: number): Word[][]
             lines.push({ axisStart: start, axisSize: size, words });
         }
     }
-    return lines.map((line) => line.words.sort(wordOrder(rotation)));
+    return lines.map((line) =>
+        line.words.sort((a, b) => along(a, rotation)[0] - along(b, rotation)[0]),
+    );
 };
 
 const wordTransform = (word: Word, rotation: number, pxToPt: number) => {
@@ -114,14 +151,12 @@ const wordTransform = (word: Word, rotation: number, pxToPt: number) => {
     };
 };
 
-export const textContentFromZones = (
-    result: { dpi: number; zones: DjvuWorkerZone[] },
-    rotation: number,
-): TextContent => {
+export const textContentFromZones = (result: DjvuPageText, rotation: number): TextContent => {
     const dpi = Number.isFinite(result.dpi) && result.dpi > 0 ? result.dpi : 72;
     const pxToPt = 72 / dpi;
     const items: TextItem[] = [];
-    for (const words of lineWords(result.zones, rotation)) {
+    const zones = result.zones.map((zone) => ({ ...zone, y: result.height - zone.y - zone.h }));
+    for (const words of lineWords(joinLetters(zones, rotation), rotation)) {
         words.forEach((word, index) => {
             const last = index === words.length - 1;
             const box = wordTransform(word, rotation, pxToPt);

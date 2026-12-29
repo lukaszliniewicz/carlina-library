@@ -1,7 +1,7 @@
 // A PDF.js-shaped document for DjVu files, backed by djvu-rs in a worker.
 // It keeps only the calls made by react-pdf and the reader on this path.
 import type { TextContent } from 'pdfjs-dist/types/src/display/api';
-import type { DjvuWorkerRequest, DjvuWorkerResponse, DjvuWorkerZone } from './djvu.worker';
+import type { DjvuWorkerRequest, DjvuWorkerResponse, DjvuPageText } from './djvu.worker';
 import { RenderQueue } from './djvuRender';
 import { textContentFromZones } from './djvuText';
 import { DjvuPageViewport } from './djvuViewport';
@@ -208,7 +208,7 @@ const textLoader = (link: WorkerLink, pageNumber: number, rotation: number) => {
     return () => {
         if (!text) {
             text = link
-                .request<{ dpi: number; zones: DjvuWorkerZone[] }>((id) => ({
+                .request<DjvuPageText>((id) => ({
                     type: 'text',
                     id,
                     page: pageNumber - 1,

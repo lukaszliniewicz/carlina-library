@@ -1423,7 +1423,10 @@ const EpubReader = ({
                     />
                 )}
                 {error && (
-                    <div className="absolute inset-x-0 top-0 z-10 p-4 text-center fl-text-danger">
+                    <div
+                        role="alert"
+                        className="absolute inset-x-0 top-0 z-10 p-4 text-center fl-text-danger"
+                    >
                         {error}
                     </div>
                 )}

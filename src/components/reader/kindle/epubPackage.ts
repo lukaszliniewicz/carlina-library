@@ -1,5 +1,6 @@
 // The file that epub.js takes in as well, so that a reader does not fetch it twice.
 import JSZip from 'jszip/dist/jszip';
+import type { MobiBook } from '../../../vendor/foliate-js/mobi.js';
 import type { ConversionContext, OutputResource, StyleSheetFile } from './kindleResources';
 import type { ResolvedTocEntry } from './kindleToc';
 import { EPUB_NS, escapeAttribute, escapeText, pad5, XHTML_NS } from './kindleXhtml';
@@ -106,10 +107,15 @@ function buildContainerXml() {
 `;
 }
 
+/** The size of the pages where the book has fixed ones. */
+export function pageSize({ rendition }: MobiBook): string | null {
+    const { width, height } = (rendition?.layout === 'pre-paginated' && rendition.viewport) || {};
+    return width && height ? `width=${width}, height=${height}` : null;
+}
+
 function packageMetadata(options: EpubOptions, resources: readonly OutputResource[]): string[] {
     const cover = resources.find((resource) => resource.path === options.coverPath);
-    const rendition = options.ctx.book.rendition;
-    const viewport = rendition?.layout === 'pre-paginated' ? rendition.viewport : undefined;
+    const viewport = pageSize(options.ctx.book);
     return [
         `<dc:identifier id="book-id">${escapeText(options.identifier)}</dc:identifier>`,
         `<dc:title>${escapeText(options.title)}</dc:title>`,
@@ -117,12 +123,10 @@ function packageMetadata(options: EpubOptions, resources: readonly OutputResourc
         `<dc:language>${escapeText(options.language)}</dc:language>`,
         `<meta property="dcterms:modified">${FIXED_MODIFIED}</meta>`,
         ...(cover ? [`<meta name="cover" content="${escapeAttribute(cover.id)}"/>`] : []),
-        ...(viewport ? ['<meta property="rendition:layout">pre-paginated</meta>'] : []),
-        ...(viewport?.width && viewport.height
-            ? [
-                  `<meta property="rendition:viewport" content="width=${escapeAttribute(viewport.width)}, height=${escapeAttribute(viewport.height)}"/>`,
-              ]
+        ...(options.ctx.book.rendition?.layout === 'pre-paginated'
+            ? ['<meta property="rendition:layout">pre-paginated</meta>']
             : []),
+        ...(viewport ? [`<meta property="rendition:viewport">${escapeText(viewport)}</meta>`] : []),
     ];
 }
 

@@ -1,5 +1,6 @@
 import type { MobiBook, MobiSection, MobiTocItem } from '../../../vendor/foliate-js/mobi.js';
 import { failUnreadable } from './kindleHeader';
+import { FORBIDDEN, isScriptUrl } from './kindlePlain';
 import type { ConversionContext } from './kindleResources';
 import {
     isRemoteOrData,
@@ -29,8 +30,11 @@ export interface AnchorTargets {
     fileposTargets: Map<number, AnchorTarget>;
 }
 
-const FORBIDDEN = new Set('script iframe object embed frame frameset applet base'.split(' '));
-const RESOURCE_ATTRIBUTES = new Set('src poster data action formaction xlink:href'.split(' '));
+/** Attributes that hold CSS: a drawing says fill="url(#pattern)" outside its style. */
+const CSS_ATTRIBUTES = /^(?:style|fill|stroke|filter|mask|cursor|clip-path|marker(?:-\w+)?)$/i;
+const RESOURCE_ATTRIBUTES = new Set(
+    'src poster data action formaction xlink:href background'.split(' '),
+);
 
 function removeNode(node: Node) {
     node.parentNode?.removeChild(node);
@@ -166,6 +170,8 @@ export async function loadDocuments(book: MobiBook) {
         const doc = await safe(() => section.createDocument!());
         if (!doc?.documentElement || doc.querySelector('parsererror')) failUnreadable();
         readable += (doc.documentElement.textContent ?? '').trim().length;
+        // A book of pictures has no text, and can be read all the same.
+        readable += doc.querySelectorAll('img, image').length;
         docs.push(doc);
     }
     if (readable === 0) failUnreadable();
@@ -253,7 +259,8 @@ function sanitizeAttributes(element: Element, tag: string) {
         const bad =
             name.startsWith('on') ||
             name === 'filepos' ||
-            /^(?:javascript|vbscript):/i.test(compact) ||
+            name === 'ping' ||
+            isScriptUrl(value) ||
             (link && name === 'href' && /^(?:data|blob):/i.test(compact)) ||
             ((RESOURCE_ATTRIBUTES.has(name) || (name === 'href' && !link)) &&
                 isRemoteOrData(value)) ||
@@ -280,11 +287,11 @@ export async function processDocuments(
             if (!attached(element)) continue;
             const tag = (element.localName || element.tagName).toLowerCase();
             if (!(await prepareElement(ctx, element, tag, targets))) continue;
-            const style = element.getAttribute('style');
-            if (style !== null) {
-                const rewritten = await rewriteCss(ctx, style, 'text');
-                if (rewritten.trim()) element.setAttribute('style', rewritten);
-                else element.removeAttribute('style');
+            for (const { name, value } of Array.from(element.attributes)) {
+                if (!CSS_ATTRIBUTES.test(name)) continue;
+                const rewritten = await rewriteCss(ctx, value, 'text');
+                if (rewritten.trim()) element.setAttribute(name, rewritten);
+                else element.removeAttribute(name);
             }
             sanitizeAttributes(element, tag);
         }
@@ -321,7 +328,12 @@ function xhtmlShell(language: string, head: string, body: string | null, bodyAtt
     );
 }
 
-function buildSectionXhtml(doc: Document, language: string, fallbackTitle: string) {
+function buildSectionXhtml(
+    doc: Document,
+    language: string,
+    fallbackTitle: string,
+    viewport: string | null,
+) {
     const html = doc.documentElement;
     if (!html) failUnreadable();
     let head: Element | null = doc.querySelector('head');
@@ -335,6 +347,7 @@ function buildSectionXhtml(doc: Document, language: string, fallbackTitle: strin
         .map((element) => serializeNode(element));
     const headHtml =
         `<title>${escapeText(title)}</title>` +
+        (viewport ? `\n<meta name="viewport" content="${escapeAttribute(viewport)}"/>` : '') +
         (headElements.length ? `\n${headElements.join('\n')}` : '');
     const bodyAttributes = body.namespaceURI === XHTML_NS ? serializeAttributes(body) : '';
     const bodyContent = Array.from(body.childNodes)
@@ -348,12 +361,13 @@ export function buildSectionFiles(
     sections: readonly (MobiSection | undefined)[],
     title: string,
     language: string,
+    viewport: string | null,
 ) {
     return {
         files: docs.map((doc, index) => ({
             path: `text/${pad5(index + 1)}.xhtml`,
             text: doc
-                ? buildSectionXhtml(doc, language, `${title} - ${index + 1}`)
+                ? buildSectionXhtml(doc, language, `${title} - ${index + 1}`, viewport)
                 : xhtmlShell(language, '<title></title>', null),
         })),
         linear: docs.map((_, index) => sections[index]?.linear !== 'no'),

@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import type { MobiTocItem } from '../../../vendor/foliate-js/mobi.js';
 import type { ConversionContext } from './kindleResources';
 import type { AnchorTarget, AnchorTargets } from './kindleText';
@@ -47,7 +48,7 @@ function mapTocItem(
     const label =
         ctx.isKf8 && item.label?.trim()
             ? collapseWhitespace(item.label)
-            : rawLabel || collapseWhitespace(item.label ?? '') || 'Section';
+            : rawLabel || collapseWhitespace(item.label ?? '') || __('Section', 'free-library');
     if (!target) {
         const first = children[0];
         return first ? { label, href: first.href, subitems: children } : null;
@@ -76,9 +77,7 @@ function headingToc(bookTitle: string, docs: readonly (Document | null)[]): Reso
     if (entries.length) return entries;
     const first = docs.findIndex((doc) => doc !== null);
     if (first < 0) return [];
-    return [
-        { label: collapseWhitespace(bookTitle) || 'Start', href: `text/${pad5(first + 1)}.xhtml` },
-    ];
+    return [{ label: bookTitle, href: `text/${pad5(first + 1)}.xhtml` }];
 }
 
 export function resolveToc(
@@ -93,6 +92,7 @@ export function resolveToc(
         .map((item) => mapTocItem(ctx, item, labels, state, targets))
         .filter((entry): entry is ResolvedTocEntry => entry !== null && entry.href !== '');
     if (entries.length) return entries;
-    const title = collapseWhitespace(ctx.book.metadata.title ?? '') || 'Untitled';
+    const title =
+        collapseWhitespace(ctx.book.metadata.title ?? '') || __('Untitled', 'free-library');
     return headingToc(title, docs);
 }

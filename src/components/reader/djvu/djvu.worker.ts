@@ -2,6 +2,7 @@
 // It receives whole files only: djvu-rs 0.46.0's lazy document cannot expose
 // text zones or the rotated page size, so the reader loads the file itself.
 import init, { wasmSimd128Supported, WasmDocument } from 'djvu-rs';
+import { readRotations } from './djvuRotation';
 
 /** A page's native rendered size, DPI and clockwise quarter turns. */
 interface DjvuWorkerPageSize {
@@ -11,13 +12,20 @@ interface DjvuWorkerPageSize {
     rotation: number;
 }
 
-/** A text zone in djvu-rs's JSON shape, in pixels at the page's native DPI. */
+/** A text zone in djvu-rs's JSON shape: pixels at the page's native DPI, counted from the top left of the turned page. */
 export interface DjvuWorkerZone {
     t: string;
     x: number;
     y: number;
     w: number;
     h: number;
+}
+
+/** The text of a page, and what is needed to place it. */
+export interface DjvuPageText {
+    dpi: number;
+    height: number;
+    zones: DjvuWorkerZone[];
 }
 
 export type DjvuWorkerRequest =
@@ -32,10 +40,7 @@ export type DjvuWorkerResponse =
           type: 'response';
           id: number;
           ok: true;
-          result:
-              | { pageCount: number; sizes: DjvuWorkerPageSize[] }
-              | { dpi: number; zones: DjvuWorkerZone[] }
-              | null;
+          result: { pageCount: number; sizes: DjvuWorkerPageSize[] } | DjvuPageText | null;
       }
     | { type: 'response'; id: number; ok: false; error: string; code?: string }
     | {
@@ -102,59 +107,6 @@ const ensureWasm = () => {
 const parseZones = (json: string | undefined): DjvuWorkerZone[] =>
     json ? (JSON.parse(json) as DjvuWorkerZone[]) : [];
 
-const tagAt = (view: DataView, offset: number) =>
-    String.fromCharCode(
-        view.getUint8(offset),
-        view.getUint8(offset + 1),
-        view.getUint8(offset + 2),
-        view.getUint8(offset + 3),
-    );
-
-const rotationFromFlags = (flag: number) => [0, 2, 3, 1][Math.floor(flag / 2) % 4] ?? 0;
-
-const infoRotation = (view: DataView, start: number, end: number): number | null => {
-    for (let pos = start; pos + 8 <= end;) {
-        const length = view.getUint32(pos + 4);
-        if (tagAt(view, pos) === 'INFO' && length >= 10 && pos + 18 <= end)
-            return rotationFromFlags(view.getUint8(pos + 17));
-        pos += 8 + length + (length % 2);
-    }
-    return null;
-};
-
-const scanForm = (view: DataView, start: number, end: number, rotations: number[]) => {
-    for (let pos = start; pos + 8 <= end;) {
-        const id = tagAt(view, pos);
-        const length = view.getUint32(pos + 4);
-        const data = pos + 8;
-        const dataEnd = Math.min(end, data + length);
-        if (id === 'FORM' && data + 4 <= dataEnd) {
-            const form = tagAt(view, data);
-            if (form === 'DJVM') scanForm(view, data + 4, dataEnd, rotations);
-            else if (form === 'DJVU') {
-                const rotation = infoRotation(view, data + 4, dataEnd);
-                if (rotation !== null) rotations.push(rotation);
-            }
-        }
-        pos = data + length + (length % 2);
-    }
-};
-
-const readRotations = (bytes: Uint8Array): number[] => {
-    const rotations: number[] = [];
-    if (bytes.byteLength < 16) return rotations;
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    if (tagAt(view, 0) !== 'AT&T' || tagAt(view, 4) !== 'FORM') return rotations;
-    const end = Math.min(bytes.byteLength, 12 + view.getUint32(8));
-    const form = tagAt(view, 12);
-    if (form === 'DJVM') scanForm(view, 16, end, rotations);
-    else if (form === 'DJVU') {
-        const rotation = infoRotation(view, 16, end);
-        if (rotation !== null) rotations.push(rotation);
-    }
-    return rotations;
-};
-
 const respondError = (id: number, error: unknown): void => {
     scope.postMessage({ type: 'response', id, ok: false, ...errorDetails(error) });
 };
@@ -199,7 +151,8 @@ const readText = (id: number, pageIndex: number): void => {
         try {
             const dpi = page.dpi();
             const zones = parseZones(page.text_zones_json(dpi));
-            scope.postMessage({ type: 'response', id, ok: true, result: { dpi, zones } });
+            const height = page.height_at(dpi);
+            scope.postMessage({ type: 'response', id, ok: true, result: { dpi, height, zones } });
         } finally {
             page.free();
         }

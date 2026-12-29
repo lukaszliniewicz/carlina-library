@@ -110,8 +110,9 @@ their notices in a file of its own, which ships unchanged at
 ### foliate-js
 
 The parser for MOBI and AZW3 files is `mobi.js` of foliate-js (MIT), copied
-unchanged from a named commit into `src/vendor/foliate-js/`, since the project
-publishes no package. It is compiled into the reader. The licence text ships at
+from a named commit into `src/vendor/foliate-js/`, since the project publishes no
+package. Three small corrections are listed beside it. It is compiled into the
+reader. The licence text ships at
 `licenses/foliate-js-MIT.txt`.
 
 ### Reader fonts

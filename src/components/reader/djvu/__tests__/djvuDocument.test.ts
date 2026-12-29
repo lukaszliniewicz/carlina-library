@@ -28,6 +28,10 @@ describe('openDjvu document surface', () => {
         expect(document.numPages).toBe(1);
         expect(worker.terminated).toBe(0);
         expect(bytes).toEqual(new Uint8Array([1, 2, 3, 4]));
+        // What is handed over is a copy: a real worker would leave the original empty.
+        const [sent] = worker.requests('open');
+        expect(sent?.transfer).toHaveLength(1);
+        expect(sent?.transfer).not.toContain(bytes.buffer);
         expect(await document.getOutline()).toBeNull();
         expect(await document.getPageLabels()).toBeNull();
         expect(await document.getDownloadInfo()).toEqual({ length: 4 });
@@ -108,7 +112,7 @@ describe('errors and lifecycle', () => {
             type: 'response',
             id: secondMessage.id,
             ok: true,
-            result: { dpi: 150, zones: [{ t: 'Retry', x: 0, y: 0, w: 10, h: 10 }] },
+            result: { dpi: 150, height: 800, zones: [{ t: 'Retry', x: 0, y: 0, w: 10, h: 10 }] },
         });
         expect((await second).items).toHaveLength(1);
     });
