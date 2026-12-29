@@ -64,12 +64,13 @@ class Free_Library_REST_Item_Details_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Require an account. The service asks about the item itself.
+	 * Require somebody who may edit this item. The service asks again before it writes.
 	 *
+	 * @param WP_REST_Request $request Current request.
 	 * @return true|WP_Error
 	 */
-	public function permissions_check() {
-		return is_user_logged_in() ? true : new WP_Error( 'rest_not_logged_in', __( 'Authentication is required to edit items.', 'free-library' ), array( 'status' => 401 ) );
+	public function permissions_check( $request ) {
+		return is_user_logged_in() ? ( new Free_Library_Item_Details() )->may_edit( (int) $request['id'] ) : new WP_Error( 'rest_not_logged_in', __( 'Authentication is required to edit items.', 'free-library' ), array( 'status' => 401 ) );
 	}
 
 	/**

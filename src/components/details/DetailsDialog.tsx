@@ -345,23 +345,27 @@ export default function DetailsDialog({ itemId, onClose }: DetailsDialogProps) {
     const path = `items/${itemId}/details`;
 
     /** One request at a time. Whatever comes back after the dialog has gone is dropped. */
-    const ask = useCallback(async (request: () => Promise<void>, failed: () => void = () => {}) => {
-        setBusy(true);
-        setError('');
-        setSaid('');
-        try {
-            await request();
-        } catch (reason) {
-            if (!mounted.current) return;
-            setError(refusal(reason));
-            failed();
-        } finally {
-            if (mounted.current) setBusy(false);
-        }
-    }, []);
+    const ask = useCallback(
+        async (request: () => Promise<unknown>, failed: () => void = () => {}) => {
+            setBusy(true);
+            setError('');
+            setSaid('');
+            try {
+                await request();
+            } catch (reason) {
+                if (!mounted.current) return;
+                setError(refusal(reason));
+                failed();
+            } finally {
+                if (mounted.current) setBusy(false);
+            }
+        },
+        [],
+    );
     const read = useCallback(async () => {
         const answer = readDetails(await apiFetch<unknown>({ path }));
         if (mounted.current) setDetails(answer);
+        return answer;
     }, [path]);
     useEffect(() => {
         mounted.current = true;
@@ -426,7 +430,8 @@ export default function DetailsDialog({ itemId, onClose }: DetailsDialogProps) {
                     }),
                 );
                 changed.current = true;
-                if (!mounted.current) return;
+                // Closed meanwhile: the page has to hear of it all the same.
+                if (!mounted.current) return onClose(true);
                 setDetails(answer);
                 setBook(null);
                 setSearching(false);
@@ -439,7 +444,28 @@ export default function DetailsDialog({ itemId, onClose }: DetailsDialogProps) {
                 );
             } catch (reason) {
                 // Whoever was faster is shown before anything is chosen again.
-                if (isRecord(reason) && reason.code === 'details_changed') await read();
+                if (isRecord(reason) && reason.code === 'details_changed') {
+                    const latest = await read();
+                    const same = new Map(
+                        latest.fields.map(({ field, value, mark }) => [
+                            field,
+                            mark === marks.get(field) ? null : shown(field, value),
+                        ]),
+                    );
+                    if (mounted.current)
+                        setBook({
+                            ...book,
+                            found: book.found.map((detail) => {
+                                const now = same.get(detail.field) ?? null;
+                                return now === null
+                                    ? detail
+                                    : {
+                                          ...detail,
+                                          same: shown(detail.field, detail.value) === now,
+                                      };
+                            }),
+                        });
+                }
                 throw reason;
             }
         });

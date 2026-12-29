@@ -170,6 +170,37 @@ describe('details and cover of an item', () => {
         expect(onClose).toHaveBeenCalledWith(false);
     });
 
+    it('does not go on calling a detail the same that somebody changed meanwhile', async () => {
+        const changed = details({
+            fields: [
+                { field: 'title', value: 'Middlemarch, revised', mark: 'm-other', origin: null },
+                { field: 'pages', value: '', mark: 'm-new', origin: null },
+            ],
+        });
+        await open([() => details(), () => found, refuse('details_changed'), () => changed]);
+        await press('Look it up');
+        expect(text()).toContain('The same in both: Title');
+        await press('Take over what is ticked');
+        expect(text()).not.toContain('The same in both');
+        expect(text()).toContain('Now: Middlemarch, revised');
+    });
+
+    it('tells the page of a save that ends after the dialog was closed', async () => {
+        let finish: (answer: unknown) => void = () => undefined;
+        await open([
+            () => details(),
+            () => found,
+            () => new Promise((resolve) => (finish = resolve)),
+        ]);
+        await press('Look it up');
+        await press('Take over what is ticked');
+        await press('Close');
+        expect(onClose).toHaveBeenLastCalledWith(false);
+        act(() => root.render(null));
+        await act(async () => finish(details()));
+        expect(onClose).toHaveBeenLastCalledWith(true);
+    });
+
     it('explains a name that several people have', async () => {
         await open([() => details(), () => found, refuse('author_name_ambiguous')]);
         await press('Look it up');

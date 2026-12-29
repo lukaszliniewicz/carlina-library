@@ -73,6 +73,16 @@ final class Free_Library_Item_Details {
 	}
 
 	/**
+	 * Whether the current person may see and replace the details of an item here.
+	 *
+	 * @param int $item_id Item.
+	 */
+	public function may_edit( int $item_id ): true|WP_Error {
+		$item = $this->editable( $item_id );
+		return is_wp_error( $item ) ? $item : true;
+	}
+
+	/**
 	 * What an item says of itself, each detail with where it came from.
 	 *
 	 * @param int $item_id Item.
@@ -210,9 +220,15 @@ final class Free_Library_Item_Details {
 				$data[ $column ] = wp_slash( $item->$column );
 			}
 		}
+		$credits = isset( $take['authors'] ) ? $this->credits( $item_id ) : array();
+		if ( null === $credits ) {
+			// Without them the translators and editors would be lost.
+			$this->discard( $staged );
+			return self::unavailable();
+		}
 		foreach ( array_intersect_key( $kept['found'], $take ) as $field => $value ) {
 			if ( 'authors' === $field ) {
-				$data['authors'] = $this->credits_with( $item_id, $value );
+				$data['authors'] = self::credits_with( $credits, $value );
 			} elseif ( 'cover' === $field ) {
 				$data['thumbnail_path'] = $staged;
 			} else {
@@ -228,6 +244,7 @@ final class Free_Library_Item_Details {
 		$after = $this->marks( $item );
 		$taken = is_wp_error( $written ) ? array_filter( $take, static fn( string $field ): bool => $before[ $field ] !== $after[ $field ], ARRAY_FILTER_USE_KEY ) : $take;
 		if ( $taken ) {
+			// As with files, a record that cannot be written does not undo what was saved.
 			Free_Library_Origins::record_taken(
 				$item_id,
 				array(
@@ -276,7 +293,7 @@ final class Free_Library_Item_Details {
 	private function editable( int $item_id ): object {
 		$item = $this->row( $item_id );
 		if ( null === $item ) {
-			return new WP_Error( 'details_unavailable', __( 'The details could not be read. Please try again.', 'free-library' ), array( 'status' => 503 ) );
+			return self::unavailable();
 		}
 		$editor = free_library_is_editor_or_admin();
 		if ( $item && $editor ) {
@@ -308,12 +325,15 @@ final class Free_Library_Item_Details {
 	 * The credits of an item in their order.
 	 *
 	 * @param int $item_id Item.
-	 * @return list<array{author_id:int,role:string,display_name:string|null,name:string}>
+	 * @return list<array{author_id:int,role:string,display_name:string|null,name:string}>|null Null when they cannot be read.
 	 */
-	private function credits( int $item_id ): array {
+	private function credits( int $item_id ): ?array {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own tables, read as they are now.
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT r.author_id, r.author_role, r.display_name, a.name FROM %i r INNER JOIN %i a ON a.id = r.author_id WHERE r.item_id = %d ORDER BY r.sort_order ASC, r.id ASC', self::table( 'item_author_relationships' ), self::table( 'authors' ), $item_id ), ARRAY_A );
+		if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
+			return null;
+		}
 		return array_map(
 			static fn( array $row ): array => array(
 				'author_id'    => (int) $row['author_id'],
@@ -321,21 +341,21 @@ final class Free_Library_Item_Details {
 				'display_name' => null === $row['display_name'] ? null : (string) $row['display_name'],
 				'name'         => Free_Library_Stored_Text::read( '' === (string) $row['display_name'] ? $row['name'] : $row['display_name'] ),
 			),
-			is_array( $rows ) ? array_values( $rows ) : array()
+			array_values( $rows )
 		);
 	}
 
 	/**
 	 * The credits with other authors. Translators, editors and everybody else stay.
 	 *
-	 * @param int          $item_id Item.
-	 * @param list<string> $names   The new authors.
+	 * @param list<array<string,mixed>> $credits The credits there are.
+	 * @param list<string>              $names   The new authors.
 	 * @return list<array<string,mixed>> As the writer takes them.
 	 */
-	private function credits_with( int $item_id, array $names ): array {
+	private static function credits_with( array $credits, array $names ): array {
 		$others = array();
 		$place  = null;
-		foreach ( $this->credits( $item_id ) as $credit ) {
+		foreach ( $credits as $credit ) {
 			if ( 'author' === $credit['role'] ) {
 				$place ??= count( $others );
 				continue;
@@ -382,7 +402,7 @@ final class Free_Library_Item_Details {
 	 * @return list<string>
 	 */
 	private function authors( object $item ): array {
-		return array_column( array_filter( $this->credits( (int) $item->id ), static fn( array $credit ): bool => 'author' === $credit['role'] ), 'name' );
+		return array_column( array_filter( $this->credits( (int) $item->id ) ?? array(), static fn( array $credit ): bool => 'author' === $credit['role'] ), 'name' );
 	}
 
 	/**
@@ -441,6 +461,9 @@ final class Free_Library_Item_Details {
 			);
 		}
 		$cover = (string) free_library_get_item_cover_url( $item );
+		$taken = self::origin( 'cover', $marks['cover'], $records );
+		// What is known of the cover there is now goes before a note of an earlier one.
+		$taken = true === ( $taken['still'] ?? null ) ? $taken : ( self::cover_from_file( $item, $work ) ?? $taken );
 		$added = null;
 		foreach ( $records as $record ) {
 			$added = 'lookup' === $record['route'] ? $added : array_intersect_key( $record, array_flip( array( 'route', 'place', 'name', 'by', 'at' ) ) );
@@ -451,7 +474,7 @@ final class Free_Library_Item_Details {
 			'cover'   => array(
 				'url'    => $cover,
 				'mark'   => $marks['cover'],
-				'origin' => '' === $cover ? null : ( self::origin( 'cover', $marks['cover'], $records ) ?? self::cover_from_file( $item, $work ) ),
+				'origin' => '' === $cover ? null : $taken,
 			),
 			'added'   => $added,
 		) + $this->type( $item_id );
@@ -616,6 +639,11 @@ final class Free_Library_Item_Details {
 		if ( null !== $path ) {
 			call_user_func( $this->ports['discard'], $path );
 		}
+	}
+
+	/** The answer when the database gives none. */
+	private static function unavailable(): WP_Error {
+		return new WP_Error( 'details_unavailable', __( 'The details could not be read. Please try again.', 'free-library' ), array( 'status' => 503 ) );
 	}
 
 	/**

@@ -640,6 +640,8 @@ const CurrentItemCardActions = ({
                                             onClick={(event) => {
                                                 event.stopPropagation();
                                                 setMenuOpen(false);
+                                                // The dialog gives the focus back to where it was.
+                                                menuButtonRef.current?.focus();
                                                 onDetails();
                                             }}
                                             className="w-full text-start px-4 py-2 hover:fl-bg-sunken fl-text-link flex items-center justify-start"

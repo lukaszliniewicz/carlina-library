@@ -72,8 +72,13 @@ final class Details_WPDB {
 		}, $query );
 	}
 	public function query( $sql ) { return $this->pdo->exec( $sql ); }
-	public function get_results( $sql ) { return $this->pdo->query( $sql )->fetchAll( PDO::FETCH_ASSOC ); }
-	public function get_row( $sql ) { return $this->pdo->query( $sql )->fetchObject() ?: null; }
+	/** After how many more reads of the credits the database gives none. */
+	public ?int $credits_left = null;
+	public function get_results( $sql ) {
+		$this->last_error = str_contains( $sql, 'r.author_role' ) && null !== $this->credits_left && --$this->credits_left < 0 ? 'gone away' : '';
+		return '' === $this->last_error ? $this->pdo->query( $sql )->fetchAll( PDO::FETCH_ASSOC ) : null;
+	}
+	public function get_row( $sql ) { $this->last_error = ''; return $this->pdo->query( $sql )->fetchObject() ?: null; }
 	public function get_var( $sql ) { $value = $this->pdo->query( $sql )->fetchColumn(); return false === $value ? null : $value; }
 }
 
@@ -198,6 +203,9 @@ $wpdb->query( 'INSERT INTO objects VALUES (60, 40)' );
 $wpdb->query( "INSERT INTO reservations VALUES (1, 60, 5, 'applied')" );
 $wpdb->query( "INSERT INTO proposals VALUES (60, '" . json_encode( array( 'cover' => array( 'embedded_in' => $uuid ), 'files' => array( array( 'object_uuid' => $uuid, 'format' => 'epub' ) ) ) ) . "')" );
 same( 'epub', $details->read( 5 )['cover']['origin']['from'], 'the cover inside the e-book' );
+Free_Library_Origins::record_taken( 5, array( 'fields' => array( 'cover' => 'lookup' ), 'providers' => array( 'cover' => 'google' ), 'marks' => array( 'cover' => 'of another cover' ), 'lookups' => array() ) );
+same( array( 'epub', true ), array_slice( array_values( array_intersect_key( $details->read( 5 )['cover']['origin'], array( 'from' => 1, 'still' => 1 ) ) ), 0, 2 ), 'the cover there is goes before a note of an earlier one' );
+$wpdb->query( 'DELETE FROM wp_origins' );
 $wpdb->query( "UPDATE proposals SET payload = '" . json_encode( array( 'cover' => array( 'object_uuid' => $uuid ) ) ) . "'" );
 same( 'beside', $details->read( 5 )['cover']['origin']['from'], 'a picture beside the file' );
 $wpdb->query( "UPDATE wp_items SET thumbnail_path = 'free-library/5/cover-b.png'" );
@@ -271,11 +279,18 @@ same( 'author_name_ambiguous', $code( $details->replace( 5, $found['token'], arr
 same( 2, count( $dropped ), 'and the cover goes again' );
 same( '0', $wpdb->get_var( 'SELECT COUNT(*) FROM wp_origins' ), 'nothing is noted of what did not happen' );
 same( '3', $wpdb->get_var( 'SELECT content_revision FROM wp_items' ), 'and nothing was saved' );
+$writer->refuses    = null;
+$writer->got        = array();
+$wpdb->credits_left = 1;
+same( 'details_unavailable', $code( $details->replace( 5, $found['token'], array( 'authors' => $marks['authors'], 'cover' => $marks['cover'] ) ) ), 'credits that cannot be read stop the save' );
+same( array( array(), 3 ), array( $writer->got, count( $dropped ) ), 'so that no translator is lost, and the cover goes again' );
+$wpdb->credits_left = null;
 $user = 8;
 same( 'details_lookup_expired', $code( $details->replace( 5, $found['token'], array( 'title' => $marks['title'] ) ) ), 'the answer belongs to who asked' );
 same( 'no error', $code( $details->read( 5 ) ), 'whoever may edit the item may look' );
 $wpdb->query( 'UPDATE wp_items SET is_recommendation = 1' );
 same( 'rest_forbidden', $code( $details->read( 5 ) ), 'a recommendation of a group goes back for approval, so not here' );
+same( 'rest_forbidden', $code( $details->may_edit( 5 ) ), 'and the route says so before anything is read' );
 $user = 9;
 same( array( 'rest_forbidden', 'rest_forbidden', 'rest_forbidden' ), array( $code( $details->read( 5 ) ), $code( $details->read( 6 ) ), $code( $details->look_up( 5, '9780141439518', 'google' ) ) ), 'others learn nothing, not even whether the item exists' );
 

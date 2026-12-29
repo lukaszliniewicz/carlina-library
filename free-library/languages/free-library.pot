@@ -501,7 +501,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-document-resource-service.php:148
 #: free-library/includes/services/class-free-library-edition-service.php:1177
 #: free-library/includes/services/class-free-library-item-command-service.php:650
-#: free-library/includes/services/class-free-library-item-details.php:289
+#: free-library/includes/services/class-free-library-item-details.php:306
 #: free-library/includes/services/class-free-library-item-read-service.php:3292
 #: free-library/includes/services/class-free-library-item-read-service.php:3367
 msgid "You do not have permission to edit this item."
@@ -2757,7 +2757,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-doctor-controller.php:108
 #: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:130
 #: free-library/includes/rest-api/class-free-library-rest-editions-controller.php:186
-#: free-library/includes/rest-api/class-free-library-rest-item-details-controller.php:145
+#: free-library/includes/rest-api/class-free-library-rest-item-details-controller.php:146
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:531
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:836
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
@@ -2851,7 +2851,7 @@ msgstr ""
 msgid "A value of the issue is not admitted."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-item-details-controller.php:72
+#: free-library/includes/rest-api/class-free-library-rest-item-details-controller.php:73
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:848
 msgid "Authentication is required to edit items."
 msgstr ""
@@ -5527,24 +5527,24 @@ msgstr ""
 msgid "The item relation could not be removed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-details.php:162
+#: free-library/includes/services/class-free-library-item-details.php:172
 msgid "What was found is no longer kept. Look the book up again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-details.php:165
+#: free-library/includes/services/class-free-library-item-details.php:175
 msgid "Choose at least one of the details that were found."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-details.php:203
+#: free-library/includes/services/class-free-library-item-details.php:213
 msgid "Somebody has changed one of these details meanwhile. Look at them again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-details.php:279
-msgid "The details could not be read. Please try again."
+#: free-library/includes/services/class-free-library-item-details.php:630
+msgid "The cover could not be fetched, so nothing was changed. Try again, or leave the cover out."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-details.php:607
-msgid "The cover could not be fetched, so nothing was changed. Try again, or leave the cover out."
+#: free-library/includes/services/class-free-library-item-details.php:646
+msgid "The details could not be read. Please try again."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-file-service.php:4804
@@ -8870,7 +8870,7 @@ msgstr ""
 
 #: src/components/CollectionView.tsx:231
 #: src/components/ItemCardActions.tsx:593
-#: src/components/ItemCardActions.tsx:883
+#: src/components/ItemCardActions.tsx:885
 #: src/components/ItemView.tsx:372
 #: src/components/modals/ShareModal.tsx:497
 #: src/components/my-library/CollectionCard.tsx:196
@@ -9082,7 +9082,7 @@ msgstr ""
 
 #: src/components/comments/CommentItem.tsx:375
 #: src/components/form/ChildItemManager.tsx:85
-#: src/components/ItemCardActions.tsx:909
+#: src/components/ItemCardActions.tsx:911
 #: src/components/manage/AuthorManager.tsx:396
 #: src/components/manage/CategoryManager.tsx:222
 #: src/components/manage/CollectionManager.tsx:388
@@ -9373,33 +9373,33 @@ msgid "The same in both: %s"
 msgstr ""
 
 #. translators: %s: names of details, such as "Publisher, Cover".
-#: src/components/details/DetailsDialog.tsx:436
+#: src/components/details/DetailsDialog.tsx:441
 #, js-format
 msgid "Taken over: %s"
 msgstr ""
 
-#: src/components/details/DetailsDialog.tsx:460
-#: src/components/ItemCardActions.tsx:648
+#: src/components/details/DetailsDialog.tsx:486
+#: src/components/ItemCardActions.tsx:650
 msgid "Details and cover"
 msgstr ""
 
-#: src/components/details/DetailsDialog.tsx:466
+#: src/components/details/DetailsDialog.tsx:492
 msgid "One moment…"
 msgstr ""
 
-#: src/components/details/DetailsDialog.tsx:500
+#: src/components/details/DetailsDialog.tsx:526
 msgid "Take over what is ticked"
 msgstr ""
 
-#: src/components/details/DetailsDialog.tsx:511
+#: src/components/details/DetailsDialog.tsx:537
 msgid "Another book"
 msgstr ""
 
-#: src/components/details/DetailsDialog.tsx:526
+#: src/components/details/DetailsDialog.tsx:552
 msgid "Look it up"
 msgstr ""
 
-#: src/components/details/DetailsDialog.tsx:530
+#: src/components/details/DetailsDialog.tsx:556
 #: src/components/ItemCardActions.tsx:631
 #: src/components/ItemForm.tsx:822
 #: src/components/ItemForm.tsx:861
@@ -9407,7 +9407,7 @@ msgstr ""
 msgid "Edit Item"
 msgstr ""
 
-#: src/components/details/DetailsDialog.tsx:542
+#: src/components/details/DetailsDialog.tsx:568
 #: src/components/ItemForm.tsx:1103
 #: src/components/manage/sources/CopyFiles.tsx:238
 #: src/components/manage/sources/PrepareSite.tsx:41
@@ -11773,8 +11773,8 @@ msgstr ""
 #: src/components/item-view/ItemSidebarActions.tsx:190
 #: src/components/ItemCardActions.tsx:412
 #: src/components/ItemCardActions.tsx:430
-#: src/components/ItemCardActions.tsx:755
-#: src/components/ItemCardActions.tsx:765
+#: src/components/ItemCardActions.tsx:757
+#: src/components/ItemCardActions.tsx:767
 #: src/setup/wizard/Questions.tsx:86
 msgid "Read"
 msgstr ""
@@ -11983,7 +11983,7 @@ msgstr ""
 #: src/components/item-view/ItemReadPanel.tsx:155
 #: src/components/item-view/ItemSidebarActions.tsx:212
 #: src/components/ItemCardActions.tsx:446
-#: src/components/ItemCardActions.tsx:777
+#: src/components/ItemCardActions.tsx:779
 msgid "Log in to Read"
 msgstr ""
 
@@ -12018,14 +12018,14 @@ msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:327
 #: src/components/ItemCardActions.tsx:554
-#: src/components/ItemCardActions.tsx:846
+#: src/components/ItemCardActions.tsx:848
 #: src/components/reader/ReaderMoreMenu.tsx:149
 msgid "Check saved status"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:329
 #: src/components/ItemCardActions.tsx:556
-#: src/components/ItemCardActions.tsx:848
+#: src/components/ItemCardActions.tsx:850
 #: src/components/reader/ReaderMoreMenu.tsx:160
 msgid "Remove from My Books"
 msgstr ""
@@ -12033,7 +12033,7 @@ msgstr ""
 #: src/components/item-view/ItemReadPanel.tsx:330
 #: src/components/item-view/ItemReadPanel.tsx:352
 #: src/components/ItemCardActions.tsx:557
-#: src/components/ItemCardActions.tsx:849
+#: src/components/ItemCardActions.tsx:851
 #: src/components/reader/ReaderMoreMenu.tsx:131
 #: src/components/reader/ReaderMoreMenu.tsx:161
 msgid "Save to My Books"
@@ -12046,7 +12046,7 @@ msgstr ""
 #: src/components/item-view/ItemReadPanel.tsx:408
 #: src/components/item-view/ItemSidebarActions.tsx:158
 #: src/components/ItemCardActions.tsx:465
-#: src/components/ItemCardActions.tsx:789
+#: src/components/ItemCardActions.tsx:791
 msgid "Watch Video"
 msgstr ""
 
@@ -12083,13 +12083,13 @@ msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:131
 #: src/components/ItemCardActions.tsx:394
-#: src/components/ItemCardActions.tsx:742
+#: src/components/ItemCardActions.tsx:744
 msgid "Continue to provider"
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:132
 #: src/components/ItemCardActions.tsx:395
-#: src/components/ItemCardActions.tsx:743
+#: src/components/ItemCardActions.tsx:745
 msgid "View Resource"
 msgstr ""
 
@@ -12103,20 +12103,20 @@ msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:168
 #: src/components/ItemCardActions.tsx:480
-#: src/components/ItemCardActions.tsx:801
+#: src/components/ItemCardActions.tsx:803
 msgid "Log in to Watch"
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:229
 #: src/components/ItemCardActions.tsx:494
-#: src/components/ItemCardActions.tsx:828
+#: src/components/ItemCardActions.tsx:830
 msgid "Log in to Download"
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:239
 #: src/components/item-view/ItemSidebarActions.tsx:247
 #: src/components/ItemCardActions.tsx:579
-#: src/components/ItemCardActions.tsx:870
+#: src/components/ItemCardActions.tsx:872
 msgid "Copy Link"
 msgstr ""
 
@@ -12133,7 +12133,7 @@ msgid "Copied!"
 msgstr ""
 
 #: src/components/item-view/ItemSidebarActions.tsx:273
-#: src/components/ItemCardActions.tsx:980
+#: src/components/ItemCardActions.tsx:982
 msgid "Some item actions are unavailable. Reload the library to check them."
 msgstr ""
 
@@ -12276,16 +12276,16 @@ msgid "Item actions"
 msgstr ""
 
 #: src/components/ItemCardActions.tsx:516
-#: src/components/ItemCardActions.tsx:816
+#: src/components/ItemCardActions.tsx:818
 msgid "Downloads"
 msgstr ""
 
 #: src/components/ItemCardActions.tsx:607
-#: src/components/ItemCardActions.tsx:896
+#: src/components/ItemCardActions.tsx:898
 msgid "Embed"
 msgstr ""
 
-#: src/components/ItemCardActions.tsx:664
+#: src/components/ItemCardActions.tsx:666
 msgid "Look for what is missing"
 msgstr ""
 
