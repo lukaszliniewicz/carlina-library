@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import SourcesManager from '../SourcesManager';
 import { createProposalsClient, type Proposal } from '../sources/proposalsClient';
-import { doneSentence } from '../sources/proposalWords';
+import { doneSentence, isDraft } from '../sources/proposalWords';
 import { placeParams, readPlace } from '../sources/reviewPlace';
 
 interface Call {
@@ -98,6 +98,8 @@ class Server {
         this.works = works;
     }
     private undone = 0;
+    /** How many works a publication reaches only once they have been added. */
+    waiting = 0;
     /** Whether taking a check back fails after its first request. */
     stuck = false;
     /** What one request about taking a check back gets through. */
@@ -143,6 +145,7 @@ class Server {
                 by_agent: open && each.checked !== null,
                 skipped: each.state === 'deferred',
                 added: each.draft !== null,
+                drafts: each.draft !== null && isDraft(each),
             };
             return kinds[filter] && words.every((word) => each.title.toLowerCase().includes(word));
         });
@@ -171,7 +174,9 @@ class Server {
             const search = query.get('search') ?? '';
             const found = this.under(query.get('filter')!, search);
             const start = (Number(query.get('page')) - 1) * 50;
-            const names = 'to_review in_library copies check by_agent skipped added'.split(' ');
+            const names = 'to_review in_library copies check by_agent skipped drafts added'.split(
+                ' ',
+            );
             return {
                 data: {
                     total: found.length,
@@ -179,6 +184,7 @@ class Server {
                     counts: Object.fromEntries(
                         names.map((name) => [name, this.under(name, search).length]),
                     ),
+                    adding: this.works.filter((each) => each.draft?.state === 'creating').length,
                     up_to_id: String(this.works.length),
                 },
             };
@@ -192,7 +198,12 @@ class Server {
                 const now = all.slice(0, this.pace);
                 now.forEach((each) => this.decide(data.action, each));
                 return {
-                    data: { done: now.length, changed_count: 0, more: all.length > now.length },
+                    data: {
+                        done: now.length,
+                        changed_count: 0,
+                        more: all.length > now.length,
+                        waiting: this.waiting,
+                    },
                 };
             }
             const taken = data.rows.filter(({ id, revision }: Proposal) =>
@@ -205,7 +216,9 @@ class Server {
                 ),
             );
             const changed = data.rows.length - taken.length;
-            return { data: { done: taken.length, changed_count: changed, more: false } };
+            return {
+                data: { done: taken.length, changed_count: changed, more: false, waiting: 0 },
+            };
         }
         const row = this.works.find((each) => path.includes(each.id));
         if (row && path.endsWith(row.id)) {
@@ -413,7 +426,7 @@ test('a work from a list shows its details, and nothing about files', async () =
 
     await tick('fl-tick-page');
     const offered = [...host.querySelectorAll('[role="region"] button')].map(named);
-    expect(offered).toEqual(['Add as drafts', 'Skip', 'Clear']);
+    expect(offered).toEqual(['Add to the catalogue', 'Add as drafts', 'Skip', 'Clear']);
     await press('Edit: Work 1');
     expect(host.textContent).not.toContain('Use the file name');
     expect(host.textContent).toContain('Go back to what the list says');
@@ -563,6 +576,60 @@ test('everything that was found can be added with one button, after a question',
     });
 });
 
+test('everything that was found can go straight into the catalogue', async () => {
+    const server = new Server(Array.from({ length: 512 }, (_each, index) => work(index + 1)));
+    await show(server);
+    await press('Add all 512 to the catalogue');
+    expect(mockConfirm).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+            message: expect.stringContaining(
+                'Add 512 works to the catalogue? Everybody who logs in can then find them',
+            ),
+        }),
+    );
+    expect(sent()[0]?.data).toEqual({
+        action: 'accept',
+        publish: true,
+        all: { source: SOURCE, filter: 'to_review', search: '', up_to_id: '512' },
+    });
+    expect(said()).toBe('512 works are being added to the catalogue.');
+    expect(host.textContent).toContain(
+        '512 works are still on their way. You can leave this page.',
+    );
+});
+
+test('every draft can be published with one button, also those still to come', async () => {
+    const server = new Server([
+        ...Array.from({ length: 58 }, (_each, index) =>
+            work(index + 1, { state: 'applied', draft: made(index + 1) }),
+        ),
+        work(59, { state: 'applied', draft: made(59, { status: 'publish' }) }),
+        work(60, {
+            state: 'accepted',
+            draft: { state: 'creating', item: null, attached: false },
+        }),
+    ]);
+    server.waiting = 1;
+    await show(server, `&review=${SOURCE}&filter=added`);
+    expect(control('button', 'Drafts 59')).toBeTruthy();
+    await press('Publish all 59 drafts');
+    expect(mockConfirm).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+            message: 'Publish 59 works? Everybody who logs in can then find them in the catalogue.',
+        }),
+    );
+    expect(sent()[0]?.data).toMatchObject({ action: 'publish', all: { filter: 'added' } });
+    expect(said()).toContain('1 work follows as soon as it is added.');
+});
+
+test('without a draft nothing speaks of drafts', async () => {
+    await show(
+        new Server([work(1, { state: 'applied', draft: made(1, { status: 'publish' }) })]),
+        `&review=${SOURCE}&filter=added`,
+    );
+    expect(host.textContent).not.toMatch(/Drafts|Publish all/);
+});
+
 test('the button for all of them steps back while single works are chosen', async () => {
     await show(new Server([work(1), work(2)]));
     expect(host.textContent).toContain('Add all 2 as drafts');
@@ -594,7 +661,7 @@ test('a server that takes nothing is not asked for ever', async () => {
     const usual = server.answer;
     mockAnswer = (call) =>
         call.path.endsWith('decide')
-            ? { data: { done: 0, changed_count: 60, more: true } }
+            ? { data: { done: 0, changed_count: 60, more: true, waiting: 0 } }
             : usual(call);
     await press('Skip');
     expect(sent()).toHaveLength(1);
@@ -820,6 +887,10 @@ test('a decision is told in numbers', () => {
     expect(doneSentence('publish', 2, 1)).toBe(
         '2 works are in the catalogue now. 1 work could not be published now and was left as it is.',
     );
+    expect(doneSentence('publish', 116, 0, 1538)).toBe(
+        '116 works are in the catalogue now. 1,538 works follow as soon as they are added.',
+    );
+    expect(doneSentence('publish', 0, 0, 2)).toBe('2 works follow as soon as they are added.');
 });
 
 const made = (number: number, changes: Record<string, unknown> = {}) => ({
@@ -843,7 +914,7 @@ test('works are added as drafts, and looked at again until they have arrived', a
     expect(sent()[0]!.data).toEqual({ action: 'accept', rows: [{ id: uuid(1), revision: 1 }] });
     expect(mockConfirm).not.toHaveBeenCalled();
     expect(said()).toBe(
-        '1 work is being added as a draft. Look under Added to see it arrive, and publish it there.',
+        '1 work is being added as a draft. Look under Drafts to see it arrive, and publish it there.',
     );
     expect(titles()).toEqual(['Work 2']);
 
@@ -916,7 +987,7 @@ test('adding everything asks first', async () => {
     await press('Add as drafts');
     expect(sent()[0]!.data.all).toMatchObject({ filter: 'to_review', up_to_id: '60' });
     expect(said()).toBe(
-        '60 works are being added as drafts. Look under Added to see them arrive, and publish them there.',
+        '60 works are being added as drafts. Look under Drafts to see them arrive, and publish them there.',
     );
 });
 
@@ -1026,8 +1097,7 @@ test('every draft of a list is published, and nothing without a yes', async () =
     expect(sent()).toHaveLength(0);
     expect(mockConfirm).toHaveBeenCalledWith(
         expect.objectContaining({
-            message:
-                'Publish every draft in this list? Everybody can then find them in the catalogue.',
+            message: 'Publish 60 works? Everybody can then find them in the catalogue.',
         }),
     );
     await press('Publish');

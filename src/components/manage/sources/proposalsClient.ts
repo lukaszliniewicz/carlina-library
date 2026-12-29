@@ -101,11 +101,15 @@ export interface ProposalsPage {
     total: number;
     rows: Proposal[];
     counts: Record<ReviewFilter, number>;
+    /** How many works are still being added to the catalogue, or to the drafts. */
+    adding: number;
     /** The newest work there was: "all of them" leaves out what a scan adds later. */
     up_to_id: string;
 }
 
 export type ProposalAction = 'accept' | 'skip' | 'ignore' | 'restore' | 'take_back' | 'publish';
+/** `add`: accepted, and published as soon as the draft is made. */
+export type Decision = ProposalAction | 'add';
 /** An empty value says that there is none; null takes an earlier correction back. */
 export type ProposalEdits = Partial<{
     [Key in keyof ProposalFields]: ProposalFields[Key] | '' | null;
@@ -115,6 +119,8 @@ interface Decided {
     done: number;
     changed_count: number;
     more: boolean;
+    /** Works that are published as soon as their drafts are made. */
+    waiting: number;
 }
 
 export const PER_PAGE = 50;
@@ -142,6 +148,7 @@ const isPage = (value: unknown): value is ProposalsPage =>
     isRecord(value) &&
     typeof value.total === 'number' &&
     typeof value.up_to_id === 'string' &&
+    typeof value.adding === 'number' &&
     isRecord(value.counts) &&
     isRows(value);
 
@@ -149,8 +156,11 @@ const isDecided = (value: unknown): value is Decided =>
     isRecord(value) &&
     typeof value.done === 'number' &&
     typeof value.changed_count === 'number' &&
+    typeof value.waiting === 'number' &&
     typeof value.more === 'boolean';
 
+const command = (action: Decision) =>
+    action === 'add' ? { action: 'accept', publish: true } : { action };
 const seen = (rows: Proposal[]) => rows.map(({ id, revision }) => ({ id, revision }));
 
 export function createProposalsClient(settings: SessionSettings) {
@@ -178,8 +188,11 @@ export function createProposalsClient(settings: SessionSettings) {
             if (q) query.set('search', q);
             return send('GET', `source-proposals?${query.toString()}`, isPage);
         },
-        decide: (action: ProposalAction, rows: Proposal[]) =>
-            send('POST', 'source-proposals/decide', isDecided, { action, rows: seen(rows) }),
+        decide: (action: Decision, rows: Proposal[]) =>
+            send('POST', 'source-proposals/decide', isDecided, {
+                ...command(action),
+                rows: seen(rows),
+            }),
         /** Add the files of a work to an item that exists. */
         attach: (row: Proposal, itemId: number) =>
             send('POST', 'source-proposals/decide', isDecided, {
@@ -188,9 +201,9 @@ export function createProposalsClient(settings: SessionSettings) {
                 rows: seen([row]),
             }),
         /** Everything the list holds, on every page. One request may do a part and say so. */
-        decideAll: (action: ProposalAction, { source, filter, q }: ReviewPlace, upToId: string) =>
+        decideAll: (action: Decision, { source, filter, q }: ReviewPlace, upToId: string) =>
             send('POST', 'source-proposals/decide', isDecided, {
-                action,
+                ...command(action),
                 all: { source, filter, search: q, up_to_id: upToId },
             }),
         edit: ({ id, revision }: Proposal, edits: ProposalEdits) =>

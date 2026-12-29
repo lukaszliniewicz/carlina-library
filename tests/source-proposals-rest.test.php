@@ -148,9 +148,8 @@ $db    = $world->db;
 foreach ( array( 'slug TEXT', 'visibility TEXT', 'author_id INTEGER', 'access_level TEXT', 'sharing_token TEXT' ) as $column ) {
 	$db->exec( "ALTER TABLE wp_free_library_items ADD COLUMN {$column}" );
 }
-$db->exec( "INSERT INTO wp_free_library_items VALUES (8801, 'Secret Diary', '9780306406157', NULL, 'secret-diary-slug', 'private', 99, 'default', '')" );
-$db->exec( "INSERT INTO wp_free_library_items VALUES (8802, 'Open Book', NULL, NULL, 'open-book', 'public', 99, 'default', '')" );
-$db->exec( 'ALTER TABLE wp_free_library_items ADD COLUMN status TEXT' );
+$db->exec( "INSERT INTO wp_free_library_items (id, title, identifier_1, identifier_2, slug, visibility, author_id, access_level, sharing_token) VALUES (8801, 'Secret Diary', '9780306406157', NULL, 'secret-diary-slug', 'private', 99, 'default', '')" );
+$db->exec( "INSERT INTO wp_free_library_items (id, title, identifier_1, identifier_2, slug, visibility, author_id, access_level, sharing_token) VALUES (8802, 'Open Book', NULL, NULL, 'open-book', 'public', 99, 'default', '')" );
 $db->exec( "UPDATE wp_free_library_items SET status = 'publish'" );
 $db->exec( "INSERT INTO wp_free_library_authors VALUES (1, 'Vera Hidden')" );
 $db->exec( "INSERT INTO wp_free_library_item_author_relationships (item_id, author_id, display_name) VALUES (8801, 1, '')" );
@@ -318,7 +317,7 @@ $by_title = static function ( array $rows ): array {
 $answers  = array();
 $page     = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'all_open', 'source' => '' ) );
 proposal_store_same( 200, $page->status, 'the list is read' );
-proposal_store_same( array( 'total', 'rows', 'counts', 'up_to_id' ), array_keys( $page->data ), 'its shape' );
+proposal_store_same( array( 'total', 'rows', 'counts', 'adding', 'up_to_id' ), array_keys( $page->data ), 'its shape' );
 $rows = $by_title( $page->data['rows'] );
 proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder', 'title', 'title_from_file_name', 'file_title', 'authors', 'contributors', 'tags', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'series_index', 'container', 'volume', 'issue', 'pages', 'edition', 'place', 'imported', 'edited', 'checked', 'looked_up', 'files', 'cover', 'matches', 'version_of', 'copy_of', 'needs_check', 'ignored', 'draft', 'returned' ), array_keys( $rows['Scanned Notes'] ), 'the shape of a row' );
 proposal_store_same( array( array( 'hidden' => true, 'reason' => 'isbn' ) ), $rows['Scanned Notes']['matches'], 'an item the person may not see is only hidden' );
@@ -372,7 +371,7 @@ proposal_store_same( 8801, $seen['Scanned Notes']['matches'][0]['item_id'], 'an 
 // Deciding, by rows and by filter.
 $open    = $rows['Open Book'];
 $decided = $call( 'source_manager', 'POST', '/source-proposals/decide', array( 'action' => 'ignore', 'rows' => array( array( 'id' => $open['id'], 'revision' => $open['revision'] ), array( 'id' => $unknown, 'revision' => 1 ) ) ) );
-proposal_store_same( array( 'done' => 1, 'changed' => array( array( 'id' => $unknown ) ), 'changed_count' => 1, 'more' => false ), $decided->data, 'decide by rows' );
+proposal_store_same( array( 'done' => 1, 'changed' => array( array( 'id' => $unknown ) ), 'changed_count' => 1, 'more' => false, 'waiting' => 0 ), $decided->data, 'decide by rows' );
 $skipped = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'skipped' ) );
 proposal_store_same( array( 'deferred', true ), array( $skipped->data['rows'][0]['state'], $skipped->data['rows'][0]['ignored'] ), 'an ignored row says so' );
 $all = $call( 'source_manager', 'POST', '/source-proposals/decide', array( 'action' => 'restore', 'all' => array( 'source' => '', 'filter' => 'skipped', 'search' => 'open', 'up_to_id' => $skipped->data['up_to_id'] ) ) );
@@ -446,7 +445,7 @@ proposal_store_same( array( null, null ), array( $open['draft'], $open['returned
 
 $accepted = $decide( 'administrator', 'accept', $open );
 proposal_store_same( array( 200, 1 ), array( $accepted->status, $accepted->data['done'] ), 'accepted' );
-proposal_store_same( array( 'done', 'changed', 'changed_count', 'more' ), array_keys( $accepted->data ), 'the answer is as for the other actions' );
+proposal_store_same( array( 'done', 'changed', 'changed_count', 'more', 'waiting' ), array_keys( $accepted->data ), 'the answer is as for the other actions' );
 proposal_store_same( array( 'source_apply', $books ), array( $jobs->enqueued[0]['kind'] ?? null, $jobs->enqueued[0]['source_id'] ?? null ), 'one job is queued for the source' );
 $row = $listed( 'source_manager', 'added' )['Open Book'];
 proposal_store_same( array( 'accepted', array( 'state' => 'creating', 'item' => null, 'attached' => false ), 1 ), array( $row['state'], $row['draft'], $call( 'source_manager', 'GET', '/source-proposals' )->data['counts']['added'] ), 'its draft is being made' );
@@ -472,7 +471,7 @@ $db->exec( "UPDATE wp_free_library_items SET status = 'draft' WHERE id = 8802" )
 $row       = $listed( 'administrator', 'added' )['Open Book'];
 $queued    = count( $jobs->enqueued );
 $published = $call( 'source_manager', 'POST', '/source-proposals/decide', array( 'action' => 'publish', 'all' => array( 'source' => '', 'filter' => 'added', 'search' => '', 'up_to_id' => $call( 'source_manager', 'GET', '/source-proposals' )->data['up_to_id'] ) ) );
-proposal_store_same( array( 200, array( 'done' => 1, 'changed' => array(), 'changed_count' => 0, 'more' => false ) ), array( $published->status, $published->data ), 'publishing needs no right to create items, and answers as the other actions do' );
+proposal_store_same( array( 200, array( 'done' => 1, 'changed' => array(), 'changed_count' => 0, 'more' => false, 'waiting' => 0 ) ), array( $published->status, $published->data ), 'publishing needs no right to create items, and answers as the other actions do' );
 proposal_store_same( array( $queued, 'publish' ), array( count( $jobs->enqueued ), $listed( 'administrator', 'added' )['Open Book']['draft']['item']['status'] ), 'it is done at once, with no job' );
 proposal_store_same( array( array( 'id' => $row['id'] ) ), $decide( 'administrator', 'publish', $row )->data['changed'], 'a published work is named as changed' );
 proposal_store_same( array( 200, 1 ), array( $decide( 'administrator', 'take_back', $row )->status, count( $jobs->enqueued ) - 1 ), 'taking back queues the job' );

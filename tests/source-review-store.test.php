@@ -43,7 +43,7 @@ function proposal_store_same( $expected, $actual, string $message ): void {
 
 // Every filter counts what paging through it gives, with and without a search.
 $review = new Review_World();
-$review->world->db->exec( "INSERT INTO wp_free_library_items VALUES (50, 'Held Book', NULL, NULL)" );
+$review->world->db->exec( "INSERT INTO wp_free_library_items (id, title) VALUES (50, 'Held Book')" );
 for ( $i = 1; $i <= 5; $i++ ) {
 	$review->file( $i, "shelf/new{$i}.epub", "Fresh Story {$i}" );
 }
@@ -58,7 +58,7 @@ $review->file( 11, 'shelf/later.epub', 'Later Story' );
 $review->scan();
 proposal_store_same( 'ok', $review->decide( 'skip', array( $review->row( 'Later Story' ) ) )['state'], 'one is skipped' );
 $counts = $review->list()['counts'];
-proposal_store_same( array( 'to_review' => 8, 'in_library' => 1, 'copies' => 1, 'check' => 2, 'skipped' => 1, 'all_open' => 10, 'added' => 0, 'by_agent' => 0 ), $counts, 'the counts of the filters' );
+proposal_store_same( array( 'to_review' => 8, 'in_library' => 1, 'copies' => 1, 'check' => 2, 'skipped' => 1, 'all_open' => 10, 'added' => 0, 'by_agent' => 0, 'drafts' => 0 ), $counts, 'the counts of the filters' );
 foreach ( array( '', 'story', 'shelf', 'ann held' ) as $search ) {
 	$counted = $review->list( 'all_open', $search )['counts'];
 	foreach ( Free_Library_Source_Review_Store::FILTERS as $filter ) {
@@ -337,7 +337,7 @@ foreach ( $done as $action => $times ) {
 // Accepting, attaching and taking back leave the work to the apply job.
 $review = new Review_World();
 $db     = $review->world->db;
-$db->exec( "INSERT INTO wp_free_library_items VALUES (50, 'Held Book', NULL, NULL)" );
+$db->exec( "INSERT INTO wp_free_library_items (id, title) VALUES (50, 'Held Book')" );
 $db->exec( "INSERT INTO wp_free_library_authors VALUES (1, 'Ann Author')" );
 $db->exec( "INSERT INTO wp_free_library_item_author_relationships (item_id, author_id, display_name) VALUES (50, 1, '')" );
 $review->file( 1, 'shelf/one.epub', 'First Story' );

@@ -4,11 +4,11 @@ import { __, _n, sprintf, _x } from '@wordpress/i18n';
 import { getItemLanguageLabel } from '../../item-view/languagePresentation';
 import type {
     Checked,
+    Decision,
     Draft,
     ItemRef,
     Match,
     Proposal,
-    ProposalAction,
     ProposalFile,
 } from './proposalsClient';
 import type { ReviewFilter } from './reviewPlace';
@@ -22,6 +22,7 @@ export const filterLabel = (filter: ReviewFilter): string =>
         check: __('Worth a look', 'free-library'),
         by_agent: __('Findings of an agent', 'free-library'),
         skipped: __('Skipped', 'free-library'),
+        drafts: __('Drafts', 'free-library'),
         added: __('Added', 'free-library'),
     })[filter];
 
@@ -189,19 +190,24 @@ const keptSentence = (reason: string): string =>
             'Not taken back: it failed several times. Try again; if it goes on, look in the error log of the site.',
             'free-library',
         ),
+        not_published: __(
+            'Not published: the Library did not accept that. Try again, or publish it on its own page.',
+            'free-library',
+        ),
     })[reason] ??
     __(
         'Not taken back: somebody has worked on it. Delete it on its own page if it has to go.',
         'free-library',
     );
 
-/** Whether the work has arrived and waits to be published. */
-export const isDraft = ({ draft }: Proposal): boolean =>
-    draft?.state === 'made' &&
-    !draft.attached &&
-    !!draft.item &&
-    'status' in draft.item &&
-    draft.item.status === 'draft';
+/** Whether the work is a draft that can be published, or will be one in a moment. */
+export const isDraft = ({ draft, kind }: Proposal): boolean =>
+    (draft?.state === 'creating' && kind !== 'new_version') ||
+    (draft?.state === 'made' &&
+        !draft.attached &&
+        !!draft.item &&
+        'status' in draft.item &&
+        draft.item.status === 'draft');
 
 function draftLine({ state, item }: Draft): ReactNode {
     if (state === 'creating') return __('Being added…', 'free-library');
@@ -356,14 +362,28 @@ export function remarks(
 }
 
 /** What became of a decision about one work or thousands. */
-export function doneSentence(action: ProposalAction, done: number, changed: number): string {
+export function doneSentence(
+    action: Decision,
+    done: number,
+    changed: number,
+    /** Works that are published as soon as they are added. */
+    waiting = 0,
+): string {
     const number = count(done);
     const said = {
+        add: () =>
+            /* translators: %s: number of works. */
+            _n(
+                '%s work is being added to the catalogue.',
+                '%s works are being added to the catalogue.',
+                done,
+                'free-library',
+            ),
         accept: () =>
             /* translators: %s: number of works. */
             _n(
-                '%s work is being added as a draft. Look under Added to see it arrive, and publish it there.',
-                '%s works are being added as drafts. Look under Added to see them arrive, and publish them there.',
+                '%s work is being added as a draft. Look under Drafts to see it arrive, and publish it there.',
+                '%s works are being added as drafts. Look under Drafts to see them arrive, and publish them there.',
                 done,
                 'free-library',
             ),
@@ -398,7 +418,21 @@ export function doneSentence(action: ProposalAction, done: number, changed: numb
             /* translators: %s: number of works. */
             _n('%s work put back.', '%s works put back.', done, 'free-library'),
     }[action]();
-    const first = done || !changed ? sprintf(said, number) : '';
+    const follow =
+        waiting &&
+        sprintf(
+            /* translators: %s: number of works. */
+            _n(
+                '%s work follows as soon as it is added.',
+                '%s works follow as soon as they are added.',
+                waiting,
+                'free-library',
+            ),
+            count(waiting),
+        );
+    const first = [(done || !(changed || waiting)) && sprintf(said, number), follow]
+        .filter(Boolean)
+        .join(' ');
     if (!changed) return first;
     const left =
         action === 'publish'

@@ -44,7 +44,7 @@ final class Free_Library_Source_Review_Store {
 	const MAX_SEARCH_LENGTH     = 200;
 	const SEARCH_CHUNK          = 500;
 	const DECIDE_SECONDS        = 10;
-	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added', 'by_agent' );
+	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added', 'by_agent', 'drafts' );
 	const ACTIONS               = array( 'skip', 'ignore', 'restore', 'accept', 'attach', 'take_back', 'publish' );
 	/** Actions that lead to items, and so ask for the right to create them. */
 	const ITEM_ACTIONS = array( 'accept', 'attach', 'take_back' );
@@ -131,7 +131,8 @@ final class Free_Library_Source_Review_Store {
 	 * besides, proposals that came after an earlier answer are left out.
 	 *
 	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
-	 * @return array<string,mixed> With `total`, `rows`, `counts` and `up_to_id`.
+	 * @return array<string,mixed> With `total`, `rows`, `counts`, `adding`, how many
+	 *         works the job is still to add or to publish, and `up_to_id`.
 	 */
 	public function list_page( array $request ): array {
 		$request += array( 'up_to_id' => null );
@@ -169,7 +170,8 @@ final class Free_Library_Source_Review_Store {
 			array(
 				'total'    => $found['counts'][ $request['filter'] ],
 				'rows'     => $rows,
-				'counts'   => $found['counts'],
+				'counts'   => array_diff_key( $found['counts'], array( 'adding' => true ) ),
+				'adding'   => $found['counts']['adding'],
 				'up_to_id' => (string) $up_to,
 			)
 		);
@@ -297,16 +299,25 @@ final class Free_Library_Source_Review_Store {
 	 * `rows` (at most MAX_ROWS, each with proposal_id and revision) or `all`
 	 * (source_id, filter, search and up_to_id); `attach` takes rows only, and
 	 * `item_id`. With `all`, `accept` leaves out what the catalogue already has.
+	 * `accept` may say `publish`, and then each draft is published once it is made.
 	 * Every chunk is a transaction of
 	 * its own. After DECIDE_SECONDS the answer says `more`, and the same request
 	 * goes on where this one stopped, as what was decided is no longer eligible.
 	 *
 	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
-	 * @return array<string,mixed> With `done`, `changed`, `changed_count`, `more`
+	 * @return array<string,mixed> With `done`, `changed`, `changed_count`, `more`,
+	 *         `waiting`, how many are published as soon as their drafts are made,
 	 *         and `sources`, the uuids of the sources whose apply job has work.
 	 */
 	public function decide( array $request ): array {
 		$all    = array_key_exists( 'all', $request );
+		$wished = $request['publish'] ?? false;
+		if ( array_key_exists( 'publish', $request ) ) {
+			if ( ! is_bool( $wished ) || 'accept' !== ( $request['action'] ?? null ) ) {
+				return self::failure( 'invalid_request' );
+			}
+			unset( $request['publish'] );
+		}
 		$attach = 'attach' === ( $request['action'] ?? null );
 		$keys   = array( 'schema_version', 'action', 'actor', $all ? 'all' : 'rows' );
 		if ( ! self::exact_keys( $request, $attach ? array_merge( $keys, array( 'item_id' ) ) : $keys ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! in_array( $request['action'], self::ACTIONS, true ) || ! self::valid_positive_input( $request['actor'] ) || ( $attach && ( $all || ! self::valid_positive_input( $request['item_id'] ) ) ) ) {
@@ -345,7 +356,7 @@ final class Free_Library_Source_Review_Store {
 		$more    = false;
 		$sources = array();
 		if ( ! $all ) {
-			$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp, $item_id );
+			$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp, $item_id, $wished );
 			if ( isset( $result['failure'] ) ) {
 				return $result['failure'];
 			}
@@ -380,7 +391,7 @@ final class Free_Library_Source_Review_Store {
 					}
 				}
 				if ( $revisions ) {
-					$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp, 0 );
+					$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp, 0, $wished );
 				}
 				if ( isset( $result['failure'] ) ) {
 					if ( 0 === $done ) {
@@ -402,6 +413,10 @@ final class Free_Library_Source_Review_Store {
 	/**
 	 * Publish the drafts of added works, each as a save of its own.
 	 *
+	 * Drafts are made one after another in the background. A work whose draft is
+	 * still to come is marked first, and the job publishes it once it is made; what
+	 * the job has finished by then is published here. So none falls between the two.
+	 *
 	 * Nothing is written to the proposals: a published item makes its row no
 	 * longer eligible, so the same request goes on with the drafts that are left.
 	 * After DECIDE_SECONDS it answers `more`, but only once it has published
@@ -421,22 +436,29 @@ final class Free_Library_Source_Review_Store {
 		$failed = array();
 		$more   = false;
 		if ( null === $selection ) {
-			$eligible = self::eligible( $tables, 'publish' );
-			$uuids    = array_map( 'strval', array_keys( $revisions ) );
-			$rows     = $this->rows(
-				"SELECT p.id, p.proposal_uuid, p.revision, {$item}, CASE WHEN {$eligible} THEN 1 ELSE 0 END AS eligible FROM {$tables['proposals']} p WHERE p.proposal_uuid IN ( " . self::placeholders( $uuids ) . ' ) ORDER BY p.id ASC',
-				$uuids
-			);
+			$uuids  = array_map( 'strval', array_keys( $revisions ) );
+			$list   = 'p.proposal_uuid IN ( ' . self::placeholders( $uuids ) . ' )';
+			$coming = $this->rows( "SELECT p.id, p.proposal_uuid, p.revision, p.source_id FROM {$tables['proposals']} p WHERE {$list} AND " . self::eligible( $tables, 'await' ) . ' ORDER BY p.id ASC', $uuids );
+			$marked = null === $coming ? null : $this->await_drafts( $tables, self::as_seen( $coming, $revisions ), $actor );
+			if ( null === $marked ) {
+				return self::failure( 'transient_failure', 'unavailable' );
+			}
+			$revisions = array_diff_key( $revisions, array_flip( $marked['uuids'] ) );
+			$rows      = $this->rows( "SELECT p.id, p.proposal_uuid, p.revision, {$item} FROM {$tables['proposals']} p WHERE {$list} AND " . self::eligible( $tables, 'publish' ) . ' ORDER BY p.id ASC', $uuids );
 			if ( null === $rows ) {
 				return self::failure( 'transient_failure', 'unavailable' );
 			}
-			foreach ( $rows as $row ) {
-				if ( '1' === (string) $row['eligible'] && (int) $row['revision'] === $revisions[ $row['proposal_uuid'] ] && $this->published( $tables, $actor, $row ) ) {
+			foreach ( self::as_seen( $rows, $revisions ) as $row ) {
+				if ( $this->published( $tables, $actor, $row ) ) {
 					++$done;
 					unset( $revisions[ $row['proposal_uuid'] ] );
 				}
 			}
-			return self::decided( $done, array_map( 'strval', array_keys( $revisions ) ), false, array() );
+			return self::decided( $done, array_map( 'strval', array_keys( $revisions ) ), false, $marked['sources'], count( $marked['uuids'] ) );
+		}
+		$marked = $this->await_all( $tables, $selection, $actor );
+		if ( isset( $marked['failure'] ) ) {
+			return $marked['failure'];
 		}
 		$selected = $this->selected( $tables, 'publish', $selection );
 		if ( isset( $selected['failure'] ) ) {
@@ -450,7 +472,7 @@ final class Free_Library_Source_Review_Store {
 				array_merge( $selected['args'], array( $after, self::MAX_ROWS ) )
 			);
 			if ( null === $rows ) {
-				if ( 0 === $done ) {
+				if ( 0 === $done && ! $marked['uuids'] ) {
 					return self::failure( 'transient_failure', 'unavailable' );
 				}
 				$more = true;
@@ -467,19 +489,149 @@ final class Free_Library_Source_Review_Store {
 				}
 				if ( $this->published( $tables, $actor, $row ) ) {
 					++$done;
-				} else {
+				} elseif ( ! isset( $marked['uuids'][ $row['proposal_uuid'] ] ) ) {
+					// A draft whose cover is still to come is told among those that wait.
 					$failed[] = (string) $row['proposal_uuid'];
 				}
 			}
 		} while ( self::MAX_ROWS === count( $rows ) );
-		return self::decided( $done, $more ? array() : $failed, $more, array() );
+		return self::decided( $done, $more ? array() : $failed, $more, $marked['sources'], count( $marked['uuids'] ) );
+	}
+
+	/**
+	 * Those rows that are still as the person saw them.
+	 *
+	 * @param array<int,RawRecord> $rows      Rows with `proposal_uuid` and `revision`.
+	 * @param array<string,int>    $revisions Revision the person saw, by proposal uuid.
+	 * @return list<RawRecord>
+	 */
+	private static function as_seen( array $rows, array $revisions ): array {
+		return array_values(
+			array_filter(
+				$rows,
+				static function ( array $row ) use ( $revisions ): bool {
+					return (int) $row['revision'] === ( $revisions[ $row['proposal_uuid'] ] ?? null );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Mark every work of a list whose draft is still to come, to be published once it is made.
+	 *
+	 * @param array<string,string>   $tables    Table names.
+	 * @param array<array-key,mixed> $selection Admitted `all` of a request.
+	 * @param int                    $actor     Who publishes.
+	 * @return array{uuids:array<string,true>,sources:list<string>}|array{failure:array<string,mixed>}
+	 */
+	private function await_all( array $tables, array $selection, int $actor ): array {
+		$selected = $this->selected( $tables, 'await', $selection );
+		if ( isset( $selected['failure'] ) ) {
+			return array( 'failure' => $selected['failure'] );
+		}
+		$after   = 0;
+		$uuids   = array();
+		$sources = array();
+		do {
+			$rows   = $this->rows(
+				"SELECT p.id, p.proposal_uuid, p.source_id, p.payload FROM {$tables['proposals']} p WHERE {$selected['where']} AND p.id > %d ORDER BY p.id ASC LIMIT %d",
+				array_merge( $selected['args'], array( $after, self::MAX_ROWS ) )
+			);
+			$coming = array();
+			foreach ( $rows ?? array() as $row ) {
+				$after = (int) $row['id'];
+				if ( self::has_words( (string) $row['payload'], $selected['words'] ) ) {
+					$coming[] = $row;
+				}
+			}
+			$marked = null === $rows ? null : $this->await_drafts( $tables, $coming, $actor );
+			if ( null === $marked ) {
+				return array( 'failure' => self::failure( 'transient_failure', 'unavailable' ) );
+			}
+			$uuids  += array_fill_keys( $marked['uuids'], true );
+			$sources = array_merge( $sources, $marked['sources'] );
+		} while ( self::MAX_ROWS === count( $rows ) );
+		return array(
+			'uuids'   => $uuids,
+			'sources' => $sources,
+		);
+	}
+
+	/**
+	 * Have the job publish some works once their drafts are made, in one transaction.
+	 *
+	 * The job locks the same rows, so each work is either marked before its draft
+	 * is made or has it by now, and is then left out.
+	 *
+	 * @param array<string,string> $tables Table names.
+	 * @param array<int,RawRecord> $rows   Proposals with `id`, `proposal_uuid` and `source_id`.
+	 * @param int                  $actor  Who publishes.
+	 * @return array{uuids:list<string>,sources:list<string>}|null
+	 */
+	private function await_drafts( array $tables, array $rows, int $actor ): ?array {
+		$marked = array(
+			'uuids'   => array(),
+			'sources' => array(),
+		);
+		if ( ! $rows ) {
+			return $marked;
+		}
+		if ( ! $this->begin_transaction() ) {
+			return null;
+		}
+		$done = false;
+		try {
+			$rows = array_column( $rows, null, 'id' );
+			$held = $this->rows( "SELECT id, proposal_id, reservation_state, progress FROM {$tables['reservations']} WHERE proposal_id IN ( " . implode( ', ', array_fill( 0, count( $rows ), '%d' ) ) . ' ) ORDER BY id ASC FOR UPDATE', array_keys( $rows ) );
+			if ( null === $held ) {
+				return null;
+			}
+			$written = array();
+			$sources = array();
+			foreach ( $held as $reservation ) {
+				$progress = json_decode( (string) $reservation['progress'], true );
+				if ( ! is_array( $progress ) || isset( $progress['target_item_id'] ) || ( 'reserved' !== $reservation['reservation_state'] && ( 'applied' !== $reservation['reservation_state'] || ( 'pending' !== ( $progress['cover'] ?? null ) && ! isset( $progress['publish'] ) ) ) ) ) {
+					continue;
+				}
+				$row               = $rows[ (int) $reservation['proposal_id'] ];
+				$marked['uuids'][] = (string) $row['proposal_uuid'];
+				$sources[]         = $row['source_id'];
+				if ( $actor !== ( $progress['publish'] ?? null ) ) {
+					$written[ (string) json_encode( (object) array_merge( $progress, array( 'publish' => $actor ) ) ) ][] = (int) $reservation['id'];
+				}
+			}
+			$timestamp = $this->now();
+			foreach ( $written as $progress => $ids ) {
+				// Most have the same progress, so this is one statement rather than hundreds.
+				if ( null === $timestamp || count( $ids ) !== $this->write(
+					"UPDATE {$tables['reservations']} SET progress = %s, revision = revision + 1, updated_at = %s WHERE id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' )',
+					array_merge( array( (string) $progress, $timestamp ), $ids )
+				) ) {
+					return null;
+				}
+			}
+			$names = $sources ? $this->source_uuids( $tables, $sources ) : array();
+			if ( null === $names ) {
+				return null;
+			}
+			$marked['sources'] = $names;
+			$done              = $this->commit();
+			return $done ? $marked : null;
+		} catch ( Throwable $exception ) {
+			return null;
+		} finally {
+			if ( ! $done ) {
+				$this->rollback();
+			}
+		}
 	}
 
 	/**
 	 * Publish one item. Whatever goes wrong with it stays with it.
 	 *
 	 * Somebody may have taken the work back since its row was read. A cover still
-	 * to come would be lost to the save, so its draft waits for it.
+	 * to come would be lost to the save, so its draft waits for it, and one that
+	 * the job is about to publish is left to it.
 	 *
 	 * @param array<string,string>  $tables Table names.
 	 * @param int                   $actor  Who publishes.
@@ -487,7 +639,7 @@ final class Free_Library_Source_Review_Store {
 	 */
 	private function published( array $tables, int $actor, array $row ): bool {
 		$still = $this->rows(
-			"SELECT p.id FROM {$tables['proposals']} p INNER JOIN {$tables['reservations']} c ON c.proposal_id = p.id WHERE p.id = %d AND INSTR( c.progress, '\"cover\":\"pending\"' ) = 0 AND " . self::eligible( $tables, 'publish' ),
+			"SELECT p.id FROM {$tables['proposals']} p INNER JOIN {$tables['reservations']} c ON c.proposal_id = p.id WHERE p.id = %d AND INSTR( c.progress, '\"cover\":\"pending\"' ) = 0 AND INSTR( c.progress, '\"publish\":' ) = 0 AND " . self::eligible( $tables, 'publish' ),
 			array( (int) $row['id'] )
 		);
 		if ( array() === (array) $still ) {
@@ -506,7 +658,7 @@ final class Free_Library_Source_Review_Store {
 	 * The words of a search are only roughly found by it: has_words() decides.
 	 *
 	 * @param array<string,string>   $tables    Table names.
-	 * @param string                 $action    One of ACTIONS.
+	 * @param string                 $action    One of ACTIONS, or await.
 	 * @param array<array-key,mixed> $selection Admitted `all` of a request.
 	 * @return array{where:string,args:list<int|string>,words:list<string>}|array{failure:array<string,mixed>}
 	 */
@@ -535,9 +687,10 @@ final class Free_Library_Source_Review_Store {
 	 * @param list<string> $changed Uuids of those that were not.
 	 * @param bool         $more    Whether the same request has more to do.
 	 * @param list<string> $sources Uuids of the sources whose apply job has work.
+	 * @param int          $waiting How many are published as soon as their drafts are made.
 	 * @return array<string,mixed>
 	 */
-	private static function decided( int $done, array $changed, bool $more, array $sources ): array {
+	private static function decided( int $done, array $changed, bool $more, array $sources, int $waiting = 0 ): array {
 		return self::success(
 			array(
 				'done'          => $done,
@@ -549,6 +702,7 @@ final class Free_Library_Source_Review_Store {
 				),
 				'changed_count' => count( $changed ),
 				'more'          => $more,
+				'waiting'       => $waiting,
 				'sources'       => array_values( array_unique( $sources ) ),
 			)
 		);
@@ -563,9 +717,10 @@ final class Free_Library_Source_Review_Store {
 	 * @param int                  $actor     Who decides.
 	 * @param string               $timestamp Write time.
 	 * @param int                  $item_id   Item to attach to, or zero.
+	 * @param bool                 $wished    Whether the drafts are to be published once they are made.
 	 * @return array{done:int,changed:list<string>,sources:list<string>}|array{failure:array<string,mixed>}
 	 */
-	private function decide_chunk( array $tables, string $action, array $revisions, int $actor, string $timestamp, int $item_id ): array {
+	private function decide_chunk( array $tables, string $action, array $revisions, int $actor, string $timestamp, int $item_id, bool $wished ): array {
 		$unavailable = 'transient_failure';
 		if ( ! $this->begin_transaction() ) {
 			return array( 'failure' => self::failure( $unavailable, 'unavailable' ) );
@@ -590,7 +745,7 @@ final class Free_Library_Source_Review_Store {
 			$sources = array();
 			$written = true;
 			if ( $taken && in_array( $action, self::ITEM_ACTIONS, true ) ) {
-				$written = $this->reserve( $tables, $action, $taken, $actor, $timestamp, $item_id );
+				$written = $this->reserve( $tables, $action, $taken, $actor, $timestamp, $item_id, $wished );
 				$sources = $written ? $this->source_uuids( $tables, array_column( $taken, 'source_id' ) ) : array();
 				$written = $written && null !== $sources;
 			} elseif ( $taken ) {
@@ -691,9 +846,10 @@ final class Free_Library_Source_Review_Store {
 	 * @param int                  $actor     Who decides.
 	 * @param string               $timestamp Write time.
 	 * @param int                  $item_id   Item to attach to, or zero.
+	 * @param bool                 $wished    Whether the drafts are to be published once they are made.
 	 * @return bool False when a write failed.
 	 */
-	private function reserve( array $tables, string $action, array $rows, int $actor, string $timestamp, int $item_id ): bool {
+	private function reserve( array $tables, string $action, array $rows, int $actor, string $timestamp, int $item_id, bool $wished ): bool {
 		$ids  = array_keys( $rows );
 		$held = $this->rows( "SELECT id, proposal_id, progress FROM {$tables['reservations']} WHERE proposal_id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' ) ORDER BY id ASC FOR UPDATE', $ids );
 		if ( null === $held ) {
@@ -715,13 +871,13 @@ final class Free_Library_Source_Review_Store {
 				if ( ! is_array( $progress ) ) {
 					return false;
 				}
-				unset( $progress['reason'], $progress['attempts'] );
+				unset( $progress['reason'], $progress['attempts'], $progress['publish'] );
 				$written = $this->write(
 					"UPDATE {$tables['reservations']} SET reservation_state = 'withdrawing', actor_id = %d, progress = %s, revision = revision + 1, updated_at = %s WHERE id = %d",
 					array( $actor, (string) json_encode( (object) $progress ), $timestamp, (int) $held[ $id ]['id'] )
 				);
 			} else {
-				$progress = (string) json_encode( (object) ( $item_id ? array( 'target_item_id' => $item_id ) : array() ) );
+				$progress = (string) json_encode( (object) ( ( $item_id ? array( 'target_item_id' => $item_id ) : array() ) + ( $wished ? array( 'publish' => $actor ) : array() ) ) );
 				$key      = hash( 'sha256', $row['proposal_uuid'] . "\n" . $revision );
 				$written  = isset( $held[ $id ] )
 					? $this->write(
@@ -778,7 +934,7 @@ final class Free_Library_Source_Review_Store {
 			return null;
 		}
 		$counts = array();
-		foreach ( self::FILTERS as $name ) {
+		foreach ( array_keys( $filters ) as $name ) {
 			$counts[ $name ] = (int) $counted[ 'f_' . $name ];
 		}
 		return array(
@@ -803,12 +959,13 @@ final class Free_Library_Source_Review_Store {
 	 * @return array{counts:array<string,int>,rows:array<int,RawRecord>}|null
 	 */
 	private function search_page( array $tables, array $source, array $words, string $filter, int $offset, int $per_page ): ?array {
-		$flags = '';
-		foreach ( $this->filters( $tables ) as $name => $condition ) {
+		$flags   = '';
+		$filters = $this->filters( $tables );
+		foreach ( $filters as $name => $condition ) {
 			$flags .= ", CASE WHEN {$condition} THEN 1 ELSE 0 END AS f_{$name}";
 		}
 		list( $like, $patterns ) = self::like( $words );
-		$counts                  = array_fill_keys( self::FILTERS, 0 );
+		$counts                  = array_fill_keys( array_keys( $filters ), 0 );
 		$page                    = array();
 		$after                   = 0;
 		do {
@@ -827,7 +984,7 @@ final class Free_Library_Source_Review_Store {
 				if ( '1' === (string) $row[ 'f_' . $filter ] && $counts[ $filter ] >= $offset && count( $page ) < $per_page ) {
 					$page[] = $row;
 				}
-				foreach ( self::FILTERS as $name ) {
+				foreach ( array_keys( $filters ) as $name ) {
 					$counts[ $name ] += (int) $row[ 'f_' . $name ];
 				}
 			}
@@ -916,7 +1073,9 @@ final class Free_Library_Source_Review_Store {
 	/**
 	 * The condition of each filter on a proposal p.
 	 *
-	 * `by_agent` is what a check run left for a person: a correction that still
+	 * `drafts` are the added works that wait to be published, also those whose
+	 * draft is still to be made. `adding` is no filter, only a number: what the
+	 * job is still to add or to publish. `by_agent` is what a check run left for a person: a correction that still
 	 * stands, or a doubt. It is empty until the upgrade has made the run tables.
 	 *
 	 * @param array<string,string> $tables Table names.
@@ -926,7 +1085,13 @@ final class Free_Library_Source_Review_Store {
 		$by_agent = $this->table_there( $tables['check_works'] )
 			? "p.proposal_state = 'open' AND EXISTS (SELECT 1 FROM {$tables['check_works']} k INNER JOIN {$tables['check_runs']} n ON n.id = k.run_id WHERE k.proposal_uuid = p.proposal_uuid AND ( ( k.state = 'changed' AND INSTR( k.answer, '\"over\":true' ) = 0 ) OR ( n.state <> 'undone' AND INSTR( k.answer, '\"unsure\":' ) > 0 ) ))"
 			: '1 = 0';
-		return self::static_filters() + array( 'by_agent' => $by_agent );
+		$drafts   = "p.proposal_state IN ( 'accepted', 'applied' ) AND EXISTS (SELECT 1 FROM {$tables['reservations']} w LEFT JOIN {$tables['items']} i ON i.id = w.item_id WHERE w.proposal_id = p.id AND INSTR( w.progress, '\"target_item_id\"' ) = 0 AND ( ( w.reservation_state = 'reserved' AND p.proposal_kind <> 'new_version' ) OR ( w.reservation_state = 'applied' AND i.status = 'draft' ) ))";
+		$adding   = "p.proposal_state = 'accepted' OR ( p.proposal_state = 'applied' AND EXISTS (SELECT 1 FROM {$tables['reservations']} w WHERE w.proposal_id = p.id AND w.reservation_state = 'applied' AND INSTR( w.progress, '\"publish\":' ) > 0) )";
+		return self::static_filters() + array(
+			'by_agent' => $by_agent,
+			'drafts'   => $drafts,
+			'adding'   => $adding,
+		);
 	}
 
 	/**
@@ -951,7 +1116,7 @@ final class Free_Library_Source_Review_Store {
 	 * The proposals p that an action may be taken on.
 	 *
 	 * @param array<string,string> $tables Table names.
-	 * @param string               $action One of ACTIONS.
+	 * @param string               $action One of ACTIONS, or await: a work to publish whose draft is not there yet.
 	 */
 	private static function eligible( array $tables, string $action ): string {
 		$ignored = "INSTR( p.payload, '" . Free_Library_Source_Proposal_Store::IGNORED . "' )";
@@ -967,6 +1132,8 @@ final class Free_Library_Source_Review_Store {
 			'take_back' => "p.proposal_state = 'applied' AND EXISTS (SELECT 1 FROM {$tables['reservations']} w WHERE w.proposal_id = p.id AND w.reservation_state = 'applied')",
 			// A draft that somebody else began and that only got files from here is not this list's to publish.
 			'publish'   => "p.proposal_state = 'applied' AND EXISTS (SELECT 1 FROM {$tables['reservations']} w INNER JOIN {$tables['items']} i ON i.id = w.item_id WHERE w.proposal_id = p.id AND w.reservation_state = 'applied' AND INSTR( w.progress, '\"target_item_id\"' ) = 0 AND i.status = 'draft')",
+			// Its draft, or the cover of it, is still to come, or the job is about to publish it.
+			'await'     => "p.proposal_state IN ( 'accepted', 'applied' ) AND EXISTS (SELECT 1 FROM {$tables['reservations']} w WHERE w.proposal_id = p.id AND ( ( w.reservation_state = 'reserved' AND p.proposal_kind <> 'new_version' ) OR ( w.reservation_state = 'applied' AND ( INSTR( w.progress, '\"cover\":\"pending\"' ) > 0 OR INSTR( w.progress, '\"publish\":' ) > 0 ) ) ) AND INSTR( w.progress, '\"target_item_id\"' ) = 0)",
 		);
 		// Nothing is decided about the works of a source that is being removed.
 		return $rules[ $action ] . " AND NOT EXISTS (SELECT 1 FROM {$tables['sources']} q WHERE q.id = p.source_id AND q.readiness_state = 'quarantined')";
