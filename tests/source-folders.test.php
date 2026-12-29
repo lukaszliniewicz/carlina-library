@@ -40,7 +40,7 @@ final class Folders_WPDB {
 	}
 	public function prepare( $query, ...$args ) {
 		$args = 1 === count( $args ) && is_array( $args[0] ) ? $args[0] : $args;
-		return preg_replace_callback( '/%[si]/', function ( $found ) use ( &$args ) {
+		return preg_replace_callback( '/%[sid]/', function ( $found ) use ( &$args ) {
 			$value = array_shift( $args );
 			return '%i' === $found[0] ? $value : $this->pdo->quote( (string) $value );
 		}, $query );

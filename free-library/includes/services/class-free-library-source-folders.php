@@ -272,9 +272,9 @@ final class Free_Library_Source_Folders {
 		$ask   = $items;
 		// One level at a time, or all parts of the library at once when there are many works to ask about.
 		while ( $ask ) {
-			$among = $every ? '' : ' AND id IN (' . implode( ',', $ask ) . ')';
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- The plugin's own table and integers.
-			$rows = $wpdb->get_results( "SELECT id, parent_id FROM {$table} WHERE parent_id > 0{$among}", ARRAY_A );
+			$among = $every ? '' : ' AND id IN (' . implode( ',', array_fill( 0, count( $ask ), '%d' ) ) . ')';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The plugin's own table, and one placeholder for each work.
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, parent_id FROM %i WHERE parent_id > 0' . $among, array( $table, ...( $every ? array() : $ask ) ) ), ARRAY_A );
 			if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
 				return self::unavailable();
 			}
@@ -308,8 +308,8 @@ final class Free_Library_Source_Folders {
 		$table  = Free_Library_Database::instance()->get_table_name( 'items' );
 		$titles = array();
 		foreach ( array_chunk( $ids, self::MANY ) as $some ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- The plugin's own table and integers.
-			$rows = $wpdb->get_results( "SELECT id, title FROM {$table} WHERE id IN (" . implode( ',', $some ) . ')', ARRAY_A );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The plugin's own table, and one placeholder for each work.
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, title FROM %i WHERE id IN (' . implode( ',', array_fill( 0, count( $some ), '%d' ) ) . ')', array( $table, ...$some ) ), ARRAY_A );
 			if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
 				return self::unavailable();
 			}

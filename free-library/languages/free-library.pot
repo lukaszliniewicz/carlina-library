@@ -8408,7 +8408,7 @@ msgstr ""
 #: src/components/CollectionView.tsx:136
 #: src/components/comments/CommentsSection.tsx:69
 #: src/components/EmbedItem.tsx:29
-#: src/components/folders/CollectFolder.tsx:258
+#: src/components/folders/CollectFolder.tsx:263
 #: src/components/form/ChildItemManager.tsx:159
 #: src/components/form/CollectionSelector.tsx:136
 #: src/components/form/ItemLocalizationPanel.tsx:82
@@ -8429,7 +8429,7 @@ msgstr ""
 #: src/components/EmbedCollection.tsx:196
 #: src/components/EmbedItem.tsx:30
 #: src/components/filters/CategoryFilter.tsx:208
-#: src/components/folders/CollectFolder.tsx:375
+#: src/components/folders/CollectFolder.tsx:378
 #: src/components/FoldersPage.tsx:37
 #: src/components/form/ChildItemManager.tsx:194
 #: src/components/form/issue/IssueFields.tsx:107
@@ -8756,7 +8756,7 @@ msgstr[1] ""
 #: src/components/contents-entries/ContentsSearchResults.tsx:47
 #: src/components/filters/FilterPanel.tsx:96
 #: src/components/filters/FilterPanel.tsx:120
-#: src/components/folders/CollectFolder.tsx:259
+#: src/components/folders/CollectFolder.tsx:264
 #: src/components/form/CollectionSelector.tsx:137
 #: src/components/highlights/HighlightManager.tsx:373
 #: src/components/highlights/HighlightManager.tsx:521
@@ -8980,7 +8980,7 @@ msgstr ""
 #: src/components/comments/CommentForm.tsx:118
 #: src/components/comments/CommentItem.tsx:204
 #: src/components/editions/PublishEdition.tsx:62
-#: src/components/folders/CollectFolder.tsx:291
+#: src/components/folders/CollectFolder.tsx:296
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:389
 #: src/components/invitations/InvitationsManager.tsx:257
@@ -9334,7 +9334,7 @@ msgstr ""
 
 #. translators: After an action on translations that the site refused for an unexpected reason or could not receive.
 #: src/components/details/DetailsDialog.tsx:37
-#: src/components/folders/CollectFolder.tsx:350
+#: src/components/folders/CollectFolder.tsx:358
 #: src/components/manage/ConnectAssistant.tsx:22
 #: src/components/manage/translations/reviewWords.tsx:86
 #: src/components/my-library/ReadingAppsTab.tsx:21
@@ -9408,7 +9408,7 @@ msgid "Details and cover"
 msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:492
-#: src/components/folders/CollectFolder.tsx:307
+#: src/components/folders/CollectFolder.tsx:312
 msgid "One moment…"
 msgstr ""
 
@@ -9927,72 +9927,72 @@ msgstr ""
 msgid "Collections could not be loaded."
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:277
+#: src/components/folders/CollectFolder.tsx:282
 msgid "With the works in its folders"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:287
+#: src/components/folders/CollectFolder.tsx:292
 #: src/components/my-library/CollectionsTab.tsx:101
 #: src/components/my-library/CollectionsTab.tsx:111
 #: src/components/my-library/CreateCollectionDialog.tsx:220
 msgid "Create collection"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:288
+#: src/components/folders/CollectFolder.tsx:293
 msgid "Add to the collection"
 msgstr ""
 
 #. translators: 1: number of works done, 2: number of all works.
-#: src/components/folders/CollectFolder.tsx:303
+#: src/components/folders/CollectFolder.tsx:308
 #, js-format
 msgid "%1$s of %2$s works…"
 msgstr ""
 
 #. translators: %s: number of works, such as "12 works".
-#: src/components/folders/CollectFolder.tsx:312
+#: src/components/folders/CollectFolder.tsx:317
 #, js-format
 msgid "Added to the collection: %s."
 msgstr ""
 
 #. translators: %s: number of works, such as "12 works".
-#: src/components/folders/CollectFolder.tsx:318
+#: src/components/folders/CollectFolder.tsx:323
 #, js-format
 msgid "In the collection now: %s."
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:322
+#: src/components/folders/CollectFolder.tsx:327
 msgid "All of them were in the collection already."
 msgstr ""
 
 #. translators: %s: number of works, such as "12 works".
-#: src/components/folders/CollectFolder.tsx:328
+#: src/components/folders/CollectFolder.tsx:333
 #, js-format
 msgid "Added to the collection: %s. The others were in it already."
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:335
+#: src/components/folders/CollectFolder.tsx:341
+msgid "The catalogue may show this a little later."
+msgstr ""
+
+#: src/components/folders/CollectFolder.tsx:343
 msgid "It is not clear whether the collection was made. Look at the list of collections before you try again."
 msgstr ""
 
 #. translators: 1: number of works done, 2: number of all works.
-#: src/components/folders/CollectFolder.tsx:343
+#: src/components/folders/CollectFolder.tsx:351
 #, js-format
 msgid "This stopped after %1$s of %2$s works. The collection keeps those it has."
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:354
-msgid "The catalogue may show this a little later."
-msgstr ""
-
-#: src/components/folders/CollectFolder.tsx:361
+#: src/components/folders/CollectFolder.tsx:364
 msgid "Open the collection"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:374
+#: src/components/folders/CollectFolder.tsx:377
 msgid "Go on"
 msgstr ""
 
-#: src/components/folders/CollectFolder.tsx:383
+#: src/components/folders/CollectFolder.tsx:386
 #: src/components/modals/CitationModal.tsx:132
 #: src/components/modals/ShareModal.tsx:942
 #: src/components/reader/ReaderOverlayPanel.tsx:102

@@ -248,11 +248,16 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
                                         <button
                                             type="button"
                                             className="fl-text-link underline"
-                                            onClick={() =>
-                                                choices.status === 'session'
-                                                    ? window.location.reload()
-                                                    : void choices.reload().catch(() => undefined)
-                                            }
+                                            onClick={(event) => {
+                                                if (choices.status === 'session')
+                                                    return window.location.reload();
+                                                // This button goes while the list is read.
+                                                event.currentTarget
+                                                    .closest('form')
+                                                    ?.querySelector('select')
+                                                    ?.focus();
+                                                void choices.reload().catch(() => undefined);
+                                            }}
                                         >
                                             {choices.status === 'session'
                                                 ? __('Reload library', 'free-library')
@@ -331,6 +336,9 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
                                           ),
                                           works(progress.added),
                                       ))}
+                        {phase === 'done' &&
+                            progress.stale &&
+                            ` ${__('The catalogue may show this a little later.', 'free-library')}`}
                         {phase === 'unclear' &&
                             __(
                                 'It is not clear whether the collection was made. Look at the list of collections before you try again.',
@@ -349,11 +357,6 @@ export default function CollectFolder({ level, name, onClose }: CollectFolderPro
                                   )
                                 : __('That did not work. Please try again.', 'free-library'))}
                     </p>
-                    {phase === 'done' && progress.stale && (
-                        <p className="text-sm fl-text-muted">
-                            {__('The catalogue may show this a little later.', 'free-library')}
-                        </p>
-                    )}
                     {!working && (
                         <div className="flex flex-wrap gap-2.5 border-t pt-4 fl-border-border">
                             {phase === 'done' && page && (

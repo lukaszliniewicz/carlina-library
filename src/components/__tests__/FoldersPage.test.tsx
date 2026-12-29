@@ -248,6 +248,22 @@ describe('a collection from a folder', () => {
         expect(text()).not.toContain('were in it already');
     });
 
+    it('says in the same breath that the catalogue lags behind', async () => {
+        answers['PATCH collections/'] = (options) =>
+            Promise.reject(
+                Object.assign(new Error('cache'), {
+                    code: 'collection_membership_committed_cache_failed',
+                    data: { membership_committed: true, receipt: receipt(options) },
+                }),
+            );
+        await open();
+        await press('Make a collection');
+        await press('Create collection');
+        expect(find('[role=dialog] [role=status]').textContent).toBe(
+            'Added to the collection: 450 works. The catalogue may show this a little later.',
+        );
+    });
+
     it('says so when the collections could not be read', async () => {
         mockShelves.status = 'error';
         await open();
@@ -258,6 +274,7 @@ describe('a collection from a folder', () => {
         expect(find('[role=dialog]').textContent).toContain('Collections could not be loaded.');
         await press('Retry');
         expect(mockShelves.reload).toHaveBeenCalled();
+        expect(mount.ownerDocument.activeElement?.tagName).toBe('SELECT');
         mockShelves.status = 'ready';
     });
 
