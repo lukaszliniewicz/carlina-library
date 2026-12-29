@@ -31,10 +31,11 @@ final class Free_Library_Search_Query {
 		if ( ! self::valid_utf8( $raw ) ) {
 			return self::invalid_query( __( 'Search input must be text.', 'free-library' ) );
 		}
-		// A longer text is a pasted one. It is read as far as whole words go; one that has none there is refused below.
-		if ( 1 === preg_match( '/\A.{0,200}(?=\s|\z)/us', $raw, $read ) ) {
-			$raw = $read[0];
+		// A longer text is a pasted one. It is read as far as whole words go.
+		if ( 1 !== preg_match( '/\A.{0,200}(?=\s|\z)/us', $raw, $read ) ) {
+			return self::invalid_query( __( 'Each search fragment must be no longer than 64 characters.', 'free-library' ) );
 		}
+		$raw = $read[0];
 
 		$terms          = array();
 		$phrases        = array();

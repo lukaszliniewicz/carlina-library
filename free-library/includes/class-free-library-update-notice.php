@@ -84,7 +84,7 @@ final class Free_Library_Update_Notice {
 		);
 		$page   = self::REPOSITORY . '/releases';
 		return (object) array(
-			'name'     => $plugin['name'],
+			'name'     => esc_html( $plugin['name'] ),
 			'slug'     => self::SLUG,
 			'author'   => esc_html( $plugin['author'] ),
 			'homepage' => self::REPOSITORY,

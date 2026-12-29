@@ -1290,6 +1290,7 @@ foreach (
 
 $invalid_search_inputs = array(
     str_repeat( 'x', 201 ),
+    str_repeat( '"a"', 68 ) . '"needle"',
     'positive ' . implode( ' ', array_map( static function( $index ) { return '-skip' . $index; }, range( 1, 6 ) ) ),
     str_repeat( 'x', 65 ),
     '-excluded',
