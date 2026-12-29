@@ -574,6 +574,23 @@ if ( $has_poppler ) {
 	echo "Skipped the Poppler checks: pdfinfo and pdftotext are not installed.\n";
 }
 
+// Punctuation that an e-book lost is put back where the text around it tells which it was.
+foreach (
+	array(
+		array( "It\u{FFFD}s Chekhov\u{FFFD}s, and they\u{FFFD}re", 'en', 'It’s Chekhov’s, and they’re' ),
+		array( "love \u{FFFD} all of it", 'en-GB', 'love – all of it' ),
+		array( "called \u{FFFD}The Kiss\u{FFFD}, then \u{FFFD}Gooseberries.\u{FFFD}", 'en', 'called “The Kiss”, then “Gooseberries.”' ),
+		array( "The end and then\u{FFFD}", '', 'The end and then…' ),
+		// What might have been a letter stays.
+		array( "caf\u{FFFD} of Bront\u{FFFD}, the na\u{FFFD}ve and", 'en', "caf\u{FFFD} of Bront\u{FFFD}, the na\u{FFFD}ve and" ),
+		array( "Er wei\u{FFFD}t es", 'de', "Er wei\u{FFFD}t es" ),
+		array( "Er wei\u{FFFD}t es", '', "Er wei\u{FFFD}t es" ),
+		array( 'Nothing’s lost', 'en', 'Nothing’s lost' ),
+	) as list( $lost, $language, $mended )
+) {
+	metadata_assert_same( $mended, Free_Library_Source_File_Metadata::mended( $lost, $language ), "Lost punctuation: {$mended}" );
+}
+
 // Without Poppler, a PDF keeps no metadata. Last: a constant cannot be removed.
 define( 'FREE_LIBRARY_PDFTOPPM_BINARY', false );
 metadata_assert_same(

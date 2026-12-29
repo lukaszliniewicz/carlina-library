@@ -212,7 +212,7 @@ final class Free_Library_Source_File_Metadata {
 		$metadata = self::put( $metadata, 'language', self::language( self::clean( $package['language'] ?? '', 35 ) ), $origin );
 		$metadata = self::put( $metadata, 'publisher', self::clean( $package['publisher'] ?? '', 500 ), $origin );
 		$metadata = self::put( $metadata, 'published', self::date( $package['publication_date'] ?? '' ), $origin );
-		$metadata = self::put( $metadata, 'description', self::plain( $package['description'] ?? '' ), $origin );
+		$metadata = self::put( $metadata, 'description', self::mended( self::plain( $package['description'] ?? '' ), $metadata['language'] ?? '' ), $origin );
 
 		$isbns       = array();
 		$doi         = '';
@@ -540,6 +540,35 @@ final class Free_Library_Source_File_Metadata {
 		$value = (string) preg_replace( '~<(?:br|/p|/div|/li|/h[1-6])\b[^>]*>~i', ' $0', $value );
 		$value = strip_tags( $value ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- Script and style bodies are removed above.
 		return self::clean( html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 4000 );
+	}
+
+	/**
+	 * Put back the punctuation that an e-book lost before it came here.
+	 *
+	 * Some publishers' files hold U+FFFD where an apostrophe, a quotation mark or a
+	 * dash was. In an English text its surroundings mostly tell which one, and only
+	 * what they tell is put back: the letter of a name stays lost.
+	 *
+	 * @param string $text     Plain text.
+	 * @param string $language Language of the book, or an empty string.
+	 */
+	public static function mended( string $text, string $language ): string {
+		$lost    = '\x{FFFD}';
+		$english = '' === $language ? 1 === preg_match( '/\bthe\b.*\band\b|\band\b.*\bthe\b/isu', $text ) : 1 === preg_match( '/^en\b/i', $language );
+		if ( ! $english || 1 !== preg_match( "/{$lost}/u", $text ) ) {
+			return $text;
+		}
+		return (string) preg_replace(
+			array(
+				// "naïve" is the one common word that looks like "they've".
+				"/(?<=\pL)(?<!\bna){$lost}(?=(?:s|t|d|m|re|ve|ll)\b)/iu",
+				"/(?<=\s){$lost}(?=\s)/u",
+				"/(?<![\pL\pN]){$lost}(?=[\pL\pN])([^{$lost}]{1,300})(?<=[\pL\pN.,!?]){$lost}(?![\pL\pN])/u",
+				"/(?<=\pL){$lost}$/u",
+			),
+			array( '’', '–', '“$1”', '…' ),
+			$text
+		);
 	}
 
 	/**
