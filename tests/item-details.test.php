@@ -79,7 +79,9 @@ final class Details_WPDB {
 		return '' === $this->last_error ? $this->pdo->query( $sql )->fetchAll( PDO::FETCH_ASSOC ) : null;
 	}
 	public function get_row( $sql ) { $this->last_error = ''; return $this->pdo->query( $sql )->fetchObject() ?: null; }
-	public function get_var( $sql ) { $value = $this->pdo->query( $sql )->fetchColumn(); return false === $value ? null : $value; }
+	// SQLite lists its tables in one of its own. A table that is not there stops the test, as the log would show it.
+	public function get_var( $sql ) { $value = $this->pdo->query( str_replace( 'SHOW TABLES LIKE', 'SELECT name FROM sqlite_master WHERE name =', $sql ) )->fetchColumn(); return false === $value ? null : $value; }
+	public function esc_like( $text ) { return $text; }
 }
 
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-origins.php';
@@ -288,6 +290,11 @@ $wpdb->credits_left = null;
 $user = 8;
 same( 'details_lookup_expired', $code( $details->replace( 5, $found['token'], array( 'title' => $marks['title'] ) ) ), 'the answer belongs to who asked' );
 same( 'no error', $code( $details->read( 5 ) ), 'whoever may edit the item may look' );
+// The tables of sources are only made where somebody sets sources up.
+foreach ( array( 'links', 'objects', 'reservations', 'proposals' ) as $table ) {
+	$wpdb->query( "DROP TABLE {$table}" );
+}
+same( 'no error', $code( $details->read( 5 ) ), 'a library without the tables of sources is asked nothing about them' );
 $wpdb->query( 'UPDATE wp_items SET is_recommendation = 1' );
 same( 'rest_forbidden', $code( $details->read( 5 ) ), 'a recommendation of a group goes back for approval, so not here' );
 same( 'rest_forbidden', $code( $details->may_edit( 5 ) ), 'and the route says so before anything is read' );

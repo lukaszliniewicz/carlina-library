@@ -3603,7 +3603,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:703
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1075
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:35
-#: free-library/includes/services/class-free-library-source-folders.php:228
+#: free-library/includes/services/class-free-library-source-folders.php:240
 msgid "You do not have permission to manage sources."
 msgstr ""
 
@@ -3656,8 +3656,8 @@ msgid "Nothing was written. The answer for %1$s %2$s."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:79
-#: free-library/includes/services/class-free-library-source-folders.php:184
-#: free-library/includes/services/class-free-library-source-folders.php:188
+#: free-library/includes/services/class-free-library-source-folders.php:196
+#: free-library/includes/services/class-free-library-source-folders.php:200
 msgid "There is no such folder."
 msgstr ""
 
@@ -5547,11 +5547,11 @@ msgstr ""
 msgid "Somebody has changed one of these details meanwhile. Look at them again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-details.php:630
+#: free-library/includes/services/class-free-library-item-details.php:632
 msgid "The cover could not be fetched, so nothing was changed. Try again, or leave the cover out."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-details.php:646
+#: free-library/includes/services/class-free-library-item-details.php:648
 msgid "The details could not be read. Please try again."
 msgstr ""
 
@@ -7530,7 +7530,7 @@ msgstr ""
 msgid "The key that protects the stored password or key is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-folders.php:344
+#: free-library/includes/services/class-free-library-source-folders.php:356
 msgid "The folders could not be read. Please try again."
 msgstr ""
 

@@ -548,7 +548,9 @@ final class Free_Library_Item_Details {
 	private function proposed_work( int $item_id ): array {
 		global $wpdb;
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
-		if ( null === $tables ) {
+		// The tables of sources are only there where sources were set up.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Whether the plugin's own table exists.
+		if ( null === $tables || null === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $tables['source_version_links'] ) ) ) ) {
 			return array();
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own tables, read for an editor.
