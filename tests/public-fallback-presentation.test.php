@@ -412,6 +412,18 @@ $hostile = free_library_render_public_fallback(
 fallback_assert( false === strpos( $hostile, '<script>' ) && false === strpos( $hostile, 'javascript:' ) && false === strpos( $hostile, '<a ' ), 'Hostile text and unsafe links cannot become active markup.' );
 fallback_assert( false !== strpos( $hostile, '<h3>' ) && false !== strpos( $hostile, '<p>Plain summary</p>' ), 'Embeds retain a modest heading and plain summary.' );
 fallback_assert( '' === free_library_public_fallback_text( array() ), 'Malformed text is omitted.' );
+$person = free_library_public_fallback_data(
+	'author',
+	array(
+		'type' => 'author',
+		'data' => array(
+			'id'   => 5,
+			'name' => 'Public contributor',
+			'bio'  => '<p>Kept it in C:\\\\tools, and didn\\\'t say why.</p>',
+		),
+	)
+);
+fallback_assert( false !== strpos( free_library_render_public_fallback( $person ), esc_html( 'Kept it in C:\\tools, and didn\'t say why.' ) ), 'A biography loses the slashes of its storage once, and none of its own.' );
 fallback_assert( 'one two…' === free_library_public_fallback_text( 'one two three', 2 ), 'Descriptions remain bounded.' );
 
 echo 'Public fallback presentation passed (' . (int) $GLOBALS['fallback_asserts'] . " assertions).\n";

@@ -1,4 +1,5 @@
 import CatalogueIntro from './CatalogueIntro';
+import PresentedPerson from './PresentedPerson';
 import AppearanceSurface from './appearance/AppearanceSurface';
 import { useInitialViewReady } from '../hooks/useInitialViewReady';
 import { useState, useEffect, useCallback, useId, useMemo, useRef } from '@wordpress/element';
@@ -554,6 +555,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                 <div className="fl-catalogue-main min-w-0">
                     <div className="mb-8 space-y-6">
                         <CatalogueIntro />
+                        <PresentedPerson />
                         <CatalogueBar
                             filters={filters}
                             view={viewMode}

@@ -573,6 +573,13 @@ $configured_seo_document = Free_Library_Router::instance()->filter_seo_document(
 router_boundary_assert( 'Explore “Safe item” in the Research Shelf.' === $configured_seo_document['description'], 'configured-presentation-reaches-theme-owned-entity-description-fallback' );
 $GLOBALS['router_boundary_presentation'] = null;
 
+// Whoever is linked to an account shows what the account says, so an earlier text or photograph of the library goes nowhere.
+$linked_author = array( 'id' => 9, 'author_type' => 'network', 'bio' => 'Earlier text', 'photo_path' => 'a.jpg', 'og_photo_path' => 'a.jpg', 'override_bio' => '0', 'override_photo' => '0' );
+$own_entry     = array( 'author_type' => 'custom' ) + $linked_author;
+$with_own_text = array( 'override_bio' => '1' ) + $linked_author;
+router_boundary_assert( array( 'bio' => '', 'photo_path' => '', 'og_photo_path' => '' ) + $linked_author == Free_Library_Router::author_as_shown( $linked_author ), 'linked-author-metadata-leaves-out-what-the-page-does-not-show' );
+router_boundary_assert( $own_entry === Free_Library_Router::author_as_shown( $own_entry ) && array( 'photo_path' => '', 'og_photo_path' => '' ) + $with_own_text == Free_Library_Router::author_as_shown( $with_own_text ), 'an-entry-of-its-own-and-an-override-are-shown' );
+
 // Both metadata paths ask search engines to leave a thin person's page alone.
 $entity_before_authors = $GLOBALS['free_library_current_entity'];
 $items_before_authors  = $GLOBALS['router_boundary_author_items'];

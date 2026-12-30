@@ -569,6 +569,9 @@ asks not to be indexed.
   person has that name already it answers 409 `author_name_exists` with
   `data.people` (`id`, `name`, `slug`), unless `allow_same_name` is true.
 
+**Credits.** An author read alone carries `photo_credit` and `bio_credit` for everybody, `null` unless the photograph or
+the text was taken from Wikimedia (ADR-0228).
+
 **Former addresses.** After a merge or a corrected name, `GET /authors/{old slug}` answers with the
 remaining person, and `/author/{old slug}` redirects permanently. Both follow
 the same rules of who may see the person.
@@ -790,6 +793,9 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `POST`                          | `/authors/ensure-network-user/{user_id}` | Editors or administrators, or an LMS author-identity allow         |
 | `POST`                          | `/authors/{slug}/aliases`                | Editors or administrators                                          |
 | `GET, POST, PUT, PATCH, DELETE` | `/authors/{slug}`                        | Anyone (GET); Editors or administrators (POST, PUT, PATCH, DELETE) |
+| `POST, DELETE`                  | `/authors/{id}/lookup`                   | Editors or administrators                                          |
+| `POST`                          | `/authors/{id}/lookup/take`              | Editors or administrators                                          |
+| `GET, POST`                     | `/people-lookup`                         | Editors or administrators (GET); Administrators (POST)              |
 | `GET`                           | `/taxonomies`                            | Anyone                                                             |
 | `GET, POST`                     | `/taxonomies/{taxonomy}/terms`           | Anyone (GET); Editors or administrators (POST)                     |
 | `POST, PUT, PATCH, DELETE`      | `/taxonomies/{taxonomy}/terms/{id}`      | Editors or administrators                                          |
@@ -2022,6 +2028,24 @@ unavailable final processing returns `500 rest_author_delete_completion_incomple
 with `author_deleted: true`, integer `author_id` and the original `author_slug`.
 Review the refreshed state instead of repeating a confirmed deletion; a generic
 failure alone does not establish whether a commit persisted.
+
+### `POST /authors/{id}/lookup`
+
+Ask Wikidata who this author may be, and Wikimedia Commons and Wikipedia for a photograph and the first paragraph (ADR-0228). `409 people_lookup_off` while the setting is off, as for all of these routes. An author whom only private works of other people name is `404 rest_author_not_found` here, and is not among the suggestions.
+
+- **Response:** `{ name, has: { photo, bio, born, died, number }, candidates, seen }`. `has` is what the author has here. A candidate is `{ wikidata, label, description, born, died, occupations, picture, bio, ways }`, where `picture` is `null` or `{ thumb, by, licence, licence_url, page }`, `bio` is `null` or `{ text, page }`, and `ways` says how it was found: `name`, `isbn` or `number`. The Library keeps the answer for an hour, for this account and author.
+- `DELETE` puts the suggestion for this author away and answers `{ "dismissed": true }`.
+
+### `POST /authors/{id}/lookup/take`
+
+Take over some of what was found: `{ "wikidata": "Q…", "take": ["photo", "bio", "dates", "number"], "seen": "…" }`. Values are never sent.
+
+- **Response:** `{ taken, state, credits: { photo_credit, bio_credit } }`.
+- **Errors:** `410 people_lookup_expired`, `409 people_changed` (the author was changed meanwhile, and nothing was saved), `400 people_invalid_choice`, `people_invalid_number`, `people_nothing_found` or `people_no_photo`, and `502 people_photo_failed` (nothing was saved).
+
+### `GET /people-lookup`
+
+How far the search for all authors is: `{ state, looked_at, taken, waiting, none, left, total, suggestions }`. `state` is `idle`, `running`, `paused`, `stopped`, `done` or `failed`. `suggestions` holds the first authors who wait for somebody to choose, each `{ id, name, slug, candidates }`. `POST` with `{ "action": "start" }` or `{ "action": "stop" }` answers the same.
 
 ### `GET /taxonomies/{taxonomy}/terms`
 

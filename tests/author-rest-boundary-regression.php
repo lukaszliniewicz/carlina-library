@@ -1277,7 +1277,7 @@ final class Author_Boundary_WPDB {
 			}
 			return $deleted_count;
 		}
-		if ( in_array( $table, array( 'wp_free_library_author_addresses', 'wp_free_library_author_identifiers' ), true ) ) {
+		if ( in_array( $table, array( 'wp_free_library_author_addresses', 'wp_free_library_author_identifiers', 'wp_free_library_author_lookups' ), true ) ) {
 			return 0;
 		}
 		$point = 'wp_free_library_authors' === $table ? 'source_delete' : 'relationship_delete';
@@ -3104,6 +3104,7 @@ author_assert(
 		'photo_url'           => 'https://network.example/avatar/thumb/42.jpg',
 		'network_user_avatar' => 'https://network.example/avatar/thumb/42.jpg',
 		'network_user_name'   => 'Network Person',
+		'bio_credit'          => null,
 		'aliases'             => array(
 			array(
 				'name' => 'Edit Alias',
@@ -7141,6 +7142,27 @@ foreach ( array( 'visitor' => false, 'member' => true ) as $reader => $member ) 
 			}
 		}
 	}
+}
+// A photograph and a text from Wikimedia name their maker and licence to every reader.
+$borrowing             = clone $known_row;
+$borrowing->photo_path = 'free-library/authors/15/photo.jpeg';
+$borrowing->bio        = 'First lines.';
+$borrowing->author_type = 'custom';
+$borrowing->borrowed   = (string) json_encode(
+	array(
+		'photo' => array( 'page' => 'https://commons.example/photo', 'by' => 'Fred', 'licence' => 'CC BY 4.0', 'licence_url' => 'https://licence.example', 'path' => 'free-library/authors/15/photo.jpeg' ),
+		'bio'   => array( 'page' => 'https://wikipedia.example/person', 'title' => 'Person', 'licence' => 'CC BY-SA 4.0', 'licence_url' => 'https://licence.example/sa', 'mark' => '' ),
+	)
+);
+$known_borrowed            = static function ( bool $member ) use ( $profile_reset, $profile_db, $profile_request, $controller, $borrowing ): array {
+	$profile_reset( $profile_db, clone $borrowing );
+	$GLOBALS['author_editor']        = false;
+	$GLOBALS['author_member_access'] = $member;
+	return $controller->get_author( $profile_request( 'canonical-spelling', 'view' ) )->get_data();
+};
+foreach ( array( 'visitor' => false, 'member' => true ) as $reader => $member ) {
+	$answer = $known_borrowed( $member );
+	author_assert( 'Fred' === ( $answer['photo_credit']['by'] ?? '' ) && 'CC BY-SA 4.0' === ( $answer['bio_credit']['licence'] ?? '' ) && ! array_key_exists( 'borrowed', $answer ), "A {$reader} is told who made a borrowed photograph and text." );
 }
 $public_view = $known_read( 'probable', true, true, 'canonical-spelling' )->get_data();
 author_assert( array() === $public_view['identifiers'] && ! array_key_exists( 'certainty', $public_view ), 'The page view of an editor is the public one.' );

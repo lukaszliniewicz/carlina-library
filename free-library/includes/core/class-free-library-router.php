@@ -809,7 +809,7 @@ class Free_Library_Router {
 					}
 					$free_library_current_entity = array(
 						'type' => 'author',
-						'data' => $author,
+						'data' => self::author_as_shown( $author ),
 					);
 					$entity_found                = true;
 				}
@@ -1989,6 +1989,11 @@ class Free_Library_Router {
 		} elseif ( 'author' === $type ) {
 			$title       = stripslashes( $data['name'] );
 			$description = wp_trim_words( strip_tags( stripslashes( $data['bio'] ) ), 55, '...' );
+			$credit      = class_exists( 'Free_Library_People_Lookup' ) ? ( new Free_Library_People_Lookup() )->credits( (int) ( $data['id'] ?? 0 ) ) : array();
+			$credit_line = class_exists( 'Free_Library_People_Lookup' ) ? Free_Library_People_Lookup::credit_line( $credit['bio_credit'] ?? null ) : '';
+			if ( '' !== $credit_line ) {
+				$description .= ' ' . $credit_line;
+			}
 			$page_url    = free_library_get_author_permalink( $data['slug'] );
 
 			$image_url = $this->get_entity_image_url( $type, $data );
@@ -2315,6 +2320,12 @@ class Free_Library_Router {
 		} elseif ( 'author' === $type ) {
 			$title               = stripslashes( $data['name'] );
 			$description         = stripslashes( $data['bio'] ?? '' );
+			$credit              = class_exists( 'Free_Library_People_Lookup' ) ? ( new Free_Library_People_Lookup() )->credits( (int) ( $data['id'] ?? 0 ) ) : array();
+			$short_credit        = class_exists( 'Free_Library_People_Lookup' ) ? Free_Library_People_Lookup::short_credit( $credit['bio_credit'] ?? null ) : '';
+			if ( '' !== $short_credit ) {
+				// Shortened here, or the credit would be what is cut off.
+				$description = wp_html_excerpt( $description, 160 - mb_strlen( $short_credit, 'UTF-8' ), '…' ) . ' (' . $short_credit . ')';
+			}
 			$canonical           = free_library_get_author_permalink( $data['slug'] );
 			$image               = $this->prepare_seo_image( $this->get_entity_image_url( $type, $data ), $title );
 			$public_items_result = free_library_get_public_catalogue_items_for_seo_result(
@@ -3123,6 +3134,27 @@ class Free_Library_Router {
 		}
 		$same_as = array_column( Free_Library_Author_Identifiers::published( 'confirmed', $identifiers[ $author_id ] ?? array() ), 'url' );
 		return array() === $same_as ? null : $same_as;
+	}
+
+	/**
+	 * An author without what their page does not show. Whoever is linked to an account shows what the account says, and an
+	 * earlier text or photograph of the library is no matter for the description, for previews or for the page without scripts.
+	 *
+	 * @param array<string,mixed> $author Stored row.
+	 * @return array<string,mixed>
+	 */
+	public static function author_as_shown( array $author ): array {
+		if ( 'custom' === ( $author['author_type'] ?? '' ) ) {
+			return $author;
+		}
+		if ( empty( $author['override_bio'] ) ) {
+			$author['bio'] = '';
+		}
+		if ( empty( $author['override_photo'] ) ) {
+			$author['photo_path']    = '';
+			$author['og_photo_path'] = '';
+		}
+		return $author;
 	}
 
 	/**

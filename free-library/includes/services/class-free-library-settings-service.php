@@ -19,6 +19,10 @@ if ( ! class_exists( 'Free_Library_Comment_Policy', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-comment-policy.php';
 }
 
+if ( ! class_exists( 'Free_Library_Presented_Person', false ) ) {
+	require_once __DIR__ . '/class-free-library-presented-person.php';
+}
+
 if ( ! class_exists( 'Free_Library_Ratings', false ) ) {
 	require_once __DIR__ . '/class-free-library-ratings.php';
 }
@@ -57,6 +61,8 @@ final class Free_Library_Settings_Service {
 		'personal_ratings'        => 'free_library_personal_ratings',
 		'accounts_here'           => 'free_library_accounts_here',
 		'own_works'               => 'free_library_own_works',
+		'people_lookup'           => 'free_library_people_lookup',
+		'presented_person'        => 'free_library_presented_person',
 		'invitations_enabled'     => 'free_library_invitations_enabled',
 		'video_stream_provider'   => 'free_library_video_stream_provider',
 		'video_archive_provider'  => 'free_library_video_archive_provider',
@@ -569,6 +575,8 @@ final class Free_Library_Settings_Service {
 			'personal_ratings'        => Free_Library_Ratings::are_used() ? 'on' : 'off',
 			'accounts_here'           => class_exists( 'Free_Library_Accounts', false ) && Free_Library_Accounts::are_looked_after() ? 'on' : 'off',
 			'own_works'               => Free_Library_Own_Works::are_kept() ? 'on' : 'off',
+			'people_lookup'           => 'on' === (string) get_option( 'free_library_people_lookup', '' ) ? 'on' : 'off',
+			'presented_person'        => Free_Library_Presented_Person::chosen(),
 			'invitations_enabled'     => self::truth( get_option( 'free_library_invitations_enabled', false ) ),
 			'video_stream_provider'   => (string) get_option( 'free_library_video_stream_provider', 'youtube' ),
 			'video_archive_provider'  => (string) get_option( 'free_library_video_archive_provider', 'google_drive' ),
@@ -849,8 +857,11 @@ final class Free_Library_Settings_Service {
 		if ( 'catalogue_paging' === $key ) {
 			return in_array( $value, array( 'pages', 'scroll' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid value.', 'free-library' ), 400 );
 		}
-		if ( in_array( $key, array( 'personal_ratings', 'accounts_here', 'own_works' ), true ) ) {
+		if ( in_array( $key, array( 'personal_ratings', 'accounts_here', 'own_works', 'people_lookup' ), true ) ) {
 			return in_array( $value, array( 'on', 'off' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid value.', 'free-library' ), 400 );
+		}
+		if ( 'presented_person' === $key ) {
+			return Free_Library_Presented_Person::checked( $value );
 		}
 		if ( 'video_stream_provider' === $key ) {
 			return is_string( $value ) && in_array( $value, array( 'youtube', 'original_file' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The selected streaming provider is invalid.', 'free-library' ), 400 );
@@ -966,6 +977,13 @@ final class Free_Library_Settings_Service {
 				$storage_result = self::write_option_verified( 'free_library_upload_storage', $desired ? 'google_drive' : 'server', $lock );
 				if ( is_wp_error( $storage_result ) ) {
 					return $storage_result;
+				}
+			}
+			// Somebody who has no entry yet gets one now, and the option holds its number.
+			if ( 'presented_person' === $key ) {
+				$desired = Free_Library_Presented_Person::number_of( $desired );
+				if ( is_wp_error( $desired ) ) {
+					return $desired;
 				}
 			}
 			$write_result = self::write_option_verified( $option, $desired, $lock );

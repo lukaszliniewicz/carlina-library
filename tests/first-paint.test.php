@@ -567,5 +567,57 @@ first_paint_assert( array( false, 0 ) === $reading( array( 'assets' => array( $f
 
 first_paint_assert( '' === free_library_first_paint_role_label( ' Author ' ) && 'Translator' === free_library_first_paint_role_label( 'translator' ) && 'Corporate author' === free_library_first_paint_role_label( 'corporate_author' ), 'Role labels follow the item header.' );
 
+// Whose work the library presents, in the bar and above the works.
+first_paint_assert( '' === free_library_render_first_paint_person(), 'Without the class of the person nothing is drawn.' );
+if ( ! class_exists( 'Free_Library_Presented_Person', false ) ) {
+	/** Synthetic person whose work the library presents. */
+	final class Free_Library_Presented_Person {
+		/** What every page shows, or a failure. */
+		public static function shown(): ?array {
+			if ( 'throw' === $GLOBALS['first_paint_person'] ) {
+				throw new RuntimeException( 'No person' );
+			}
+			return $GLOBALS['first_paint_person'];
+		}
+	}
+}
+$person = array(
+	'name'  => 'Mara <Lind>',
+	'photo' => 'https://library.invalid/mara.jpg?a=1&b=2',
+	'lines' => 'She wrote about rivers & </p>seas.',
+	'page'  => true,
+);
+$GLOBALS['first_paint_person'] = 'throw';
+first_paint_assert( '' === free_library_render_first_paint_person(), 'A person who cannot be read is left out, and the page goes on.' );
+$GLOBALS['first_paint_person'] = null;
+$nobody                        = free_library_render_boot_placeholder( $fallback, false, 'catalogue', free_library_first_paint_catalogue() );
+$GLOBALS['first_paint_person'] = $person;
+$drawn                         = free_library_render_first_paint_person();
+first_paint_assert( false !== strpos( $drawn, '<h2>Mara &lt;Lind&gt;</h2><p>She wrote about rivers &amp; &lt;/p&gt;seas.</p>' ) && false !== strpos( $drawn, esc_url( $person['photo'] ) ) && false !== strpos( $drawn, 'free-library-boot__person-more' ), 'Name and text are printed as text, with room for the link.' );
+$catalogue = free_library_render_boot_placeholder( $fallback, false, 'catalogue', free_library_first_paint_catalogue() );
+first_paint_assert( false === strpos( $nobody, '<section class="free-library-boot__person">' ) && 1 === substr_count( $catalogue, '<section class="free-library-boot__person">' ), 'The person stands once above the works, and nobody leaves nothing.' );
+$GLOBALS['first_paint_person'] = $person + array(
+	'photo_credit' => array(
+		'by'          => 'Ben </page> & Co',
+		'licence'     => 'CC BY-SA 4.0',
+		'licence_url' => 'https://licence.invalid/by-sa',
+		'page'        => 'https://commons.invalid/file',
+	),
+	'bio_credit'   => array(
+		'title'       => 'Mara Lind',
+		'licence'     => 'CC BY-SA 4.0',
+		'licence_url' => '',
+		'page'        => 'https://articles.invalid/mara',
+		'changed'     => true,
+	),
+);
+$credited                      = free_library_render_first_paint_person();
+first_paint_assert( false !== strpos( $credited, 'Photograph: <a href="https://commons.invalid/file" target="_blank" rel="noopener noreferrer">Ben /page &amp; Co</a>, <a href="https://licence.invalid/by-sa" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></small>' ) && false !== strpos( $credited, 'Based on the article <a href="https://articles.invalid/mara" target="_blank" rel="noopener noreferrer">Mara Lind</a> in Wikipedia, CC BY-SA 4.0</small>' ), 'What was taken over names its maker and licence from the first moment.' );
+first_paint_assert( false === strpos( $drawn, '<small' ), 'What is the library\'s own names nobody.' );
+$GLOBALS['first_paint_person'] = array( 'photo' => '', 'page' => false ) + $person;
+first_paint_assert( false === strpos( free_library_render_first_paint_person(), '<img' ) && false === strpos( free_library_render_first_paint_person(), 'person-more' ), 'Without a photograph or a page neither has a place.' );
+$GLOBALS['first_paint_person'] = array( 'photo' => '', 'lines' => '' ) + $person;
+first_paint_assert( '' === free_library_render_first_paint_person(), 'A name alone is no introduction.' );
+
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI test summary.
 echo 'First paint passed (' . $GLOBALS['first_paint_asserts'] . " assertions).\n";

@@ -124,6 +124,18 @@ function free_library_public_fallback_data( $route, $entity ) {
 					'url'   => free_library_get_author_permalink( $author['slug'] ?? '' ),
 				);
 			}
+		} elseif ( 'author' === $route && is_array( $entity ) && 'author' === ( $entity['type'] ?? null ) && is_array( $entity['data'] ?? null ) ) {
+			$author = $entity['data'];
+			$data['title'] = $author['name'] ?? '';
+			$bio           = (string) ( $author['bio'] ?? '' );
+			$credit_line   = '';
+			if ( '' !== trim( $bio ) && class_exists( 'Free_Library_People_Lookup' ) ) {
+				$credits     = ( new Free_Library_People_Lookup() )->credits( (int) ( $author['id'] ?? 0 ) );
+				$credit_line = Free_Library_People_Lookup::credit_line( $credits['bio_credit'] ?? null );
+			}
+			// Its slashes go when it is printed.
+			$data['summary'] = trim( wp_strip_all_tags( $bio ) );
+			$data['credit']  = $credit_line;
 		} elseif ( 'collections' === $route ) {
 			$data['title'] = __( 'Collections', 'free-library' );
 			foreach ( free_library_get_public_collections_for_seo( 100 ) as $collection ) {
@@ -210,6 +222,10 @@ function free_library_render_public_fallback( $data, $embedded = false ) {
 	$summary = free_library_public_fallback_text( $data['summary'] ?? '', 55 );
 	if ( '' !== $summary && ! $hidden ) {
 		$html .= '<p>' . $summary . '</p>';
+	}
+	$credit = free_library_public_fallback_text( $data['credit'] ?? '' );
+	if ( '' !== $credit && ! $hidden ) {
+		$html .= '<p>' . $credit . '</p>';
 	}
 	if ( ! empty( $data['entries'] ) && is_array( $data['entries'] ) ) {
 		$html .= '<ul>';
@@ -436,7 +452,7 @@ function free_library_render_boot_skeleton( $shape, $first_paint = null ) {
 			: '<div aria-hidden="true">' . $block( 'heading' ) . $block( 'lead' ) . '</div>';
 		$body  = $bar . '<div class="free-library-boot__page"><div class="free-library-boot__columns">'
 			. '<div class="free-library-boot__sidebar" aria-hidden="true">' . str_repeat( $block(), 5 ) . '</div>'
-			. '<div class="free-library-boot__main">' . $intro
+			. '<div class="free-library-boot__main">' . $intro . ( 'catalogue' === $kind ? free_library_render_first_paint_person() : '' )
 			. '<div class="free-library-boot__browse" aria-hidden="true">' . $block( 'search' ) . $block( 'hint' ) . $block( 'toolbar' )
 			. '<div class="free-library-boot__cards">' . str_repeat( $card, 6 ) . '</div></div></div>'
 			. '</div></div>';

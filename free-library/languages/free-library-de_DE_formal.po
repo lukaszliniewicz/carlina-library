@@ -25448,3 +25448,291 @@ msgstr ""
 #: src/components/manage/sources/proposalWords.tsx:170
 msgid "Not added: the person whose books this source holds has no account that may keep books of their own. Let the account add books again, or say in the source whose books they are, where that can still be chosen."
 msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:443
+msgid "bio_is_own must be true."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:183
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:206
+#: free-library/includes/services/class-free-library-people-lookup.php:1213
+msgid "The lookup could not be completed."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:202
+msgid "Choose start or stop."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:68
+msgid "Looking people up is switched off."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:331
+msgid "What was found is no longer kept. Look the person up again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:335
+msgid "Choose at least one of the fields that were found."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:338
+#: free-library/includes/services/class-free-library-people-lookup.php:348
+msgid "Choose one of the people who were found."
+msgstr ""
+
+#. translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence.
+#: free-library/includes/services/class-free-library-people-lookup.php:539
+#, php-format
+msgid "Biography from %1$s (%2$s), %3$s."
+msgstr "Biografie aus %1$s (%2$s), %3$s."
+
+#. translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence.
+#: free-library/includes/services/class-free-library-people-lookup.php:541
+#, php-format
+msgid "Biography based on %1$s (%2$s), %3$s."
+msgstr "Biografie nach %1$s (%2$s), %3$s."
+
+#: free-library/includes/services/class-free-library-people-lookup.php:749
+msgid "Somebody has changed this author meanwhile. Look at the author again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:893
+msgid "There is no text to take for this person."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:955
+#: free-library/includes/services/class-free-library-people-lookup.php:963
+msgid "There is no photograph to take for this person."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:967
+#: free-library/includes/services/class-free-library-people-lookup.php:971
+#: free-library/includes/services/class-free-library-people-lookup.php:978
+#: free-library/includes/services/class-free-library-people-photo-fetcher.php:131
+msgid "The photograph could not be copied."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:1010
+#: free-library/includes/services/class-free-library-people-lookup.php:1014
+msgid "The photograph could not be saved."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:1198
+msgid "The lookup service is busy. Try again shortly."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-presented-person.php:102
+msgid "Write the name of a person."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-presented-person.php:110
+msgid "This person is not in the catalogue any more."
+msgstr ""
+
+#: src/components/AuthorProfile.tsx:245
+msgid "Look up"
+msgstr "Nachschlagen"
+
+#: src/components/manage/WhatIsOffered.tsx:143
+msgid "Look authors up in Wikidata"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:146
+msgid "For photographs and the first lines of a biography from Wikimedia Commons and Wikipedia, with credit and licence. It sends names of authors to the Wikimedia Foundation and ISBNs of their books to Open Library, from this server and never from a reader’s browser. You start it under \"Authors\"."
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:30
+msgid "Whose work the library presents"
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:34
+msgid "Nobody in particular"
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:43
+msgid "Choose somebody else"
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:44
+msgid "Choose somebody"
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:58
+msgid "For a library with the work of one person. Their photograph and the start of their biography stand above the catalogue, and the photograph beside the name of the library. Both come from their page under Authors."
+msgstr ""
+
+#: src/components/modals/EditAuthorModal.tsx:705
+msgid "I wrote this text anew. Leave the line about Wikipedia out."
+msgstr ""
+
+#. translators: Menu entry in a library with the work of one person: leads to the page about them.
+#: src/components/Navigation.tsx:77
+msgid "About"
+msgstr "Zur Person"
+
+#. translators: 1: who made the photograph, 2: name of a licence, such as "CC BY-SA 4.0". Keep the tags.
+#: src/components/people-lookup/Credits.tsx:20
+#, js-format
+msgid "Photograph: <page>%1$s</page>, <licence>%2$s</licence>"
+msgstr "Foto: <page>%1$s</page>, <licence>%2$s</licence>"
+
+#. translators: 1: title of an article, 2: name of a licence. Keep the tags.
+#: src/components/people-lookup/Credits.tsx:38
+#, js-format
+msgid "Based on the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>"
+msgstr "Nach dem Artikel <page>%1$s</page> in der Wikipedia, <licence>%2$s</licence>"
+
+#. translators: 1: title of an article, 2: name of a licence. Keep the tags.
+#: src/components/people-lookup/Credits.tsx:47
+#, js-format
+msgid "From the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>"
+msgstr "Aus dem Artikel <page>%1$s</page> in der Wikipedia, <licence>%2$s</licence>"
+
+#. translators: 1: year or date of birth, 2: year or date of death.
+#: src/components/people-lookup/people.ts:166
+#, js-format
+msgid "%1$s to %2$s"
+msgstr ""
+
+#. translators: %s: year or date of birth.
+#: src/components/people-lookup/people.ts:168
+#, js-format
+msgid "born %s"
+msgstr ""
+
+#. translators: %s: year or date of death.
+#: src/components/people-lookup/people.ts:170
+#, js-format
+msgid "died %s"
+msgstr ""
+
+#: src/components/people-lookup/people.ts:183
+msgid "This is the entry noted for this person."
+msgstr ""
+
+#: src/components/people-lookup/people.ts:185
+msgid "Has the same name, and wrote one of these books."
+msgstr ""
+
+#: src/components/people-lookup/people.ts:187
+msgid "Wrote one of these books, under another form of the name."
+msgstr ""
+
+#: src/components/people-lookup/people.ts:188
+msgid "Has the same name. Whether it is the same person is for you to say."
+msgstr ""
+
+#. translators: 1: number of authors looked at, 2: number of authors for whom something was taken over.
+#: src/components/people-lookup/PeopleLookupPanel.tsx:16
+#, js-format
+msgid "%1$s looked at, %2$s filled in."
+msgstr ""
+
+#. translators: %s: number of authors.
+#: src/components/people-lookup/PeopleLookupPanel.tsx:22
+#, js-format
+msgid "%s author to go."
+msgid_plural "%s authors to go."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:32
+msgid "Wikimedia asked for a pause. It goes on by itself."
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:37
+msgid "It stopped because the services did not answer."
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:99
+msgid "The lookup of authors could not be read."
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:111
+msgid "Photographs and biographies"
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:114
+msgid "Looks in Wikidata for authors without a photograph or a biography. Where the name and a book lead to the same person, the empty places are filled. Everybody else waits here for you."
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:145
+msgid "Look everybody up"
+msgstr ""
+
+#. translators: %s: number of authors.
+#: src/components/people-lookup/PeopleLookupPanel.tsx:155
+#, js-format
+msgid "%s person to pick"
+msgid_plural "%s people to pick"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: name of a person.
+#: src/components/people-lookup/PeopleLookupPanel.tsx:190
+#: src/components/people-lookup/PersonLookupDialog.tsx:305
+#, js-format
+msgid "Who is %s?"
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:195
+msgid "Pick"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:80
+msgid "Wikidata"
+msgstr ""
+
+#. translators: 1: name of a person, 2: a few words about them.
+#: src/components/people-lookup/PersonLookupDialog.tsx:90
+#, js-format
+msgid "Choose %1$s, %2$s"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:150
+msgid "From Wikipedia, CC BY-SA."
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:158
+msgid "Dates"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:164
+msgid "Number in Wikidata"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:316
+msgid "Looking in Wikidata and Open Library…"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:329
+msgid "Wikidata knows nobody by this name who fits. Another way of writing the name may help."
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:392
+msgid "None of them"
+msgstr ""
+
+#. translators: %s: name of the person whose work the library presents.
+#: src/components/PresentedPerson.tsx:39
+#, js-format
+msgid "More about %s"
+msgstr "Mehr über %s"
+
+#. translators: %s: name of a person.
+#: src/setup/wizard/WhoseWorkQuestion.tsx:41
+#, js-format
+msgid "The library presents the work of %s. Add a photograph and a biography on their page under Authors."
+msgstr ""
+
+#: src/setup/wizard/WhoseWorkQuestion.tsx:47
+msgid "The library presents nobody in particular."
+msgstr ""
+
+#: src/setup/wizard/WhoseWorkQuestion.tsx:58
+msgid "Whose work is it?"
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:206
+msgid "The lookup is still stopping. Try again in a moment."
+msgstr ""

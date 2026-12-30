@@ -24,33 +24,33 @@ msgstr ""
 msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
 msgstr ""
 
-#: free-library/free-library.php:681
+#: free-library/free-library.php:689
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:345
-#: src/components/manage/LibrarySettings.tsx:350
-#: src/components/Navigation.tsx:30
+#: src/components/manage/LibrarySettings.tsx:353
+#: src/components/Navigation.tsx:31
 #: src/setup/SetupAssistant.tsx:861
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:779
+#: free-library/free-library.php:787
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:780
+#: free-library/free-library.php:788
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:792
+#: free-library/free-library.php:800
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:812
+#: free-library/free-library.php:820
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:828
+#: free-library/free-library.php:836
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -188,7 +188,7 @@ msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:112
 #: src/components/Manage.tsx:170
-#: src/components/manage/LibrarySettings.tsx:293
+#: src/components/manage/LibrarySettings.tsx:296
 #: src/components/MyLibrary.tsx:1132
 msgid "Settings"
 msgstr ""
@@ -715,7 +715,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-privacy-service.php:837
 #: free-library/includes/core/class-free-library-privacy-service.php:899
 #: src/components/folders/CollectFolder.tsx:177
-#: src/components/manage/AuthorManager.tsx:282
+#: src/components/manage/AuthorManager.tsx:291
 #: src/components/manage/EditTypeModal.tsx:304
 #: src/components/manage/sources/ChooseFolder.tsx:269
 #: src/components/manage/TypeManager.tsx:311
@@ -783,7 +783,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-privacy-service.php:593
 #: src/components/form/RelatedMaterials.tsx:218
 #: src/components/ItemForm.tsx:88
-#: src/components/manage/AuthorManager.tsx:288
+#: src/components/manage/AuthorManager.tsx:297
 #: src/components/manage/sources/ProposalEdit.tsx:216
 #: src/components/my-library/myLibraryLabels.ts:34
 msgid "Type"
@@ -805,7 +805,7 @@ msgid "Thread parent ID"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:609
-#: src/components/manage/AuthorManager.tsx:285
+#: src/components/manage/AuthorManager.tsx:294
 msgid "Status"
 msgstr ""
 
@@ -1013,7 +1013,7 @@ msgid "Editorial selection"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-router.php:1042
-#: free-library/includes/core/class-free-library-router.php:2400
+#: free-library/includes/core/class-free-library-router.php:2411
 #: free-library/includes/free-library-public-fallback.php:76
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3361
 #: src/components/item-view/ItemNotFound.tsx:26
@@ -1029,59 +1029,59 @@ msgid "Listen"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-router.php:1957
-#: free-library/includes/core/class-free-library-router.php:2645
+#: free-library/includes/core/class-free-library-router.php:2656
 msgid "Explore public books, articles, reports, recordings, and learning resources on freedom of religion or belief."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:2009
-#: free-library/includes/core/class-free-library-router.php:2407
+#: free-library/includes/core/class-free-library-router.php:2014
+#: free-library/includes/core/class-free-library-router.php:2418
 msgid "Library authors"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:2009
-#: free-library/includes/core/class-free-library-router.php:2407
+#: free-library/includes/core/class-free-library-router.php:2014
+#: free-library/includes/core/class-free-library-router.php:2418
 msgid "Library collections"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2013
-#: free-library/includes/core/class-free-library-router.php:2414
-#: free-library/includes/core/class-free-library-router.php:3075
+#: free-library/includes/core/class-free-library-router.php:2018
+#: free-library/includes/core/class-free-library-router.php:2425
+#: free-library/includes/core/class-free-library-router.php:3086
 #, php-format
 msgid "Browse %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2013
-#: free-library/includes/core/class-free-library-router.php:2414
-#: free-library/includes/core/class-free-library-router.php:3076
+#: free-library/includes/core/class-free-library-router.php:2018
+#: free-library/includes/core/class-free-library-router.php:2425
+#: free-library/includes/core/class-free-library-router.php:3087
 msgid "authors"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2013
-#: free-library/includes/core/class-free-library-router.php:2414
-#: free-library/includes/core/class-free-library-router.php:3076
+#: free-library/includes/core/class-free-library-router.php:2018
+#: free-library/includes/core/class-free-library-router.php:2425
+#: free-library/includes/core/class-free-library-router.php:3087
 msgid "collections"
 msgstr ""
 
 #. translators: 1: author name, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2428
-#: free-library/includes/core/class-free-library-router.php:3083
+#: free-library/includes/core/class-free-library-router.php:2439
+#: free-library/includes/core/class-free-library-router.php:3094
 #, php-format
 msgid "Explore works by %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: collection title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2435
-#: free-library/includes/core/class-free-library-router.php:3091
+#: free-library/includes/core/class-free-library-router.php:2446
+#: free-library/includes/core/class-free-library-router.php:3102
 #, php-format
 msgid "Explore the %1$s collection in the %2$s."
 msgstr ""
 
 #. translators: 1: Library item title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2442
-#: free-library/includes/core/class-free-library-router.php:3099
+#: free-library/includes/core/class-free-library-router.php:2453
+#: free-library/includes/core/class-free-library-router.php:3110
 #, php-format
 msgid "Explore “%1$s” in the %2$s."
 msgstr ""
@@ -1502,7 +1502,7 @@ msgid "Enable JavaScript to open this link."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-shared-page.php:76
-#: src/components/AuthorProfile.tsx:357
+#: src/components/AuthorProfile.tsx:386
 #: src/components/contents-entries/AuthorContributions.tsx:129
 #: src/components/contents-entries/ContentsSearchResults.tsx:113
 #: src/components/highlights/HighlightManager.tsx:549
@@ -1515,9 +1515,9 @@ msgstr ""
 #: src/components/Manage.tsx:408
 #: src/components/manage/CataloguePresentation.tsx:113
 #: src/components/manage/files/PlacesForFiles.tsx:143
-#: src/components/manage/LibrarySettings.tsx:338
-#: src/components/manage/LibrarySettings.tsx:747
-#: src/components/manage/LibrarySettings.tsx:771
+#: src/components/manage/LibrarySettings.tsx:341
+#: src/components/manage/LibrarySettings.tsx:750
+#: src/components/manage/LibrarySettings.tsx:774
 #: src/components/manage/PendingComments.tsx:123
 #: src/components/people/PrivateWorks.tsx:230
 #: src/components/sharing/SharedPage.tsx:81
@@ -1528,7 +1528,7 @@ msgstr ""
 #: src/index.tsx:685
 #: src/index.tsx:771
 #: src/setup/SetupAssistant.tsx:352
-#: src/setup/wizard/Done.tsx:112
+#: src/setup/wizard/Done.tsx:114
 #: src/setup/wizard/GuidedSetup.tsx:272
 #: src/setup/wizard/GuidedSetup.tsx:310
 #: src/setup/wizard/GuidedSetup.tsx:316
@@ -1910,17 +1910,38 @@ msgstr ""
 msgid "Read Full Thread"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:63
+#. translators: 1: who made the photograph, 2: name of a licence, such as "CC BY-SA 4.0". Keep the tags.
+#: free-library/includes/free-library-first-paint.php:77
+#: src/components/people-lookup/Credits.tsx:18
+#, php-format,js-format
+msgid "Photograph: <page>%1$s</page>, <licence>%2$s</licence>"
+msgstr ""
+
+#. translators: 1: title of an article, 2: name of a licence. Keep the tags.
+#: free-library/includes/free-library-first-paint.php:89
+#: src/components/people-lookup/Credits.tsx:54
+#, php-format,js-format
+msgid "From the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>"
+msgstr ""
+
+#. translators: 1: title of an article, 2: name of a licence. Keep the tags.
+#: free-library/includes/free-library-first-paint.php:91
+#: src/components/people-lookup/Credits.tsx:45
+#, php-format,js-format
+msgid "Based on the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>"
+msgstr ""
+
+#: free-library/includes/free-library-first-paint.php:147
 #: src/hooks/useLibraryPresentation.ts:28
 msgid "Explore books, articles, recordings, and other resources in the library."
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:210
+#: free-library/includes/free-library-first-paint.php:296
 #: src/components/item-view/HeroSection.tsx:116
 msgid "Ed."
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:211
+#: free-library/includes/free-library-first-paint.php:297
 #: src/components/manage/sources/importWords.ts:11
 #: src/components/reader/ReaderView.tsx:104
 #: src/components/toc/VersionTocEditor.tsx:36
@@ -1928,7 +1949,7 @@ msgstr ""
 msgid "Translator"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:212
+#: free-library/includes/free-library-first-paint.php:298
 #: src/components/reader/ReaderView.tsx:106
 #: src/components/toc/VersionTocEditor.tsx:37
 #: src/utils/contributorRoles.ts:8
@@ -1936,7 +1957,7 @@ msgid "Compiler"
 msgstr ""
 
 #. translators: APA citation role label for a contributor to a recording.
-#: free-library/includes/free-library-first-paint.php:213
+#: free-library/includes/free-library-first-paint.php:299
 #: free-library/includes/services/class-free-library-invitations.php:73
 #: src/components/invitations/invitationWords.ts:16
 #: src/components/reader/ReaderView.tsx:110
@@ -1946,14 +1967,14 @@ msgstr ""
 msgid "Contributor"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:214
+#: free-library/includes/free-library-first-paint.php:300
 #: src/components/reader/ReaderView.tsx:108
 #: src/components/toc/VersionTocEditor.tsx:39
 #: src/utils/contributorRoles.ts:10
 msgid "Corporate author"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:412
+#: free-library/includes/free-library-first-paint.php:498
 #: src/components/item-view/HeroSection.tsx:159
 msgid "by"
 msgstr ""
@@ -2114,19 +2135,20 @@ msgstr ""
 #: src/components/details/details.ts:125
 #: src/components/filters/AuthorFilter.tsx:59
 #: src/components/Manage.tsx:123
-#: src/components/Navigation.tsx:72
+#: src/components/manage/WhatIsOffered.tsx:135
+#: src/components/Navigation.tsx:79
 #: src/components/ScrollToTop.tsx:62
 msgid "Authors"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:128
+#: free-library/includes/free-library-public-fallback.php:140
 #: free-library/includes/services/class-free-library-opds-feed.php:71
 #: src/components/CollectionView.tsx:197
 #: src/components/CollectionView.tsx:250
 #: src/components/CollectionView.tsx:252
 #: src/components/Manage.tsx:117
 #: src/components/manage/CollectionManager.tsx:444
-#: src/components/Navigation.tsx:56
+#: src/components/Navigation.tsx:57
 #: src/components/people/ReachChoice.tsx:269
 #: src/components/PublicCollectionsList.tsx:69
 #: src/components/ScrollToTop.tsx:64
@@ -2134,25 +2156,25 @@ msgstr ""
 msgid "Collections"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:209
+#: free-library/includes/free-library-public-fallback.php:221
 msgid "Enable JavaScript for the interactive Library. Basic public browsing is available below."
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:232
+#: free-library/includes/free-library-public-fallback.php:248
 #: src/components/toc/ItemTableOfContents.tsx:146
 #: src/components/toc/ItemTableOfContents.tsx:269
 #: src/components/toc/VersionTocEditor.tsx:858
 msgid "Table of contents"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:235
+#: free-library/includes/free-library-public-fallback.php:251
 #: src/components/reader/ReaderEngineControls.tsx:57
 #: src/components/reader/ReaderEngineControls.tsx:222
 #: src/components/reader/ReaderView.tsx:1100
 msgid "Previous page"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:236
+#: free-library/includes/free-library-public-fallback.php:252
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
 #: src/components/reader/ReaderEngineControls.tsx:230
@@ -2160,11 +2182,11 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:237
+#: free-library/includes/free-library-public-fallback.php:253
 msgid "Browse all public items"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:447
+#: free-library/includes/free-library-public-fallback.php:463
 msgid "Loading Library..."
 msgstr ""
 
@@ -2192,7 +2214,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:296
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:32
 #: free-library/includes/services/class-free-library-highlight-service.php:574
-#: free-library/includes/services/class-free-library-settings-service.php:439
+#: free-library/includes/services/class-free-library-settings-service.php:445
 msgid "Authentication is required."
 msgstr ""
 
@@ -2200,52 +2222,52 @@ msgstr ""
 msgid "Administrator"
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:184
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:190
 msgid "Canonical WordPress/Network user ID."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:190
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:196
 msgid "Optional LMS course context. Zero denotes new-course/global authority."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:219
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:230
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:241
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:225
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:236
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:247
 msgid "The slug for the author."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:263
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:269
 msgid "Invalid merge parameters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:327
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:333
 msgid "You do not have permission to resolve a Network author."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:334
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:340
 #: free-library/includes/services/class-free-library-network-author-service.php:40
 #: free-library/includes/services/class-free-library-network-author-service.php:45
 #: free-library/includes/services/class-free-library-network-author-service.php:124
 msgid "Network user not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:343
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:854
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:349
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:869
 msgid "The canonical Library author resolver is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:352
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:358
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:364
 msgid "Could not resolve the canonical Library author."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:387
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:393
 msgid "A Library author controls public attribution only. LMS editing requires a separate course-manager assignment; learner access requires enrollment or an applicable course access mode."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:407
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:479
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:608
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:413
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:493
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:622
 #: free-library/includes/services/class-free-library-author-service.php:241
 #: free-library/includes/services/class-free-library-author-service.php:938
 #: free-library/includes/services/class-free-library-item-write-service.php:403
@@ -2253,104 +2275,109 @@ msgstr ""
 msgid "A valid author identity is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:421
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:429
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:489
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:497
-#: src/components/AuthorProfile.tsx:210
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:427
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:435
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:503
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:511
+#: free-library/includes/services/class-free-library-people-lookup.php:1252
+#: src/components/AuthorProfile.tsx:216
 msgid "Author not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:474
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:443
+msgid "bio_is_own must be true."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:488
 msgid "The session changed. Reload before saving this name."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:500
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:514
 msgid "This author has changed. Reload the profile before trying again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:519
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:564
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:533
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:578
 #: free-library/includes/services/class-free-library-author-service.php:220
 #: free-library/includes/services/class-free-library-author-service.php:279
 msgid "The author save could not be confirmed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:617
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:631
 msgid "The author deletion transaction could not be started."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:624
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:630
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:636
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:638
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:644
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:650
 msgid "The author could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:633
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:640
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1708
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:647
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:654
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1735
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:2055
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1762
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:2088
 msgid "Invalid author slug."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:651
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:665
 msgid "This author is still referenced by an integration."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:662
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:668
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:680
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:676
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:682
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:694
 msgid "The author relationships could not be checked."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:672
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:683
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:686
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:697
 msgid "This author cannot be deleted because they are associated with items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:703
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:711
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:717
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:723
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:728
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:750
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:789
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:725
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:731
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:738
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:743
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:765
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:804
 msgid "The author could not be deleted."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:734
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:749
 msgid "The author relationships could not be cleaned up."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:737
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:752
 msgid "The author deletion could not be committed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:744
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:759
 msgid "Author deleted successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:764
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:779
 msgid "The author was deleted, but final processing could not be confirmed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:789
-#: free-library/includes/services/class-free-library-author-merge.php:237
-#: free-library/includes/services/class-free-library-author-merge.php:249
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:804
+#: free-library/includes/services/class-free-library-author-merge.php:241
+#: free-library/includes/services/class-free-library-author-merge.php:253
 msgid "The authors could not be merged safely."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:832
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:838
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:847
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:853
 msgid "The LMS author identity authority is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:840
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:855
 msgid "You do not have permission to resolve a Network author for this course."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:867
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:882
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1078
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:263
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:827
@@ -2358,16 +2385,16 @@ msgstr ""
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1260
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1275
 msgid "Provide a valid author query parameter."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1284
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1299
 msgid "The author list could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1355
-#: src/components/AuthorProfile.tsx:188
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1370
+#: src/components/AuthorProfile.tsx:194
 msgid "The author profile could not be loaded."
 msgstr ""
 
@@ -3309,6 +3336,20 @@ msgstr ""
 msgid "The navigation request is invalid or unavailable."
 msgstr ""
 
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:183
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:209
+#: free-library/includes/services/class-free-library-people-lookup.php:1257
+msgid "The lookup could not be completed."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:202
+msgid "Choose start or stop."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:206
+msgid "The lookup is still stopping. Try again in a moment."
+msgstr ""
+
 #: free-library/includes/rest-api/class-free-library-rest-quick-filters-controller.php:58
 #: free-library/includes/services/class-free-library-quick-filter-service.php:418
 #: src/hooks/useQuickFilterSettings.ts:217
@@ -3618,7 +3659,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:93
 #: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:100
-#: free-library/includes/services/class-free-library-settings-service.php:442
+#: free-library/includes/services/class-free-library-settings-service.php:448
 msgid "You are not allowed to manage Library settings."
 msgstr ""
 
@@ -4301,27 +4342,27 @@ msgstr ""
 msgid "The author merge transaction could not be started."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:186
+#: free-library/includes/services/class-free-library-author-merge.php:190
 msgid "Authors merged successfully."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:197
+#: free-library/includes/services/class-free-library-author-merge.php:201
 msgid "The authors were merged, but final processing could not be confirmed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:212
+#: free-library/includes/services/class-free-library-author-merge.php:216
 msgid "Something about these people has changed since you looked. Look again before merging."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:222
+#: free-library/includes/services/class-free-library-author-merge.php:226
 msgid "The records are being changed by somebody else. Nothing was merged; try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:228
+#: free-library/includes/services/class-free-library-author-merge.php:232
 msgid "This merge combines Network-linked authors with conflicting user mappings. Resolve the linked accounts first."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-author-merge.php:231
+#: free-library/includes/services/class-free-library-author-merge.php:235
 msgid "This merge includes an author referenced by a draft or published table of contents. Complete the TOC-aware merge first."
 msgstr ""
 
@@ -7238,6 +7279,80 @@ msgstr ""
 msgid "This is not your present password."
 msgstr ""
 
+#: free-library/includes/services/class-free-library-people-lookup.php:68
+msgid "Looking people up is switched off."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:328
+msgid "What was found is no longer kept. Look the person up again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:332
+msgid "Choose at least one of the fields that were found."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:335
+#: free-library/includes/services/class-free-library-people-lookup.php:345
+msgid "Choose one of the people who were found."
+msgstr ""
+
+#. translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence.
+#: free-library/includes/services/class-free-library-people-lookup.php:547
+#, php-format
+msgid "Biography from %1$s (%2$s), %3$s."
+msgstr ""
+
+#. translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence.
+#: free-library/includes/services/class-free-library-people-lookup.php:549
+#, php-format
+msgid "Biography based on %1$s (%2$s), %3$s."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:777
+msgid "Somebody has changed this author meanwhile. Look at the author again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:935
+msgid "There is no text to take for this person."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:997
+#: free-library/includes/services/class-free-library-people-lookup.php:1005
+msgid "There is no photograph to take for this person."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:1009
+#: free-library/includes/services/class-free-library-people-lookup.php:1013
+#: free-library/includes/services/class-free-library-people-lookup.php:1020
+#: free-library/includes/services/class-free-library-people-photo-fetcher.php:131
+msgid "The photograph could not be copied."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:1052
+#: free-library/includes/services/class-free-library-people-lookup.php:1056
+msgid "The photograph could not be saved."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-people-lookup.php:1242
+msgid "The lookup service is busy. Try again shortly."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-presented-person.php:95
+#: free-library/includes/services/class-free-library-settings-service.php:791
+#: free-library/includes/services/class-free-library-settings-service.php:838
+#: free-library/includes/services/class-free-library-settings-service.php:858
+#: free-library/includes/services/class-free-library-settings-service.php:861
+msgid "The settings request contains an invalid value."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-presented-person.php:100
+msgid "Write the name of a person."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-presented-person.php:108
+msgid "This person is not in the catalogue any more."
+msgstr ""
+
 #. translators: %s: title of the whole work.
 #: free-library/includes/services/class-free-library-private-works.php:135
 #, php-format
@@ -7321,178 +7436,171 @@ msgstr ""
 msgid "Accounts are made on the library's website. Sign in with your user name and an app password from My Library."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:134
+#: free-library/includes/services/class-free-library-settings-service.php:140
 msgid "Library settings are temporarily unavailable. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:171
+#: free-library/includes/services/class-free-library-settings-service.php:177
 msgid "These settings are out of date. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:204
+#: free-library/includes/services/class-free-library-settings-service.php:210
 msgid "Settings could not be saved completely. Reload and review the current values before retrying."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:223
 #: free-library/includes/services/class-free-library-settings-service.php:229
+#: free-library/includes/services/class-free-library-settings-service.php:235
 msgid "The Google settings action is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:240
-#: free-library/includes/services/class-free-library-settings-service.php:255
-#: free-library/includes/services/class-free-library-settings-service.php:345
-#: free-library/includes/services/class-free-library-settings-service.php:1180
-#: free-library/includes/services/class-free-library-settings-service.php:1189
+#: free-library/includes/services/class-free-library-settings-service.php:246
+#: free-library/includes/services/class-free-library-settings-service.php:261
+#: free-library/includes/services/class-free-library-settings-service.php:351
+#: free-library/includes/services/class-free-library-settings-service.php:1198
+#: free-library/includes/services/class-free-library-settings-service.php:1207
 msgid "Google authorization is not available. Check the provider configuration and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:262
+#: free-library/includes/services/class-free-library-settings-service.php:268
 msgid "Google credentials could not be migrated safely. Review the current credentials and retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:290
-#: free-library/includes/services/class-free-library-settings-service.php:301
+#: free-library/includes/services/class-free-library-settings-service.php:296
+#: free-library/includes/services/class-free-library-settings-service.php:307
 msgid "Google authorization could not be disconnected safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:309
+#: free-library/includes/services/class-free-library-settings-service.php:315
 msgid "The Google settings action could not be completed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:326
+#: free-library/includes/services/class-free-library-settings-service.php:332
 msgid "The Google authorization callback is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:352
-#: free-library/includes/services/class-free-library-settings-service.php:356
+#: free-library/includes/services/class-free-library-settings-service.php:358
+#: free-library/includes/services/class-free-library-settings-service.php:362
 msgid "Google authorization could not be completed safely. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:374
+#: free-library/includes/services/class-free-library-settings-service.php:380
 msgid "The encryption-key action is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:380
+#: free-library/includes/services/class-free-library-settings-service.php:386
 msgid "A valid encryption key is not configured."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:413
 #: free-library/includes/services/class-free-library-settings-service.php:419
-#: free-library/includes/services/class-free-library-settings-service.php:426
+#: free-library/includes/services/class-free-library-settings-service.php:425
+#: free-library/includes/services/class-free-library-settings-service.php:432
 msgid "The encryption key could not be generated safely. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:416
 #: free-library/includes/services/class-free-library-settings-service.php:422
+#: free-library/includes/services/class-free-library-settings-service.php:428
 msgid "An existing encryption key is invalid and cannot be replaced."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:497
+#: free-library/includes/services/class-free-library-settings-service.php:503
 msgid "Settings changed while this operation was in progress. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:757
-#: free-library/includes/services/class-free-library-settings-service.php:761
 #: free-library/includes/services/class-free-library-settings-service.php:765
+#: free-library/includes/services/class-free-library-settings-service.php:769
+#: free-library/includes/services/class-free-library-settings-service.php:773
 msgid "The settings request is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:779
-#: free-library/includes/services/class-free-library-settings-service.php:888
+#: free-library/includes/services/class-free-library-settings-service.php:787
+#: free-library/includes/services/class-free-library-settings-service.php:899
 msgid "The settings request contains an unknown field."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:783
-#: free-library/includes/services/class-free-library-settings-service.php:830
-#: free-library/includes/services/class-free-library-settings-service.php:850
-#: free-library/includes/services/class-free-library-settings-service.php:853
-msgid "The settings request contains an invalid value."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-settings-service.php:833
+#: free-library/includes/services/class-free-library-settings-service.php:841
 msgid "The selected Library page is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:836
+#: free-library/includes/services/class-free-library-settings-service.php:844
 msgid "The direct-upload threshold is out of range."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:841
+#: free-library/includes/services/class-free-library-settings-service.php:849
 msgid "The settings request contains an invalid boolean."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:844
+#: free-library/includes/services/class-free-library-settings-service.php:852
 msgid "The selected visibility is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:847
+#: free-library/includes/services/class-free-library-settings-service.php:855
 msgid "The selected comments setting is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:856
+#: free-library/includes/services/class-free-library-settings-service.php:867
 msgid "The selected streaming provider is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:859
+#: free-library/includes/services/class-free-library-settings-service.php:870
 msgid "The selected archive provider is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:863
+#: free-library/includes/services/class-free-library-settings-service.php:874
 msgid "Recommendation settings must be an object."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:867
+#: free-library/includes/services/class-free-library-settings-service.php:878
 msgid "Recommendation settings contain an unknown field."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:871
+#: free-library/includes/services/class-free-library-settings-service.php:882
 msgid "Recommendation booleans are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:874
+#: free-library/includes/services/class-free-library-settings-service.php:885
 msgid "The recommendation label is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:877
+#: free-library/includes/services/class-free-library-settings-service.php:888
 msgid "The recommendation curator name is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:883
+#: free-library/includes/services/class-free-library-settings-service.php:894
 msgid "The encryption MIME type list is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:886
+#: free-library/includes/services/class-free-library-settings-service.php:897
 msgid "The settings request contains an invalid text value."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:905
+#: free-library/includes/services/class-free-library-settings-service.php:916
 msgid "The selected page must be a published WordPress page containing the Library shortcode."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:910
+#: free-library/includes/services/class-free-library-settings-service.php:921
 msgid "The localization migration must be ready before enabling this feature."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:915
+#: free-library/includes/services/class-free-library-settings-service.php:926
 msgid "Encryption requires an existing valid 32-character key."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1013
-#: free-library/includes/services/class-free-library-settings-service.php:1024
+#: free-library/includes/services/class-free-library-settings-service.php:1031
+#: free-library/includes/services/class-free-library-settings-service.php:1042
 msgid "Existing Google authorization could not be cleared safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1054
-#: free-library/includes/services/class-free-library-settings-service.php:1080
+#: free-library/includes/services/class-free-library-settings-service.php:1072
+#: free-library/includes/services/class-free-library-settings-service.php:1098
 #: free-library/includes/services/class-free-library-upload-storage.php:96
 msgid "Settings could not be saved completely. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1115
+#: free-library/includes/services/class-free-library-settings-service.php:1133
 msgid "Another settings update is in progress. Please retry shortly."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1117
+#: free-library/includes/services/class-free-library-settings-service.php:1135
 msgid "Settings are temporarily unavailable. Please retry."
 msgstr ""
 
@@ -7978,7 +8086,7 @@ msgstr ""
 #: src/components/manage/sources/ProposalEdit.tsx:136
 #: src/components/modals/ArticleSearchModal.tsx:80
 #: src/components/modals/BookSearchModal.tsx:102
-#: src/components/modals/EditAuthorModal.tsx:269
+#: src/components/modals/EditAuthorModal.tsx:270
 #: src/components/modals/EditCollectionModal.tsx:118
 #: src/components/my-library/myLibraryLabels.ts:25
 #: src/components/my-library/myLibraryLabels.ts:39
@@ -8472,7 +8580,7 @@ msgstr ""
 
 #: src/components/AccountMenu.tsx:48
 #: src/components/Manage.tsx:160
-#: src/components/manage/WhatIsOffered.tsx:157
+#: src/components/manage/WhatIsOffered.tsx:175
 #: src/components/people/PeopleManager.tsx:29
 msgid "People"
 msgstr ""
@@ -8556,16 +8664,16 @@ msgstr ""
 msgid "View in LMS"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:137
+#: src/components/AuthorProfile.tsx:143
 msgid "The author was saved, but their resources could not be refreshed. Reload the profile to try again."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:162
+#: src/components/AuthorProfile.tsx:168
 #: src/utils/typeLabels.ts:93
 msgid "Others"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:178
+#: src/components/AuthorProfile.tsx:184
 #: src/components/browse/FurtherPages.tsx:238
 #: src/components/CollectionView.tsx:116
 #: src/components/EmbedItem.tsx:13
@@ -8574,7 +8682,7 @@ msgstr ""
 #: src/components/FoldersPage.tsx:156
 #: src/components/FoldersPage.tsx:236
 #: src/components/layout/LibraryLayout.tsx:38
-#: src/components/manage/AuthorManager.tsx:267
+#: src/components/manage/AuthorManager.tsx:276
 #: src/components/manage/CategoryManager.tsx:391
 #: src/components/manage/CollectionManager.tsx:553
 #: src/components/manage/TypeManager.tsx:337
@@ -8583,19 +8691,19 @@ msgstr ""
 msgid "Loading..."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:184
+#: src/components/AuthorProfile.tsx:190
 #: src/components/AuthorsList.tsx:45
 #: src/components/CollectionView.tsx:124
 #: src/components/comments/CommentsSection.tsx:57
 #: src/components/comments/useCommentForm.ts:205
 #: src/components/form/UserAutocomplete.tsx:152
 #: src/components/item-view/useItemDetailRead.ts:290
-#: src/components/manage/AuthorManager.tsx:247
+#: src/components/manage/AuthorManager.tsx:256
 #: src/components/PublicCollectionsList.tsx:214
 msgid "Your session could not be verified. Reload the library to continue."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:202
+#: src/components/AuthorProfile.tsx:208
 #: src/components/AuthorsList.tsx:116
 #: src/components/CollectionView.tsx:136
 #: src/components/comments/CommentsSection.tsx:69
@@ -8607,13 +8715,13 @@ msgstr ""
 #: src/components/form/UserAutocomplete.tsx:162
 #: src/components/item-view/VideoPlayer.tsx:152
 #: src/components/ItemView.tsx:216
-#: src/components/manage/AuthorManager.tsx:261
+#: src/components/manage/AuthorManager.tsx:270
 #: src/components/PublicCollectionsList.tsx:226
 #: src/components/toc/ItemTableOfContents.tsx:173
 msgid "Reload library"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:203
+#: src/components/AuthorProfile.tsx:209
 #: src/components/AuthorsList.tsx:117
 #: src/components/CollectionView.tsx:137
 #: src/components/CollectionView.tsx:351
@@ -8633,12 +8741,12 @@ msgstr ""
 #: src/components/ItemForm.tsx:866
 #: src/components/ItemView.tsx:217
 #: src/components/listen/ListenView.tsx:239
-#: src/components/manage/AuthorManager.tsx:262
+#: src/components/manage/AuthorManager.tsx:271
 #: src/components/manage/ConnectAssistant.tsx:207
 #: src/components/manage/files/PlacesForFiles.tsx:139
 #: src/components/manage/FilesManager.tsx:308
 #: src/components/manage/LibraryDoctor.tsx:133
-#: src/components/manage/LibrarySettings.tsx:332
+#: src/components/manage/LibrarySettings.tsx:335
 #: src/components/manage/LinksManager.tsx:141
 #: src/components/manage/PendingComments.tsx:146
 #: src/components/manage/sources/ChooseFolder.tsx:245
@@ -8675,17 +8783,21 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:223
-#: src/components/manage/AuthorManager.tsx:171
+#: src/components/AuthorProfile.tsx:229
+#: src/components/manage/AuthorManager.tsx:180
 msgid "All Authors"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:237
+#: src/components/AuthorProfile.tsx:245
+msgid "Look up"
+msgstr ""
+
+#: src/components/AuthorProfile.tsx:257
 msgid "Edit Profile"
 msgstr ""
 
 #. translators: %d: number of catalogue items credited to the author.
-#: src/components/AuthorProfile.tsx:272
+#: src/components/AuthorProfile.tsx:298
 #, js-format
 msgid "%d resource"
 msgid_plural "%d resources"
@@ -8694,8 +8806,8 @@ msgstr[1] ""
 
 #. translators: %d: number of papers and chapters found in tables of contents.
 #. translators: %d: number of papers and chapters.
-#: src/components/AuthorProfile.tsx:286
-#: src/components/Browse.tsx:666
+#: src/components/AuthorProfile.tsx:312
+#: src/components/Browse.tsx:668
 #: src/components/manage/doctor/doctorWords.ts:223
 #: src/components/modals/merge/MergeChanges.tsx:103
 #, js-format
@@ -8704,28 +8816,28 @@ msgid_plural "%d papers and chapters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/AuthorProfile.tsx:306
+#: src/components/AuthorProfile.tsx:332
 #: src/components/AuthorsList.tsx:189
 #: src/components/item-view/ItemContributors.tsx:63
 msgid "View profile"
 msgstr ""
 
 #. translators: 1: resources shown, 2: total resources credited to the author.
-#: src/components/AuthorProfile.tsx:345
+#: src/components/AuthorProfile.tsx:374
 #, js-format
 msgid "Showing %1$s of %2$s available resources."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:358
+#: src/components/AuthorProfile.tsx:387
 msgid "Load more"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:384
+#: src/components/AuthorProfile.tsx:413
 msgid "No resources found for this author yet."
 msgstr ""
 
 #: src/components/AuthorsList.tsx:50
-#: src/components/manage/AuthorManager.tsx:251
+#: src/components/manage/AuthorManager.tsx:260
 msgid "Could not load authors. Please try again."
 msgstr ""
 
@@ -8823,7 +8935,7 @@ msgid "Previous"
 msgstr ""
 
 #: src/components/AuthorsList.tsx:233
-#: src/components/Browse.tsx:845
+#: src/components/Browse.tsx:847
 #: src/components/editions/WaitingEditions.tsx:224
 #: src/components/invitations/InvitationsManager.tsx:318
 #: src/components/ItemForm.tsx:1157
@@ -8838,49 +8950,49 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: src/components/Browse.tsx:402
+#: src/components/Browse.tsx:403
 #: src/components/browse/FurtherPages.tsx:197
 #: src/components/contents-entries/EntryParts.tsx:80
 msgid "Your sign-in changed. Reload this page to load results."
 msgstr ""
 
-#: src/components/Browse.tsx:404
+#: src/components/Browse.tsx:405
 #: src/components/browse/FurtherPages.tsx:201
 #: src/components/filters/AuthorFilter.tsx:114
 msgid "Could not load results. Please try again."
 msgstr ""
 
-#: src/components/Browse.tsx:548
-#: src/components/Browse.tsx:867
+#: src/components/Browse.tsx:549
+#: src/components/Browse.tsx:869
 msgid "Catalogue filters"
 msgstr ""
 
-#: src/components/Browse.tsx:582
+#: src/components/Browse.tsx:584
 #: src/components/filters/FilterPanel.tsx:86
 msgid "Filters"
 msgstr ""
 
-#: src/components/Browse.tsx:633
+#: src/components/Browse.tsx:635
 msgid "Updating results…"
 msgstr ""
 
-#: src/components/Browse.tsx:636
+#: src/components/Browse.tsx:638
 msgid "Showing the previous results."
 msgstr ""
 
-#: src/components/Browse.tsx:637
+#: src/components/Browse.tsx:639
 msgid "Results are unavailable."
 msgstr ""
 
 #. translators: %d: number of catalogue results.
-#: src/components/Browse.tsx:641
+#: src/components/Browse.tsx:643
 #, js-format
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/Browse.tsx:690
+#: src/components/Browse.tsx:692
 #: src/components/browse/FurtherPages.tsx:204
 #: src/components/comments/CommentsSection.tsx:70
 #: src/components/contents-entries/AuthorContributions.tsx:68
@@ -8894,7 +9006,7 @@ msgstr[1] ""
 #: src/components/highlights/HighlightsSection.tsx:314
 #: src/components/manage/CataloguePresentation.tsx:110
 #: src/components/manage/CollectionManager.tsx:548
-#: src/components/manage/LibrarySettings.tsx:157
+#: src/components/manage/LibrarySettings.tsx:160
 #: src/components/reader/ReaderView.tsx:1520
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
@@ -8903,34 +9015,34 @@ msgstr[1] ""
 msgid "Retry"
 msgstr ""
 
-#: src/components/Browse.tsx:710
+#: src/components/Browse.tsx:712
 msgid "Show previous works"
 msgstr ""
 
-#: src/components/Browse.tsx:733
+#: src/components/Browse.tsx:735
 #: src/components/form/ItemAutocomplete.tsx:35
 msgid "No items found."
 msgstr ""
 
-#: src/components/Browse.tsx:738
+#: src/components/Browse.tsx:740
 msgid "Try adjusting your filters or search terms."
 msgstr ""
 
-#: src/components/Browse.tsx:757
+#: src/components/Browse.tsx:759
 msgid "Clear all filters"
 msgstr ""
 
-#: src/components/Browse.tsx:775
+#: src/components/Browse.tsx:777
 msgid "Catalogue pages"
 msgstr ""
 
-#: src/components/Browse.tsx:786
+#: src/components/Browse.tsx:788
 #: src/components/modals/ArticleSearchModal.tsx:221
 #: src/components/modals/BookSearchModal.tsx:322
 msgid "Prev"
 msgstr ""
 
-#: src/components/Browse.tsx:880
+#: src/components/Browse.tsx:882
 #: src/components/reader/BookSearch.tsx:330
 msgid "Show results"
 msgstr ""
@@ -9262,7 +9374,7 @@ msgstr ""
 #: src/components/invitations/InvitationsManager.tsx:230
 #: src/components/ItemCardActions.tsx:143
 #: src/components/ItemForm.tsx:1134
-#: src/components/manage/AuthorManager.tsx:220
+#: src/components/manage/AuthorManager.tsx:229
 #: src/components/manage/CategoryEditor.tsx:110
 #: src/components/manage/CategoryManager.tsx:171
 #: src/components/manage/CollectionManager.tsx:294
@@ -9280,7 +9392,7 @@ msgstr ""
 #: src/components/manage/sources/RemoveSource.tsx:345
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
-#: src/components/modals/EditAuthorModal.tsx:712
+#: src/components/modals/EditAuthorModal.tsx:738
 #: src/components/modals/EditCollectionModal.tsx:346
 #: src/components/modals/EditItemAuthorNameModal.tsx:261
 #: src/components/modals/MergeAuthorsModal.tsx:150
@@ -9384,7 +9496,7 @@ msgstr ""
 #: src/components/comments/CommentItem.tsx:375
 #: src/components/form/ChildItemManager.tsx:85
 #: src/components/ItemCardActions.tsx:955
-#: src/components/manage/AuthorManager.tsx:396
+#: src/components/manage/AuthorManager.tsx:405
 #: src/components/manage/CategoryManager.tsx:222
 #: src/components/manage/CollectionManager.tsx:388
 #: src/components/manage/sources/ProposalRow.tsx:154
@@ -9616,6 +9728,8 @@ msgstr ""
 #: src/components/manage/ConnectAssistant.tsx:22
 #: src/components/manage/translations/reviewWords.tsx:86
 #: src/components/my-library/ReadingAppsTab.tsx:21
+#: src/components/people-lookup/PeopleLookupPanel.tsx:139
+#: src/components/people-lookup/PersonLookupDialog.tsx:26
 msgid "That did not work. Please try again."
 msgstr ""
 
@@ -9656,16 +9770,19 @@ msgid "Page of the book"
 msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:244
+#: src/components/people-lookup/PersonLookupDialog.tsx:173
 msgid "What to take over"
 msgstr ""
 
 #. translators: %s: value of a detail as it is now, such as a title.
 #: src/components/details/DetailsDialog.tsx:299
+#: src/components/people-lookup/PersonLookupDialog.tsx:118
 #, js-format
 msgid "Now: %s"
 msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:302
+#: src/components/people-lookup/PersonLookupDialog.tsx:119
 msgid "Now empty"
 msgstr ""
 
@@ -9688,10 +9805,12 @@ msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:492
 #: src/components/folders/CollectFolder.tsx:305
+#: src/components/people-lookup/PersonLookupDialog.tsx:328
 msgid "One moment…"
 msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:526
+#: src/components/people-lookup/PersonLookupDialog.tsx:378
 msgid "Take over what is ticked"
 msgstr ""
 
@@ -9716,6 +9835,7 @@ msgstr ""
 #: src/components/manage/sources/CopyFiles.tsx:238
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
+#: src/components/people-lookup/PersonLookupDialog.tsx:389
 #: src/components/sharing/SharedWork.tsx:75
 #: src/setup/wizard/GuidedSetup.tsx:561
 #: src/setup/wizard/Quick.tsx:77
@@ -10031,7 +10151,7 @@ msgstr ""
 
 #. translators: %d: number of selected entries.
 #: src/components/filters/CategoryFilter.tsx:143
-#: src/components/manage/AuthorManager.tsx:198
+#: src/components/manage/AuthorManager.tsx:207
 #: src/components/my-library/SelectionBar.tsx:42
 #, js-format
 msgid "%d selected"
@@ -10130,7 +10250,7 @@ msgid "Only drafts"
 msgstr ""
 
 #: src/components/filters/FilterPanel.tsx:231
-#: src/components/Navigation.tsx:48
+#: src/components/Navigation.tsx:49
 #: src/components/ScrollToTop.tsx:60
 msgid "Recommendations"
 msgstr ""
@@ -10285,12 +10405,14 @@ msgid "Open the collection"
 msgstr ""
 
 #: src/components/folders/CollectFolder.tsx:370
+#: src/components/people-lookup/PeopleLookupPanel.tsx:162
 msgid "Go on"
 msgstr ""
 
 #: src/components/folders/CollectFolder.tsx:379
 #: src/components/modals/CitationModal.tsx:132
 #: src/components/modals/ShareModal.tsx:942
+#: src/components/people-lookup/PersonLookupDialog.tsx:415
 #: src/components/reader/ReaderOverlayPanel.tsx:105
 #: src/components/reader/ReaderOverlayPanel.tsx:106
 #: src/components/reader/ReaderPopover.tsx:242
@@ -10315,7 +10437,7 @@ msgstr ""
 #: src/components/FoldersPage.tsx:200
 #: src/components/FoldersPage.tsx:252
 #: src/components/FoldersPage.tsx:271
-#: src/components/Navigation.tsx:64
+#: src/components/Navigation.tsx:65
 #: src/components/ScrollToTop.tsx:66
 msgid "Folders"
 msgstr ""
@@ -11132,7 +11254,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:474
 #: src/components/manage/CataloguePresentation.tsx:168
 #: src/components/manage/CategoryEditor.tsx:118
-#: src/components/manage/LibrarySettings.tsx:739
+#: src/components/manage/LibrarySettings.tsx:742
 #: src/components/manage/sources/ProposalEdit.tsx:246
 #: src/components/reader/ReaderNote.tsx:521
 #: src/components/reader/ReaderNotesPanel.tsx:679
@@ -11601,7 +11723,7 @@ msgstr ""
 #: src/components/form/StructureBuilder.tsx:704
 #: src/components/manage/CategoryManager.tsx:358
 #: src/components/manage/TypeManager.tsx:299
-#: src/components/modals/EditAuthorModal.tsx:483
+#: src/components/modals/EditAuthorModal.tsx:484
 #: src/components/modals/merge/AddPerson.tsx:100
 #: src/components/my-library/SavedReadingCard.tsx:240
 #: src/components/my-library/SavedReadingCard.tsx:306
@@ -11859,7 +11981,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:315
 #: src/components/highlights/HighlightsSection.tsx:213
 #: src/components/Manage.tsx:270
-#: src/components/manage/LibrarySettings.tsx:764
+#: src/components/manage/LibrarySettings.tsx:767
 msgid "Manage highlights"
 msgstr ""
 
@@ -11979,7 +12101,7 @@ msgid "No highlighted items yet."
 msgstr ""
 
 #: src/components/highlights/HighlightsSection.tsx:260
-#: src/components/manage/LibrarySettings.tsx:754
+#: src/components/manage/LibrarySettings.tsx:757
 msgid "Highlights"
 msgstr ""
 
@@ -12861,7 +12983,7 @@ msgstr ""
 #: src/components/ItemForm.tsx:1183
 #: src/components/manage/EditTypeModal.tsx:988
 #: src/components/manage/QuickFiltersManager.tsx:138
-#: src/components/modals/EditAuthorModal.tsx:721
+#: src/components/modals/EditAuthorModal.tsx:747
 #: src/components/modals/EditCollectionModal.tsx:354
 #: src/components/modals/EditItemAuthorNameModal.tsx:270
 #: src/components/my-library/SavedReadingCard.tsx:274
@@ -12872,7 +12994,7 @@ msgstr ""
 
 #: src/components/ItemForm.tsx:1147
 #: src/components/manage/EditTypeModal.tsx:989
-#: src/components/modals/EditAuthorModal.tsx:722
+#: src/components/modals/EditAuthorModal.tsx:748
 #: src/components/modals/EditCollectionModal.tsx:355
 msgid "Save Changes"
 msgstr ""
@@ -13197,33 +13319,33 @@ msgid "Start the setup"
 msgstr ""
 
 #: src/components/Manage.tsx:420
-#: src/components/manage/LibrarySettings.tsx:151
+#: src/components/manage/LibrarySettings.tsx:154
 msgid "Loading settings…"
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:169
+#: src/components/manage/AuthorManager.tsx:178
 msgid "Needs Review"
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:213
+#: src/components/manage/AuthorManager.tsx:222
 msgid "Merge"
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:229
-#: src/components/manage/AuthorManager.tsx:230
+#: src/components/manage/AuthorManager.tsx:238
+#: src/components/manage/AuthorManager.tsx:239
 msgid "Search authors..."
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:272
+#: src/components/manage/AuthorManager.tsx:281
 msgid "Great! No authors need review."
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:273
+#: src/components/manage/AuthorManager.tsx:282
 #: src/components/modals/AuthorPickerModal.tsx:177
 msgid "No authors found."
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:291
+#: src/components/manage/AuthorManager.tsx:300
 #: src/components/manage/TypeManager.tsx:329
 msgid "Actions"
 msgstr ""
@@ -13232,7 +13354,7 @@ msgstr ""
 #. translators: %s: name of a file.
 #. translators: %s: title of a work.
 #. translators: %s: item title.
-#: src/components/manage/AuthorManager.tsx:305
+#: src/components/manage/AuthorManager.tsx:314
 #: src/components/manage/files/FileRow.tsx:174
 #: src/components/manage/sources/ProposalRow.tsx:85
 #: src/components/my-library/SavedBookRow.tsx:61
@@ -13241,33 +13363,33 @@ msgstr ""
 msgid "Select %s"
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:353
+#: src/components/manage/AuthorManager.tsx:362
 msgid "Name is a simple string. Edit to split into First/Last names for correct sorting."
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:358
+#: src/components/manage/AuthorManager.tsx:367
 msgid "Needs Formatting"
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:362
+#: src/components/manage/AuthorManager.tsx:371
 msgid "Structured"
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:375
-#: src/components/modals/EditAuthorModal.tsx:197
+#: src/components/manage/AuthorManager.tsx:384
+#: src/components/modals/EditAuthorModal.tsx:198
 #: src/setup/SetupAssistant.tsx:437
 msgid "Organization"
 msgstr ""
 
-#: src/components/manage/AuthorManager.tsx:380
-#: src/components/modals/EditAuthorModal.tsx:190
+#: src/components/manage/AuthorManager.tsx:389
+#: src/components/modals/EditAuthorModal.tsx:191
 msgid "Person"
 msgstr ""
 
 #. translators: %s: author name or slug.
 #. translators: %s: category name.
 #. translators: %s: collection title.
-#: src/components/manage/AuthorManager.tsx:387
+#: src/components/manage/AuthorManager.tsx:396
 #: src/components/manage/CategoryManager.tsx:225
 #: src/components/manage/CollectionManager.tsx:391
 #, js-format
@@ -13275,7 +13397,7 @@ msgid "Edit %s"
 msgstr ""
 
 #. translators: %d: maximum number of displayed authors.
-#: src/components/manage/AuthorManager.tsx:410
+#: src/components/manage/AuthorManager.tsx:419
 #, js-format
 msgid "Showing up to %d matches. Use search to refine this list."
 msgstr ""
@@ -13522,7 +13644,7 @@ msgstr ""
 #: src/components/manage/ConnectAssistant.tsx:149
 #: src/components/manage/ConnectAssistant.tsx:377
 #: src/components/manage/files/PlacesForFiles.tsx:213
-#: src/components/manage/LibrarySettings.tsx:260
+#: src/components/manage/LibrarySettings.tsx:263
 #: src/components/manage/useLibrarySettings.ts:275
 #: src/components/my-library/AccountTab.tsx:356
 #: src/components/my-library/ReadingAppsTab.tsx:141
@@ -13613,7 +13735,7 @@ msgid "It gets a password of its own and works with your rights. The program has
 msgstr ""
 
 #: src/components/manage/ConnectAssistant.tsx:336
-#: src/setup/wizard/Done.tsx:128
+#: src/setup/wizard/Done.tsx:130
 msgid "Connect an assistant"
 msgstr ""
 
@@ -14263,7 +14385,7 @@ msgid "Change the key"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:156
-#: src/components/manage/LibrarySettings.tsx:251
+#: src/components/manage/LibrarySettings.tsx:254
 #: src/components/manage/sources/ConnectServer.tsx:354
 #: src/components/my-library/ReadingAppsTab.tsx:288
 msgid "Connect"
@@ -14761,6 +14883,7 @@ msgstr ""
 
 #: src/components/manage/files/RunProgress.tsx:36
 #: src/components/manage/sources/SourceRow.tsx:237
+#: src/components/people-lookup/PeopleLookupPanel.tsx:151
 msgid "Stop"
 msgstr ""
 
@@ -14912,7 +15035,7 @@ msgid "Setup styles could not load. Reload this page to try again."
 msgstr ""
 
 #: src/components/manage/InstallationSetup.tsx:94
-#: src/components/manage/LibrarySettings.tsx:789
+#: src/components/manage/LibrarySettings.tsx:792
 msgid "Loading installation setup…"
 msgstr ""
 
@@ -15006,51 +15129,51 @@ msgstr ""
 msgid "YouTube client secret"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:139
+#: src/components/manage/LibrarySettings.tsx:142
 msgid "Only administrators can manage installation settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:145
+#: src/components/manage/LibrarySettings.tsx:148
 msgid "The session changed or settings could not be initialized. Reload before managing settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:172
+#: src/components/manage/LibrarySettings.tsx:175
 msgid "· Configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:173
+#: src/components/manage/LibrarySettings.tsx:176
 msgid "· Not configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:184
+#: src/components/manage/LibrarySettings.tsx:187
 msgid "Leave blank to keep the saved value"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:199
+#: src/components/manage/LibrarySettings.tsx:202
 msgid "Remove saved value on save"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:221
+#: src/components/manage/LibrarySettings.tsx:224
 msgid "Connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:222
+#: src/components/manage/LibrarySettings.tsx:225
 msgid "Not connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:226
+#: src/components/manage/LibrarySettings.tsx:229
 msgid "Status reflects the saved authorization; it does not contact Google."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:233
+#: src/components/manage/LibrarySettings.tsx:236
 msgid "Authorization expiry:"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:250
+#: src/components/manage/LibrarySettings.tsx:253
 msgid "Reconnect"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:268
+#: src/components/manage/LibrarySettings.tsx:271
 #: src/components/modals/EditCollectionModal.tsx:175
 #: src/components/my-library/CollectionCard.tsx:72
 #: src/components/my-library/SettingsTab.tsx:45
@@ -15062,288 +15185,288 @@ msgstr ""
 msgid "Public"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:269
+#: src/components/manage/LibrarySettings.tsx:272
 #: src/setup/labels.ts:6
 #: src/setup/SetupAssistant.tsx:793
 #: src/setup/SetupAssistant.tsx:817
 msgid "Members only"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:280
+#: src/components/manage/LibrarySettings.tsx:283
 msgid "Google authorization did not complete. Review the connection status and try connecting again."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:284
+#: src/components/manage/LibrarySettings.tsx:287
 msgid "Google connection settings updated. Review each service’s status below."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:296
+#: src/components/manage/LibrarySettings.tsx:299
 msgid "Configure this Library. Changes apply to everyone using it."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:303
+#: src/components/manage/LibrarySettings.tsx:306
 #: src/components/manage/QuickFiltersManager.tsx:158
 msgid "Reload settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:313
+#: src/components/manage/LibrarySettings.tsx:316
 msgid "Reload settings to review the saved values before retrying."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:326
+#: src/components/manage/LibrarySettings.tsx:329
 msgid "The place for new files is stored, but the settings could not be read again. What you have changed here is kept, and can be saved after that."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:351
+#: src/components/manage/LibrarySettings.tsx:354
 msgid "Choose the catalogue page and default access. Existing item permissions remain unchanged."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:357
+#: src/components/manage/LibrarySettings.tsx:360
 msgid "Library page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:358
+#: src/components/manage/LibrarySettings.tsx:361
 msgid "No catalogue page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:366
+#: src/components/manage/LibrarySettings.tsx:369
 msgid "Default catalogue visibility"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:371
+#: src/components/manage/LibrarySettings.tsx:374
 msgid "Default file and video access"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:376
+#: src/components/manage/LibrarySettings.tsx:379
 msgid "To create or adopt a catalogue page, open Installation setup."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:385
+#: src/components/manage/LibrarySettings.tsx:388
 msgid "Access from elsewhere"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:387
+#: src/components/manage/LibrarySettings.tsx:390
 msgid "The library opens on this computer only. Other devices and other people need an address that they can reach, with HTTPS."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:391
+#: src/components/manage/LibrarySettings.tsx:394
 msgid "The library has an address without HTTPS. Passwords can be read on the way, and assistants cannot be connected."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:400
+#: src/components/manage/LibrarySettings.tsx:403
 msgid "Profiles of authors"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:401
+#: src/components/manage/LibrarySettings.tsx:404
 msgid "Where BuddyPress is installed, an author who is a member brings a biography from there."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:407
+#: src/components/manage/LibrarySettings.tsx:410
 msgid "BuddyPress biography field"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:408
+#: src/components/manage/LibrarySettings.tsx:411
 msgid "Exact profile field name, such as Bio."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:422
+#: src/components/manage/LibrarySettings.tsx:425
 #: src/utils/typeLabels.ts:75
 msgid "Videos"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:423
+#: src/components/manage/LibrarySettings.tsx:426
 msgid "Where videos are played from and kept."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:428
+#: src/components/manage/LibrarySettings.tsx:431
 msgid "Video streaming"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:431
+#: src/components/manage/LibrarySettings.tsx:434
 msgid "Original file"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:436
+#: src/components/manage/LibrarySettings.tsx:439
 msgid "Video archive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:439
+#: src/components/manage/LibrarySettings.tsx:442
 msgid "Local storage"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:444
+#: src/components/manage/LibrarySettings.tsx:447
 msgid "Unlisted YouTube videos and shareable Google Drive links are not strictly private."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:452
+#: src/components/manage/LibrarySettings.tsx:455
 msgid "Files in Google Drive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:453
+#: src/components/manage/LibrarySettings.tsx:456
 msgid "For files that are stored in Google Drive, and for large ones while it is connected."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:460
+#: src/components/manage/LibrarySettings.tsx:463
 msgid "Google Drive upload folder ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:464
+#: src/components/manage/LibrarySettings.tsx:467
 msgid "Direct upload threshold (MB)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:465
+#: src/components/manage/LibrarySettings.tsx:468
 msgid "Larger files upload directly from the browser to Google Drive."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:474
+#: src/components/manage/LibrarySettings.tsx:477
 msgid "PDF covers"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:476
+#: src/components/manage/LibrarySettings.tsx:479
 msgid "Imagick is available for PDF cover generation."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:480
+#: src/components/manage/LibrarySettings.tsx:483
 msgid "Imagick is unavailable. Automatic PDF cover generation is disabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:489
+#: src/components/manage/LibrarySettings.tsx:492
 msgid "Google connections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:490
+#: src/components/manage/LibrarySettings.tsx:493
 msgid "Save your credentials, then connect each service. Use one shared OAuth web client with the Drive and YouTube APIs enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:497
+#: src/components/manage/LibrarySettings.tsx:500
 msgid "The Google client library is unavailable. Install the complete Library plugin package to connect."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:505
+#: src/components/manage/LibrarySettings.tsx:508
 msgid "Shared OAuth client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:513
+#: src/components/manage/LibrarySettings.tsx:516
 msgid "Authorized redirect URI"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:523
+#: src/components/manage/LibrarySettings.tsx:526
 msgid "Register this exact address in Google Cloud. Existing callback registrations continue to work."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:531
+#: src/components/manage/LibrarySettings.tsx:534
 msgid "Save or discard your changes before managing connections."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:543
+#: src/components/manage/LibrarySettings.tsx:546
 msgid "Legacy service credentials"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:547
+#: src/components/manage/LibrarySettings.tsx:550
 msgid "These remain available as fallbacks when shared credentials are not configured."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:554
+#: src/components/manage/LibrarySettings.tsx:557
 msgid "Drive client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:568
+#: src/components/manage/LibrarySettings.tsx:571
 msgid "Use Drive credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:575
+#: src/components/manage/LibrarySettings.tsx:578
 msgid "YouTube client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:589
+#: src/components/manage/LibrarySettings.tsx:592
 msgid "Use YouTube credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:599
+#: src/components/manage/LibrarySettings.tsx:602
 msgid "Book metadata"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:600
+#: src/components/manage/LibrarySettings.tsx:603
 msgid "An optional Google Books API key enables ISBN lookups."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:609
+#: src/components/manage/LibrarySettings.tsx:612
 msgid "File encryption"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:610
+#: src/components/manage/LibrarySettings.tsx:613
 msgid "Encrypt supported uploads before storing them, both locally and on Google Drive. Videos and subtitles stay unencrypted for streaming."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:617
+#: src/components/manage/LibrarySettings.tsx:620
 msgid "Encrypt supported uploads (local and Google Drive)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:627
+#: src/components/manage/LibrarySettings.tsx:630
 msgid "Encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:628
+#: src/components/manage/LibrarySettings.tsx:631
 msgid "No encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:631
+#: src/components/manage/LibrarySettings.tsx:634
 msgid "Keep a secure backup of this key. Losing or replacing it makes existing encrypted files unreadable."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:649
+#: src/components/manage/LibrarySettings.tsx:652
 msgid "Show key for backup"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:650
+#: src/components/manage/LibrarySettings.tsx:653
 msgid "Generate encryption key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:659
+#: src/components/manage/LibrarySettings.tsx:662
 msgid "Encryption key · hides after one minute"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:680
+#: src/components/manage/LibrarySettings.tsx:683
 msgid "Hide key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:690
+#: src/components/manage/LibrarySettings.tsx:693
 msgid "Encrypted file MIME types"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:703
+#: src/components/manage/LibrarySettings.tsx:706
 msgid "One MIME type per line. Videos and recognized video formats are always excluded."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:710
+#: src/components/manage/LibrarySettings.tsx:713
 msgid "Only new uploads are encrypted. Existing files keep their current storage."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:723
+#: src/components/manage/LibrarySettings.tsx:726
 msgid "Working…"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:725
+#: src/components/manage/LibrarySettings.tsx:728
 msgid "You have unsaved changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:727
+#: src/components/manage/LibrarySettings.tsx:730
 msgid "You have unsaved catalogue presentation changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:731
+#: src/components/manage/LibrarySettings.tsx:734
 msgid "Settings are up to date."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:740
+#: src/components/manage/LibrarySettings.tsx:743
 msgid "Save settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:757
+#: src/components/manage/LibrarySettings.tsx:760
 msgid "A row of works above the catalogue, chosen by the people who look after it."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:779
+#: src/components/manage/LibrarySettings.tsx:782
 msgid "Save your settings in another section (or reload to discard them), and save the catalogue presentation, before opening installation setup."
 msgstr ""
 
@@ -15433,8 +15556,8 @@ msgid "End"
 msgstr ""
 
 #: src/components/manage/ManageMenu.tsx:59
-#: src/components/Navigation.tsx:92
-#: src/components/Navigation.tsx:101
+#: src/components/Navigation.tsx:99
+#: src/components/Navigation.tsx:108
 msgid "Manage"
 msgstr ""
 
@@ -17440,7 +17563,7 @@ msgstr ""
 #: src/components/manage/sources/ConnectServer.tsx:38
 #: src/components/manage/SourcesManager.tsx:421
 #: src/components/manage/SourcesManager.tsx:480
-#: src/setup/wizard/Done.tsx:36
+#: src/setup/wizard/Done.tsx:37
 msgid "Connect S3 storage"
 msgstr ""
 
@@ -19556,156 +19679,185 @@ msgstr ""
 msgid "Reject this submission?"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:20
+#: src/components/manage/WhatIsOffered.tsx:21
 msgid "Have recommendations in this library"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:23
+#: src/components/manage/WhatIsOffered.tsx:24
 msgid "People can recommend what is elsewhere, with a link and a word on why, on a page of its own. Switched off, nothing is lost: a work that was recommended stays in the catalogue."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:32
+#: src/components/manage/WhatIsOffered.tsx:33
 msgid "Allow editorial selections"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:35
+#: src/components/manage/WhatIsOffered.tsx:36
 msgid "Administrators and curators can then recommend in the name of the library."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:49
+#: src/components/manage/WhatIsOffered.tsx:50
 msgid "Label of a selection"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:50
+#: src/components/manage/WhatIsOffered.tsx:51
 msgid "Name of the curator"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:64
+#: src/components/manage/WhatIsOffered.tsx:65
 msgid "Display editorial notes"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:90
+#: src/components/manage/WhatIsOffered.tsx:91
 msgid "In the catalogue"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:91
+#: src/components/manage/WhatIsOffered.tsx:92
 msgid "Long lists in the catalogue"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:92
+#: src/components/manage/WhatIsOffered.tsx:93
 msgid "In pages"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:93
+#: src/components/manage/WhatIsOffered.tsx:94
 msgid "Go on while you scroll"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:98
+#: src/components/manage/WhatIsOffered.tsx:99
 msgid "Leave out the description above the catalogue"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:99
+#: src/components/manage/WhatIsOffered.tsx:100
 msgid "Leave out the heading and description above the catalogue"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:104
+#: src/components/manage/WhatIsOffered.tsx:105
 msgid "The page then starts with the search box. The name of the library stays in the bar above."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:108
+#: src/components/manage/WhatIsOffered.tsx:109
 msgid "The page then starts with the search box. The name of the library stays in the title of the browser tab."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:114
+#: src/components/manage/WhatIsOffered.tsx:115
 msgid "Reading"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:117
+#: src/components/manage/WhatIsOffered.tsx:118
 msgid "Let members connect reading apps"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:118
+#: src/components/manage/WhatIsOffered.tsx:119
 msgid "They can add this library to an app on their phone, tablet or e-reader. Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:125
+#: src/components/manage/WhatIsOffered.tsx:126
 msgid "Let people rate works for themselves"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:128
+#: src/components/manage/WhatIsOffered.tsx:129
 msgid "One to five stars, without a review. Nobody else sees them, and the catalogue can be sorted by them."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:134
+#: src/components/manage/WhatIsOffered.tsx:143
+msgid "Look authors up in Wikidata"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:146
+msgid "For photographs and the first lines of a biography from Wikimedia Commons and Wikipedia, with credit and licence. It sends names of authors to the Wikimedia Foundation and ISBNs of their books to Open Library, from this server and never from a reader’s browser. You start it under \"Authors\"."
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:152
 msgid "Talking about works"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:137
+#: src/components/manage/WhatIsOffered.tsx:155
 msgid "Who can comment"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:139
+#: src/components/manage/WhatIsOffered.tsx:157
 msgid "Everybody who logs in"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:142
+#: src/components/manage/WhatIsOffered.tsx:160
 msgid "Everybody who logs in, once an editor has approved it"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:147
+#: src/components/manage/WhatIsOffered.tsx:165
+#: src/components/manage/WhoseWork.tsx:53
 msgid "Nobody"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:149
+#: src/components/manage/WhatIsOffered.tsx:167
 msgid "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:161
+#: src/components/manage/WhatIsOffered.tsx:179
 msgid "Let people keep books of their own"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:164
+#: src/components/manage/WhatIsOffered.tsx:182
 msgid "Contributors and librarians add books of their own and choose who sees them. A private work is found only by its owner and the people it is shared with, and not by librarians. Administrators see the titles under \"People\" and could let themselves in, with their name. Above the catalogue, everybody can choose between their own books, those shared with them and the books for all. Switched off, librarians and administrators find every private work again."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:172
+#: src/components/manage/WhatIsOffered.tsx:190
 msgid "Look after accounts in the library"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:175
+#: src/components/manage/WhatIsOffered.tsx:193
 msgid "You add people under \"People\" and give them a password, also without mail. Everybody has a page \"My account\" in My Library for their picture, name and password. Switched off, this is done in WordPress."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:183
+#: src/components/manage/WhatIsOffered.tsx:201
 msgid "Let administrators invite people"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:184
+#: src/components/manage/WhatIsOffered.tsx:202
 msgid "An invitation is a link with which one person makes one account. You invite somebody under \"People\", once the page is loaded again. Switched off, no invitation works."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:191
+#: src/components/manage/WhatIsOffered.tsx:209
 msgid "Other languages"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:194
+#: src/components/manage/WhatIsOffered.tsx:212
 msgid "Translation features need the localization migration to be applied and verified before they can be enabled."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:202
+#: src/components/manage/WhatIsOffered.tsx:220
 msgid "Translation workspace"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:203
+#: src/components/manage/WhatIsOffered.tsx:221
 msgid "Titles, descriptions and contents can be translated, and readers see them in their language."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:211
+#: src/components/manage/WhatIsOffered.tsx:229
 msgid "Localized media variants"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:212
+#: src/components/manage/WhatIsOffered.tsx:230
 msgid "A video or recording can have a version for each language."
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:30
+msgid "Whose work the library presents"
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:34
+msgid "Nobody in particular"
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:43
+msgid "Choose somebody else"
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:44
+msgid "Choose somebody"
+msgstr ""
+
+#: src/components/manage/WhoseWork.tsx:58
+msgid "For a library with the work of one person. Their photograph and the start of their biography stand above the catalogue, and the photograph beside the name of the library. Both come from their page under Authors."
 msgstr ""
 
 #: src/components/Modal.tsx:151
@@ -19928,17 +20080,17 @@ msgid "Retry search"
 msgstr ""
 
 #: src/components/modals/AuthorPickerModal.tsx:154
-#: src/components/modals/EditAuthorModal.tsx:557
+#: src/components/modals/EditAuthorModal.tsx:558
 msgid "WordPress user"
 msgstr ""
 
 #: src/components/modals/AuthorPickerModal.tsx:156
-#: src/components/modals/EditAuthorModal.tsx:549
+#: src/components/modals/EditAuthorModal.tsx:550
 msgid "Custom Profile"
 msgstr ""
 
 #: src/components/modals/AuthorPickerModal.tsx:157
-#: src/components/modals/EditAuthorModal.tsx:740
+#: src/components/modals/EditAuthorModal.tsx:766
 msgid "Author profile"
 msgstr ""
 
@@ -20074,214 +20226,219 @@ msgstr ""
 msgid "Cancel (No Cover)"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:97
+#: src/components/modals/EditAuthorModal.tsx:98
 msgid "The author profile could not be loaded. Please try again."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:98
+#: src/components/modals/EditAuthorModal.tsx:99
 msgid "An author name is required."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:99
+#: src/components/modals/EditAuthorModal.tsx:100
 msgid "Choose a valid user before linking this profile."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:100
+#: src/components/modals/EditAuthorModal.tsx:101
 msgid "The selected photo could not be verified."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:101
+#: src/components/modals/EditAuthorModal.tsx:102
 msgid "The author type or linked user cannot be changed for this author. Nothing was saved."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:105
+#: src/components/modals/EditAuthorModal.tsx:106
 msgid "The session changed. Reload and check the profile before saving again."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:109
+#: src/components/modals/EditAuthorModal.tsx:110
 msgid "Nothing was saved. One of the numbers below is not right."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:110
+#: src/components/modals/EditAuthorModal.tsx:111
 msgid "Nothing was saved. The library has a record with this name already:"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:114
+#: src/components/modals/EditAuthorModal.tsx:115
 msgid "Saving this profile could not be confirmed. Reload and check it before saving again."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:118
+#: src/components/modals/EditAuthorModal.tsx:119
 msgid "The profile was saved, but the view could not be refreshed. Reload before saving again."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:127
+#: src/components/modals/EditAuthorModal.tsx:128
 msgid "Edit Author Profile"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:128
+#: src/components/modals/EditAuthorModal.tsx:129
 msgid "Create Author Profile"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:162
+#: src/components/modals/EditAuthorModal.tsx:163
 msgid "This is somebody else of the same name"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:167
+#: src/components/modals/EditAuthorModal.tsx:168
 msgid "Loading author profile..."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:175
+#: src/components/modals/EditAuthorModal.tsx:176
 msgid "Retry loading profile"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:182
+#: src/components/modals/EditAuthorModal.tsx:183
 msgid "Author profile details"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:208
+#: src/components/modals/EditAuthorModal.tsx:209
 msgid "Organization Name"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:222
+#: src/components/modals/EditAuthorModal.tsx:223
 msgid "Personal Name"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:237
+#: src/components/modals/EditAuthorModal.tsx:238
 msgid "Use Structured Fields"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:247
+#: src/components/modals/EditAuthorModal.tsx:248
 msgid "Display Name"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:255
+#: src/components/modals/EditAuthorModal.tsx:256
 msgid "e.g. Dr. Martin Luther King, Jr."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:282
+#: src/components/modals/EditAuthorModal.tsx:283
 msgid "Dr."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:290
+#: src/components/modals/EditAuthorModal.tsx:291
 msgid "First Name"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:310
+#: src/components/modals/EditAuthorModal.tsx:311
 msgid "Middle / Initials"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:331
+#: src/components/modals/EditAuthorModal.tsx:332
 msgid "e.g. von, de, van der"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:336
+#: src/components/modals/EditAuthorModal.tsx:337
 msgid "Particle"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:349
+#: src/components/modals/EditAuthorModal.tsx:350
 msgid "von"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:357
+#: src/components/modals/EditAuthorModal.tsx:358
 msgid "Surname"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:377
+#: src/components/modals/EditAuthorModal.tsx:378
 msgid "Suffix"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:390
+#: src/components/modals/EditAuthorModal.tsx:391
 msgid "Jr."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:399
+#: src/components/modals/EditAuthorModal.tsx:400
 msgid "Preview:"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:411
+#: src/components/modals/EditAuthorModal.tsx:412
 msgid "Life Dates"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:418
+#: src/components/modals/EditAuthorModal.tsx:419
 msgid "Date of birth"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:430
+#: src/components/modals/EditAuthorModal.tsx:431
 msgid "Born (YYYY)"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:437
+#: src/components/modals/EditAuthorModal.tsx:438
 msgid "Date of death"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:449
+#: src/components/modals/EditAuthorModal.tsx:450
 msgid "Died (YYYY)"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:456
+#: src/components/modals/EditAuthorModal.tsx:457
 msgid "Alternative Names"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:460
+#: src/components/modals/EditAuthorModal.tsx:461
 msgid "New alias"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:467
+#: src/components/modals/EditAuthorModal.tsx:468
 msgid "Enter alias..."
 msgstr ""
 
 #. translators: %s: alias name.
-#: src/components/modals/EditAuthorModal.tsx:497
+#: src/components/modals/EditAuthorModal.tsx:498
 #, js-format
 msgid "Remove alias %s"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:535
+#: src/components/modals/EditAuthorModal.tsx:536
 msgid "Link to WordPress user"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:584
+#: src/components/modals/EditAuthorModal.tsx:585
 #: src/components/people/AccountsList.tsx:347
 #: src/components/translation/TranslationBibliographyPanel.tsx:856
 #: src/setup/wizard/Apply.tsx:232
 msgid "Change"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:608
+#: src/components/modals/EditAuthorModal.tsx:609
 msgid "Override Profile Photo"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:623
+#: src/components/modals/EditAuthorModal.tsx:624
 msgid "Override Bio"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:633
+#: src/components/modals/EditAuthorModal.tsx:634
 msgid "Photo"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:653
+#: src/components/modals/EditAuthorModal.tsx:654
 msgid "Using the linked user profile photo"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:665
+#: src/components/modals/EditAuthorModal.tsx:666
 msgid "Using the default placeholder"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:679
-#: src/components/modals/EditAuthorModal.tsx:685
+#: src/components/modals/EditAuthorModal.tsx:680
+#: src/components/modals/EditAuthorModal.tsx:687
 #: src/components/modals/merge/MergeChanges.tsx:14
+#: src/components/people-lookup/PersonLookupDialog.tsx:146
 msgid "Biography"
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:690
+#: src/components/modals/EditAuthorModal.tsx:705
+msgid "I wrote this text anew. Leave the line about Wikipedia out."
+msgstr ""
+
+#: src/components/modals/EditAuthorModal.tsx:716
 msgid "Using the profile biography from the linked user (xProfile or user description)."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:694
+#: src/components/modals/EditAuthorModal.tsx:720
 msgid "Using the profile biography from the linked user (user description)."
 msgstr ""
 
-#: src/components/modals/EditAuthorModal.tsx:746
+#: src/components/modals/EditAuthorModal.tsx:772
 msgid "Your session is unavailable. Reload before editing this profile."
 msgstr ""
 
@@ -20578,6 +20735,7 @@ msgid "Add %s"
 msgstr ""
 
 #: src/components/modals/merge/MergeChanges.tsx:15
+#: src/components/people-lookup/PersonLookupDialog.tsx:124
 msgid "Photograph"
 msgstr ""
 
@@ -21813,7 +21971,7 @@ msgstr ""
 
 #: src/components/my-library/WorkspaceSidebar.tsx:154
 #: src/components/my-library/WorkspaceSidebar.tsx:192
-#: src/components/Navigation.tsx:38
+#: src/components/Navigation.tsx:39
 #: src/components/reader/ReaderView.tsx:941
 #: src/components/ScrollToTop.tsx:78
 msgid "My Library"
@@ -22185,12 +22343,147 @@ msgstr ""
 msgid "My rating: %d of 5"
 msgstr ""
 
-#: src/components/Navigation.tsx:82
+#. translators: Menu entry in a library with the work of one person: leads to the page about them.
+#: src/components/Navigation.tsx:77
+msgid "About"
+msgstr ""
+
+#: src/components/Navigation.tsx:89
 msgid "Add Item"
 msgstr ""
 
-#: src/components/Navigation.tsx:119
+#: src/components/Navigation.tsx:126
 msgid "Main navigation"
+msgstr ""
+
+#. translators: 1: year or date of birth, 2: year or date of death.
+#: src/components/people-lookup/people.ts:166
+#, js-format
+msgid "%1$s to %2$s"
+msgstr ""
+
+#. translators: %s: year or date of birth.
+#: src/components/people-lookup/people.ts:168
+#, js-format
+msgid "born %s"
+msgstr ""
+
+#. translators: %s: year or date of death.
+#: src/components/people-lookup/people.ts:170
+#, js-format
+msgid "died %s"
+msgstr ""
+
+#: src/components/people-lookup/people.ts:183
+msgid "This is the entry noted for this person."
+msgstr ""
+
+#: src/components/people-lookup/people.ts:185
+msgid "Has the same name, and wrote one of these books."
+msgstr ""
+
+#: src/components/people-lookup/people.ts:187
+msgid "Wrote one of these books, under another form of the name."
+msgstr ""
+
+#: src/components/people-lookup/people.ts:188
+msgid "Has the same name. Whether it is the same person is for you to say."
+msgstr ""
+
+#. translators: 1: number of authors looked at, 2: number of authors for whom something was taken over.
+#: src/components/people-lookup/PeopleLookupPanel.tsx:16
+#, js-format
+msgid "%1$s looked at, %2$s filled in."
+msgstr ""
+
+#. translators: %s: number of authors.
+#: src/components/people-lookup/PeopleLookupPanel.tsx:22
+#, js-format
+msgid "%s author to go."
+msgid_plural "%s authors to go."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:32
+msgid "Wikimedia asked for a pause. It goes on by itself."
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:37
+msgid "It stopped because the services did not answer."
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:117
+msgid "The lookup of authors could not be read."
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:129
+msgid "Photographs and biographies"
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:132
+msgid "Looks in Wikidata for authors without a photograph or a biography. Where the name and a book lead to the same person, the empty places are filled. Everybody else waits here for you."
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:163
+msgid "Look everybody up"
+msgstr ""
+
+#. translators: %s: number of authors.
+#: src/components/people-lookup/PeopleLookupPanel.tsx:173
+#, js-format
+msgid "%s person to pick"
+msgid_plural "%s people to pick"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: name of a person.
+#: src/components/people-lookup/PeopleLookupPanel.tsx:208
+#: src/components/people-lookup/PersonLookupDialog.tsx:318
+#, js-format
+msgid "Who is %s?"
+msgstr ""
+
+#: src/components/people-lookup/PeopleLookupPanel.tsx:213
+msgid "Pick"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:80
+msgid "Wikidata"
+msgstr ""
+
+#. translators: 1: name of a person, 2: a few words about them.
+#: src/components/people-lookup/PersonLookupDialog.tsx:90
+#, js-format
+msgid "Choose %1$s, %2$s"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:97
+#: src/components/toc/contributions/SameWorkPicker.tsx:133
+msgid "Choose"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:150
+msgid "From Wikipedia, CC BY-SA."
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:158
+msgid "Dates"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:164
+msgid "Number in Wikidata"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:329
+msgid "Looking in Wikidata and Open Library…"
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:342
+msgid "Wikidata knows nobody by this name who fits. Another way of writing the name may help."
+msgstr ""
+
+#: src/components/people-lookup/PersonLookupDialog.tsx:405
+msgid "None of them"
 msgstr ""
 
 #: src/components/people/AccountChange.tsx:93
@@ -22609,6 +22902,12 @@ msgstr ""
 
 #: src/components/people/RoleChoice.tsx:22
 msgid "What can they do?"
+msgstr ""
+
+#. translators: %s: name of the person whose work the library presents.
+#: src/components/PresentedPerson.tsx:39
+#, js-format
+msgid "More about %s"
 msgstr ""
 
 #. translators: %s: number of currently displayed collections.
@@ -24161,10 +24460,6 @@ msgstr ""
 #: src/components/toc/contributions/SameWorkPicker.tsx:127
 #, js-format
 msgid "Choose “%1$s” in “%2$s”"
-msgstr ""
-
-#: src/components/toc/contributions/SameWorkPicker.tsx:133
-msgid "Choose"
 msgstr ""
 
 #: src/components/toc/ItemTableOfContents.tsx:156
@@ -26637,41 +26932,41 @@ msgstr ""
 msgid "Once you finish, you change these things in Settings."
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:34
+#: src/setup/wizard/Done.tsx:35
 msgid "Choose folders on this server"
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:35
+#: src/setup/wizard/Done.tsx:36
 msgid "Connect your Nextcloud"
 msgstr ""
 
 #. translators: %s: name of the library.
-#: src/setup/wizard/Done.tsx:63
+#: src/setup/wizard/Done.tsx:64
 #, js-format
 msgid "%s is ready"
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:69
+#: src/setup/wizard/Done.tsx:70
 msgid "Now show the library where your books are."
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:70
+#: src/setup/wizard/Done.tsx:71
 msgid "Open the catalogue to add the first book."
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:97
+#: src/setup/wizard/Done.tsx:98
 msgid "Open the catalogue"
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:102
+#: src/setup/wizard/Done.tsx:103
 msgid "The settings say under Where files are kept where the files go that you upload: to this server, to Google Drive or to S3 storage."
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:109
+#: src/setup/wizard/Done.tsx:111
 msgid "Do you work with an AI assistant?"
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:118
+#: src/setup/wizard/Done.tsx:120
 msgid "It can take in your books and check their details for you. You can also connect it later, in the settings under Assistants."
 msgstr ""
 
@@ -26955,6 +27250,20 @@ msgstr ""
 
 #: src/setup/wizard/stepNames.ts:15
 msgid "Who looks after it"
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/setup/wizard/WhoseWorkQuestion.tsx:59
+#, js-format
+msgid "The library presents the work of %s. Add a photograph and a biography on their page under Authors."
+msgstr ""
+
+#: src/setup/wizard/WhoseWorkQuestion.tsx:65
+msgid "The library presents nobody in particular."
+msgstr ""
+
+#: src/setup/wizard/WhoseWorkQuestion.tsx:76
+msgid "Whose work is it?"
 msgstr ""
 
 #: src/utils/authorCertainty.ts:12

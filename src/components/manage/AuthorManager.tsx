@@ -5,6 +5,7 @@ import EditAuthorModal from '../modals/EditAuthorModal';
 import MergeAuthorsModal from '../modals/MergeAuthorsModal';
 import Icon from '../Icon';
 import SearchField from '../ui/SearchField';
+import PeopleLookupPanel from '../people-lookup/PeopleLookupPanel';
 import { useSettings } from '../../contexts/SettingsContext';
 import { readEditorSession } from '../../utils/editorSession';
 import { useDebounce } from '../../hooks/useDebounce';
@@ -161,6 +162,14 @@ const AuthorManager = ({
 
     return (
         <div className="space-y-6">
+            {settings.people_lookup === true && (
+                <PeopleLookupPanel
+                    mayStart={settings.can_manage_settings === true}
+                    onChanged={() => {
+                        if (snapshot) read.refresh(snapshot);
+                    }}
+                />
+            )}
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4 fl-bg-surface p-4 rounded-lg border fl-border-border shadow-sm">
                 {/* View Toggles */}
                 <div className="flex fl-bg-sunken p-1 rounded-lg">

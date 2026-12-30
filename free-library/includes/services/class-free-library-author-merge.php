@@ -160,8 +160,12 @@ final class Free_Library_Author_Merge {
 				throw new RuntimeException( 'author_address_update_failed' );
 			}
 
+			$lookups_table = (string) Free_Library_Database::instance()->get_table_name( 'author_lookups' );
 			foreach ( $merge_ids as $source_id ) {
 				$this->move_person( $wpdb, $rel_table, $aliases_table, $authors_table, $primary_id, $authors_by_id[ $source_id ], $make_pseudonyms );
+				if ( false === $wpdb->delete( $lookups_table, array( 'author_id' => $source_id ), array( '%d' ) ) ) {
+					throw new RuntimeException( 'author_lookup_cleanup_failed' );
+				}
 			}
 
 			$synced = $this->sync_item_author_strings( $wpdb, $primary_id );
@@ -366,6 +370,46 @@ final class Free_Library_Author_Merge {
 					);
 				}
 			}
+		}
+		return $this->with_borrowed( $people, $primary_id, $result );
+	}
+
+	/**
+	 * Keep borrowed credits with the photograph or text they belong to.
+	 *
+	 * @param array<int,stdClass> $people     Locked rows.
+	 * @param int                 $primary_id Person who remains.
+	 * @param array<string,mixed> $result     Inherited fields so far.
+	 * @return array<string,mixed>
+	 */
+	private function with_borrowed( array $people, int $primary_id, array $result ): array {
+		$decode = static function ( $raw ): array {
+			$data = is_string( $raw ) && '' !== $raw ? json_decode( $raw, true ) : array();
+			return is_array( $data ) ? $data : array();
+		};
+		$borrowed = $decode( $people[ $primary_id ]->borrowed ?? null );
+		$changed  = false;
+		foreach ( array( 'photo', 'bio' ) as $what ) {
+			foreach ( $result['taken'] as $taken ) {
+				if ( $taken['what'] !== $what || ! isset( $people[ $taken['from'] ] ) ) {
+					continue;
+				}
+				$source = $decode( $people[ $taken['from'] ]->borrowed ?? null );
+				if ( isset( $source[ $what ] ) ) {
+					$borrowed[ $what ] = $source[ $what ];
+					if ( isset( $source['wikidata'] ) && ! isset( $borrowed['wikidata'] ) ) {
+						$borrowed['wikidata'] = $source['wikidata'];
+					}
+					$changed = true;
+				} elseif ( isset( $borrowed[ $what ] ) ) {
+					// It belonged to what stood here before.
+					unset( $borrowed[ $what ] );
+					$changed = true;
+				}
+			}
+		}
+		if ( $changed ) {
+			$result['set']['borrowed'] = wp_json_encode( $borrowed );
 		}
 		return $result;
 	}

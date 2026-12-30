@@ -1,11 +1,20 @@
 import { readAuthorSearchResult, type AuthorSearchResult } from '../../utils/authorRecords';
 import { getAuthorCourses, type AuthorCourse } from '../../utils/authorCourses';
+import {
+    readBioCredit,
+    readPhotoCredit,
+    type BioCredit,
+    type PhotoCredit,
+} from '../people-lookup/people';
 
 export interface AuthorProfileRecord extends Pick<
     AuthorSearchResult,
     'id' | 'name' | 'slug' | 'author_type' | 'photo_url'
 > {
     bio: string;
+    /** Who made what was taken from Wikimedia, and its licence. */
+    photo_credit: PhotoCredit | null;
+    bio_credit: BioCredit | null;
     network_user_link: string;
     network_profile_url: string;
     /** Where else the person is recorded. Empty until editors have confirmed who it is. */
@@ -71,6 +80,8 @@ export function readAuthorProfileRecord(value: unknown, expectedId?: number): Au
         photo_url: identity.photo_url,
         ...(identity.author_type === undefined ? {} : { author_type: identity.author_type }),
         bio: text(value.bio),
+        photo_credit: readPhotoCredit(value.photo_credit),
+        bio_credit: readBioCredit(value.bio_credit),
         network_user_link: link(value.network_user_link),
         network_profile_url: link(value.network_profile_url),
         identifiers: readIdentifiers(value.identifiers),

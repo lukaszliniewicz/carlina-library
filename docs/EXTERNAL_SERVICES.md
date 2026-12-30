@@ -94,6 +94,24 @@ No file, file name, title or site address is sent, and no cover is fetched.
 After the switch is off (`... lookups <source-id> off`) no further identifier is
 sent.
 
+## Photographs and biographies of authors
+
+**Off by default.** An administrator turns the lookup on in **Manage > Settings**.
+Then an editor can look one author up, or an administrator can have all authors
+looked up in the background.
+
+| Service           | Host                                                                   | What starts it                                                     | What is sent                                                                                |
+| ----------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Wikidata          | `www.wikidata.org`                                                     | Looking an author up                                               | The author's name, numbers of entries, the language of the library                          |
+| Open Library      | `openlibrary.org`                                                      | Looking up an author of works with an ISBN                         | Up to three of these ISBNs, and numbers of records there                                    |
+| Wikimedia Commons | `commons.wikimedia.org`, `upload.wikimedia.org`, `thumb.wikimedia.org` | A person was found who has a photograph there, or it is taken over | The name of the file. While somebody chooses, their browser loads the small pictures itself |
+| Wikipedia         | `<language>.wikipedia.org`                                             | A person was found who has an article there                        | The title of the article                                                                    |
+
+With each request go the IP address of the server, and the name and version of
+this program with the address of its project, as Wikimedia asks of programs. The
+address of the site is not sent. A photograph that is taken over is copied into
+the library, so that readers load it from there.
+
 ## A Nextcloud or WebDAV server you connect
 
 A Nextcloud or other WebDAV server can be a source of the library. **Nothing is

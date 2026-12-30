@@ -110,8 +110,11 @@ export default function LibrarySettings({
                 catalogue_paging: values.catalogue_paging,
                 personal_ratings: values.personal_ratings === 'on',
                 own_works: values.own_works === 'on',
+                people_lookup: values.people_lookup === 'on',
                 recommendation_settings: values.recommendation_settings,
                 hide_catalogue_intro: values.hide_catalogue_intro,
+                // Their photograph and text come with the next page. That nobody is presented counts at once.
+                ...(values.presented_person.id === 0 ? { presented_person: null } : {}),
                 ...(values.accounts_here === undefined
                     ? {}
                     : { accounts_here: values.accounts_here === 'on' }),

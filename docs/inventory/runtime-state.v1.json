@@ -1257,6 +1257,19 @@
       },
       {
         "type": "action",
+        "hook": "free_library_authors_merged",
+        "target": null,
+        "callback": "Free_Library_Presented_Person::follow",
+        "priority": 10,
+        "accepted_args": 2,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-presented-person.php",
+          "anchor": "Free_Library_Presented_Person::register_hooks"
+        }
+      },
+      {
+        "type": "action",
         "hook": "delete_option_free_library_catalogue_visibility",
         "target": null,
         "callback": "free_library_invalidate_public_cache",
@@ -4515,6 +4528,16 @@
         "anchor": "Free_Library_Database"
       },
       "ownership": "Who was invited, the hash of each token, what became of it and, in reach, the collections and categories the account is limited to."
+    },
+    {
+      "key": "author_lookups",
+      "suffix": "free_library_author_lookups",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "What was found or taken from Wikimedia for each person, and which suggestions wait to be picked."
     }
   ],
   "options": {
@@ -5284,6 +5307,49 @@
         "path": "free-library/free-library.php",
         "anchor": "Free_Library::init"
       }
+    },
+    "free_library_people_lookup": {
+      "domain": "behavioral_configuration",
+      "type": "string",
+      "sensitivity": "behavioral",
+      "public_exposure": "protected_admin",
+      "legacy_default": "",
+      "allowed_values": [
+        "",
+        "on",
+        "off"
+      ],
+      "source": {
+        "path": "free-library/includes/services/class-free-library-settings-service.php",
+        "anchor": "people_lookup"
+      }
+    },
+    "free_library_people_lookup_stop": {
+      "domain": "behavioral_configuration",
+      "type": "string",
+      "sensitivity": "behavioral",
+      "public_exposure": "protected_admin",
+      "legacy_default": "",
+      "allowed_values": [
+        "",
+        "1"
+      ],
+      "source": {
+        "path": "free-library/includes/core/class-free-library-people-lookup-job-handler.php",
+        "anchor": "free_library_people_lookup_stop"
+      }
+    },
+    "free_library_presented_person": {
+      "domain": "behavioral_configuration",
+      "type": "integer",
+      "sensitivity": "behavioral",
+      "public_exposure": "public_runtime",
+      "legacy_default": 0,
+      "allowed_values": null,
+      "source": {
+        "path": "free-library/includes/services/class-free-library-presented-person.php",
+        "anchor": "free_library_presented_person"
+      }
     }
   },
   "user_meta": [
@@ -5795,6 +5861,11 @@
             "class": "Free_Library_REST_Storage_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
             "anchor": "Free_Library_REST_Storage_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_People_Lookup_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php",
+            "anchor": "Free_Library_REST_People_Lookup_Controller::register_routes"
           }
         ],
         "deferred_route_owner_families": {
@@ -8729,6 +8800,61 @@
             "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
             "anchor": "Free_Library_REST_Storage_Controller::register_routes"
           }
+        },
+        {
+          "route_template": "/authors/(?P<id>\\d+)/lookup",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "look",
+          "permission_callback": "check_editor_admin_caps",
+          "controller": "Free_Library_REST_People_Lookup_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php",
+            "anchor": "Free_Library_REST_People_Lookup_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/authors/(?P<id>\\d+)/lookup",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "dismiss",
+          "permission_callback": "check_editor_admin_caps",
+          "controller": "Free_Library_REST_People_Lookup_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php",
+            "anchor": "Free_Library_REST_People_Lookup_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/authors/(?P<id>\\d+)/lookup/take",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "take",
+          "permission_callback": "check_editor_admin_caps",
+          "controller": "Free_Library_REST_People_Lookup_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php",
+            "anchor": "Free_Library_REST_People_Lookup_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/people-lookup",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "status",
+          "permission_callback": "check_editor_admin_caps",
+          "controller": "Free_Library_REST_People_Lookup_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php",
+            "anchor": "Free_Library_REST_People_Lookup_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/people-lookup",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "control",
+          "permission_callback": "check_admin_caps",
+          "controller": "Free_Library_REST_People_Lookup_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php",
+            "anchor": "Free_Library_REST_People_Lookup_Controller::register_routes"
+          }
         }
       ]
     },
@@ -8967,6 +9093,10 @@
       {
         "class": "Free_Library_REST_Catalogue_Export_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_People_Lookup_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php"
       }
     ],
     "mcp": {
@@ -15574,8 +15704,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 42,
-        "table_mapping_count": 43,
+        "literal_create_table_count": 43,
+        "table_mapping_count": 44,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -15608,6 +15738,7 @@
           "author_aliases",
           "author_identifiers",
           "author_addresses",
+          "author_lookups",
           "item_relations",
           "shared_access",
           "share_notifications",
@@ -15628,6 +15759,7 @@
           "author_aliases",
           "author_identifiers",
           "author_addresses",
+          "author_lookups",
           "terms",
           "term_relationships",
           "comments",

@@ -38,6 +38,7 @@ const provider = (value: unknown): LibrarySettingsSnapshot['status']['drive'] =>
 function values(value: unknown): LibrarySettingsValues {
     const row = record(value);
     const recommendation = record(row.recommendation_settings);
+    const presented = record(row.presented_person);
     return {
         page_id: integer(row.page_id),
         catalogue_visibility: text(row.catalogue_visibility),
@@ -45,6 +46,8 @@ function values(value: unknown): LibrarySettingsValues {
         comments: text(row.comments),
         catalogue_paging: text(row.catalogue_paging),
         personal_ratings: text(row.personal_ratings),
+        people_lookup: text(row.people_lookup),
+        presented_person: { id: integer(presented.id), name: text(presented.name) },
         ...(row.accounts_here === undefined ? {} : { accounts_here: text(row.accounts_here) }),
         ...(row.own_works === undefined ? {} : { own_works: text(row.own_works) }),
         ...(row.invitations_enabled === undefined

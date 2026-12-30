@@ -319,6 +319,12 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-ite
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-folders.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-author-identifiers.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-author-addresses.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-people-lookup-client.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-people-lookup-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-people-photo-fetcher.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-people-lookup.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-presented-person.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-people-lookup-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf-outline-extractor.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-format.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-reader.php';
@@ -369,6 +375,7 @@ add_action( 'plugins_loaded', 'free_library_load_lms_projection_service', 30 );
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-items-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-item-files-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-authors-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-people-lookup-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-taxonomies-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-collections-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-comments-controller.php';
@@ -475,6 +482,7 @@ class Free_Library {
 		Free_Library_Invited_Page::register_hooks();
 		Free_Library_Accounts::register_hooks();
 		Free_Library_Account_Photo::register_hooks();
+		Free_Library_Presented_Person::register_hooks();
 		Free_Library_Reading_Sync::register_hooks();
 		Free_Library_Document_Fingerprints::register_hooks();
 		Free_Library_Contents_Index::register_hooks();
@@ -1727,7 +1735,7 @@ class Free_Library {
 				return;
 			}
 			// People are saved with a certainty, identifiers and former addresses.
-			if ( ! Free_Library_Author_Identifiers::exists() || ! Free_Library_Author_Addresses::exists() ) {
+			if ( ! Free_Library_Author_Identifiers::exists() || ! Free_Library_Author_Addresses::exists() || ! Free_Library_People_Lookup_Store::exists() ) {
 				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
 				error_log( 'Free Library upgrade: the tables of people are incomplete; retrying after a short backoff.' );
 				return;

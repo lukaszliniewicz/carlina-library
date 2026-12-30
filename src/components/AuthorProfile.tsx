@@ -16,6 +16,7 @@ import Icon from './Icon';
 import { EntityPageSkeleton } from './ui/Skeleton';
 import AuthorCourses from './AuthorCourses';
 import AuthorContributions from './contents-entries/AuthorContributions';
+import { BioCreditLine, PhotoCreditLine } from './people-lookup/Credits';
 import { useContentsEntries } from './contents-entries/useContentsEntries';
 import { schemeLabel } from '../utils/authorCertainty';
 import { withoutAuthorCourseRoots } from '../utils/authorCourses';
@@ -29,6 +30,10 @@ import { isLibraryReadSessionError, libraryReadRequest } from '../utils/libraryR
 
 // The editor (and its rich-text dependency) is not needed to read a profile.
 const EditAuthorModal = lazy(() => import('./modals/EditAuthorModal'));
+const PersonLookupDialog = lazy(() => import('./people-lookup/PersonLookupDialog'));
+
+const PROFILE_BUTTON =
+    'fl-bg-surface hover:fl-bg-sunken fl-text-text hover:fl-text-link px-3 py-1.5 rounded-md text-sm font-medium shadow border fl-border-border transition-colors';
 
 const AuthorProfile = () => {
     const settings = useSettings();
@@ -84,6 +89,7 @@ const AuthorProfile = () => {
     const [editIntent, setEditIntent] = useState<{ scope: ProfileScope; authorId: number } | null>(
         null,
     );
+    const [lookingUp, setLookingUp] = useState<ProfileScope | null>(null);
     const isEditModalOpen =
         editIntent?.scope === profileScope && editIntent.authorId === author?.id;
 
@@ -226,16 +232,31 @@ const AuthorProfile = () => {
                 <div className="fl-bg-surface rounded-xl overflow-hidden border fl-border-border shadow-sm relative group">
                     {/* Admin Edit Button */}
                     {isEditorOrAdmin && (
-                        <button
-                            onClick={() => {
-                                if (current())
-                                    setEditIntent({ scope: profileScope, authorId: author.id });
-                            }}
-                            className="absolute top-4 end-4 z-10 fl-bg-surface hover:fl-bg-sunken fl-text-text hover:fl-text-link px-3 py-1.5 rounded-md text-sm font-medium shadow border fl-border-border transition-colors"
-                        >
-                            <Icon name="edit" className="me-1 align-middle" />
-                            {__('Edit Profile', 'free-library')}
-                        </button>
+                        <div className="absolute end-4 top-4 z-10 flex flex-wrap justify-end gap-2">
+                            {settings.people_lookup === true && !author.network_user_link && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (current()) setLookingUp(profileScope);
+                                    }}
+                                    className={PROFILE_BUTTON}
+                                >
+                                    <Icon name="search" className="me-1 align-middle" />
+                                    {__('Look up', 'free-library')}
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (current())
+                                        setEditIntent({ scope: profileScope, authorId: author.id });
+                                }}
+                                className={PROFILE_BUTTON}
+                            >
+                                <Icon name="edit" className="me-1 align-middle" />
+                                {__('Edit Profile', 'free-library')}
+                            </button>
+                        </div>
                     )}
 
                     {/* Banner-like background for visual flair */}
@@ -257,6 +278,11 @@ const AuthorProfile = () => {
                             ) : (
                                 <div className="w-40 h-40 rounded-xl fl-bg-sunken flex items-center justify-center fl-text-muted border-4 fl-border-surface shadow-md">
                                     <Icon name="businessman" className="text-6xl" />
+                                </div>
+                            )}
+                            {author.photo_url && author.photo_credit && (
+                                <div className="max-w-40">
+                                    <PhotoCreditLine credit={author.photo_credit} />
                                 </div>
                             )}
                         </div>
@@ -329,6 +355,9 @@ const AuthorProfile = () => {
                                     dangerouslySetInnerHTML={{ __html: author.bio }}
                                 />
                             )}
+                            {author.bio && author.bio_credit && (
+                                <BioCreditLine credit={author.bio_credit} />
+                            )}
                         </div>
                     </div>
                 </div>
@@ -388,6 +417,17 @@ const AuthorProfile = () => {
                 <AuthorContributions read={contributions} person={author} />
             </div>
 
+            {lookingUp === profileScope && (
+                <Suspense fallback={null}>
+                    <PersonLookupDialog
+                        author={author}
+                        onClose={(changed) => {
+                            setLookingUp(null);
+                            if (changed && current()) setAttempt((previous) => previous + 1);
+                        }}
+                    />
+                </Suspense>
+            )}
             {/* Edit Modal */}
             {isEditModalOpen && (
                 <Suspense fallback={null}>

@@ -103,6 +103,7 @@ class Free_Library_Database {
 			'author_aliases'            => $wpdb->prefix . 'free_library_author_aliases',
 			'author_identifiers'        => $wpdb->prefix . 'free_library_author_identifiers',
 			'author_addresses'          => $wpdb->prefix . 'free_library_author_addresses',
+			'author_lookups'            => $wpdb->prefix . 'free_library_author_lookups',
 			'item_relations'            => $wpdb->prefix . 'free_library_item_relations',
 			'shared_access'             => $wpdb->prefix . 'free_library_shared_access',
 			'share_notifications'       => $wpdb->prefix . 'free_library_share_notifications',
@@ -218,6 +219,7 @@ class Free_Library_Database {
             override_photo TINYINT(1) NOT NULL DEFAULT 0,
             certainty VARCHAR(20) NOT NULL DEFAULT 'printed',
             certainty_note TEXT NULL,
+            borrowed LONGTEXT DEFAULT NULL,
             date_created DATETIME DEFAULT '0000-00-00 00:00:00' NOT NULL,
             date_modified DATETIME DEFAULT '0000-00-00 00:00:00' NOT NULL,
             PRIMARY KEY (id),
@@ -262,6 +264,18 @@ class Free_Library_Database {
             KEY author_id (author_id)
         ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_addresses );
+
+		// What was taken from Wikimedia for a person, and what is still only suggested (ADR-0228).
+		$table_author_lookups = $this->get_table_name( 'author_lookups' );
+		$sql_author_lookups   = "CREATE TABLE $table_author_lookups (
+            author_id BIGINT(20) UNSIGNED NOT NULL,
+            state VARCHAR(20) NOT NULL DEFAULT 'waiting',
+            found LONGTEXT DEFAULT NULL,
+            looked_at DATETIME NOT NULL,
+            try_again_at DATETIME DEFAULT NULL,
+            PRIMARY KEY (author_id)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_author_lookups );
 
 		$table_terms = $this->get_table_name( 'terms' );
 		$sql_terms   = "CREATE TABLE $table_terms (
