@@ -4860,7 +4860,7 @@ msgstr ""
 msgid "The file could not be stored in the bucket. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-bucket-storage.php:751
+#: free-library/includes/services/class-free-library-bucket-storage.php:752
 #: free-library/includes/services/class-free-library-edition-service.php:1179
 msgid "This file is too large."
 msgstr ""
@@ -7692,13 +7692,13 @@ msgid "CARLINA_LIBRARY_SECRETS_KEY in wp-config.php is not a usable key. Replace
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:494
-#: free-library/includes/services/class-free-library-upload-storage.php:377
-#: free-library/includes/services/class-free-library-upload-storage.php:431
+#: free-library/includes/services/class-free-library-upload-storage.php:381
+#: free-library/includes/services/class-free-library-upload-storage.php:435
 msgid "Connecting needs the cURL extension of PHP with TLS support. Ask whoever runs the server to enable it."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:495
-#: free-library/includes/services/class-free-library-upload-storage.php:368
+#: free-library/includes/services/class-free-library-upload-storage.php:372
 msgid "This address is not understood. Give it as it appears in the browser, such as https://cloud.example.org."
 msgstr ""
 
@@ -7707,8 +7707,8 @@ msgid "The password or key would travel unprotected. Give an address that begins
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:497
-#: free-library/includes/services/class-free-library-upload-storage.php:370
-#: free-library/includes/services/class-free-library-upload-storage.php:418
+#: free-library/includes/services/class-free-library-upload-storage.php:374
+#: free-library/includes/services/class-free-library-upload-storage.php:422
 msgid "This address is on a private network. To allow it, add its host name to CARLINA_LIBRARY_ALLOWED_HOSTS in wp-config.php."
 msgstr ""
 
@@ -7717,7 +7717,7 @@ msgid "The server did not answer. Check the address and that the server is up, t
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:499
-#: free-library/includes/services/class-free-library-upload-storage.php:375
+#: free-library/includes/services/class-free-library-upload-storage.php:379
 msgid "The server is busy or under maintenance. Try again in a few minutes."
 msgstr ""
 
@@ -7746,7 +7746,7 @@ msgid "This server cannot send parts of a file, or cannot say whether a file has
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:506
-#: free-library/includes/services/class-free-library-upload-storage.php:223
+#: free-library/includes/services/class-free-library-upload-storage.php:225
 msgid "The connection has expired. Connect again."
 msgstr ""
 
@@ -7759,7 +7759,7 @@ msgid "The connection could not be kept. Connect again; if it goes on, check the
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:509
-#: free-library/includes/services/class-free-library-upload-storage.php:378
+#: free-library/includes/services/class-free-library-upload-storage.php:382
 msgid "This folder is not on the server. Choose another."
 msgstr ""
 
@@ -7788,27 +7788,27 @@ msgid "This address is not understood. Give the address of the storage as your p
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:516
-#: free-library/includes/services/class-free-library-upload-storage.php:420
+#: free-library/includes/services/class-free-library-upload-storage.php:424
 msgid "This is not the name of a bucket. Give it as your provider shows it: small letters, digits, dots and hyphens."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:517
-#: free-library/includes/services/class-free-library-upload-storage.php:423
+#: free-library/includes/services/class-free-library-upload-storage.php:427
 msgid "The access key or the secret cannot be used. Copy both as your provider shows them, without spaces."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:518
-#: free-library/includes/services/class-free-library-upload-storage.php:419
+#: free-library/includes/services/class-free-library-upload-storage.php:423
 msgid "This is not the name of a region. Give it as your provider names it, such as eu-central-1, or leave it out."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:519
-#: free-library/includes/services/class-free-library-upload-storage.php:424
+#: free-library/includes/services/class-free-library-upload-storage.php:428
 msgid "The storage does not know this access key. Check it, or make a new key."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:520
-#: free-library/includes/services/class-free-library-upload-storage.php:425
+#: free-library/includes/services/class-free-library-upload-storage.php:429
 msgid "The secret does not belong to this access key. Copy it again, or make a new key."
 msgstr ""
 
@@ -7825,17 +7825,17 @@ msgid "The storage refused this key. Check that it is active and may list the bu
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:524
-#: free-library/includes/services/class-free-library-upload-storage.php:427
+#: free-library/includes/services/class-free-library-upload-storage.php:431
 msgid "There is no bucket of this name at this address. Check the name and the address."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:525
-#: free-library/includes/services/class-free-library-upload-storage.php:426
+#: free-library/includes/services/class-free-library-upload-storage.php:430
 msgid "The bucket is in another region than the one asked. Give its region as your provider names it."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:526
-#: free-library/includes/services/class-free-library-upload-storage.php:428
+#: free-library/includes/services/class-free-library-upload-storage.php:432
 msgid "The storage refuses requests because the clock of this server is wrong. Ask whoever runs the server to set it, then try again."
 msgstr ""
 
@@ -8411,7 +8411,7 @@ msgid "The library uses either a bucket or a Nextcloud, and a Nextcloud is conne
 msgstr ""
 
 #. translators: %d: number of files.
-#: free-library/includes/services/class-free-library-upload-storage.php:251
+#: free-library/includes/services/class-free-library-upload-storage.php:255
 #, php-format
 msgid "%d file lies in the Nextcloud, so it stays connected. Move or delete it first."
 msgid_plural "%d files lie in the Nextcloud, so it stays connected. Move or delete them first."
@@ -8419,186 +8419,186 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files.
-#: free-library/includes/services/class-free-library-upload-storage.php:253
+#: free-library/includes/services/class-free-library-upload-storage.php:257
 #, php-format
 msgid "%d file lies in the bucket, so it stays connected. Move or delete it first."
 msgid_plural "%d files lie in the bucket, so it stays connected. Move or delete them first."
 msgstr[0] ""
 msgstr[1] ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:365
+#: free-library/includes/services/class-free-library-upload-storage.php:369
 msgid "A Nextcloud needs a key to encrypt its password. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:366
+#: free-library/includes/services/class-free-library-upload-storage.php:370
 msgid "No Nextcloud is connected."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:367
+#: free-library/includes/services/class-free-library-upload-storage.php:371
 msgid "The stored password for the Nextcloud can no longer be read. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:369
+#: free-library/includes/services/class-free-library-upload-storage.php:373
 msgid "The password would travel unprotected. Give an address that begins with https://."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:371
-#: free-library/includes/services/class-free-library-upload-storage.php:422
+#: free-library/includes/services/class-free-library-upload-storage.php:375
+#: free-library/includes/services/class-free-library-upload-storage.php:426
 msgid "This folder name cannot be used."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:372
+#: free-library/includes/services/class-free-library-upload-storage.php:376
 msgid "The server did not accept the login. Connect it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:373
+#: free-library/includes/services/class-free-library-upload-storage.php:377
 msgid "There is no room left in this account. Make room, or have its limit raised."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:374
+#: free-library/includes/services/class-free-library-upload-storage.php:378
 msgid "The server does not take a file of this size. Ask its administrator to raise the limit for uploads."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:376
+#: free-library/includes/services/class-free-library-upload-storage.php:380
 msgid "The server did not answer. Check that it is up, then try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:379
+#: free-library/includes/services/class-free-library-upload-storage.php:383
 msgid "The library may not see what is in this folder. Choose another, or change its permissions."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:380
+#: free-library/includes/services/class-free-library-upload-storage.php:384
 msgid "The library could not write a trial file into this folder. Choose one in which the account may make files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:381
+#: free-library/includes/services/class-free-library-upload-storage.php:385
 msgid "The server did not keep the whole file. Try again; if it goes on, ask its administrator."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:382
+#: free-library/includes/services/class-free-library-upload-storage.php:386
 msgid "The library could not read back its trial file. Try again; if it goes on, ask the server’s administrator."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:383
+#: free-library/includes/services/class-free-library-upload-storage.php:387
 msgid "This server cannot send parts of a file, or does not check whether a file has changed, so the library cannot use it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:384
+#: free-library/includes/services/class-free-library-upload-storage.php:388
 msgid "The library could not delete its trial file. Choose a folder in which the account may delete files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:385
+#: free-library/includes/services/class-free-library-upload-storage.php:389
 msgid "This server hands the file to anyone who asks. Choose a folder that is not open to everybody."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:386
-msgid "The library could not find out whether the folder is private. Try again."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:387
-#: free-library/includes/services/class-free-library-upload-storage.php:439
-msgid "This server could not make a temporary file for the trial."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:388
-#: free-library/includes/services/class-free-library-upload-storage.php:440
-msgid "The settings could not be saved. Try again; if it goes on, check the server’s error log."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:389
-#: free-library/includes/services/class-free-library-upload-storage.php:441
-msgid "Files of the library lie in the present place, so another cannot be set. Move them to this server first."
-msgstr ""
-
 #: free-library/includes/services/class-free-library-upload-storage.php:390
-msgid "There are files in the folder “Carlina Library” here that this library does not know, perhaps those of another one. Choose another folder, so that neither can delete the files of the other."
+msgid "The library could not find out whether the folder is private. Try again."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-upload-storage.php:391
 #: free-library/includes/services/class-free-library-upload-storage.php:443
-msgid "A source reads this folder, and would find the library’s own files there a second time. Choose a folder outside that source."
+msgid "This server could not make a temporary file for the trial."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-upload-storage.php:392
 #: free-library/includes/services/class-free-library-upload-storage.php:444
-msgid "The sources could not be read, so it is not certain that none of them reads this folder. Try again."
+msgid "The settings could not be saved. Try again; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:393
+#: free-library/includes/services/class-free-library-upload-storage.php:445
+msgid "Files of the library lie in the present place, so another cannot be set. Move them to this server first."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-upload-storage.php:394
+msgid "There are files in the folder “Carlina Library” here that this library does not know, perhaps those of another one. Choose another folder, so that neither can delete the files of the other."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:395
+#: free-library/includes/services/class-free-library-upload-storage.php:447
+msgid "A source reads this folder, and would find the library’s own files there a second time. Choose a folder outside that source."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:396
+#: free-library/includes/services/class-free-library-upload-storage.php:448
+msgid "The sources could not be read, so it is not certain that none of them reads this folder. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:398
 msgid "The Nextcloud could not be used. Try again; if it goes on, check the server’s error log."
 msgstr ""
 
 #. translators: %s: name of a region.
-#: free-library/includes/services/class-free-library-upload-storage.php:410
+#: free-library/includes/services/class-free-library-upload-storage.php:414
 #, php-format
 msgid "The bucket is in the region %s. Give that region."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:413
+#: free-library/includes/services/class-free-library-upload-storage.php:417
 msgid "A bucket needs a key to encrypt its secret. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:414
+#: free-library/includes/services/class-free-library-upload-storage.php:418
 msgid "No bucket is connected."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:415
+#: free-library/includes/services/class-free-library-upload-storage.php:419
 msgid "The stored secret of the bucket can no longer be read. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the bucket again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:416
+#: free-library/includes/services/class-free-library-upload-storage.php:420
 msgid "This address is not understood. Give the address of the storage as your provider names it, such as https://s3.eu-central-1.amazonaws.com."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:417
+#: free-library/includes/services/class-free-library-upload-storage.php:421
 msgid "The key would travel unprotected. Give an address that begins with https://."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:421
+#: free-library/includes/services/class-free-library-upload-storage.php:425
 msgid "The bucket cannot be addressed at this address. Check the address and the name."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:429
+#: free-library/includes/services/class-free-library-upload-storage.php:433
 msgid "The storage is busy. Try again in a few minutes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:430
+#: free-library/includes/services/class-free-library-upload-storage.php:434
 msgid "The storage did not answer. Check the address and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:432
+#: free-library/includes/services/class-free-library-upload-storage.php:436
 msgid "This key may not list the files of the bucket. Allow it to list the bucket and to read, write and delete its files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:433
+#: free-library/includes/services/class-free-library-upload-storage.php:437
 msgid "The library could not write a trial file into the bucket. Check that the key may write there."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:434
+#: free-library/includes/services/class-free-library-upload-storage.php:438
 msgid "The library could not read back its trial file. Check that the key may read the files of the bucket."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:435
+#: free-library/includes/services/class-free-library-upload-storage.php:439
 msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the library cannot use it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:436
+#: free-library/includes/services/class-free-library-upload-storage.php:440
 msgid "The library could not delete its trial file. Check that the key may delete files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:437
+#: free-library/includes/services/class-free-library-upload-storage.php:441
 msgid "This bucket hands its files to anyone who asks. Make it private, then connect it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:438
+#: free-library/includes/services/class-free-library-upload-storage.php:442
 msgid "The library could not find out whether the bucket is private. Try again; if it goes on, check the bucket’s settings."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:442
+#: free-library/includes/services/class-free-library-upload-storage.php:446
 msgid "There are files here that this library does not know, perhaps those of another one. Give a folder of its own, so that neither can delete the files of the other."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:446
+#: free-library/includes/services/class-free-library-upload-storage.php:450
 msgid "The bucket could not be used. Try again; if it goes on, check the server’s error log."
 msgstr ""
 
