@@ -4189,7 +4189,7 @@ msgstr ""
 msgid "Cleanup complete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2490
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2491
 msgid "The controlled Library 1.7 migration must be applied before uploading media."
 msgstr ""
 
