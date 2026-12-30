@@ -116,7 +116,8 @@ The next steps, roughly in order:
 7. **Sharing.** Links with a name and an end for people without an account,
    invitations, and comments that can wait for approval or be off. This came
    with 1.7.195. Since 1.7.197 each person can be limited to chosen collections
-   and categories.
+   and categories, and since 1.7.200 the accounts of a small library are looked
+   after in the library.
 8. **Assistants on WordPress's own foundations.** Moving the MCP server onto
    the WordPress Abilities API, if a trial shows it works as well.
 

@@ -7,7 +7,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import DocumentContext from 'react-pdf/dist/DocumentContext.js';
 import LinkService from 'react-pdf/dist/LinkService.js';
 import type { ReaderPdfFile } from '../useReaderPdfFile';
-import { openDjvu, type DjvuDocumentProxy, type DjvuWorkerLike } from './djvuDocument';
+import { openDjvu, type DjvuDocumentProxy, type DjvuWorkerLike } from './openDjvu';
 import { readDjvuFile, wasReported, type LoadProgress } from './djvuSource';
 
 interface Props {
