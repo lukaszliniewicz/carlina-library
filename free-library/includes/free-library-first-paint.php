@@ -61,7 +61,58 @@ function free_library_render_first_paint_person(): string {
 		. ( '' !== $person['lines'] ? '<p>' . esc_html( $person['lines'] ) . '</p>' : '' )
 		// The link to the person's page comes with the application; its line is kept free.
 		. ( $person['page'] ? '<span class="free-library-boot__person-more" aria-hidden="true"></span>' : '' )
+		. ( '' !== $person['lines'] && is_array( $person['bio_credit'] ?? null ) ? free_library_first_paint_bio_credit( $person['bio_credit'] ) : '' )
+		. ( '' !== $person['photo'] && is_array( $person['photo_credit'] ?? null ) ? free_library_first_paint_photo_credit( $person['photo_credit'] ) : '' )
 		. '</div></section>';
+}
+
+/**
+ * Who made the photograph, and under which licence (Credits.tsx).
+ *
+ * @param array<string,mixed> $credit Photograph credit.
+ * @return string Escaped markup.
+ */
+function free_library_first_paint_photo_credit( array $credit ): string {
+	/* translators: 1: who made the photograph, 2: name of a licence, such as "CC BY-SA 4.0". Keep the tags. */
+	return free_library_first_paint_credit( __( 'Photograph: <page>%1$s</page>, <licence>%2$s</licence>', 'free-library' ), '' !== (string) ( $credit['by'] ?? '' ) ? (string) $credit['by'] : 'Wikimedia Commons', $credit );
+}
+
+/**
+ * Which article the text comes from, and under which licence (Credits.tsx).
+ *
+ * @param array<string,mixed> $credit Biography credit.
+ * @return string Escaped markup.
+ */
+function free_library_first_paint_bio_credit( array $credit ): string {
+	$sentence = empty( $credit['changed'] )
+		/* translators: 1: title of an article, 2: name of a licence. Keep the tags. */
+		? __( 'From the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>', 'free-library' )
+		/* translators: 1: title of an article, 2: name of a licence. Keep the tags. */
+		: __( 'Based on the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>', 'free-library' );
+	return free_library_first_paint_credit( $sentence, (string) ( $credit['title'] ?? '' ), $credit );
+}
+
+/**
+ * A credit with its two links.
+ *
+ * @param string              $sentence Translated sentence with the tags page and licence.
+ * @param string              $name     Maker or article.
+ * @param array<string,mixed> $credit   Credit with the addresses.
+ * @return string Escaped markup.
+ */
+function free_library_first_paint_credit( string $sentence, string $name, array $credit ): string {
+	// Names go into a sentence with tags of its own, so they bring none.
+	$plain = static fn( string $value ): string => str_replace( array( '<', '>' ), '', $value );
+	$line  = esc_html( sprintf( $sentence, $plain( $name ), $plain( (string) ( $credit['licence'] ?? '' ) ) ) );
+	foreach ( array( 'page' => 'page', 'licence' => 'licence_url' ) as $tag => $field ) {
+		$to   = esc_url( (string) ( $credit[ $field ] ?? '' ) );
+		$line = str_replace(
+			array( "&lt;{$tag}&gt;", "&lt;/{$tag}&gt;" ),
+			'' !== $to ? array( '<a href="' . $to . '" target="_blank" rel="noopener noreferrer">', '</a>' ) : '',
+			$line
+		);
+	}
+	return '<small class="free-library-boot__person-credit">' . $line . '</small>';
 }
 
 /**

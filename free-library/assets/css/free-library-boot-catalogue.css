@@ -79,6 +79,15 @@
     display: block;
     height: 1.5rem;
 }
+.free-library-boot__person-credit {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+.free-library-boot__person-credit + .free-library-boot__person-credit {
+    margin-top: 0.5rem;
+}
 @media (max-width: 40rem) {
     .free-library-boot__person {
         gap: 1rem;

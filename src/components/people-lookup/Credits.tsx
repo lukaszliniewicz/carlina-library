@@ -12,17 +12,24 @@ const Out = ({ to, children }: { to: string; children?: string }) =>
         <>{children}</>
     );
 
+const photoSentence = (credit: PhotoCredit): string =>
+    sprintf(
+        /* translators: 1: who made the photograph, 2: name of a licence, such as "CC BY-SA 4.0". Keep the tags. */
+        __('Photograph: <page>%1$s</page>, <licence>%2$s</licence>', 'free-library'),
+        plain(credit.by || 'Wikimedia Commons'),
+        plain(credit.licence),
+    );
+
+/** The same without links, for a small picture that leads to the page with the links. */
+export const photoCreditWords = (credit: PhotoCredit): string =>
+    photoSentence(credit).replace(/<\/?(?:page|licence)>/g, '');
+
 export const PhotoCreditLine = ({ credit }: { credit: PhotoCredit }) => (
     <p className="mb-0 mt-2 break-words text-xs fl-text-muted">
-        {createInterpolateElement(
-            sprintf(
-                /* translators: 1: who made the photograph, 2: name of a licence, such as "CC BY-SA 4.0". Keep the tags. */
-                __('Photograph: <page>%1$s</page>, <licence>%2$s</licence>', 'free-library'),
-                plain(credit.by || 'Wikimedia Commons'),
-                plain(credit.licence),
-            ),
-            { page: <Out to={credit.page} />, licence: <Out to={credit.licence_url} /> },
-        )}
+        {createInterpolateElement(photoSentence(credit), {
+            page: <Out to={credit.page} />,
+            licence: <Out to={credit.licence_url} />,
+        })}
     </p>
 );
 

@@ -809,7 +809,7 @@ class Free_Library_Router {
 					}
 					$free_library_current_entity = array(
 						'type' => 'author',
-						'data' => $author,
+						'data' => self::author_as_shown( $author ),
 					);
 					$entity_found                = true;
 				}
@@ -3134,6 +3134,27 @@ class Free_Library_Router {
 		}
 		$same_as = array_column( Free_Library_Author_Identifiers::published( 'confirmed', $identifiers[ $author_id ] ?? array() ), 'url' );
 		return array() === $same_as ? null : $same_as;
+	}
+
+	/**
+	 * An author without what their page does not show. Whoever is linked to an account shows what the account says, and an
+	 * earlier text or photograph of the library is no matter for the description, for previews or for the page without scripts.
+	 *
+	 * @param array<string,mixed> $author Stored row.
+	 * @return array<string,mixed>
+	 */
+	public static function author_as_shown( array $author ): array {
+		if ( 'custom' === ( $author['author_type'] ?? '' ) ) {
+			return $author;
+		}
+		if ( empty( $author['override_bio'] ) ) {
+			$author['bio'] = '';
+		}
+		if ( empty( $author['override_photo'] ) ) {
+			$author['photo_path']    = '';
+			$author['og_photo_path'] = '';
+		}
+		return $author;
 	}
 
 	/**

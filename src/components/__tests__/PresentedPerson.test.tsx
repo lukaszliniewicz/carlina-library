@@ -78,6 +78,10 @@ test("the photograph stands beside the library's name, and is not read out twice
     const bar = drawn(PERSON, <LibraryName />);
     expect(bar.querySelector('a')?.textContent).toBe('Example shelf');
     expect(bar.querySelector('img')?.getAttribute('alt')).toBe('');
+    // The name leads to the page with the links. Until then the picture says whose it is.
+    expect(bar.querySelector('img')?.title).toBe(
+        `Photograph: ${PERSON.photo_credit.by}, ${PERSON.photo_credit.licence}`,
+    );
     expect(drawn(null, <LibraryName />).querySelector('img')).toBeNull();
 });
 

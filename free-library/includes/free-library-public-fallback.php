@@ -133,7 +133,8 @@ function free_library_public_fallback_data( $route, $entity ) {
 				$credits     = ( new Free_Library_People_Lookup() )->credits( (int) ( $author['id'] ?? 0 ) );
 				$credit_line = Free_Library_People_Lookup::credit_line( $credits['bio_credit'] ?? null );
 			}
-			$data['summary'] = trim( wp_strip_all_tags( stripslashes( $bio ) ) );
+			// Its slashes go when it is printed.
+			$data['summary'] = trim( wp_strip_all_tags( $bio ) );
 			$data['credit']  = $credit_line;
 		} elseif ( 'collections' === $route ) {
 			$data['title'] = __( 'Collections', 'free-library' );

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useSettings } from '../contexts/SettingsContext';
 import { useLibraryPresentation } from '../hooks/useLibraryPresentation';
+import { photoCreditWords } from './people-lookup/Credits';
 
 const look = 'free-library-site-name fl-text-text hover:fl-text-link';
 
@@ -14,12 +15,14 @@ const LibraryName = ({ catalogue }: { catalogue?: string | undefined }) => {
     const { name, lang } = useLibraryPresentation();
     if (settings.name_in_bar !== true) return null;
     const photo = settings.presented_person?.photo;
+    const credit = settings.presented_person?.photo_credit;
     const shown = (
         <>
             {photo && (
                 <img
                     src={photo}
                     alt=""
+                    {...(credit && { title: photoCreditWords(credit) })}
                     width={32}
                     height={32}
                     className="free-library-site-photo"

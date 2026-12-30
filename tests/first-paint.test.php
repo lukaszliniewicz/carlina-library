@@ -596,6 +596,24 @@ $drawn                         = free_library_render_first_paint_person();
 first_paint_assert( false !== strpos( $drawn, '<h2>Mara &lt;Lind&gt;</h2><p>She wrote about rivers &amp; &lt;/p&gt;seas.</p>' ) && false !== strpos( $drawn, esc_url( $person['photo'] ) ) && false !== strpos( $drawn, 'free-library-boot__person-more' ), 'Name and text are printed as text, with room for the link.' );
 $catalogue = free_library_render_boot_placeholder( $fallback, false, 'catalogue', free_library_first_paint_catalogue() );
 first_paint_assert( false === strpos( $nobody, '<section class="free-library-boot__person">' ) && 1 === substr_count( $catalogue, '<section class="free-library-boot__person">' ), 'The person stands once above the works, and nobody leaves nothing.' );
+$GLOBALS['first_paint_person'] = $person + array(
+	'photo_credit' => array(
+		'by'          => 'Ben </page> & Co',
+		'licence'     => 'CC BY-SA 4.0',
+		'licence_url' => 'https://licence.invalid/by-sa',
+		'page'        => 'https://commons.invalid/file',
+	),
+	'bio_credit'   => array(
+		'title'       => 'Mara Lind',
+		'licence'     => 'CC BY-SA 4.0',
+		'licence_url' => '',
+		'page'        => 'https://articles.invalid/mara',
+		'changed'     => true,
+	),
+);
+$credited                      = free_library_render_first_paint_person();
+first_paint_assert( false !== strpos( $credited, 'Photograph: <a href="https://commons.invalid/file" target="_blank" rel="noopener noreferrer">Ben /page &amp; Co</a>, <a href="https://licence.invalid/by-sa" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></small>' ) && false !== strpos( $credited, 'Based on the article <a href="https://articles.invalid/mara" target="_blank" rel="noopener noreferrer">Mara Lind</a> in Wikipedia, CC BY-SA 4.0</small>' ), 'What was taken over names its maker and licence from the first moment.' );
+first_paint_assert( false === strpos( $drawn, '<small' ), 'What is the library\'s own names nobody.' );
 $GLOBALS['first_paint_person'] = array( 'photo' => '', 'page' => false ) + $person;
 first_paint_assert( false === strpos( free_library_render_first_paint_person(), '<img' ) && false === strpos( free_library_render_first_paint_person(), 'person-more' ), 'Without a photograph or a page neither has a place.' );
 $GLOBALS['first_paint_person'] = array( 'photo' => '', 'lines' => '' ) + $person;
