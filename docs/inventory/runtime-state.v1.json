@@ -1244,6 +1244,19 @@
       },
       {
         "type": "action",
+        "hook": "user_register",
+        "target": null,
+        "callback": "dynamic:$note",
+        "priority": 0,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-accounts.php",
+          "anchor": "Free_Library_Accounts::make"
+        }
+      },
+      {
+        "type": "action",
         "hook": "delete_option_free_library_catalogue_visibility",
         "target": null,
         "callback": "free_library_invalidate_public_cache",
