@@ -9785,17 +9785,9 @@ msgstr "Opgeslagen markering"
 msgid "Note for selected passage"
 msgstr "Notitie bij de geselecteerde passage"
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:231
-msgid "Add context to this highlight…"
-msgstr "Context aan deze markering toevoegen…"
-
 #: src/components/reader/ReaderSelectionToolbar.tsx:232
 msgid "Annotation for selected text"
 msgstr "Annotatie bij de geselecteerde tekst"
-
-#: src/components/reader/ReaderSelectionToolbar.tsx:233
-msgid "Save annotated highlight"
-msgstr "Markering met notitie opslaan"
 
 #: src/components/reader/ReaderSelectionToolbar.tsx:241
 msgid "Selected text actions"

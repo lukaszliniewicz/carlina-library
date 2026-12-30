@@ -17,7 +17,8 @@ import type { ReaderContentEntry, ReaderLocationState } from './readerNavigation
 import { useReaderAnnotationDraft, type ReaderDraftIsCurrent } from './useReaderAnnotationDraft';
 import { useCopyFeedback } from '../../hooks/useCopyFeedback';
 import { citationHtmlToText } from '../../utils/citationText';
-import { getReaderNotePlainText, ReaderNoteComposer, ReaderNoteContent } from './ReaderNote';
+import { ReaderNoteComposer, ReaderNoteContent } from './ReaderNote';
+import { getReaderNotePlainText } from './readerNoteText';
 import { ReaderOverlayPanel } from './ReaderOverlayPanel';
 import { useReaderDismissal } from './useReaderDismissal';
 import { ReaderNoteDismissContext, useReaderNoteDismissGuard } from './ReaderNoteDismiss';

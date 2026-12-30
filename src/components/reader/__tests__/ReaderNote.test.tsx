@@ -1,16 +1,20 @@
-import { act, useState } from 'react';
+import { act, createRef, useState, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
-import {
-    applyReaderNoteFormat,
-    getReaderNotePlainText,
-    ReaderNoteComposer,
-    ReaderNoteContent,
-} from '../ReaderNote';
+import { afterEach, beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globals';
+import type { Editor } from '@tiptap/react';
+import { ReaderNoteComposer, ReaderNoteContent } from '../ReaderNote';
+import { loadReaderNoteField, type ReaderNoteFieldHandle } from '../readerNoteField';
 
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
 
 let roots: Root[] = [];
+
+beforeAll(async () => {
+    // What a page without a layout does not have, and the field asks for.
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+    Range.prototype.getBoundingClientRect = () => new DOMRect();
+    await loadReaderNoteField();
+});
 
 beforeEach(() => {
     document.body.replaceChildren();
@@ -33,9 +37,53 @@ const mount = (element: JSX.Element) => {
 };
 
 const noteInput = (host: HTMLDivElement) => {
-    const textarea = host.querySelector('textarea');
-    if (!textarea) throw new Error('Expected a note input');
-    return textarea;
+    const field = host.querySelector<HTMLElement & { editor: Editor }>('[contenteditable="true"]');
+    if (!field) throw new Error('Expected a note input');
+    return field;
+};
+
+const press = (field: HTMLElement, key: string, more: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more });
+    act(() => {
+        field.dispatchEvent(event);
+    });
+    return event;
+};
+
+const write = (field: ReturnType<typeof noteInput>, text: string) =>
+    act(() => {
+        field.editor.commands.insertContent(text);
+    });
+
+const button = (host: HTMLElement, name: string) => {
+    const found = [...host.querySelectorAll('button')].find(
+        (one) => (one.getAttribute('aria-label') ?? one.textContent?.trim()) === name,
+    );
+    if (!found) throw new Error(`Expected the button ${name}`);
+    return found;
+};
+
+/** A form that keeps its text, and says what it is. */
+const mountNote = (
+    initial: string,
+    props: Partial<ComponentProps<typeof ReaderNoteComposer>> = {},
+) => {
+    const kept = { value: initial };
+    const Harness = () => {
+        const [value, setValue] = useState(initial);
+        kept.value = value;
+        return (
+            <ReaderNoteComposer
+                value={value}
+                onChange={setValue}
+                onSubmit={() => undefined}
+                onCancel={() => undefined}
+                {...props}
+            />
+        );
+    };
+    const host = mount(<Harness />);
+    return { host, kept, field: noteInput(host) };
 };
 
 describe('Reader notes', () => {
@@ -67,56 +115,17 @@ describe('Reader notes', () => {
             />,
         );
         const cancel = Array.from(host.querySelectorAll('button')).find(
-            (button) => button.textContent?.trim() === 'Cancel',
+            (one) => one.textContent?.trim() === 'Cancel',
         );
         act(() => cancel!.click());
         expect(onCancel).not.toHaveBeenCalled();
         expect(host.textContent).toContain('Discard your changes?');
     });
 
-    test('formats selected text and whole selected lines predictably', () => {
-        expect(applyReaderNoteFormat('plain text', 6, 10, 'bold')).toEqual({
-            value: 'plain **text**',
-            selectionStart: 8,
-            selectionEnd: 12,
-        });
-        expect(applyReaderNoteFormat('first\nsecond', 0, 12, 'numbered-list').value).toBe(
-            '1. first\n2. second',
-        );
-        expect(applyReaderNoteFormat('', 0, 0, 'bullet-list')).toEqual({
-            value: '- ',
-            selectionStart: 2,
-            selectionEnd: 2,
-        });
-        expect(getReaderNotePlainText('**Plan**\n- first\n- *second*')).toBe(
-            'Plan\n• first\n• second',
-        );
-    });
-
-    test('wraps each selected line separately so multi-line emphasis renders', () => {
-        expect(applyReaderNoteFormat('first\nsecond', 0, 12, 'bold')).toEqual({
-            value: '**first**\n**second**',
-            selectionStart: 0,
-            selectionEnd: 20,
-        });
-        const host = mount(<ReaderNoteContent value={'**first**\n**second**'} />);
-        expect(Array.from(host.querySelectorAll('strong')).map((node) => node.textContent)).toEqual(
-            ['first', 'second'],
-        );
-    });
-
     test('keeps the first number of a numbered note list', () => {
         const host = mount(<ReaderNoteContent value={'1984. Great year'} />);
         expect(host.querySelector('ol')?.getAttribute('start')).toBe('1984');
         expect(host.querySelector('li')?.textContent).toBe('Great year');
-    });
-
-    test('formats the first empty line without consuming or duplicating the following line', () => {
-        expect(applyReaderNoteFormat('\nexisting', 0, 0, 'bullet-list')).toEqual({
-            value: '- \nexisting',
-            selectionStart: 2,
-            selectionEnd: 2,
-        });
     });
 
     test('keeps mixed block boundaries and unrecognized list-like text literal', () => {
@@ -145,238 +154,275 @@ describe('Reader notes', () => {
         expect(host.querySelector('img')).toBeNull();
     });
 
-    test.each<[string, string, string]>([
-        ['\t+ first', '\t+ first\n\t+ ', '\t+ first\n'],
-        [' 09) topic', ' 09) topic\n 10) ', ' 09) topic\n'],
-        ['2. topic', '2. topic\n3. ', '2. topic\n'],
-    ])('continues and terminates the current marker for %s', (initial, continued, ended) => {
-        const onSubmit = jest.fn();
-        const Harness = () => {
-            const [value, setValue] = useState(initial);
-            return (
-                <ReaderNoteComposer
-                    value={value}
-                    onChange={setValue}
-                    onSubmit={onSubmit}
-                    onCancel={() => undefined}
-                />
-            );
-        };
-        const textarea = noteInput(mount(<Harness />));
-        for (const expected of [continued, ended]) {
-            textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-            act(() =>
-                textarea.dispatchEvent(
-                    new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
-                ),
-            );
-            expect(textarea.value).toBe(expected);
-        }
-        expect(onSubmit).not.toHaveBeenCalled();
-    });
-
-    test('restores focus and the selected text after formatting', () => {
-        const frames: FrameRequestCallback[] = [];
-        jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
-            frames.push(callback);
-            return frames.length;
-        });
-        const Harness = () => {
-            const [value, setValue] = useState('plain text');
-            return (
-                <ReaderNoteComposer
-                    value={value}
-                    onChange={setValue}
-                    onSubmit={() => undefined}
-                    onCancel={() => undefined}
-                />
-            );
-        };
-        const host = mount(<Harness />);
-        const textarea = noteInput(host);
-        textarea.focus();
-        textarea.setSelectionRange(6, 10);
-        const bold = host.querySelector<HTMLButtonElement>('button[aria-label="Bold"]');
-        if (!bold) throw new Error('Expected the bold control');
-        act(() => bold.click());
-        act(() => frames.forEach((callback) => callback(0)));
-        expect(textarea.value).toBe('plain **text**');
-        expect(textarea.ownerDocument.activeElement).toBe(textarea);
-        expect([textarea.selectionStart, textarea.selectionEnd]).toEqual([8, 12]);
-    });
-
-    test('Enter starts a new line and continues a list; Ctrl+Enter saves', () => {
-        const onSubmit = jest.fn();
-        const Harness = () => {
-            const [value, setValue] = useState('- first');
-            return (
-                <ReaderNoteComposer
-                    value={value}
-                    onChange={setValue}
-                    onSubmit={onSubmit}
-                    onCancel={() => undefined}
-                />
-            );
-        };
-        const host = mount(<Harness />);
-        const textarea = noteInput(host);
-        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-
-        act(() =>
-            textarea.dispatchEvent(
-                new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
-            ),
+    test('shows the words as they will look, and no signs', () => {
+        const { field } = mountNote(
+            'A **bold** and *quiet* note\n\n- first\n- ***second***\n5. five',
         );
-        expect(textarea.value).toBe('- first\n- ');
-        expect(onSubmit).not.toHaveBeenCalled();
+        expect(field.querySelector('strong')?.textContent).toBe('bold');
+        expect(field.querySelector('em')?.textContent).toBe('quiet');
+        expect([...field.querySelectorAll('ul li')].map((item) => item.textContent)).toEqual([
+            'first',
+            'second',
+        ]);
+        expect(field.querySelector('ol')?.getAttribute('start')).toBe('5');
+        expect(field.textContent).not.toContain('*');
+        expect(field.getAttribute('role')).toBe('textbox');
+        expect(field.getAttribute('aria-label')).toBe('Note');
+    });
 
+    test('opening a note changes nothing, and a change that is taken back is none', () => {
+        const onCancel = jest.fn();
+        const { host, kept, field } = mountNote('+ one\n1) two ', { onCancel });
+        expect(kept.value).toBe('+ one\n1) two ');
+        write(field, ' and more');
+        expect(kept.value).toContain('and more');
         act(() => {
-            textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-            textarea.dispatchEvent(
-                new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
-            );
+            field.editor.commands.undo();
         });
-        expect(textarea.value).toBe('- first\n');
+        expect(kept.value).toBe('- one\n1. two');
+        act(() => button(host, 'Cancel').click());
+        expect(onCancel).toHaveBeenCalledTimes(1);
+    });
 
-        // A plain Enter no longer submits: it is left to the textarea.
-        const plainEnter = new KeyboardEvent('keydown', {
-            key: 'Enter',
-            bubbles: true,
-            cancelable: true,
+    test('the buttons format what is marked, and say what is on', () => {
+        const { host, kept, field } = mountNote('plain text');
+        expect(button(host, 'Bold').getAttribute('aria-pressed')).toBe('false');
+        act(() => {
+            field.editor.commands.setTextSelection({ from: 7, to: 11 });
         });
-        act(() => textarea.dispatchEvent(plainEnter));
-        expect(plainEnter.defaultPrevented).toBe(false);
+        act(() => button(host, 'Bold').click());
+        expect(kept.value).toBe('plain **text**');
+        expect(button(host, 'Bold').getAttribute('aria-pressed')).toBe('true');
+        act(() => button(host, 'Italic').click());
+        expect(kept.value).toBe('plain ***text***');
+        act(() => button(host, 'Bold').click());
+        act(() => button(host, 'Numbered list').click());
+        expect(kept.value).toBe('1. plain *text*');
+        act(() => button(host, 'Bulleted list').click());
+        expect(kept.value).toBe('- plain *text*');
+        act(() => button(host, 'Bulleted list').click());
+        expect(kept.value).toBe('plain *text*');
+    });
+
+    test('Enter goes on with a list, and ends it on an empty line; Ctrl+Enter saves', () => {
+        const onSubmit = jest.fn();
+        const { host, kept, field } = mountNote('2. first', { onSubmit });
+        act(() => {
+            field.editor.commands.focus('end');
+        });
+        press(field, 'Enter');
+        write(field, 'second');
+        expect(kept.value).toBe('2. first\n3. second');
+        press(field, 'Enter');
+        press(field, 'Enter');
+        write(field, 'after');
+        expect(kept.value).toBe('2. first\n3. second\nafter');
+        press(field, 'Enter');
+        write(field, 'next');
+        expect(kept.value).toBe('2. first\n3. second\nafter\nnext');
         expect(onSubmit).not.toHaveBeenCalled();
-
-        act(() =>
-            textarea.dispatchEvent(
-                new KeyboardEvent('keydown', {
-                    key: 'Enter',
-                    ctrlKey: true,
-                    bubbles: true,
-                    cancelable: true,
-                }),
-            ),
-        );
+        press(field, 'Enter', { ctrlKey: true });
         expect(onSubmit).toHaveBeenCalledTimes(1);
         expect(host.textContent).toMatch(/Enter to save/);
     });
 
-    test('dirty text asks before discarding; unchanged text closes at once', () => {
-        const onCancel = jest.fn();
-        const Harness = () => {
-            const [value, setValue] = useState('Saved words');
-            return (
-                <ReaderNoteComposer
-                    value={value}
-                    onChange={setValue}
-                    onSubmit={() => undefined}
-                    onCancel={onCancel}
-                />
-            );
-        };
-        const host = mount(<Harness />);
-        const textarea = noteInput(host);
-        const cancelButton = () =>
-            [...host.querySelectorAll('button')].find((button) => button.textContent === 'Cancel')!;
-
-        // Unchanged: closes immediately, no confirmation.
-        act(() => cancelButton().click());
-        expect(onCancel).toHaveBeenCalledTimes(1);
-        expect(host.textContent).not.toContain('Discard your changes?');
-        onCancel.mockClear();
-
-        // Changed: inline confirmation instead of cancelling.
+    test('Shift+Enter begins a line as well', () => {
+        const { field, kept } = mountNote('one');
         act(() => {
-            textarea.focus();
-            // Simulate typing by replacing the value through the controlled harness is
-            // awkward here, so drive it through the textarea's own input event path.
-            const setter = Object.getOwnPropertyDescriptor(
-                Object.getPrototypeOf(textarea),
-                'value',
-            )?.set;
-            setter?.call(textarea, 'Edited words');
-            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            field.editor.commands.focus('end');
         });
-        act(() => cancelButton().click());
-        expect(onCancel).not.toHaveBeenCalled();
-        expect(host.textContent).toContain('Discard your changes?');
-
-        act(() =>
-            [...host.querySelectorAll('button')]
-                .find((button) => button.textContent === 'Keep editing')!
-                .click(),
-        );
-        expect(host.textContent).not.toContain('Discard your changes?');
-        expect(textarea.ownerDocument.activeElement).toBe(textarea);
-
-        act(() => cancelButton().click());
-        expect(host.textContent).toContain('Discard your changes?');
-        act(() =>
-            [...host.querySelectorAll('button')]
-                .find((button) => button.textContent === 'Discard')!
-                .click(),
-        );
-        expect(onCancel).toHaveBeenCalledTimes(1);
+        press(field, 'Enter', { shiftKey: true });
+        write(field, 'two');
+        expect(kept.value).toBe('one\ntwo');
     });
 
-    test('Keep editing leaves the note open and never submits the form', () => {
-        const onSubmit = jest.fn();
+    /** Puts the cursor before or behind these words. */
+    const goTo = (field: ReturnType<typeof noteInput>, words: string, end = false) =>
+        act(() => {
+            let at = -1;
+            field.editor.state.doc.descendants((node, position) => {
+                if (node.isText && node.text === words) at = position;
+            });
+            field.editor.commands.setTextSelection(at + (end ? words.length : 0));
+        });
+
+    test.each<[string, string, string, string[]]>([
+        [
+            'Backspace',
+            '- one\n- two\n- three',
+            'two',
+            ['- one\ntwo\n- three', '- onetwo\n- three', '- ontwo\n- three'],
+        ],
+        ['Backspace', '- one\n- two\nafter', 'after', ['- one\n- twoafter']],
+        ['Backspace', '4. one\n5. two\n6. three', 'two', ['4. one\ntwo\n6. three']],
+        ['Backspace', 'zero\n- one', 'one', ['zero\none', 'zeroone']],
+        ['Backspace', '- one', 'one', ['one', 'one']],
+    ])(
+        '%s at the start of a line in %j takes no more than it should',
+        (key, note, words, steps) => {
+            const { field, kept } = mountNote(note);
+            goTo(field, words);
+            const seen = steps.map(() => {
+                press(field, key);
+                return kept.value;
+            });
+            // The browser takes single letters away, and there is none here.
+            expect(seen.slice(0, 2)).toEqual(steps.slice(0, 2));
+        },
+    );
+
+    test.each<[string, string, string]>([
+        ['- one\n- two\n- three', 'one', '- onetwo\n- three'],
+        ['zero\n5. one\n6. two', 'zero', 'zeroone\n6. two'],
+        ['zero\n- one', 'zero', 'zeroone'],
+        ['- one\nafter\nmore', 'one', '- oneafter\nmore'],
+        ['one\ntwo', 'two', 'one\ntwo'],
+    ])('Delete at the end of a line in %j brings up the next one', (note, words, after) => {
+        const { field, kept } = mountNote(note);
+        goTo(field, words, true);
+        press(field, 'Delete');
+        expect(kept.value).toBe(after);
+        write(field, '!');
+        expect(kept.value).toContain(`${words}!`);
+    });
+
+    test('numbers and steps stay as they are when something else changes', () => {
+        const note = '24. Dezember\n31. Dezember\n007. James\n- one\n  - under it';
+        const { host, field, kept } = mountNote(`${note}\nend`);
+        goTo(field, 'end', true);
+        write(field, '!');
+        expect(kept.value).toBe(`${note}\nend!`);
+        goTo(field, 'one');
+        act(() => button(host, 'Bulleted list').click());
+        expect(kept.value).toBe('24. Dezember\n31. Dezember\n007. James\none\n  - under it\nend!');
+    });
+
+    test('Ctrl+Enter saves the letter that was typed just before it', () => {
+        const saved: string[] = [];
         const Harness = () => {
             const [value, setValue] = useState('');
             return (
                 <ReaderNoteComposer
                     value={value}
                     onChange={setValue}
-                    onSubmit={onSubmit}
+                    onSubmit={() => saved.push(value)}
                     onCancel={() => undefined}
                 />
             );
         };
-        const host = mount(<Harness />);
-        const textarea = noteInput(host);
+        const field = noteInput(mount(<Harness />));
         act(() => {
-            const setter = Object.getOwnPropertyDescriptor(
-                HTMLTextAreaElement.prototype,
-                'value',
-            )?.set;
-            setter?.call(textarea, 'Draft');
-            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            field.editor.commands.insertContent('one');
+            field.editor.commands.insertContent('s');
+            field.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }),
+            );
         });
-        const findButton = (label: string) =>
-            [...host.querySelectorAll('button')].find((button) => button.textContent === label)!;
-        act(() => findButton('Cancel').click());
+        expect(saved).toEqual(['ones']);
+    });
+
+    test('what is said goes behind the marked words, also into a list', async () => {
+        const Field = await loadReaderNoteField();
+        const handle = createRef<ReaderNoteFieldHandle>();
+        const told: string[] = [];
+        const host = mount(
+            <Field
+                ref={handle}
+                value={'- one **two**\n- three.'}
+                onChange={(value) => told.push(value)}
+                onSubmit={() => undefined}
+                onEscape={() => undefined}
+                focusOnMount={false}
+                placeholder=""
+                ariaLabel="Note"
+                className=""
+            />,
+        );
+        const field = noteInput(host);
+        act(() => {
+            field.editor.commands.setTextSelection({ from: 3, to: 6 });
+        });
+        act(() => handle.current?.speak(' and a half '));
+        expect(told.pop()).toBe('- one and a half **two**\n- three.');
+        act(() => {
+            field.editor.commands.selectAll();
+        });
+        act(() => handle.current?.speak('Four.\nFive.'));
+        expect(told.pop()).toBe('- one and a half **two**\n- three. Four. Five.');
+    });
+
+    test('Tab leaves the field, also from a list', () => {
+        const { field, kept } = mountNote('- one\n- two');
+        act(() => {
+            field.editor.commands.focus('end');
+        });
+        expect(press(field, 'Tab').defaultPrevented).toBe(false);
+        expect(kept.value).toBe('- one\n- two');
+    });
+
+    test('a word that is still being chosen keeps Escape and Enter for itself', () => {
+        const onCancel = jest.fn();
+        const onSubmit = jest.fn();
+        const { field } = mountNote('', { onCancel, onSubmit });
+        press(field, 'Escape', { isComposing: true });
+        press(field, 'Enter', { isComposing: true, ctrlKey: true });
+        expect(onCancel).not.toHaveBeenCalled();
+        expect(onSubmit).not.toHaveBeenCalled();
+        press(field, 'Escape');
+        expect(onCancel).toHaveBeenCalledTimes(1);
+    });
+
+    test('dirty text asks before discarding; Keep editing goes back to the text', () => {
+        const onCancel = jest.fn();
+        const onSubmit = jest.fn();
+        const { host, field } = mountNote('Saved words', { onCancel, onSubmit });
+        write(field, 'Edited ');
+        act(() => button(host, 'Cancel').click());
+        expect(onCancel).not.toHaveBeenCalled();
         expect(host.textContent).toContain('Discard your changes?');
-        const keep = findButton('Keep editing');
+
+        const keep = button(host, 'Keep editing');
         act(() => keep.click());
         expect(host.textContent).not.toContain('Discard your changes?');
         expect(onSubmit).not.toHaveBeenCalled();
-        expect(host.querySelector('textarea')).toBe(textarea);
+        expect(noteInput(host)).toBe(field);
         // The prompt button is replaced, not reused as the submit button.
-        expect(findButton('Save note')).not.toBe(keep);
+        expect(button(host, 'Save note')).not.toBe(keep);
+
+        act(() => button(host, 'Cancel').click());
+        act(() => button(host, 'Discard').click());
+        expect(onCancel).toHaveBeenCalledTimes(1);
     });
 
-    test('Escape with unchanged text closes at once', () => {
-        const onCancel = jest.fn();
-        const Harness = () => {
-            const [value, setValue] = useState('');
-            return (
-                <ReaderNoteComposer
-                    value={value}
-                    onChange={setValue}
-                    onSubmit={() => undefined}
-                    onCancel={onCancel}
-                />
-            );
+    test('an answer of the form that comes late does not undo what was written since', () => {
+        const told: string[] = [];
+        const props = {
+            onChange: (value: string) => told.push(value),
+            onSubmit: () => undefined,
+            onCancel: () => undefined,
         };
-        const host = mount(<Harness />);
-        const textarea = noteInput(host);
-        act(() =>
-            textarea.dispatchEvent(
-                new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
-            ),
-        );
-        expect(onCancel).toHaveBeenCalledTimes(1);
+        const host = mount(<ReaderNoteComposer {...props} value="" />);
+        const field = noteInput(host);
+        write(field, 'a');
+        write(field, 'b');
+        expect(told).toEqual(['a', 'ab']);
+        act(() => roots[0]?.render(<ReaderNoteComposer {...props} value="a" />));
+        expect(field.textContent).toBe('ab');
+        act(() => roots[0]?.render(<ReaderNoteComposer {...props} value="ab" />));
+        act(() => roots[0]?.render(<ReaderNoteComposer {...props} value="a" />));
+        expect(field.textContent).toBe('a');
+    });
+
+    test('takes the text that the form gives it later', () => {
+        const props = {
+            onChange: jest.fn(),
+            onSubmit: () => undefined,
+            onCancel: () => undefined,
+        };
+        const host = mount(<ReaderNoteComposer {...props} value="One" />);
+        act(() => roots[0]?.render(<ReaderNoteComposer {...props} value="- **Two**" />));
+        expect(noteInput(host).querySelector('li strong')?.textContent).toBe('Two');
+        expect(props.onChange).not.toHaveBeenCalled();
     });
 
     test('Save is a labelled button that shows Saving… and disables while saving', () => {
@@ -389,35 +435,11 @@ describe('Reader notes', () => {
                 isSaving
             />,
         );
-        const save = [...host.querySelectorAll('button')].find((button) =>
-            button.textContent?.includes('Saving'),
+        const save = [...host.querySelectorAll('button')].find((one) =>
+            one.textContent?.includes('Saving'),
         )!;
         expect(save).not.toBeUndefined();
         expect((save as HTMLButtonElement).disabled).toBe(true);
         expect(host.textContent).toContain('Cancel');
-    });
-
-    test('leaves Shift+Enter to the textarea for an ordinary line break', () => {
-        const onSubmit = jest.fn();
-        const host = mount(
-            <ReaderNoteComposer
-                value="First line"
-                onChange={() => undefined}
-                onSubmit={onSubmit}
-                onCancel={() => undefined}
-            />,
-        );
-        const textarea = noteInput(host);
-        const event = new KeyboardEvent('keydown', {
-            key: 'Enter',
-            shiftKey: true,
-            bubbles: true,
-            cancelable: true,
-        });
-
-        act(() => textarea.dispatchEvent(event));
-
-        expect(event.defaultPrevented).toBe(false);
-        expect(onSubmit).not.toHaveBeenCalled();
     });
 });

@@ -71,7 +71,7 @@ import { getPdfLoadingOptions } from './readerPdfLoading';
 import { useReaderPdfFile } from './useReaderPdfFile';
 import type { ReaderAssetSource } from './useReaderAssetSource';
 import { useReaderZoomShortcuts } from './useReaderZoomShortcuts';
-import { getReaderNotePlainText } from './ReaderNote';
+import { getReaderNotePlainText } from './readerNoteText';
 import { resolvePdfOutlineEntries } from './readerPdfOutline';
 import { readerWorkerUrl } from './readerAssetUrls';
 

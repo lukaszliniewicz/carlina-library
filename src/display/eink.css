@@ -237,6 +237,14 @@ html[data-free-library-initial-display='eink'] [data-free-library-product='free-
     outline: 3px solid #000;
     outline-offset: 2px;
 }
+/* The form around it would cut the line off, and where the note fills the screen the cursor is enough. */
+[data-free-library-display='eink'] .fl-reader-note-input:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: -3px;
+}
+[data-free-library-display='eink'] .fl-reader-note-fill:focus-visible {
+    outline: none;
+}
 [data-free-library-display='eink']
     :is(
         [aria-current='page'],

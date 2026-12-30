@@ -12,6 +12,8 @@ import { ConfirmOptions } from '../../../contexts/NotificationsContext';
 import { readLibraryReturn } from '../../../utils/libraryReturn';
 import * as readingModel from '../readingModel';
 
+jest.mock('../../reader/readerNoteField');
+
 function required<T>(value: T | undefined): T {
     if (value === undefined) throw new Error('Missing workspace integration fixture value.');
     return value;

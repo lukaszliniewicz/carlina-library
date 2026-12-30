@@ -9803,17 +9803,9 @@ msgstr "Zapisane zakreślenie"
 msgid "Note for selected passage"
 msgstr "Notatka do zaznaczonego fragmentu"
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:231
-msgid "Add context to this highlight…"
-msgstr "Dodaj kontekst do tego zakreślenia…"
-
 #: src/components/reader/ReaderSelectionToolbar.tsx:232
 msgid "Annotation for selected text"
 msgstr "Adnotacja do zaznaczonego tekstu"
-
-#: src/components/reader/ReaderSelectionToolbar.tsx:233
-msgid "Save annotated highlight"
-msgstr "Zapisz zakreślenie z notatką"
 
 #: src/components/reader/ReaderSelectionToolbar.tsx:241
 msgid "Selected text actions"

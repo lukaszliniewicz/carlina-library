@@ -3,7 +3,7 @@ import type { ReaderAnnotation } from './readerAnnotations';
 import { getPdfPageFromLocator } from './locatorUtils';
 import { citationHtmlToText } from '../../utils/citationText';
 import { formatShortDate } from '../../utils/date';
-import { getReaderNotePlainText } from './ReaderNote';
+import { getReaderNotePlainText } from './readerNoteText';
 
 export type ReaderAnnotationFilter = 'all' | 'bookmark' | 'highlight' | 'note' | 'citation';
 

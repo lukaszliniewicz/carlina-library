@@ -1,9 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import Icon from '../Icon';
 import { useNotifications } from '../../contexts/NotificationsContext';
+import { createSentValues } from '../../utils/sentValues';
 
 interface RichTextEditorProps {
     value: string;
@@ -109,6 +110,7 @@ const RichTextEditor = ({
     ariaLabel,
     disabled = false,
 }: RichTextEditorProps) => {
+    const [sent] = useState(createSentValues);
     const editor = useEditor({
         extensions: [
             StarterKit.configure({
@@ -123,7 +125,9 @@ const RichTextEditor = ({
         content: value,
         editable: !disabled,
         onUpdate: ({ editor: updatedEditor }) => {
-            onChange(updatedEditor.getHTML());
+            const written = updatedEditor.getHTML();
+            sent.add(written);
+            onChange(written);
         },
         editorProps: {
             attributes: {
@@ -142,10 +146,10 @@ const RichTextEditor = ({
     }, [editor, disabled]);
 
     useEffect(() => {
-        if (editor && value !== editor.getHTML()) {
+        if (!sent.isAnswer(value) && editor && value !== editor.getHTML()) {
             editor.commands.setContent(value, { emitUpdate: false });
         }
-    }, [value, editor]);
+    }, [value, editor, sent]);
 
     return (
         <div

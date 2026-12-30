@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "ja",
-  "po_sha256": "d72692f7a46fe7a874c0d4674120c68ae5b79381822b820eaa44c31b373bfcb0",
+  "po_sha256": "590327d2ce27cbbeb3b4cc966e7bd7abc92d8f6702874c22ac791485b3b42bea",
   "nplurals": 1,
   "entries": [
     {
@@ -3016,19 +3016,6 @@
       ],
       "flags": [],
       "msgstr": "原文に変更あり",
-      "msgstr_plural": null
-    },
-    {
-      "id": "0cccd48fc1",
-      "msgctxt": null,
-      "msgid": "Add context to this highlight…",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderSelectionToolbar.tsx"
-      ],
-      "flags": [],
-      "msgstr": "このハイライトに補足を追加…",
       "msgstr_plural": null
     },
     {
@@ -40119,19 +40106,6 @@
       ],
       "flags": [],
       "msgstr": "終了したリンクも表示",
-      "msgstr_plural": null
-    },
-    {
-      "id": "b05d92a8ba",
-      "msgctxt": null,
-      "msgid": "Save annotated highlight",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderSelectionToolbar.tsx"
-      ],
-      "flags": [],
-      "msgstr": "注釈付きハイライトを保存",
       "msgstr_plural": null
     },
     {

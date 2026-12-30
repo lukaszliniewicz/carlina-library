@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "hu_HU",
-  "po_sha256": "1c5a5f6279e96bee2357d069120811170b11b37a017552264a0c6025799546b3",
+  "po_sha256": "e7ffaf8fd7d98af4b9f7dc7a94148f2a1bcd57a118d1ee5ad678471fa8f7bdb6",
   "nplurals": 2,
   "entries": [
     {
@@ -3019,19 +3019,6 @@
       ],
       "flags": [],
       "msgstr": "Módosult az angol",
-      "msgstr_plural": null
-    },
-    {
-      "id": "0cccd48fc1",
-      "msgctxt": null,
-      "msgid": "Add context to this highlight…",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderSelectionToolbar.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Kontextus hozzáadása ehhez a szövegkiemeléshez…",
       "msgstr_plural": null
     },
     {
@@ -40173,19 +40160,6 @@
       ],
       "flags": [],
       "msgstr": "A lezárult hivatkozások is látszódjanak",
-      "msgstr_plural": null
-    },
-    {
-      "id": "b05d92a8ba",
-      "msgctxt": null,
-      "msgid": "Save annotated highlight",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderSelectionToolbar.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Jegyzetes szövegkiemelés mentése",
       "msgstr_plural": null
     },
     {

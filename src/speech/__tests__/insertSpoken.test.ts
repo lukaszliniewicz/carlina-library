@@ -1,7 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
-import { insertSpoken } from '../insertSpoken';
+import { spokenPiece } from '../insertSpoken';
 
-describe('insertSpoken', () => {
+const insertSpoken = (value: string, at: number, spoken: string) => {
+    const { text, cursor } = spokenPiece(value.slice(0, at), value.slice(at), spoken);
+    return { value: `${value.slice(0, at)}${text}${value.slice(at)}`, cursor: at + cursor };
+};
+
+describe('spokenPiece', () => {
     it('puts what was said where the cursor is, with the spaces it needs', () => {
         expect(insertSpoken('One three', 3, 'two')).toEqual({ value: 'One two three', cursor: 7 });
         expect(insertSpoken('One  three', 4, 'two')).toEqual({ value: 'One two three', cursor: 7 });
@@ -26,30 +31,7 @@ describe('insertSpoken', () => {
         expect(insertSpoken('"No"', 0, 'He said').value).toBe('He said "No"');
     });
 
-    it('goes between the marks for bold and italic', () => {
-        expect(insertSpoken('This is ****', 10, 'important').value).toBe('This is **important**');
-        expect(insertSpoken('**Important**', 13, 'for me').value).toBe('**Important** for me');
-        expect(insertSpoken('**Important**', 0, 'Very').value).toBe('Very **Important**');
-        expect(insertSpoken('* **one**', 9, 'two').value).toBe('* **one** two');
-        for (const note of ['*„Wort"*', '**5" pipe**', '*snake_case*'])
-            expect(insertSpoken(note, note.length, 'dann').value).toBe(`${note} dann`);
-        expect(insertSpoken('*„Wort"*', 7, 'dann').value).toBe('*„Wort" dann*');
-        expect(insertSpoken('„*word"*', 8, 'then').value).toBe('„*word"* then');
-        expect(insertSpoken('***one* three**', 7, 'two').value).toBe('***one* two three**');
-        expect(insertSpoken('***one*', 6, 'two').value).toBe('***one two*');
-        expect(insertSpoken('**one *two***', 13, 'three').value).toBe('**one *two*** three');
-        expect(insertSpoken('**one *two', 10, 'three').value).toBe('**one *two three');
-        expect(insertSpoken('*one **two** four*', 12, 'three').value).toBe(
-            '*one **two** three four*',
-        );
-    });
-
     it('writes Japanese without spaces', () => {
         expect(insertSpoken('これは本です。', 3, '私の').value).toBe('これは私の本です。');
-    });
-
-    it('stays inside the text when the cursor is not', () => {
-        expect(insertSpoken('One', 99, 'two').value).toBe('One two');
-        expect(insertSpoken('One', -5, 'Two').value).toBe('Two One');
     });
 });

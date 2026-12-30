@@ -91,7 +91,7 @@ import { ReaderShortcutsDialog } from './ReaderShortcutsDialog';
 import { readerChapterFor, readerPlaceDetail } from './readerPlace';
 import { isReaderLocationMove } from './readerLocationChange';
 import { appPlaceOffer } from './readerAppPlace';
-import { getReaderNotePlainText } from './ReaderNote';
+import { getReaderNotePlainText } from './readerNoteText';
 import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
 import { TocContributorRole, TocEntry } from '../toc/types';
 

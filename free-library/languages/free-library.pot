@@ -246,8 +246,8 @@ msgid "Continue the setup"
 msgstr ""
 
 #: free-library/includes/class-free-library-setup-notice.php:56
-#: src/speech/VoiceNote.tsx:209
-#: src/speech/VoiceNote.tsx:228
+#: src/speech/VoiceNote.tsx:221
+#: src/speech/VoiceNote.tsx:240
 msgid "Not now"
 msgstr ""
 
@@ -837,14 +837,14 @@ msgstr ""
 #: free-library/includes/core/class-free-library-privacy-service.php:2108
 #: src/components/modals/merge/MergeChanges.tsx:19
 #: src/components/my-library/readingLabels.ts:12
-#: src/components/my-library/SavedReadingCard.tsx:295
+#: src/components/my-library/SavedReadingCard.tsx:294
 #: src/components/reader/EpubNotePopover.tsx:36
-#: src/components/reader/ReaderAnnotationPopover.tsx:49
-#: src/components/reader/ReaderAnnotationPopover.tsx:97
+#: src/components/reader/ReaderAnnotationPopover.tsx:50
+#: src/components/reader/ReaderAnnotationPopover.tsx:98
 #: src/components/reader/readerAnnotationPresentation.ts:70
-#: src/components/reader/ReaderNote.tsx:310
-#: src/components/reader/ReaderNotesPanel.tsx:629
-#: src/components/reader/ReaderSelectionToolbar.tsx:275
+#: src/components/reader/ReaderNote.tsx:168
+#: src/components/reader/ReaderNotesPanel.tsx:630
+#: src/components/reader/ReaderSelectionToolbar.tsx:285
 #: src/components/reader/ReaderView.tsx:1444
 #: src/components/reader/ReaderView.tsx:1700
 msgid "Note"
@@ -973,11 +973,11 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:2120
 #: src/components/manage/sources/importWords.ts:28
-#: src/components/my-library/SavedReadingCard.tsx:345
-#: src/components/my-library/SavedReadingCard.tsx:364
+#: src/components/my-library/SavedReadingCard.tsx:342
+#: src/components/my-library/SavedReadingCard.tsx:361
 #: src/components/reader/readerAnnotationPresentation.ts:148
-#: src/components/reader/ReaderNotesPanel.tsx:641
-#: src/components/reader/ReaderNotesPanel.tsx:816
+#: src/components/reader/ReaderNotesPanel.tsx:642
+#: src/components/reader/ReaderNotesPanel.tsx:817
 msgid "Tags"
 msgstr ""
 
@@ -9115,7 +9115,7 @@ msgstr ""
 #: src/setup/SetupAssistant.tsx:601
 #: src/setup/wizard/GuidedSetup.tsx:268
 #: src/setup/wizard/GuidedSetup.tsx:491
-#: src/speech/VoiceNote.tsx:261
+#: src/speech/VoiceNote.tsx:273
 msgid "Try again"
 msgstr ""
 
@@ -9541,7 +9541,7 @@ msgstr ""
 
 #: src/components/CatalogueIntro.tsx:26
 #: src/components/editions/WaitingEditions.tsx:347
-#: src/components/reader/ReaderNote.tsx:564
+#: src/components/reader/ReaderNote.tsx:415
 msgid "Discard"
 msgstr ""
 
@@ -9549,7 +9549,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:205
 #: src/components/form/useEditorLeaveGuard.ts:41
 #: src/components/highlights/HighlightManager.tsx:344
-#: src/components/reader/ReaderNote.tsx:571
+#: src/components/reader/ReaderNote.tsx:422
 msgid "Keep editing"
 msgstr ""
 
@@ -9626,8 +9626,8 @@ msgstr ""
 #: src/components/modals/ShareModal.tsx:497
 #: src/components/my-library/CollectionCard.tsx:196
 #: src/components/reader/ReaderContents.tsx:171
-#: src/components/reader/ReaderNotesPanel.tsx:580
-#: src/components/reader/ReaderSelectionToolbar.tsx:246
+#: src/components/reader/ReaderNotesPanel.tsx:581
+#: src/components/reader/ReaderSelectionToolbar.tsx:256
 #: src/components/reader/ReaderView.tsx:1454
 msgid "Share"
 msgstr ""
@@ -9705,7 +9705,7 @@ msgstr ""
 #: src/components/comments/CommentItem.tsx:204
 #: src/components/editions/PublishEdition.tsx:62
 #: src/components/folders/CollectFolder.tsx:289
-#: src/components/form/RichTextEditor.tsx:56
+#: src/components/form/RichTextEditor.tsx:57
 #: src/components/form/useItemSave.ts:398
 #: src/components/invitations/InvitationsManager.tsx:230
 #: src/components/ItemCardActions.tsx:143
@@ -9738,19 +9738,19 @@ msgstr ""
 #: src/components/modals/MergeAuthorsModal.tsx:404
 #: src/components/my-library/CreateCollectionDialog.tsx:210
 #: src/components/my-library/ReadingAppsTab.tsx:298
-#: src/components/my-library/SavedReadingCard.tsx:265
-#: src/components/my-library/SavedReadingCard.tsx:381
+#: src/components/my-library/SavedReadingCard.tsx:264
+#: src/components/my-library/SavedReadingCard.tsx:378
 #: src/components/MyLibrary.tsx:939
 #: src/components/MyLibrary.tsx:1958
 #: src/components/people/AccountsList.tsx:86
 #: src/components/people/AddPerson.tsx:153
-#: src/components/reader/ReaderNote.tsx:592
-#: src/components/reader/ReaderNotesPanel.tsx:673
+#: src/components/reader/ReaderNote.tsx:440
+#: src/components/reader/ReaderNotesPanel.tsx:674
 #: src/components/sharing/ShareLinks.tsx:321
 #: src/components/sharing/WhoSeesDialog.tsx:187
 #: src/contexts/NotificationsContext.tsx:356
 #: src/contexts/NotificationsContext.tsx:382
-#: src/speech/VoiceNote.tsx:280
+#: src/speech/VoiceNote.tsx:292
 msgid "Cancel"
 msgstr ""
 
@@ -9813,7 +9813,7 @@ msgstr ""
 #: src/components/manage/TypeManager.tsx:396
 #: src/components/my-library/SavedReadingActions.tsx:69
 #: src/components/MyLibrary.tsx:938
-#: src/components/reader/ReaderNotesPanel.tsx:585
+#: src/components/reader/ReaderNotesPanel.tsx:586
 msgid "Delete"
 msgstr ""
 
@@ -9843,9 +9843,9 @@ msgstr ""
 #: src/components/manage/sources/ProposalRow.tsx:158
 #: src/components/my-library/CollectionCard.tsx:160
 #: src/components/my-library/ResourceItemActions.tsx:31
-#: src/components/my-library/SavedReadingCard.tsx:239
-#: src/components/my-library/SavedReadingCard.tsx:305
-#: src/components/my-library/SavedReadingCard.tsx:355
+#: src/components/my-library/SavedReadingCard.tsx:238
+#: src/components/my-library/SavedReadingCard.tsx:304
+#: src/components/my-library/SavedReadingCard.tsx:352
 msgid "Edit"
 msgstr ""
 
@@ -11260,7 +11260,7 @@ msgid "Google Drive"
 msgstr ""
 
 #: src/components/form/FileFormats.tsx:419
-#: src/components/form/RichTextEditor.tsx:53
+#: src/components/form/RichTextEditor.tsx:54
 msgid "URL"
 msgstr ""
 
@@ -11600,8 +11600,8 @@ msgstr ""
 #: src/components/manage/CategoryEditor.tsx:118
 #: src/components/manage/LibrarySettings.tsx:742
 #: src/components/manage/sources/ProposalEdit.tsx:246
-#: src/components/reader/ReaderNote.tsx:599
-#: src/components/reader/ReaderNotesPanel.tsx:682
+#: src/components/reader/ReaderNote.tsx:447
+#: src/components/reader/ReaderNotesPanel.tsx:683
 #: src/components/sharing/WhoSeesDialog.tsx:196
 #: src/components/toc/contributions/EntryKinds.tsx:152
 #: src/components/toc/VersionTocEditor.tsx:1051
@@ -11926,38 +11926,38 @@ msgstr ""
 msgid "Add Auxiliary Material"
 msgstr ""
 
-#: src/components/form/RichTextEditor.tsx:36
-#: src/components/reader/ReaderNote.tsx:442
+#: src/components/form/RichTextEditor.tsx:37
+#: src/components/reader/ReaderNote.tsx:295
 msgid "Bold"
 msgstr ""
 
-#: src/components/form/RichTextEditor.tsx:44
-#: src/components/reader/ReaderNote.tsx:447
+#: src/components/form/RichTextEditor.tsx:45
+#: src/components/reader/ReaderNote.tsx:300
 msgid "Italic"
 msgstr ""
 
-#: src/components/form/RichTextEditor.tsx:52
+#: src/components/form/RichTextEditor.tsx:53
 msgid "Insert link"
 msgstr ""
 
-#: src/components/form/RichTextEditor.tsx:55
+#: src/components/form/RichTextEditor.tsx:56
 #: src/setup/wizard/Apply.tsx:291
 msgid "Apply"
 msgstr ""
 
-#: src/components/form/RichTextEditor.tsx:72
+#: src/components/form/RichTextEditor.tsx:73
 msgid "Link"
 msgstr ""
 
-#: src/components/form/RichTextEditor.tsx:80
+#: src/components/form/RichTextEditor.tsx:81
 msgid "Bullet List"
 msgstr ""
 
-#: src/components/form/RichTextEditor.tsx:88
+#: src/components/form/RichTextEditor.tsx:89
 msgid "Ordered List"
 msgstr ""
 
-#: src/components/form/RichTextEditor.tsx:96
+#: src/components/form/RichTextEditor.tsx:97
 msgid "Clear Formatting"
 msgstr ""
 
@@ -12070,9 +12070,9 @@ msgstr ""
 #: src/components/manage/TypeManager.tsx:299
 #: src/components/modals/EditAuthorModal.tsx:484
 #: src/components/modals/merge/AddPerson.tsx:100
-#: src/components/my-library/SavedReadingCard.tsx:240
-#: src/components/my-library/SavedReadingCard.tsx:306
-#: src/components/my-library/SavedReadingCard.tsx:356
+#: src/components/my-library/SavedReadingCard.tsx:239
+#: src/components/my-library/SavedReadingCard.tsx:305
+#: src/components/my-library/SavedReadingCard.tsx:353
 #: src/components/translation/TranslationBibliographyPanel.tsx:747
 msgid "Add"
 msgstr ""
@@ -13331,9 +13331,9 @@ msgstr ""
 #: src/components/modals/EditAuthorModal.tsx:747
 #: src/components/modals/EditCollectionModal.tsx:354
 #: src/components/modals/EditItemAuthorNameModal.tsx:270
-#: src/components/my-library/SavedReadingCard.tsx:274
-#: src/components/my-library/SavedReadingCard.tsx:390
-#: src/components/reader/ReaderSelectionToolbar.tsx:258
+#: src/components/my-library/SavedReadingCard.tsx:273
+#: src/components/my-library/SavedReadingCard.tsx:387
+#: src/components/reader/ReaderSelectionToolbar.tsx:268
 msgid "Saving..."
 msgstr ""
 
@@ -13407,10 +13407,10 @@ msgstr ""
 
 #: src/components/ItemView.tsx:383
 #: src/components/my-library/readingLabels.ts:13
-#: src/components/my-library/SavedReadingCard.tsx:212
-#: src/components/my-library/SavedReadingCard.tsx:248
+#: src/components/my-library/SavedReadingCard.tsx:211
+#: src/components/my-library/SavedReadingCard.tsx:247
 #: src/components/reader/readerAnnotationPresentation.ts:71
-#: src/components/reader/ReaderNotesPanel.tsx:655
+#: src/components/reader/ReaderNotesPanel.tsx:656
 msgid "Citation"
 msgstr ""
 
@@ -13703,7 +13703,7 @@ msgstr ""
 #: src/components/manage/files/FileRow.tsx:174
 #: src/components/manage/sources/ProposalRow.tsx:85
 #: src/components/my-library/SavedBookRow.tsx:61
-#: src/components/my-library/SavedReadingCard.tsx:145
+#: src/components/my-library/SavedReadingCard.tsx:144
 #, js-format
 msgid "Select %s"
 msgstr ""
@@ -13968,9 +13968,9 @@ msgstr ""
 #: src/components/modals/EmbedModal.tsx:52
 #: src/components/my-library/ReadingAppsTab.tsx:64
 #: src/components/my-library/SavedReadingActions.tsx:66
-#: src/components/my-library/SavedReadingCard.tsx:104
+#: src/components/my-library/SavedReadingCard.tsx:103
 #: src/components/people/HandOver.tsx:60
-#: src/components/reader/ReaderSelectionToolbar.tsx:234
+#: src/components/reader/ReaderSelectionToolbar.tsx:244
 #: src/components/sharing/NewAddress.tsx:47
 msgid "Copy"
 msgstr ""
@@ -15417,7 +15417,7 @@ msgstr ""
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
 #: src/components/MyLibrary.tsx:2079
-#: src/components/reader/ReaderNotesPanel.tsx:791
+#: src/components/reader/ReaderNotesPanel.tsx:792
 msgid "Show"
 msgstr ""
 
@@ -21221,10 +21221,10 @@ msgstr ""
 #: src/components/modals/EditCollectionModal.tsx:228
 #: src/components/my-library/ReadingExportMenu.tsx:48
 #: src/components/my-library/SavedReadingActions.tsx:66
-#: src/components/my-library/SavedReadingCard.tsx:104
+#: src/components/my-library/SavedReadingCard.tsx:103
 #: src/components/MyLibrary.tsx:2348
-#: src/components/reader/ReaderNotesPanel.tsx:733
-#: src/components/reader/ReaderSelectionToolbar.tsx:234
+#: src/components/reader/ReaderNotesPanel.tsx:734
+#: src/components/reader/ReaderSelectionToolbar.tsx:244
 msgid "Copied"
 msgstr ""
 
@@ -21257,7 +21257,7 @@ msgstr ""
 #: src/components/modals/EditCollectionModal.tsx:324
 #: src/components/my-library/ContinueReadingStrip.tsx:107
 #: src/components/my-library/readingExport.ts:153
-#: src/components/my-library/SavedReadingCard.tsx:86
+#: src/components/my-library/SavedReadingCard.tsx:84
 #: src/components/MyLibrary.tsx:541
 #: src/components/MyLibrary.tsx:628
 #: src/components/MyLibrary.tsx:650
@@ -22539,8 +22539,8 @@ msgid "Hide details"
 msgstr ""
 
 #: src/components/my-library/SavedReadingActions.tsx:67
-#: src/components/reader/ReaderAnnotationPopover.tsx:117
-#: src/components/reader/ReaderNotesPanel.tsx:539
+#: src/components/reader/ReaderAnnotationPopover.tsx:118
+#: src/components/reader/ReaderNotesPanel.tsx:540
 msgid "Edit note"
 msgstr ""
 
@@ -22561,53 +22561,54 @@ msgstr ""
 msgid "Saved reading item actions"
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:175
+#: src/components/my-library/SavedReadingCard.tsx:174
 msgid "Saved reader location"
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:254
+#: src/components/my-library/SavedReadingCard.tsx:253
 msgid "Add citation text (optional)"
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:275
-#: src/components/reader/ReaderNotesPanel.tsx:685
+#: src/components/my-library/SavedReadingCard.tsx:274
+#: src/components/reader/ReaderNotesPanel.tsx:686
 msgid "Save citation"
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:285
+#: src/components/my-library/SavedReadingCard.tsx:284
 msgid "No citation saved for this item."
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:322
+#: src/components/my-library/SavedReadingCard.tsx:320
 msgid "Add a note (optional)"
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:326
+#: src/components/my-library/SavedReadingCard.tsx:324
 msgid "Saved reading note"
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:327
-#: src/components/reader/ReaderAnnotationPopover.tsx:98
-#: src/components/reader/ReaderNote.tsx:311
-#: src/components/reader/ReaderNotesPanel.tsx:630
-#: src/components/reader/ReaderNotesPanel.tsx:888
+#: src/components/my-library/SavedReadingCard.tsx:325
+#: src/components/reader/ReaderAnnotationPopover.tsx:99
+#: src/components/reader/ReaderNote.tsx:169
+#: src/components/reader/ReaderNotesPanel.tsx:631
+#: src/components/reader/ReaderNotesPanel.tsx:889
+#: src/components/reader/ReaderSelectionToolbar.tsx:227
 msgid "Save note"
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:337
+#: src/components/my-library/SavedReadingCard.tsx:334
 msgid "No note saved for this item."
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:370
+#: src/components/my-library/SavedReadingCard.tsx:367
 msgid "Add tags separated by commas"
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:391
-#: src/components/reader/ReaderNotesPanel.tsx:684
+#: src/components/my-library/SavedReadingCard.tsx:388
+#: src/components/reader/ReaderNotesPanel.tsx:685
 msgid "Save tags"
 msgstr ""
 
-#: src/components/my-library/SavedReadingCard.tsx:410
+#: src/components/my-library/SavedReadingCard.tsx:407
 msgid "No tags saved for this item."
 msgstr ""
 
@@ -22735,7 +22736,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceToolbar.tsx:80
 #: src/components/my-library/WorkspaceToolbar.tsx:156
 #: src/components/MyLibrary.tsx:2198
-#: src/components/reader/ReaderNotesPanel.tsx:787
+#: src/components/reader/ReaderNotesPanel.tsx:788
 msgid "Filter"
 msgstr ""
 
@@ -23046,7 +23047,7 @@ msgid "Tagging..."
 msgstr ""
 
 #: src/components/MyLibrary.tsx:2395
-#: src/components/reader/ReaderNotesPanel.tsx:547
+#: src/components/reader/ReaderNotesPanel.tsx:548
 msgid "Add tags"
 msgstr ""
 
@@ -23983,16 +23984,17 @@ msgstr ""
 msgid "Darkens faint print on this screen. The file is unchanged."
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:49
+#: src/components/reader/ReaderAnnotationPopover.tsx:50
 msgid "Highlight"
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:96
-#: src/components/reader/ReaderNotesPanel.tsx:628
+#: src/components/reader/ReaderAnnotationPopover.tsx:97
+#: src/components/reader/ReaderNotesPanel.tsx:629
+#: src/components/reader/ReaderSelectionToolbar.tsx:225
 msgid "Write a note"
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:124
+#: src/components/reader/ReaderAnnotationPopover.tsx:125
 msgid "Show in My notes"
 msgstr ""
 
@@ -24015,7 +24017,7 @@ msgid "Annotated highlight"
 msgstr ""
 
 #: src/components/reader/readerAnnotationPresentation.ts:93
-#: src/components/reader/ReaderNotesPanel.tsx:887
+#: src/components/reader/ReaderNotesPanel.tsx:888
 msgid "Page note"
 msgstr ""
 
@@ -24270,7 +24272,7 @@ msgid "Share this place"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:291
-#: src/components/reader/ReaderNotesPanel.tsx:563
+#: src/components/reader/ReaderNotesPanel.tsx:564
 msgid "Copy citation"
 msgstr ""
 
@@ -24299,107 +24301,107 @@ msgstr ""
 msgid "Back to this catalogue record"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:309
+#: src/components/reader/ReaderNote.tsx:167
 msgid "Write a note…"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:452
+#: src/components/reader/ReaderNote.tsx:305
 msgid "Bulleted list"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:457
+#: src/components/reader/ReaderNote.tsx:315
 msgid "Numbered list"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:555
+#: src/components/reader/ReaderNote.tsx:406
 msgid "Discard your changes?"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:582
+#: src/components/reader/ReaderNote.tsx:430
 msgid "⌘+Enter to save"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:583
+#: src/components/reader/ReaderNote.tsx:431
 msgid "Ctrl+Enter to save"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:540
+#: src/components/reader/ReaderNotesPanel.tsx:541
 #: src/components/reader/useReaderAnnotationActions.ts:564
 msgid "Add a note"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:546
+#: src/components/reader/ReaderNotesPanel.tsx:547
 msgid "Edit tags"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:554
+#: src/components/reader/ReaderNotesPanel.tsx:555
 msgid "Copy text"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:573
+#: src/components/reader/ReaderNotesPanel.tsx:574
 msgid "Edit citation"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:648
+#: src/components/reader/ReaderNotesPanel.tsx:649
 msgid "Tags, separated by commas"
 msgstr ""
 
 #. translators: %s: the kind of saved item, such as "Highlight".
-#: src/components/reader/ReaderNotesPanel.tsx:702
+#: src/components/reader/ReaderNotesPanel.tsx:703
 #, js-format
 msgid "Actions for this %s"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:855
+#: src/components/reader/ReaderNotesPanel.tsx:856
 msgid "New note"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:886
+#: src/components/reader/ReaderNotesPanel.tsx:887
 msgid "Write a note for this place"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:896
-#: src/components/reader/ReaderNotesPanel.tsx:906
+#: src/components/reader/ReaderNotesPanel.tsx:897
+#: src/components/reader/ReaderNotesPanel.tsx:907
 msgid "Search my notes"
 msgstr ""
 
 #. translators: %s: a kind of saved item, such as "Highlights".
-#: src/components/reader/ReaderNotesPanel.tsx:936
+#: src/components/reader/ReaderNotesPanel.tsx:937
 #, js-format
 msgid "Stop showing only %s"
 msgstr ""
 
 #. translators: %s: a tag.
-#: src/components/reader/ReaderNotesPanel.tsx:951
+#: src/components/reader/ReaderNotesPanel.tsx:952
 #, js-format
 msgid "Stop filtering by #%s"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:963
+#: src/components/reader/ReaderNotesPanel.tsx:964
 msgid "Loading your notes…"
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:968
+#: src/components/reader/ReaderNotesPanel.tsx:969
 msgid "Nothing saved in this book yet. Select text to highlight it, or use Bookmark and Note."
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:976
+#: src/components/reader/ReaderNotesPanel.tsx:977
 msgid "Nothing matches."
 msgstr ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:987
+#: src/components/reader/ReaderNotesPanel.tsx:988
 msgid "Show everything"
 msgstr ""
 
 #. translators: 1: items shown, 2: items saved in this book.
-#: src/components/reader/ReaderNotesPanel.tsx:996
+#: src/components/reader/ReaderNotesPanel.tsx:997
 #, js-format
 msgid "%1$s of %2$s item"
 msgid_plural "%1$s of %2$s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/reader/ReaderNotesPanel.tsx:1007
+#: src/components/reader/ReaderNotesPanel.tsx:1008
 msgid "Other places"
 msgstr ""
 
@@ -24512,43 +24514,34 @@ msgstr ""
 msgid "page %1$s (%2$s)"
 msgstr ""
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:172
-#: src/components/reader/ReaderSelectionToolbar.tsx:202
+#: src/components/reader/ReaderSelectionToolbar.tsx:181
 msgid "Note for selected passage"
 msgstr ""
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:215
-msgid "Add context to this highlight…"
-msgstr ""
-
-#: src/components/reader/ReaderSelectionToolbar.tsx:216
+#: src/components/reader/ReaderSelectionToolbar.tsx:226
 msgid "Annotation for selected text"
 msgstr ""
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:217
-msgid "Save annotated highlight"
-msgstr ""
-
-#: src/components/reader/ReaderSelectionToolbar.tsx:225
+#: src/components/reader/ReaderSelectionToolbar.tsx:235
 msgid "Selected text actions"
 msgstr ""
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:240
-#: src/components/reader/ReaderSelectionToolbar.tsx:241
+#: src/components/reader/ReaderSelectionToolbar.tsx:250
+#: src/components/reader/ReaderSelectionToolbar.tsx:251
 msgid "Share selected passage"
 msgstr ""
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:259
+#: src/components/reader/ReaderSelectionToolbar.tsx:269
 msgctxt "reader action: mark the selected passage"
 msgid "Highlight"
 msgstr ""
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:271
+#: src/components/reader/ReaderSelectionToolbar.tsx:281
 msgid "Annotate this selection"
 msgstr ""
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:284
-#: src/components/reader/ReaderSelectionToolbar.tsx:285
+#: src/components/reader/ReaderSelectionToolbar.tsx:294
+#: src/components/reader/ReaderSelectionToolbar.tsx:295
 msgid "Clear selection"
 msgstr ""
 
@@ -28086,64 +28079,64 @@ msgid "Language you speak"
 msgstr ""
 
 #. translators: %d: size in megabytes.
-#: src/speech/VoiceNote.tsx:201
+#: src/speech/VoiceNote.tsx:213
 #, js-format
 msgid "To write down what you say, this device loads %d MB once and keeps them. What you say stays on your device."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:210
+#: src/speech/VoiceNote.tsx:222
 msgid "Load"
 msgstr ""
 
 #. translators: %s: address of a server, such as speech.example.org.
-#: src/speech/VoiceNote.tsx:220
+#: src/speech/VoiceNote.tsx:232
 #, js-format
 msgid "What you say is sent to %s, which writes it down. This library keeps no recording, but whoever runs that server may keep one."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:229
+#: src/speech/VoiceNote.tsx:241
 msgid "Agree and speak"
 msgstr ""
 
 #. translators: %s: address of a server, such as speech.example.org.
-#: src/speech/VoiceNote.tsx:240
+#: src/speech/VoiceNote.tsx:252
 #, js-format
 msgid "The server has changed since you opened this page, so what you said has not been sent. It would go to %s now. This library keeps no recording, but whoever runs that server may keep one."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:249
+#: src/speech/VoiceNote.tsx:261
 msgid "Send this note or throw it away first, then go on."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:257
+#: src/speech/VoiceNote.tsx:269
 msgid "Throw it away"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:260
+#: src/speech/VoiceNote.tsx:272
 msgid "Agree and send"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:274
+#: src/speech/VoiceNote.tsx:286
 msgid "Loading the language"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:285
+#: src/speech/VoiceNote.tsx:297
 msgid "Your browser may ask whether you allow the microphone."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:290
+#: src/speech/VoiceNote.tsx:302
 msgid "This note is still listening. Stop it first, then go on."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:291
+#: src/speech/VoiceNote.tsx:303
 msgid "Speak now. Press the button again when you are done."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:293
+#: src/speech/VoiceNote.tsx:305
 msgid "Writing it down…"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:296
+#: src/speech/VoiceNote.tsx:308
 msgid "Ready. Press the microphone and speak."
 msgstr ""
 

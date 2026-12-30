@@ -1239,51 +1239,8 @@ a.fl-edition-card:focus-visible {
     flex: 1;
 }
 .reader-selection-popover[data-selection-layout='docked'] .reader-selection-editor-content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border: 0;
-    border-radius: 0;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
         env(safe-area-inset-left);
-}
-.reader-selection-popover[data-selection-layout='docked'] .reader-selection-editor-title {
-    display: block;
-    flex-shrink: 0;
-}
-.reader-selection-popover[data-selection-layout='docked'] .reader-selection-editor-content > p {
-    flex-shrink: 0;
-    margin: 0;
-    padding: 0.75rem 1rem;
-}
-.reader-selection-popover.reader-selection-editor[data-selection-layout='docked'] form,
-.reader-selection-popover.reader-selection-editor[data-selection-layout='docked']
-    form
-    > div:last-child {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    flex: 1;
-    min-height: 0;
-}
-.reader-selection-popover.reader-selection-editor[data-selection-layout='docked']
-    form
-    > div:first-child {
-    flex-shrink: 0;
-}
-.reader-selection-popover.reader-selection-editor[data-selection-layout='docked'] textarea {
-    max-height: none;
-    resize: none;
-}
-.reader-selection-popover.reader-selection-editor[data-selection-layout='docked']
-    button[type='submit'] {
-    width: 100%;
-    gap: 0.5rem;
-    border-radius: 0.5rem;
-}
-.reader-selection-popover.reader-selection-editor[data-selection-layout='docked']
-    .reader-note-submit-label {
-    display: inline;
 }
 .reader-selection-popover[data-selection-layout='docked'] .reader-selection-actions > button {
     min-width: 52px;
@@ -1302,14 +1259,9 @@ a.fl-edition-card:focus-visible {
     font-size: 0.6875rem;
     line-height: 1rem;
 }
-.reader-selection-popover[data-selection-layout='docked'] [role='toolbar'] button,
-.reader-selection-popover[data-selection-layout='docked'] form button {
+.reader-selection-popover[data-selection-layout='docked'] [role='toolbar'] button {
     min-width: 44px;
     min-height: 44px;
-}
-.reader-selection-popover[data-selection-layout='docked'] textarea {
-    font-family: inherit;
-    font-size: 16px;
 }
 @media (max-width: 767px) {
     .reader-header {

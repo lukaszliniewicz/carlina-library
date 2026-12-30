@@ -279,10 +279,31 @@ try {
         'Mobile note editor fills the viewport',
     );
     await page.screenshot({ path: '.cache/reader-mobile/note-full.png' });
+    assert.equal(
+        await note.evaluate((el) => el.clientHeight > innerHeight / 2),
+        true,
+        'The text has more than half the screen',
+    );
+    assert.equal(
+        await composer.getByRole('button', { name: 'Cancel', exact: true }).evaluate((el) => {
+            const around = el.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const words = range.getBoundingClientRect();
+            return Math.abs(words.left - around.left - (around.right - words.right)) <= 1;
+        }),
+        true,
+        'Cancel stands in the middle of its button',
+    );
+    await note.press('End');
+    await note.pressSequentially(' **loud**');
+    assert.equal(await note.locator('strong').innerText(), 'loud');
+    assert.equal(await note.innerText(), 'Synthetic unsaved note loud');
+    await note.fill('Synthetic unsaved note');
     await composer.getByRole('button', { name: 'Cancel', exact: true }).click();
     await composer.getByText('Discard your changes?', { exact: true }).waitFor();
     await composer.getByRole('button', { name: 'Keep editing', exact: true }).click();
-    assert.equal(await note.inputValue(), 'Synthetic unsaved note');
+    assert.equal(await note.innerText(), 'Synthetic unsaved note');
     // Chromium cannot resize a native fullscreen window. Leaving fullscreen
     // also exercises portal reparenting while the draft remains open.
     await page.evaluate(() => document.exitFullscreen());
@@ -302,12 +323,12 @@ try {
     );
     assert.equal(
         await composer
-            .getByRole('button', { name: 'Save annotated highlight' })
+            .getByRole('button', { name: 'Save note' })
             .evaluate((el) => el.getBoundingClientRect().bottom <= 400),
         true,
         'Save follows the soft keyboard visual viewport',
     );
-    assert.equal(await note.inputValue(), 'Synthetic unsaved note');
+    assert.equal(await note.innerText(), 'Synthetic unsaved note');
     await page.evaluate(() => {
         delete window.visualViewport.height;
         window.visualViewport.dispatchEvent(new Event('resize'));
@@ -329,8 +350,8 @@ try {
         true,
         'Note remains usable in a shortened keyboard viewport',
     );
-    assert.equal(await note.inputValue(), 'Synthetic unsaved note');
-    const save = composer.getByRole('button', { name: 'Save annotated highlight' });
+    assert.equal(await note.innerText(), 'Synthetic unsaved note');
+    const save = composer.getByRole('button', { name: 'Save note' });
     assert.equal(
         await save.evaluate((el) => {
             const r = el.getBoundingClientRect();

@@ -11,6 +11,8 @@ import type { ReaderContentEntry, ReaderLocationState } from '../readerNavigatio
 import type { ReaderAnnotationFilter } from '../readerAnnotationPresentation';
 import { readerAnnotation, readerPayload } from '../__fixtures__/readerState';
 
+jest.mock('../readerNoteField');
+
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
 

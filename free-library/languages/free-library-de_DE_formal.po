@@ -9785,17 +9785,9 @@ msgstr "Gespeicherte Hervorhebung"
 msgid "Note for selected passage"
 msgstr "Notiz zur ausgewählten Passage"
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:231
-msgid "Add context to this highlight…"
-msgstr "Kontext zu dieser Hervorhebung hinzufügen…"
-
 #: src/components/reader/ReaderSelectionToolbar.tsx:232
 msgid "Annotation for selected text"
 msgstr "Anmerkung zum ausgewählten Text"
-
-#: src/components/reader/ReaderSelectionToolbar.tsx:233
-msgid "Save annotated highlight"
-msgstr "Kommentierte Hervorhebung speichern"
 
 #: src/components/reader/ReaderSelectionToolbar.tsx:241
 msgid "Selected text actions"

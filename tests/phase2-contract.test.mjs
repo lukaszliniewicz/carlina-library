@@ -473,15 +473,9 @@ test('Free Library reader uses one compact, Markdown-safe note composer', () => 
     assert.match(reader, /setIsSelectionComposerOpen\(true\)/);
     // Mounted copy-feedback tests and the real-reader row prove clipboard and draft lifetimes.
     // The PDF engine's mounted selectionchange test covers delayed touch selections.
-    assert.match(reader, /<ReaderNoteComposer[\s\S]*Add context to this highlight/);
+    assert.match(reader, /<ReaderNoteComposer[\s\S]*fill=\{isDockedSelection\}/);
     assert.match(reader, /pendingLocationNoteLocation[\s\S]*<ReaderNoteComposer/);
-    assert.match(note, /ReaderNoteFormat = 'bold' \| 'italic' \| 'bullet-list' \| 'numbered-list'/);
-    assert.match(note, /event\.key !== 'Enter'/);
-    assert.match(note, /if \(event\.shiftKey\) return/);
-    assert.match(note, /getListContinuationEdit/);
-    assert.match(note, /aria-keyshortcuts="Control\+Enter Meta\+Enter"/);
-    assert.match(note, /<strong key=/);
-    assert.match(note, /<em key=/);
+    // Mounted tests in ReaderNote.test.tsx and readerNoteText.test.ts prove the field and the signs of a note.
     assert.doesNotMatch(note, /dangerouslySetInnerHTML/);
     assert.match(reader, /clearSelection\?: \(\) => void/);
     assert.match(reader, /clearReaderTextSelection\(viewportRef\.current\)/);

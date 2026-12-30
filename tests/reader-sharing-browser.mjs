@@ -260,7 +260,7 @@ async function exerciseAnnotationWrites(page, showControls) {
     await pageNote.fill('Page note edited while saving');
     await finishMutation(0);
     await savePageNote.waitFor({ state: 'visible' });
-    assert.equal(await pageNote.inputValue(), 'Page note edited while saving');
+    assert.equal(await pageNote.innerText(), 'Page note edited while saving');
     assert.equal(
         new URL(
             await page.evaluate(() => window.__readerLocation),
@@ -282,7 +282,7 @@ async function exerciseAnnotationWrites(page, showControls) {
     );
     const row = noteCard(page, created.result.id);
     await cardAction(page, created.result.id, 'page note', 'Edit note');
-    const edit = row.locator('textarea');
+    const edit = row.getByRole('textbox');
     const saveEdit = row.getByRole('button', { name: 'Save note', exact: true });
     await edit.fill('Submitted edit');
     await saveEdit.click();
@@ -290,7 +290,7 @@ async function exerciseAnnotationWrites(page, showControls) {
     await edit.fill('New draft after submitting');
     await finishMutation(2);
     await saveEdit.waitFor({ state: 'visible' });
-    assert.equal(await edit.inputValue(), 'New draft after submitting');
+    assert.equal(await edit.innerText(), 'New draft after submitting');
 
     // A well-shaped record for another ID must leave the editor open and unchanged.
     await saveEdit.click();
@@ -300,7 +300,7 @@ async function exerciseAnnotationWrites(page, showControls) {
         .getByText('Could not save bookmark note.', { exact: true })
         .filter({ visible: true })
         .waitFor();
-    assert.equal(await edit.inputValue(), 'New draft after submitting');
+    assert.equal(await edit.innerText(), 'New draft after submitting');
     assert.equal(await page.locator('[data-reader-annotation-id="999"]').count(), 0);
     await saveEdit.click();
     await finishMutation(4);
