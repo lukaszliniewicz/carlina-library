@@ -11,8 +11,11 @@ import {
 } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { ReaderLoading } from './ReaderLoading';
+import type { ComponentType } from 'react';
+import type { DocumentProps } from 'react-pdf';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { ReaderProgress } from './readerProgressRecords';
+import type { StoredFormat } from './readerPayload';
 import type { ReaderAnnotation } from './readerAnnotations';
 import type {
     ReaderLocationState,
@@ -75,6 +78,38 @@ import { readerWorkerUrl } from './readerAssetUrls';
 const Document = lazy(() =>
     import('./pdfRuntime').then((module) => ({ default: module.Document })),
 );
+const DjvuDocument = lazy(() => import('./djvu/DjvuDocument'));
+
+const readerWords = (djvu: boolean) =>
+    djvu
+        ? {
+              loading: (downloadProgress: number) =>
+                  downloadProgress
+                      ? sprintf(
+                            /* translators: %d: downloaded percentage. */
+                            __('Loading DjVu… %d%%', 'free-library'),
+                            downloadProgress,
+                        )
+                      : __('Loading DjVu…', 'free-library'),
+              loadError: __('Unable to load this DjVu file.', 'free-library'),
+              pageError: __('Unable to render this DjVu page.', 'free-library'),
+              controls: __('DjVu reader controls', 'free-library'),
+              document: __('DjVu document', 'free-library'),
+          }
+        : {
+              loading: (downloadProgress: number) =>
+                  downloadProgress
+                      ? sprintf(
+                            /* translators: %d: downloaded percentage. */
+                            __('Loading PDF… %d%%', 'free-library'),
+                            downloadProgress,
+                        )
+                      : __('Loading PDF…', 'free-library'),
+              loadError: __('Unable to load this PDF.', 'free-library'),
+              pageError: __('Unable to render this PDF page.', 'free-library'),
+              controls: __('PDF reader controls', 'free-library'),
+              document: __('PDF document', 'free-library'),
+          };
 
 interface ReaderPdfHighlightRect {
     page: number;
@@ -188,6 +223,7 @@ const getPdfHighlightRectStyle = (rect: ReaderPdfHighlightRect) => {
 
 const PdfReader = ({
     assetUrl,
+    storedFormat,
     assetSource,
     initialProgress,
     jumpRequest,
@@ -209,6 +245,7 @@ const PdfReader = ({
     onReaderInteraction,
 }: {
     assetUrl: string;
+    storedFormat?: StoredFormat | undefined;
     assetSource?: ReaderAssetSource | null;
     initialProgress: ReaderProgress | null;
     jumpRequest: ReaderJumpRequest | null;
@@ -232,6 +269,9 @@ const PdfReader = ({
     /** Keeps auto-hiding controls shown while the place bar is in use. */
     onReaderInteraction?: () => void;
 }) => {
+    const isDjvu = storedFormat === 'djvu';
+    const DocumentComponent = (isDjvu ? DjvuDocument : Document) as ComponentType<DocumentProps>;
+    const words = readerWords(isDjvu);
     const assetOwner = useMemo(() => ({ assetUrl }), [assetUrl]);
     const onContentsChangeRef = useRef(onContentsChange);
     onContentsChangeRef.current = onContentsChange;
@@ -1217,6 +1257,8 @@ const PdfReader = ({
         printedPageLabel,
     ]);
 
+    const loadingStatus = words.loading(downloadProgress);
+
     return (
         <div ref={pdfRootRef} className="relative flex h-full min-h-0 min-w-0 flex-col">
             {invalidInitialStart && !startNoticeDismissed && (
@@ -1241,7 +1283,7 @@ const PdfReader = ({
             )}
             {!displaySlot.compact && (
                 <ReaderPlaceBar
-                    label={__('PDF reader controls', 'free-library')}
+                    label={words.controls}
                     chapter={place?.chapter || ''}
                     detail={place?.detail || ''}
                     progress={progress}
@@ -1301,25 +1343,14 @@ const PdfReader = ({
                 {/* One loading cover over the whole surface, in the app's colours, until the
                     document opens: react-pdf's own slot sits in a shrink-wrapped row. */}
                 {!currentDocument && failedOwner !== assetOwner && (
-                    <ReaderLoading
-                        overlay
-                        status={
-                            downloadProgress
-                                ? sprintf(
-                                      /* translators: %d: downloaded percentage. */
-                                      __('Loading PDF… %d%%', 'free-library'),
-                                      downloadProgress,
-                                  )
-                                : __('Loading PDF…', 'free-library')
-                        }
-                    />
+                    <ReaderLoading overlay status={loadingStatus} />
                 )}
                 {/* This focusable read-only document surface stays scroll-tracked and keyboard reachable. */}
                 <div
                     ref={viewportRef}
                     role="region"
                     onScroll={trackScrollPosition}
-                    aria-label={__('PDF document', 'free-library')}
+                    aria-label={words.document}
                     tabIndex={0}
                     onPointerDown={(event) => {
                         const target = event.target as Element | null;
@@ -1329,8 +1360,8 @@ const PdfReader = ({
                     className={`absolute inset-0 overflow-auto ${isFullscreen ? 'p-0.5 pb-12 sm:p-4 sm:pointer-coarse:pb-14' : 'p-1.5 sm:p-5'}`}
                 >
                     <Suspense fallback={null}>
-                        <Document
-                            file={file}
+                        <DocumentComponent
+                            file={file as NonNullable<DocumentProps['file']>}
                             {...(pdfDocumentOptions ? { options: pdfDocumentOptions } : {})}
                             noData={null}
                             onLoadProgress={({ loaded, total }) => {
@@ -1381,7 +1412,7 @@ const PdfReader = ({
                             loading={null}
                             error={
                                 <div className="p-8 text-center fl-text-danger">
-                                    {__('Unable to load this PDF.', 'free-library')}
+                                    {words.loadError}
                                 </div>
                             }
                             className={`relative mx-auto flex w-max min-w-full ${isScrolling ? 'flex-col items-center gap-4' : `items-start justify-center ${pageMode === 'spread' ? 'gap-4' : ''}`}`}
@@ -1525,10 +1556,7 @@ const PdfReader = ({
                                                         style={pagePlaceholderStyle}
                                                         role="alert"
                                                     >
-                                                        {__(
-                                                            'Unable to render this PDF page.',
-                                                            'free-library',
-                                                        )}
+                                                        {words.pageError}
                                                     </div>
                                                 }
                                                 loading={
@@ -1550,12 +1578,7 @@ const PdfReader = ({
                                                 role="alert"
                                             >
                                                 <div>
-                                                    <p>
-                                                        {__(
-                                                            'Unable to render this PDF page.',
-                                                            'free-library',
-                                                        )}
-                                                    </p>
+                                                    <p>{words.pageError}</p>
                                                     <button
                                                         type="button"
                                                         className="button mt-3"
@@ -1659,7 +1682,7 @@ const PdfReader = ({
                                     }}
                                 />
                             )}
-                        </Document>
+                        </DocumentComponent>
                     </Suspense>
                 </div>
             </div>

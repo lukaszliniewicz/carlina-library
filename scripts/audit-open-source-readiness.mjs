@@ -80,6 +80,9 @@ for (const [installedLicense, packagedLicense] of [
     ['node_modules/pdfjs-dist/LICENSE', 'free-library/licenses/pdfjs-dist-Apache-2.0.txt'],
     ['node_modules/lucide-react/LICENSE', 'free-library/licenses/lucide-react-ISC-MIT.txt'],
     ['node_modules/tailwindcss/LICENSE', 'free-library/licenses/tailwindcss-MIT.txt'],
+    ['node_modules/djvu-rs/LICENSE', 'free-library/licenses/djvu-rs-MIT.txt'],
+    ['node_modules/djvu-rs/THIRD_PARTY_NOTICES', 'free-library/licenses/djvu-rs-notices.txt'],
+    ['src/vendor/foliate-js/LICENSE', 'free-library/licenses/foliate-js-MIT.txt'],
 ]) {
     const [installed, packaged] = await Promise.all([
         read(installedLicense),

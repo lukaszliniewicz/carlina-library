@@ -26,8 +26,9 @@ directory inside the archive. The ZIP contains:
 - `vendor/`: the 16 Composer runtime packages from `composer.lock`, each
   keeping its own licence, copying or NOTICE file;
 - `LICENSE`, this file and `third-party-components.json`;
-- `licenses/`: the PDF.js (Apache-2.0), Lucide (ISC and MIT) and Tailwind CSS
-  (MIT) licence texts;
+- `licenses/`: the PDF.js (Apache-2.0), Lucide (ISC and MIT), Tailwind CSS,
+  djvu-rs and foliate-js (all MIT) licence texts, and the notices of what is
+  compiled into djvu-rs;
 - `build/pdfjs-wasm/`: the OpenJPEG, PDF.js OpenJPEG, QCMS and PDF.js QCMS
   licence texts;
 - `build/reader-fonts/`: one licence text for each of the five font families;
@@ -40,7 +41,7 @@ or `.serena` state.
 ## Inventory and method
 
 The npm scope is every `package-lock.json` entry that is not marked
-development-only or optional, which is 139 components. That is deliberately
+development-only or optional, which is 140 components. That is deliberately
 broader than the exact webpack bundle, because tree shaking and platform
 conditions remove code and the inventory does not try to guess which modules
 survive. The Composer scope is all 16 locked non-development packages shipped
@@ -48,7 +49,8 @@ in `vendor/`.
 
 I reviewed each licence in the inventory, plus the bundled assets that do not
 come from a lock entry: the five reader fonts, the PDF.js wasm components, the
-copied Lucide paths and the Tailwind CSS output. I read the licence texts
+copied Lucide paths, the Tailwind CSS output, the crates inside djvu-rs and the
+Kindle parser of foliate-js. I read the licence texts
 installed with the packages, checked that each licence can be distributed in
 a GPL-2.0-or-later work, and recorded the attribution each one requires.
 
@@ -56,7 +58,7 @@ a GPL-2.0-or-later work, and recorded the attribution each one requires.
 
 | Licence | Components | Compatible with GPL-2.0-or-later | Attribution duty |
 | --- | --- | --- | --- |
-| MIT | 118 npm, 12 Composer | Yes | Keep the copyright and permission notice. |
+| MIT | 119 npm, 12 Composer, foliate-js | Yes | Keep the copyright and permission notice. |
 | ISC | 9 npm, including `lucide-react` | Yes | Keep the copyright and permission notice. Lucide's Feather-derived portions are MIT. |
 | BSD-2-Clause | 1 npm (`epubjs`), OpenJPEG and two PDF.js glue files | Yes | Keep the notice; do not use the names to endorse. |
 | BSD-3-Clause | 1 Composer (`firebase/php-jwt`) | Yes | Keep the notice; do not use the names to endorse. |
@@ -95,6 +97,23 @@ Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2023 as part of
 The MIT portion carries `Copyright (c) 2013-2023 Cole Bemis`. The full ISC and
 MIT texts ship at `licenses/lucide-react-ISC-MIT.txt`. Lucide is also bundled
 in `build/index.js` through `lucide-react`.
+
+### djvu-rs
+
+`djvu-rs` is MIT and draws DjVu pages in the browser. The package ships it as
+two WebAssembly files, and 36 Rust crates are compiled into them. They are
+used under the MIT licence; one of them, `unicode-ident`, also carries data
+under the Unicode licence, which is compatible with the GPL. djvu-rs names them with
+their notices in a file of its own, which ships unchanged at
+`licenses/djvu-rs-notices.txt`, beside its licence at `licenses/djvu-rs-MIT.txt`.
+
+### foliate-js
+
+The parser for MOBI and AZW3 files is `mobi.js` of foliate-js (MIT), copied
+from a named commit into `src/vendor/foliate-js/`, since the project publishes no
+package. Three small corrections are listed beside it. It is compiled into the
+reader. The licence text ships at
+`licenses/foliate-js-MIT.txt`.
 
 ### Reader fonts
 
@@ -191,6 +210,7 @@ Mozilla Foundation, and its licence is covered by the Apache-2.0 note above.
 | `csstype` | 3.2.3 | MIT |
 | `d` | 1.0.2 | ISC |
 | `dequal` | 2.0.3 | MIT |
+| `djvu-rs` | 0.46.0 | MIT |
 | `dot-case` | 3.0.4 | MIT |
 | `encoding` | 0.1.13 | MIT |
 | `epubjs` | 0.3.93 | BSD-2-Clause |
@@ -324,6 +344,7 @@ bundled.
 - `csstype`@3.2.3: Copyright (c) 2017-2018 Fredrik Nicol
 - `d`@1.0.2: Copyright (c) 2013-2024, Mariusz Nowak, @medikoo, medikoo.com; copyright notice and this permission notice appear in all copies.
 - `dequal`@2.0.3: Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
+- `djvu-rs`@0.46.0: Copyright (c) 2026 Lev Matyushkin
 - `dot-case`@3.0.4: Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
 - `encoding`@0.1.13: Copyright (c) 2012-2014 Andris Reinman
 - `epubjs`@0.3.93: Copyright (c) 2013, FuturePress
@@ -446,6 +467,13 @@ their copyright lines travel with the ZIP rather than being repeated here.
 | PDF.js OpenJPEG glue | BSD-2-Clause | `build/pdfjs-wasm/LICENSE_PDFJS_OPENJPEG` |
 | QCMS | MIT | `build/pdfjs-wasm/LICENSE_QCMS` |
 | PDF.js QCMS glue | BSD-2-Clause | `build/pdfjs-wasm/LICENSE_PDFJS_QCMS` |
+
+### Reading formats
+
+| Component | Licence | Notice in the archive |
+| --- | --- | --- |
+| djvu-rs | MIT | `licenses/djvu-rs-MIT.txt`, `licenses/djvu-rs-notices.txt` |
+| foliate-js `mobi.js` | MIT | `licenses/foliate-js-MIT.txt` |
 
 ### Tailwind CSS
 

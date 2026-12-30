@@ -2120,7 +2120,7 @@ final class Free_Library_Version_TOC_Service {
 	 * @return ''|'pdf'|'epub'
 	 */
 	private function version_format( $version ) {
-		return free_library_reader_format_for_version( $version );
+		return free_library_contents_format_for_version( $version );
 	}
 
 	/**

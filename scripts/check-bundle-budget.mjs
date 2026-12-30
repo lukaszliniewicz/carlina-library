@@ -81,7 +81,9 @@ const budgets = {
     // 1,604,674 gzip.
     // Lists that go on while scrolling, authors as a filter, the tree of folders, keys of the reader, and the
     // settings in order with their texts; measured 5,898,799 raw / 1,635,835 gzip.
-    total: { raw: 6_000_000, gzip: 1_680_000 },
+    // Kindle and DjVu books in the reader: their parsers, in lazy chunks that only such a book asks for; measured
+    // 5,999,000 raw / 1,668,000 gzip.
+    total: { raw: 6_090_000, gzip: 1_700_000 },
 };
 
 const measured = (path) => {

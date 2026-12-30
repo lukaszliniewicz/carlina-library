@@ -110,10 +110,28 @@
         "build/index-rtl.css"
       ],
       "license_file": "licenses/tailwindcss-MIT.txt"
+    },
+    {
+      "component": "djvu-rs",
+      "license": "MIT",
+      "shipped_paths": [
+        "build/24a101316c8ed810ef36.wasm",
+        "build/94af08c7ee3ab304ffbc.wasm"
+      ],
+      "license_file": "licenses/djvu-rs-MIT.txt",
+      "notices_file": "licenses/djvu-rs-notices.txt"
+    },
+    {
+      "component": "foliate-js mobi.js",
+      "license": "MIT",
+      "shipped_paths": [
+        "build/310.js"
+      ],
+      "license_file": "licenses/foliate-js-MIT.txt"
     }
   ],
   "npm": {
-    "component_count": 139,
+    "component_count": 140,
     "components": [
       {
         "name": "@dnd-kit/accessibility",
@@ -636,6 +654,15 @@
         "host_provided": false,
         "resolved": "https://registry.npmjs.org/dequal/-/dequal-2.0.3.tgz",
         "integrity": "sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA=="
+      },
+      {
+        "name": "djvu-rs",
+        "version": "0.46.0",
+        "license": "MIT",
+        "direct": true,
+        "host_provided": false,
+        "resolved": "https://registry.npmjs.org/djvu-rs/-/djvu-rs-0.46.0.tgz",
+        "integrity": "sha512-ngVO2NXNx3h0CDMbC44qW+gDzFMAwRrku9+zmAwObeJmIQUAAkhmpUF6rQwRCdnho4uGr6HHjFmOGGB9EuUrqw=="
       },
       {
         "name": "dot-case",

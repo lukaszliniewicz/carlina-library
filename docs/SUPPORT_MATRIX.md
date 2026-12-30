@@ -56,6 +56,7 @@ The table deliberately avoids a second release-by-release history.
 | `npm run test:editor-save:browser` | Focused packaged upgrade/readiness/restore and authenticated canonical editor journey. |
 | `npm run test:eink:browser` | Synthetic display-store, embedded/neutral, portals and actual EPUB/PDF rendering. |
 | `npm run test:reader-pdf:browser` | Synthetic actual-PDF sizing/controls in the reader shadow host. |
+| `npm run test:reader-djvu:browser` | Synthetic actual-DjVu drawing, selection, search, rotation and error in the reader shadow host. |
 | `npm run test:reader-location:browser` | Synthetic PDF preload/scroll and protected/EPUB recipient-location sharing. |
 | `npm run test:cover-fetch:native` | PHP 8.2 cURL/TLS and real Core URL/error helpers against an owned isolated HTTP(S) peer; no database/external provider. |
 | `npm run test:library-bootstrap:browser` | Built-app loading, editor destinations, discussion mutations and the dark-mode canvas on light and coordinated host pages, against synthetic loopback APIs. |

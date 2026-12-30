@@ -24586,3 +24586,53 @@ msgstr ""
 #: src/setup/wizard/Done.tsx:102
 msgid "The settings say under Where files are kept where the files go that you upload: to this server, to Google Drive or to S3 storage."
 msgstr ""
+
+#: src/components/reader/ReaderEpubEngine.tsx:514
+msgid "Unable to load this book."
+msgstr ""
+
+#: src/components/reader/ReaderEpubEngine.tsx:982
+msgid "This book has copy protection. It opens only on a Kindle, or in the Kindle app of the person who bought it."
+msgstr "Dit boek is beveiligd tegen kopiëren. Het opent alleen op een Kindle, of in de Kindle-app van wie het heeft gekocht."
+
+#. translators: %d: downloaded percentage.
+#: src/components/reader/ReaderPdfEngine.tsx:90
+#, js-format
+msgid "Loading DjVu… %d%%"
+msgstr "DjVu laden… %d%%"
+
+#: src/components/reader/ReaderPdfEngine.tsx:93
+msgid "Loading DjVu…"
+msgstr "DjVu laden…"
+
+#: src/components/reader/ReaderPdfEngine.tsx:94
+msgid "Unable to load this DjVu file."
+msgstr "Dit DjVu-bestand kan niet worden geladen."
+
+#: src/components/reader/ReaderPdfEngine.tsx:95
+msgid "Unable to render this DjVu page."
+msgstr "Deze DjVu-pagina kan niet worden weergegeven."
+
+#: src/components/reader/ReaderPdfEngine.tsx:96
+msgid "DjVu reader controls"
+msgstr "Bediening van de DjVu-lezer"
+
+#: src/components/reader/ReaderPdfEngine.tsx:97
+msgid "DjVu document"
+msgstr "DjVu-document"
+
+#. translators: %s: a file format, such as MOBI.
+#: src/utils/libraryFiles.ts:265
+#, js-format
+msgid "Read %s"
+msgstr ""
+
+#. translators: %s: a file format, such as MOBI.
+#: src/utils/libraryFiles.ts:273
+#, js-format
+msgid "Read the %s instead"
+msgstr ""
+
+#: src/components/reader/kindle/kindleToc.ts:51
+msgid "Section"
+msgstr ""

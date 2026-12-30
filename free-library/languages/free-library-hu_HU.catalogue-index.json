@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "hu_HU",
-  "po_sha256": "6833000d640950ced9c12855cb794e64e6a594c0b1b07acfbb031337861d5b5b",
+  "po_sha256": "ac473ed1c4bd018232f1405a2ce4f17d80716ccbbca98ba2b2c18cecb1922fe3",
   "nplurals": 2,
   "entries": [
     {
@@ -2596,6 +2596,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0ba74aabd6",
+      "msgctxt": null,
+      "msgid": "Loading DjVu…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVu betöltése…",
+      "msgstr_plural": null
+    },
+    {
       "id": "0bc4f875b4",
       "msgctxt": null,
       "msgid": "Manage highlights",
@@ -4540,6 +4553,19 @@
       ],
       "flags": [],
       "msgstr": "Meghívások",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1439d26714",
+      "msgctxt": null,
+      "msgid": "This book has copy protection. It opens only on a Kindle, or in the Kindle app of the person who bought it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderEpubEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez a könyv másolásvédett. Csak Kindle-eszközön nyílik meg, vagy annak a személynek a Kindle alkalmazásában, aki megvásárolta.",
       "msgstr_plural": null
     },
     {
@@ -8063,6 +8089,19 @@
       ],
       "flags": [],
       "msgstr": "A beállítás során már kiválasztották az oldalt. Ne adja meg újra; később a Beállításokban módosítható.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "25a4105288",
+      "msgctxt": null,
+      "msgid": "Unable to load this DjVu file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez a DjVu-fájl nem tölthető be.",
       "msgstr_plural": null
     },
     {
@@ -19114,6 +19153,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "573cfd706b",
+      "msgctxt": null,
+      "msgid": "DjVu document",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVu-dokumentum",
+      "msgstr_plural": null
+    },
+    {
       "id": "573e3b287e",
       "msgctxt": null,
       "msgid": "bibliographic_author_ids must contain unique positive integer IDs.",
@@ -22211,6 +22263,19 @@
       ],
       "flags": [],
       "msgstr": "Jegyzet mentése",
+      "msgstr_plural": null
+    },
+    {
+      "id": "65062a6446",
+      "msgctxt": null,
+      "msgid": "DjVu reader controls",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVu-olvasó vezérlői",
       "msgstr_plural": null
     },
     {
@@ -25447,6 +25512,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült véglegesíteni a kanonikus könyvtári szerző tranzakcióját.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "736ed720b5",
+      "msgctxt": null,
+      "msgid": "Unable to render this DjVu page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez a DjVu-oldal nem jeleníthető meg.",
       "msgstr_plural": null
     },
     {
@@ -34512,6 +34590,23 @@
       ],
       "flags": [],
       "msgstr": "A kiválasztott előkészített borító már nem létezik.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9d28cfa0c5",
+      "msgctxt": null,
+      "msgid": "Loading DjVu… %d%%",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: downloaded percentage."
+      ],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "DjVu betöltése… %d%%",
       "msgstr_plural": null
     },
     {

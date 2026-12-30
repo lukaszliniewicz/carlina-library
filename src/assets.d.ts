@@ -12,3 +12,8 @@ declare module '*/review-v1/ui/passage-editor.js' {
     ): { gaps: string[]; mismatch: boolean };
     export function serialize(source: string, gaps: string[]): string;
 }
+
+declare module 'jszip/dist/jszip' {
+    import JSZip from 'jszip';
+    export default JSZip;
+}

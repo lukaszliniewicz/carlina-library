@@ -5,6 +5,9 @@ import {
     getDownloadSecondaryLabel,
     getDownloadVariantLabel,
     getReadableLibraryFormat,
+    isFlowingFormat,
+    readFormatLabel,
+    readInsteadLabel,
     getLibraryCopyLabel,
     isTechnicalDownloadLabel,
     joinDownloadLabel,
@@ -51,10 +54,27 @@ describe('reader file choices', () => {
         expect(getLibraryCopyLabel(copies[0], copies)).toBe('');
     });
 
+    it('offers the reader for the formats that it opens, and for no others', () => {
+        const formats = ['a.mobi', 'a.azw3', 'a.djvu', 'a.epub', 'a.pdf', 'a.fb2', 'a.cbz'];
+        expect(
+            formats.map((name) => getReadableLibraryFormat({ original_filename: name })),
+        ).toEqual(['MOBI', 'AZW3', 'DjVu', 'EPUB', 'PDF', '', '']);
+        expect(['MOBI', 'DjVu'].map(isFlowingFormat)).toEqual([true, false]);
+        expect(['PDF', 'MOBI'].map(readFormatLabel)).toEqual(['Read PDF', 'Read MOBI']);
+        expect(['EPUB', 'DjVu'].map(readInsteadLabel)).toEqual([
+            'Read the EPUB instead',
+            'Read the DjVu instead',
+        ]);
+    });
+
     it('labels download formats so PDF and EPUB links never share a bare Download label', () => {
         expect(getDownloadFormatLabel({ file_type: 'application/pdf' })).toBe('PDF');
         expect(getDownloadFormatLabel({ file_type: 'application/epub+zip' })).toBe('EPUB');
         expect(getDownloadFormatLabel({ original_filename: 'notes.mobi' })).toBe('MOBI');
+        expect(getDownloadFormatLabel({ file_type: 'application/vnd.amazon.mobi8-ebook' })).toBe(
+            'AZW3',
+        );
+        expect(getDownloadFormatLabel({ file_type: 'image/vnd.djvu' })).toBe('DjVu');
         expect(getDownloadFormatLabel({ file_type: 'url', source_type: 'url' })).toBe('');
         expect(getDownloadFormatLabel({})).toBe('');
     });

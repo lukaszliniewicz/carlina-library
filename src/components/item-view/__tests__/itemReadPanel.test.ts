@@ -34,6 +34,15 @@ it('puts EPUB before PDF whatever the input order and keeps one tile per format'
     expect(result.others.map((other) => other.id)).toEqual([3, 4]);
 });
 
+it('offers one copy of each kind: an EPUB before a Kindle book, a PDF before a DjVu', () => {
+    const kindle = [copy(1, { format: 'MOBI', is_primary: true }), copy(2, { format: 'AZW3' })];
+    const tiles = (copies: ActionReadingCopy[]) =>
+        selectReadCopies(copies, 'en').tiles.map((tile) => tile.id);
+    expect(tiles([...kindle, copy(3, { format: 'DjVu' })])).toEqual([2, 3]);
+    expect(tiles([...kindle, copy(3, { format: 'DjVu' }), copy(4)])).toEqual([2, 4]);
+    expect(tiles([...kindle, copy(5, { format: 'EPUB' })])).toEqual([5]);
+});
+
 it('prefers the primary copy in the item language, then any primary, then the item language', () => {
     expect(
         selectReadCopies(

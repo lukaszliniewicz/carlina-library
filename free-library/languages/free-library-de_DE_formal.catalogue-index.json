@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "de_DE_formal",
-  "po_sha256": "3b599e8cdf26731ba5dc5f9c3ae93de44e0bd4a395615df026110fce33340b20",
+  "po_sha256": "e6e0930ba8bc071ba83ab6251cb26f8a35bfb37178a35862cb55db76da5c54c4",
   "nplurals": 2,
   "entries": [
     {
@@ -2596,6 +2596,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0ba74aabd6",
+      "msgctxt": null,
+      "msgid": "Loading DjVu…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVu wird geladen…",
+      "msgstr_plural": null
+    },
+    {
       "id": "0bc4f875b4",
       "msgctxt": null,
       "msgid": "Manage highlights",
@@ -4540,6 +4553,19 @@
       ],
       "flags": [],
       "msgstr": "Einladungen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1439d26714",
+      "msgctxt": null,
+      "msgid": "This book has copy protection. It opens only on a Kindle, or in the Kindle app of the person who bought it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderEpubEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dieses Buch hat einen Kopierschutz. Es lässt sich nur auf einem Kindle oder in der Kindle-App der Person öffnen, die es gekauft hat.",
       "msgstr_plural": null
     },
     {
@@ -8063,6 +8089,19 @@
       ],
       "flags": [],
       "msgstr": "Die Einrichtung hat die Seite bereits ausgewählt. Lassen Sie die Angabe weg; die Seite lässt sich später in den Einstellungen ändern.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "25a4105288",
+      "msgctxt": null,
+      "msgid": "Unable to load this DjVu file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Diese DjVu-Datei konnte nicht geladen werden.",
       "msgstr_plural": null
     },
     {
@@ -19114,6 +19153,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "573cfd706b",
+      "msgctxt": null,
+      "msgid": "DjVu document",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVu-Dokument",
+      "msgstr_plural": null
+    },
+    {
       "id": "573e3b287e",
       "msgctxt": null,
       "msgid": "bibliographic_author_ids must contain unique positive integer IDs.",
@@ -22211,6 +22263,19 @@
       ],
       "flags": [],
       "msgstr": "Notiz speichern",
+      "msgstr_plural": null
+    },
+    {
+      "id": "65062a6446",
+      "msgctxt": null,
+      "msgid": "DjVu reader controls",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bedienelemente der DjVu-Leseansicht",
       "msgstr_plural": null
     },
     {
@@ -25447,6 +25512,19 @@
       ],
       "flags": [],
       "msgstr": "Die Transaktion des kanonischen Bibliotheksautors konnte nicht abgeschlossen werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "736ed720b5",
+      "msgctxt": null,
+      "msgid": "Unable to render this DjVu page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Diese DjVu-Seite konnte nicht dargestellt werden.",
       "msgstr_plural": null
     },
     {
@@ -34512,6 +34590,23 @@
       ],
       "flags": [],
       "msgstr": "Das ausgewählte vorbereitete Cover existiert nicht mehr.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9d28cfa0c5",
+      "msgctxt": null,
+      "msgid": "Loading DjVu… %d%%",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: downloaded percentage."
+      ],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "DjVu wird geladen… %d %%",
       "msgstr_plural": null
     },
     {

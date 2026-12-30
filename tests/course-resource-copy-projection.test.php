@@ -147,14 +147,14 @@ require $root.'services/class-free-library-pdf-outline-extractor.php';
 if (!in_array('--missing-copy-service',$argv,true)) require $root.'services/class-free-library-course-resource-copy-service.php';
 // Mirror free-library-helpers.php's reader format resolver: this standalone
 // harness cannot load the full helper bootstrap.
-if ( ! function_exists( 'free_library_reader_format_for_version' ) ) {
+if ( ! function_exists( 'free_library_contents_format_for_version' ) ) {
 	/**
 	 * Infer the supported reader format from version metadata.
 	 *
 	 * @param mixed $version Raw version row.
 	 * @return string 'pdf', 'epub' or an empty string.
 	 */
-	function free_library_reader_format_for_version( $version ): string {
+	function free_library_contents_format_for_version( $version ): string {
 		if ( ! is_object( $version ) && ! is_array( $version ) ) {
 			return '';
 		}

@@ -62,6 +62,20 @@ export async function discoverPdfjsShippedPaths() {
     };
 }
 
+/** The programs that draw DjVu pages, and the script that reads Kindle files, by what the build named them. */
+const discoverReadingFormats = async () => {
+    const names = (await readdir(resolve(projectRoot, 'free-library/build'))).sort();
+    const djvu = names.filter((name) => name.endsWith('.wasm')).map((name) => `build/${name}`);
+    const kindle = [];
+    for (const name of names.filter((each) => each.endsWith('.js'))) {
+        const source = await readFile(resolve(projectRoot, 'free-library/build', name), 'utf8');
+        if (source.includes('Missing FDST record')) kindle.push(`build/${name}`);
+    }
+    assert.equal(djvu.length, 2, 'djvu-rs ships two WebAssembly files');
+    assert.ok(kindle.length > 0, 'the Kindle parser was not found in the build output');
+    return { djvu, kindle };
+};
+
 const assertShippedPath = async (shippedPath) => {
     assert.match(shippedPath, /^(?:build|includes)\//, `unexpected shipped path: ${shippedPath}`);
     await access(resolve(projectRoot, 'free-library', shippedPath));
@@ -73,6 +87,7 @@ const assertShippedPath = async (shippedPath) => {
 export async function buildImportantBundledAttribution() {
     const readerFonts = await readJson('src/assets/reader-fonts/manifest.json');
     const pdfjsPaths = await discoverPdfjsShippedPaths();
+    const formats = await discoverReadingFormats();
     const attribution = [
         ...Object.entries(readerFonts.families).map(([component, font]) => ({
             component,
@@ -99,6 +114,19 @@ export async function buildImportantBundledAttribution() {
             license: 'MIT',
             shipped_paths: ['build/index.css', 'build/index-rtl.css'],
             license_file: 'licenses/tailwindcss-MIT.txt',
+        },
+        {
+            component: 'djvu-rs',
+            license: 'MIT',
+            shipped_paths: formats.djvu,
+            license_file: 'licenses/djvu-rs-MIT.txt',
+            notices_file: 'licenses/djvu-rs-notices.txt',
+        },
+        {
+            component: 'foliate-js mobi.js',
+            license: 'MIT',
+            shipped_paths: formats.kindle,
+            license_file: 'licenses/foliate-js-MIT.txt',
         },
     ];
     for (const component of attribution) {

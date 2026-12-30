@@ -461,7 +461,7 @@ start_phase browser
 for suite in library-bootstrap:browser catalogue-facets:browser catalogue-layout:browser collection-embed:browser \
 	item-downloads-browser related-editions:browser multipart-books:browser highlights:browser eink:browser \
 	reader-enhancements:browser reader-location:browser reader-mobile:browser reader-settings:browser \
-	reader-pdf:browser translation-review-screens:browser translation-review-shadow:browser; do
+	reader-pdf:browser reader-djvu:browser translation-review-screens:browser translation-review-shadow:browser; do
 	run "browser-${suite%%:*}" npm run "test:${suite}"
 done
 

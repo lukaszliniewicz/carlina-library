@@ -450,6 +450,44 @@ test('a stored book opens without an archive request; a downloaded one is kept',
     expect(downloaded.book.open).toHaveBeenCalledWith(response, 'binary');
 });
 
+test('a book in another format is opened as an EPUB, and kept as it came', async () => {
+    const sdk = fixture();
+    const keep = jest.fn<(bytes: ArrayBuffer) => void>();
+    const epub = new ArrayBuffer(32);
+    const toEpub = jest.fn<(file: ArrayBuffer) => Promise<ArrayBuffer>>(async () => epub);
+    const cache = { read: () => Promise.reject(new Error('unavailable')), store: keep };
+    live.add(createBook('/fixture.mobi', jest.fn(), cache, toEpub));
+    const flush = async () => {
+        for (let i = 0; i < 8; i++) await Promise.resolve();
+    };
+    await flush();
+    const request = onlyRequest();
+    const file = new ArrayBuffer(8);
+    request.response = file;
+    request.onload?.();
+    await flush();
+    expect(toEpub).toHaveBeenCalledWith(file);
+    expect(sdk.book.open).toHaveBeenCalledWith(epub, 'binary');
+    expect(keep).toHaveBeenCalledWith(file);
+});
+
+test('a protected book rejects its opening with the reason and is not kept', async () => {
+    const sdk = fixture();
+    const keep = jest.fn<(bytes: ArrayBuffer) => void>();
+    const refusal = new Error('kindle_protected');
+    const cache = { read: () => Promise.reject(new Error('unavailable')), store: keep };
+    live.add(createBook('/fixture.mobi', jest.fn(), cache, () => Promise.reject(refusal)));
+    const flush = async () => {
+        for (let i = 0; i < 8; i++) await Promise.resolve();
+    };
+    await flush();
+    onlyRequest().onload?.();
+    await flush();
+    expect(sdk.opening.reject).toHaveBeenCalledWith(refusal);
+    expect(sdk.book.open).not.toHaveBeenCalled();
+    expect(keep).not.toHaveBeenCalled();
+});
+
 test('a downloaded book is kept only after opening resolves', async () => {
     const sdk = fixture();
     const opening = deferred<object>();

@@ -495,7 +495,7 @@ function free_library_get_request_share_token( $request ) {
 require_once __DIR__ . '/fixtures/audio-format-helper.php';
 
 /**
- * Stand-in for the helpers-loaded reader format resolver.
+ * Stand-in for the helper that names the format of contents.
  *
  * This suite loads the reader controller without the plugin helper
  * bootstrap, so the finite mapping is repeated here for the delivery paths
@@ -517,6 +517,12 @@ function free_library_reader_format_for_version( $version ) {
         }
     }
     return '';
+}
+function free_library_reader_stored_format_for_version( $version ) {
+	return free_library_reader_format_for_version( $version );
+}
+function free_library_contents_format_for_version( $version ) {
+	return free_library_reader_format_for_version( $version );
 }
 
 /**

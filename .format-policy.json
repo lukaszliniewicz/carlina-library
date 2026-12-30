@@ -10,6 +10,7 @@
         ".github/workflows",
         ":(exclude)package-lock.json",
         ":(exclude).format-policy.json",
+        ":(exclude)src/vendor",
         ":(exclude)tests/fixtures",
         "tools/phpstan/*.json",
         "tools/phpcs/*.json"

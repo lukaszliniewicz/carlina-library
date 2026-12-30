@@ -9,7 +9,12 @@ import { useBookmarkState } from '../../hooks/useBookmarkState';
 import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
 import { canReadLibraryItemContent, getLoginUrl } from '../../utils/libraryAccess';
 import { isRecord } from '../../utils/records';
-import { joinDownloadLabel } from '../../utils/libraryFiles';
+import {
+    isFlowingFormat,
+    joinDownloadLabel,
+    readFormatLabel,
+    readInsteadLabel,
+} from '../../utils/libraryFiles';
 import { getItemDownloadActionLabel } from './downloadPresentation';
 import { readItemActionFiles, type ActionReadingCopy } from './itemActionFiles';
 import {
@@ -34,12 +39,11 @@ interface ItemReadPanelProps {
 }
 
 const formatLine = (copy: ActionReadingCopy): string =>
-    copy.format === 'EPUB'
+    isFlowingFormat(copy.format)
         ? __('Text adjusts to your screen. Best on phones.', 'free-library')
         : __('The printed pages, as published.', 'free-library');
 
-const readLabel = (copy: ActionReadingCopy): string =>
-    copy.format === 'EPUB' ? __('Read EPUB', 'free-library') : __('Read PDF', 'free-library');
+const readLabel = (copy: ActionReadingCopy): string => readFormatLabel(copy.format);
 
 const secondaryButton = secondaryButtonClass;
 
@@ -210,9 +214,7 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                                 to={readerPath(copy)}
                                 className="text-sm font-bold fl-text-link hover:underline"
                             >
-                                {copy.format === 'EPUB'
-                                    ? __('Read the EPUB instead', 'free-library')
-                                    : __('Read the PDF instead', 'free-library')}
+                                {readInsteadLabel(copy.format)}
                             </Link>
                         ))}
                         {recording && !listenOn && (

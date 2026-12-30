@@ -121,6 +121,19 @@ function current_time() { return gmdate( 'Y-m-d H:i:s', time() + 3600 ); }
 function get_current_user_id() { return $GLOBALS['user']; }
 function current_user_can( $capability ) { return 'edit_others_posts' === $capability && $GLOBALS['editor']; }
 
+// As free-library-helpers.php tells it, which this test does without.
+function free_library_contents_format_for_version( $version ): string {
+	$version = (array) $version;
+	foreach ( array( $version['file_type'] ?? '', pathinfo( (string) ( $version['original_filename'] ?? '' ), PATHINFO_EXTENSION ) ) as $told ) {
+		foreach ( array( 'pdf', 'epub' ) as $format ) {
+			if ( str_contains( strtolower( (string) $told ), $format ) ) {
+				return $format;
+			}
+		}
+	}
+	return '';
+}
+
 $root = dirname( __DIR__ ) . '/free-library/includes/';
 foreach ( array(
 	'class-free-library-database.php',

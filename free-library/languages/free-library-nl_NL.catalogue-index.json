@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "nl_NL",
-  "po_sha256": "9221ab463695860b98fc8b552a8234118dd08d29ccfb4589537a4b20d566f8dd",
+  "po_sha256": "73c5c4bd5bb1bbb930dddedf7c8d51dd034bc7104a437dae4ad7b6fdce352e4c",
   "nplurals": 2,
   "entries": [
     {
@@ -2596,6 +2596,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0ba74aabd6",
+      "msgctxt": null,
+      "msgid": "Loading DjVu…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVu laden…",
+      "msgstr_plural": null
+    },
+    {
       "id": "0bc4f875b4",
       "msgctxt": null,
       "msgid": "Manage highlights",
@@ -4540,6 +4553,19 @@
       ],
       "flags": [],
       "msgstr": "Uitnodigingen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1439d26714",
+      "msgctxt": null,
+      "msgid": "This book has copy protection. It opens only on a Kindle, or in the Kindle app of the person who bought it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderEpubEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dit boek is beveiligd tegen kopiëren. Het opent alleen op een Kindle, of in de Kindle-app van wie het heeft gekocht.",
       "msgstr_plural": null
     },
     {
@@ -8063,6 +8089,19 @@
       ],
       "flags": [],
       "msgstr": "Bij de installatie is de pagina al gekozen. Geef geen pagina op; je kunt die later wijzigen in Instellingen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "25a4105288",
+      "msgctxt": null,
+      "msgid": "Unable to load this DjVu file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dit DjVu-bestand kan niet worden geladen.",
       "msgstr_plural": null
     },
     {
@@ -19114,6 +19153,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "573cfd706b",
+      "msgctxt": null,
+      "msgid": "DjVu document",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DjVu-document",
+      "msgstr_plural": null
+    },
+    {
       "id": "573e3b287e",
       "msgctxt": null,
       "msgid": "bibliographic_author_ids must contain unique positive integer IDs.",
@@ -22211,6 +22263,19 @@
       ],
       "flags": [],
       "msgstr": "Notitie opslaan",
+      "msgstr_plural": null
+    },
+    {
+      "id": "65062a6446",
+      "msgctxt": null,
+      "msgid": "DjVu reader controls",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bediening van de DjVu-lezer",
       "msgstr_plural": null
     },
     {
@@ -25447,6 +25512,19 @@
       ],
       "flags": [],
       "msgstr": "De transactie voor de canonieke auteur van de Bibliotheek kon niet worden vastgelegd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "736ed720b5",
+      "msgctxt": null,
+      "msgid": "Unable to render this DjVu page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Deze DjVu-pagina kan niet worden weergegeven.",
       "msgstr_plural": null
     },
     {
@@ -34512,6 +34590,23 @@
       ],
       "flags": [],
       "msgstr": "De gekozen klaargezette omslag bestaat niet meer.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9d28cfa0c5",
+      "msgctxt": null,
+      "msgid": "Loading DjVu… %d%%",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: downloaded percentage."
+      ],
+      "files": [
+        "src/components/reader/ReaderPdfEngine.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "DjVu laden… %d%%",
       "msgstr_plural": null
     },
     {

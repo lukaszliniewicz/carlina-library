@@ -8,6 +8,8 @@ export interface ReaderRangeTransport {
     onDataRange: (begin: number, chunk: Uint8Array | null) => void;
     requestDataRange: (begin: number, end: number) => void;
     abort: () => void;
+    /** Called after `onError`, for a reader that waits for the bytes itself. */
+    onFailure?: () => void;
 }
 
 export type ReaderRangeTransportClass<T extends ReaderRangeTransport> = new (
@@ -240,6 +242,7 @@ export async function openReaderPdfRange<T extends ReaderRangeTransport>({
                 if (fetcher.aborted || failed) return;
                 failed = true;
                 onError();
+                transport.onFailure?.();
             },
         );
     };

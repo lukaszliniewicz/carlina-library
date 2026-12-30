@@ -31,6 +31,10 @@ $reader_format_cases = array(
 	array( 'PDF', 'book', 'pdf', 'the declared type is trimmed and lowercased' ),
 	array( 'application/x-epub+zip', '', 'epub', 'the alternate EPUB media type is admitted' ),
 	array( null, null, '', 'absent metadata resolves to unsupported' ),
+	array( 'mobi', 'book.mobi', 'epub', 'a MOBI is shown as flowing text' ),
+	array( 'application/vnd.amazon.mobi8-ebook', 'book', 'epub', 'an AZW3 is known by its media type' ),
+	array( '', 'scan.DJVU', 'pdf', 'a DjVu is shown page by page' ),
+	array( 'fb2', 'book.fb2', '', 'FictionBook cannot be read here' ),
 );
 foreach ( $reader_format_cases as $reader_format_case ) {
 	list( $file_type, $filename, $expected, $label ) = $reader_format_case;
@@ -42,6 +46,25 @@ foreach ( $reader_format_cases as $reader_format_case ) {
 	);
 	if ( $expected !== $actual ) {
 		fwrite( STDERR, "Reader format helper failed: {$label} (expected {$expected}, got {$actual})\n" );
+		exit( 1 );
+	}
+}
+
+foreach ( array(
+	'mobi'  => array( 'file_type' => 'application/x-mobipocket-ebook' ),
+	'azw3'  => array( 'file_type' => 'application/x-mobi8-ebook', 'original_filename' => 'book' ),
+	'djvu'  => array( 'file_type' => 'image/vnd.djvu' ),
+	'epub'  => array( 'file_type' => 'text/plain', 'original_filename' => 'book.epub' ),
+	''      => array( 'file_type' => 'txt' ),
+) as $expected => $row ) {
+	$actual = free_library_reader_stored_format_for_version( $row );
+	if ( $expected !== $actual ) {
+		fwrite( STDERR, "Stored format helper failed (expected '{$expected}', got '{$actual}')\n" );
+		exit( 1 );
+	}
+	// The server reads contents only from the two formats themselves.
+	if ( ( 'epub' === $expected ? 'epub' : '' ) !== free_library_contents_format_for_version( $row ) ) {
+		fwrite( STDERR, "Contents format helper failed for '{$expected}'\n" );
 		exit( 1 );
 	}
 }

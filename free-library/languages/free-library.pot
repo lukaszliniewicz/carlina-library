@@ -824,8 +824,8 @@ msgstr ""
 #: src/components/reader/ReaderNote.tsx:297
 #: src/components/reader/ReaderNotesPanel.tsx:626
 #: src/components/reader/ReaderSelectionToolbar.tsx:275
-#: src/components/reader/ReaderView.tsx:1423
-#: src/components/reader/ReaderView.tsx:1676
+#: src/components/reader/ReaderView.tsx:1422
+#: src/components/reader/ReaderView.tsx:1677
 msgid "Note"
 msgstr ""
 
@@ -1002,7 +1002,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-router.php:1846
 #: src/components/item-view/DownloadSection.tsx:154
-#: src/components/item-view/ItemReadPanel.tsx:295
+#: src/components/item-view/ItemReadPanel.tsx:297
 #: src/components/item-view/ListenAction.tsx:63
 #: src/components/sharing/SharedWork.tsx:97
 msgid "Listen"
@@ -1543,10 +1543,10 @@ msgid "The sharing could not be updated."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-sharing-service.php:538
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:271
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:281
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:395
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:435
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:272
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:282
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:397
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:437
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1136
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1139
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1148
@@ -1928,7 +1928,7 @@ msgstr ""
 msgid "Corporate author"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:404
+#: free-library/includes/free-library-first-paint.php:412
 #: src/components/item-view/HeroSection.tsx:157
 msgid "by"
 msgstr ""
@@ -2123,7 +2123,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:235
 #: src/components/reader/ReaderEngineControls.tsx:57
 #: src/components/reader/ReaderEngineControls.tsx:222
-#: src/components/reader/ReaderView.tsx:1101
+#: src/components/reader/ReaderView.tsx:1100
 msgid "Previous page"
 msgstr ""
 
@@ -2131,7 +2131,7 @@ msgstr ""
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
 #: src/components/reader/ReaderEngineControls.tsx:230
-#: src/components/reader/ReaderView.tsx:1100
+#: src/components/reader/ReaderView.tsx:1099
 msgid "Next page"
 msgstr ""
 
@@ -3290,41 +3290,41 @@ msgstr ""
 msgid "Quick-filter settings are temporarily unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:74
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:75
 msgid "The file version to read."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:100
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:101
 msgid "The file version to stream."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:120
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:121
 msgid "The working reader context is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:123
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:124
 msgid "The working reader requires authentication."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:126
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:127
 msgid "The working reader is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:158
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:295
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:159
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:296
 msgid "This file type is not supported by the in-app reader."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:176
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:177
 #: free-library/includes/services/class-free-library-lms-reader-preview-service.php:73
 msgid "The protected reader URL could not be created."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:307
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:309
 msgid "This file source cannot be opened in the in-app reader yet."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:318
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:320
 #: free-library/includes/services/class-free-library-open-handle.php:68
 #: free-library/includes/services/class-free-library-stored-file.php:131
 #: free-library/includes/services/class-free-library-stored-file.php:164
@@ -3332,27 +3332,27 @@ msgstr ""
 msgid "File is not readable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:350
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:352
 msgid "The reader authority is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:358
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:360
 msgid "The reader source changed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:372
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:374
 msgid "Invalid file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:383
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:385
 msgid "The reader version could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:392
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:394
 msgid "The reader item could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:422
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:424
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1101
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1111
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1117
@@ -3360,7 +3360,7 @@ msgstr ""
 msgid "File version not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:442
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:444
 msgid "You do not have permission to read this file."
 msgstr ""
 
@@ -8454,11 +8454,11 @@ msgstr ""
 #: src/components/form/issue/IssueFields.tsx:107
 #: src/components/form/ItemLocalizationPanel.tsx:95
 #: src/components/invitations/InvitedPage.tsx:74
-#: src/components/item-view/ItemReadPanel.tsx:344
+#: src/components/item-view/ItemReadPanel.tsx:346
 #: src/components/item-view/VideoPlayer.tsx:251
 #: src/components/ItemForm.tsx:849
 #: src/components/ItemView.tsx:214
-#: src/components/listen/ListenView.tsx:240
+#: src/components/listen/ListenView.tsx:239
 #: src/components/manage/AuthorManager.tsx:262
 #: src/components/manage/ConnectAssistant.tsx:207
 #: src/components/manage/files/PlacesForFiles.tsx:139
@@ -8484,7 +8484,7 @@ msgstr ""
 #: src/components/people/AccountsList.tsx:190
 #: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:227
-#: src/components/reader/ReaderPdfEngine.tsx:1580
+#: src/components/reader/ReaderPdfEngine.tsx:1603
 #: src/components/reader/ReaderUnavailable.tsx:57
 #: src/components/reader/useReaderAnnotationActions.ts:381
 #: src/components/reader/useReaderAnnotationActions.ts:416
@@ -8715,7 +8715,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:110
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:153
-#: src/components/reader/ReaderView.tsx:1521
+#: src/components/reader/ReaderView.tsx:1520
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
@@ -8842,7 +8842,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/people/AccountsList.tsx:182
-#: src/components/reader/ReaderView.tsx:1162
+#: src/components/reader/ReaderView.tsx:1161
 msgid "Search"
 msgstr ""
 
@@ -8963,7 +8963,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:171
 #: src/components/reader/ReaderNotesPanel.tsx:577
 #: src/components/reader/ReaderSelectionToolbar.tsx:246
-#: src/components/reader/ReaderView.tsx:1433
+#: src/components/reader/ReaderView.tsx:1432
 msgid "Share"
 msgstr ""
 
@@ -9704,6 +9704,7 @@ msgstr ""
 #: src/components/editions/WaitingEditions.tsx:260
 #: src/components/form/StructureBuilder.tsx:354
 #: src/components/manage/doctor/FindingRow.tsx:37
+#: src/components/reader/kindle/kindleToEpub.ts:42
 #: src/utils/citation.ts:256
 msgid "Untitled"
 msgstr ""
@@ -11555,8 +11556,8 @@ msgstr ""
 #. translators: 1: an action such as Edit, 2: title of a work.
 #. translators: 1: what somebody does, such as "Who runs the library", 2: a role of the site.
 #: src/components/highlights/HighlightButton.tsx:69
-#: src/components/item-view/ItemReadPanel.tsx:234
-#: src/components/item-view/ItemReadPanel.tsx:274
+#: src/components/item-view/ItemReadPanel.tsx:236
+#: src/components/item-view/ItemReadPanel.tsx:276
 #: src/components/manage/sources/ImportRow.tsx:29
 #: src/components/manage/sources/ProposalRow.tsx:44
 #: src/components/manage/sources/RemoveSource.tsx:390
@@ -12013,7 +12014,7 @@ msgstr ""
 #: src/components/item-view/ItemActionDownloads.tsx:11
 #: src/components/item-view/ItemActionDownloads.tsx:13
 #: src/components/item-view/ItemFileLinks.tsx:19
-#: src/components/item-view/ItemReadPanel.tsx:376
+#: src/components/item-view/ItemReadPanel.tsx:378
 msgid "Download"
 msgstr ""
 
@@ -12048,9 +12049,9 @@ msgid "Downloads & Resources"
 msgstr ""
 
 #: src/components/item-view/DownloadSection.tsx:143
-#: src/components/item-view/ItemReadPanel.tsx:145
-#: src/components/item-view/ItemReadPanel.tsx:176
-#: src/components/item-view/ItemReadPanel.tsx:267
+#: src/components/item-view/ItemReadPanel.tsx:149
+#: src/components/item-view/ItemReadPanel.tsx:180
+#: src/components/item-view/ItemReadPanel.tsx:269
 #: src/components/item-view/ItemSidebarActions.tsx:182
 #: src/components/item-view/ItemSidebarActions.tsx:190
 #: src/components/ItemCardActions.tsx:412
@@ -12228,92 +12229,72 @@ msgstr ""
 msgid "Start over"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:38
+#: src/components/item-view/ItemReadPanel.tsx:43
 msgid "Text adjusts to your screen. Best on phones."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:39
+#: src/components/item-view/ItemReadPanel.tsx:44
 msgid "The printed pages, as published."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:42
-#: src/components/listen/ListenView.tsx:192
-msgid "Read EPUB"
-msgstr ""
-
-#: src/components/item-view/ItemReadPanel.tsx:42
-#: src/components/listen/ListenView.tsx:193
-msgid "Read PDF"
-msgstr ""
-
-#: src/components/item-view/ItemReadPanel.tsx:82
+#: src/components/item-view/ItemReadPanel.tsx:86
 #: src/components/ItemCardActions.tsx:107
 #: src/components/reader/ReaderMoreMenu.tsx:112
 msgid "The request could not be confirmed. Saved status has been refreshed."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:86
+#: src/components/item-view/ItemReadPanel.tsx:90
 #: src/components/ItemCardActions.tsx:111
 #: src/components/reader/ReaderMoreMenu.tsx:116
 msgid "Could not verify the saved status. Please check it again."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:151
+#: src/components/item-view/ItemReadPanel.tsx:155
 msgid "Log in to read this book."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:155
+#: src/components/item-view/ItemReadPanel.tsx:159
 #: src/components/item-view/ItemSidebarActions.tsx:212
 #: src/components/ItemCardActions.tsx:446
 #: src/components/ItemCardActions.tsx:779
 msgid "Log in to Read"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:186
+#: src/components/item-view/ItemReadPanel.tsx:190
 #: src/components/my-library/ContinueReadingStrip.tsx:79
 msgid "Continue reading"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:187
+#: src/components/item-view/ItemReadPanel.tsx:191
 #: src/components/item-view/ListenAction.tsx:60
 msgid "Continue listening"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:214
-#: src/components/reader/ReaderView.tsx:1005
-msgid "Read the EPUB instead"
-msgstr ""
-
-#: src/components/item-view/ItemReadPanel.tsx:215
-#: src/components/reader/ReaderView.tsx:1004
-msgid "Read the PDF instead"
-msgstr ""
-
-#: src/components/item-view/ItemReadPanel.tsx:223
-#: src/components/reader/ReaderView.tsx:1017
+#: src/components/item-view/ItemReadPanel.tsx:225
+#: src/components/reader/ReaderView.tsx:1016
 msgid "Listen instead"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:298
+#: src/components/item-view/ItemReadPanel.tsx:300
 msgid "Plays here and remembers your place."
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:327
+#: src/components/item-view/ItemReadPanel.tsx:329
 #: src/components/ItemCardActions.tsx:554
 #: src/components/ItemCardActions.tsx:848
 #: src/components/reader/ReaderMoreMenu.tsx:149
 msgid "Check saved status"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:329
+#: src/components/item-view/ItemReadPanel.tsx:331
 #: src/components/ItemCardActions.tsx:556
 #: src/components/ItemCardActions.tsx:850
 #: src/components/reader/ReaderMoreMenu.tsx:160
 msgid "Remove from My Books"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:330
-#: src/components/item-view/ItemReadPanel.tsx:352
+#: src/components/item-view/ItemReadPanel.tsx:332
+#: src/components/item-view/ItemReadPanel.tsx:354
 #: src/components/ItemCardActions.tsx:557
 #: src/components/ItemCardActions.tsx:851
 #: src/components/reader/ReaderMoreMenu.tsx:131
@@ -12321,18 +12302,18 @@ msgstr ""
 msgid "Save to My Books"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:337
+#: src/components/item-view/ItemReadPanel.tsx:339
 msgid "Try again to load your reading place"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:408
+#: src/components/item-view/ItemReadPanel.tsx:410
 #: src/components/item-view/ItemSidebarActions.tsx:158
 #: src/components/ItemCardActions.tsx:465
 #: src/components/ItemCardActions.tsx:791
 msgid "Watch Video"
 msgstr ""
 
-#: src/components/item-view/ItemReadPanel.tsx:414
+#: src/components/item-view/ItemReadPanel.tsx:416
 #: src/components/item-view/ItemSidebarActions.tsx:219
 #: src/components/ItemCardActions.tsx:204
 msgid "Some file actions are unavailable."
@@ -12669,7 +12650,7 @@ msgstr ""
 
 #: src/components/ItemView.tsx:275
 #: src/components/reader/ReaderShortcutsDialog.tsx:78
-#: src/components/reader/ReaderView.tsx:1654
+#: src/components/reader/ReaderView.tsx:1655
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:56
 #: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
@@ -12751,42 +12732,42 @@ msgstr ""
 msgid "%d min left"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:107
+#: src/components/listen/ListenView.tsx:108
 msgid "Unable to open this recording"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:120
+#: src/components/listen/ListenView.tsx:121
 msgid "Loading the recording…"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:172
+#: src/components/listen/ListenView.tsx:173
 msgid "Listeners do not see this file yet"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:179
+#: src/components/listen/ListenView.tsx:180
 msgid "More of this work"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:183
+#: src/components/listen/ListenView.tsx:184
 msgid "Details and files"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:205
+#: src/components/listen/ListenView.tsx:204
 #: src/components/ScrollToTop.tsx:76
 msgid "Recording"
 msgstr ""
 
 #. translators: %d: number of a file that has no name.
-#: src/components/listen/ListenView.tsx:225
+#: src/components/listen/ListenView.tsx:224
 #, js-format
 msgid "Recording %d"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:235
+#: src/components/listen/ListenView.tsx:234
 msgid "Your saved place could not be read, so this begins at the beginning."
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:254
+#: src/components/listen/ListenView.tsx:253
 msgid "Your place could not be saved. It will be tried again."
 msgstr ""
 
@@ -19728,8 +19709,8 @@ msgstr ""
 #: src/components/modals/ShareModal.tsx:267
 #: src/components/my-library/readingLabels.ts:87
 #: src/components/reader/readerAnnotationPresentation.ts:51
-#: src/components/reader/ReaderPdfEngine.tsx:1006
-#: src/components/reader/ReaderPdfEngine.tsx:1184
+#: src/components/reader/ReaderPdfEngine.tsx:1046
+#: src/components/reader/ReaderPdfEngine.tsx:1224
 #: src/components/reader/readerPdfOutline.ts:90
 #: src/components/reader/readerPlace.ts:223
 #, js-format
@@ -19979,8 +19960,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1446
-#: src/components/reader/ReaderView.tsx:1687
+#: src/components/reader/ReaderView.tsx:1445
+#: src/components/reader/ReaderView.tsx:1688
 msgid "Display"
 msgstr ""
 
@@ -21006,7 +20987,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1177
+#: src/components/reader/ReaderView.tsx:1176
 msgid "Bookmark"
 msgstr ""
 
@@ -22124,6 +22105,10 @@ msgstr ""
 msgid "Go to the note in the book"
 msgstr ""
 
+#: src/components/reader/kindle/kindleToc.ts:51
+msgid "Section"
+msgstr ""
+
 #: src/components/reader/PdfDisplaySections.tsx:29
 #: src/components/reader/PdfDisplaySections.tsx:37
 msgid "Around the page"
@@ -22200,7 +22185,7 @@ msgstr ""
 #. translators: 1: first visible page number, 2: last visible page number.
 #. translators: 1: first selected page number, 2: last selected page number.
 #: src/components/reader/readerAnnotationPresentation.ts:45
-#: src/components/reader/ReaderPdfEngine.tsx:1000
+#: src/components/reader/ReaderPdfEngine.tsx:1040
 #, js-format
 msgid "Pages %1$s-%2$s"
 msgstr ""
@@ -22307,8 +22292,8 @@ msgstr ""
 
 #: src/components/reader/ReaderDisplayPanel.tsx:467
 #: src/components/reader/ReaderShortcutsDialog.tsx:77
-#: src/components/reader/ReaderView.tsx:1456
-#: src/components/reader/ReaderView.tsx:1461
+#: src/components/reader/ReaderView.tsx:1455
+#: src/components/reader/ReaderView.tsx:1460
 msgid "Full screen"
 msgstr ""
 
@@ -22363,46 +22348,53 @@ msgstr ""
 msgid "Zoom in"
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:257
+#: src/components/reader/ReaderEpubEngine.tsx:261
 msgid "Unable to load the EPUB reader."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:356
+#: src/components/reader/ReaderEpubEngine.tsx:360
 msgid "This font could not be loaded. Your previous font is still in use. Please try again."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:519
-msgid "Unable to initialize the EPUB reader."
+#: src/components/reader/ReaderEpubEngine.tsx:514
+msgid "Unable to load this book."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:631
-msgid "This font could not be loaded. Please choose another font."
-msgstr ""
-
-#: src/components/reader/ReaderEpubEngine.tsx:994
-msgid "The selected reading position could not be opened."
-msgstr ""
-
-#: src/components/reader/ReaderEpubEngine.tsx:1000
-#: src/components/reader/ReaderEpubEngine.tsx:1004
+#: src/components/reader/ReaderEpubEngine.tsx:515
 msgid "Unable to load this EPUB."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1084
+#: src/components/reader/ReaderEpubEngine.tsx:534
+msgid "Unable to initialize the EPUB reader."
+msgstr ""
+
+#: src/components/reader/ReaderEpubEngine.tsx:646
+msgid "This font could not be loaded. Please choose another font."
+msgstr ""
+
+#: src/components/reader/ReaderEpubEngine.tsx:982
+msgid "This book has copy protection. It opens only on a Kindle, or in the Kindle app of the person who bought it."
+msgstr ""
+
+#: src/components/reader/ReaderEpubEngine.tsx:1018
+msgid "The selected reading position could not be opened."
+msgstr ""
+
+#: src/components/reader/ReaderEpubEngine.tsx:1116
 msgid "Unable to restore this reading position. Please choose a section from the contents."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1312
+#: src/components/reader/ReaderEpubEngine.tsx:1344
 msgid "EPUB reader controls"
 msgstr ""
 
 #. translators: %d: downloaded percentage.
-#: src/components/reader/ReaderEpubEngine.tsx:1384
+#: src/components/reader/ReaderEpubEngine.tsx:1416
 #, js-format
 msgid "Loading book… %d%%"
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1389
+#: src/components/reader/ReaderEpubEngine.tsx:1421
 msgid "Opening book…"
 msgstr ""
 
@@ -22451,15 +22443,15 @@ msgid "Languages and editions"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:274
+#: src/components/reader/ReaderView.tsx:1312
 #: src/components/reader/ReaderView.tsx:1313
-#: src/components/reader/ReaderView.tsx:1314
+#: src/components/reader/ReaderView.tsx:1475
 #: src/components/reader/ReaderView.tsx:1476
-#: src/components/reader/ReaderView.tsx:1477
 msgid "More"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:285
-#: src/components/reader/ReaderView.tsx:1429
+#: src/components/reader/ReaderView.tsx:1428
 msgid "Share this place"
 msgstr ""
 
@@ -22597,57 +22589,82 @@ msgstr[1] ""
 msgid "Other places"
 msgstr ""
 
+#. translators: %d: downloaded percentage.
+#: src/components/reader/ReaderPdfEngine.tsx:90
+#, js-format
+msgid "Loading DjVu… %d%%"
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:93
+msgid "Loading DjVu…"
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:94
+msgid "Unable to load this DjVu file."
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:95
+msgid "Unable to render this DjVu page."
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:96
+msgid "DjVu reader controls"
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:97
+msgid "DjVu document"
+msgstr ""
+
+#. translators: %d: downloaded percentage.
+#: src/components/reader/ReaderPdfEngine.tsx:104
+#, js-format
+msgid "Loading PDF… %d%%"
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:107
+msgid "Loading PDF…"
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:108
+msgid "Unable to load this PDF."
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:109
+msgid "Unable to render this PDF page."
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:110
+msgid "PDF reader controls"
+msgstr ""
+
+#: src/components/reader/ReaderPdfEngine.tsx:111
+msgid "PDF document"
+msgstr ""
+
 #. translators: 1: physical page number, 2: the page's printed label.
 #. translators: 1: physical page number, 2: the page's printed label. Sentence case.
-#: src/components/reader/ReaderPdfEngine.tsx:1192
+#: src/components/reader/ReaderPdfEngine.tsx:1232
 #: src/components/reader/readerPlace.ts:195
 #, js-format
 msgid "Page %1$s (%2$s)"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1228
+#: src/components/reader/ReaderPdfEngine.tsx:1270
 msgid "The selected reading position is outside this PDF. It opened at the last page."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1238
+#: src/components/reader/ReaderPdfEngine.tsx:1280
 #: src/components/reader/ReaderPopover.tsx:273
 #: src/components/ui/ReaderToast.tsx:102
 #: src/components/ui/ReaderToast.tsx:103
 msgid "Dismiss"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1244
-msgid "PDF reader controls"
-msgstr ""
-
-#. translators: %d: downloaded percentage.
-#: src/components/reader/ReaderPdfEngine.tsx:1310
-#, js-format
-msgid "Loading PDF… %d%%"
-msgstr ""
-
-#: src/components/reader/ReaderPdfEngine.tsx:1313
-msgid "Loading PDF…"
-msgstr ""
-
-#: src/components/reader/ReaderPdfEngine.tsx:1322
-msgid "PDF document"
-msgstr ""
-
-#: src/components/reader/ReaderPdfEngine.tsx:1384
-msgid "Unable to load this PDF."
-msgstr ""
-
-#: src/components/reader/ReaderPdfEngine.tsx:1528
-#: src/components/reader/ReaderPdfEngine.tsx:1554
-msgid "Unable to render this PDF page."
-msgstr ""
-
-#: src/components/reader/ReaderPdfEngine.tsx:1540
+#: src/components/reader/ReaderPdfEngine.tsx:1568
 msgid "Loading page..."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1601
+#: src/components/reader/ReaderPdfEngine.tsx:1624
 msgid "Saved highlight"
 msgstr ""
 
@@ -22831,95 +22848,95 @@ msgid "Book page"
 msgstr ""
 
 #. translators: %s: another reading copy, such as "PDF · Deutsch".
-#: src/components/reader/ReaderView.tsx:1008
+#: src/components/reader/ReaderView.tsx:1007
 #, js-format
 msgid "Switch to %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1034
+#: src/components/reader/ReaderView.tsx:1033
 msgid "Bookmarks are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1036
+#: src/components/reader/ReaderView.tsx:1035
 msgid "Log in to save bookmarks"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1038
+#: src/components/reader/ReaderView.tsx:1037
 msgid "Remove this bookmark (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1039
+#: src/components/reader/ReaderView.tsx:1038
 msgid "Bookmark this place (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1041
+#: src/components/reader/ReaderView.tsx:1040
 msgid "Saved notes are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1043
+#: src/components/reader/ReaderView.tsx:1042
 msgid "Log in to save notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1044
+#: src/components/reader/ReaderView.tsx:1043
 msgid "Add a note here (N)"
 msgstr ""
 
+#: src/components/reader/ReaderView.tsx:1121
 #: src/components/reader/ReaderView.tsx:1122
-#: src/components/reader/ReaderView.tsx:1123
-#: src/components/reader/ReaderView.tsx:1136
+#: src/components/reader/ReaderView.tsx:1135
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1176
+#: src/components/reader/ReaderView.tsx:1175
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1223
+#: src/components/reader/ReaderView.tsx:1222
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1236
+#: src/components/reader/ReaderView.tsx:1235
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1247
+#: src/components/reader/ReaderView.tsx:1246
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1350
+#: src/components/reader/ReaderView.tsx:1349
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:67
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:168
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:246
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1351
+#: src/components/reader/ReaderView.tsx:1350
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1364
+#: src/components/reader/ReaderView.tsx:1363
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1367
-#: src/components/reader/ReaderView.tsx:1377
+#: src/components/reader/ReaderView.tsx:1366
+#: src/components/reader/ReaderView.tsx:1376
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1442
+#: src/components/reader/ReaderView.tsx:1441
 msgid "Display: theme, page and text (D)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1455
-#: src/components/reader/ReaderView.tsx:1460
+#: src/components/reader/ReaderView.tsx:1454
+#: src/components/reader/ReaderView.tsx:1459
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1516
+#: src/components/reader/ReaderView.tsx:1515
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1598
+#: src/components/reader/ReaderView.tsx:1599
 msgid "Reader controls"
 msgstr ""
 
@@ -26282,6 +26299,34 @@ msgstr ""
 #. translators: Section label: periodical archives.
 #: src/utils/fieldLabels.ts:101
 msgid "Archives"
+msgstr ""
+
+#: src/utils/libraryFiles.ts:262
+msgid "Read EPUB"
+msgstr ""
+
+#: src/utils/libraryFiles.ts:263
+msgid "Read PDF"
+msgstr ""
+
+#. translators: %s: a file format, such as MOBI.
+#: src/utils/libraryFiles.ts:265
+#, js-format
+msgid "Read %s"
+msgstr ""
+
+#: src/utils/libraryFiles.ts:270
+msgid "Read the EPUB instead"
+msgstr ""
+
+#: src/utils/libraryFiles.ts:271
+msgid "Read the PDF instead"
+msgstr ""
+
+#. translators: %s: a file format, such as MOBI.
+#: src/utils/libraryFiles.ts:273
+#, js-format
+msgid "Read the %s instead"
 msgstr ""
 
 #: src/utils/typeLabels.ts:73

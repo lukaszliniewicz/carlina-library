@@ -727,19 +727,9 @@ function free_library_order_toc_versions( array $versions, string $item_language
 					return false;
 				}
 				$row       = (array) $version;
-				$file_type = strtolower( trim( (string) ( $row['file_type'] ?? '' ) ) );
-				$filename  = strtolower( (string) ( $row['original_filename'] ?? '' ) );
-				$format    = '';
-				if ( in_array( $file_type, array( 'pdf', 'application/pdf' ), true ) ) {
-					$format = 'pdf';
-				} elseif ( in_array( $file_type, array( 'epub', 'application/epub+zip', 'application/x-epub+zip' ), true ) ) {
-					$format = 'epub';
-				} else {
-					$format = strtolower( (string) pathinfo( $filename, PATHINFO_EXTENSION ) );
-				}
 				return (int) ( $row['id'] ?? 0 ) > 0
 				&& (int) ( $row['superseded_by'] ?? 0 ) < 1
-				&& in_array( $format, array( 'pdf', 'epub' ), true )
+				&& '' !== free_library_contents_format_for_version( $row )
 				&& 'ready' === strtolower( (string) ( $row['readiness_status'] ?? '' ) );
 			}
 		)

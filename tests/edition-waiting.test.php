@@ -190,6 +190,8 @@ function free_library_get_item_for_permissions( $item ) { return is_numeric( $it
 function free_library_current_user_has_member_access() { return get_current_user_id() > 0; }
 function free_library_get_request_share_token() { return ''; }
 function free_library_reader_format_for_version( $version ) { return in_array( $version->file_type, array( 'pdf', 'epub' ), true ) ? $version->file_type : ''; }
+function free_library_reader_stored_format_for_version( $version ) { return free_library_reader_format_for_version( $version ); }
+function free_library_contents_format_for_version( $version ) { return free_library_reader_format_for_version( $version ); }
 require_once __DIR__ . '/fixtures/audio-format-helper.php';
 function get_transient() { return false; }
 function set_transient() { return true; }
