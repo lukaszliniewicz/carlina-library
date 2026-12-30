@@ -29,7 +29,10 @@ const ReaderNotePlainField = forwardRef<ReaderNoteFieldHandle, ReaderNoteFieldPr
                 // The stars of bold and italic words are here, and are no part of the words. A star between spaces is.
                 const wordsBefore = before.replace(/\*+$/, '');
                 const wordsAfter = after.replace(/^\*+/, '');
-                const areSigns = /\S$/.test(wordsBefore) || /^\S/.test(wordsAfter);
+                const areSigns =
+                    /\S$/.test(wordsBefore) ||
+                    /^\S/.test(wordsAfter) ||
+                    (wordsBefore !== before && wordsAfter !== after);
                 const piece = areSigns
                     ? spokenPiece(wordsBefore, wordsAfter, spoken)
                     : spokenPiece(before, after, spoken);

@@ -427,8 +427,15 @@ test('a page turn or another highlight closes an open note, but not one that som
         note()?.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await act(async () => mockMove(at(5)));
+    // With the keyboard no press outside has asked before.
     await act(async () => mockTap(other));
+    expect(document.body.textContent).toContain('Discard your changes?');
+    await act(async () => button('Keep editing')?.click());
     expect(note()?.value).toBe('Half a thought');
+    await act(async () => mockTap(other));
+    await act(async () => button('Discard')?.click());
+    expect(note()).toBeNull();
+    expect(document.body.textContent).toContain('Another.');
 });
 
 test('the offer waits for an answer until somebody reads on, and never again after that', async () => {

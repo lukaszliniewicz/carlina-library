@@ -1577,9 +1577,14 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     };
 
     const noteGuard = useReaderNoteDismissGuard();
-    /** A note that is written asks before another editor takes its place. One that is being saved is safe. */
+    /** The note whose own save is under way. It is safe, and asks nothing. */
+    const savingNoteId = useRef<number | null>(null);
+    /** A note that is written asks before another editor takes its place. */
     const afterNote = (begin: () => void) => {
-        if (savingReadingAnnotationId !== null) begin();
+        const isSafe =
+            editingReadingAnnotationId !== null &&
+            savingNoteId.current === editingReadingAnnotationId;
+        if (isSafe) begin();
         else noteGuard.dismiss(begin);
     };
     const beginEditReadingAnnotationNote = (annotation: ReadingAnnotation) => {
@@ -1607,11 +1612,14 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     };
 
     const handleSaveReadingAnnotationNote = async (annotationId: number) => {
-        if (editingReadingAnnotationId !== annotationId) return;
+        if (editingReadingAnnotationId !== annotationId || savingReadingAnnotationId !== null)
+            return;
+        savingNoteId.current = annotationId;
         await saveReadingEditor(annotationId, { field: 'note', value: editingReadingNote }, () => {
             setEditingReadingAnnotationId(null);
             setEditingReadingNote('');
         });
+        savingNoteId.current = null;
     };
 
     const beginEditReadingAnnotationCitation = (annotation: ReadingAnnotation) => {

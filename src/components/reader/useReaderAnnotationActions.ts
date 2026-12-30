@@ -90,8 +90,8 @@ interface ReaderAnnotationActionsOptions {
     overlaySidebarRef: { current: boolean };
     isCompactViewport: boolean;
     setAnnotationPopover: (value: ReaderAnnotationPopoverTarget | null) => void;
-    /** Whether a text stands in the popover that is not saved. */
-    isPopoverNoteUnsaved: { readonly current: boolean };
+    /** Goes on at once, or when somebody has answered what becomes of the note in the popover. */
+    leavePopoverNote: (proceed: () => void) => void;
     rememberPosition: () => void;
     setJumpRequest: (request: ReaderJumpRequest | null) => void;
     updateFocusedAnnotationParam: (annotationId: number | null, removedId?: number) => void;
@@ -157,7 +157,7 @@ export function useReaderAnnotationActions({
     overlaySidebarRef,
     isCompactViewport,
     setAnnotationPopover,
-    isPopoverNoteUnsaved,
+    leavePopoverNote,
     rememberPosition,
     setJumpRequest,
     updateFocusedAnnotationParam,
@@ -230,10 +230,8 @@ export function useReaderAnnotationActions({
     // the sidebar already open on a wider screen the card in My notes takes
     // the selection; otherwise the shared popover/sheet shows the highlight.
     // A second tap keeps the selection (never toggles it off).
-    const handleAnnotationTap = useCallback(
+    const showTapped = useCallback(
         (annotation: ReaderAnnotation, anchor?: HTMLElement | null) => {
-            // The press has already asked what becomes of a note that is written.
-            if (heldBySpeech() || isPopoverNoteUnsaved.current) return;
             appliedUrlAnnotationIdRef.current = annotation.id;
             setFocusedAnnotationId(annotation.id);
             updateFocusedAnnotationParam(annotation.id);
@@ -251,7 +249,6 @@ export function useReaderAnnotationActions({
             appliedUrlAnnotationIdRef,
             isCompactViewport,
             isMobileSidebarOpen,
-            isPopoverNoteUnsaved,
             isSidebarOpen,
             overlaySidebar,
             setActiveSidebarTab,
@@ -261,6 +258,14 @@ export function useReaderAnnotationActions({
             setFocusedAnnotationId,
             updateFocusedAnnotationParam,
         ],
+    );
+
+    const handleAnnotationTap = useCallback(
+        (annotation: ReaderAnnotation, anchor?: HTMLElement | null) => {
+            if (heldBySpeech()) return;
+            leavePopoverNote(() => showTapped(annotation, anchor));
+        },
+        [leavePopoverNote, showTapped],
     );
 
     const handleShowAnnotationInMyNotes = useCallback(

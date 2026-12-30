@@ -82,6 +82,7 @@ test.each([
     ['a **|word**', 'a **new word**'],
     ['a **word**|', 'a **word** new'],
     ['2 *|', '2 * new'],
+    ['word **|**', 'word **new**'],
 ])('the plain field puts what is said into %j without joining words', (marked, after) => {
     const at = marked.indexOf('|');
     const handle = createRef<ReaderNoteFieldHandle>();

@@ -69,6 +69,7 @@ import { useReaderDetailsDismissal } from './useReaderDismissal';
 import { useReaderNotesDraft } from './ReaderNotesPanel';
 import ReaderSelectionToolbar from './ReaderSelectionToolbar';
 import { ReaderAnnotationPopover } from './ReaderAnnotationPopover';
+import { useReaderNoteDismissGuard } from './ReaderNoteDismiss';
 import { ALargeSmall, Maximize, Minimize, PanelLeft, Undo2 } from 'lucide-react';
 import Icon from '../Icon';
 import { ReaderLoading } from './ReaderLoading';
@@ -311,6 +312,7 @@ const ReaderView = () => {
         id: number;
         anchor: HTMLElement | null;
     } | null>(null);
+    const popoverNote = useReaderNoteDismissGuard();
     const isPopoverNoteUnsaved = useRef(false);
     const notePopoverUnsaved = useCallback((unsaved: boolean) => {
         isPopoverNoteUnsaved.current = unsaved;
@@ -638,7 +640,7 @@ const ReaderView = () => {
         overlaySidebarRef,
         isCompactViewport,
         setAnnotationPopover,
-        isPopoverNoteUnsaved,
+        leavePopoverNote: popoverNote.dismiss,
         rememberPosition,
         setJumpRequest,
         updateFocusedAnnotationParam,
@@ -1612,6 +1614,7 @@ const ReaderView = () => {
                             stageRef={readerStageRef}
                             isSaving={busyAnnotationIds.includes(annotation.id)}
                             onClose={() => setAnnotationPopover(null)}
+                            guard={popoverNote}
                             onUnsaved={notePopoverUnsaved}
                             onSaveNote={handleUpdateBookmarkNote}
                             onShowInMyNotes={handleShowAnnotationInMyNotes}
