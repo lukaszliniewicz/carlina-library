@@ -13,6 +13,8 @@ interface ReaderAnnotationPopoverProps {
     stageRef?: RefObject<HTMLElement | null>;
     isSaving: boolean;
     onClose: () => void;
+    /** Whoever puts another highlight here asks this first. */
+    guard?: ReturnType<typeof useReaderNoteDismissGuard>;
     /** Whether a text stands here that is not saved. It would be lost if the page closed this. */
     onUnsaved: (unsaved: boolean) => void;
     onSaveNote: (
@@ -33,6 +35,7 @@ const ReaderAnnotationPopoverContent = ({
     stageRef,
     isSaving,
     onClose,
+    guard,
     onUnsaved,
     onSaveNote,
     onShowInMyNotes,
@@ -40,7 +43,8 @@ const ReaderAnnotationPopoverContent = ({
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(annotation.note || '');
     const { changed, capture } = useReaderAnnotationDraft();
-    const { register: registerDismiss, dismiss: dismissWithGuard } = useReaderNoteDismissGuard();
+    const ownGuard = useReaderNoteDismissGuard();
+    const { register: registerDismiss, dismiss: dismissWithGuard } = guard ?? ownGuard;
     const isUnsaved = editing && draft !== (annotation.note || '');
     useEffect(() => {
         onUnsaved(isUnsaved);

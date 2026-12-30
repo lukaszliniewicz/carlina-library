@@ -92,6 +92,7 @@ async function renderActions(overrides: Record<string, unknown> = {}) {
         overlaySidebarRef: { current: false },
         isCompactViewport: false,
         setAnnotationPopover: jest.fn(),
+        leavePopoverNote: (proceed: () => void) => proceed(),
         rememberPosition: jest.fn(),
         setJumpRequest: jest.fn(),
         updateFocusedAnnotationParam: jest.fn(),

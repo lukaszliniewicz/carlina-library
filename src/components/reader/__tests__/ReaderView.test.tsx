@@ -392,9 +392,10 @@ test.each([
     );
 });
 
-test('a page turn closes an open note, but not one that somebody is writing', async () => {
+test('a page turn or another highlight closes an open note, but not one that somebody is writing', async () => {
     const annotation = { ...readerAnnotation(31), note: 'Kept.' };
-    mockSavedState = savedStateSnapshot({ selectionAnnotations: [annotation] });
+    const other = { ...readerAnnotation(32), note: 'Another.' };
+    mockSavedState = savedStateSnapshot({ selectionAnnotations: [annotation, other] });
     await act(async () => root.render(<ReaderView />));
     // With the side panel open a highlight is shown there instead.
     act(() => {
@@ -417,6 +418,7 @@ test('a page turn closes an open note, but not one that somebody is writing', as
     expect(button('Edit note')).toBeTruthy();
     await act(async () => mockMove(at(4)));
     expect(button('Edit note')).toBeUndefined();
+    await act(async () => mockTap(other));
     await act(async () => mockTap(annotation));
     await act(async () => button('Edit note')?.click());
     const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
@@ -425,7 +427,15 @@ test('a page turn closes an open note, but not one that somebody is writing', as
         note()?.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await act(async () => mockMove(at(5)));
+    // With the keyboard no press outside has asked before.
+    await act(async () => mockTap(other));
+    expect(document.body.textContent).toContain('Discard your changes?');
+    await act(async () => button('Keep editing')?.click());
     expect(note()?.value).toBe('Half a thought');
+    await act(async () => mockTap(other));
+    await act(async () => button('Discard')?.click());
+    expect(note()).toBeNull();
+    expect(document.body.textContent).toContain('Another.');
 });
 
 test('the offer waits for an answer until somebody reads on, and never again after that', async () => {

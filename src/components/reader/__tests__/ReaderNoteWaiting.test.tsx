@@ -27,13 +27,14 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
-const open = () => {
+const open = (savedValue?: string) => {
     const host = document.body.appendChild(document.createElement('div'));
     root = createRoot(host);
     act(() =>
         root?.render(
             <ReaderNoteComposer
                 value="A note"
+                {...(savedValue ? { savedValue } : {})}
                 onChange={() => undefined}
                 onSubmit={() => undefined}
                 onCancel={() => undefined}
@@ -48,6 +49,17 @@ const focused = (host: HTMLElement) => host.querySelector(':focus');
 
 test('a field that comes late takes the focus from the box that waits for it', async () => {
     const host = open();
+    expect(focused(host)?.getAttribute('aria-busy')).toBe('true');
+    await act(async () => arrive(ReaderNotePlainField));
+    expect(focused(host)?.tagName).toBe('TEXTAREA');
+});
+
+test('whoever keeps editing while the field is on its way gets it when it comes', async () => {
+    const host = open('Another note');
+    const press = (label: string) =>
+        [...host.querySelectorAll('button')].find((button) => button.textContent === label);
+    act(() => press('Cancel')?.click());
+    act(() => press('Keep editing')?.click());
     expect(focused(host)?.getAttribute('aria-busy')).toBe('true');
     await act(async () => arrive(ReaderNotePlainField));
     expect(focused(host)?.tagName).toBe('TEXTAREA');
@@ -69,6 +81,8 @@ test.each([
     ['a |**word**', 'a new **word**'],
     ['a **|word**', 'a **new word**'],
     ['a **word**|', 'a **word** new'],
+    ['2 *|', '2 * new'],
+    ['word **|**', 'word **new**'],
 ])('the plain field puts what is said into %j without joining words', (marked, after) => {
     const at = marked.indexOf('|');
     const handle = createRef<ReaderNoteFieldHandle>();
