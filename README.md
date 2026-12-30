@@ -43,7 +43,8 @@ every installation runs the same code and receives the same updates.
 - **Reading in the browser.** EPUB, PDF, MOBI, AZW3 and DjVu, with highlights,
   notes, citations and the place you stopped; video and audio with captions.
   Each reader's notes and progress stay private unless they choose to share
-  them.
+  them. An administrator can let people speak their notes: the text is written
+  down on their own device, and no sound leaves it.
 - **Your books in a reading app.** Members can browse, search and download from
   KOReader, Readest and other OPDS apps, with a password of its own for each app,
   and KOReader and Readest share your place in a book with the reader here. An

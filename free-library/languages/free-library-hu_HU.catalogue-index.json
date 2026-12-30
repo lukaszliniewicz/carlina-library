@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.201",
   "locale": "hu_HU",
-  "po_sha256": "a0f098f03775f40b2048a0d88a53cb68908ddbe926db437f74cbb8b945f3c2d6",
+  "po_sha256": "2be8cb22a3f001a50988827b95ae27c3872bcf8886224039751dc1807943e3e5",
   "nplurals": 2,
   "entries": [
     {
@@ -1185,6 +1185,23 @@
       ],
       "flags": [],
       "msgstr": "Lejátszás",
+      "msgstr_plural": null
+    },
+    {
+      "id": "050b4f888b",
+      "msgctxt": null,
+      "msgid": "To write down what you say, this device loads %d MB once and keeps them. What you say stays on your device.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: size in megabytes."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ahhoz, hogy leírja, amit mond, ez az eszköz egyszer betölt %d MB-ot, és megőrzi. Amit mond, az eszközén marad.",
       "msgstr_plural": null
     },
     {
@@ -12209,6 +12226,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "358f506f5c",
+      "msgctxt": null,
+      "msgid": "Ready. Press the microphone and speak.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kész. Nyomja meg a mikrofont, és beszéljen.",
+      "msgstr_plural": null
+    },
+    {
       "id": "35a976ef31",
       "msgctxt": null,
       "msgid": "Your connection or account changed. Reload the library before playing this recording.",
@@ -18458,6 +18488,19 @@
       ],
       "flags": [],
       "msgstr": "Gyűjtemény létrehozása",
+      "msgstr_plural": null
+    },
+    {
+      "id": "51c75f21f3",
+      "msgctxt": null,
+      "msgid": "Nothing was understood. Is the right language chosen, and the microphone on?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Semmit sem sikerült megérteni. A megfelelő nyelv van kiválasztva, és be van kapcsolva a mikrofon?",
       "msgstr_plural": null
     },
     {
@@ -25107,6 +25150,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6fbe8c17db",
+      "msgctxt": null,
+      "msgid": "Your browser may ask whether you allow the microphone.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A böngészője megkérdezheti, hogy engedélyezi-e a mikrofont.",
+      "msgstr_plural": null
+    },
+    {
       "id": "6ff1cc813f",
       "msgctxt": null,
       "msgid": "The EPUB contains an unsafe archive path.",
@@ -25591,6 +25647,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "71bbc22813",
+      "msgctxt": null,
+      "msgid": "No microphone could be used. Is one connected, and is no other program using it?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült mikrofont használni. Csatlakoztatva van, és nem használja éppen másik program?",
+      "msgstr_plural": null
+    },
+    {
       "id": "71bceb8efe",
       "msgctxt": "translation review",
       "msgid": "Offered again.",
@@ -25752,6 +25821,19 @@
       ],
       "flags": [],
       "msgstr": "A példány részei",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7222d70946",
+      "msgctxt": null,
+      "msgid": "Stop, and write it down",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Leállítás és leírás",
       "msgstr_plural": null
     },
     {
@@ -26203,6 +26285,19 @@
       ],
       "flags": [],
       "msgstr": "A beküldést elutasítottuk, és a lomtárba helyeztük.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "73f32c0c29",
+      "msgctxt": null,
+      "msgid": "Another note is being spoken. Finish that one first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Éppen egy másik jegyzetet diktál. Előbb azt fejezze be.",
       "msgstr_plural": null
     },
     {
@@ -26725,6 +26820,19 @@
       ],
       "flags": [],
       "msgstr": "Ez most nem sikerült. Próbálja újra egy kis idő múlva.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "760aab10e2",
+      "msgctxt": null,
+      "msgid": "The language pack could not be loaded. Check your connection and try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A nyelvi csomagot nem sikerült betölteni. Ellenőrizze a kapcsolatot, és próbálja újra.",
       "msgstr_plural": null
     },
     {
@@ -30761,6 +30869,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8875f2d2bf",
+      "msgctxt": null,
+      "msgid": "Writing it down…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Leírás folyamatban…",
+      "msgstr_plural": null
+    },
+    {
       "id": "8881c6e63f",
       "msgctxt": null,
       "msgid": "The recommendation curator name is too long.",
@@ -31203,6 +31324,19 @@
       ],
       "flags": [],
       "msgstr": "Ki ez",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a6bdb6b18",
+      "msgctxt": null,
+      "msgid": "Load",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Betöltés",
       "msgstr_plural": null
     },
     {
@@ -34038,6 +34172,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "96a9f1d9dd",
+      "msgctxt": null,
+      "msgid": "This note is still listening. Stop it first, then go on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez a jegyzet még figyel. Előbb állítsa le, aztán folytassa.",
+      "msgstr_plural": null
+    },
+    {
       "id": "96ce6e6193",
       "msgctxt": null,
       "msgid": "First Name",
@@ -36318,7 +36465,8 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/class-free-library-setup-notice.php"
+        "free-library/includes/class-free-library-setup-notice.php",
+        "src/speech/VoiceNote.tsx"
       ],
       "flags": [],
       "msgstr": "Most nem",
@@ -39748,6 +39896,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "afb3b49627",
+      "msgctxt": null,
+      "msgid": "Speak your note",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Jegyzet diktálása",
+      "msgstr_plural": null
+    },
+    {
       "id": "afcfecc0de",
       "msgctxt": null,
       "msgid": "Online seminars.",
@@ -41811,6 +41972,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült megerősíteni az előnézetek tisztítását.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b9ddecce64",
+      "msgctxt": null,
+      "msgid": "Loading the language",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A nyelv betöltése",
       "msgstr_plural": null
     },
     {
@@ -50330,6 +50504,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e0e77e5c6f",
+      "msgctxt": null,
+      "msgid": "Language you speak",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A nyelv, amelyen beszél",
+      "msgstr_plural": null
+    },
+    {
       "id": "e11536cd9c",
       "msgctxt": null,
       "msgid": "Reload Library",
@@ -51691,6 +51878,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e750b658a7",
+      "msgctxt": null,
+      "msgid": "This page may not use the microphone. You can allow it in the settings of your browser.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez az oldal nem használhatja a mikrofont. A böngészője beállításaiban engedélyezheti.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e757716413",
       "msgctxt": null,
       "msgid": "Term data must be an object.",
@@ -52232,6 +52432,19 @@
       ],
       "flags": [],
       "msgstr": "Keresési találatok",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e988aaf2e9",
+      "msgctxt": null,
+      "msgid": "Writing broke off. What was understood until then is in your note.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A leírás megszakadt. Amit addig sikerült megérteni, az a jegyzetében van.",
       "msgstr_plural": null
     },
     {
@@ -53468,6 +53681,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef77fad7d3",
+      "msgctxt": null,
+      "msgid": "Speak now. Press the button again when you are done.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Most beszéljen. Ha kész, nyomja meg újra a gombot.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ef7f22f126",
       "msgctxt": null,
       "msgid": "You are not allowed to manage setup.",
@@ -53958,6 +54184,19 @@
       ],
       "flags": [],
       "msgstr": "Kijelölés: %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f173ced1ab",
+      "msgctxt": null,
+      "msgid": "The settings of this website do not allow speech to be written down.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A webhely beállításai nem engedik a beszéd leírását.",
       "msgstr_plural": null
     },
     {

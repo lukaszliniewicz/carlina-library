@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.201",
   "locale": "ja",
-  "po_sha256": "a411c169f6a553c9df5da9b2f83478d22fd7d7a099d78bbd8f40c1cb88f4ad57",
+  "po_sha256": "321f1aedd1cc7c09d8605dc56104266bd6e53c000e90e20a41dee6a9b00628e3",
   "nplurals": 1,
   "entries": [
     {
@@ -1184,6 +1184,23 @@
       ],
       "flags": [],
       "msgstr": "再生",
+      "msgstr_plural": null
+    },
+    {
+      "id": "050b4f888b",
+      "msgctxt": null,
+      "msgid": "To write down what you say, this device loads %d MB once and keeps them. What you say stays on your device.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: size in megabytes."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "話した内容を文字にするため、この端末は一度だけ%d MBを読み込み、保存します。話した内容が端末の外に出ることはありません。",
       "msgstr_plural": null
     },
     {
@@ -12200,6 +12217,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "358f506f5c",
+      "msgctxt": null,
+      "msgid": "Ready. Press the microphone and speak.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "準備ができました。マイクのボタンを押してお話しください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "35a976ef31",
       "msgctxt": null,
       "msgid": "Your connection or account changed. Reload the library before playing this recording.",
@@ -18435,6 +18465,19 @@
       ],
       "flags": [],
       "msgstr": "コレクションを作る",
+      "msgstr_plural": null
+    },
+    {
+      "id": "51c75f21f3",
+      "msgctxt": null,
+      "msgid": "Nothing was understood. Is the right language chosen, and the microphone on?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "何も聞き取れませんでした。正しい言語が選ばれていて、マイクがオンになっているか確認してください。",
       "msgstr_plural": null
     },
     {
@@ -25075,6 +25118,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6fbe8c17db",
+      "msgctxt": null,
+      "msgid": "Your browser may ask whether you allow the microphone.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "マイクの使用を許可するか、ブラウザーが確認することがあります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "6ff1cc813f",
       "msgctxt": null,
       "msgid": "The EPUB contains an unsafe archive path.",
@@ -25558,6 +25614,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "71bbc22813",
+      "msgctxt": null,
+      "msgid": "No microphone could be used. Is one connected, and is no other program using it?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "マイクを使用できませんでした。マイクが接続されていて、ほかのプログラムが使用していないか確認してください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "71bceb8efe",
       "msgctxt": "translation review",
       "msgid": "Offered again.",
@@ -25719,6 +25788,19 @@
       ],
       "flags": [],
       "msgstr": "このコピーのパート",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7222d70946",
+      "msgctxt": null,
+      "msgid": "Stop, and write it down",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "停止して文字にする",
       "msgstr_plural": null
     },
     {
@@ -26170,6 +26252,19 @@
       ],
       "flags": [],
       "msgstr": "投稿は却下され、ゴミ箱に移動しました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "73f32c0c29",
+      "msgctxt": null,
+      "msgid": "Another note is being spoken. Finish that one first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "別のノートを音声入力中です。先にそちらを終えてください。",
       "msgstr_plural": null
     },
     {
@@ -26689,6 +26784,19 @@
       ],
       "flags": [],
       "msgstr": "今は実行できませんでした。しばらくしてからもう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "760aab10e2",
+      "msgctxt": null,
+      "msgid": "The language pack could not be loaded. Check your connection and try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "言語パックを読み込めませんでした。接続を確認して、もう一度お試しください。",
       "msgstr_plural": null
     },
     {
@@ -30720,6 +30828,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8875f2d2bf",
+      "msgctxt": null,
+      "msgid": "Writing it down…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "文字にしています…",
+      "msgstr_plural": null
+    },
+    {
       "id": "8881c6e63f",
       "msgctxt": null,
       "msgid": "The recommendation curator name is too long.",
@@ -31162,6 +31283,19 @@
       ],
       "flags": [],
       "msgstr": "この人は誰か",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a6bdb6b18",
+      "msgctxt": null,
+      "msgid": "Load",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "読み込む",
       "msgstr_plural": null
     },
     {
@@ -33993,6 +34127,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "96a9f1d9dd",
+      "msgctxt": null,
+      "msgid": "This note is still listening. Stop it first, then go on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このノートはまだ音声入力中です。先に停止してから続けてください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "96ce6e6193",
       "msgctxt": null,
       "msgid": "First Name",
@@ -36269,7 +36416,8 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/class-free-library-setup-notice.php"
+        "free-library/includes/class-free-library-setup-notice.php",
+        "src/speech/VoiceNote.tsx"
       ],
       "flags": [],
       "msgstr": "今はしない",
@@ -39694,6 +39842,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "afb3b49627",
+      "msgctxt": null,
+      "msgid": "Speak your note",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ノートを声で入力",
+      "msgstr_plural": null
+    },
+    {
       "id": "afcfecc0de",
       "msgctxt": null,
       "msgid": "Online seminars.",
@@ -41755,6 +41916,19 @@
       ],
       "flags": [],
       "msgstr": "プレビューのクリーンアップを確認できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b9ddecce64",
+      "msgctxt": null,
+      "msgid": "Loading the language",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "言語を読み込んでいます",
       "msgstr_plural": null
     },
     {
@@ -50259,6 +50433,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e0e77e5c6f",
+      "msgctxt": null,
+      "msgid": "Language you speak",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "話す言語",
+      "msgstr_plural": null
+    },
+    {
       "id": "e11536cd9c",
       "msgctxt": null,
       "msgid": "Reload Library",
@@ -51619,6 +51806,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e750b658a7",
+      "msgctxt": null,
+      "msgid": "This page may not use the microphone. You can allow it in the settings of your browser.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このページにはマイクの使用が許可されていません。ブラウザーの設定で許可できます。",
+      "msgstr_plural": null
+    },
+    {
       "id": "e757716413",
       "msgctxt": null,
       "msgid": "Term data must be an object.",
@@ -52159,6 +52359,19 @@
       ],
       "flags": [],
       "msgstr": "検索結果",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e988aaf2e9",
+      "msgctxt": null,
+      "msgid": "Writing broke off. What was understood until then is in your note.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "文字にする処理が途中で止まりました。そこまで聞き取れた内容はノートに入っています。",
       "msgstr_plural": null
     },
     {
@@ -53393,6 +53606,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef77fad7d3",
+      "msgctxt": null,
+      "msgid": "Speak now. Press the button again when you are done.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "お話しください。終わったら、もう一度ボタンを押してください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "ef7f22f126",
       "msgctxt": null,
       "msgid": "You are not allowed to manage setup.",
@@ -53882,6 +54108,19 @@
       ],
       "flags": [],
       "msgstr": "「%s」を選択",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f173ced1ab",
+      "msgctxt": null,
+      "msgid": "The settings of this website do not allow speech to be written down.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このウェブサイトの設定では、音声を文字にすることが許可されていません。",
       "msgstr_plural": null
     },
     {

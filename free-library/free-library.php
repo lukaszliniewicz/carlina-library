@@ -325,6 +325,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-people-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-people-lookup-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-people-photo-fetcher.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-people-lookup.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-speech-models.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-presented-person.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-people-lookup-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf-outline-extractor.php';
@@ -378,6 +379,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-item-files-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-authors-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-people-lookup-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-speech-models-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-taxonomies-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-collections-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-comments-controller.php';

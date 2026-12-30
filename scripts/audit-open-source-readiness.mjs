@@ -83,6 +83,7 @@ for (const [installedLicense, packagedLicense] of [
     ['node_modules/djvu-rs/LICENSE', 'free-library/licenses/djvu-rs-MIT.txt'],
     ['node_modules/djvu-rs/THIRD_PARTY_NOTICES', 'free-library/licenses/djvu-rs-notices.txt'],
     ['src/vendor/foliate-js/LICENSE', 'free-library/licenses/foliate-js-MIT.txt'],
+    ['src/vendor/tinyasr/LICENSE', 'free-library/licenses/tinyasr-Apache-2.0.txt'],
 ]) {
     const [installed, packaged] = await Promise.all([
         read(installedLicense),

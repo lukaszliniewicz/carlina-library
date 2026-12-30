@@ -1,3 +1,4 @@
+import { heldBySpeech } from '../speech/speaking';
 import type { LibraryListItem } from '../utils/itemListRecords';
 import { getLoginUrl } from '../utils/libraryAccess';
 import AccountMenu from './AccountMenu';
@@ -1575,6 +1576,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     };
 
     const beginEditReadingAnnotationNote = (annotation: ReadingAnnotation) => {
+        if (heldBySpeech()) return;
         setSelectedReadingAnnotationId(annotation.id);
         setEditingReadingAnnotationId(annotation.id);
         setEditingReadingNote(annotation.note || '');
@@ -1606,6 +1608,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     };
 
     const beginEditReadingAnnotationCitation = (annotation: ReadingAnnotation) => {
+        if (heldBySpeech()) return;
         setSelectedReadingAnnotationId(annotation.id);
         setEditingReadingCitationAnnotationId(annotation.id);
         setEditingReadingCitation(annotation.citation_text || '');
@@ -1628,6 +1631,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     };
 
     const beginEditReadingAnnotationTags = (annotation: ReadingAnnotation) => {
+        if (heldBySpeech()) return;
         setSelectedReadingAnnotationId(annotation.id);
         setEditingReadingTagsAnnotationId(annotation.id);
         setEditingReadingTags(getReadingAnnotationTags(annotation).join(', '));

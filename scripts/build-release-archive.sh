@@ -249,6 +249,7 @@ REQUIRED_ENTRIES=(
 	'free-library/licenses/djvu-rs-MIT.txt'
 	'free-library/licenses/djvu-rs-notices.txt'
 	'free-library/licenses/foliate-js-MIT.txt'
+	'free-library/licenses/tinyasr-Apache-2.0.txt'
 	'free-library/build/reader-fonts/manifest.json'
 	'free-library/build/reader-fonts/literata-LICENSE.txt'
 	'free-library/build/reader-fonts/source-serif-4-LICENSE.txt'

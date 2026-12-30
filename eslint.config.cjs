@@ -59,4 +59,16 @@ module.exports = [
             'jsx-a11y/label-has-associated-control': 'warn',
         },
     },
+    {
+        // Runs in the browser's sound thread, which has names of its own, and goes out as it is.
+        files: ['src/**/*.worklet.js'],
+        languageOptions: {
+            globals: {
+                AudioWorkletProcessor: 'readonly',
+                registerProcessor: 'readonly',
+                sampleRate: 'readonly',
+            },
+        },
+        rules: { 'prettier/prettier': 'off', curly: 'off' },
+    },
 ];

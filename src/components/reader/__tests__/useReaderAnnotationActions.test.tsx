@@ -1,6 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
+import { takeMicrophone } from '../../../speech/speaking';
 import { useReaderAnnotationActions } from '../useReaderAnnotationActions';
 import { readerAnnotation } from '../__fixtures__/readerState';
 import type { ReaderAnnotation } from '../readerAnnotations';
@@ -184,4 +185,46 @@ test('copying the selected text uses the pending selection', async () => {
     const { current, options } = await renderActions({ pendingTextSelection: pending });
     act(() => current.handleCopySelectedText());
     expect(options.copySelectedText).toHaveBeenCalledWith('Selected words', 'selection');
+});
+
+test('nothing takes the place of a note that somebody is speaking', async () => {
+    const annotation: ReaderAnnotation = {
+        ...readerAnnotation(5),
+        locator: { format: 'pdf', page: 4 },
+    };
+    const currentLocation = {
+        format: 'pdf',
+        key: 'page-3',
+        locator: { format: 'pdf', page: 3 },
+        label: 'Page 3',
+        progress_percent: 20,
+        observed_at: 0,
+        spine: [],
+    };
+    const { current, options } = await renderActions({
+        currentLocation,
+        pendingTextSelection: selection(),
+        overlaySidebar: true,
+    });
+    const remind = jest.fn();
+    const microphone = takeMicrophone(remind);
+    microphone?.speaks();
+    act(() => {
+        current.handleStartLocationNote();
+        current.handleStartSelectionAnnotation();
+        current.handleAnnotationTap(annotation);
+        current.handleShowAnnotationInMyNotes(annotation);
+        current.handleBookmarkSelect(annotation);
+    });
+    expect(options.setPendingLocationNoteLocation).not.toHaveBeenCalled();
+    expect(options.setIsSelectionComposerOpen).not.toHaveBeenCalled();
+    expect(options.setAnnotationPopover).not.toHaveBeenCalled();
+    expect(options.setIsMobileSidebarOpen).not.toHaveBeenCalled();
+    expect(remind).toHaveBeenCalledTimes(5);
+
+    microphone?.giveBack();
+    act(() => current.handleStartLocationNote());
+    expect(options.setPendingLocationNoteLocation).toHaveBeenCalledWith(
+        expect.objectContaining({ key: 'page-3' }),
+    );
 });

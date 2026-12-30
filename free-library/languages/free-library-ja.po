@@ -23235,6 +23235,7 @@ msgid "The setup of %s is not finished."
 msgstr "%s のセットアップはまだ完了していません。"
 
 #: free-library/includes/class-free-library-setup-notice.php:56
+#: src/speech/VoiceNote.tsx:157
 msgid "Not now"
 msgstr "今はしない"
 
@@ -26020,3 +26021,147 @@ msgstr ""
 #: src/components/manage/files/PlacesForFiles.tsx:131
 msgid "The Nextcloud"
 msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:401
+msgid "There is no such language pack."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:402
+msgid "Another language pack is being fetched. Try again when it is there."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:403
+msgid "The language pack could not be written to the upload folder."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:404
+msgid "There is not enough room on the server for this language pack."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:405
+msgid "The language pack could not be fetched from GitHub. Try again later; what is here already is kept."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:406
+msgid "What came from GitHub is not the language pack this library expects, so it was thrown away. Try again."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:49
+#, js-format
+msgid "Removed: %s."
+msgstr ""
+
+#. translators: %s: names of languages.
+#: src/components/manage/SpokenNotes.tsx:52
+#, js-format
+msgid "Here now: %s. People see a microphone in their notes once they load the page again."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:76
+msgid "People can speak their notes in the languages you get here. The server fetches each language once from GitHub (the TinyASR project), and everybody’s browser loads it from this library when they first use it. What they say is written down on their own device and goes nowhere."
+msgstr ""
+
+#. translators: %d: size in megabytes.
+#: src/components/manage/SpokenNotes.tsx:98
+#, js-format
+msgid "%d MB"
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:111
+#, js-format
+msgid "Get %s"
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:127
+msgid "Get"
+msgstr ""
+
+#: src/services/speechModels.ts:18
+msgid "The library did not answer as expected. Try again."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:16
+msgid "This page may not use the microphone. You can allow it in the settings of your browser."
+msgstr "このページにはマイクの使用が許可されていません。ブラウザーの設定で許可できます。"
+
+#: src/speech/VoiceNote.tsx:21
+msgid "No microphone could be used. Is one connected, and is no other program using it?"
+msgstr "マイクを使用できませんでした。マイクが接続されていて、ほかのプログラムが使用していないか確認してください。"
+
+#: src/speech/VoiceNote.tsx:26
+msgid "Another note is being spoken. Finish that one first."
+msgstr "別のノートを音声入力中です。先にそちらを終えてください。"
+
+#: src/speech/VoiceNote.tsx:28
+msgid "The language pack could not be loaded. Check your connection and try again."
+msgstr "言語パックを読み込めませんでした。接続を確認して、もう一度お試しください。"
+
+#: src/speech/VoiceNote.tsx:33
+msgid "The settings of this website do not allow speech to be written down."
+msgstr "このウェブサイトの設定では、音声を文字にすることが許可されていません。"
+
+#: src/speech/VoiceNote.tsx:38
+msgid "Nothing was understood. Is the right language chosen, and the microphone on?"
+msgstr "何も聞き取れませんでした。正しい言語が選ばれていて、マイクがオンになっているか確認してください。"
+
+#: src/speech/VoiceNote.tsx:69
+msgid "Stop, and write it down"
+msgstr "停止して文字にする"
+
+#: src/speech/VoiceNote.tsx:70
+msgid "Speak your note"
+msgstr "ノートを声で入力"
+
+#: src/speech/VoiceNote.tsx:76
+msgid "Language you speak"
+msgstr "話す言語"
+
+#. translators: %d: size in megabytes.
+#: src/speech/VoiceNote.tsx:149
+#, js-format
+msgid "To write down what you say, this device loads %d MB once and keeps them. What you say stays on your device."
+msgstr "話した内容を文字にするため、この端末は一度だけ%d MBを読み込み、保存します。話した内容が端末の外に出ることはありません。"
+
+#: src/speech/VoiceNote.tsx:163
+msgid "Load"
+msgstr "読み込む"
+
+#: src/speech/VoiceNote.tsx:175
+msgid "Loading the language"
+msgstr "言語を読み込んでいます"
+
+#: src/speech/VoiceNote.tsx:183
+msgid "Your browser may ask whether you allow the microphone."
+msgstr "マイクの使用を許可するか、ブラウザーが確認することがあります。"
+
+#: src/speech/VoiceNote.tsx:186
+msgid "Speak now. Press the button again when you are done."
+msgstr "お話しください。終わったら、もう一度ボタンを押してください。"
+
+#: src/speech/VoiceNote.tsx:187
+msgid "Writing it down…"
+msgstr "文字にしています…"
+
+#: src/speech/VoiceNote.tsx:190
+msgid "Ready. Press the microphone and speak."
+msgstr "準備ができました。マイクのボタンを押してお話しください。"
+
+#: src/components/manage/SpokenNotes.tsx:74
+msgid "Spoken notes"
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:85
+msgid "This website forbids its pages to use the microphone (the header Permissions-Policy). Until that is changed, nobody sees the microphone."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:89
+msgid "This address has no HTTPS, and browsers give the microphone only to pages that do. Nobody sees it here."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:38
+msgid "Writing broke off. What was understood until then is in your note."
+msgstr "文字にする処理が途中で止まりました。そこまで聞き取れた内容はノートに入っています。"
+
+#: src/speech/VoiceNote.tsx:203
+msgid "This note is still listening. Stop it first, then go on."
+msgstr "このノートはまだ音声入力中です。先に停止してから続けてください。"

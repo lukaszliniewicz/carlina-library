@@ -23384,6 +23384,7 @@ msgid "The setup of %s is not finished."
 msgstr "Még nem fejeződött be a beállítás: %s."
 
 #: free-library/includes/class-free-library-setup-notice.php:56
+#: src/speech/VoiceNote.tsx:157
 msgid "Not now"
 msgstr "Most nem"
 
@@ -26196,3 +26197,147 @@ msgstr ""
 #: src/components/manage/files/PlacesForFiles.tsx:131
 msgid "The Nextcloud"
 msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:401
+msgid "There is no such language pack."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:402
+msgid "Another language pack is being fetched. Try again when it is there."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:403
+msgid "The language pack could not be written to the upload folder."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:404
+msgid "There is not enough room on the server for this language pack."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:405
+msgid "The language pack could not be fetched from GitHub. Try again later; what is here already is kept."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:406
+msgid "What came from GitHub is not the language pack this library expects, so it was thrown away. Try again."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:49
+#, js-format
+msgid "Removed: %s."
+msgstr ""
+
+#. translators: %s: names of languages.
+#: src/components/manage/SpokenNotes.tsx:52
+#, js-format
+msgid "Here now: %s. People see a microphone in their notes once they load the page again."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:76
+msgid "People can speak their notes in the languages you get here. The server fetches each language once from GitHub (the TinyASR project), and everybody’s browser loads it from this library when they first use it. What they say is written down on their own device and goes nowhere."
+msgstr ""
+
+#. translators: %d: size in megabytes.
+#: src/components/manage/SpokenNotes.tsx:98
+#, js-format
+msgid "%d MB"
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:111
+#, js-format
+msgid "Get %s"
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:127
+msgid "Get"
+msgstr ""
+
+#: src/services/speechModels.ts:18
+msgid "The library did not answer as expected. Try again."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:16
+msgid "This page may not use the microphone. You can allow it in the settings of your browser."
+msgstr "Ez az oldal nem használhatja a mikrofont. A böngészője beállításaiban engedélyezheti."
+
+#: src/speech/VoiceNote.tsx:21
+msgid "No microphone could be used. Is one connected, and is no other program using it?"
+msgstr "Nem sikerült mikrofont használni. Csatlakoztatva van, és nem használja éppen másik program?"
+
+#: src/speech/VoiceNote.tsx:26
+msgid "Another note is being spoken. Finish that one first."
+msgstr "Éppen egy másik jegyzetet diktál. Előbb azt fejezze be."
+
+#: src/speech/VoiceNote.tsx:28
+msgid "The language pack could not be loaded. Check your connection and try again."
+msgstr "A nyelvi csomagot nem sikerült betölteni. Ellenőrizze a kapcsolatot, és próbálja újra."
+
+#: src/speech/VoiceNote.tsx:33
+msgid "The settings of this website do not allow speech to be written down."
+msgstr "A webhely beállításai nem engedik a beszéd leírását."
+
+#: src/speech/VoiceNote.tsx:38
+msgid "Nothing was understood. Is the right language chosen, and the microphone on?"
+msgstr "Semmit sem sikerült megérteni. A megfelelő nyelv van kiválasztva, és be van kapcsolva a mikrofon?"
+
+#: src/speech/VoiceNote.tsx:69
+msgid "Stop, and write it down"
+msgstr "Leállítás és leírás"
+
+#: src/speech/VoiceNote.tsx:70
+msgid "Speak your note"
+msgstr "Jegyzet diktálása"
+
+#: src/speech/VoiceNote.tsx:76
+msgid "Language you speak"
+msgstr "A nyelv, amelyen beszél"
+
+#. translators: %d: size in megabytes.
+#: src/speech/VoiceNote.tsx:149
+#, js-format
+msgid "To write down what you say, this device loads %d MB once and keeps them. What you say stays on your device."
+msgstr "Ahhoz, hogy leírja, amit mond, ez az eszköz egyszer betölt %d MB-ot, és megőrzi. Amit mond, az eszközén marad."
+
+#: src/speech/VoiceNote.tsx:163
+msgid "Load"
+msgstr "Betöltés"
+
+#: src/speech/VoiceNote.tsx:175
+msgid "Loading the language"
+msgstr "A nyelv betöltése"
+
+#: src/speech/VoiceNote.tsx:183
+msgid "Your browser may ask whether you allow the microphone."
+msgstr "A böngészője megkérdezheti, hogy engedélyezi-e a mikrofont."
+
+#: src/speech/VoiceNote.tsx:186
+msgid "Speak now. Press the button again when you are done."
+msgstr "Most beszéljen. Ha kész, nyomja meg újra a gombot."
+
+#: src/speech/VoiceNote.tsx:187
+msgid "Writing it down…"
+msgstr "Leírás folyamatban…"
+
+#: src/speech/VoiceNote.tsx:190
+msgid "Ready. Press the microphone and speak."
+msgstr "Kész. Nyomja meg a mikrofont, és beszéljen."
+
+#: src/components/manage/SpokenNotes.tsx:74
+msgid "Spoken notes"
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:85
+msgid "This website forbids its pages to use the microphone (the header Permissions-Policy). Until that is changed, nobody sees the microphone."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:89
+msgid "This address has no HTTPS, and browsers give the microphone only to pages that do. Nobody sees it here."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:38
+msgid "Writing broke off. What was understood until then is in your note."
+msgstr "A leírás megszakadt. Amit addig sikerült megérteni, az a jegyzetében van."
+
+#: src/speech/VoiceNote.tsx:203
+msgid "This note is still listening. Stop it first, then go on."
+msgstr "Ez a jegyzet még figyel. Előbb állítsa le, aztán folytassa."

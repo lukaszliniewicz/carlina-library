@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { heldBySpeech } from '../../speech/speaking';
 import { useDelayedAnnotationDeletion } from '../../hooks/useDelayedAnnotationDeletion';
 import { getLocatorKey } from './locatorUtils';
 import { clearReaderTextSelection, type ReaderTextSelectionState } from './readerSelection';
@@ -174,6 +175,7 @@ export function useReaderAnnotationActions({
 
     const handleStartSelectionAnnotation = () => {
         if (!pendingTextSelection || !canPersistReadingState || isSavingSelection) return;
+        if (heldBySpeech()) return;
         markSelectionDraftChanged();
         setPendingLocationNoteLocation(null);
         setSelectionAnnotationNote('');
@@ -191,6 +193,8 @@ export function useReaderAnnotationActions({
                 updateFocusedAnnotationParam(null);
                 return;
             }
+            // Where the notes lie over the book, going to a place closes them.
+            if (overlaySidebar && heldBySpeech()) return;
 
             rememberPosition();
             setJumpRequest({
@@ -208,6 +212,7 @@ export function useReaderAnnotationActions({
         },
         [
             focusedAnnotationId,
+            overlaySidebar,
             updateFocusedAnnotationParam,
             rememberPosition,
             setFocusedAnnotationId,
@@ -224,6 +229,7 @@ export function useReaderAnnotationActions({
     // A second tap keeps the selection (never toggles it off).
     const handleAnnotationTap = useCallback(
         (annotation: ReaderAnnotation, anchor?: HTMLElement | null) => {
+            if (heldBySpeech()) return;
             appliedUrlAnnotationIdRef.current = annotation.id;
             setFocusedAnnotationId(annotation.id);
             updateFocusedAnnotationParam(annotation.id);
@@ -254,6 +260,7 @@ export function useReaderAnnotationActions({
 
     const handleShowAnnotationInMyNotes = useCallback(
         (annotation: ReaderAnnotation) => {
+            if (heldBySpeech()) return;
             setAnnotationPopover(null);
             setActiveSidebarTab('annotations');
             setAnnotationFilter('all');
@@ -605,6 +612,7 @@ export function useReaderAnnotationActions({
 
     const handleStartLocationNote = useCallback(() => {
         if (!currentLocation || !canPersistReadingState || isSavingLocationNote) return;
+        if (heldBySpeech()) return;
         setPendingLocationNoteLocation(currentLocation);
         clearSelectionComposer();
         setActiveSidebarTab('annotations');
