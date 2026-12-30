@@ -149,21 +149,23 @@ const WhoSeesDialog = ({
                             )}
                         </p>
                     )}
-                    {stays && now.shelves.length > 0 && (
-                        <div className="mt-3 rounded border p-3 text-sm fl-border-border fl-bg-sunken fl-text-text">
-                            <p className="m-0">
-                                {__(
-                                    'It stands on collections of yours that others can open, so they find it there:',
-                                    'free-library',
-                                )}
-                            </p>
-                            <ul className="mb-0 mt-1 list-disc ps-5">
-                                {now.shelves.map((shelf) => (
-                                    <li key={shelf.id}>{shelfLine(shelf)}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
+                    <div role="status">
+                        {stays && now.shelves.length > 0 && (
+                            <div className="mt-3 rounded border p-3 text-sm fl-border-border fl-bg-sunken fl-text-text">
+                                <p className="m-0">
+                                    {__(
+                                        'It stands on collections of yours that others can open, so they find it there:',
+                                        'free-library',
+                                    )}
+                                </p>
+                                <ul className="mb-0 mt-1 list-disc ps-5">
+                                    {now.shelves.map((shelf) => (
+                                        <li key={shelf.id}>{shelfLine(shelf)}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
                     {stays && onLinks && (
                         <button
                             type="button"

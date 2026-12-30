@@ -1,5 +1,5 @@
 /** The question "Who sees it?", for a new work and for one that is there. */
-import { useId } from '@wordpress/element';
+import { useId, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../Icon';
 import UserAutocomplete from '../form/UserAutocomplete';
@@ -49,6 +49,16 @@ const AudienceChoice = ({
     showQuestion = true,
 }: AudienceChoiceProps) => {
     const id = useId();
+    const names = useRef<HTMLDivElement>(null);
+    /** The button that took somebody away is gone: the next one follows, or the field for another person. */
+    const focusNear = (index: number) =>
+        window.requestAnimationFrame(() => {
+            const buttons = names.current?.querySelectorAll<HTMLElement>('li button') ?? [];
+            const near =
+                buttons[Math.min(index, buttons.length - 1)] ??
+                names.current?.querySelector<HTMLElement>('input');
+            near?.focus();
+        });
     return (
         <fieldset className="m-0 min-w-0 border-0 p-0" disabled={disabled}>
             <legend
@@ -88,7 +98,7 @@ const AudienceChoice = ({
                                 </span>
                             </label>
                             {audience === 'people' && value === 'people' && (
-                                <div className="mb-2 ms-9 mt-2">
+                                <div ref={names} className="mb-2 ms-9 mt-2">
                                     {people.length > 0 && (
                                         <ul
                                             className="m-0 mb-2 flex list-none flex-wrap gap-2 p-0"
@@ -97,7 +107,7 @@ const AudienceChoice = ({
                                                 'free-library',
                                             )}
                                         >
-                                            {people.map((person) => (
+                                            {people.map((person, index) => (
                                                 <li
                                                     key={person.id}
                                                     className="m-0 inline-flex items-center gap-1 rounded border py-1 pe-1 ps-3 text-sm fl-border-border fl-bg-surface fl-text-text"
@@ -111,14 +121,15 @@ const AudienceChoice = ({
                                                             __('Remove %s', 'free-library'),
                                                             person.name,
                                                         )}
-                                                        onClick={() =>
+                                                        onClick={() => {
                                                             onPeople(
                                                                 people.filter(
                                                                     ({ id: other }) =>
                                                                         other !== person.id,
                                                                 ),
-                                                            )
-                                                        }
+                                                            );
+                                                            focusNear(index);
+                                                        }}
                                                     >
                                                         <Icon name="no-alt" />
                                                     </button>

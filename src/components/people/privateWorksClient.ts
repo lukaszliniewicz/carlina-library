@@ -55,6 +55,10 @@ const isPage = (value: unknown): value is PrivateWorks =>
     typeof value.total === 'number' &&
     typeof value.per_page === 'number' &&
     Array.isArray(value.owners) &&
+    value.owners.every(
+        (owner) =>
+            isRecord(owner) && typeof owner.name === 'string' && typeof owner.works === 'number',
+    ) &&
     isLeft(value.without_owner);
 
 const ask = async <T>(

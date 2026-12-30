@@ -88,7 +88,11 @@ test('titles are shown only to whoever asks for them', async () => {
 
 test('whoever lets themselves in is told that the owner sees it, and then has the way there', async () => {
     const client = server(page([work(1), work(2, { people: 2, link: true })]));
-    client.letIn.mockResolvedValue(work(1, { people: 1, slug: 'work-12ab' }));
+    const opened = work(1, { people: 1, slug: 'work-12ab' });
+    client.letIn.mockImplementation(async () => {
+        client.list.mockResolvedValue(page([opened, work(2, { people: 2, link: true })]));
+        return opened;
+    });
     await show(client);
     await press('Show the titles');
     expect(host.textContent).toContain('shared with 2 people, shared by a link');
@@ -104,6 +108,30 @@ test('whoever lets themselves in is told that the owner sees it, and then has th
     expect(link?.getAttribute('aria-label')).toBe('Open Diary 1');
     expect(host.ownerDocument.activeElement).toBe(link);
     expect(host.textContent).toContain('shared with 1 person');
+});
+
+test('the list that opens takes the place of the button, and an older one changes nothing back', async () => {
+    const client = server(page([work(1)]));
+    await show(client);
+    await press('Show the titles');
+    const whose = host.querySelector('select')!;
+    expect(host.ownerDocument.activeElement).toBe(whose);
+
+    // Asked for before she let herself in, and answered after it.
+    let late: (answer: Answer) => void = () => undefined;
+    client.list.mockImplementationOnce(() => new Promise((resolve) => (late = resolve)));
+    await act(async () => {
+        whose.value = '7';
+        whose.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const open = work(1, { people: 1, slug: 'work-12ab' });
+    client.letIn.mockResolvedValue(open);
+    client.list.mockResolvedValue(page([open]));
+    await press('Let me into Diary 1');
+    await act(async () => late(page([work(1)])));
+    await settle();
+    expect(client.list).toHaveBeenLastCalledWith(7, '', 1);
+    expect(host.querySelector('a[href="/item/work-12ab"]')).not.toBeNull();
 });
 
 test('what accounts that are gone have left can be taken over', async () => {

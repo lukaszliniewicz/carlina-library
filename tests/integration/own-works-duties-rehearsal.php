@@ -53,7 +53,9 @@ foreach ( array( 'administrator', 'editor', 'contributor' ) as $role ) {
 	$people[ $role ] = wp_insert_user( array( 'user_login' => "duty-{$role}-{$run}", 'user_pass' => wp_generate_password( 24 ), 'role' => $role, 'display_name' => "Duty {$role}" ) );
 	duties_assert( is_int( $people[ $role ] ), "an account for the {$role}" );
 }
-$before = get_option( 'free_library_own_works', '' );
+$before     = get_option( 'free_library_own_works', '' );
+$translated = get_option( 'free_library_localization_enabled', '' );
+update_option( 'free_library_localization_enabled', '1' );
 $type   = (int) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( "SELECT term_id FROM %i WHERE taxonomy = 'type' AND slug = 'book' LIMIT 1", Free_Library_Database::instance()->get_table_name( 'terms' ) ) );
 
 /** A work of somebody, new for each piece of work. */
@@ -69,27 +71,27 @@ $work = static function ( int $owner, string $visibility, array $more = array() 
 $shelf = static fn( int $owner, string $visibility ): int => duties_row( 'collections', array( 'title' => "Duty shelf {$run}", 'slug' => "duty-shelf-{$run}-" . wp_rand(), 'visibility' => $visibility, 'author_id' => $owner, 'date_created' => current_time( 'mysql' ) ) );
 
 /** Every piece of work, done as one person with works of one kind. */
-$duties = static function ( int $who, string $visibility ) use ( $work, $shelf ): array {
+$author = duties_row( 'authors', array( 'name' => "Duty Author {$run}", 'slug' => "duty-author-{$run}" ) );
+$duties = static function ( int $who, string $visibility ) use ( $work, $shelf, $author ): array {
 	$done    = array();
 	$new     = static fn( array $more = array() ): int => $work( $who, $visibility, $more );
-	$changed = static function ( int $id ) use ( $who ): string { return (string) ( duties_ask( $who, 'GET', "/items/{$id}", array( 'context' => 'edit' ) )[1]['revision'] ?? '' ); };
+	$changed = static fn( int $id ): int => (int) ( duties_ask( $who, 'GET', "/items/{$id}", array( 'context' => 'edit' ) )[1]['content_revision'] ?? 0 );
 
 	$id = $new();
 	$done['read it']             = duties_ask( $who, 'GET', "/items/{$id}" )[0];
 	$done['read it to edit']     = duties_ask( $who, 'GET', "/items/{$id}", array( 'context' => 'edit' ) )[0];
-	$revision                    = (int) $changed( $id );
-	$done['change its title']    = duties_ask( $who, 'PATCH', "/items/{$id}", array( 'title' => 'Another title', 'expected_revision' => max( 1, $revision ) ) )[0];
-	$done['its categories']      = duties_ask( $who, 'PUT', "/items/{$id}/relations", array( 'expected_revision' => max( 1, (int) $changed( $id ) ), 'authors' => array( array( 'name' => 'Duty Author', 'role' => 'author' ) ) ) )[0];
+	$done['change its title']    = duties_ask( $who, 'PATCH', "/items/{$id}", array( 'title' => 'Another title', 'expected_revision' => $changed( $id ) ) )[0];
+	$done['its authors']         = duties_ask( $who, 'POST', "/items/{$id}/relations", array( 'expected_revision' => $changed( $id ), 'family' => 'authors', 'mode' => 'add', 'values' => array( array( 'author_id' => $author ) ) ) )[0];
 	$done['save the whole form'] = duties_ask( $who, 'PUT', "/items/{$id}", array( 'title' => 'By the form', 'description' => 'Text.', 'status' => 'publish' ) )[0];
 	$done['details and cover']   = duties_ask( $who, 'GET', "/items/{$id}/details" )[0];
-	$done['its files']           = duties_ask( $who, 'POST', "/items/{$id}/files/trash", array( 'version_id' => 999999999 ) )[0];
+	$done['its files']           = duties_ask( $who, 'POST', "/items/{$id}/files/trash", array( 'version_id' => 999999999, 'expected_revision' => $changed( $id ), 'idempotency_key' => wp_generate_uuid4() ) )[0];
 	$done['its translations']    = duties_ask( $who, 'GET', "/items/{$id}/localizations" )[0];
 	$done['its links']           = duties_ask( $who, 'POST', "/items/{$id}/share", array( 'action' => 'nonsense' ) )[0];
 	$part                        = $new( array( 'parent_id' => $id ) );
-	$done['the order of parts']  = duties_ask( $who, 'POST', '/items/order', array( 'items' => array( array( 'id' => $part, 'menu_order' => 2 ) ) ) )[0];
+	$done['the order of parts']  = duties_ask( $who, 'POST', '/items/reorder', array( 'items' => array( array( 'id' => $part, 'menu_order' => 2 ) ) ) )[0];
 	$own                         = $shelf( $who, 'private' );
-	$done['put it on a shelf']   = duties_ask( $who, 'PUT', "/collections/{$own}/items", array( 'add_item_ids' => array( $id ), 'remove_item_ids' => array() ) )[0];
-	$done['take it off']         = duties_ask( $who, 'PUT', "/collections/{$own}/items", array( 'add_item_ids' => array(), 'remove_item_ids' => array( $id ) ) )[0];
+	$done['put it on a shelf']   = duties_ask( $who, 'PATCH', "/collections/{$own}/items", array( 'add_item_ids' => array( $id ), 'remove_item_ids' => array() ) )[0];
+	$done['take it off']         = duties_ask( $who, 'PATCH', "/collections/{$own}/items", array( 'add_item_ids' => array(), 'remove_item_ids' => array( $id ) ) )[0];
 	$done['name the shelf']      = duties_ask( $who, 'PUT', "/collections/{$own}", array( 'title' => 'Another name' ) )[0];
 	$done['delete the shelf']    = duties_ask( $who, 'DELETE', "/collections/{$own}" )[0];
 	$done['delete the part']     = duties_ask( $who, 'DELETE', "/items/{$part}" )[0];
@@ -116,9 +118,10 @@ foreach ( array(
 			$bad[] = "{$words}: {$duty}: {$want} without the switch, {$with['on'][ $duty ]} with it";
 		}
 	}
-	// Work that is refused both times would say nothing.
-	foreach ( array( 'read it', 'read it to edit', 'change its title', 'delete the shelf', 'delete it' ) as $duty ) {
-		duties_assert( str_starts_with( $with[''][ $duty ], '2' ), "{$words} can do this without the switch: {$duty}: {$with[''][ $duty ]}" );
+	// Work that is refused both times would say nothing. There is no such file, and parts are put in order by librarians.
+	$refused = array( 'its files' => '404 library_version_not_found' ) + ( 'contributor' === $role ? array( 'the order of parts' => '403 rest_forbidden' ) : array() );
+	foreach ( $with[''] as $duty => $answer ) {
+		duties_assert( isset( $refused[ $duty ] ) ? $refused[ $duty ] === $answer : str_starts_with( $answer, '2' ), "{$words} can do this without the switch: {$duty}: {$answer}" );
 	}
 }
 
@@ -132,6 +135,7 @@ foreach ( array( 'editor', 'administrator' ) as $role ) {
 }
 
 update_option( 'free_library_own_works', $before );
+update_option( 'free_library_localization_enabled', $translated );
 global $wpdb;
 $ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE slug LIKE %s', Free_Library_Database::instance()->get_table_name( 'items' ), "duty-{$run}-%" ) );
 foreach ( $ids as $id ) {

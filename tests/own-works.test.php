@@ -261,7 +261,10 @@ foreach ( array( 'public', 'members_only' ) as $catalogue ) {
 			$check( "$case: one's own", array_values( array_diff( $owned[ $account ], $drafts ) ), array_values( array_diff( $heaps[0], array( 14 ) ) ) );
 			$check( "$case: what is everybody's is not private", array(), array_filter( $heaps[2], static fn( $id ) => 'private' === $rows[ $id ]->visibility ) );
 
-			$check( "$case: the same when somebody else asks for the account", $view, $decided( 'decide_item_metadata_view', $account ) );
+			$GLOBALS['now'] = ADMIN === $account ? EDITOR : ADMIN;
+			$asked          = $decided( 'decide_item_metadata_view', $account );
+			$GLOBALS['now'] = $account;
+			$check( "$case: the same when somebody else asks for the account", $view, $asked );
 			$staffed = in_array( $account, $staff, true );
 			$check( "$case: nobody changes what another keeps", array(), array_values( array_intersect( $ids( static fn( $row ) => free_library_user_can_edit_item( $row ), $rows ), array_diff( array_keys( $rows ), $everybody, $owned[ $account ], array( 14 ) ) ) ) );
 			$check( "$case: nor shares it", array(), array_values( array_intersect( $ids( static fn( $row ) => free_library_user_can_share_item( $row ), $rows ), array_diff( array_keys( $rows ), $everybody, $owned[ $account ], array( 14 ) ) ) ) );

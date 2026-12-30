@@ -91,6 +91,7 @@ export default function PrivateWorks({
     const [said, setSaid] = useState('');
     const reads = useRef(0);
     const list = useRef<HTMLUListElement>(null);
+    const filter = useRef<HTMLFormElement>(null);
 
     // Only the newest read counts: an older one may answer after it.
     const read = useCallback(async () => {
@@ -100,7 +101,16 @@ export default function PrivateWorks({
         setUnread(!answered);
         if (answered) setAnswer(answered);
     }, [client, whose, search, page]);
-    useEffect(() => void read(), [read]);
+    /** Reads what is asked for by now, which can have changed while something else was being done. */
+    const newest = useRef(read);
+    useEffect(() => {
+        newest.current = read;
+        void read();
+    }, [read]);
+    // The button that opened the list is gone.
+    useEffect(() => {
+        if (open) filter.current?.querySelector('select')?.focus();
+    }, [open]);
     useEffect(
         () => () => {
             reads.current += 1;
@@ -143,6 +153,8 @@ export default function PrivateWorks({
                         works: before.works.map((each) => (each.id === now.id ? now : each)),
                     },
             );
+            // A list that was asked for before this would say otherwise.
+            void newest.current();
             // The link takes the place of the button that was pressed.
             window.requestAnimationFrame(() =>
                 list.current?.querySelector<HTMLElement>(`[data-open="${now.id}"]`)?.focus(),
@@ -160,7 +172,7 @@ export default function PrivateWorks({
         if (!agreed) return;
         await run(async () => {
             const taken = await client.takeOver(me);
-            await read();
+            await newest.current();
             setSaid(
                 sprintf(
                     /* translators: %s: what was taken over, such as "3 private items". */
@@ -235,6 +247,7 @@ export default function PrivateWorks({
             {answer && open && (
                 <>
                     <form
+                        ref={filter}
                         className="mt-4 flex max-w-3xl flex-wrap items-center gap-2"
                         role="search"
                         onSubmit={(event) => {

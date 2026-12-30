@@ -262,6 +262,11 @@ $check( 'a bad owner is invalid', 'private_works_invalid 400', $code( Free_Libra
 // Who asks.
 $check( 'a librarian is refused', 'private_works_forbidden 403', $code( Free_Library_Private_Works::page( EDITOR, array() ) ) );
 $check( 'and so is a stranger', 'private_works_forbidden 403', $code( Free_Library_Private_Works::page( 0, array() ) ) );
+$check( 'a librarian lets nobody in and takes nothing over', array( 'private_works_forbidden 403', 'private_works_forbidden 403', array() ), array(
+	$code( Free_Library_Private_Works::let_in( EDITOR, 1 ) ),
+	$code( Free_Library_Private_Works::take_over( EDITOR, ANN ) ),
+	Free_Library_Sharing_Service::$calls,
+) );
 $GLOBALS['options']['free_library_own_works'] = '';
 $check( 'own books off refuses every method', array( 'private_works_off 409', 'private_works_off 409', 'private_works_off 409' ), array(
 	$code( Free_Library_Private_Works::page( ADMIN, array() ) ),

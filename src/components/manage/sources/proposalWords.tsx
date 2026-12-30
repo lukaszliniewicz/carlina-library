@@ -168,7 +168,7 @@ const returnedSentence = (reason: string): string =>
             'free-library',
         ),
         owner: __(
-            'Not added: the person whose books this source holds has no account that may keep books of their own. Say in the source whose books they are.',
+            'Not added: the person whose books this source holds has no account that may keep books of their own. Let the account add books again, or say in the source whose books they are, where that can still be chosen.',
             'free-library',
         ),
         files_changed: __(

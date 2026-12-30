@@ -392,12 +392,12 @@ $titles  = array_column( $private['works'], 'title' );
 account_assert( in_array( 'Kept by the neighbour', $titles, true ) && in_array( 'Left behind', $titles, true ) && ! in_array( 'Left behind part', $titles, true ), 'the private list names works and not parts', $titles );
 account_assert( $private['without_owner']['works'] >= 1 && $private['without_owner']['collections'] >= 1, 'what has no account is counted', $private['without_owner'] );
 // Whoever stands only on such a work is nobody to the administrator: not to read, change, name, merge or delete.
-$unseen = $row( 'authors', array( 'name' => 'Unseen Writer', 'slug' => 'unseen-writer' ) );
-$known  = $row( 'authors', array( 'name' => 'Known Writer', 'slug' => 'known-writer' ) );
+$unseen = $row( 'authors', array( 'name' => 'Unseen Writer', 'slug' => 'unseen-writer', 'author_type' => 'custom' ) );
+$known  = $row( 'authors', array( 'name' => 'Known Writer', 'slug' => 'known-writer', 'author_type' => 'custom' ) );
 $row( 'item_author_relationships', array( 'item_id' => $kept_by_other, 'author_id' => $unseen, 'author_role' => 'author' ) );
 $about = static fn( int $id, string $slug ): array => array(
 	'read'       => $owner->rest( 'GET', "/authors/{$slug}" ),
-	'change'     => $owner->rest( 'PUT', "/authors/{$slug}", array( 'bio' => 'Who is this?' ) ),
+	'change'     => $owner->rest( 'PUT', "/authors/{$slug}", array( 'name' => 'Unseen Writer', 'bio' => 'Who is this?' ) ),
 	'name'       => $owner->rest( 'POST', "/authors/{$slug}/aliases", array( 'expected_user_id' => 1, 'author_id' => $id, 'alias' => 'Another name' ) ),
 	'merge'      => $owner->rest( 'POST', '/authors/merge', array( 'primary_id' => $id, 'merge_ids' => array( $known ), 'dry_run' => true ) ),
 	'merge into' => $owner->rest( 'POST', '/authors/merge', array( 'primary_id' => $known, 'merge_ids' => array( $id ), 'dry_run' => true ) ),
@@ -406,9 +406,10 @@ $about = static fn( int $id, string $slug ): array => array(
 $said = $about( $unseen, 'unseen-writer' );
 account_assert( $said === $about( 999999, 'nothing-here' ), 'whoever stands only on somebody\'s private work is nobody', $said );
 account_assert( array( 404, 404, 404, 404, 409, 404 ) === array_column( $said, 0 ), 'and is not found', $said );
-account_assert( 200 === $owner->rest( 'PUT', '/authors/known-writer', array( 'bio' => 'Known.' ) )[0], 'others are changed as before' );
+$change = $owner->rest( 'PUT', '/authors/known-writer', array( 'name' => 'Known Writer', 'bio' => 'Known.' ) );
+account_assert( 200 === $change[0], 'others are changed as before', $change );
 $let = $owner->ok( 'POST', "/private-works/{$kept_by_other}/access" );
-account_assert( 200 === $owner->rest( 'GET', '/authors/unseen-writer' )[0] && 200 === $owner->rest( 'PUT', '/authors/unseen-writer', array( 'bio' => 'Somebody.' ) )[0], 'whoever reads the work knows its author' );
+account_assert( 200 === $owner->rest( 'GET', '/authors/unseen-writer' )[0] && 200 === $owner->rest( 'PUT', '/authors/unseen-writer', array( 'name' => 'Unseen Writer', 'bio' => 'Somebody.' ) )[0], 'whoever reads the work knows its author' );
 account_assert( true === $let['open'] && 'kept-by-neighbour' === $let['slug'], 'the administrator lets themselves in', $let );
 $audience = Free_Library_Work_Audience::look( $kept_by_other, $neighbour );
 account_assert( in_array( (int) $neighbour, array_column( $audience['people'], 'id' ), true ) === false && in_array( get_userdata( 1 )->display_name, array_column( $audience['people'], 'name' ), true ), 'the owner sees the administrator among the readers', $audience );

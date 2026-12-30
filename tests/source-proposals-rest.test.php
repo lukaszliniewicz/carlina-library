@@ -102,7 +102,7 @@ function current_user_can( string $capability ): bool {
 function user_can( int $user_id, string $capability ): bool {
 	foreach ( PROPOSALS_REST_ACTORS as list( $id, $capabilities ) ) {
 		if ( $id === $user_id ) {
-			if ( 'administrator' === $GLOBALS['actor'] && in_array( $capability, array( 'edit_posts', 'edit_others_posts' ), true ) ) {
+			if ( PROPOSALS_REST_ACTORS['administrator'][0] === $user_id && in_array( $capability, array( 'edit_posts', 'edit_others_posts' ), true ) ) {
 				return true;
 			}
 			return in_array( $capability, $capabilities, true );

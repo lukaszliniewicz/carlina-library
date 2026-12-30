@@ -135,6 +135,8 @@ describe('who sees a work that is there', () => {
         expect(closed).not.toHaveBeenCalled();
         expect(text()).toContain('“Travel”, shared with 2 people and whoever has the link');
         expect(text()).toContain('“Maps”, for whoever has the link');
+        // Said aloud too: nothing else tells that the dialog stayed open for a reason.
+        expect(document.querySelector('[role="status"]')?.textContent).toContain('“Maps”');
         expect(button('Close')).toBeTruthy();
     });
 
@@ -193,6 +195,22 @@ describe('who sees a new work', () => {
         expect(chosen).toHaveBeenCalledWith('me');
         await press('Remove Cleo');
         expect(people).toHaveBeenCalledWith([]);
+    });
+
+    test('whoever takes somebody away with the keyboard stands at the next one', async () => {
+        mockFetch.mockResolvedValueOnce(
+            answer({
+                audience: 'people',
+                people: [
+                    { id: 4, name: 'Cleo' },
+                    { id: 5, name: 'Dan' },
+                ],
+            }),
+        );
+        await open();
+        await press('Remove Cleo');
+        await act(() => new Promise((done) => window.setTimeout(done, 30)));
+        expect(button('Remove Dan').ownerDocument.activeElement).toBe(button('Remove Dan'));
     });
 
     test('a part is not asked about, and one that is there has its own question', async () => {
