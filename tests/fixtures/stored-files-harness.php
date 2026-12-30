@@ -474,6 +474,7 @@ function library(): Test_Drive {
 	);
 	private_file( 'imports/list.zip', 8 );
 	private_file( 'copying/5-abc.part', 9 );
+	private_file( 'sent-files/0a1b.part', 9 );
 	private_file( 'source-covers/wp_/hash', 9 );
 
 	// Versions without an item: one a course keeps, one replaced subtitle of a course's history.

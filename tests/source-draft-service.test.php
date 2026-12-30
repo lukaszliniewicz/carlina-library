@@ -1365,6 +1365,8 @@ final class Removal_World {
 	/** Reservation and item of each accepted title. */
 	public array $work = array();
 	public array $item = array();
+	/** Uploaded folders that were deleted. */
+	public array $deleted = array();
 
 	public function __construct( array $titles ) {
 		$this->world = new Draft_World();
@@ -1436,6 +1438,17 @@ final class Removal_World {
 			},
 			static function () use ( &$seconds ): float {
 				return $seconds += 5.0;
+			},
+			null,
+			null,
+			new class( $this ) {
+				public function __construct( private Removal_World $removal ) {}
+				public function remove( string $folder ): void {
+					$this->removal->deleted[] = $folder;
+				}
+				public function may_be_one( string $name ): bool {
+					return str_repeat( 'a', 32 ) === $name;
+				}
 			}
 		);
 		return $handler->handle( array( 'command' => $command ) );
@@ -1554,6 +1567,61 @@ proposal_store_same( 'retry', $removal->slice( Free_Library_Source_Removal_Job_H
 proposal_store_same( 1, $removal->rows( 'source_objects' ), 'and nothing else goes before it' );
 $removal->job();
 proposal_store_same( array( 1, 0, array( REMOVED_SOURCE ) ), array( $removal->rows( 'items' ), $removal->rows( 'source_apply_reservations' ), $removal->removed ), 'after five tries it stays, and the source goes' );
+
+// An uploaded folder goes last of all, and only when no item reads a file in it (ADR-0233).
+$uploaded = array( 'mount_alias' => 'carlina-uploaded-folders', 'folder' => str_repeat( 'a', 32 ) );
+$removal  = new Removal_World( array( 'Untouched', 'Begun' ) );
+$world    = $removal->world;
+$removal->add( 'Untouched' );
+$removal->add( 'Begun' );
+$world->db->exec( "UPDATE wp_free_library_catalogue_sources SET source_type = 'local_mount' WHERE id = 1" );
+$world->db->exec( "UPDATE wp_free_library_source_configurations SET payload = '" . json_encode( $uploaded ) . "' WHERE configuration_ref = 'config_one'" );
+$world->db->exec( "INSERT INTO wp_free_library_source_configurations (source_uuid, configuration_ref, configuration_generation) VALUES ('" . REMOVED_SOURCE . "', 'config_before', 1)" );
+proposal_store_same( array( 0, 2 ), array( $removal->store->counts( REMOVED_SOURCE, false )['others'], $removal->store->reading_items( 1 ) ), 'nobody has worked on the drafts, which read their files there' );
+$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+$world->db->exec( "UPDATE wp_free_library_items SET content_revision = content_revision + 1 WHERE id = {$removal->item['Begun']}" );
+$removal->job();
+proposal_store_same( array( array( $removal->item['Begun'] ), 1 ), array( array_map( 'intval', $world->column( 'SELECT id FROM wp_free_library_items' ) ), $removal->store->reading_items( 1 ) ), 'a draft that somebody has begun to work on meanwhile keeps its file' );
+proposal_store_same( array( array(), array(), 1 ), array( $removal->deleted, $removal->removed, $removal->rows( 'catalogue_sources', "id = 1 AND enabled = 1 AND readiness_state = 'unavailable' AND configuration_generation = 3" ) ), 'so the folder stays, and the source with it' );
+proposal_store_same( 1, $removal->rows( 'source_configurations', "source_uuid = '" . REMOVED_SOURCE . "' AND configuration_generation = 3" ), 'its settings can be read as before' );
+$world->db->exec( "UPDATE wp_free_library_source_links SET link_mode = 'copied'" );
+$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+$removal->job();
+proposal_store_same( array( array( $uploaded['folder'] ), array( REMOVED_SOURCE ), 1, 0 ), array( $removal->deleted, $removal->removed, $removal->rows( 'items' ), $removal->rows( 'source_objects', 'source_id = 1' ) ), 'once its file is copied, both go and the draft stays' );
+
+// With damaged settings the files that items read say whose folder it is.
+foreach ( array( 'a' => true, 'b' => false ) as $letter => $stays ) {
+	$removal = new Removal_World( array( 'Begun' ) );
+	$removal->add( 'Begun' );
+	$db = $removal->world->db;
+	proposal_store_same( 'books', $removal->store->folder_that_is_read( REMOVED_SOURCE ), 'the folder that is read' );
+	$db->exec( "UPDATE wp_free_library_catalogue_sources SET source_type = 'local_mount' WHERE id = 1" );
+	$db->exec( "UPDATE wp_free_library_source_configurations SET payload = '{' WHERE configuration_ref = 'config_one'" );
+	$db->exec( "UPDATE wp_free_library_source_objects SET locator_ref = '" . str_repeat( $letter, 32 ) . "/1.epub' WHERE source_id = 1" );
+	$db->exec( 'UPDATE wp_free_library_items SET content_revision = content_revision + 1' );
+	$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+	$removal->job();
+	proposal_store_same( array( array(), $stays ? array() : array( REMOVED_SOURCE ), 1 ), array( $removal->deleted, $removal->removed, $removal->rows( 'items' ) ), $stays ? 'an uploaded folder stays, and the source with it' : 'a folder of the server does not hold it up' );
+	$db->exec( "UPDATE wp_free_library_source_links SET link_mode = 'copied'" );
+	proposal_store_same( '', $removal->store->folder_that_is_read( REMOVED_SOURCE ), 'nothing is read there any more' );
+	if ( $stays ) {
+		$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+		$removal->job();
+		proposal_store_same( array( REMOVED_SOURCE ), $removal->removed, 'once the file is copied, the source goes' );
+	}
+}
+$removal->world->db->fail_read = 'o.locator_ref';
+proposal_store_same( null, $removal->store->folder_that_is_read( REMOVED_SOURCE ), 'without an answer nobody knows' );
+
+// Any other folder is not the Library's to delete, and items lose their files there as they are told.
+$removal = new Removal_World( array( 'Elsewhere' ) );
+$removal->add( 'Elsewhere' );
+$removal->world->db->exec( "UPDATE wp_free_library_catalogue_sources SET source_type = 'local_mount' WHERE id = 1" );
+$removal->world->db->exec( 'UPDATE wp_free_library_items SET content_revision = content_revision + 1' );
+$removal->world->db->exec( "UPDATE wp_free_library_source_configurations SET payload = '{\"mount_alias\":\"books\",\"folder\":\"" . str_repeat( 'a', 32 ) . "\"}' WHERE configuration_ref = 'config_one'" );
+$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+$removal->job();
+proposal_store_same( array( array(), array( REMOVED_SOURCE ), 1 ), array( $removal->deleted, $removal->removed, $removal->rows( 'items' ) ), 'a folder of the server is left alone' );
 
 // A file that was added to an item and then copied into the Library is not taken back.
 $removal = new Removal_World( array( 'Extra' ) );

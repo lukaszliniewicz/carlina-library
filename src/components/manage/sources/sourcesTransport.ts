@@ -24,7 +24,8 @@ export function createSend(settings: SessionSettings) {
         method: 'GET' | 'POST' | 'PUT' | 'DELETE',
         path: string,
         admit: (value: unknown) => value is T,
-        data?: Record<string, unknown> | FormData,
+        data?: Record<string, unknown> | FormData | Blob,
+        signal?: AbortSignal,
     ): Promise<T> {
         let response: Awaited<ReturnType<typeof libraryRestTransport>>;
         try {
@@ -34,6 +35,7 @@ export function createSend(settings: SessionSettings) {
                 method,
                 headers: { 'X-WP-Nonce': settings.rest_nonce },
                 ...(data === undefined ? {} : { data }),
+                ...(signal === undefined ? {} : { signal }),
             });
         } catch {
             throw new SourcesError('offline');

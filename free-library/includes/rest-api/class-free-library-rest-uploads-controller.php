@@ -811,6 +811,46 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 	 * @return WP_REST_Response|WP_Error Staged upload response or refusal.
 	 */
 	public function smart_upload_file( $request ) {
+		return $this->stage_upload( $request, null );
+	}
+
+	/**
+	 * Stage a file that an agent sent in pieces, as the current user and by the same rules (ADR-0232).
+	 *
+	 * @param string $path  The whole file.
+	 * @param string $name  Its name.
+	 * @param int    $limit Most bytes of such a file; it did not come in one request, so the limit for those is not asked.
+	 * @param bool   $cover Whether the first page becomes the cover.
+	 * @return array<string,mixed>|WP_Error What an upload answers.
+	 * @phpstan-param non-empty-string $path
+	 * @phpstan-param non-empty-string $name
+	 */
+	public function stage_sent_file( string $path, string $name, int $limit, bool $cover ) {
+		$request = new WP_REST_Request( 'POST', '/free-library/v1/uploads/file' );
+		$request->set_param( 'auto_select_cover', $cover );
+		$request->set_file_params(
+			array(
+				'file' => array(
+					'name'     => $name,
+					'type'     => 'application/octet-stream',
+					'size'     => max( 0, (int) filesize( $path ) ),
+					'tmp_name' => $path,
+					'error'    => UPLOAD_ERR_OK,
+				),
+			)
+		);
+		$response = $this->stage_upload( $request, $limit );
+		return $response instanceof WP_REST_Response ? (array) $response->get_data() : $response;
+	}
+
+	/**
+	 * Check a file, put it where new files go, and stage it.
+	 *
+	 * @param WP_REST_Request $request REST upload request.
+	 * @param int|null        $limit   Most bytes, or null for what the server takes in one request.
+	 * @return WP_REST_Response|WP_Error Staged upload response or refusal.
+	 */
+	private function stage_upload( $request, ?int $limit ) {
 		$upload_database = $GLOBALS['wpdb'];
 		$upload_actor    = (int) get_current_user_id();
 		if ( ! $this->upload_actor_is_approved( $upload_actor ) ) {
@@ -888,7 +928,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		}
 		$is_pdf       = ( 'application/pdf' === $mime_type && 'pdf' === $file_ext );
 		$file_size    = filesize( $file_path );
-		$server_limit = max( 1, (int) apply_filters( 'free_library_max_server_upload_bytes', wp_max_upload_size(), $mime_type ) );
+		$server_limit = $limit ?? max( 1, (int) apply_filters( 'free_library_max_server_upload_bytes', wp_max_upload_size(), $mime_type ) );
 		if ( false === $file_size || $file_size < 1 || $file_size > $server_limit ) {
 			return new WP_Error(
 				'upload_size_limit',
@@ -929,9 +969,9 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 			}
 		}
 		$pdf_limit = max( 1, (int) apply_filters( 'free_library_max_pdf_preview_bytes', 50 * MB_IN_BYTES ) );
-		// A larger PDF gets no cover from its pages. In the bucket it is welcome all the same.
+		// A larger PDF gets no cover from its pages. It is welcome all the same, except in a course.
 		$covers = $is_pdf && ! $lms_document && $file_size <= $pdf_limit;
-		if ( $is_pdf && $file_size > $pdf_limit && ( $lms_document || 'bucket' !== $provider ) ) {
+		if ( $is_pdf && $file_size > $pdf_limit && $lms_document ) {
 			return new WP_Error(
 				'pdf_preview_size_limit',
 				__( 'This PDF is too large for server-side cover generation.', 'free-library' ),
@@ -2163,6 +2203,11 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		}
 	}
 
+	/** Whether the current user may send files of their own accord, as POST /uploads/file asks before it takes one. */
+	public function may_send_files(): bool {
+		return $this->upload_actor_has_staging_authority( (int) get_current_user_id(), false );
+	}
+
 	/**
 	 * Decide whether an approved actor may stage an upload.
 	 *
@@ -2250,7 +2295,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 			return false;
 		}
 		if ( method_exists( $request, 'get_route' ) ) {
-			return 1 === preg_match( '#/uploads/(?:file|gdrive-url|youtube-url)$#', (string) $request->get_route() );
+			return 1 === preg_match( '#/uploads/(?:file|sent-files|gdrive-url|youtube-url)$#', (string) $request->get_route() );
 		}
 		return true;
 	}

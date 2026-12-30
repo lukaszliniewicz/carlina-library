@@ -9,6 +9,7 @@
 // phpcs:disable Squiz.Commenting, Generic.Commenting, Universal.Files, Generic.Files -- Standalone contract test.
 
 require_once __DIR__ . '/fixtures/source-copy-world.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-uploaded-folders.php';
 
 $copied = array( 'state' => 'copied', 'reason' => null );
 $more   = array( 'state' => 'copying', 'reason' => null );
@@ -54,6 +55,48 @@ copy_check( str_repeat( '0', 64 ) === $toc['published_source_fingerprint'], 'one
 copy_check( 1 === $GLOBALS['copy_bumps'] && array() === $w->partials() && 0 === $w->item_locks, 'caches, working file and lock are put right' );
 copy_check( '1' === $w->db->get_var( 'SELECT content_revision FROM wp_free_library_items WHERE id = 1' ), 'no editor has to start again: a save never writes where a file is' );
 copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && 1 === count( $w->files_kept->kept ), 'asked again, it is copied already' );
+
+copy_check( array( $w->link( 1 )['link_uuid'] ) === $w->files->let_go && is_file( $w->path( 1 ) ), 'the file at the source is never touched' );
+
+foreach ( array( true, false ) as $written ) {
+	$w                      = new Copy_World();
+	$w->files_kept->written = $written;
+	$w->source();
+	$w->file( 1 );
+	copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && $written === ( array() !== $w->files->let_go ), $written ? 'what is on the disk lets the original go' : 'what the disk does not confirm is copied, and the original stays' );
+}
+
+// Only the original of a folder that was uploaded goes, once nothing reads it there (ADR-0233).
+foreach ( array( 'uploaded' => false, 'read twice' => true, 'another folder' => true ) as $case => $stays ) {
+	$w       = new Copy_World();
+	$folder  = str_repeat( 'another folder' === $case ? 'b' : 'a', 32 );
+	$private = $w->base . '/private';
+	mkdir( $private . '/uploaded-folders/' . str_repeat( 'a', 32 ), 0700, true );
+	$w->place = array( 'mount_alias' => 'carlina-uploaded-folders', 'folder' => $folder );
+	$w->source();
+	$w->file( 1 );
+	$w->db->query( "UPDATE wp_free_library_source_objects SET locator_ref = '" . str_repeat( 'a', 32 ) . "/book.pdf'" );
+	if ( 'read twice' === $case ) {
+		$w->file( 2 );
+		$w->db->query( 'UPDATE wp_free_library_source_links SET source_object_id = (SELECT source_object_id FROM (SELECT source_object_id FROM wp_free_library_source_links WHERE item_version_id = 1) one)' );
+	}
+	$path = $private . '/uploaded-folders/' . str_repeat( 'a', 32 ) . '/book.pdf';
+	copy( $w->path( 1 ), $path );
+	$storage = new class( $private ) {
+		public function __construct( private string $base ) {}
+		public function protected_folder( string $name, bool $create ): ?string {
+			return is_dir( $this->base . '/' . $name ) ? $this->base . '/' . $name . '/' : null;
+		}
+	};
+	$files = new Free_Library_Linked_File_Service( array( 'link_store' => $w->links, 'source_registry' => $w, 'uploaded_folders' => new Free_Library_Uploaded_Folders( $storage ) ) );
+	$link  = $w->links->read_by_version( array( 'item_version_id' => 1 ) )['link'];
+	$files->let_go( $link );
+	copy_check( is_file( $path ), "{$case}: a file that is not copied stays" );
+	$w->db->query( "UPDATE wp_free_library_source_links SET link_mode = 'copied' WHERE item_version_id = 1" );
+	$files->let_go( $link );
+	copy_check( $stays === is_file( $path ), "{$case}: " . ( $stays ? 'it stays' : 'it goes' ) );
+	copy_check( is_file( $w->path( 1 ) ), 'nothing else is deleted' );
+}
 
 // In slices, going on at the length of the working file.
 $w = new Copy_World();

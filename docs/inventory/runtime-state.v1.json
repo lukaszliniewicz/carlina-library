@@ -620,6 +620,19 @@
       },
       {
         "type": "action",
+        "hook": "free_library_sent_files",
+        "target": null,
+        "callback": "Free_Library::sweep_sent_files",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/free-library.php",
+          "anchor": "Free_Library::__construct"
+        }
+      },
+      {
+        "type": "action",
         "hook": "free_library_finalize_media_deletions",
         "target": null,
         "callback": "Free_Library::handle_pending_media_deletions",
@@ -7702,6 +7715,28 @@
           }
         },
         {
+          "route_template": "/uploads/sent-files",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "expect_file",
+          "permission_callback": "expect_permissions_check",
+          "controller": "Free_Library_REST_Delegated_Uploads_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-delegated-uploads-controller.php",
+            "anchor": "Free_Library_REST_Delegated_Uploads_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/uploads/sent-files/(?P<id>[0-9a-f]{32})",
+          "method": "PUT",
+          "callback": "take_file",
+          "permission_callback": "sent_file_permissions_check",
+          "controller": "Free_Library_REST_Delegated_Uploads_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-delegated-uploads-controller.php",
+            "anchor": "Free_Library_REST_Delegated_Uploads_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/quick-filters",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_quick_filters",
@@ -7925,6 +7960,50 @@
           "route_template": "/sources/imports/files/(?P<upload>[0-9a-f]{32})",
           "method": "WP_REST_Server::DELETABLE",
           "callback": "delete_upload",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/uploads",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "create_uploaded",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/upload",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_uploaded",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/upload",
+          "method": "PUT",
+          "callback": "take_uploaded",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/upload",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "finish_uploaded",
           "permission_callback": "add_permissions_check",
           "controller": "Free_Library_REST_Sources_Controller",
           "source": {
@@ -13570,6 +13649,16 @@
       "source": {
         "path": "free-library/includes/core/class-free-library-stored-files-moving.php",
         "anchor": "Free_Library_Stored_Files_Moving::register_hooks"
+      }
+    },
+    {
+      "name": "free_library_sent_files",
+      "schedule": "single event a little after the next address for an agent's file is over",
+      "handler": "Free_Library::sweep_sent_files",
+      "runtime_hook_expression": "free_library_sent_files",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-sent-files.php",
+        "anchor": "Free_Library_Sent_Files::sweep_after"
       }
     }
   ],

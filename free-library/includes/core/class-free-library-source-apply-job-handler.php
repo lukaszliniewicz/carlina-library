@@ -52,6 +52,13 @@ final class Free_Library_Source_Apply_Job_Handler implements Free_Library_Durabl
 	private $drafts;
 
 	/**
+	 * Called with a source of which nothing is left to add.
+	 *
+	 * @var callable|null
+	 */
+	private $added;
+
+	/**
 	 * Capture the ports and the slice budget.
 	 *
 	 * @param object        $source_registry     Source registry exposing read_configuration().
@@ -61,9 +68,10 @@ final class Free_Library_Source_Apply_Job_Handler implements Free_Library_Durabl
 	 * @param callable|null $clock               Clock returning Unix seconds.
 	 * @param callable|null $memory_usage        Memory-usage port returning bytes.
 	 * @param int|null      $memory_budget_bytes Memory budget in bytes.
+	 * @param callable|null $added               Called with the uuid of a source of which nothing is left to add.
 	 * @throws InvalidArgumentException When a dependency or budget is invalid.
 	 */
-	public function __construct( object $source_registry, object $apply_store, callable $drafts, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
+	public function __construct( object $source_registry, object $apply_store, callable $drafts, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null, ?callable $added = null ) {
 		if ( ! method_exists( $apply_store, 'pending' ) ) {
 			throw new InvalidArgumentException( 'Invalid source apply handler dependency.' );
 		}
@@ -71,6 +79,7 @@ final class Free_Library_Source_Apply_Job_Handler implements Free_Library_Durabl
 		$this->set_job_ports( null, $source_registry, $enqueue, $clock, $memory_usage, $memory_budget_bytes );
 		$this->apply_store = $apply_store;
 		$this->drafts      = $drafts;
+		$this->added       = $added;
 	}
 
 	/** Return the durable job kind handled by this implementation. */
@@ -131,6 +140,9 @@ final class Free_Library_Source_Apply_Job_Handler implements Free_Library_Durabl
 			}
 			if ( array() === $works ) {
 				if ( null === $failed ) {
+					if ( null !== $this->added ) {
+						call_user_func( $this->added, $source_uuid );
+					}
 					return $this->complete_result();
 				}
 				return $moved ? $this->enqueue_next_slice( $source_uuid ) : $this->retry_result( $failed );

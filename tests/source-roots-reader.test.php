@@ -177,6 +177,20 @@ $lexicalReader = new Free_Library_Source_Roots_Reader(
 );
 roots_reader_assert(array() === $lexicalReader->accepted_roots() && 7 === count($lexicalReader->refused_roots()), 'Malformed aliases and paths must be refused lexically.');
 
+// The root of uploaded folders lies in the protected storage, is told apart, and cannot be configured.
+mkdir($roots_test_temp . '/private/uploaded-folders', 0700, true);
+$uploaded = new Free_Library_Source_Roots_Reader(
+    array('good' => $roots_test_temp . '/good', 'carlina-uploaded-folders' => $roots_test_temp . '/other'),
+    array('protected_storage' => $roots_test_temp . '/private'),
+    array(),
+    $roots_test_temp . '/private/uploaded-folders'
+);
+roots_reader_assert(array('carlina-uploaded-folders' => realpath($roots_test_temp . '/private/uploaded-folders'), 'good' => $roots_test_temp . '/good') === $uploaded->accepted_roots(), 'Uploaded folders have a root of their own.');
+roots_reader_assert(array('good' => $roots_test_temp . '/good') === $uploaded->roots_to_choose(), 'Which is not one to choose.');
+roots_reader_assert(array(array('alias' => 'carlina-uploaded-folders', 'reason' => 'invalid_alias')) === $uploaded->refused_roots(), 'Its name cannot be given to another folder.');
+$noUploads = new Free_Library_Source_Roots_Reader(array('carlina-uploaded-folders' => $roots_test_temp . '/other'), array(), array(), $roots_test_temp . '/private/none');
+roots_reader_assert(array() === $noUploads->accepted_roots(), 'Not even while there are none.');
+
 // The production reader reads CARLINA_LIBRARY_SOURCE_ROOTS once.
 define('CARLINA_LIBRARY_SOURCE_ROOTS', array(
     'configured' => $roots_test_temp . '/good',

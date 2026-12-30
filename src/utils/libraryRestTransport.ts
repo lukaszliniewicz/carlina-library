@@ -4,7 +4,7 @@ interface LibraryRestOptions {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
     headers: Readonly<Record<string, string>>;
     signal?: AbortSignal;
-    /** Sent as JSON, or as it is when it is a form with a file. */
+    /** Sent as JSON, or as it is when it is a form with a file or a piece of one. */
     data?: unknown;
 }
 const invalid = () => new Error('The library response could not be loaded.');
@@ -63,8 +63,8 @@ export async function libraryRestTransport(options: LibraryRestOptions): Promise
     )
         throw invalid();
     extendRestUrl(endpoint, path);
-    let body: string | FormData | undefined;
-    if (options.data instanceof FormData) body = options.data;
+    let body: string | FormData | Blob | undefined;
+    if (options.data instanceof FormData || options.data instanceof Blob) body = options.data;
     else if (options.data !== undefined) {
         try {
             body = JSON.stringify(options.data);
@@ -81,6 +81,7 @@ export async function libraryRestTransport(options: LibraryRestOptions): Promise
             Accept: 'application/json',
             // The browser names the type of a form itself, with the boundary it chose.
             ...(typeof body === 'string' ? { 'Content-Type': 'application/json' } : {}),
+            ...(body instanceof Blob ? { 'Content-Type': 'application/octet-stream' } : {}),
             ...options.headers,
         },
         ...(options.signal === undefined ? {} : { signal: options.signal }),

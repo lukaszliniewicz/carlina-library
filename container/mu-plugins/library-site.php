@@ -487,7 +487,7 @@ function library_site_guard_rest( $result ) {
 		return $result;
 	}
 	$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
-	$open  = library_site_is_public() ? '#^/free-library/#' : '#^/free-library/v1/(?:shared|invitation|items|media|reader|downloads)(?:/|$)#';
+	$open  = library_site_is_public() ? '#^/free-library/#' : '#^/free-library/v1/(?:shared|invitation|items|media|reader|downloads|uploads/sent-files)(?:/|$)#';
 	return 1 === preg_match( $open, $route ) ? $result : new WP_Error( 'rest_not_logged_in', 'Please log in.', array( 'status' => 401 ) );
 }
 add_filter( 'rest_authentication_errors', 'library_site_guard_rest', 1000 );

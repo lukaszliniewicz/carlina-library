@@ -47,6 +47,9 @@ function wp_cache_delete( string $key, string $group = '' ): bool {
 function wp_delete_file( string $path ): void {
 	@unlink( $path );
 }
+function is_multisite(): bool {
+	return false;
+}
 function wp_json_encode( mixed $value, int $flags = 0 ): string|false {
 	return json_encode( $value, $flags );
 }
@@ -344,6 +347,8 @@ final class Copy_File_Store {
 	public int $discarded = 0;
 	public string $to     = 'server';
 	public ?WP_Error $refuse = null;
+	/** Whether the disk confirms what is written; null when it is not asked. */
+	public ?bool $written = null;
 	/** @var callable|null Runs once the file is stored, before anything names it. */
 	public $after_put = null;
 	private int $next    = 0;
@@ -376,7 +381,7 @@ final class Copy_File_Store {
 			'is_encrypted' => $encrypted,
 			'name'         => $name . ( $encrypted ? '.enc' : '' ),
 			'size'         => strlen( $content ),
-		);
+		) + ( null === $this->written ? array() : array( 'written_through' => $this->written ) );
 	}
 
 	public function discard( array $stored ): bool {
@@ -409,6 +414,14 @@ final class Copy_Files {
 			$meanwhile();
 		}
 		return $found;
+	}
+
+	/** @var list<string> Links whose original was let go. */
+	public array $let_go = array();
+
+	public function let_go( array $link ): void {
+		$this->let_go[] = $link['link_uuid'];
+		$this->real->let_go( $link );
 	}
 
 	public function inspect( object $version ): array {
@@ -533,6 +546,12 @@ final class Copy_World {
 
 	public bool $leaving = false;
 
+	/** @var array<string,string> Where the source is. */
+	public array $place = array(
+		'mount_alias' => 'books',
+		'folder'      => 'shelf',
+	);
+
 	public function read_configuration( array $command ): array {
 		return array(
 			'state'         => 'ok',
@@ -541,10 +560,7 @@ final class Copy_World {
 				'enabled'     => true,
 				'readiness'   => $this->leaving ? array( 'state' => 'quarantined' ) : array(),
 			),
-			'configuration' => array(
-				'mount_alias' => 'books',
-				'folder'      => 'shelf',
-			),
+			'configuration' => $this->place,
 		);
 	}
 

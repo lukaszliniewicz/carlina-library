@@ -63,13 +63,14 @@ const placeName = (alias: string, folder: string | null): string =>
 const DRIVE = 'drive.google.com';
 
 /** Where the files of a source are. */
-export function placeSentence({ place, import: list }: Source): string {
+export function placeSentence({ place, import: list, upload }: Source): string {
     if (list)
         return sprintf(
             /* translators: %s: name of a file. */
             __('A list of books: %s', 'free-library'),
             list.name,
         );
+    if (upload) return __('Uploaded from a computer', 'free-library');
     if (!place) return __('Its settings cannot be read.', 'free-library');
     if ('alias' in place)
         return sprintf(
@@ -237,8 +238,22 @@ export const leftOutSentence = (number: number): string =>
     );
 
 /** The state of a source, as one or two sentences. */
+const uploadSentence = ({ files, here }: NonNullable<Source['upload']>): string =>
+    here?.files
+        ? sprintf(
+              /* translators: 1: number of files that have arrived, 2: number of all files. */
+              __(
+                  '%1$s of %2$s files have arrived. Go on with the upload, or use what is there.',
+                  'free-library',
+              ),
+              count(here.files),
+              count(files),
+          )
+        : __('No file has arrived yet.', 'free-library');
+
 export function stateSentence(source: Source): string {
     const { activity, files, last_scan: lastScan } = source;
+    if (source.upload?.open) return uploadSentence(source.upload);
     if (!source.reachable && !(serverOf(source) && isBusy(source))) return awaySentence(source);
     if (activity.state === 'creating')
         return sprintf(

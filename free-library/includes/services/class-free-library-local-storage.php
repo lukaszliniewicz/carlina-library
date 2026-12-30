@@ -319,7 +319,11 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 			$candidate = $parent;
 		}
 		if ( ! file_exists( $directory ) && ! wp_mkdir_p( $directory ) ) {
-			return false;
+			// Another request may have made it in the same moment.
+			clearstatcache( true, $directory );
+			if ( ! is_dir( $directory ) ) {
+				return false;
+			}
 		}
 		foreach ( $missing as $created ) {
 			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A level that cannot be restricted is reported by the caller's writable check.
@@ -1132,6 +1136,31 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 			return '';
 		}
 		return wp_normalize_path( $real_candidate );
+	}
+
+	/**
+	 * Write a stored file and its name through to the disk, so that they outlast a power cut.
+	 *
+	 * @param string $reference Storage reference.
+	 * @return bool Whether the disk confirmed it. Not every disk can.
+	 */
+	public function write_through( string $reference ): bool {
+		$path = $this->get_path( $reference );
+		// Windows opens no folders.
+		foreach ( 'Windows' === PHP_OS_FAMILY ? array( $path ) : array( $path, dirname( $path ) ) as $place ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged -- Opened to be written through; a failure is the answer.
+			$handle = '' === $path ? false : @fopen( $place, 'rb' );
+			if ( false === $handle ) {
+				return false;
+			}
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- As above.
+			$written = @fsync( $handle );
+			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes what was opened above.
+			if ( ! $written ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

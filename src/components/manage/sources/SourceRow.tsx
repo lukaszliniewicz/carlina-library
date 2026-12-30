@@ -45,6 +45,8 @@ export function SourceRow({
     onOwner,
     onCopy,
     onStopCopying,
+    onUpload,
+    onUploaded,
     onRemove,
 }: {
     source: Source;
@@ -62,6 +64,9 @@ export function SourceRow({
     onOwner: ((source: Source, owner: number) => void) | undefined;
     onCopy: ((source: Source) => void) | undefined;
     onStopCopying: ((source: Source) => void) | undefined;
+    /** Go on with an upload that broke off, or do with what has arrived. */
+    onUpload: ((source: Source) => void) | undefined;
+    onUploaded: ((source: Source) => void) | undefined;
     onRemove: ((source: Source) => void) | undefined;
 }) {
     const found = foundSentence(source);
@@ -77,6 +82,8 @@ export function SourceRow({
             : undefined;
     /** One account serves every source in Google Drive, and the uploads. */
     const inSettings = onReconnect && source.service === 'gdrive' && source.answer === 'refused';
+    /** Nothing new comes into an uploaded folder, so it is looked through once, and copied by itself. */
+    const { upload } = source;
     const waiting = source.proposals.new_work + source.proposals.new_version;
     const anything = Object.entries(source.proposals).some(
         ([kind, number]) => kind !== 'folders_waiting' && number > 0,
@@ -148,33 +155,35 @@ export function SourceRow({
                         {__('See these files', 'free-library')}
                     </Link>
                 </Notice>
-                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <label htmlFor={`fl-every-${source.source_id}`} className="fl-text-text">
-                        {scheduleLabel}
-                    </label>
-                    <SelectField
-                        id={`fl-every-${source.source_id}`}
-                        aria-label={named(scheduleLabel)}
-                        shellClassName="max-w-44"
-                        className="min-h-[44px]"
-                        value={source.every}
-                        disabled={working}
-                        onChange={(event) => onSchedule(source, event.target.value as Every)}
-                    >
-                        <option value="off">{__('Never', 'free-library')}</option>
-                        <option value="daily">{__('Every day', 'free-library')}</option>
-                        <option value="weekly">{__('Every week', 'free-library')}</option>
-                    </SelectField>
-                    {source.enabled && source.next_scan && (
-                        <span className="fl-text-muted">
-                            {sprintf(
-                                /* translators: %s: date and time. */
-                                __('Next on %s', 'free-library'),
-                                moment(source.next_scan),
-                            )}
-                        </span>
-                    )}
-                </div>
+                {!upload && (
+                    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                        <label htmlFor={`fl-every-${source.source_id}`} className="fl-text-text">
+                            {scheduleLabel}
+                        </label>
+                        <SelectField
+                            id={`fl-every-${source.source_id}`}
+                            aria-label={named(scheduleLabel)}
+                            shellClassName="max-w-44"
+                            className="min-h-[44px]"
+                            value={source.every}
+                            disabled={working}
+                            onChange={(event) => onSchedule(source, event.target.value as Every)}
+                        >
+                            <option value="off">{__('Never', 'free-library')}</option>
+                            <option value="daily">{__('Every day', 'free-library')}</option>
+                            <option value="weekly">{__('Every week', 'free-library')}</option>
+                        </SelectField>
+                        {source.enabled && source.next_scan && (
+                            <span className="fl-text-muted">
+                                {sprintf(
+                                    /* translators: %s: date and time. */
+                                    __('Next on %s', 'free-library'),
+                                    moment(source.next_scan),
+                                )}
+                            </span>
+                        )}
+                    </div>
+                )}
                 <div className="mt-4 flex max-w-xl items-start gap-3 text-sm">
                     <input
                         id={`fl-lookups-${source.source_id}`}
@@ -222,6 +231,28 @@ export function SourceRow({
                         {__('Open the settings for Google', 'free-library')}
                     </Link>
                 )}
+                {upload?.open && onUpload && (
+                    <button
+                        type="button"
+                        className={primaryButtonClass}
+                        aria-label={named(__('Go on with the upload', 'free-library'))}
+                        disabled={working}
+                        onClick={() => onUpload(source)}
+                    >
+                        {__('Go on with the upload', 'free-library')}
+                    </button>
+                )}
+                {upload?.here?.files && onUploaded ? (
+                    <button
+                        type="button"
+                        className={secondaryButtonClass}
+                        aria-label={named(__('Use what is there', 'free-library'))}
+                        disabled={working}
+                        onClick={() => onUploaded(source)}
+                    >
+                        {__('Use what is there', 'free-library')}
+                    </button>
+                ) : null}
                 {anything && (
                     <Link
                         to={reviewAddress}
@@ -247,6 +278,8 @@ export function SourceRow({
                         {source.activity.state === 'scanning' &&
                             button('cancel', __('Stop', 'free-library'), secondaryButtonClass)}
                         {!isBusy(source) &&
+                            !upload?.open &&
+                            (!upload || source.activity.state !== 'idle') &&
                             button(
                                 'scan',
                                 __('Scan now', 'free-library'),
@@ -254,7 +287,7 @@ export function SourceRow({
                                 // Whether another server answers is only known by asking it again.
                                 !source.reachable && serverOf(source) === null,
                             )}
-                        {button('pause', __('Pause', 'free-library'), quietButtonClass)}
+                        {!upload && button('pause', __('Pause', 'free-library'), quietButtonClass)}
                     </>
                 ) : (
                     button('resume', __('Resume', 'free-library'), secondaryButtonClass)
@@ -271,7 +304,7 @@ export function SourceRow({
                     </button>
                 )}
                 {/* Before anything was added there is nothing to copy. */}
-                {!underway && onCopy && source.proposals.applied > 0 && (
+                {!underway && onCopy && source.proposals.applied > 0 && (!upload || copying) && (
                     <button
                         type="button"
                         className={quietButtonClass}

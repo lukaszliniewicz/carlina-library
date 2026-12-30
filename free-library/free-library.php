@@ -533,6 +533,7 @@ class Free_Library {
 		add_action( 'free_library_daily_gc', array( $this, 'sweep_source_covers' ) );
 		add_action( 'free_library_daily_gc', array( $this, 'sweep_catalogue_files' ) );
 		add_action( 'free_library_daily_gc', array( $this, 'sweep_temporary_previews' ) );
+		add_action( 'free_library_sent_files', array( $this, 'sweep_sent_files' ) );
 		add_action( 'free_library_finalize_media_deletions', array( $this, 'handle_pending_media_deletions' ) );
 		add_action( 'free_library_retry_external_media_cleanup', array( $this, 'retry_external_media_cleanup' ) );
 		add_action( 'free_library_refresh_google_tokens', array( $this, 'handle_google_token_refresh' ) );
@@ -708,9 +709,10 @@ class Free_Library {
 	/**
 	 * Remove the existing recurring triggers during deactivation.
 	 *
+	 * @param bool $everywhere Whether it is switched off for all sites of a network.
 	 * @return void
 	 */
-	public function deactivate(): void {
+	public function deactivate( $everywhere = false ): void {
 		Free_Library_Cover_Derivatives::clear_scheduled_jobs();
 		Free_Library_Periodical_Cover_Collage::clear_scheduled_jobs();
 		wp_clear_scheduled_hook( 'free_library_daily_gc' );
@@ -723,6 +725,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Look::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Deletion::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Moving::HOOK );
+		Free_Library_Sent_Files::switched_off( (bool) $everywhere );
 		// The timed scans stay: each event is the setting of a source, and uninstall removes them.
 		flush_rewrite_rules();
 	}
@@ -1364,6 +1367,17 @@ class Free_Library {
 	public function sweep_catalogue_files(): void {
 		require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-catalogue-import-service.php';
 		( new Free_Library_Catalogue_Import_Service() )->sweep();
+		$this->sweep_sent_files();
+		( new Free_Library_Source_Service() )->sweep_uploaded();
+	}
+
+	/**
+	 * Delete what is left of files that agents began to send, once their addresses are over (ADR-0232).
+	 *
+	 * @return void
+	 */
+	public function sweep_sent_files(): void {
+		( new Free_Library_Sent_Files() )->sweep();
 	}
 
 	/**

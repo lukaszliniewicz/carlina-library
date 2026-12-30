@@ -254,6 +254,36 @@ as `jpeg2000_jpx` or `jbig2`; `reader_compatibility` remains `not_probed` until 
 real deployed reader check succeeds. `assets` is a derived projection of
 `versions`, not a second import.
 
+### Bring a file
+
+This is the same wherever the library keeps its files: on its server, in Google Drive, in a bucket or in a Nextcloud.
+
+1. `library_upload action=file_upload_url` with `data.file_name`, `data.file_size` in bytes and, better, `data.sha256`. `data.auto_select_cover=true` makes the first page of a PDF or the cover of an EPUB the cover.
+2. `PUT` the bytes to `upload_url`. It needs no login, is good for this one file and lasts an hour at most. Do not show it to anybody. Up to `maximum_piece_bytes` go in one request:
+
+    ```sh
+    curl --fail-with-body --header "Content-Type: application/octet-stream" --upload-file book.pdf "$UPLOAD_URL"
+    ```
+
+    A larger file goes in pieces, one after the other:
+
+    ```sh
+    PIECE=8388608 # maximum_piece_bytes
+    size=$(stat --format=%s book.pdf); from=0
+    while [ "$from" -lt "$size" ]; do
+        to=$((from + PIECE - 1)); [ "$to" -lt "$size" ] || to=$((size - 1))
+        tail --bytes=+$((from + 1)) book.pdf | head --bytes=$((to - from + 1)) |
+            curl --fail-with-body --request PUT --header "Content-Type: application/octet-stream" \
+                --header "Content-Range: bytes $from-$to/$size" --data-binary @- "$UPLOAD_URL" || break
+        from=$((to + 1))
+    done
+    ```
+
+3. The last answer has `complete: true` and the `file_id`. If an answer is lost, send an empty body with `Content-Range: bytes */SIZE`: it says how much has arrived, or gives the last answer again.
+4. Use the file within a day: `library_create resource=item` with `data.versions: [{"id": file_id}]`, or as the staged file of `attach_staged_epub`, `replace_item_pdf`, `replace_item_epub` or `attach_edition`. A file nobody uses is deleted.
+
+You can bring what the person you work for may upload. What the item says and who sees it are still theirs to decide.
+
 ### Existing original, additional EPUB, separate translation
 
 1. Search for the work and inspect its editions before preparing a new record.
@@ -265,9 +295,9 @@ real deployed reader check succeeds. `assets` is a derived projection of
    language, and explicit source relationship.
 3. Validate the artifact and its provenance before upload. Calculate the local
    file's actual byte count and SHA-256; retain the upload/staging identifiers
-   for recovery. Raw file transfer uses the provider resumable URL returned by
-   staging: EPUB bytes are PUT out of band and never sent as MCP JSON, and the
-   server never fetches an agent-supplied URL or reads an arbitrary local path.
+   for recovery. Raw file transfer uses the address from `file_upload_url`, or the
+   provider resumable URL returned by staging in Google Drive: the bytes are PUT
+   out of band and never sent as MCP JSON, and the server never fetches an agent-supplied URL or reads an arbitrary local path.
    There is no direct handoff from external document tools. New EPUB formats attach with
    the bounded `attach_staged_epub` command; other formats still attach through
    the complete legacy `item` save described below.
@@ -311,12 +341,12 @@ To give an item an EPUB made from one of its PDFs:
 
 1. Download the original and hash those bytes (SHA-256).
 2. Make the edition and hash the result.
-3. Upload it when it is finished; an upload that nobody attaches is kept for a day. Where files are stored on the server or in a bucket, send it to `POST /uploads/file`.
+3. Upload it when it is finished (`action=file_upload_url`, see “Bring a file”); an upload that nobody attaches is kept for a day.
 4. Attach it with `library_upload action=attach_edition` and tell the person where it waits.
 5. Use `action=publish_edition` only when the person asks for it. The item has to state by what right it may be published; ask them, never guess.
 
 A recording comes back the same way with `kind` `audio`: one file with its chapters inside (M4B), made from a PDF or EPUB of the item, with the voice and the model in `made_with`. Whether the licence of the voice allows publication is for you to check.
 
-A long book is hundreds of megabytes. Where the site stores on Google Drive, use `action=gdrive_upload_url`, send the bytes to `upload_url` and finish with `action=process_gdrive_file`. Over an OAuth connection the address belongs to the Library, takes chunks of at most 4 MiB (in steps of 256 KiB, except the last) and lasts fifteen minutes at most, so a 300 MB file needs a steady 3 Mbit/s or so. Elsewhere the file goes to `POST /uploads/file` in one request, which the server's upload limit bounds.
+A long book is hundreds of megabytes. `action=file_upload_url` takes it in pieces. Where the site stores on Google Drive, you can also use `action=gdrive_upload_url`, send the bytes to `upload_url` and finish with `action=process_gdrive_file`. Over an OAuth connection the address belongs to the Library, takes chunks of at most 4 MiB (in steps of 256 KiB, except the last) and lasts fifteen minutes at most, so a 300 MB file needs a steady 3 Mbit/s or so.
 
 `library_list resource=editions` shows what waits. The routes, fields and errors are in the API reference under "Editions made by machine". After a lost answer, repeat the call with the same `key`.

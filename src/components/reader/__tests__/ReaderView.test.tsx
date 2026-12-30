@@ -1,7 +1,9 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
+import { readerAnnotation } from '../__fixtures__/readerState';
 import ReaderView from '../ReaderView';
+import type { ReaderAnnotation } from '../readerAnnotations';
 import type { ReaderLocationState } from '../readerNavigationTypes';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -31,16 +33,20 @@ jest.mock('react-router-dom', () => {
     };
 });
 let mockMove: (location: ReaderLocationState) => void = () => undefined;
+let mockTap: (annotation: ReaderAnnotation) => void = () => undefined;
 jest.mock('../ReaderPdfEngine', () => {
     const React = jest.requireActual<typeof import('react')>('react');
     const { ReaderDisplayContext } =
         jest.requireMock<typeof import('../ReaderDisplayPanel')>('../ReaderDisplayPanel');
     const Engine = ({
         onLocationChange,
+        onAnnotationSelect,
     }: {
         onLocationChange: (location: ReaderLocationState) => void;
+        onAnnotationSelect: (annotation: ReaderAnnotation) => void;
     }) => {
         mockMove = onLocationChange;
+        mockTap = onAnnotationSelect;
         const { registerPager } = React.useContext(ReaderDisplayContext);
         React.useEffect(() => {
             registerPager({
@@ -382,6 +388,42 @@ test.each([
     expect(mockUseReaderProgress).toHaveBeenLastCalledWith(
         expect.objectContaining({ savedProgressUnavailable: true }),
     );
+});
+
+test('a page turn closes an open note, but not one that somebody is writing', async () => {
+    const annotation = { ...readerAnnotation(31), note: 'Kept.' };
+    mockSavedState = savedStateSnapshot({ selectionAnnotations: [annotation] });
+    await act(async () => root.render(<ReaderView />));
+    // With the side panel open a highlight is shown there instead.
+    act(() => {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+    });
+    const at = (page: number): ReaderLocationState => ({
+        key: String(page),
+        format: 'pdf',
+        locator: { format: 'pdf', page },
+        progress_percent: page,
+        label: '',
+        observed_at: Date.now(),
+        user_initiated: true,
+    });
+    const note = () => document.querySelector<HTMLTextAreaElement>('.fl-reader-note-input');
+    const button = (label: string) =>
+        [...document.querySelectorAll('button')].find(({ textContent }) => textContent === label);
+    await act(async () => mockMove(at(3)));
+    await act(async () => mockTap(annotation));
+    expect(button('Edit note')).toBeTruthy();
+    await act(async () => mockMove(at(4)));
+    expect(button('Edit note')).toBeUndefined();
+    await act(async () => mockTap(annotation));
+    await act(async () => button('Edit note')?.click());
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+    await act(async () => {
+        setter?.call(note(), 'Half a thought');
+        note()?.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => mockMove(at(5)));
+    expect(note()?.value).toBe('Half a thought');
 });
 
 test('the offer waits for an answer until somebody reads on, and never again after that', async () => {

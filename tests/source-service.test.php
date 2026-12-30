@@ -36,6 +36,15 @@ function delete_option(string $name): bool {
 function get_userdata(int $user): object|false {
     return $GLOBALS['source_service_users'][$user] ?? false;
 }
+function is_multisite(): bool {
+    return false;
+}
+function wp_json_encode(mixed $value): string|false {
+    return json_encode($value);
+}
+function wp_delete_file(string $path): void {
+    is_file($path) && unlink($path);
+}
 function user_can(int $user, string $capability): bool {
     if (isset($GLOBALS['source_service_caps'][$user])) {
         return in_array($capability, $GLOBALS['source_service_caps'][$user], true);
@@ -202,10 +211,11 @@ source_service_assert($is('never_scanned') === $activity(), 'No session is never
 $scans->add($inner, 'completed', array('examined_count' => 2649, 'observed_count' => 2593, 'finding_count' => 56));
 $entry = $service->source($inner)['source'];
 source_service_assert(
-    array('source_id', 'label', 'owner', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links', 'import', 'every', 'next_scan', 'copying') === array_keys($entry)
+    array('source_id', 'label', 'owner', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links', 'import', 'upload', 'every', 'next_scan', 'copying') === array_keys($entry)
     && null === $entry['owner']
     && null === $entry['copying']
     && null === $entry['import']
+    && null === $entry['upload']
     && 'local_mount' === $entry['kind'] && 'ready' === $entry['answer'] && null === $entry['service'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
     && array('scan_ref' => $scans->sessions[0]['scan_ref'], 'finished_at' => '2026-12-22T06:15:00Z', 'files' => 2593, 'problems' => 56) === $entry['last_scan'] && $is('idle') === $entry['activity'],
     'The entry must hold what the screen needs: ' . json_encode($entry)
@@ -610,8 +620,8 @@ $copying = new class() {
     public function overview(string $source): ?array {
         return array('state' => 'idle');
     }
-    public function start(string $source, int $actor): string {
-        $this->asked[] = "start {$source} {$actor}";
+    public function start(string $source, int $actor, bool $clears = false): string {
+        $this->asked[] = "start {$source} {$actor}" . ($clears ? ' and clear' : '');
         return $this->start;
     }
     public function stop(string $source): void {
@@ -653,6 +663,81 @@ $copying->fields[$folder] = null;
 $copying->asked = array();
 source_service_assert('ok' === $copies->remove(7, $folder, 15)['state'] && in_array("forget {$folder}", $copying->asked, true), 'Marking a source for removal ends its run.');
 source_service_assert(null === $copies->source($folder)['source']['copying'] && 'being_removed' === $code($copies->copy_files(7, $folder)) && 'being_removed' === $code($copies->stop_copying(7, $folder)), 'A leaving source copies nothing.');
+
+// A folder that is uploaded: a source like any other, whose root nobody else can name (ADR-0233).
+$private = new class($temp . '/private') {
+    public function __construct(private string $base) {}
+    public function protected_folder(string $name, bool $create): ?string {
+        $path = $this->base . '/' . $name;
+        return is_dir($path) || ($create && mkdir($path, 0700, true)) ? $path . '/' : null;
+    }
+};
+$uploads = new Free_Library_Uploaded_Folders($private);
+mkdir($temp . '/private/uploaded-folders', 0700, true);
+$registry = new Source_Fake_Registry();
+$scans = new Source_Fake_Scan_Store();
+$jobs = new Source_Fake_Job_Store();
+$copying->asked = array();
+$leaving = new Source_Fake_Removal_Store($registry);
+$sender = new Free_Library_Source_Service(array(
+    'roots_reader' => new Free_Library_Source_Roots_Reader(array('library' => $root), array('protected_storage' => $temp . '/private'), array(), $temp . '/private/uploaded-folders'),
+    'source_registry' => $registry,
+    'scan_store' => $scans,
+    'job_store' => $jobs,
+    'removal_store' => $leaving,
+    'lookup_store' => new Source_Fake_Lookup_Store(),
+    'copying' => $copying,
+    'uploaded_folders' => $uploads,
+) + $ports);
+$root_name = Free_Library_Uploaded_Folders::ALIAS;
+source_service_assert(array('library') === array_column($sender->roots()['roots'], 'alias') && array('library') === array_column($sender->listing()['roots'], 'alias'), 'The root of uploaded folders is not offered.');
+source_service_assert('root_unknown' === $code($sender->folders($root_name)) && 'root_unknown' === $code($sender->add(7, $root_name, null, 'Mine')), 'Nor can it be listed or added by its name.');
+source_service_assert('forbidden' === $code($sender->add_uploaded(6, 'My books', 2, 6)) && 'invalid_request' === $code($sender->add_uploaded(7, ' My books', 2, 6)) && 'upload_empty' === $code($sender->add_uploaded(7, 'My books', 0, 0)) && 'owner' === $code($sender->add_uploaded(7, 'My books', 2, 6, 5)), 'An upload needs an administrator, a name, something to bring and an owner that may own.');
+$lock->refuse = true;
+source_service_assert('busy' === $code($sender->add_uploaded(7, 'My books', 2, 6)) && array('.', '..') === scandir($temp . '/private/uploaded-folders'), 'What cannot be registered leaves no folder.');
+$lock->refuse = false;
+$GLOBALS['source_service_options']['free_library_own_works'] = 'on';
+$sent = $sender->add_uploaded(7, 'My books', 2, 6, 6)['source_id'];
+$entry = $sender->source($sent)['source'];
+source_service_assert('local_mount' === $entry['kind'] && true === $entry['reachable'] && 6 === $entry['owner']['id'] && array('open' => true, 'files' => 2, 'bytes' => 6, 'here' => array('files' => 0, 'bytes' => 0)) === $entry['upload'], 'The entry says that files are awaited: ' . json_encode($entry));
+source_service_assert('upload_open' === $code($sender->scan(7, $sent)) && 'upload_empty' === $code($sender->finish_uploaded(7, $sent)), 'It is not scanned before it is whole, nor finished empty.');
+source_service_assert('unsupported_type' === $code($sender->set_schedule(7, $sent, 'daily')), 'Nothing new will come there by itself, so there is no timetable.');
+source_service_assert('forbidden' === $code($sender->take_uploaded(6, $sent, 'a.epub', 3, 0, 'abc', str_repeat('a', 32))) && 'forbidden' === $code($sender->uploaded(6, $sent)) && 'forbidden' === $code($sender->finish_uploaded(6, $sent)), 'Only an administrator sends files.');
+$other = $sender->add(7, 'library', 'Music', 'Music')['source_id'];
+source_service_assert('unsupported_type' === $code($sender->take_uploaded(7, $other, 'a.epub', 3, 0, 'abc', str_repeat('a', 32))) && !is_file($root . '/Music/a.epub') && 'unsupported_type' === $code($sender->uploaded(7, $other)) && 'unsupported_type' === $code($sender->finish_uploaded(7, $other)), 'Nothing is ever written into a folder of the server.');
+source_service_assert(array('state' => 'ok', 'received' => 3, 'complete' => true) === $sender->take_uploaded(7, $sent, 'Series/a.epub', 3, 0, 'abc', str_repeat('a', 32)), 'A file is taken.');
+source_service_assert(array('state' => 'ok', 'open' => true, 'files' => array('Series/a.epub' => 3)) === $sender->uploaded(7, $sent) && array('files' => 1, 'bytes' => 3) === $sender->source($sent)['source']['upload']['here'], 'What has come is known, so that an upload can go on.');
+$jobs->enqueued = array();
+source_service_assert('ok' === $sender->finish_uploaded(7, $sent)['state'] && array('source_discovery') === array_column($jobs->enqueued, 'kind') && false === $sender->source($sent)['source']['upload']['open'], 'The whole folder is scanned at once, even when less came than was announced.');
+source_service_assert('ok' === $sender->finish_uploaded(7, $sent)['state'] && 1 === count($scans->sessions), 'Said twice, it joins the scan.');
+source_service_assert('upload_closed' === $code($sender->take_uploaded(7, $sent, 'Series/b.epub', 3, 0, 'abc', str_repeat('a', 32))), 'And nothing more is taken.');
+
+// What was added from it is copied by itself, and the folder goes with its source.
+$sender->keep_uploaded($other);
+source_service_assert(array() === array_filter($copying->asked, static fn(string $asked): bool => str_starts_with($asked, 'start')), 'No other source is copied by itself.');
+$sender->keep_uploaded();
+source_service_assert(array("start {$sent} 7 and clear") === array_values(array_filter($copying->asked, static fn(string $asked): bool => str_starts_with($asked, 'start'))), 'An uploaded one is, as whoever sent it.');
+source_service_assert('upload_in_use' === $code($sender->remove(7, $sent, 15)) && is_dir($temp . '/private/uploaded-folders/' . $registry->sources[$sent]['configuration']['folder']), 'While works read their files there, it cannot be removed.');
+$registry->down = $sent;
+$leaving->folder = $registry->sources[$sent]['configuration']['folder'];
+source_service_assert('upload_in_use' === $code($sender->remove(7, $sent, 15)) && array() === $leaving->marked, 'Nor when its settings cannot be read, for the files that works read lie in an uploaded folder.');
+$leaving->folder = null;
+source_service_assert('sources_unreadable' === $code($sender->remove(7, $sent, 15)) && array() === $leaving->marked, 'Nor when nobody can say where they lie.');
+$registry->down = $other;
+$leaving->folder = 'Music';
+source_service_assert('ok' === $sender->remove(7, $other, 15)['state'], 'A folder of the server is no uploaded one, and its source can go.');
+$registry->down = '';
+$other = $sender->add(7, 'library', 'Music', 'Music')['source_id'];
+$leaving->counts['published'] = $leaving->counts['others'] = 0;
+$left_over = $uploads->make(7, 1, 1)['id'];
+touch($temp . '/private/uploaded-folders/' . $left_over, 1);
+touch($temp . '/private/uploaded-folders/' . $left_over . '.json', 1);
+$sender->sweep_uploaded();
+source_service_assert(!is_dir($temp . '/private/uploaded-folders/' . $left_over) && 1 === count($uploads->files($registry->sources[$sent]['configuration']['folder'])), 'The daily work deletes what no source reads, and only that.');
+source_service_assert('ok' === $sender->remove(7, $sent, 0)['state'] && is_dir($temp . '/private/uploaded-folders/' . $registry->sources[$sent]['configuration']['folder']), 'Removing begins, and the folder waits for the job, which looks once more.');
+$leaving->counts['published'] = 12;
+source_service_assert('ok' === $sender->remove(7, $other, 12)['state'] && is_dir($root . '/Music'), 'And never a folder of the server.');
+$GLOBALS['source_service_options'] = array();
 
 // Sources that belong to an account: who may have one, who may change it, and what the entry says.
 $owner_registry = new Source_Fake_Registry();

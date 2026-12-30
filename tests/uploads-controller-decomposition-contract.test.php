@@ -66,8 +66,12 @@ $method_body = static function ( string $source, string $method ): string {
 	$end = strpos( $source, "\n\t}", $start );
 	return false === $end ? '' : substr( $source, $start, $end - $start );
 };
-foreach ( array( 'process_gdrive_file', 'smart_upload_file', 'generate_previews', 'generate_item_pdf_cover' ) as $processing_method ) {
+foreach ( array( 'process_gdrive_file', 'stage_upload', 'generate_previews', 'generate_item_pdf_cover' ) as $processing_method ) {
 	$check( false !== strpos( $method_body( $uploads_source, $processing_method ), '$this->raise_processing_memory_limit();' ), "processing route {$processing_method} raises the memory allowance" );
+}
+// Files from a browser and files that an agent sent in pieces go through the same method.
+foreach ( array( 'smart_upload_file', 'stage_sent_file' ) as $upload_method ) {
+	$check( false !== strpos( $method_body( $uploads_source, $upload_method ), '$this->stage_upload(' ), "{$upload_method} stages through stage_upload" );
 }
 
 $failed = array();

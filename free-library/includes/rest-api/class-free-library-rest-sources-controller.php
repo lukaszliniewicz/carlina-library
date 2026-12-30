@@ -164,6 +164,81 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/uploads',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'create_uploaded' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+					'args'                => array(
+						'label' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+						'files' => array(
+							'type'     => 'integer',
+							'minimum'  => 1,
+							'required' => true,
+						),
+						'bytes' => array(
+							'type'     => 'integer',
+							'minimum'  => 1,
+							'required' => true,
+						),
+						'owner' => array(
+							'type'    => 'integer',
+							'minimum' => 0,
+						),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/upload',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_uploaded' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+				array(
+					'methods'             => 'PUT',
+					'callback'            => array( $this, 'take_uploaded' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+					'args'                => array(
+						'path' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+						'size' => array(
+							'type'     => 'integer',
+							'minimum'  => 1,
+							'required' => true,
+						),
+						'from' => array(
+							'type'    => 'integer',
+							'minimum' => 0,
+							'default' => 0,
+						),
+						'sender' => array(
+							'type'     => 'string',
+							'pattern'  => '^[0-9a-f]{16,64}$',
+							'required' => true,
+						),
+					),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'finish_uploaded' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)',
 			array(
 				array(
@@ -826,6 +901,93 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Make a source of a folder that will be uploaded.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function create_uploaded( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$owner = self::owner_number( $request->get_param( 'owner' ) );
+		if ( null === $owner ) {
+			return $this->refusal( array( 'code' => 'invalid_request' ) );
+		}
+		$result = $this->service->add_uploaded( (int) get_current_user_id(), trim( (string) $request['label'] ), (int) $request['files'], (int) $request['bytes'], $owner );
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		$entry = $this->entry( $result['source_id'] );
+		if ( $entry instanceof WP_REST_Response ) {
+			$entry->set_status( 201 );
+		}
+		return $entry;
+	}
+
+	/**
+	 * What has come of an uploaded folder, and how large a piece may be.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_uploaded( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$result = $this->service->uploaded( (int) get_current_user_id(), (string) $request['uuid'] );
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		return new WP_REST_Response(
+			array(
+				'open'                => $result['open'],
+				'files'               => array_map(
+					static fn( $path, int $size ): array => array(
+						'path' => (string) $path,
+						'size' => $size,
+					),
+					array_keys( $result['files'] ),
+					array_values( $result['files'] )
+				),
+				'maximum_piece_bytes' => Free_Library_Uploaded_Folders::piece_bytes(),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Take a piece of a file of an uploaded folder. The body is the piece.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function take_uploaded( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$result = $this->service->take_uploaded( (int) get_current_user_id(), (string) $request['uuid'], (string) $request['path'], (int) $request['size'], (int) $request['from'], (string) $request->get_body(), (string) $request['sender'] );
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		unset( $result['state'] );
+		return new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Say that all of an uploaded folder has come, and scan it.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function finish_uploaded( $request ) {
+		return $this->act( $request, 'finish_uploaded' );
+	}
+
+	/**
 	 * Read a waiting file with other choices.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -1166,6 +1328,42 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			case 'upload_gone':
 				$status  = 404;
 				$message = __( 'The file is no longer on the server. Upload it again.', 'free-library' );
+				break;
+			case 'upload_empty':
+				$status  = 400;
+				$message = __( 'The folder has no files that the Library can use, or more than 50,000 of them.', 'free-library' );
+				break;
+			case 'upload_no_folder':
+				$status  = 503;
+				$message = __( 'The Library has no private folder on the server that it can write to. Whoever runs the server has to look.', 'free-library' );
+				break;
+			case 'upload_no_room':
+				$status  = 507;
+				$message = __( 'There is not enough free space on the server for this folder.', 'free-library' );
+				break;
+			case 'upload_closed':
+				$status  = 409;
+				$message = __( 'This upload has ended. Upload the rest as a new folder.', 'free-library' );
+				break;
+			case 'upload_open':
+				$status  = 409;
+				$message = __( 'This folder is still being uploaded. Go on with the upload, or use what has arrived.', 'free-library' );
+				break;
+			case 'upload_name':
+				$status  = 400;
+				$message = __( 'The Library cannot store a file of this name or format.', 'free-library' );
+				break;
+			case 'upload_piece':
+				$status  = 400;
+				$message = __( 'A part of the file did not arrive as it was sent. Try again.', 'free-library' );
+				break;
+			case 'upload_busy':
+				$status  = 409;
+				$message = __( 'This file is being uploaded in another window as well.', 'free-library' );
+				break;
+			case 'upload_in_use':
+				$status  = 409;
+				$message = __( 'Works in the Library still use files of this folder. Copy its files into the Library first.', 'free-library' );
 				break;
 			case 'removal_changed':
 				$status  = 409;

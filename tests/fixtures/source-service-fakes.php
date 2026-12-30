@@ -251,6 +251,8 @@ final class Source_Fake_Removal_Store {
     public array $marked = array();
     /** Whether a link or a reservation has come from the source. */
     public bool $has_work = false;
+    /** The first folder on the way to a file that an item reads there. */
+    public ?string $folder = '';
     public array $discarded = array();
 
     public function __construct(private Source_Fake_Registry $registry) {}
@@ -261,6 +263,10 @@ final class Source_Fake_Removal_Store {
 
     public function has_work(string $source): ?bool {
         return null === $source ? null : $this->has_work;
+    }
+
+    public function folder_that_is_read(string $source): ?string {
+        return $this->folder;
     }
 
     public function discard(string $source, int $actor): bool {

@@ -112,6 +112,8 @@ parameters:
 		- ../../free-library/includes/mcp/class-free-library-mcp-private-pdf-envelope.php
 		- ../../free-library/includes/services/class-free-library-delegated-upload-authority.php
 		- ../../free-library/includes/services/class-free-library-delegated-upload-service.php
+		- ../../free-library/includes/services/class-free-library-sent-files.php
+		- ../../free-library/includes/services/class-free-library-uploaded-folders.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-delegated-uploads-controller.php
 		- ../../free-library/includes/class-free-library-sitemap-provider.php
 		- ../../free-library/includes/services/class-free-library-network-search-provider.php

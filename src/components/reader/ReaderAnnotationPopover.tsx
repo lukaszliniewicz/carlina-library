@@ -1,4 +1,4 @@
-import { useState, type RefObject } from '@wordpress/element';
+import { useEffect, useState, type RefObject } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import type { ReaderAnnotation } from './readerAnnotations';
 import { ReaderNoteComposer, ReaderNoteContent, getReaderNotePlainText } from './ReaderNote';
@@ -12,6 +12,8 @@ interface ReaderAnnotationPopoverProps {
     stageRef?: RefObject<HTMLElement | null>;
     isSaving: boolean;
     onClose: () => void;
+    /** Whether a text stands here that is not saved. It would be lost if the page closed this. */
+    onUnsaved: (unsaved: boolean) => void;
     onSaveNote: (
         id: number,
         note: string,
@@ -30,6 +32,7 @@ const ReaderAnnotationPopoverContent = ({
     stageRef,
     isSaving,
     onClose,
+    onUnsaved,
     onSaveNote,
     onShowInMyNotes,
 }: ReaderAnnotationPopoverProps) => {
@@ -37,6 +40,11 @@ const ReaderAnnotationPopoverContent = ({
     const [draft, setDraft] = useState(annotation.note || '');
     const { changed, capture } = useReaderAnnotationDraft();
     const { register: registerDismiss, dismiss: dismissWithGuard } = useReaderNoteDismissGuard();
+    const isUnsaved = editing && draft !== (annotation.note || '');
+    useEffect(() => {
+        onUnsaved(isUnsaved);
+        return () => onUnsaved(false);
+    }, [isUnsaved, onUnsaved]);
     const hasNote = getReaderNotePlainText(annotation.note).length > 0;
     const title = hasNote ? __('Note', 'free-library') : __('Highlight', 'free-library');
     const requestClose = () => {
