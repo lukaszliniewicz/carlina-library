@@ -1013,7 +1013,7 @@ msgid "Editorial selection"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-router.php:1042
-#: free-library/includes/core/class-free-library-router.php:2410
+#: free-library/includes/core/class-free-library-router.php:2411
 #: free-library/includes/free-library-public-fallback.php:76
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3361
 #: src/components/item-view/ItemNotFound.tsx:26
@@ -1029,59 +1029,59 @@ msgid "Listen"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-router.php:1957
-#: free-library/includes/core/class-free-library-router.php:2655
+#: free-library/includes/core/class-free-library-router.php:2656
 msgid "Explore public books, articles, reports, recordings, and learning resources on freedom of religion or belief."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-router.php:2014
-#: free-library/includes/core/class-free-library-router.php:2417
+#: free-library/includes/core/class-free-library-router.php:2418
 msgid "Library authors"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-router.php:2014
-#: free-library/includes/core/class-free-library-router.php:2417
+#: free-library/includes/core/class-free-library-router.php:2418
 msgid "Library collections"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
 #: free-library/includes/core/class-free-library-router.php:2018
-#: free-library/includes/core/class-free-library-router.php:2424
-#: free-library/includes/core/class-free-library-router.php:3085
+#: free-library/includes/core/class-free-library-router.php:2425
+#: free-library/includes/core/class-free-library-router.php:3086
 #, php-format
 msgid "Browse %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
 #: free-library/includes/core/class-free-library-router.php:2018
-#: free-library/includes/core/class-free-library-router.php:2424
-#: free-library/includes/core/class-free-library-router.php:3086
+#: free-library/includes/core/class-free-library-router.php:2425
+#: free-library/includes/core/class-free-library-router.php:3087
 msgid "authors"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
 #: free-library/includes/core/class-free-library-router.php:2018
-#: free-library/includes/core/class-free-library-router.php:2424
-#: free-library/includes/core/class-free-library-router.php:3086
+#: free-library/includes/core/class-free-library-router.php:2425
+#: free-library/includes/core/class-free-library-router.php:3087
 msgid "collections"
 msgstr ""
 
 #. translators: 1: author name, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2438
-#: free-library/includes/core/class-free-library-router.php:3093
+#: free-library/includes/core/class-free-library-router.php:2439
+#: free-library/includes/core/class-free-library-router.php:3094
 #, php-format
 msgid "Explore works by %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: collection title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2445
-#: free-library/includes/core/class-free-library-router.php:3101
+#: free-library/includes/core/class-free-library-router.php:2446
+#: free-library/includes/core/class-free-library-router.php:3102
 #, php-format
 msgid "Explore the %1$s collection in the %2$s."
 msgstr ""
 
 #. translators: 1: Library item title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2452
-#: free-library/includes/core/class-free-library-router.php:3109
+#: free-library/includes/core/class-free-library-router.php:2453
+#: free-library/includes/core/class-free-library-router.php:3110
 #, php-format
 msgid "Explore “%1$s” in the %2$s."
 msgstr ""
@@ -2231,7 +2231,7 @@ msgid "Network user not found."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:349
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:868
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:869
 msgid "The canonical Library author resolver is unavailable."
 msgstr ""
 
@@ -2245,8 +2245,8 @@ msgid "A Library author controls public attribution only. LMS editing requires a
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:413
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:492
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:621
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:493
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:622
 #: free-library/includes/services/class-free-library-author-service.php:241
 #: free-library/includes/services/class-free-library-author-service.php:938
 #: free-library/includes/services/class-free-library-item-write-service.php:403
@@ -2256,9 +2256,9 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:427
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:435
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:502
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:510
-#: free-library/includes/services/class-free-library-people-lookup.php:1208
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:503
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:511
+#: free-library/includes/services/class-free-library-people-lookup.php:1244
 #: src/components/AuthorProfile.tsx:216
 msgid "Author not found."
 msgstr ""
@@ -2267,96 +2267,96 @@ msgstr ""
 msgid "bio_is_own must be true."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:487
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:488
 msgid "The session changed. Reload before saving this name."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:513
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:514
 msgid "This author has changed. Reload the profile before trying again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:532
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:577
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:533
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:578
 #: free-library/includes/services/class-free-library-author-service.php:220
 #: free-library/includes/services/class-free-library-author-service.php:279
 msgid "The author save could not be confirmed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:630
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:631
 msgid "The author deletion transaction could not be started."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:637
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:643
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:649
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:638
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:644
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:650
 msgid "The author could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:646
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:653
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1722
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1749
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:2076
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:647
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:654
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1735
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1762
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:2088
 msgid "Invalid author slug."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:664
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:665
 msgid "This author is still referenced by an integration."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:675
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:681
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:693
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:676
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:682
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:694
 msgid "The author relationships could not be checked."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:685
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:696
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:686
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:697
 msgid "This author cannot be deleted because they are associated with items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:716
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:724
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:730
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:737
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:742
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:764
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:803
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:717
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:725
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:731
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:738
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:743
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:765
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:804
 msgid "The author could not be deleted."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:748
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:749
 msgid "The author relationships could not be cleaned up."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:751
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:752
 msgid "The author deletion could not be committed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:758
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:759
 msgid "Author deleted successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:778
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:779
 msgid "The author was deleted, but final processing could not be confirmed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:803
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:804
 #: free-library/includes/services/class-free-library-author-merge.php:241
 #: free-library/includes/services/class-free-library-author-merge.php:253
 msgid "The authors could not be merged safely."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:846
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:852
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:847
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:853
 msgid "The LMS author identity authority is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:854
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:855
 msgid "You do not have permission to resolve a Network author for this course."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:881
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:882
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1078
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:263
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:827
@@ -2364,15 +2364,15 @@ msgstr ""
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1274
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1275
 msgid "Provide a valid author query parameter."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1298
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1299
 msgid "The author list could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1369
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1370
 #: src/components/AuthorProfile.tsx:194
 msgid "The author profile could not be loaded."
 msgstr ""
@@ -3317,7 +3317,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:183
 #: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:206
-#: free-library/includes/services/class-free-library-people-lookup.php:1213
+#: free-library/includes/services/class-free-library-people-lookup.php:1249
 msgid "The lookup could not be completed."
 msgstr ""
 
@@ -7258,61 +7258,61 @@ msgstr ""
 msgid "Looking people up is switched off."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:331
+#: free-library/includes/services/class-free-library-people-lookup.php:328
 msgid "What was found is no longer kept. Look the person up again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:335
+#: free-library/includes/services/class-free-library-people-lookup.php:332
 msgid "Choose at least one of the fields that were found."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:338
-#: free-library/includes/services/class-free-library-people-lookup.php:348
+#: free-library/includes/services/class-free-library-people-lookup.php:335
+#: free-library/includes/services/class-free-library-people-lookup.php:345
 msgid "Choose one of the people who were found."
 msgstr ""
 
 #. translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence.
-#: free-library/includes/services/class-free-library-people-lookup.php:539
+#: free-library/includes/services/class-free-library-people-lookup.php:547
 #, php-format
 msgid "Biography from %1$s (%2$s), %3$s."
 msgstr ""
 
 #. translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence.
-#: free-library/includes/services/class-free-library-people-lookup.php:541
+#: free-library/includes/services/class-free-library-people-lookup.php:549
 #, php-format
 msgid "Biography based on %1$s (%2$s), %3$s."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:749
+#: free-library/includes/services/class-free-library-people-lookup.php:773
 msgid "Somebody has changed this author meanwhile. Look at the author again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:893
+#: free-library/includes/services/class-free-library-people-lookup.php:927
 msgid "There is no text to take for this person."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:955
-#: free-library/includes/services/class-free-library-people-lookup.php:963
+#: free-library/includes/services/class-free-library-people-lookup.php:989
+#: free-library/includes/services/class-free-library-people-lookup.php:997
 msgid "There is no photograph to take for this person."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:967
-#: free-library/includes/services/class-free-library-people-lookup.php:971
-#: free-library/includes/services/class-free-library-people-lookup.php:978
+#: free-library/includes/services/class-free-library-people-lookup.php:1001
+#: free-library/includes/services/class-free-library-people-lookup.php:1005
+#: free-library/includes/services/class-free-library-people-lookup.php:1012
 #: free-library/includes/services/class-free-library-people-photo-fetcher.php:131
 msgid "The photograph could not be copied."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:1010
-#: free-library/includes/services/class-free-library-people-lookup.php:1014
+#: free-library/includes/services/class-free-library-people-lookup.php:1044
+#: free-library/includes/services/class-free-library-people-lookup.php:1048
 msgid "The photograph could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:1198
+#: free-library/includes/services/class-free-library-people-lookup.php:1234
 msgid "The lookup service is busy. Try again shortly."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-presented-person.php:97
+#: free-library/includes/services/class-free-library-presented-person.php:96
 #: free-library/includes/services/class-free-library-settings-service.php:791
 #: free-library/includes/services/class-free-library-settings-service.php:838
 #: free-library/includes/services/class-free-library-settings-service.php:858
@@ -7320,11 +7320,11 @@ msgstr ""
 msgid "The settings request contains an invalid value."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-presented-person.php:102
+#: free-library/includes/services/class-free-library-presented-person.php:101
 msgid "Write the name of a person."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-presented-person.php:110
+#: free-library/includes/services/class-free-library-presented-person.php:109
 msgid "This person is not in the catalogue any more."
 msgstr ""
 
@@ -9703,7 +9703,7 @@ msgstr ""
 #: src/components/manage/ConnectAssistant.tsx:22
 #: src/components/manage/translations/reviewWords.tsx:86
 #: src/components/my-library/ReadingAppsTab.tsx:21
-#: src/components/people-lookup/PeopleLookupPanel.tsx:121
+#: src/components/people-lookup/PeopleLookupPanel.tsx:130
 #: src/components/people-lookup/PersonLookupDialog.tsx:26
 msgid "That did not work. Please try again."
 msgstr ""
@@ -9780,12 +9780,12 @@ msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:492
 #: src/components/folders/CollectFolder.tsx:305
-#: src/components/people-lookup/PersonLookupDialog.tsx:315
+#: src/components/people-lookup/PersonLookupDialog.tsx:328
 msgid "One moment…"
 msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:526
-#: src/components/people-lookup/PersonLookupDialog.tsx:365
+#: src/components/people-lookup/PersonLookupDialog.tsx:378
 msgid "Take over what is ticked"
 msgstr ""
 
@@ -9810,7 +9810,7 @@ msgstr ""
 #: src/components/manage/sources/CopyFiles.tsx:238
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
-#: src/components/people-lookup/PersonLookupDialog.tsx:376
+#: src/components/people-lookup/PersonLookupDialog.tsx:389
 #: src/components/sharing/SharedWork.tsx:75
 #: src/setup/wizard/GuidedSetup.tsx:561
 #: src/setup/wizard/Quick.tsx:77
@@ -10380,14 +10380,14 @@ msgid "Open the collection"
 msgstr ""
 
 #: src/components/folders/CollectFolder.tsx:370
-#: src/components/people-lookup/PeopleLookupPanel.tsx:144
+#: src/components/people-lookup/PeopleLookupPanel.tsx:153
 msgid "Go on"
 msgstr ""
 
 #: src/components/folders/CollectFolder.tsx:379
 #: src/components/modals/CitationModal.tsx:132
 #: src/components/modals/ShareModal.tsx:942
-#: src/components/people-lookup/PersonLookupDialog.tsx:401
+#: src/components/people-lookup/PersonLookupDialog.tsx:415
 #: src/components/reader/ReaderOverlayPanel.tsx:105
 #: src/components/reader/ReaderOverlayPanel.tsx:106
 #: src/components/reader/ReaderPopover.tsx:242
@@ -14858,7 +14858,7 @@ msgstr ""
 
 #: src/components/manage/files/RunProgress.tsx:36
 #: src/components/manage/sources/SourceRow.tsx:237
-#: src/components/people-lookup/PeopleLookupPanel.tsx:133
+#: src/components/people-lookup/PeopleLookupPanel.tsx:142
 msgid "Stop"
 msgstr ""
 
@@ -22405,24 +22405,24 @@ msgstr ""
 msgid "It stopped because the services did not answer."
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:99
+#: src/components/people-lookup/PeopleLookupPanel.tsx:108
 msgid "The lookup of authors could not be read."
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:111
+#: src/components/people-lookup/PeopleLookupPanel.tsx:120
 msgid "Photographs and biographies"
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:114
+#: src/components/people-lookup/PeopleLookupPanel.tsx:123
 msgid "Looks in Wikidata for authors without a photograph or a biography. Where the name and a book lead to the same person, the empty places are filled. Everybody else waits here for you."
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:145
+#: src/components/people-lookup/PeopleLookupPanel.tsx:154
 msgid "Look everybody up"
 msgstr ""
 
 #. translators: %s: number of authors.
-#: src/components/people-lookup/PeopleLookupPanel.tsx:155
+#: src/components/people-lookup/PeopleLookupPanel.tsx:164
 #, js-format
 msgid "%s person to pick"
 msgid_plural "%s people to pick"
@@ -22430,13 +22430,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: name of a person.
-#: src/components/people-lookup/PeopleLookupPanel.tsx:190
-#: src/components/people-lookup/PersonLookupDialog.tsx:305
+#: src/components/people-lookup/PeopleLookupPanel.tsx:199
+#: src/components/people-lookup/PersonLookupDialog.tsx:318
 #, js-format
 msgid "Who is %s?"
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:195
+#: src/components/people-lookup/PeopleLookupPanel.tsx:204
 msgid "Pick"
 msgstr ""
 
@@ -22467,15 +22467,15 @@ msgstr ""
 msgid "Number in Wikidata"
 msgstr ""
 
-#: src/components/people-lookup/PersonLookupDialog.tsx:316
+#: src/components/people-lookup/PersonLookupDialog.tsx:329
 msgid "Looking in Wikidata and Open Library…"
 msgstr ""
 
-#: src/components/people-lookup/PersonLookupDialog.tsx:329
+#: src/components/people-lookup/PersonLookupDialog.tsx:342
 msgid "Wikidata knows nobody by this name who fits. Another way of writing the name may help."
 msgstr ""
 
-#: src/components/people-lookup/PersonLookupDialog.tsx:392
+#: src/components/people-lookup/PersonLookupDialog.tsx:405
 msgid "None of them"
 msgstr ""
 
@@ -27246,16 +27246,16 @@ msgid "Who looks after it"
 msgstr ""
 
 #. translators: %s: name of a person.
-#: src/setup/wizard/WhoseWorkQuestion.tsx:41
+#: src/setup/wizard/WhoseWorkQuestion.tsx:59
 #, js-format
 msgid "The library presents the work of %s. Add a photograph and a biography on their page under Authors."
 msgstr ""
 
-#: src/setup/wizard/WhoseWorkQuestion.tsx:47
+#: src/setup/wizard/WhoseWorkQuestion.tsx:65
 msgid "The library presents nobody in particular."
 msgstr ""
 
-#: src/setup/wizard/WhoseWorkQuestion.tsx:58
+#: src/setup/wizard/WhoseWorkQuestion.tsx:76
 msgid "Whose work is it?"
 msgstr ""
 
