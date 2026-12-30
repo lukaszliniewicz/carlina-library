@@ -46,7 +46,7 @@ final class Free_Library_Speech_Service {
 	const SPENT = 'free_library_spoken_';
 
 	/** Answers after which nothing is counted, because the server did nothing. */
-	const NO_WORK = array( 'speech_service_unreachable', 'speech_service_no_pinning', 'speech_service_address', 'speech_service_plain', 'speech_service_private', 'speech_service_key_refused', 'speech_service_not_found', 'speech_service_server_busy' );
+	const NO_WORK = array( 'speech_service_unreachable', 'speech_service_no_pinning', 'speech_service_address', 'speech_service_plain', 'speech_service_private', 'speech_service_key_refused', 'speech_service_not_found', 'speech_service_server_busy', 'speech_service_refused' );
 
 	/** Longest text that is taken from the server. Two minutes of speech are about 2,000 characters. */
 	const MOST_CHARACTERS = 20000;
@@ -329,7 +329,7 @@ final class Free_Library_Speech_Service {
 					403 => 'key_refused',
 					404 => 'not_found',
 					429 => 'server_busy',
-				)[ $status ] ?? 'refused'
+				)[ $status ] ?? ( $status >= 400 && $status < 500 ? 'refused' : 'failed' )
 			);
 		}
 		$given = json_decode( (string) $answer['body'], true );
@@ -528,6 +528,7 @@ final class Free_Library_Speech_Service {
 			'key_refused'    => array( 502, __( 'The speech service refused the key, or wants one and got none.', 'free-library' ) ),
 			'not_found'      => array( 502, __( 'The speech service answered, but does not know this address or this model.', 'free-library' ) ),
 			'refused'        => array( 502, __( 'The speech service did not take the recording.', 'free-library' ) ),
+			'failed'         => array( 502, __( 'The speech service had an error.', 'free-library' ) ),
 			'answer'         => array( 502, __( 'The speech service answered with something else than a text.', 'free-library' ) ),
 			'silent'         => array( 502, __( 'The speech service did not answer in time.', 'free-library' ) ),
 			'unreachable'    => array( 502, __( 'The speech service could not be reached.', 'free-library' ) ),

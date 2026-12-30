@@ -19,6 +19,8 @@ export default function SpokenNotes({ id }: { id: string }) {
     const [said, setSaid] = useState<{ text: string; wrong: boolean } | null>(null);
     const life = useRef<AbortController | null>(null);
     const presses = useRef(0);
+    /** Whether the list may say something else than the server, after a change that went only half way. */
+    const behind = useRef(false);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -68,11 +70,17 @@ export default function SpokenNotes({ id }: { id: string }) {
         } catch (error) {
             if (signal.aborted) return;
             setSaid({ text: error instanceof Error ? error.message : String(error), wrong: true });
-            // A part of it may have happened all the same. Nobody waits for this answer, and a later press outdates it.
+            // A part of it may have happened all the same.
+            behind.current = true;
+        }
+        if (behind.current) {
+            // Nobody waits for this answer. A later press outdates it, and asks again when it is through.
             const mine = presses.current;
             void readSpeechModels(signal)
                 .then((all) => {
-                    if (presses.current === mine) setModels(all);
+                    if (presses.current !== mine) return;
+                    behind.current = false;
+                    setModels(all);
                 })
                 .catch(() => undefined);
         }

@@ -134,11 +134,15 @@ test('can be used again after an error, whatever becomes of that second look', a
     transport
         .mockResolvedValueOnce(answer({ message: 'Not reached.' }, 502))
         .mockReturnValueOnce(new Promise(() => undefined))
-        .mockResolvedValueOnce(answer({ id: 'ja', removed: true }));
+        .mockResolvedValueOnce(answer({ id: 'ja', removed: true }))
+        .mockResolvedValueOnce(answer({ packs: packs.map((pack) => ({ ...pack, here: false })) }));
     await press(0);
     expect(buttons()[0]?.getAttribute('aria-disabled')).toBe('false');
     await press(1);
     expect(said()).toContain('Removed');
+    // The look that the second press outdated is made up for.
+    expect(transport).toHaveBeenCalledTimes(5);
+    expect(buttons().map((button) => button.textContent)).toEqual(['Get', 'Get']);
 });
 
 test('removes a pack', async () => {

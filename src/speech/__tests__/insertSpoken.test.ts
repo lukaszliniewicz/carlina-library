@@ -34,6 +34,9 @@ describe('insertSpoken', () => {
         for (const note of ['*„Wort"*', '**5" pipe**', '*snake_case*'])
             expect(insertSpoken(note, note.length, 'dann').value).toBe(`${note} dann`);
         expect(insertSpoken('*„Wort"*', 7, 'dann').value).toBe('*„Wort" dann*');
+        expect(insertSpoken('„*word"*', 8, 'then').value).toBe('„*word"* then');
+        expect(insertSpoken('***one* three**', 7, 'two').value).toBe('***one* two three**');
+        expect(insertSpoken('***one*', 6, 'two').value).toBe('***one two*');
         expect(insertSpoken('**one *two***', 13, 'three').value).toBe('**one *two*** three');
         expect(insertSpoken('**one *two', 10, 'three').value).toBe('**one *two three');
         expect(insertSpoken('*one **two** four*', 12, 'three').value).toBe(

@@ -104,11 +104,9 @@ test('tries a server, says why it was not kept, and leaves what was typed', asyn
         }),
     );
     // Enter does the same, and the settings around it are not saved with it.
-    await act(async () =>
-        host
-            .querySelector('#server-key')
-            ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })),
-    );
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    await act(async () => host.querySelector('#server-key')?.dispatchEvent(enter));
+    expect(enter.defaultPrevented).toBe(true);
     expect(submitted).not.toHaveBeenCalled();
     expect(said()).toContain('The server answered');
     expect(host.querySelector('#server-key')).toBeNull();

@@ -222,7 +222,7 @@ $GLOBALS['administrator']      = false;
 
 // What cost the server nothing costs nobody minutes.
 $before = $GLOBALS['transients']['free_library_spoken_7']['seconds'];
-foreach ( array( 401, 404, 429 ) as $status ) {
+foreach ( array( 400, 401, 404, 413, 429 ) as $status ) {
 	$server->says( '', $status );
 	$say( $service, $sound, 7, $agreed( 7 ) );
 }
@@ -230,6 +230,8 @@ $server->answer = array( 'state' => 'failed', 'reason' => 'unreachable' );
 $check( 'unreachable 502' === $code( $say( $service, $sound, 7, $agreed( 7 ) ) ) && $before === $GLOBALS['transients']['free_library_spoken_7']['seconds'], 'a server that did nothing is not counted' );
 $server->answer = array( 'state' => 'failed', 'reason' => 'timed_out' );
 $check( 'silent 502' === $code( $say( $service, $sound, 7, $agreed( 7 ) ) ) && $before + 2 === $GLOBALS['transients']['free_library_spoken_7']['seconds'], 'one that worked until nobody waited any longer is' );
+$server->says( '', 500 );
+$check( 'failed 502' === $code( $say( $service, $sound, 7, $agreed( 7 ) ) ) && $before + 4 === $GLOBALS['transients']['free_library_spoken_7']['seconds'], 'and one that failed at its work too' );
 $server->says( '{"text":"x"}' );
 
 // A day has its measure.
