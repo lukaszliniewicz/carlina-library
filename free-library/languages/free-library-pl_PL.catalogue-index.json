@@ -2,7 +2,7 @@
   "format": "iarf-catalogue-index/1",
   "product": "free-library",
   "label": "Carlina Library",
-  "version": "1.7.200",
+  "version": "1.7.201",
   "locale": "pl_PL",
   "po_sha256": "e0ad6e180d321f0f44fb27c5d512c1ee272977e2fda2c22e3fdf70d0672d7fa1",
   "nplurals": 3,
