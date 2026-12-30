@@ -128,12 +128,18 @@ final class Free_Library_Stored_Files_CLI {
 				WP_CLI::error( 'None of these files may be deleted.' );
 				return;
 			}
-			$places = array();
+			$places    = array();
+			$elsewhere = ( new Free_Library_Bucket_Storage() )->public_settings();
+			// Another WebDAV server may delete for good.
+			$elsewhere = array(
+				'nextcloud' => 'the Nextcloud (into its bin)',
+				'webdav'    => 'the WebDAV server (which may have no bin)',
+			)[ $elsewhere['service'] ?? '' ] ?? 'the bucket (which has no bin)';
 			foreach ( $chosen['rows'] as $row ) {
 				$place = 'server, ' . $row['visibility'];
 				$place = array(
 					'google_drive' => 'Google Drive (into its bin)',
-					'bucket'       => 'nextcloud' === Free_Library_Bucket_Storage::told( 'bucket' ) ? 'the Nextcloud (into its bin)' : 'the bucket (which has no bin)',
+					'bucket'       => $elsewhere,
 				)[ $row['storage'] ] ?? 'the ' . $place;
 				$places[ $place ] = ( $places[ $place ] ?? 0 ) + 1;
 			}

@@ -29,12 +29,42 @@ final class Free_Library_Upload_Storage {
 	private $ports;
 
 	/**
+	 * What became of the app password of a Nextcloud that was let go: `withdrawn`, or `left` when the server did not
+	 * confirm it. Null when there was none to withdraw.
+	 *
+	 * @var string|null
+	 */
+	private ?string $app_password = null;
+
+	/**
 	 * Capture optional precomposed ports.
 	 *
 	 * @param array<string,object> $ports Port overrides.
 	 */
 	public function __construct( array $ports = array() ) {
 		$this->ports = $ports;
+	}
+
+	/** What became of the app password that the last change let go: `withdrawn`, `left` or null. */
+	public function app_password(): ?string {
+		return $this->app_password;
+	}
+
+	/**
+	 * Withdraw the app password of a Nextcloud that is not used any more.
+	 *
+	 * @param array{root:string,login:string,password:string}|null $login As Free_Library_Bucket_Storage::login() gave it.
+	 */
+	private function let_go( #[\SensitiveParameter] ?array $login ): void {
+		if ( null === $login ) {
+			return;
+		}
+		try {
+			$withdrawn = $this->connections()->revoke( $login['root'], $login['login'], $login['password'] );
+		} catch ( Throwable $exception ) {
+			$withdrawn = false;
+		}
+		$this->app_password = $withdrawn ? 'withdrawn' : 'left';
 	}
 
 	/**
@@ -133,6 +163,7 @@ final class Free_Library_Upload_Storage {
 		$asked              = $settings['region'] ?? '';
 		$settings['region'] = '' === $asked ? 'us-east-1' : $asked;
 		$there              = fn(): bool => $this->files_there();
+		$before             = $this->bucket()->login();
 		$result             = $this->try_both( $settings, $secret, $there );
 		if ( '' === $asked && 'bucket_wrong_region' === ( $result['code'] ?? '' ) && isset( $result['region'] ) ) {
 			$settings['region'] = $result['region'];
@@ -143,6 +174,8 @@ final class Free_Library_Upload_Storage {
 		if ( 'ok' !== $result['state'] ) {
 			return self::refusal( (string) $result['code'], (string) ( $result['region'] ?? '' ) );
 		}
+		// A page that was left open can put a bucket in the place of an empty Nextcloud.
+		$this->let_go( $before );
 		self::changed();
 		return true;
 	}
@@ -173,7 +206,7 @@ final class Free_Library_Upload_Storage {
 			return self::refusal( (string) $result['code'], '', 'nextcloud' );
 		}
 		if ( null !== $before && $before['password'] !== $account['password'] ) {
-			$this->connections()->revoke( $before['root'], $before['login'], $before['password'] );
+			$this->let_go( $before );
 		}
 		self::changed();
 		return true;
@@ -229,9 +262,7 @@ final class Free_Library_Upload_Storage {
 			}
 			return self::refusal( (string) $result['code'], '', 'nextcloud' === $kind ? 'nextcloud' : 'bucket' );
 		}
-		if ( null !== $login ) {
-			$this->connections()->revoke( $login['root'], $login['login'], $login['password'] );
-		}
+		$this->let_go( $login );
 		if ( 'bucket' === Free_Library_File_Store::chosen() ) {
 			delete_option( 'free_library_upload_storage' );
 		}

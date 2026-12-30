@@ -46,6 +46,7 @@ require_once $root . 'services/class-free-library-source-connections.php';
 final class Test_Connections {
 	public array $held    = array();
 	public array $revoked = array();
+	public bool $confirms = true;
 	public function readiness(): array { return array( 'ready' => true, 'reason' => null ); }
 	public function account( int $user, string $id ): array {
 		return isset( $this->held[ $user . ':' . $id ] ) ? array( 'state' => 'ok', 'account' => $this->held[ $user . ':' . $id ] ) : array( 'state' => 'error', 'code' => 'connection_expired' );
@@ -60,7 +61,7 @@ final class Test_Connections {
 	}
 	public function revoke( string $root, string $login, string $password ): bool {
 		$this->revoked[] = $password;
-		return true;
+		return $this->confirms;
 	}
 }
 
@@ -238,6 +239,7 @@ $pdo->exec( 'DELETE FROM wp_free_library_item_versions WHERE id = 30' );
 same( 'ok', $bucket()->delete( $stored['source_value'] )['state'], 'Deleted.' );
 same( true, $storage->disconnect(), 'Let go.' );
 same( array( 'app password' ), $connections->revoked, 'And its password is withdrawn.' );
+same( 'withdrawn', $storage->app_password(), 'Which is said.' );
 same( array( 'server', null ), array( $storage->view()['destination'], $storage->view()['nextcloud'] ), 'New files go to the server.' );
 same( array( 'Books/holiday.pdf' ), $inside( '' ), 'What was never the Library’s is still there.' );
 
@@ -246,6 +248,21 @@ same( true, $storage->connect_nextcloud( 1, $hold( array( 'service' => 'webdav',
 same( 'Carlina Library', $storage->view()['nextcloud']['folder'], 'In the root of the account.' );
 same( true, $storage->disconnect(), 'Let go.' );
 same( array( 'app password' ), $connections->revoked, 'The password is left alone.' );
+
+// The server does not answer when the password is given back.
+$again = static fn(): Free_Library_Upload_Storage => new Free_Library_Upload_Storage( array( 'drive' => $drive, 'connections' => $connections, 'sources' => $sources ) );
+same( true, $again()->connect_nextcloud( 1, $hold(), '' ), 'Connected once more.' );
+$connections->confirms = false;
+$fault( array( 'password' => 'another password' ) );
+$service = $again();
+same( true, $service->connect_nextcloud( 1, $hold( array( 'password' => 'another password' ) ), null ), 'With another password.' );
+same( array( 'left', 'app password' ), array( $service->app_password(), end( $connections->revoked ) ), 'The one before may still work, and somebody is told.' );
+$service = $again();
+same( null, $service->app_password(), 'Nothing is said before anything is let go.' );
+same( true, $service->disconnect(), 'It is let go all the same.' );
+same( array( 'left', 'another password' ), array( $service->app_password(), end( $connections->revoked ) ), 'And that is said as well.' );
+$connections->confirms = true;
+$fault();
 
 // ------------------------------------------------------------ What somebody does in the Nextcloud itself.
 
@@ -258,6 +275,21 @@ same( array( 'Books/holiday.pdf', 'Shelf/Carlina Library/2025/01/theirs.pdf' ), 
 version( 31, 1, 'local_file', 'bucket://2025/01/theirs.pdf' );
 same( true, $storage->connect_nextcloud( 1, $hold(), 'Shelf' ), 'Files that versions name are welcome.' );
 same( true, $storage->choose( 'nextcloud' ), 'Chosen.' );
+
+// A catalogue that was brought here may be older than the files.
+same( true, $storage->choose( 'server' ) && delete_option( 'free_library_bucket_storage' ), 'Not connected yet.' );
+for ( $number = 1; $number <= 25; $number++ ) {
+	file_put_contents( $disk . sprintf( 'Shelf/Carlina Library/2025/01/known-%02d.pdf', $number ), $pdf );
+	version( 100 + $number, 1, 'local_file', sprintf( 'bucket://2025/01/known-%02d.pdf', $number ) );
+}
+mkdir( $disk . 'Shelf/Carlina Library/2025/02' );
+file_put_contents( $disk . 'Shelf/Carlina Library/2025/02/later.pdf', $pdf );
+same( 'bucket_not_empty', $storage->connect_nextcloud( 1, $hold(), 'Shelf' )->get_error_code(), 'One that it does not know is found behind many that it knows.' );
+$clear( $disk . 'Shelf/Carlina Library/2025/02' );
+same( true, $storage->connect_nextcloud( 1, $hold(), 'Shelf' ), 'Without it the place is taken.' );
+same( true, $storage->choose( 'nextcloud' ), 'Chosen.' );
+array_map( 'unlink', glob( $disk . 'Shelf/Carlina Library/2025/01/known-*' ) );
+$pdo->exec( 'DELETE FROM wp_free_library_item_versions WHERE id > 100' );
 
 unlink( $disk . 'Shelf/Carlina Library/2025/01/theirs.pdf' );
 same( 'bucket://2025/01/theirs-2.pdf', $bucket()->put( $upload( 'private' ), 'bucket://2025/01/theirs.pdf', 'application/pdf' )['reference'], 'A version whose file is gone does not open another one that came later.' );

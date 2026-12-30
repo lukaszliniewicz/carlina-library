@@ -355,7 +355,8 @@ test('a Nextcloud is connected on its own page, and the Library gets a folder th
             return {
                 data: {
                     folder: null,
-                    blocked: null,
+                    // The Library's folder lies beside that source, so the root can be chosen.
+                    blocked: { reason: 'contains_source', label: 'My scans' },
                     folders: [
                         { name: 'Books', folder: 'Books', blocked: null },
                         {
@@ -386,6 +387,8 @@ test('a Nextcloud is connected on its own page, and the Library gets a folder th
     // It is not a source: it gets no name, and is not scanned.
     expect(input('fl-source-name')).toBeNull();
     expect(said()).not.toContain('scan it');
+    expect(said()).not.toContain('Contains My scans');
+    expect(said()).toContain('Already added as My scans.');
     await press('Use this folder');
     expect(host.querySelector('[role="alert"]')?.textContent).toContain('There is no room left.');
     await press('Use this folder');
@@ -439,6 +442,18 @@ test('a Nextcloud with files leads to them, and an empty one is let go', async (
     await press('Disconnect');
     expect(sent()).toEqual([{ method: 'DELETE', path: 'storage/nextcloud' }]);
     expect(button('Connect a Nextcloud')).toBeDefined();
+    expect(mockNotify).toHaveBeenCalledTimes(1);
+});
+
+test('somebody is told when the Nextcloud did not take back the app password', async () => {
+    answers(inNextcloud(), () => ({ data: storage({ app_password: 'left' }) }));
+    await show();
+    await press('Disconnect');
+    expect(mockNotify).toHaveBeenCalledWith(
+        expect.stringMatching(/^cloud\.example\.org did not confirm .* Delete it there/),
+        'error',
+    );
+    expect(mockNotify).toHaveBeenCalledWith('The Nextcloud is disconnected.', 'success');
 });
 
 test('without a key in wp-config.php the page says what to add', async () => {

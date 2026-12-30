@@ -32,8 +32,8 @@ whether a file lies in it: reading, moving, deleting, covers, the daily look, ex
 8. **No source may read the place, and the place may not be in a source.** The Library would find its uploads a second time.
    This holds for buckets now as well. `/remote.php/webdav/`, the older address of a Nextcloud, counts as the newer one.
 9. **A new place may not hold files that the library does not know.** They would be another library's: unused here, and
-   deleted by somebody who clears up. Files that versions name are welcome, as after bringing a catalogue over. This, too,
-   holds for buckets now.
+   deleted by somebody who clears up. Files that versions name are welcome, as after bringing a catalogue over. Each
+   file is looked at, since newer ones may lie among them. This, too, holds for buckets now.
 10. **A name is used once.** It is taken while the place has it, and also while a version or the list of files does. In a
     Nextcloud people move and delete by hand, and a version whose file is gone must not open a later one, which may be
     private.

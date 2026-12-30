@@ -52,10 +52,15 @@ foreach ( array(
 	'somebody else'                    => array( null, $old( 'Books', 'ben' ), $new( 'Books' ) ),
 	'both old, one login'              => array( 'contains', $old( 'Books', 'ben' ), $old( 'Books/Rivers', 'ben' ) ),
 	'both old, two logins'             => array( null, $old( 'Books', 'ben' ), $old( 'Books', 'cleo' ) ),
+	'both old, one by mail address'    => array( 'inside', $old( 'Books/Carlina Library', 'anna@example.org' ), $old( 'Books', 'anna b' ) ),
+	'both old, both by mail address'   => array( 'same', $old( 'Books', 'anna@example.org' ), $old( 'Books', 'ann@example.org' ) ),
+	'both new, another name'           => array( null, $new( 'Books', 'anna' ), array( 'login' => 'anna@example.org' ) + $new( 'Books' ) ),
 	'another server'                   => array( null, $old( 'Books', 'anna b' ), array( 'root' => 'https://other.example.org/remote.php/dav/files/anna%20b/' ) + $new( 'Books' ) ),
 	'other folders'                    => array( null, $old( 'Music', 'anna b' ), $new( 'Books' ) ),
 ) as $case => list( $expected, $one, $other ) ) {
 	connector_same( $expected, $handler::folder_relation( $one, $other ), 'How they lie: ' . $case . '.' );
+	$turned = array( 'inside' => 'contains', 'contains' => 'inside' )[ $expected ?? '' ] ?? $expected;
+	connector_same( $turned, $handler::folder_relation( $other, $one ), 'And the other way round: ' . $case . '.' );
 }
 
 echo "WebDAV configuration contract passed.\n";

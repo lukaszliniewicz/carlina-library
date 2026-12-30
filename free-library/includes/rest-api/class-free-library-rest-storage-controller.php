@@ -206,7 +206,7 @@ final class Free_Library_REST_Storage_Controller extends WP_REST_Controller {
 			return $done;
 		}
 		try {
-			return new WP_REST_Response( $this->storage()->view(), 200 );
+			return new WP_REST_Response( $this->storage()->view() + array( 'app_password' => $this->storage()->app_password() ), 200 );
 		} catch ( RuntimeException $error ) {
 			return new WP_Error( 'storage_unavailable', __( 'The storage settings could not be read just now. Try again in a moment.', 'free-library' ), array( 'status' => 503 ) );
 		}

@@ -41,6 +41,8 @@ export interface StorageAnswer {
     nextcloud: Nextcloud | null;
     /** Whether another server can be connected at all, and what is missing. */
     connect: SourcesAnswer['connect'];
+    /** What became of the app password of a Nextcloud that this change let go. */
+    app_password?: 'withdrawn' | 'left' | null;
 }
 
 export interface BucketLogin {

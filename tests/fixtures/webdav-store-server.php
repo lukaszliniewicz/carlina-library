@@ -3,7 +3,7 @@
  * Router for PHP's built-in server: a WebDAV server that takes files, below `<log>.cloud`.
  *
  * `/remote.php/dav/` is a Nextcloud with the account `keeper`, whose files are also at `/plain/`, as on a server that
- * takes no parts. The password is `app password`. A test steers it through the JSON in `<log>.faults`:
+ * takes no parts. The password is `app password`, or `password` of the faults. A test steers it through the JSON in `<log>.faults`:
  * `answers` ("METHOD name" to a status, or to `[status, times]`), `ignore_condition`, `short` (a file is kept a byte
  * short), `zeros` (a file is kept in its size, and empty), `appears` (a name is taken while the parts are sent), `late` (the parts are put together, and the answer
  * says that this took too long), `room` (bytes left) and `strangers` (status for a request without a login).
@@ -40,7 +40,7 @@ if ( null === $file ) {
 if ( ! isset( $_SERVER['HTTP_AUTHORIZATION'] ) && isset( $faults['strangers'] ) ) {
 	return $say( $faults['strangers'] );
 }
-if ( 'Basic ' . base64_encode( 'keeper:app password' ) !== ( $_SERVER['HTTP_AUTHORIZATION'] ?? '' ) ) {
+if ( 'Basic ' . base64_encode( 'keeper:' . ( $faults['password'] ?? 'app password' ) ) !== ( $_SERVER['HTTP_AUTHORIZATION'] ?? '' ) ) {
 	return $say( 401 );
 }
 $fault = $faults['answers'][ $method . ' ' . $name ] ?? $faults['answers'][ $method ] ?? null;

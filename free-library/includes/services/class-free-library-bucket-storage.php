@@ -45,8 +45,6 @@ final class Free_Library_Bucket_Storage {
 	const MAXIMUM_KEY_BYTES = 1024;
 	/** Largest name between two slashes, in bytes. */
 	const MAXIMUM_NAME_BYTES = 255;
-	/** Files of a new place that are looked up before it is taken. */
-	const LOOKED_AT = 20;
 	/** Most numbers tried for a free name. */
 	const MAXIMUM_NAMES = 1000;
 	/** Start of the name of the object that configure() writes and takes away again. */
@@ -385,15 +383,17 @@ final class Free_Library_Bucket_Storage {
 	 * Whether files lie in a new place that this library knows nothing of.
 	 *
 	 * They would be listed as files that nobody uses, and could be deleted here while another library still reads them.
-	 * Files that versions name are welcome: a catalogue may have come here before its files were connected.
+	 * Files that versions name are welcome: a catalogue may have come here before its files were connected. So each file
+	 * is looked at, since newer ones may lie among them.
 	 *
 	 * @param Free_Library_Storage_Client $client Client of the place.
 	 * @param string                      $folder Folder in it.
 	 * @return array<string,mixed>|null Error, or null when nothing is in the way.
 	 */
 	private static function anothers_files( Free_Library_Storage_Client $client, string $folder ): ?array {
-		$skip = '' === $folder ? 0 : strlen( $folder ) + 1;
-		$from = null;
+		$skip  = '' === $folder ? 0 : strlen( $folder ) + 1;
+		$known = null;
+		$from  = null;
 		do {
 			$seen   = array();
 			$listed = $client->list_page(
@@ -406,22 +406,39 @@ final class Free_Library_Bucket_Storage {
 			if ( 'ok' !== $listed['state'] ) {
 				return self::failure( $listed, 'bucket_list_failed' );
 			}
-			// A trial that was cut off may have left its file.
-			$seen = array_filter( $seen, static fn( string $path ): bool => ! str_starts_with( $path, self::CHECK_PREFIX ) );
-			// Some of them tell whose they are.
-			foreach ( array_slice( $seen, 0, self::LOOKED_AT ) as $path ) {
+			foreach ( $seen as $path ) {
+				// A trial that was cut off may have left its file.
+				if ( str_starts_with( $path, self::CHECK_PREFIX ) ) {
+					continue;
+				}
 				try {
-					$known = self::is_named( self::SCHEME . $path );
+					$known ??= self::named();
 				} catch ( RuntimeException $error ) {
 					return self::error( 'bucket_not_kept' );
 				}
-				if ( ! $known ) {
+				if ( ! isset( $known[ self::SCHEME . $path ] ) ) {
 					return self::error( 'bucket_not_empty' );
 				}
 			}
 			$from = $listed['next'];
-		} while ( array() === $seen && null !== $from );
+		} while ( null !== $from );
 		return null;
+	}
+
+	/**
+	 * All references that is_named() knows.
+	 *
+	 * @return array<string,true>
+	 * @throws RuntimeException When the database could not be read.
+	 */
+	private static function named(): array {
+		global $wpdb;
+		if ( ! class_exists( 'Free_Library_Stored_Files_Table' ) ) {
+			require_once dirname( __DIR__ ) . '/core/class-free-library-stored-files-table.php';
+		}
+		$versions = Free_Library_Stored_Files_Table::rows( 'SELECT DISTINCT source_value FROM %i WHERE source_value LIKE %s', Free_Library_Stored_Files_Table::name( 'item_versions' ), $wpdb->esc_like( self::SCHEME ) . '%' );
+		$listed   = Free_Library_Stored_Files_Table::rows( "SELECT file_key FROM %i WHERE storage = 'bucket' AND is_folder = 0 AND state <> 'gone'", Free_Library_Stored_Files_Table::name( 'stored_files' ) );
+		return array_fill_keys( array_map( 'strval', array_merge( array_column( $versions, 'source_value' ), array_column( $listed, 'file_key' ) ) ), true );
 	}
 
 	/**
@@ -496,8 +513,10 @@ final class Free_Library_Bucket_Storage {
 		global $wpdb;
 		$lock = 'free_library_new_' . substr( hash( 'sha256', Free_Library_External_Media_Cleanup::scoped_lock_name( $key ) ), 0, 40 );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock is never cached.
-		if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 0 ) ) ) {
-			return array( 'state' => 'exists' );
+		$held = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 0 ) );
+		if ( '1' !== $held ) {
+			// No answer means that the database failed, and nothing would keep others away.
+			return array( 'state' => '0' === $held ? 'exists' : 'busy' );
 		}
 		try {
 			return $client->put_file(

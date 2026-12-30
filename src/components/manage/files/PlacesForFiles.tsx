@@ -10,7 +10,7 @@ import { LoadingStatus } from '../../ui/LoadingStatus';
 import { quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { ConnectServer } from '../sources/ConnectServer';
 import { AllowServers } from '../sources/PrepareSite';
-import { errorSentence, size } from '../sources/sourceWords';
+import { errorSentence, passwordLeft, size } from '../sources/sourceWords';
 import { placeOf, whatItMeans } from './ChoosePlace';
 import { ConnectBucket } from './ConnectBucket';
 import { filesNumber } from './fileWords';
@@ -123,6 +123,15 @@ export function PlacesForFiles({
     }, [storage, working]);
 
     const take = (answer: StorageAnswer) => {
+        if (answer.app_password === 'left')
+            notify(
+                passwordLeft(
+                    storage?.nextcloud
+                        ? serverOf(storage.nextcloud)
+                        : __('The Nextcloud', 'free-library'),
+                ),
+                'error',
+            );
         setStorage(answer);
         // The forms that upload go by this too.
         change({

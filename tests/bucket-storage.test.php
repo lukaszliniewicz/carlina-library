@@ -22,6 +22,7 @@ $GLOBALS['wpdb'] = new class() {
 	public array $named = array();
 	public string $prefix = 'wp_';
 	public int $held      = 0;
+	public bool $lost     = false;
 	public array $asked   = array();
 	public function prepare( $sql, ...$args ) { return vsprintf( str_replace( array( '%s', '%i' ), array( "'%s'", '%s' ), $sql ), $args ); }
 	public bool $broken = false;
@@ -31,6 +32,9 @@ $GLOBALS['wpdb'] = new class() {
 	}
 	public function get_var( $sql ) {
 		$this->asked[] = $sql;
+		if ( $this->lost ) {
+			return null;
+		}
 		return str_starts_with( $sql, 'SELECT GET_LOCK' ) && $this->held-- > 0 ? '0' : '1';
 	}
 };
@@ -354,6 +358,9 @@ $beside      = $storage->put( $small, 'bucket://beside.pdf', 'application/pdf' )
 connector_same( 'bucket://beside-2.pdf', $beside['reference'], 'A name that another request is writing is left to it.' );
 connector_same( array( 'GET', 'GET', 'RELEASE' ), array_map( static fn( string $sql ): string => explode( '_', substr( $sql, 7 ) )[0], $wpdb->asked ), 'What was not held is not given back.' );
 connector_same( 'ok', $storage->delete( 'bucket://beside-2.pdf' )['state'] ?? 'ok', 'Gone again.' );
+$wpdb->lost = true;
+connector_same( 'bucket_busy', $code( $storage->put( $small, 'bucket://beside.pdf', 'application/pdf' ) ), 'Nothing is written when nobody can say who holds the name.' );
+$wpdb->lost = false;
 $third  = $storage->put( $two, $reference, 'application/pdf' );
 connector_same( array( "bucket://items/12/A book \u{e9}-2.pdf", "bucket://items/12/A book \u{e9}-3.pdf" ), array( $second['reference'], $third['reference'] ), 'Names that are taken get a number.' );
 connector_same( 5000, $storage->stat( $reference )['size'], 'The first is as before.' );

@@ -517,6 +517,17 @@ export function trouble({ state, doubt }: LinkedFile): string {
     );
 }
 
+/** What is left to do when a Nextcloud did not take back an app password. */
+export const passwordLeft = (server: string): string =>
+    sprintf(
+        /* translators: %s: address of a Nextcloud. */
+        __(
+            '%s did not confirm that the app password is withdrawn. Delete it there, in the security settings of the account.',
+            'free-library',
+        ),
+        server,
+    );
+
 /** Why a folder cannot be added. */
 export function blockedSentence({ reason, label }: Blocked): string {
     if (reason === 'nextcloud_data')

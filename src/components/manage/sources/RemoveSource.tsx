@@ -6,7 +6,7 @@ import { LoadingStatus } from '../../ui/LoadingStatus';
 import { dangerButtonClass, primaryButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import type { Removal, Source, SourcesClient } from './sourcesClient';
 import type { SourcesError } from './sourcesTransport';
-import { count, errorSentence, placeSentence, serverOf } from './sourceWords';
+import { count, errorSentence, passwordLeft, placeSentence, serverOf } from './sourceWords';
 
 /** What the Library gives up besides its records, or an empty text. */
 function accessSentence(source: Source): string {
@@ -181,17 +181,7 @@ export function RemoveSource({
         try {
             const answer = await client.remove(id, stay);
             if (answer.app_password === 'left')
-                notify(
-                    sprintf(
-                        /* translators: %s: address of a Nextcloud. */
-                        __(
-                            '%s did not confirm that the app password is withdrawn. Delete it there, in the security settings of the account.',
-                            'free-library',
-                        ),
-                        serverOf(source) ?? '',
-                    ),
-                    'error',
-                );
+                notify(passwordLeft(serverOf(source) ?? ''), 'error');
             onRemoved(answer.source);
         } catch (reason) {
             const { code } = (reason ?? {}) as Partial<SourcesError>;

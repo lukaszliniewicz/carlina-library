@@ -8,7 +8,7 @@ import type { FormEvent } from 'react';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { ChooseFolder } from './ChooseFolder';
 import { Field } from './Field';
-import type { Connection, Owner, Source, SourcesClient } from './sourcesClient';
+import type { Connection, FolderAnswer, Owner, Source, SourcesClient } from './sourcesClient';
 import { accountOf, addressOf, bucketOf, errorSentence } from './sourceWords';
 
 /** How often the Library asks whether access has been allowed. */
@@ -46,6 +46,13 @@ interface ForUploads extends Common {
     again?: undefined;
     owners?: undefined;
     onDone?: undefined;
+}
+
+/** The Library makes a folder of its own in the one that is chosen, and that may lie beside a source in it. */
+function besideSources(answer: FolderAnswer): FolderAnswer {
+    const without = <Entry extends Pick<FolderAnswer, 'blocked'>>(entry: Entry): Entry =>
+        entry.blocked?.reason === 'contains_source' ? { ...entry, blocked: null } : entry;
+    return { ...without(answer), folders: answer.folders.map(without) };
 }
 
 const kindTitle = (kind: Kind): string =>
@@ -211,7 +218,9 @@ export function ConnectServer({
                         doing: __('Trying the folder…', 'free-library'),
                     }}
                     roots={[{ id: connection.id, label: place, ready: true }]}
-                    folders={client.connectedFolders}
+                    folders={async (id, folder) =>
+                        besideSources(await client.connectedFolders(id, folder))
+                    }
                     owners={[]}
                     add={(id, folder) => takeUp(id, () => uploads.keep(id, folder))}
                     onAdded={() => undefined}
