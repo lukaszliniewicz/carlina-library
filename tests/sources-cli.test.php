@@ -55,7 +55,34 @@ function current_user_can(string $capability): bool {
 
 /** Everyone here looks after sources; whether they are an administrator is up to the test. */
 function user_can(int $user_id, string $capability): bool {
-    return $user_id > 0 && ('free_library_manage_sources' === $capability || ('manage_options' === $capability && true === $GLOBALS['sources_cli_manage_options']));
+    return $user_id > 0 && ('free_library_manage_sources' === $capability || ('manage_options' === $capability && true === $GLOBALS['sources_cli_manage_options']) || ('edit_posts' === $capability && 7 === $user_id) || ('edit_posts' === $capability && 6 === $user_id));
+}
+$GLOBALS['sources_cli_options'] = array();
+$GLOBALS['sources_cli_users']   = array(6 => (object) array('ID' => 6, 'display_name' => 'Contributor'), 7 => (object) array('ID' => 7, 'display_name' => 'Administrator'));
+function get_option(string $name, mixed $fallback = false): mixed {
+    return array_key_exists($name, $GLOBALS['sources_cli_options']) ? $GLOBALS['sources_cli_options'][$name] : $fallback;
+}
+function update_option(string $name, mixed $value, mixed $autoload = null): bool {
+    $GLOBALS['sources_cli_options'][$name] = $value;
+    return true;
+}
+function delete_option(string $name): bool {
+    unset($GLOBALS['sources_cli_options'][$name]);
+    return true;
+}
+function get_userdata(int $user): object|false {
+    return $GLOBALS['sources_cli_users'][$user] ?? false;
+}
+function get_user_by(string $field, mixed $value): object|false {
+    if ('id' === $field) {
+        return $GLOBALS['sources_cli_users'][(int) $value] ?? false;
+    }
+    foreach ($GLOBALS['sources_cli_users'] as $user) {
+        if (('login' === $field && 'user' . $user->ID === $value) || ('email' === $field && 'user' . $user->ID . '@example.test' === $value)) {
+            return $user;
+        }
+    }
+    return false;
 }
 
 function wp_json_encode($value, int $flags = 0): string|false {
@@ -786,6 +813,41 @@ sources_cli_assert(0 === strpos($copy(array('x'), array()), 'error: The source i
 $GLOBALS['sources_cli_user_id'] = 0;
 sources_cli_assert(false !== strpos($copy(array($sourceId), array()), '--user'), 'copy-files needs a user.');
 $GLOBALS['sources_cli_user_id'] = 7;
+
+// Sources that belong to an account: --owner on adding and the owner command.
+sources_cli_assert(mkdir($temp . '/owned', 0700), 'The owned-source fixture folder must be created.');
+$cliRemovals = new class() {
+    public bool $has_work = false;
+    public function has_work(string $source): ?bool {
+        return $this->has_work;
+    }
+};
+$ownerCli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, null, null, null, null, $lock, $proposalStore, $lostStore, null, $switches, $cliRemovals);
+$ownerRun = static function (callable $run): string {
+    WP_CLI::$lines = array();
+    WP_CLI::$errors = array();
+    try {
+        $run();
+    } catch (Sources_CLI_Test_Error $error) {
+        return 'error: ' . WP_CLI::$errors[0];
+    }
+    return implode("\n", WP_CLI::$lines);
+};
+$before = count($registry->created_commands);
+sources_cli_assert(str_contains($ownerRun(static fn() => $ownerCli->add_folder(array(), array('alias' => 'library', 'folder' => 'owned', 'label' => 'Owned', 'owner' => '6'))), 'keep books of its own') && $before === count($registry->created_commands), 'add-folder refuses an owner while own books are switched off.');
+sources_cli_assert(str_contains($ownerRun(static fn() => $ownerCli->owner(array($sourceId, '6'), array())), 'keep books of its own'), 'owner refuses an owner while own books are switched off.');
+$GLOBALS['sources_cli_options']['free_library_own_works'] = 'on';
+$added = $ownerRun(static fn() => $ownerCli->add_folder(array(), array('alias' => 'library', 'folder' => 'owned', 'label' => 'Owned', 'owner' => 'user6')));
+sources_cli_assert(1 === preg_match('/^[0-9a-f-]{36}$/D', $added) && 6 === $GLOBALS['sources_cli_options']['free_library_source_owners'][$added], 'add-folder --owner names the account whose books lie there: ' . $added);
+sources_cli_assert(str_starts_with($ownerRun(static fn() => $ownerCli->owner(array($added), array())), 'error: Usage'), 'owner needs a source and a user.');
+sources_cli_assert(str_starts_with($ownerRun(static fn() => $ownerCli->owner(array('not-a-uuid', '6'), array())), 'error: The source id'), 'owner checks the source id.');
+sources_cli_assert(str_contains($ownerRun(static fn() => $ownerCli->owner(array($added, '999'), array())), 'There is no such user.'), 'owner says when no such account exists.');
+sources_cli_assert('The source is everybody\'s.' === $ownerRun(static fn() => $ownerCli->owner(array($added, 'nobody'), array())) && !isset($GLOBALS['sources_cli_options']['free_library_source_owners'][$added]), 'owner nobody takes the owner away.');
+sources_cli_assert('The source belongs to account 6.' === $ownerRun(static fn() => $ownerCli->owner(array($added, 'user6@example.test'), array())) && 6 === $GLOBALS['sources_cli_options']['free_library_source_owners'][$added], 'owner finds an account by email and sets it.');
+$cliRemovals->has_work = true;
+sources_cli_assert(str_contains($ownerRun(static fn() => $ownerCli->owner(array($added, '7'), array())), 'already has works') && 6 === $GLOBALS['sources_cli_options']['free_library_source_owners'][$added], 'owner says when works fix the owner.');
+$cliRemovals->has_work = false;
+$GLOBALS['sources_cli_options'] = array();
 
 sources_cli_remove_tree($temp);
 fwrite(STDOUT, "PASS: sources WP-CLI contract\n");

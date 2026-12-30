@@ -125,6 +125,10 @@ $publisher_stage = Free_Library_Setup_Adoption_Role_Capability::prepare(
 $contributor_capabilities = Free_Library_Capability_Contract::get_schema()['role_templates']['contributor'];
 setup_role_contract_assert( ! is_wp_error( $publisher_stage ) && $contributor_capabilities === array_keys( $publisher_stage['assignments'][1]['preconditions']['capabilities'] ) && ! array_key_exists( 'free_library_manage_installation', $publisher_stage['assignments'][1]['preconditions']['capabilities'] ), 'Snapshots must contain only the selected fixed template capabilities.' );
 
+$family_candidates = Free_Library_Setup_Adoption_Role_Capability::candidates( 'family_library' );
+$circle_candidates = Free_Library_Setup_Adoption_Role_Capability::candidates( 'private_circle' );
+setup_role_contract_assert( ! is_wp_error( $family_candidates ) && array( 'owner', 'members' ) === array_column( $family_candidates['assignments'], 'assignment_key' ) && $circle_candidates['assignments'] === $family_candidates['assignments'], 'A family has the role assignments of a private circle.' );
+
 $public = Free_Library_Setup_Adoption_Role_Capability::public_stage( $stage );
 setup_role_contract_assert( false === strpos( serialize( $public ), 'preconditions' ) && false === strpos( serialize( $public ), 'capabilities' ), 'Public role stage must redact preimages and capability maps.' );
 setup_role_contract_assert( array( 'assignment_key', 'role_slug', 'role_name', 'template', 'additions', 'progress', 'summary', 'status', 'verification' ) === array_keys( $public['assignments'][0] ), 'Public assignment DTO must remain bounded.' );

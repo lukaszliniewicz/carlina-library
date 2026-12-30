@@ -142,10 +142,17 @@ export function Apply({
                             {__('Comments are switched off.', 'free-library')}
                         </>
                     )}
-                    {answers.kind === 'private_circle' && invitations !== undefined && (
+                    {(answers.kind === 'private_circle' || answers.kind === 'family_library') &&
+                        invitations !== undefined && (
+                            <>
+                                <br />
+                                {__('You can invite people with a link.', 'free-library')}
+                            </>
+                        )}
+                    {answers.kind === 'family_library' && (
                         <>
                             <br />
-                            {__('You can invite people with a link.', 'free-library')}
+                            {__('People can keep books of their own.', 'free-library')}
                         </>
                     )}
                 </>

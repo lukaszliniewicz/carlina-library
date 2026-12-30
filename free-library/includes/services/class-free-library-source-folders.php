@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-owners.php';
+}
+
 /**
  * Reads the library by the folders of its sources, one level at a time.
  *
@@ -39,25 +43,97 @@ final class Free_Library_Source_Folders {
 		$this->ports = $ports + array(
 			'sources' => null,
 			'works'   => null,
-			'may'     => 'free_library_user_can_manage_sources',
+			'may'     => null,
 		);
 	}
 
 	/**
-	 * Whether there is anything to show, for the menu.
+	 * Whether there is anything to show this account, for the menu.
+	 *
+	 * @param int $user Account, or 0 for whoever asks.
 	 */
-	public static function are_there(): bool {
+	public static function are_there( int $user = 0 ): bool {
 		global $wpdb;
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
 		if ( null === $tables ) {
 			return false;
 		}
+		$user = $user > 0 ? $user : ( function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0 );
 		// A library that never had a source may have no such table.
 		$before = $wpdb->suppress_errors( true );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder -- The plugin's own table, one row by its key.
-		$link = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i ORDER BY id LIMIT 1', $tables['source_version_links'] ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder -- The plugin's own tables, one row by their key.
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT s.source_uuid FROM %i s WHERE EXISTS ( SELECT 1 FROM %i l WHERE l.source_id = s.id )', $tables['catalogue_sources'], $tables['source_version_links'] ) );
 		$wpdb->suppress_errors( $before );
-		return (int) $link > 0;
+		foreach ( (array) $ids as $source_uuid ) {
+			if ( is_string( $source_uuid ) && '' !== $source_uuid && Free_Library_Source_Owners::is_open_to( $source_uuid, $user ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether an account may use the folders view: it looks after sources by
+	 * capability, or owns a source.
+	 *
+	 * @param int $user Account, or 0 for whoever asks.
+	 */
+	public static function may_use( int $user = 0 ): bool {
+		$user = $user > 0 ? $user : ( function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0 );
+		if ( $user < 1 ) {
+			return false;
+		}
+		return Free_Library_Source_Owners::is_open_to( '', $user ) || Free_Library_Source_Owners::owns_any( $user );
+	}
+
+	/**
+	 * Whether this account may see the folders of a source. Another person's source is not there.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @param int    $user      Account, or 0 for whoever asks.
+	 */
+	public function may_see_source( string $source_id, int $user = 0 ): bool {
+		$user = $user > 0 ? $user : ( function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0 );
+		if ( $user < 1 ) {
+			return false;
+		}
+		if ( Free_Library_Source_Owners::of( $source_id ) > 0 ) {
+			return Free_Library_Source_Owners::is_open_to( $source_id, $user );
+		}
+		return $this->capability( $user );
+	}
+
+	/**
+	 * Whether an account may look after everybody's sources by capability, with a test port.
+	 *
+	 * @param int $user Account.
+	 */
+	private function capability( int $user ): bool {
+		if ( null !== ( $this->ports['may'] ?? null ) ) {
+			return (bool) call_user_func( $this->ports['may'], $user );
+		}
+		return Free_Library_Source_Owners::is_open_to( '', $user );
+	}
+
+	/**
+	 * Whether this account may use the folders view, with a test port.
+	 *
+	 * @param int $user Account.
+	 */
+	private function user_may_use( int $user ): bool {
+		return $user > 0 && ( $this->capability( $user ) || Free_Library_Source_Owners::owns_any( $user ) );
+	}
+
+	/**
+	 * The account that asks.
+	 */
+	private function current_user(): int {
+		return function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
+	}
+
+	/** The refusal for an account that may see no folders. */
+	private static function forbidden(): WP_Error {
+		return new WP_Error( 'rest_forbidden', __( 'You do not have permission to manage sources.', 'free-library' ), array( 'status' => 403 ) );
 	}
 
 	/**
@@ -86,7 +162,9 @@ final class Free_Library_Source_Folders {
 		if ( '' !== (string) $wpdb->last_error ) {
 			return self::unavailable();
 		}
-		$known  = array_filter( $this->places( array_map( 'strval', $ids ) ), static fn( array $place ): bool => ! $place['missing'] );
+		$user   = $this->current_user();
+		$ids    = array_values( array_filter( array_map( 'strval', $ids ), fn( string $source_uuid ): bool => $this->may_see_source( $source_uuid, $user ) ) );
+		$known  = array_filter( $this->places( $ids ), static fn( array $place ): bool => ! $place['missing'] );
 		$places = array_filter( $known, static fn( array $place ): bool => null !== $place['folder'] );
 		$unread = count( $known ) - count( $places );
 		if ( $unread && ! $places ) {
@@ -223,6 +301,13 @@ final class Free_Library_Source_Folders {
 		if ( 1 !== preg_match( '/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/D', $source_id ) || ( '' !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) ) {
 			return new WP_Error( 'source_folders_invalid', __( 'There is no such folder.', 'free-library' ), array( 'status' => 400 ) );
 		}
+		$user = $this->current_user();
+		if ( ! $this->user_may_use( $user ) ) {
+			return self::forbidden();
+		}
+		if ( ! $this->may_see_source( $source_id, $user ) ) {
+			return new WP_Error( 'source_folders_not_found', __( 'There is no such folder.', 'free-library' ), array( 'status' => 404 ) );
+		}
 		$place = $this->places( array( $source_id ) )[ $source_id ] ?? null;
 		if ( null === $place || $place['missing'] ) {
 			return new WP_Error( 'source_folders_not_found', __( 'There is no such folder.', 'free-library' ), array( 'status' => 404 ) );
@@ -264,19 +349,21 @@ final class Free_Library_Source_Folders {
 	 */
 	private function works( string $name, string $where, array $values ): array|WP_Error {
 		global $wpdb;
-		if ( ! call_user_func( $this->ports['may'] ) ) {
-			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to manage sources.', 'free-library' ), array( 'status' => 403 ) );
+		$user = $this->current_user();
+		if ( ! $this->user_may_use( $user ) ) {
+			return self::forbidden();
 		}
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
 		if ( null === $tables ) {
 			return self::unavailable();
 		}
-		$sql = "SELECT l.item_id, {$name} FROM {$tables['source_version_links']} l INNER JOIN {$tables['catalogue_sources']} s ON s.id = l.source_id INNER JOIN {$tables['source_objects']} o ON o.id = l.source_object_id WHERE {$where}";
+		$sql = "SELECT l.item_id, s.source_uuid AS source_uuid, {$name} FROM {$tables['source_version_links']} l INNER JOIN {$tables['catalogue_sources']} s ON s.id = l.source_id INNER JOIN {$tables['source_objects']} o ON o.id = l.source_object_id WHERE {$where}";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- The plugin's own tables; the statement is made of fixed fragments, and every value is passed to prepare().
 		$files = $wpdb->get_results( $values ? $wpdb->prepare( $sql, $values ) : $sql, ARRAY_A );
 		if ( ! is_array( $files ) || '' !== (string) $wpdb->last_error ) {
 			return self::unavailable();
 		}
+		$files  = array_values( array_filter( $files, fn( array $file ): bool => $this->may_see_source( (string) ( $file['source_uuid'] ?? '' ), $user ) ) );
 		$items  = array_values( array_unique( array_map( 'intval', array_column( $files, 'item_id' ) ) ) );
 		$wholes = $this->wholes( $items );
 		if ( is_wp_error( $wholes ) ) {

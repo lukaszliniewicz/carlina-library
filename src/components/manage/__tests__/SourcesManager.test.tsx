@@ -19,7 +19,11 @@ interface Call {
 }
 type Answer = { status?: number; data: unknown } | Error;
 
-const mockSettings = { rest_url: 'https://library.test/wp-json/fl/v1/', rest_nonce: 'nonce' };
+const mockSettings = {
+    rest_url: 'https://library.test/wp-json/fl/v1/',
+    rest_nonce: 'nonce',
+    user_id: 1,
+};
 const mockNotify = jest.fn();
 const mockConfirm = jest.fn<(options: unknown) => Promise<boolean>>();
 const mockCalls: Call[] = [];
@@ -48,6 +52,7 @@ jest.mock('../../../utils/libraryRestTransport', () => ({
 const source = (changes: Partial<Source> = {}): Source => ({
     source_id: 'one',
     label: 'Books',
+    owner: null,
     kind: 'local_mount',
     place: { alias: 'books', folder: 'fiction' },
     enabled: true,
@@ -1058,4 +1063,90 @@ test('the whole of a bucket is a source too', async () => {
     });
     await show();
     expect(host.textContent).toContain('The whole bucket my-books on s3.test');
+});
+
+const owners = [
+    { id: 1, name: 'Ann' },
+    { id: 7, name: 'Ben' },
+];
+const pick = async (selector: string, value: string) => {
+    const field = host.querySelector<HTMLSelectElement>(selector)!;
+    await act(async () => {
+        field.value = value;
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await settle();
+};
+
+test('whoever adds a folder says whose books lie in it, where people keep their own', async () => {
+    mockAnswer = ({ method, path }) => {
+        if (method === 'POST') return { data: source({ source_id: 'two', owner: owners[1]! }) };
+        return { data: path.startsWith('sources/folders') ? folder() : list({ owners }) };
+    };
+    await show();
+    await press('Add a folder');
+    const field = host.querySelector<HTMLSelectElement>('#fl-source-owner')!;
+    expect([...field.options].map(({ text }) => text)).toEqual(["Everybody's", 'Ann', 'Ben']);
+    expect(host.textContent).toContain('the catalogue that everybody shares');
+    await pick('#fl-source-owner', '1');
+    expect(host.textContent).toContain('They become your private books');
+    await pick('#fl-source-owner', '7');
+    expect(host.textContent).toContain('They become private books of Ben.');
+    await press('Add this folder and scan it');
+    expect(mockCalls.find(({ method }) => method === 'POST')?.data).toEqual({
+        alias: 'books',
+        folder: null,
+        label: 'books',
+        owner: 7,
+    });
+});
+
+test('nobody is asked whose books these are where people keep none of their own', async () => {
+    mockAnswer = ({ path }) => ({
+        data: path.startsWith('sources/folders') ? folder() : list(),
+    });
+    await show();
+    expect(host.textContent).not.toContain('Whose books');
+    await press('Add a folder');
+    expect(host.querySelector('#fl-source-owner')).toBeNull();
+});
+
+test('whose a source is can be changed until works came from it, or when the account is gone', async () => {
+    const works = { ...source().proposals, applied: 3 };
+    const field = () => host.querySelector<HTMLSelectElement>('#fl-owner-one');
+    const listed = async (changes: Partial<Source>) => {
+        mockAnswer = ({ method, data }) =>
+            method === 'PUT'
+                ? {
+                      data: source({
+                          owner: owners.find(({ id }) => id === (data as { owner: number }).owner)!,
+                      }),
+                  }
+                : { data: list({ owners, sources: [source(changes)] }) };
+        await act(async () => root.unmount());
+        root = createRoot(host);
+        await show();
+    };
+    await listed({ owner: owners[1]!, proposals: works });
+    expect(host.textContent).toContain('Private books of Ben');
+    expect(field()).toBeNull();
+    await listed({ proposals: works });
+    expect(field()).toBeNull();
+
+    await listed({ owner: null });
+    expect(field()?.getAttribute('aria-label')).toBe('Whose books: Books');
+    await pick('#fl-owner-one', '7');
+    expect(mockCalls.at(-1)).toEqual({
+        method: 'PUT',
+        path: 'sources/one/owner',
+        data: { owner: 7 },
+    });
+    expect(field()?.value).toBe('7');
+
+    await listed({ owner: { id: 9, name: '' }, proposals: works });
+    expect(host.textContent).toContain('The account that these books belonged to is gone.');
+    expect(field()?.value).toBe('');
+    // Everybody's can be chosen too, since nobody is chosen yet.
+    await pick('#fl-owner-one', '0');
+    expect(mockCalls.at(-1)?.data).toEqual({ owner: 0 });
 });

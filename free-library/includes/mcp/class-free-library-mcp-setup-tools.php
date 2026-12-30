@@ -73,7 +73,7 @@ final class Free_Library_MCP_Setup_Tools {
 					),
 					'type'     => array(
 						'type' => 'string',
-						'enum' => array( 'personal_vault', 'private_circle', 'personal_publisher', 'organization_library' ),
+						'enum' => array( 'personal_vault', 'private_circle', 'family_library', 'personal_publisher', 'organization_library' ),
 					),
 					'name'     => array(
 						'type'        => 'string',

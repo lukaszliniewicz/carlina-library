@@ -18,6 +18,9 @@ if ( ! class_exists( 'Free_Library_Invitation_Acceptance', false ) ) {
 if ( ! class_exists( 'Free_Library_Account_Reach', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-account-reach.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-owners.php';
+}
 
 /** Makes accounts, changes what they may do, gives them a new password and closes them. */
 final class Free_Library_Accounts {
@@ -388,6 +391,51 @@ final class Free_Library_Accounts {
 	}
 
 	/**
+	 * Take private works off private shelves that are lent when their owners change, so that nobody is lent a work
+	 * that its owner did not lend.
+	 *
+	 * @param list<int> $owners     Accounts between which shelves or works move.
+	 * @param int|null  $connection Number of the connection to the database in which it must happen, or null for any.
+	 */
+	public static function separate_lent_shelves( array $owners, ?int $connection = null ): bool {
+		global $wpdb;
+		$owners = array_values( array_unique( array_map( 'intval', $owners ) ) );
+		if ( count( $owners ) < 2 ) {
+			return true;
+		}
+		$database = Free_Library_Database::instance();
+		$places   = implode( ', ', array_fill( 0, count( $owners ), '%d' ) );
+		$wpdb->last_error = '';
+		// A private shelf that is lent opens the private works on it that belong to its owner. Works that come from
+		// another of these accounts come off it first, or they would open to people to whom nobody lent them.
+		$sql = "DELETE lies FROM %i lies INNER JOIN %i shelf ON shelf.id = lies.collection_id INNER JOIN %i work ON work.id = lies.item_id\n"
+			. "WHERE shelf.visibility = 'private' AND work.visibility = 'private' AND shelf.author_id <> work.author_id\n"
+			. 'AND shelf.author_id IN (' . $places . ') AND work.author_id IN (' . $places . ")\n"
+			. "AND ( COALESCE( shelf.sharing_token, '' ) <> '' OR EXISTS ( SELECT 1 FROM %i lent WHERE lent.entity_type = 'collection' AND lent.entity_id = shelf.id )\n"
+			. "OR EXISTS ( SELECT 1 FROM %i link WHERE link.object_type = 'collection' AND link.object_id = shelf.id AND link.ended_at IS NULL ) )"
+			. ( null === $connection ? '' : "\nAND CONNECTION_ID() = %d" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One write to the plugin's own tables.
+		$apart = $wpdb->query(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed statement, with one placeholder for each owner in both lists.
+				$sql,
+				array_merge(
+					array(
+						$database->get_table_name( 'collection_relationships' ),
+						$database->get_table_name( 'collections' ),
+						$database->get_table_name( 'items' ),
+					),
+					$owners,
+					$owners,
+					array( $database->get_table_name( 'shared_access' ), $database->get_table_name( 'share_links' ) ),
+					null === $connection ? array() : array( $connection )
+				)
+			)
+		);
+		return false !== $apart && empty( $wpdb->last_error );
+	}
+
+	/**
 	 * Give what an account owns to another, all of it or nothing. Null when the database refused.
 	 *
 	 * @param int $from Account that closes.
@@ -423,10 +471,14 @@ final class Free_Library_Accounts {
 			}
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		if ( null !== $handed && function_exists( 'free_library_bump_public_cache_version' ) ) {
+		if ( null === $handed ) {
+			return null;
+		}
+		if ( function_exists( 'free_library_bump_public_cache_version' ) ) {
 			free_library_bump_public_cache_version();
 		}
-		return $handed;
+		// Sources are named in an option. When that cannot be written the account stays, and closing it again goes on from here.
+		return Free_Library_Source_Owners::hand_over( $from, $to ) ? $handed : null;
 	}
 
 	/**
@@ -440,7 +492,6 @@ final class Free_Library_Accounts {
 	private static function move_to_heir( int $from, int $to, int $connection ): ?array {
 		global $wpdb;
 		$database = Free_Library_Database::instance();
-		$shelves  = $database->get_table_name( 'collections' );
 		// Addresses with a secret in them, from before there were links that can be ended one by one, end with the account that gave them.
 		foreach ( array(
 			'items'       => 'UPDATE %i SET sharing_token = NULL, content_revision = content_revision + 1 WHERE author_id = %d AND sharing_token IS NOT NULL AND CONNECTION_ID() = %d',
@@ -451,29 +502,7 @@ final class Free_Library_Accounts {
 				return null;
 			}
 		}
-		// A private shelf that is lent, by name or by a link, opens the private works on it that belong to its owner. Those of the other one
-		// come off it first, or they would open to people to whom nobody lent them.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One write to the plugin's own tables.
-		$apart = $wpdb->query(
-			$wpdb->prepare(
-				"DELETE lies FROM %i lies INNER JOIN %i shelf ON shelf.id = lies.collection_id INNER JOIN %i work ON work.id = lies.item_id
-				WHERE shelf.visibility = 'private' AND work.visibility = 'private' AND ( ( shelf.author_id = %d AND work.author_id = %d ) OR ( shelf.author_id = %d AND work.author_id = %d ) )
-				AND ( COALESCE( shelf.sharing_token, '' ) <> '' OR EXISTS ( SELECT 1 FROM %i lent WHERE lent.entity_type = 'collection' AND lent.entity_id = shelf.id )
-				OR EXISTS ( SELECT 1 FROM %i link WHERE link.object_type = 'collection' AND link.object_id = shelf.id AND link.ended_at IS NULL ) )
-				AND CONNECTION_ID() = %d",
-				$database->get_table_name( 'collection_relationships' ),
-				$shelves,
-				$database->get_table_name( 'items' ),
-				$from,
-				$to,
-				$to,
-				$from,
-				$database->get_table_name( 'shared_access' ),
-				$database->get_table_name( 'share_links' ),
-				$connection
-			)
-		);
-		if ( false === $apart ) {
+		if ( ! self::separate_lent_shelves( array( $from, $to ), $connection ) ) {
 			return null;
 		}
 		$handed = array();

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.200",
   "locale": "de_DE_formal",
-  "po_sha256": "da613dbd8068c49a8e21770482d609099288c1c3a2ee58ad0188e169478d0539",
+  "po_sha256": "58c3587550c5ab99d728c8eae87245fc4c8b3c7e327c03e602fb197218e5cc6d",
   "nplurals": 2,
   "entries": [
     {
@@ -1738,6 +1738,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "074e6ad547",
+      "msgctxt": null,
+      "msgid": "This is a part of another item. Choose who sees the whole.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Dies ist ein Teil eines anderen Eintrags. Wählen Sie, wer das Ganze sieht.",
+      "msgstr_plural": null
+    },
+    {
       "id": "075c8b96d5",
       "msgctxt": null,
       "msgid": "The book's contributors could not be matched safely. Retry, or add the book manually.",
@@ -2200,6 +2213,19 @@
         "php-format"
       ],
       "msgstr": "Wählen Sie für „%s“ eine Rolle, die es auf dieser Website gibt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "09e2e4044d",
+      "msgctxt": null,
+      "msgid": "Also people without an account, and search engines.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Auch Personen ohne Konto sowie Suchmaschinen.",
       "msgstr_plural": null
     },
     {
@@ -3051,6 +3077,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0d6d383161",
+      "msgctxt": null,
+      "msgid": "You cannot choose this for this item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Das können Sie für diesen Eintrag nicht wählen.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0d709b0749",
       "msgctxt": null,
       "msgid": "The same in both: %s",
@@ -3482,6 +3521,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0f18f584d6",
+      "msgctxt": null,
+      "msgid": "Who sees this item is decided by the group, the course or the recommendation it belongs to.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Wer diesen Eintrag sieht, bestimmt die Gruppe, der Kurs oder die Empfehlung, zu der er gehört.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0f2daf287a",
       "msgctxt": null,
       "msgid": "Readers see this in the search and on the pages of people. Every change is saved at once; you need not publish the contents again.",
@@ -3583,6 +3635,47 @@
       ],
       "flags": [],
       "msgstr": "Webinare",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0fc1696c6e",
+      "msgctxt": null,
+      "msgid": "Everything I can read",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alles, was ich lesen kann",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0fd8abc260",
+      "msgctxt": null,
+      "msgid": "Shared with me",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mit mir geteilt",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0fe12a8bd7",
+      "msgctxt": null,
+      "msgid": "%s, and whoever has the link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/KeptBadge.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s und alle, die den Link haben",
       "msgstr_plural": null
     },
     {
@@ -5676,6 +5769,23 @@
       ],
       "flags": [],
       "msgstr": "Sie gehören zur Redaktion für %s.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "19dd2d1c11",
+      "msgctxt": null,
+      "msgid": "Who sees “%s”?",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of a work."
+      ],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Wer sieht „%s“?",
       "msgstr_plural": null
     },
     {
@@ -13601,6 +13711,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3d0218751a",
+      "msgctxt": null,
+      "msgid": "Everybody in this library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alle in dieser Bibliothek",
+      "msgstr_plural": null
+    },
+    {
       "id": "3d0341c514",
       "msgctxt": null,
       "msgid": "The archived subtitle does not match its recorded digest.",
@@ -14887,6 +15010,21 @@
       ],
       "flags": [],
       "msgstr": "Eintragseditor wird geladen…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "42d4a3b9d9",
+      "msgctxt": null,
+      "msgid": "Everybody's",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx",
+        "src/components/manage/sources/WhoseBooks.tsx",
+        "src/components/people/PrivateWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Für alle",
       "msgstr_plural": null
     },
     {
@@ -16393,6 +16531,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "497bbf448b",
+      "msgctxt": null,
+      "msgid": "%s and whoever has the link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s und allen, die den Link haben",
+      "msgstr_plural": null
+    },
+    {
       "id": "497cb45e68",
       "msgctxt": null,
       "msgid": "Audio recordings, music, or speech.",
@@ -17374,6 +17527,19 @@
       ],
       "flags": [],
       "msgstr": "Veranstaltung",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4e1f8e38c9",
+      "msgctxt": null,
+      "msgid": "This item has too many parts to change them in one go.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Dieser Eintrag hat zu viele Teile, um sie auf einmal zu ändern.",
       "msgstr_plural": null
     },
     {
@@ -19242,6 +19408,20 @@
       ],
       "flags": [],
       "msgstr": "Die gespeicherten Leseeinträge konnten nicht gelöscht werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "56da11b999",
+      "msgctxt": null,
+      "msgid": "The database could not say. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-private-works.php",
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Die Datenbank hat nicht geantwortet. Bitte versuchen Sie es noch einmal.",
       "msgstr_plural": null
     },
     {
@@ -21691,6 +21871,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "61ed9b6338",
+      "msgctxt": null,
+      "msgid": "Everybody who has an account here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alle, die hier ein Konto haben.",
+      "msgstr_plural": null
+    },
+    {
       "id": "61ee5ad903",
       "msgctxt": null,
       "msgid": "Item \"%s\" cannot be auxiliary. Auxiliary items must be of auxiliary type (e.g. Handout).",
@@ -22655,6 +22848,19 @@
       ]
     },
     {
+      "id": "65e7af5514",
+      "msgctxt": null,
+      "msgid": "Publish this item first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Veröffentlichen Sie diesen Eintrag zuerst.",
+      "msgstr_plural": null
+    },
+    {
       "id": "65eae97569",
       "msgctxt": null,
       "msgid": "Reader controls",
@@ -23412,6 +23618,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "69ba742adb",
+      "msgctxt": null,
+      "msgid": "My own",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Meine eigenen",
+      "msgstr_plural": null
+    },
+    {
       "id": "69bbafb1e6",
       "msgctxt": null,
       "msgid": "used on %s",
@@ -23916,6 +24135,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6be2734738",
+      "msgctxt": null,
+      "msgid": "Everybody on the internet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alle im Internet",
+      "msgstr_plural": null
+    },
+    {
       "id": "6bfcb86dba",
       "msgctxt": null,
       "msgid": "Keep published",
@@ -24263,6 +24495,19 @@
       ],
       "flags": [],
       "msgstr": "Die Übersetzungsquelle ist ungültig.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6d2f0adc42",
+      "msgctxt": null,
+      "msgid": "Choose at least one person.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Wählen Sie mindestens eine Person.",
       "msgstr_plural": null
     },
     {
@@ -25161,6 +25406,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "719dfedac4",
+      "msgctxt": null,
+      "msgid": "“%1$s”, shared with %2$d person",
+      "msgid_plural": "“%1$s”, shared with %2$d people",
+      "comments": [
+        "translators: 1: name of a collection. 2: number of people."
+      ],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "„%1$s“, geteilt mit %2$d Person",
+        "„%1$s“, geteilt mit %2$d Personen"
+      ]
+    },
+    {
       "id": "719e062d61",
       "msgctxt": null,
       "msgid": "This font could not be loaded. Please choose another font.",
@@ -25646,6 +25911,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "7348a351fb",
+      "msgctxt": null,
+      "msgid": "Whose books",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx",
+        "src/components/manage/sources/WhoseBooks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wessen Bücher",
+      "msgstr_plural": null
+    },
+    {
       "id": "734a6930c0",
       "msgctxt": null,
       "msgid": "A valid staged media version is required.",
@@ -25789,6 +26068,19 @@
       ],
       "flags": [],
       "msgstr": "Auf YouTube hochladen (Streaming)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "73d96d9161",
+      "msgctxt": null,
+      "msgid": "Who sees this could not be read. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/audience.ts"
+      ],
+      "flags": [],
+      "msgstr": "Wer dies sieht, konnte nicht gelesen werden. Bitte versuchen Sie es noch einmal.",
       "msgstr_plural": null
     },
     {
@@ -27287,6 +27579,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7ab52fa1ab",
+      "msgctxt": null,
+      "msgid": "This could not be changed. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/audience.ts"
+      ],
+      "flags": [],
+      "msgstr": "Dies konnte nicht geändert werden. Bitte versuchen Sie es noch einmal.",
+      "msgstr_plural": null
+    },
+    {
       "id": "7acb3c9cc3",
       "msgctxt": null,
       "msgid": "The media deletion request could not be committed.",
@@ -27870,6 +28175,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7d06175ee1",
+      "msgctxt": null,
+      "msgid": "Who sees this work is changed for all of it at once, under “Who sees it?”.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-own-works.php"
+      ],
+      "flags": [],
+      "msgstr": "Wer dieses Werk sieht, wird für das Ganze auf einmal geändert, unter „Wer sieht es?“.",
+      "msgstr_plural": null
+    },
+    {
       "id": "7d1deee967",
       "msgctxt": null,
       "msgid": "For this visit only. Browser storage is unavailable.",
@@ -28031,6 +28349,26 @@
       "flags": [],
       "msgstr": "Personen",
       "msgstr_plural": null
+    },
+    {
+      "id": "7dc5e23220",
+      "msgctxt": null,
+      "msgid": "You and %d person",
+      "msgid_plural": "You and %d people",
+      "comments": [
+        "translators: %d: with how many other people a work is shared."
+      ],
+      "files": [
+        "src/components/KeptBadge.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "Sie und %d Person",
+        "Sie und %d Personen"
+      ]
     },
     {
       "id": "7dd1f73be7",
@@ -28281,6 +28619,19 @@
       ],
       "flags": [],
       "msgstr": "In die Bibliothek kopieren",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7eb5993ea3",
+      "msgctxt": null,
+      "msgid": "One of these people has no account here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Eine dieser Personen hat hier kein Konto.",
       "msgstr_plural": null
     },
     {
@@ -29996,6 +30347,23 @@
       ],
       "flags": [],
       "msgstr": "Der Locator muss gültiges JSON sein.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "869fb28df7",
+      "msgctxt": null,
+      "msgid": "“%s”, for whoever has the link",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a collection."
+      ],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "„%s“, für alle, die den Link haben",
       "msgstr_plural": null
     },
     {
@@ -33194,6 +33562,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9522d45f82",
+      "msgctxt": null,
+      "msgid": "This item was changed in the meantime. Look at it again, then choose.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Dieser Eintrag wurde inzwischen geändert. Sehen Sie ihn noch einmal an und wählen Sie dann.",
+      "msgstr_plural": null
+    },
+    {
       "id": "9557d3f337",
       "msgctxt": null,
       "msgid": "This text cannot be confirmed as it is.",
@@ -35013,6 +35394,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9d7e8fbeed",
+      "msgctxt": null,
+      "msgid": "Saving this form leaves alone who sees the item. That is changed separately, and at once.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OwnAudience.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Beim Speichern dieses Formulars bleibt unverändert, wer den Eintrag sieht. Das wird getrennt geändert und gilt sofort.",
+      "msgstr_plural": null
+    },
+    {
       "id": "9da7f76bc8",
       "msgctxt": null,
       "msgid": "Books",
@@ -35983,6 +36377,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "a1d9eddabe",
+      "msgctxt": null,
+      "msgid": "People have no books of their own in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-private-works.php",
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "In dieser Bibliothek hat niemand eigene Bücher.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a1e8561ecf",
       "msgctxt": null,
       "msgid": "Select Cover Image",
@@ -36295,6 +36703,19 @@
       ],
       "flags": [],
       "msgstr": "Ihr Browser unterstützt das video-Element nicht.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a302f6fd6e",
+      "msgctxt": null,
+      "msgid": "Nobody shares a book with you at present.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zurzeit teilt niemand ein Buch mit Ihnen.",
       "msgstr_plural": null
     },
     {
@@ -39088,6 +39509,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "af2542db2e",
+      "msgctxt": null,
+      "msgid": "There are no books for everybody yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es gibt noch keine Bücher für alle.",
+      "msgstr_plural": null
+    },
+    {
       "id": "af2f83cf1e",
       "msgctxt": null,
       "msgid": "High contrast and fewer screen updates. Library only.",
@@ -40157,7 +40591,9 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/core/class-free-library-share-notification-presentation.php"
+        "free-library/includes/core/class-free-library-share-notification-presentation.php",
+        "free-library/includes/core/class-free-library-shared-page.php",
+        "src/components/KeptBadge.tsx"
       ],
       "flags": [],
       "msgstr": "Für Sie freigegeben",
@@ -40466,6 +40902,23 @@
       ],
       "flags": [],
       "msgstr": "Gespeicherte Lesenotiz",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b56ff18a4c",
+      "msgctxt": null,
+      "msgid": "Saved, but nobody else sees it yet. %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: what went wrong."
+      ],
+      "files": [
+        "src/components/form/useItemSave.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Gespeichert, aber bisher sieht es niemand sonst. %s",
       "msgstr_plural": null
     },
     {
@@ -42161,6 +42614,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "bdc0857b99",
+      "msgctxt": null,
+      "msgid": "Only me",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nur ich",
+      "msgstr_plural": null
+    },
+    {
       "id": "bdc9043f40",
       "msgctxt": null,
       "msgid": "Share notifications sent by the account were anonymised and notifications addressed to it were deleted.",
@@ -42609,6 +43075,19 @@
       ],
       "flags": [],
       "msgstr": "Zum Einreichen dieses Stapels ist eine aktuelle Lease erforderlich.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c080649df6",
+      "msgctxt": null,
+      "msgid": "Only you",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/KeptBadge.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nur Sie",
       "msgstr_plural": null
     },
     {
@@ -44242,6 +44721,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c7f0cb494a",
+      "msgctxt": null,
+      "msgid": "You keep no books of your own here yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sie haben hier noch keine eigenen Bücher.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c7f8abb42a",
       "msgctxt": null,
       "msgid": "Uploaded by %1$s on %2$s.",
@@ -44352,6 +44844,19 @@
       ],
       "flags": [],
       "msgstr": "Sammlungseinträge",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c861434a2a",
+      "msgctxt": null,
+      "msgid": "This is a part. Whoever sees the whole sees it too.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OwnAudience.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dies ist ein Teil. Wer das Ganze sieht, sieht auch ihn.",
       "msgstr_plural": null
     },
     {
@@ -46543,6 +47048,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "d2a8c3e15d",
+      "msgctxt": null,
+      "msgid": "Its %d part goes along.",
+      "msgid_plural": "Its %d parts go along.",
+      "comments": [
+        "translators: %d: number of parts of a work."
+      ],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "Gilt auch für %d Teil.",
+        "Gilt auch für %d Teile."
+      ]
+    },
+    {
       "id": "d2ab5d46fe",
       "msgctxt": null,
       "msgid": "Delete selected",
@@ -48393,6 +48918,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "da924fe3ae",
+      "msgctxt": null,
+      "msgid": "People I choose",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Personen, die ich wähle",
+      "msgstr_plural": null
+    },
+    {
       "id": "da949bb03a",
       "msgctxt": null,
       "msgid": "Nothing saved in this book yet. Select text to highlight it, or use Bookmark and Note.",
@@ -48852,6 +49390,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "dcc84ffb84",
+      "msgctxt": null,
+      "msgid": "Who sees it?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OwnAudience.tsx",
+        "src/components/ItemCardActions.tsx",
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wer sieht es?",
+      "msgstr_plural": null
+    },
+    {
       "id": "dcd1d5223f",
       "msgctxt": null,
       "msgid": "Name",
@@ -49002,6 +49555,21 @@
       ],
       "flags": [],
       "msgstr": "Sammlung öffnen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dd2888a3e1",
+      "msgctxt": null,
+      "msgid": "From %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/KeptBadge.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Von %s",
       "msgstr_plural": null
     },
     {
@@ -49391,6 +49959,19 @@
       ],
       "flags": [],
       "msgstr": "Ihre Stelle konnte nicht gespeichert werden. Es wird erneut versucht.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "df94e47adc",
+      "msgctxt": null,
+      "msgid": "They can read it. They cannot change it or pass it on here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sie können es lesen. Ändern oder hier weitergeben können sie es nicht.",
       "msgstr_plural": null
     },
     {
@@ -53303,6 +53884,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f1bb71ecdd",
+      "msgctxt": null,
+      "msgid": "People who can read it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Personen, die es lesen können",
+      "msgstr_plural": null
+    },
+    {
       "id": "f1d2344f00",
       "msgctxt": null,
       "msgid": "Supply only a positive integer expected_revision.",
@@ -53326,6 +53920,19 @@
       ],
       "flags": [],
       "msgstr": "Es gibt noch keine Links.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f1de4a8b41",
+      "msgctxt": null,
+      "msgid": "Nobody else finds it here, librarians included. An administrator could let themselves in, and you would see their name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Niemand sonst findet es hier, auch Bibliothekare nicht. Die Administration könnte sich Zugang geben, und Sie würden den Namen sehen.",
       "msgstr_plural": null
     },
     {
@@ -54362,6 +54969,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f729c9b323",
+      "msgctxt": null,
+      "msgid": "It stands on collections of yours that others can open, so they find it there:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es steht in Sammlungen von Ihnen, die andere öffnen können. Dort finden sie es also:",
+      "msgstr_plural": null
+    },
+    {
       "id": "f72a4d45cd",
       "msgctxt": null,
       "msgid": "Subtitle text is not valid UTF-8.",
@@ -55340,6 +55960,19 @@
         "%d Arbeitspaket wird erstellt.",
         "%d Arbeitspakete werden erstellt."
       ]
+    },
+    {
+      "id": "fb165d9f08",
+      "msgctxt": null,
+      "msgid": "Saved as a draft, which only you see. Choose who else sees it once it is published.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/useItemSave.ts"
+      ],
+      "flags": [],
+      "msgstr": "Als Entwurf gespeichert, den nur Sie sehen. Wählen Sie nach dem Veröffentlichen, wer es noch sieht.",
+      "msgstr_plural": null
     },
     {
       "id": "fb1fb2c84f",

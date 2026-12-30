@@ -14,6 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-owners.php';
+}
+
 /**
  * Add, list, scan, cancel, pause, resume, confirm the absences of and remove sources.
  */
@@ -189,18 +193,22 @@ final class Free_Library_Source_Service {
 	 * @param string      $alias  Root alias.
 	 * @param string|null $folder Folder beneath the root, or null for the whole root.
 	 * @param string      $label  Display label.
+	 * @param int         $owner  Account whose books the folder holds, or 0 for everybody's.
 	 * @return array<string,mixed> `source_id`.
 	 */
-	public function add( int $actor, string $alias, ?string $folder, string $label ): array {
+	public function add( int $actor, string $alias, ?string $folder, string $label, int $owner = 0 ): array {
 		if ( $actor < 1 || ! Free_Library_Source_Roots_Reader::valid_alias( $alias ) || '' === trim( $label ) || trim( $label ) !== $label || ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) ) {
 			return self::error( 'invalid_request' );
 		}
 		if ( ! $this->may( $actor, true ) ) {
 			return self::error( 'forbidden' );
 		}
+		if ( $owner < 0 || ( $owner > 0 && ! $this->may_own( $owner ) ) ) {
+			return self::error( 'owner' );
+		}
 		return $this->locked(
-			function () use ( $actor, $alias, $folder, $label ): array {
-				return $this->add_locked( $actor, $alias, $folder, $label );
+			function () use ( $actor, $alias, $folder, $label, $owner ): array {
+				return $this->add_locked( $actor, $alias, $folder, $label, $owner );
 			}
 		);
 	}
@@ -260,14 +268,18 @@ final class Free_Library_Source_Service {
 	 * @param string      $connection Connection id.
 	 * @param string|null $folder     Folder, or null for everything the account sees.
 	 * @param string      $label      Display label.
+	 * @param int         $owner      Account whose books the folder holds, or 0 for everybody's.
 	 * @return array<string,mixed> `source_id`.
 	 */
-	public function add_connected( int $actor, string $connection, ?string $folder, string $label ): array {
+	public function add_connected( int $actor, string $connection, ?string $folder, string $label, int $owner = 0 ): array {
 		if ( $actor < 1 || '' === trim( $label ) || trim( $label ) !== $label || ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) ) {
 			return self::error( 'invalid_request' );
 		}
 		if ( ! $this->may( $actor, true ) ) {
 			return self::error( 'forbidden' );
+		}
+		if ( $owner < 0 || ( $owner > 0 && ! $this->may_own( $owner ) ) ) {
+			return self::error( 'owner' );
 		}
 		$held = $this->connections()->account( $actor, $connection );
 		if ( 'ok' !== $held['state'] ) {
@@ -279,7 +291,7 @@ final class Free_Library_Source_Service {
 			return $there;
 		}
 		$result = $this->locked(
-			function () use ( $actor, $connection, $held, $folder, $label ): array {
+			function () use ( $actor, $connection, $held, $folder, $label, $owner ): array {
 				$type          = self::account_type( $held['account'] );
 				$handler       = self::handler( $type );
 				$configuration = self::remote_configuration( $held['account'], $folder );
@@ -304,7 +316,8 @@ final class Free_Library_Source_Service {
 					array(
 						'secret_kind' => $handler::SECRET_KIND,
 						'plaintext'   => self::account_secret( $taken['account'] ),
-					)
+					),
+					$owner
 				);
 				if ( 'ok' !== $added['state'] ) {
 					$this->connections()->give_back( $actor, $connection, $taken['account'] );
@@ -586,6 +599,7 @@ final class Free_Library_Source_Service {
 				'source_id'                => $source['source_id'] ?? null,
 				'source_type'              => $source['source_type'] ?? null,
 				'label'                    => $source['label'] ?? null,
+				'owner'                    => self::owner_entry( (string) ( $source['source_id'] ?? '' ) ),
 				'enabled'                  => $source['enabled'] ?? null,
 				'configuration_generation' => $source['configuration_generation'] ?? null,
 				'readiness'                => array(
@@ -1192,9 +1206,10 @@ final class Free_Library_Source_Service {
 	 * @param string      $alias  Root alias.
 	 * @param string|null $folder Folder beneath the root.
 	 * @param string      $label  Display label.
+	 * @param int         $owner  Account whose books the folder holds, or 0 for everybody's.
 	 * @return array<string,mixed>
 	 */
-	private function add_locked( int $actor, string $alias, ?string $folder, string $label ): array {
+	private function add_locked( int $actor, string $alias, ?string $folder, string $label, int $owner = 0 ): array {
 		$reader  = $this->roots_reader();
 		$refusal = self::root_refusal( $reader, $alias );
 		if ( null !== $refusal ) {
@@ -1225,7 +1240,7 @@ final class Free_Library_Source_Service {
 		if ( ! $registered['complete'] ) {
 			return self::error( 'sources_unreadable' );
 		}
-		return $this->register( $actor, 'local_mount', $label, $configuration, null );
+		return $this->register( $actor, 'local_mount', $label, $configuration, null, $owner );
 	}
 
 	/**
@@ -1236,9 +1251,10 @@ final class Free_Library_Source_Service {
 	 * @param string                    $label         Display label.
 	 * @param array<string,mixed>       $configuration Configuration.
 	 * @param array<string,string>|null $credential    `{secret_kind, plaintext}`, or null.
+	 * @param int                       $owner         Account whose books it holds, or 0 for everybody's.
 	 * @return array<string,mixed> `source_id`.
 	 */
-	private function register( int $actor, string $type, string $label, array $configuration, #[\SensitiveParameter] ?array $credential ): array {
+	private function register( int $actor, string $type, string $label, array $configuration, #[\SensitiveParameter] ?array $credential, int $owner = 0 ): array {
 		try {
 			$result = $this->source_registry()->create(
 				array(
@@ -1257,7 +1273,17 @@ final class Free_Library_Source_Service {
 		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) || ! isset( $result['source']['source_id'] ) || ! is_string( $result['source']['source_id'] ) ) {
 			return self::error( 'create_failed', array( 'reason' => self::reason( $result ) ) );
 		}
-		return self::ok( array( 'source_id' => $result['source']['source_id'] ) );
+		$source_id = $result['source']['source_id'];
+		if ( $owner > 0 && ! Free_Library_Source_Owners::set( $source_id, $owner ) ) {
+			$store = $this->removal_store();
+			if ( null !== $store && method_exists( $store, 'discard' ) ) {
+				$store->discard( $source_id, $actor );
+			} elseif ( null !== $store && method_exists( $store, 'mark' ) ) {
+				$store->mark( $source_id, $actor );
+			}
+			return self::error( 'create_failed', array( 'reason' => 'owner' ) );
+		}
+		return self::ok( array( 'source_id' => $source_id ) );
 	}
 
 	/**
@@ -1698,6 +1724,7 @@ final class Free_Library_Source_Service {
 				'source' => array(
 					'source_id' => $source_id,
 					'label'     => $source['label'],
+					'owner'     => self::owner_entry( $source_id ),
 					'kind'      => $type,
 					'place'     => $place,
 					'enabled'   => $enabled,
@@ -1784,6 +1811,7 @@ final class Free_Library_Source_Service {
 				'source' => array(
 					'source_id' => $source_id,
 					'label'     => $source['label'],
+					'owner'     => self::owner_entry( $source_id ),
 					'kind'      => self::CATALOGUE,
 					'place'     => null,
 					'enabled'   => true === ( $source['enabled'] ?? null ),
@@ -1809,6 +1837,24 @@ final class Free_Library_Source_Service {
 	 */
 	private static function listed( array $source ): bool {
 		return in_array( $source['source_type'] ?? null, array_merge( self::TYPES, array( self::CATALOGUE ) ), true );
+	}
+
+	/**
+	 * The owner of a source as an entry gives it, or null when it is everybody's.
+	 *
+	 * @param string $source_uuid Source UUID.
+	 * @return array{id:int,name:string}|null
+	 */
+	private static function owner_entry( string $source_uuid ): ?array {
+		$owner = Free_Library_Source_Owners::of( $source_uuid );
+		if ( $owner < 1 ) {
+			return null;
+		}
+		$user = get_userdata( $owner );
+		return array(
+			'id'   => $owner,
+			'name' => $user ? (string) ( $user->display_name ?? '' ) : '',
+		);
 	}
 
 	/** The import rules, with the ports of these rules. */
@@ -2129,6 +2175,59 @@ final class Free_Library_Source_Service {
 		// Pausing does not stop drafts from being made.
 		$this->requeue_apply( $source_id );
 		return self::ok();
+	}
+
+	/**
+	 * Whether an account may own a source: it may add books of its own.
+	 *
+	 * @param int $owner Account.
+	 */
+	private function may_own( int $owner ): bool {
+		return get_userdata( $owner ) && Free_Library_Source_Owners::may_own( $owner );
+	}
+
+	/**
+	 * Give a source an owner, or take its owner away, while no add or scan can run.
+	 *
+	 * @param int    $actor     Administrator.
+	 * @param string $source_id Source UUID.
+	 * @param int    $owner     Account, or 0 for everybody's.
+	 * @return array<string,mixed>
+	 */
+	public function set_owner( int $actor, string $source_id, int $owner ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) || $owner < 0 ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
+		return $this->locked(
+			function () use ( $source_id, $owner ): array {
+				$read = $this->read_live( $source_id );
+				if ( 'ok' !== $read['state'] ) {
+					return $read;
+				}
+				if ( $owner > 0 && ! $this->may_own( $owner ) ) {
+					return self::error( 'owner' );
+				}
+				$current = Free_Library_Source_Owners::of( $source_id );
+				if ( $current === $owner ) {
+					return self::ok();
+				}
+				$store = $this->removal_store();
+				$has   = null === $store || ! method_exists( $store, 'has_work' ) ? null : $store->has_work( $source_id );
+				if ( null === $has ) {
+					return self::error( 'sources_unreadable' );
+				}
+				if ( $has && ( $current < 1 || get_userdata( $current ) ) ) {
+					return self::error( 'owner_fixed' );
+				}
+				if ( ! Free_Library_Source_Owners::set( $source_id, $owner ) ) {
+					return self::error( 'update_failed', array( 'reason' => 'owner' ) );
+				}
+				return self::ok();
+			}
+		);
 	}
 
 	/**

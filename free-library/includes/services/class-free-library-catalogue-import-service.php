@@ -24,6 +24,9 @@ if ( ! class_exists( 'Free_Library_Source_Registry', false ) ) {
 if ( ! class_exists( 'Free_Library_Source_Composition', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-source-composition.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-owners.php';
+}
 
 /**
  * Turn an uploaded file into a source and its proposals.
@@ -170,17 +173,21 @@ final class Free_Library_Catalogue_Import_Service {
 	 * @param string              $upload  Upload.
 	 * @param string              $label   Display label.
 	 * @param array<string,mixed> $choices The choices as the last reading had them: all four for a CSV file, the encoding for others.
+	 * @param int                 $owner   Account whose books the file holds, or 0 for everybody's.
 	 * @return array<string,mixed> `source_id`.
 	 */
-	public function create( int $actor, string $upload, string $label, array $choices ): array {
+	public function create( int $actor, string $upload, string $label, array $choices, int $owner = 0 ): array {
 		if ( '' === trim( $label ) || trim( $label ) !== $label || ! isset( $choices['encoding'] ) || ! Free_Library_Catalogue_File::valid_choices( $choices ) ) {
 			return self::error( 'invalid_request' );
 		}
 		if ( ! $this->may( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
+		if ( $owner < 0 || ( $owner > 0 && ! $this->may_own( $owner ) ) ) {
+			return self::error( 'owner' );
+		}
 		return $this->locked(
-			function () use ( $actor, $upload, $label, $choices ): array {
+			function () use ( $actor, $upload, $label, $choices, $owner ): array {
 				$imports = $this->imports();
 				if ( null === $imports ) {
 					return self::error( 'list_unreadable' );
@@ -198,7 +205,7 @@ final class Free_Library_Catalogue_Import_Service {
 				if ( null === $note || null === $bytes ) {
 					return self::error( 'upload_gone' );
 				}
-				return $this->register( $actor, $upload, $note, $label, $bytes, $choices );
+				return $this->register( $actor, $upload, $note, $label, $bytes, $choices, $owner );
 			}
 		);
 	}
@@ -320,9 +327,10 @@ final class Free_Library_Catalogue_Import_Service {
 	 * @param string              $label   Display label.
 	 * @param string              $bytes   Content.
 	 * @param array<string,mixed> $choices Choices.
+	 * @param int                 $owner   Account whose books the file holds, or 0 for everybody's.
 	 * @return array<string,mixed> `source_id`.
 	 */
-	private function register( int $actor, string $upload, array $note, string $label, string $bytes, array $choices ): array {
+	private function register( int $actor, string $upload, array $note, string $label, string $bytes, array $choices, int $owner = 0 ): array {
 		$read = self::look( $bytes, $choices );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
@@ -378,6 +386,19 @@ final class Free_Library_Catalogue_Import_Service {
 			);
 		}
 		$source_id = $created['source']['source_id'];
+		if ( $owner > 0 && ! Free_Library_Source_Owners::set( $source_id, $owner ) ) {
+			$store = $this->ports['removal_store'] ?? Free_Library_Source_Composition::removal_store();
+			if ( is_object( $store ) && method_exists( $store, 'discard' ) ) {
+				$store->discard( $source_id, $actor );
+			} elseif ( is_object( $store ) && method_exists( $store, 'mark' ) ) {
+				$store->mark( $source_id, $actor );
+			}
+			return array(
+				'state'  => 'error',
+				'code'   => 'create_failed',
+				'reason' => 'owner',
+			);
+		}
 		$this->uploads()->taken( $upload, $source_id );
 		// Without a job the screen shows the import as stopped, and it can be taken up again.
 		$this->queue( $source_id, (int) $created['source']['configuration_generation'] );
@@ -467,6 +488,15 @@ final class Free_Library_Catalogue_Import_Service {
 		} catch ( Throwable $exception ) {
 			return null;
 		}
+	}
+
+	/**
+	 * Whether an account may own a source: it may add books of its own.
+	 *
+	 * @param int $owner Account.
+	 */
+	private function may_own( int $owner ): bool {
+		return get_userdata( $owner ) && Free_Library_Source_Owners::may_own( $owner );
 	}
 
 	/**

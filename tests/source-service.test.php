@@ -17,6 +17,33 @@ function get_transient(string $key): mixed {
     return false;
 }
 
+$GLOBALS['source_service_options'] = array();
+$GLOBALS['source_service_users']   = array(7 => (object) array('ID' => 7, 'display_name' => 'Administrator'), 6 => (object) array('ID' => 6, 'display_name' => 'Contributor'), 5 => (object) array('ID' => 5, 'display_name' => 'Reader'));
+function get_option(string $name, mixed $fallback = false): mixed {
+    return array_key_exists($name, $GLOBALS['source_service_options']) ? $GLOBALS['source_service_options'][$name] : $fallback;
+}
+function update_option(string $name, mixed $value, mixed $autoload = null): bool {
+    if (($GLOBALS['source_service_option_refuse'] ?? false) && 'free_library_source_owners' === $name) {
+        return false;
+    }
+    $GLOBALS['source_service_options'][$name] = $value;
+    return true;
+}
+function delete_option(string $name): bool {
+    unset($GLOBALS['source_service_options'][$name]);
+    return true;
+}
+function get_userdata(int $user): object|false {
+    return $GLOBALS['source_service_users'][$user] ?? false;
+}
+function user_can(int $user, string $capability): bool {
+    if (isset($GLOBALS['source_service_caps'][$user])) {
+        return in_array($capability, $GLOBALS['source_service_caps'][$user], true);
+    }
+    return 7 === $user && in_array($capability, array('manage_options', 'free_library_manage_sources', 'edit_posts', 'edit_others_posts'), true);
+}
+$GLOBALS['source_service_caps'] = array(6 => array('edit_posts'));
+
 function source_service_remove_tree(string $path): void {
     if (is_dir($path) && !is_link($path)) {
         chmod($path, 0700);
@@ -175,7 +202,8 @@ source_service_assert($is('never_scanned') === $activity(), 'No session is never
 $scans->add($inner, 'completed', array('examined_count' => 2649, 'observed_count' => 2593, 'finding_count' => 56));
 $entry = $service->source($inner)['source'];
 source_service_assert(
-    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links', 'import', 'every', 'next_scan', 'copying') === array_keys($entry)
+    array('source_id', 'label', 'owner', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links', 'import', 'every', 'next_scan', 'copying') === array_keys($entry)
+    && null === $entry['owner']
     && null === $entry['copying']
     && null === $entry['import']
     && 'local_mount' === $entry['kind'] && 'ready' === $entry['answer'] && null === $entry['service'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
@@ -625,6 +653,49 @@ $copying->fields[$folder] = null;
 $copying->asked = array();
 source_service_assert('ok' === $copies->remove(7, $folder, 15)['state'] && in_array("forget {$folder}", $copying->asked, true), 'Marking a source for removal ends its run.');
 source_service_assert(null === $copies->source($folder)['source']['copying'] && 'being_removed' === $code($copies->copy_files(7, $folder)) && 'being_removed' === $code($copies->stop_copying(7, $folder)), 'A leaving source copies nothing.');
+
+// Sources that belong to an account: who may have one, who may change it, and what the entry says.
+$owner_registry = new Source_Fake_Registry();
+$owner_removals = new Source_Fake_Removal_Store($owner_registry);
+$owned = new Free_Library_Source_Service(array(
+    'roots_reader' => $roots,
+    'source_registry' => $owner_registry,
+    'scan_store' => new Source_Fake_Scan_Store(),
+    'job_store' => new Source_Fake_Job_Store(),
+    'analysis_store' => new Source_Fake_Analysis_Store(),
+    'proposal_store' => new Source_Fake_Proposal_Store(),
+    'reconciliation_store' => new Source_Fake_Reconciliation_Store(),
+    'removal_store' => $owner_removals,
+    'lookup_store' => new Source_Fake_Lookup_Store(),
+    'lock' => $lock,
+    'may' => $ports['may'],
+    'wake' => static function (): void {},
+    'sleeper' => static function (): void {},
+));
+$GLOBALS['source_service_options'] = array();
+source_service_assert('owner' === $code($owned->add(7, 'library', 'Music', 'Music', 6)) && array() === $owner_registry->sources, 'A source cannot belong to somebody while own books are switched off.');
+$GLOBALS['source_service_options']['free_library_own_works'] = 'on';
+source_service_assert('owner' === $code($owned->add(7, 'library', 'Music', 'Music', 5)) && 'owner' === $code($owned->add(7, 'library', 'Music', 'Music', 99)) && array() === $owner_registry->sources, 'A reader and a missing account may not own a source.');
+$made = $owned->add(7, 'library', 'Music', 'Music', 6);
+$owned_id = $made['source_id'] ?? '';
+source_service_assert('ok' === ($made['state'] ?? null) && array(6) === array(($GLOBALS['source_service_options']['free_library_source_owners'][$owned_id] ?? null)) && array('id' => 6, 'name' => 'Contributor') === $owned->source($owned_id)['source']['owner'] && array('id' => 6, 'name' => 'Contributor') === $owned->sources()['sources'][0]['owner'], 'Adding a source with an owner keeps it in the option and gives the owner in the entry.');
+source_service_assert('forbidden' === $code($owned->set_owner(6, $owned_id, 7)) && 'invalid_request' === $code($owned->set_owner(7, 'x', 7)) && 'invalid_request' === $code($owned->set_owner(7, $owned_id, -1)) && 'not_found' === $code($owned->set_owner(7, '123e4567-e89b-42d3-a456-999999999999', 7)), 'Only an administrator sets an owner, on an existing source, to a number that is no account.');
+source_service_assert('owner' === $code($owned->set_owner(7, $owned_id, 5)) && 'owner' === $code($owned->set_owner(7, $owned_id, 99)) && 6 === $GLOBALS['source_service_options']['free_library_source_owners'][$owned_id], 'The new owner must be an account that may own.');
+source_service_assert('ok' === $owned->set_owner(7, $owned_id, 6)['state'] && 'ok' === $owned->set_owner(7, $owned_id, 7)['state'] && 7 === $owned->source($owned_id)['source']['owner']['id'] && 'ok' === $owned->set_owner(7, $owned_id, 6)['state'], 'An owner can be set and set back, and the same owner changes nothing.');
+$owner_removals->has_work = true;
+source_service_assert('owner_fixed' === $code($owned->set_owner(7, $owned_id, 7)) && 'owner_fixed' === $code($owned->set_owner(7, $owned_id, 0)) && 6 === $GLOBALS['source_service_options']['free_library_source_owners'][$owned_id], 'After a work has come the owner stays.');
+unset($GLOBALS['source_service_users'][6]);
+source_service_assert(array('id' => 6, 'name' => '') === $owned->source($owned_id)['source']['owner'] && 'ok' === $owned->set_owner(7, $owned_id, 7)['state'] && 7 === $owned->source($owned_id)['source']['owner']['id'], 'When the owner account is gone the entry says so and the owner can be set anew.');
+$GLOBALS['source_service_users'][6] = (object) array('ID' => 6, 'display_name' => 'Contributor');
+$owner_removals->has_work = false;
+$GLOBALS['source_service_option_refuse'] = true;
+source_service_assert(array('state' => 'error', 'code' => 'update_failed', 'reason' => 'owner') === $owned->set_owner(7, $owned_id, 6) && 7 === $GLOBALS['source_service_options']['free_library_source_owners'][$owned_id], 'An option that cannot be written leaves the owner as it was.');
+$count = count($owner_registry->sources);
+$failed = $owned->add(7, 'library', 'Books', 'Owned fail', 6);
+source_service_assert('create_failed' === $code($failed) && 'owner' === ($failed['reason'] ?? null) && $count === count($owner_registry->sources) && array(array(end($owner_removals->discarded)[0], 7)) === array_slice($owner_removals->discarded, -1) && !isset($GLOBALS['source_service_options']['free_library_source_owners'][end($owner_removals->discarded)[0]]), 'A source whose owner cannot be kept is thrown away, not left as everybody\'s.');
+$GLOBALS['source_service_option_refuse'] = false;
+source_service_assert('ok' === $owned->set_owner(7, $owned_id, 0)['state'] && null === $owned->source($owned_id)['source']['owner'] && !isset($GLOBALS['source_service_options']['free_library_source_owners'][$owned_id]), 'Owner 0 makes the source everybody\'s again.');
+$GLOBALS['source_service_options'] = array();
 
 source_service_remove_tree($temp);
 fwrite(STDOUT, "PASS: source service\n");

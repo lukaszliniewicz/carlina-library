@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.200",
   "locale": "hu_HU",
-  "po_sha256": "3fea489af72fa6e51558cebe8d1ba07d6dca2f84ef6c75ac9105902a3fc7ab24",
+  "po_sha256": "a7a42a9e744accfb3255d06c5c77cf624c0e32999c6a16cbc8272b02b875d612",
   "nplurals": 2,
   "entries": [
     {
@@ -1738,6 +1738,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "074e6ad547",
+      "msgctxt": null,
+      "msgid": "This is a part of another item. Choose who sees the whole.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Ez egy másik elem része. Válassza ki, ki látja az egészet.",
+      "msgstr_plural": null
+    },
+    {
       "id": "075c8b96d5",
       "msgctxt": null,
       "msgid": "The book's contributors could not be matched safely. Retry, or add the book manually.",
@@ -2200,6 +2213,19 @@
         "php-format"
       ],
       "msgstr": "Válasszon ehhez olyan szerepkört, amely létezik ezen a webhelyen: „%s”.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "09e2e4044d",
+      "msgctxt": null,
+      "msgid": "Also people without an account, and search engines.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A fiókkal nem rendelkezők és a keresőmotorok is.",
       "msgstr_plural": null
     },
     {
@@ -3051,6 +3077,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0d6d383161",
+      "msgctxt": null,
+      "msgid": "You cannot choose this for this item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Ezt ennél az elemnél nem választhatja.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0d709b0749",
       "msgctxt": null,
       "msgid": "The same in both: %s",
@@ -3482,6 +3521,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0f18f584d6",
+      "msgctxt": null,
+      "msgid": "Who sees this item is decided by the group, the course or the recommendation it belongs to.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Hogy ki látja ezt az elemet, azt a csoport, a kurzus vagy az ajánlás határozza meg, amelyhez tartozik.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0f2daf287a",
       "msgctxt": null,
       "msgid": "Readers see this in the search and on the pages of people. Every change is saved at once; you need not publish the contents again.",
@@ -3583,6 +3635,47 @@
       ],
       "flags": [],
       "msgstr": "Webinárok",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0fc1696c6e",
+      "msgctxt": null,
+      "msgid": "Everything I can read",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Minden, amit olvashatok",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0fd8abc260",
+      "msgctxt": null,
+      "msgid": "Shared with me",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Velem megosztva",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0fe12a8bd7",
+      "msgctxt": null,
+      "msgid": "%s, and whoever has the link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/KeptBadge.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s, és bárki, akinél megvan a link",
       "msgstr_plural": null
     },
     {
@@ -5676,6 +5769,23 @@
       ],
       "flags": [],
       "msgstr": "Szerepköre: szerkesztő (%s).",
+      "msgstr_plural": null
+    },
+    {
+      "id": "19dd2d1c11",
+      "msgctxt": null,
+      "msgid": "Who sees “%s”?",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of a work."
+      ],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ki látja ezt: „%s”?",
       "msgstr_plural": null
     },
     {
@@ -13601,6 +13711,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3d0218751a",
+      "msgctxt": null,
+      "msgid": "Everybody in this library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mindenki ebben a könyvtárban",
+      "msgstr_plural": null
+    },
+    {
       "id": "3d0341c514",
       "msgctxt": null,
       "msgid": "The archived subtitle does not match its recorded digest.",
@@ -14887,6 +15010,21 @@
       ],
       "flags": [],
       "msgstr": "Elemszerkesztő betöltése…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "42d4a3b9d9",
+      "msgctxt": null,
+      "msgid": "Everybody's",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx",
+        "src/components/manage/sources/WhoseBooks.tsx",
+        "src/components/people/PrivateWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mindenkié",
       "msgstr_plural": null
     },
     {
@@ -16393,6 +16531,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "497bbf448b",
+      "msgctxt": null,
+      "msgid": "%s and whoever has the link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s, valamint bárkivel, akinél megvan a link",
+      "msgstr_plural": null
+    },
+    {
       "id": "497cb45e68",
       "msgctxt": null,
       "msgid": "Audio recordings, music, or speech.",
@@ -17374,6 +17527,19 @@
       ],
       "flags": [],
       "msgstr": "Esemény",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4e1f8e38c9",
+      "msgctxt": null,
+      "msgid": "This item has too many parts to change them in one go.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Ennek az elemnek túl sok része van ahhoz, hogy egyszerre módosítsa őket.",
       "msgstr_plural": null
     },
     {
@@ -19242,6 +19408,20 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült törölni a mentett olvasási elemeket.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "56da11b999",
+      "msgctxt": null,
+      "msgid": "The database could not say. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-private-works.php",
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Az adatbázis nem válaszolt. Próbálja újra.",
       "msgstr_plural": null
     },
     {
@@ -21691,6 +21871,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "61ed9b6338",
+      "msgctxt": null,
+      "msgid": "Everybody who has an account here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mindenki, akinek itt fiókja van.",
+      "msgstr_plural": null
+    },
+    {
       "id": "61ee5ad903",
       "msgctxt": null,
       "msgid": "Item \"%s\" cannot be auxiliary. Auxiliary items must be of auxiliary type (e.g. Handout).",
@@ -22655,6 +22848,19 @@
       ]
     },
     {
+      "id": "65e7af5514",
+      "msgctxt": null,
+      "msgid": "Publish this item first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Először tegye közzé ezt az elemet.",
+      "msgstr_plural": null
+    },
+    {
       "id": "65eae97569",
       "msgctxt": null,
       "msgid": "Reader controls",
@@ -23412,6 +23618,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "69ba742adb",
+      "msgctxt": null,
+      "msgid": "My own",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sajátjaim",
+      "msgstr_plural": null
+    },
+    {
       "id": "69bbafb1e6",
       "msgctxt": null,
       "msgid": "used on %s",
@@ -23916,6 +24135,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6be2734738",
+      "msgctxt": null,
+      "msgid": "Everybody on the internet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mindenki az interneten",
+      "msgstr_plural": null
+    },
+    {
       "id": "6bfcb86dba",
       "msgctxt": null,
       "msgid": "Keep published",
@@ -24263,6 +24495,19 @@
       ],
       "flags": [],
       "msgstr": "A fordítás forrása érvénytelen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6d2f0adc42",
+      "msgctxt": null,
+      "msgid": "Choose at least one person.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Válasszon legalább egy személyt.",
       "msgstr_plural": null
     },
     {
@@ -25161,6 +25406,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "719dfedac4",
+      "msgctxt": null,
+      "msgid": "“%1$s”, shared with %2$d person",
+      "msgid_plural": "“%1$s”, shared with %2$d people",
+      "comments": [
+        "translators: 1: name of a collection. 2: number of people."
+      ],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "„%1$s”, megosztva %2$d személlyel",
+        "„%1$s”, megosztva %2$d személlyel"
+      ]
+    },
+    {
       "id": "719e062d61",
       "msgctxt": null,
       "msgid": "This font could not be loaded. Please choose another font.",
@@ -25646,6 +25911,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "7348a351fb",
+      "msgctxt": null,
+      "msgid": "Whose books",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx",
+        "src/components/manage/sources/WhoseBooks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kinek a könyvei",
+      "msgstr_plural": null
+    },
+    {
       "id": "734a6930c0",
       "msgctxt": null,
       "msgid": "A valid staged media version is required.",
@@ -25789,6 +26068,19 @@
       ],
       "flags": [],
       "msgstr": "Feltöltés a YouTube-ra (streamelés)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "73d96d9161",
+      "msgctxt": null,
+      "msgid": "Who sees this could not be read. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/audience.ts"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült lekérdezni, hogy ki látja ezt. Próbálja újra.",
       "msgstr_plural": null
     },
     {
@@ -27287,6 +27579,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7ab52fa1ab",
+      "msgctxt": null,
+      "msgid": "This could not be changed. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/audience.ts"
+      ],
+      "flags": [],
+      "msgstr": "Ezt nem sikerült módosítani. Próbálja újra.",
+      "msgstr_plural": null
+    },
+    {
       "id": "7acb3c9cc3",
       "msgctxt": null,
       "msgid": "The media deletion request could not be committed.",
@@ -27870,6 +28175,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7d06175ee1",
+      "msgctxt": null,
+      "msgid": "Who sees this work is changed for all of it at once, under “Who sees it?”.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-own-works.php"
+      ],
+      "flags": [],
+      "msgstr": "Hogy ki látja ezt a művet, azt az egészre egyszerre lehet módosítani, a „Ki látja?” kérdésnél.",
+      "msgstr_plural": null
+    },
+    {
       "id": "7d1deee967",
       "msgctxt": null,
       "msgid": "For this visit only. Browser storage is unavailable.",
@@ -28031,6 +28349,26 @@
       "flags": [],
       "msgstr": "Személyek",
       "msgstr_plural": null
+    },
+    {
+      "id": "7dc5e23220",
+      "msgctxt": null,
+      "msgid": "You and %d person",
+      "msgid_plural": "You and %d people",
+      "comments": [
+        "translators: %d: with how many other people a work is shared."
+      ],
+      "files": [
+        "src/components/KeptBadge.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "Ön és %d személy",
+        "Ön és %d személy"
+      ]
     },
     {
       "id": "7dd1f73be7",
@@ -28281,6 +28619,19 @@
       ],
       "flags": [],
       "msgstr": "Átmásolás a Könyvtárba",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7eb5993ea3",
+      "msgctxt": null,
+      "msgid": "One of these people has no account here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "E személyek egyikének nincs itt fiókja.",
       "msgstr_plural": null
     },
     {
@@ -29996,6 +30347,23 @@
       ],
       "flags": [],
       "msgstr": "A helymeghatározónak érvényes JSON-nak kell lennie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "869fb28df7",
+      "msgctxt": null,
+      "msgid": "“%s”, for whoever has the link",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a collection."
+      ],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "„%s”, bárkinek, akinél megvan a link",
       "msgstr_plural": null
     },
     {
@@ -33194,6 +33562,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9522d45f82",
+      "msgctxt": null,
+      "msgid": "This item was changed in the meantime. Look at it again, then choose.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Ez az elem időközben megváltozott. Nézze meg újra, majd válasszon.",
+      "msgstr_plural": null
+    },
+    {
       "id": "9557d3f337",
       "msgctxt": null,
       "msgid": "This text cannot be confirmed as it is.",
@@ -35013,6 +35394,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9d7e8fbeed",
+      "msgctxt": null,
+      "msgid": "Saving this form leaves alone who sees the item. That is changed separately, and at once.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OwnAudience.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az űrlap mentése nem változtat azon, hogy ki látja az elemet. Az külön módosítható, és azonnal érvényes.",
+      "msgstr_plural": null
+    },
+    {
       "id": "9da7f76bc8",
       "msgctxt": null,
       "msgid": "Books",
@@ -35983,6 +36377,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "a1d9eddabe",
+      "msgctxt": null,
+      "msgid": "People have no books of their own in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-private-works.php",
+        "free-library/includes/services/class-free-library-work-audience.php"
+      ],
+      "flags": [],
+      "msgstr": "Ebben a könyvtárban senkinek nincsenek saját könyvei.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a1e8561ecf",
       "msgctxt": null,
       "msgid": "Select Cover Image",
@@ -36295,6 +36703,19 @@
       ],
       "flags": [],
       "msgstr": "A böngészője nem támogatja a video elemet.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a302f6fd6e",
+      "msgctxt": null,
+      "msgid": "Nobody shares a book with you at present.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Jelenleg senki sem oszt meg Önnel könyvet.",
       "msgstr_plural": null
     },
     {
@@ -39088,6 +39509,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "af2542db2e",
+      "msgctxt": null,
+      "msgid": "There are no books for everybody yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Még nincsenek mindenkinek szóló könyvek.",
+      "msgstr_plural": null
+    },
+    {
       "id": "af2f83cf1e",
       "msgctxt": null,
       "msgid": "High contrast and fewer screen updates. Library only.",
@@ -40157,7 +40591,9 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/core/class-free-library-share-notification-presentation.php"
+        "free-library/includes/core/class-free-library-share-notification-presentation.php",
+        "free-library/includes/core/class-free-library-shared-page.php",
+        "src/components/KeptBadge.tsx"
       ],
       "flags": [],
       "msgstr": "Megosztva Önnel",
@@ -40466,6 +40902,23 @@
       ],
       "flags": [],
       "msgstr": "Mentett olvasási jegyzet",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b56ff18a4c",
+      "msgctxt": null,
+      "msgid": "Saved, but nobody else sees it yet. %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: what went wrong."
+      ],
+      "files": [
+        "src/components/form/useItemSave.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Mentve, de egyelőre senki más nem látja. %s",
       "msgstr_plural": null
     },
     {
@@ -42161,6 +42614,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "bdc0857b99",
+      "msgctxt": null,
+      "msgid": "Only me",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Csak én",
+      "msgstr_plural": null
+    },
+    {
       "id": "bdc9043f40",
       "msgctxt": null,
       "msgid": "Share notifications sent by the account were anonymised and notifications addressed to it were deleted.",
@@ -42609,6 +43075,19 @@
       ],
       "flags": [],
       "msgstr": "A köteg beküldéséhez jelenlegi bérlet szükséges.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c080649df6",
+      "msgctxt": null,
+      "msgid": "Only you",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/KeptBadge.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Csak Ön",
       "msgstr_plural": null
     },
     {
@@ -44242,6 +44721,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c7f0cb494a",
+      "msgctxt": null,
+      "msgid": "You keep no books of your own here yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/browse/WhoseWorks.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Önnek még nincsenek itt saját könyvei.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c7f8abb42a",
       "msgctxt": null,
       "msgid": "Uploaded by %1$s on %2$s.",
@@ -44352,6 +44844,19 @@
       ],
       "flags": [],
       "msgstr": "A gyűjtemény elemei",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c861434a2a",
+      "msgctxt": null,
+      "msgid": "This is a part. Whoever sees the whole sees it too.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OwnAudience.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez egy rész. Aki az egészet látja, ezt is látja.",
       "msgstr_plural": null
     },
     {
@@ -46543,6 +47048,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "d2a8c3e15d",
+      "msgctxt": null,
+      "msgid": "Its %d part goes along.",
+      "msgid_plural": "Its %d parts go along.",
+      "comments": [
+        "translators: %d: number of parts of a work."
+      ],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "Ez a(z) %d részére is vonatkozik.",
+        "Ez a(z) %d részére is vonatkozik."
+      ]
+    },
+    {
       "id": "d2ab5d46fe",
       "msgctxt": null,
       "msgid": "Delete selected",
@@ -48393,6 +48918,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "da924fe3ae",
+      "msgctxt": null,
+      "msgid": "People I choose",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az általam választottak",
+      "msgstr_plural": null
+    },
+    {
       "id": "da949bb03a",
       "msgctxt": null,
       "msgid": "Nothing saved in this book yet. Select text to highlight it, or use Bookmark and Note.",
@@ -48852,6 +49390,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "dcc84ffb84",
+      "msgctxt": null,
+      "msgid": "Who sees it?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OwnAudience.tsx",
+        "src/components/ItemCardActions.tsx",
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ki látja?",
+      "msgstr_plural": null
+    },
+    {
       "id": "dcd1d5223f",
       "msgctxt": null,
       "msgid": "Name",
@@ -49002,6 +49555,21 @@
       ],
       "flags": [],
       "msgstr": "A gyűjtemény megnyitása",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dd2888a3e1",
+      "msgctxt": null,
+      "msgid": "From %s",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/KeptBadge.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Tulajdonos: %s",
       "msgstr_plural": null
     },
     {
@@ -49391,6 +49959,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült menteni, hol tart. A mentést újra megpróbáljuk.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "df94e47adc",
+      "msgctxt": null,
+      "msgid": "They can read it. They cannot change it or pass it on here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Olvashatják. Nem módosíthatják, és itt nem adhatják tovább.",
       "msgstr_plural": null
     },
     {
@@ -53303,6 +53884,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f1bb71ecdd",
+      "msgctxt": null,
+      "msgid": "People who can read it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Akik olvashatják",
+      "msgstr_plural": null
+    },
+    {
       "id": "f1d2344f00",
       "msgctxt": null,
       "msgid": "Supply only a positive integer expected_revision.",
@@ -53326,6 +53920,19 @@
       ],
       "flags": [],
       "msgstr": "Még nincsenek hivatkozások.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f1de4a8b41",
+      "msgctxt": null,
+      "msgid": "Nobody else finds it here, librarians included. An administrator could let themselves in, and you would see their name.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/AudienceChoice.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Senki más nem találja meg itt, a könyvtárosok sem. Egy adminisztrátor hozzáférést adhat magának, de akkor Ön látja a nevét.",
       "msgstr_plural": null
     },
     {
@@ -54362,6 +54969,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f729c9b323",
+      "msgctxt": null,
+      "msgid": "It stands on collections of yours that others can open, so they find it there:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/sharing/WhoSeesDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Olyan gyűjteményeiben szerepel, amelyeket mások is megnyithatnak, így ott megtalálják:",
+      "msgstr_plural": null
+    },
+    {
       "id": "f72a4d45cd",
       "msgctxt": null,
       "msgid": "Subtitle text is not valid UTF-8.",
@@ -55340,6 +55960,19 @@
         "%d munkacsomag készül.",
         "%d munkacsomag készül."
       ]
+    },
+    {
+      "id": "fb165d9f08",
+      "msgctxt": null,
+      "msgid": "Saved as a draft, which only you see. Choose who else sees it once it is published.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/useItemSave.ts"
+      ],
+      "flags": [],
+      "msgstr": "Piszkozatként mentve, amelyet csak Ön lát. A közzététel után válassza ki, ki látja még.",
+      "msgstr_plural": null
     },
     {
       "id": "fb1fb2c84f",

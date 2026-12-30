@@ -26,10 +26,10 @@ final class Free_Library_Setup_Run {
 	const FIELDS = array( 'type', 'name', 'summary', 'audience', 'page', 'roles' );
 
 	/** The kinds of library that can be set up; the host-managed one is not among them. */
-	const TYPES = array( 'personal_vault', 'private_circle', 'personal_publisher', 'organization_library' );
+	const TYPES = array( 'personal_vault', 'private_circle', 'family_library', 'personal_publisher', 'organization_library' );
 
 	/** The kinds whose summary may be left out. */
-	const SUMMARY_OPTIONAL = array( 'personal_vault', 'private_circle' );
+	const SUMMARY_OPTIONAL = array( 'personal_vault', 'private_circle', 'family_library' );
 
 	/** Who can see the library, as catalogue and access visibility. */
 	const AUDIENCES = array(

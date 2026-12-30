@@ -33,6 +33,8 @@ import type { CopiedFile } from './form/useCopyIntoLibrary';
 import type { PublishedEdition, ReaderOfferCommit } from './form/useFileReaderOffer';
 import TaxonomyStep from './wizard/TaxonomyStep';
 import ReviewStep from './wizard/ReviewStep';
+import OwnAudience from './form/OwnAudience';
+import { readChoices, type Audience, type AudiencePerson } from './sharing/audience';
 import Icon from './Icon';
 import ItemLocalizationPanel from './form/ItemLocalizationPanel';
 import TranslationBibliographyPanel from './translation/TranslationBibliographyPanel';
@@ -171,6 +173,8 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
     const [mappingError, setMappingError] = useState<typeof initialSnapshot>(null);
     const parsedTargetCollectionId = targetCollectionId ? parseInt(targetCollectionId, 10) : 0;
     const isForcedPrivate = parsedTargetCollectionId > 0;
+    const [audience, setAudience] = useState<Audience>('me');
+    const [audiencePeople, setAudiencePeople] = useState<readonly AudiencePerson[]>([]);
 
     // --- State ---
     const [step, setStep] = useState(typeSlugParam ? 1 : 0);
@@ -277,6 +281,16 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
     });
     const issuePeriodical = isEditMode ? null : (issue?.periodical ?? null);
     const [savedIssue, setSavedIssue] = useState<SavedIssue | null>(null);
+    const ownChoices = readChoices(settings.own_work_choices);
+    // Where people have books of their own, one question takes the place of the settings for visibility.
+    const asksAudience =
+        settings.own_works === true &&
+        !isForcedPrivate &&
+        !formData.is_recommendation &&
+        (isEditMode || ownChoices.length > 0);
+    // Without somebody chosen it stays with its owner, which the question shows as well.
+    const askedAudience = audience === 'people' && audiencePeople.length === 0 ? 'me' : audience;
+    const isPart = Number(formData.parent_id) > 0;
     const {
         isLoading,
         saveConflict,
@@ -318,6 +332,9 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
         confirm,
         navigate,
         onSaveCommitted: clearDirty,
+        own: asksAudience
+            ? { audience: isPart ? 'me' : askedAudience, people: audiencePeople }
+            : null,
         onIssueSaved: issuePeriodical
             ? (saved) =>
                   setSavedIssue({
@@ -1079,6 +1096,21 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                             formData={formData}
                             setFormData={handleFormDataChange}
                             isForcedPrivate={isForcedPrivate}
+                            audience={
+                                asksAudience && (
+                                    <OwnAudience
+                                        itemId={isEditMode ? Number(id) : null}
+                                        title={formData.title}
+                                        isPart={isPart}
+                                        choices={ownChoices}
+                                        audience={audience}
+                                        onAudience={setAudience}
+                                        people={audiencePeople}
+                                        onPeople={setAudiencePeople}
+                                        onRevision={setLoadedRevision}
+                                    />
+                                )
+                            }
                         />
                     </>
                 )}
@@ -1151,7 +1183,9 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                                     ? __('Saving...', 'free-library')
                                     : isEditMode
                                       ? __('Update', 'free-library')
-                                      : __('Publish', 'free-library')}
+                                      : asksAudience
+                                        ? __('Save', 'free-library')
+                                        : __('Publish', 'free-library')}
                             </button>
                         </>
                     )}

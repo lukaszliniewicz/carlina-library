@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 if ( ! class_exists( 'Free_Library_Item_Input' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-item-input.php';
 }
@@ -715,7 +717,17 @@ class Free_Library_Item_Command_Service {
 		if ( is_wp_error( $targets ) ) {
 			return $targets;
 		}
-		$actor_id      = (int) $actor_id;
+		$actor_id = (int) $actor_id;
+		// Shelves that somebody else keeps private are not there for whoever asks, and stay as they are (ADR-0226).
+		$untouched = array();
+		foreach ( 'collections' === $family && Free_Library_Own_Works::are_kept() ? $collection_rows ?? array() : array() as $id => $collection ) {
+			if ( Free_Library_Own_Works::is_anothers( $collection, $actor_id ) ) {
+				$untouched[] = (int) $id;
+			}
+		}
+		if ( 'collections' === $family && array_intersect( $untouched, array_map( 'intval', $normalized['values'] ) ) ) {
+			return self::relation_target_error( 'item_command_relation_target_not_found', __( 'A requested relation target does not exist.', 'free-library' ) );
+		}
 		$current_map   = $current['map'];
 		$current_order = $current['order'];
 		$desired_map   = $current_map;
@@ -794,7 +806,7 @@ class Free_Library_Item_Command_Service {
 		} else {
 			$input_ids = array_map( 'intval', $normalized['values'] );
 			if ( 'replace' === $normalized['mode'] ) {
-				$desired_order = $input_ids;
+				$desired_order = array_merge( $input_ids, array_values( array_intersect( $current_order, $untouched ) ) );
 			} elseif ( 'add' === $normalized['mode'] ) {
 				foreach ( $input_ids as $id ) {
 					if ( ! in_array( $id, $desired_order, true ) ) {
@@ -1017,11 +1029,12 @@ class Free_Library_Item_Command_Service {
 		if ( empty( $ids ) ) {
 			return array();
 		}
+		$private      = Free_Library_Own_Works::are_kept() ? ', visibility' : '';
 		$table        = Free_Library_Database::instance()->get_table_name( 'collections' );
 		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 		$suffix       = $for_update ? ' FOR UPDATE' : '';
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only generated integer placeholders and a closed lock suffix are interpolated; the canonical table and sorted IDs are prepared.
-		$rows = $this->wpdb_get_results( $wpdb->prepare( "SELECT id, author_id, bp_group_id FROM %i WHERE id IN ({$placeholders}) ORDER BY id ASC{$suffix}", array_merge( array( $table ), $ids ) ) );
+		$rows = $this->wpdb_get_results( $wpdb->prepare( "SELECT id, author_id, bp_group_id{$private} FROM %i WHERE id IN ({$placeholders}) ORDER BY id ASC{$suffix}", array_merge( array( $table ), $ids ) ) );
 		if ( is_wp_error( $rows ) ) {
 			return $rows;
 		}
@@ -1043,7 +1056,7 @@ class Free_Library_Item_Command_Service {
 				'id'          => $id,
 				'author_id'   => $author_id,
 				'bp_group_id' => $group_id,
-			);
+			) + ( '' === $private ? array() : array( 'visibility' => (string) ( $row->visibility ?? '' ) ) );
 		}
 		return $map;
 	}
@@ -1281,7 +1294,7 @@ class Free_Library_Item_Command_Service {
 	 * @return bool Whether the actor may add the item to another collection.
 	 */
 	private function item_collection_authorized( $row, array $current_collections, $actor_id ) {
-		if ( function_exists( 'free_library_is_editor_or_admin' ) && free_library_is_editor_or_admin( $actor_id ) ) {
+		if ( function_exists( 'free_library_is_editor_or_admin' ) && free_library_is_editor_or_admin( $actor_id ) && ! Free_Library_Own_Works::is_anothers( $row, (int) $actor_id ) ) {
 			return true;
 		}
 		if ( (int) ( $row->author_id ?? 0 ) === (int) $actor_id ) {
@@ -1314,7 +1327,7 @@ class Free_Library_Item_Command_Service {
 	 * @return bool Whether the actor may change the collection relationship.
 	 */
 	private function collection_authorized( array $collection, $actor_id ) {
-		if ( function_exists( 'free_library_is_editor_or_admin' ) && free_library_is_editor_or_admin( $actor_id ) ) {
+		if ( function_exists( 'free_library_is_editor_or_admin' ) && free_library_is_editor_or_admin( $actor_id ) && ! Free_Library_Own_Works::is_anothers( $collection, (int) $actor_id ) ) {
 			return true;
 		}
 		if ( function_exists( 'free_library_user_can_manage_collection' ) ) {
@@ -1347,6 +1360,12 @@ class Free_Library_Item_Command_Service {
 			'is_recommendation' => ! empty( $row->is_recommendation ),
 			'extra_data'        => $row->extra_data ?? null,
 		);
+		if ( $visibility !== $stored['visibility'] ) {
+			$settled = Free_Library_Own_Works::visibility_change( $row, (int) $actor_id );
+			if ( is_wp_error( $settled ) ) {
+				return $settled;
+			}
+		}
 		$effective            = $stored;
 		$effective['visibility'] = $visibility;
 		$allowed = Free_Library_Policy_Service::assert_item_publication_write( $effective, $stored, $actor_id );

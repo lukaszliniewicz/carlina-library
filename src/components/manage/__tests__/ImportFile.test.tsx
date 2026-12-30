@@ -54,6 +54,7 @@ const none = {
 const imported = (changes: Partial<Source> = {}): Source => ({
     source_id: 'list',
     label: 'My books',
+    owner: null,
     kind: 'catalogue_file',
     place: null,
     enabled: true,

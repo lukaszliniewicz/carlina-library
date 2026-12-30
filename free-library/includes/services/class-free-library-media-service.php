@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
 if ( ! class_exists( 'Free_Library_Media_Storage_Migration' ) ) {
 	require_once __DIR__ . '/class-free-library-media-storage-migration.php';
@@ -142,7 +143,9 @@ class Free_Library_Media_Service {
 
 		// Editors retain the established Library bypass. They should not
 		// need the optional LMS host merely to claim an ordinary version.
-		if ( free_library_is_editor_or_admin() ) {
+		// Yet not for the files of a work that somebody else keeps private.
+		$kept = $is_foreign_reference && Free_Library_Own_Works::are_kept() && Free_Library_Own_Works::is_anothers( free_library_get_item_for_permissions( (int) $existing->item_id ), (int) $current_user );
+		if ( ! $kept && free_library_is_editor_or_admin() ) {
 			return true;
 		}
 
@@ -155,6 +158,10 @@ class Free_Library_Media_Service {
 		}
 		if ( $lms_claim_allowed ) {
 			return true;
+		}
+		// To whoever may take the file of any other work, a refusal would say that there is one more.
+		if ( $kept && free_library_is_editor_or_admin() ) {
+			return new WP_Error( 'media_version_not_found', __( 'The requested media version no longer exists.', 'free-library' ), array( 'status' => 404 ) );
 		}
 
 		if ( $is_foreign_staged ) {

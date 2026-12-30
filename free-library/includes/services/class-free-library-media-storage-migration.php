@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_Files' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-files.php';
 }
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 
 /** Manage item storage locks, safety checks, and explicit reconciliation. */
 class Free_Library_Media_Storage_Migration {
@@ -237,9 +238,10 @@ class Free_Library_Media_Storage_Migration {
 	 * @param bool $dry_run Whether to inspect without side effects.
 	 * @param bool $delete_source Compatibility cleanup request only.
 	 * @param bool $sync_external Whether existing provider actions are admitted.
+	 * @param string $as `private` to treat the item as one, before it is made one. Empty for what it is.
 	 * @return array<string,mixed>|WP_Error Finite partial report or admission failure.
 	 */
-	public static function reconcile_item( $item_id, $dry_run = true, $delete_source = false, $sync_external = false ) {
+	public static function reconcile_item( $item_id, $dry_run = true, $delete_source = false, $sync_external = false, string $as = '' ) {
 		global $wpdb;
 		$item_id = (int) $item_id;
 		$item    = self::reconcile_read_row( $item_id, false, false );
@@ -264,7 +266,7 @@ class Free_Library_Media_Storage_Migration {
 			} elseif ( ! empty( $wpdb->last_error ) ) {
 				$result = self::reconcile_failure( true );
 			} else {
-				$result = self::reconcile_item_work( $item_id, (bool) $dry_run, (bool) $sync_external, $stats );
+				$result = self::reconcile_item_work( $item_id, (bool) $dry_run, (bool) $sync_external, $stats, $as );
 			}
 		} catch ( Throwable $error ) {
 			if ( is_array( $stats ) ) {
@@ -297,9 +299,10 @@ class Free_Library_Media_Storage_Migration {
 	 * @param bool                     $dry_run Whether no effects are permitted.
 	 * @param bool                     $sync_external Whether existing provider actions are admitted.
 	 * @param array<string,mixed>|null $stats Partial counters retained on exceptions.
+	 * @param string                   $as `private` to treat the item as one.
 	 * @return array<string,mixed>|WP_Error
 	 */
-	private static function reconcile_item_work( $item_id, $dry_run, $sync_external, &$stats ) {
+	private static function reconcile_item_work( $item_id, $dry_run, $sync_external, &$stats, string $as = '' ) {
 		$item = self::reconcile_read_row( $item_id, false, false );
 		if ( is_wp_error( $item ) ) {
 			return $item;
@@ -307,7 +310,9 @@ class Free_Library_Media_Storage_Migration {
 		if ( ! self::reconcile_item_valid( $item, $item_id ) ) {
 			return self::reconcile_failure( true );
 		}
-		$visibility = $item->visibility;
+		// What is only for the people of a library where they have books of their own stays out of the open folder too (ADR-0226).
+		$closed     = 'private' === $as || ( Free_Library_Own_Works::are_kept() && 'members_only' === ( $item->access_level ?? '' ) );
+		$visibility = $closed ? 'private' : $item->visibility;
 		$selected   = self::reconcile_selected_versions( $item_id, $visibility );
 		if ( is_wp_error( $selected ) ) {
 			return $selected;

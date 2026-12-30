@@ -533,3 +533,32 @@ it.each(['/?type=book', '/?q=paper&search_in=description'])(
         expect(contentsCalls()).toHaveLength(0);
     },
 );
+
+it('offers whose books to list only where people have books of their own', async () => {
+    const asked = async () => {
+        await act(async () => {
+            jest.advanceTimersByTime(400);
+            await Promise.resolve();
+        });
+        return new URLSearchParams(itemCalls().at(-1)?.[0].path.split('?')[1]).get('whose');
+    };
+    await mount(null, '/?whose=mine');
+    expect(host.querySelector('[aria-label="Whose books"]')).toBeNull();
+    expect(await asked()).toBeNull();
+    await act(async () => root.unmount());
+    root = createRoot(host);
+
+    mockSettings = { ...mockSettings, is_logged_in: true, user_id: 7, own_works: true };
+    window.freeLibrarySettings = mockSettings;
+    await mount(null, '/?whose=mine');
+    const pressed = () =>
+        host.querySelector('[aria-label="Whose books"] [aria-pressed="true"]')?.textContent;
+    expect(pressed()).toBe('My own');
+    expect(await asked()).toBe('mine');
+    await act(async () => button('Shared with me').click());
+    expect(host.querySelector('[data-location]')?.textContent).toBe('?whose=shared');
+    expect(await asked()).toBe('shared');
+    await act(async () => button('Everything I can read').click());
+    expect(host.querySelector('[data-location]')?.textContent).toBe('');
+    expect(await asked()).toBeNull();
+});

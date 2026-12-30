@@ -85,7 +85,9 @@ const budgets = {
     // 5,999,000 raw / 1,668,000 gzip.
     // Accounts that are looked after here: adding somebody, their role and password, and the page of one's own
     // account, in lazy chunks; measured 6,028,000 raw / 1,676,000 gzip.
-    total: { raw: 6_120_000, gzip: 1_710_000 },
+    // Books of one's own: who sees a work, what others keep private, whose a source is; measured
+    // 6,135,000 raw / 1,705,000 gzip.
+    total: { raw: 6_230_000, gzip: 1_740_000 },
 };
 
 const measured = (path) => {

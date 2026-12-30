@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 if ( ! class_exists( 'Free_Library_Settings_Lock', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-settings-lock.php';
 }
@@ -54,6 +56,7 @@ final class Free_Library_Settings_Service {
 		'comments'                => 'free_library_comments',
 		'personal_ratings'        => 'free_library_personal_ratings',
 		'accounts_here'           => 'free_library_accounts_here',
+		'own_works'               => 'free_library_own_works',
 		'invitations_enabled'     => 'free_library_invitations_enabled',
 		'video_stream_provider'   => 'free_library_video_stream_provider',
 		'video_archive_provider'  => 'free_library_video_archive_provider',
@@ -451,6 +454,9 @@ final class Free_Library_Settings_Service {
 		$values       = $state['values'];
 		if ( ! self::has_invitations() ) {
 			unset( $values['invitations_enabled'], $values['accounts_here'] );
+			if ( 'on' !== $values['own_works'] ) {
+				unset( $values['own_works'] );
+			}
 		}
 		$raw_secrets  = $state['raw_secrets'];
 		$secret_flags = array();
@@ -562,6 +568,7 @@ final class Free_Library_Settings_Service {
 			'comments'                => Free_Library_Comment_Policy::mode(),
 			'personal_ratings'        => Free_Library_Ratings::are_used() ? 'on' : 'off',
 			'accounts_here'           => class_exists( 'Free_Library_Accounts', false ) && Free_Library_Accounts::are_looked_after() ? 'on' : 'off',
+			'own_works'               => Free_Library_Own_Works::are_kept() ? 'on' : 'off',
 			'invitations_enabled'     => self::truth( get_option( 'free_library_invitations_enabled', false ) ),
 			'video_stream_provider'   => (string) get_option( 'free_library_video_stream_provider', 'youtube' ),
 			'video_archive_provider'  => (string) get_option( 'free_library_video_archive_provider', 'google_drive' ),
@@ -765,7 +772,7 @@ final class Free_Library_Settings_Service {
 		$changes         = $payload['changes'];
 		$allowed_changes = array_merge( array_keys( self::$value_options ), self::$editable_secrets );
 		if ( ! self::has_invitations() ) {
-			$allowed_changes = array_diff( $allowed_changes, array( 'invitations_enabled', 'accounts_here' ) );
+			$allowed_changes = array_diff( $allowed_changes, array( 'invitations_enabled', 'accounts_here' ), Free_Library_Own_Works::are_kept() ? array() : array( 'own_works' ) );
 		}
 		foreach ( $changes as $key => $value ) {
 			if ( ! is_string( $key ) || ! in_array( $key, $allowed_changes, true ) ) {
@@ -842,7 +849,7 @@ final class Free_Library_Settings_Service {
 		if ( 'catalogue_paging' === $key ) {
 			return in_array( $value, array( 'pages', 'scroll' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid value.', 'free-library' ), 400 );
 		}
-		if ( in_array( $key, array( 'personal_ratings', 'accounts_here' ), true ) ) {
+		if ( in_array( $key, array( 'personal_ratings', 'accounts_here', 'own_works' ), true ) ) {
 			return in_array( $value, array( 'on', 'off' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid value.', 'free-library' ), 400 );
 		}
 		if ( 'video_stream_provider' === $key ) {

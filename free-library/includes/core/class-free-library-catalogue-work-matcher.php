@@ -24,9 +24,10 @@ unset( $free_library_class, $free_library_file );
 /**
  * Find the catalogue items that may be the same work as one found in a folder.
  *
- * Reads only. Items of every status, visibility and owner are matched, so the
- * results must not be shown to anyone without checking that they may see each
- * item: that is decided where a match is shown, not where it is found.
+ * Reads only. With no owner named, items of every status, visibility and owner
+ * are matched, so the results must not be shown to anyone without checking that
+ * they may see each item: that is decided where a match is shown, not where it
+ * is found. With an owner named, a private work of somebody else is left out.
  */
 final class Free_Library_Catalogue_Work_Matcher {
 	/** Most works matched in one call. */
@@ -69,9 +70,10 @@ final class Free_Library_Catalogue_Work_Matcher {
 	 * Match works with catalogue items, in at most four queries.
 	 *
 	 * @param list<array<string,mixed>> $works At most MAX_WORKS works, each with fields and file_title.
+	 * @param int|null                  $owner Account whose private works count, 0 for none, or null for every work.
 	 * @return array<int,list<array{item_id:int,reason:string}>>|null Matches by the index of each work, or null when the database fails.
 	 */
-	public function match( array $works ): ?array {
+	public function match( array $works, ?int $owner = null ): ?array {
 		if ( count( $works ) > self::MAX_WORKS ) {
 			return null;
 		}
@@ -94,12 +96,28 @@ final class Free_Library_Catalogue_Work_Matcher {
 		foreach ( array( 'ISBN13:', 'ISBN10:', 'ISBN:', 'ISBN' ) as $label ) {
 			$typed = "REPLACE({$typed}, '{$label}', '')";
 		}
-		if ( ! $this->match_identifiers( 'isbn', $typed, $isbns, $found )
-			|| ! $this->match_identifiers( 'doi', 'LOWER(%s)', $dois, $found )
-			|| ! $this->match_titles( $works, $found ) ) {
+		if ( ! $this->match_identifiers( 'isbn', $typed, $isbns, $found, $owner )
+			|| ! $this->match_identifiers( 'doi', 'LOWER(%s)', $dois, $found, $owner )
+			|| ! $this->match_titles( $works, $found, $owner ) ) {
 			return null;
 		}
 		return array_map( array( self::class, 'strongest' ), $found );
+	}
+
+	/**
+	 * The SQL condition on private works of others, and its bound value.
+	 *
+	 * @param int|null $owner Account, 0 for no private works, or null for all.
+	 * @return array{0:string,1:list<int>}
+	 */
+	private static function visibility_sql( ?int $owner ): array {
+		if ( null === $owner ) {
+			return array( '', array() );
+		}
+		if ( $owner > 0 ) {
+			return array( "(COALESCE(visibility, '') <> 'private' OR author_id = %d) AND ", array( $owner ) );
+		}
+		return array( "COALESCE(visibility, '') <> 'private' AND ", array() );
 	}
 
 	/**
@@ -109,9 +127,10 @@ final class Free_Library_Catalogue_Work_Matcher {
 	 * @param string                            $form   SQL that brings a column to the form of the values.
 	 * @param array<int|string,array<int,bool>> $wanted Work indexes by identifier.
 	 * @param array<int,array<int,string>>      $found  Reason by item, by work; added to.
+	 * @param int|null                          $owner  Account whose private works count, 0 for none, or null for every work.
 	 * @return bool False when the query fails.
 	 */
-	private function match_identifiers( string $reason, string $form, array $wanted, array &$found ): bool {
+	private function match_identifiers( string $reason, string $form, array $wanted, array &$found, ?int $owner = null ): bool {
 		if ( ! $wanted ) {
 			return true;
 		}
@@ -120,9 +139,10 @@ final class Free_Library_Catalogue_Work_Matcher {
 		$list   = self::placeholders( '%s', $values );
 		$first  = sprintf( $form, 'identifier_1' );
 		$second = sprintf( $form, 'identifier_2' );
+		list( $visibility, $bound ) = self::visibility_sql( $owner );
 		$rows   = $this->rows(
-			"SELECT id, {$first} AS first_identifier, {$second} AS second_identifier FROM {$this->table_prefix}items WHERE {$first} IN ({$list}) OR {$second} IN ({$list})",
-			array_merge( $values, $values )
+			"SELECT id, {$first} AS first_identifier, {$second} AS second_identifier FROM {$this->table_prefix}items WHERE {$visibility}({$first} IN ({$list}) OR {$second} IN ({$list}))",
+			array_merge( $bound, $values, $values )
 		);
 		if ( null === $rows ) {
 			return false;
@@ -145,9 +165,10 @@ final class Free_Library_Catalogue_Work_Matcher {
 	 *
 	 * @param list<array<string,mixed>>    $works Works.
 	 * @param array<int,array<int,string>> $found Reason by item, by work; added to.
+	 * @param int|null                     $owner Account whose private works count, 0 for none, or null for every work.
 	 * @return bool False when a query fails.
 	 */
-	private function match_titles( array $works, array &$found ): bool {
+	private function match_titles( array $works, array &$found, ?int $owner = null ): bool {
 		$titles = array();
 		$wanted = array();
 		foreach ( $works as $index => $work ) {
@@ -165,9 +186,10 @@ final class Free_Library_Catalogue_Work_Matcher {
 			return true;
 		}
 		$values = array_map( 'strval', array_keys( $titles ) );
+		list( $visibility, $bound ) = self::visibility_sql( $owner );
 		$rows   = $this->rows(
-			"SELECT id, title FROM {$this->table_prefix}items WHERE title IN (" . self::placeholders( '%s', $values ) . ')',
-			$values
+			"SELECT id, title FROM {$this->table_prefix}items WHERE {$visibility}title IN (" . self::placeholders( '%s', $values ) . ')',
+			array_merge( $bound, $values )
 		);
 		if ( null === $rows ) {
 			return false;

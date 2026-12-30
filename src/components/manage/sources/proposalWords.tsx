@@ -167,6 +167,10 @@ const returnedSentence = (reason: string): string =>
             'Not added: the person who asked for it may no longer add items.',
             'free-library',
         ),
+        owner: __(
+            'Not added: the person whose books this source holds has no account that may keep books of their own. Let the account add books again, or say in the source whose books they are, where that can still be chosen.',
+            'free-library',
+        ),
         files_changed: __(
             'Not added: its files have changed since. Look at it again after the next scan.',
             'free-library',

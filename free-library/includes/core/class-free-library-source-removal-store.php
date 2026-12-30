@@ -77,6 +77,49 @@ final class Free_Library_Source_Removal_Store {
 	}
 
 	/**
+	 * Whether any work has come from a source, or is on its way: a link, or a
+	 * reservation that has not been returned.
+	 *
+	 * @param string $source_uuid Source uuid.
+	 * @return bool|null Null when it cannot be read.
+	 */
+	public function has_work( string $source_uuid ): ?bool {
+		$tables = $this->tables();
+		if ( null === $tables ) {
+			return null;
+		}
+		$source = $this->row( "SELECT id FROM {$tables['sources']} WHERE source_uuid = %s LIMIT 1", array( $source_uuid ) );
+		if ( ! is_array( $source ) ) {
+			return null;
+		}
+		$id   = (int) $source['id'];
+		$link = $this->row( "SELECT id FROM {$tables['links']} WHERE source_id = %d LIMIT 1", array( $id ) );
+		if ( false === $link ) {
+			return null;
+		}
+		if ( null !== $link ) {
+			return true;
+		}
+		$reservation = $this->row( "SELECT r.id FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id WHERE p.source_id = %d AND r.reservation_state <> 'returned' LIMIT 1", array( $id ) );
+		return false === $reservation ? null : null !== $reservation;
+	}
+
+	/**
+	 * Undo a source that was just registered, when its owner could not be kept.
+	 *
+	 * @param string $source_uuid Source uuid.
+	 * @param int    $actor       Administrator.
+	 */
+	public function discard( string $source_uuid, int $actor ): bool {
+		$tables = $this->tables();
+		if ( null === $tables || 'ok' !== $this->mark( $source_uuid, $actor ) ) {
+			return false;
+		}
+		$row = $this->row( "SELECT id FROM {$tables['sources']} WHERE source_uuid = %s AND readiness_state = 'quarantined' LIMIT 1", array( $source_uuid ) );
+		return is_array( $row ) && $this->delete_source( (int) $row['id'], $source_uuid );
+	}
+
+	/**
 	 * Mark a source as being removed and forget its password, all at once.
 	 *
 	 * The new generation sets aside the queued jobs of the source. The

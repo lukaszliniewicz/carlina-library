@@ -62,6 +62,7 @@ $routes = array(
 	array( 'library_sources', array( 'action' => 'folders', 'connection' => MCP_LINK ), 'GET', '/sources/connections/' . MCP_LINK . '/folders', array(), null ),
 	array( 'library_sources', array( 'action' => 'add', 'alias' => 'books', 'label' => 'Books' ), 'POST', '/sources', array(), array( 'alias' => 'books', 'label' => 'Books' ) ),
 	array( 'library_sources', array( 'action' => 'add', 'connection' => MCP_LINK, 'folder' => 'x', 'label' => 'Books' ), 'POST', '/sources', array(), array( 'connection' => MCP_LINK, 'folder' => 'x', 'label' => 'Books' ) ),
+	array( 'library_sources', array( 'action' => 'add', 'alias' => 'books', 'label' => 'Mine', 'owner' => 8 ), 'POST', '/sources', array(), array( 'alias' => 'books', 'label' => 'Mine', 'owner' => 8 ) ),
 	array( 'library_sources', array( 'action' => 'reconnect', 'source' => MCP_SOURCE, 'connection' => MCP_LINK ), 'POST', '/sources/' . MCP_SOURCE . '/reconnect', array(), array( 'connection' => MCP_LINK ) ),
 	array( 'library_sources', array( 'action' => 'schedule', 'source' => MCP_SOURCE, 'every' => 'daily' ), 'POST', '/sources/' . MCP_SOURCE . '/schedule', array(), array( 'every' => 'daily' ) ),
 	array( 'library_sources', array( 'action' => 'lookups', 'source' => MCP_SOURCE, 'enabled' => false ), 'POST', '/sources/' . MCP_SOURCE . '/lookups', array(), array( 'enabled' => false ) ),
@@ -145,6 +146,8 @@ $refusals = array(
 	array( 'library_sources', array( 'action' => 'add', 'label' => 'x' ), 'needs alias or connection' ),
 	array( 'library_sources', array( 'action' => 'folders', 'alias' => 'a', 'connection' => MCP_LINK ), 'not both' ),
 	array( 'library_sources', array( 'action' => 'scan', 'source' => MCP_SOURCE, 'label' => 'x' ), 'library_sources scan does not take: label' ),
+	array( 'library_sources', array( 'action' => 'add', 'alias' => 'books', 'label' => 'x', 'owner' => 'x' ), 'owner must be of type integer' ),
+	array( 'library_sources', array( 'action' => 'add', 'alias' => 'books', 'label' => 'x', 'owner' => -1 ), 'owner is not an accepted value' ),
 	array( 'library_sources', array( 'action' => 'scan', 'source' => '../../users' ), 'source is not an accepted value' ),
 	array( 'library_sources', array( 'action' => 'lookups', 'source' => MCP_SOURCE, 'enabled' => 'yes' ), 'enabled must be of type boolean' ),
 	array( 'library_sources', array( 'action' => 'nonsense' ), 'Unknown MCP tool selector' ),
@@ -185,6 +188,7 @@ $GLOBALS['mcp_test_rest_fixture'] = array(
 			'enabled'       => false,
 			'last_scan'     => null,
 			'label'         => '',
+			'owner'         => array( 'id' => 8, 'name' => 'Contributor' ),
 			'roots'         => array(),
 			'password'      => 'leak-1',
 			'poll_token'    => 'leak-2',
@@ -218,6 +222,7 @@ mcp_assert(
 			array(
 				'source_id' => MCP_SOURCE,
 				'enabled'   => false,
+				'owner'     => array( 'id' => 8, 'name' => 'Contributor' ),
 				'counts'    => array(),
 				'reachable' => false,
 			),
@@ -579,6 +584,9 @@ $call = $source_call( 'library_setup', array( 'action' => 'run', 'dry_run' => tr
 mcp_assert( false === $call['result']['isError'] && 1 === count( $call['requests'] ) && 'GET' === $call['requests'][0]->get_method() && 'Books' === ( $call['reply']['completed'] ?? null ), 'A preview only reads and shows the completed answers: ' . $call['text'] );
 $call = $source_call( 'library_setup', array( 'action' => 'run', 'name' => 'x', 'dry_run' => true ) );
 mcp_assert( true === $call['result']['isError'] && str_contains( $call['text'], 'No such name' ) && 'name' === ( $call['reply']['field'] ?? null ), 'A preview says what the run would refuse, and which answer: ' . $call['text'] );
+$family_answers = array( 'type' => 'family_library', 'name' => 'Home' );
+$call           = $source_call( 'library_setup', array( 'action' => 'run', 'dry_run' => true ) + $family_answers );
+mcp_assert( false === $call['result']['isError'] && 'GET' === $call['requests'][0]->get_method() && 'Home' === ( $call['reply']['completed'] ?? null ), 'The setup tool takes the family kind: ' . $call['text'] );
 foreach (
 	array(
 		array( array( 'action' => 'status', 'name' => 'x' ), 'does not take: name' ),

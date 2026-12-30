@@ -44,7 +44,7 @@ final class Matcher_Fake_WPDB {
 			}
 		);
 		$this->db->exec(
-			'CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT COLLATE catalogue_ci, identifier_1 TEXT, identifier_2 TEXT, status TEXT, author_id INTEGER);
+			'CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT COLLATE catalogue_ci, identifier_1 TEXT, identifier_2 TEXT, status TEXT, author_id INTEGER, visibility TEXT DEFAULT \'public\');
 			CREATE TABLE wp_free_library_authors (id INTEGER PRIMARY KEY, name TEXT);
 			CREATE TABLE wp_free_library_item_author_relationships (id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER, author_id INTEGER, author_role TEXT, display_name TEXT)'
 		);
@@ -81,11 +81,12 @@ final class Matcher_Fake_WPDB {
 	}
 
 	/** Add an item; authors are names, or [name, display name]. */
-	public function item( int $id, string $title, array $authors = array(), ?string $first = null, ?string $second = null, string $status = 'publish' ): void {
+	public function item( int $id, string $title, array $authors = array(), ?string $first = null, ?string $second = null, string $status = 'publish', ?int $author = null, string $visibility = 'public' ): void {
 		$quote = static function ( ?string $value ): string {
 			return null === $value ? 'NULL' : "'" . SQLite3::escapeString( $value ) . "'";
 		};
-		$this->db->exec( "INSERT INTO wp_free_library_items VALUES ({$id}, {$quote($title)}, {$quote($first)}, {$quote($second)}, '{$status}', {$id})" );
+		$author = $author ?? $id;
+		$this->db->exec( "INSERT INTO wp_free_library_items VALUES ({$id}, {$quote($title)}, {$quote($first)}, {$quote($second)}, '{$status}', {$author}, '{$visibility}')" );
 		foreach ( $authors as $author ) {
 			list( $name, $display ) = is_array( $author ) ? $author : array( $author, null );
 			++$this->next_id;
@@ -199,6 +200,33 @@ foreach ( array( 1 => 'Reader\'s "guide"', 2 => '100% %s %d sure', 3 => 'Back\\s
 foreach ( array( 1 => 'Reader\'s "guide"', 2 => '100% %s %d sure', 3 => 'Back\\slash \\' ) as $id => $title ) {
 	matcher_same( array( $hit( $id, 'title' ) ), $one( $db, $work( $title ) ), "Title {$id} must be bound as it is written." );
 }
+
+// With no owner named every work counts; otherwise private works of somebody else do not.
+$db = new Matcher_Fake_WPDB();
+$db->item( 1, 'Own Private', array(), null, '10.1000/private7', 'publish', 7, 'private' );
+$db->item( 2, 'Other Private', array(), '9780306406157', '10.1000/private8', 'publish', 8, 'private' );
+$db->item( 3, 'Public Book', array(), '9780306406157', '10.1000/public', 'publish', 8, 'public' );
+$owned = static function ( Matcher_Fake_WPDB $db, array $candidate, ?int $owner ) use ( $matcher ): array {
+	$result = $matcher( $db )->match( array( $candidate ), $owner );
+	matcher_assert( is_array( $result ), 'A match with an owner must succeed.' );
+	return array_column( $result[0], 'item_id' );
+};
+matcher_same( array( 1 ), $owned( $db, $work( 'No such title', array(), array( 'doi' => '10.1000/private7' ) ), null ), 'No owner named: one\'s own private work counts by identifier.' );
+matcher_same( array( 2 ), $owned( $db, $work( 'No such title', array(), array( 'doi' => '10.1000/private8' ) ), null ), 'No owner named: another\'s private work counts by identifier.' );
+matcher_same( array( 3 ), $owned( $db, $work( 'No such title', array(), array( 'doi' => '10.1000/public' ) ), null ), 'No owner named: a public work counts by identifier.' );
+matcher_same( array( 1 ), $owned( $db, $work( 'Own Private' ), null ), 'No owner named: one\'s own private title counts.' );
+matcher_same( array( 2 ), $owned( $db, $work( 'Other Private' ), null ), 'No owner named: another\'s private title counts.' );
+matcher_same( array( 3 ), $owned( $db, $work( 'Public Book' ), null ), 'No owner named: a public title counts.' );
+matcher_same( array(), $owned( $db, $work( 'No such title', array(), array( 'doi' => '10.1000/private8' ) ), 0 ), 'Owner 0: another\'s private work does not count by identifier.' );
+matcher_same( array(), $owned( $db, $work( 'Other Private' ), 0 ), 'Owner 0: another\'s private work does not count by title.' );
+matcher_same( array( 3 ), $owned( $db, $work( 'No such title', array(), array( 'doi' => '10.1000/public' ) ), 0 ), 'Owner 0: a public work still counts by identifier.' );
+matcher_same( array( 3 ), $owned( $db, $work( 'Public Book' ), 0 ), 'Owner 0: a public work still counts by title.' );
+matcher_same( array( 1 ), $owned( $db, $work( 'No such title', array(), array( 'doi' => '10.1000/private7' ) ), 7 ), 'The owner\'s own private work counts by identifier.' );
+matcher_same( array( 1 ), $owned( $db, $work( 'Own Private' ), 7 ), 'The owner\'s own private work counts by title.' );
+matcher_same( array(), $owned( $db, $work( 'No such title', array(), array( 'doi' => '10.1000/private8' ) ), 7 ), 'Another\'s private work does not count by identifier.' );
+matcher_same( array(), $owned( $db, $work( 'Other Private' ), 7 ), 'Another\'s private work does not count by title.' );
+matcher_same( array( 3 ), $owned( $db, $work( 'No such title', array(), array( 'doi' => '10.1000/public' ) ), 7 ), 'A public work counts beside one\'s own.' );
+matcher_same( array( 3 ), $owned( $db, $work( 'Public Book' ), 7 ), 'A public title counts beside one\'s own.' );
 
 // An empty catalogue, and no work at all.
 $db = new Matcher_Fake_WPDB();

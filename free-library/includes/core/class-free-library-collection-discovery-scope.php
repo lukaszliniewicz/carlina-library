@@ -13,6 +13,7 @@ if ( ! class_exists( 'Free_Library_Group_Adapter' ) ) {
 	require_once __DIR__ . '/class-free-library-group-adapter.php';
 }
 require_once __DIR__ . '/class-free-library-account-reach.php';
+require_once __DIR__ . '/class-free-library-own-works.php';
 if ( ! class_exists( 'Free_Library_Database' ) ) {
 	require_once dirname( __DIR__ ) . '/class-free-library-database.php';
 }
@@ -69,11 +70,17 @@ final class Free_Library_Collection_Discovery_Scope {
 		$state                 = new Free_Library_Collection_Discovery_State();
 		self::$states[ $this ] = $state;
 
+		$current_user_id = (int) get_current_user_id();
 		if ( free_library_is_editor_or_admin() ) {
+			if ( Free_Library_Own_Works::are_kept() ) {
+				// All but the shelves that others keep private and have not shared (ADR-0226).
+				$shared              = Free_Library_Database::instance()->get_table_name( 'shared_access' );
+				$state->where[]      = "(c.visibility <> 'private' OR c.bp_group_id > 0 OR c.author_id IN (0, %d) OR EXISTS (SELECT 1 FROM {$shared} sa WHERE sa.entity_type = 'collection' AND sa.entity_id = c.id AND sa.user_id = %d))";
+				$state->query_params = array( $current_user_id, $current_user_id );
+			}
 			return;
 		}
 
-		$current_user_id     = (int) get_current_user_id();
 		$db_manager          = Free_Library_Database::instance();
 		$shared_access_table = $db_manager->get_table_name( 'shared_access' );
 		$group_ids           = Free_Library_Group_Adapter::user_group_ids( $current_user_id );

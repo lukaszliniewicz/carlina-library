@@ -13,6 +13,7 @@ function __( string $text, string $domain = null ): string {
 	return $text;
 }
 
+function get_option( $name, $fallback = false ) { return $fallback; }
 function get_current_user_id(): int {
 	return (int) $GLOBALS['secret_link_current_user'];
 }

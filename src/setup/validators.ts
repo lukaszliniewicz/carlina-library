@@ -239,6 +239,7 @@ export const validatePresetSchema = (value: unknown): PresetSchema | null => {
 const ADOPTION_PRESET_IDS = [
     'personal_vault',
     'private_circle',
+    'family_library',
     'personal_publisher',
     'organization_library',
     'iarf_organization',
@@ -292,6 +293,10 @@ const ROLE_PRESET_TEMPLATES: Record<
 > = {
     personal_vault: [['owner', 'administrator']],
     private_circle: [
+        ['owner', 'administrator'],
+        ['members', 'member'],
+    ],
+    family_library: [
         ['owner', 'administrator'],
         ['members', 'member'],
     ],

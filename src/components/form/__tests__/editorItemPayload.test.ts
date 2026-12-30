@@ -65,9 +65,31 @@ const baseInput = (): EditorItemPayloadInput => ({
     auxiliaryItems: [{ item_id: 46, delete: '1' }],
     deletedAuthors: [3],
     deleteVersions: [11],
+    own: false,
 });
 
 describe('editor item payload builder', () => {
+    test('a new book of one’s own starts private, whatever the form held before', () => {
+        const payload = editorItemPayload({
+            ...baseInput(),
+            isEditMode: false,
+            loadedRevision: null,
+            own: true,
+        });
+        expect(payload).toMatchObject({
+            visibility: 'private',
+            is_unlisted: true,
+            access_level: 'default',
+            post_to_activity: false,
+        });
+    });
+
+    test('saving one that is there says nothing about who sees it', () => {
+        const payload = editorItemPayload({ ...baseInput(), own: true });
+        for (const key of ['visibility', 'is_unlisted', 'access_level'])
+            expect(payload).not.toHaveProperty(key);
+    });
+
     test('builds the complete revisioned save payload from draft values', () => {
         const input = baseInput();
         const payload = editorItemPayload(input);

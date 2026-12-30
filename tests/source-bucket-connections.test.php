@@ -307,6 +307,13 @@ connector_same( array( 2, 'AKIDTEST:test+secret/key' ), array( count( $registry-
 $cli->list( array(), array() );
 connector_same( array( 's3', 's3' ), array_column( json_decode( WP_CLI::$lines[1], true )['sources'], 'source_type' ), 'list shows them.' );
 
+// A bucket source may belong to an account that may keep books of its own.
+$GLOBALS['options']['free_library_own_works'] = 'on';
+$cli->add_bucket( array(), array( 'folder' => 'Books 2', 'label' => 'Owner bucket', 'owner' => 'user8' ) + $args );
+$owned_id = WP_CLI::$lines[2] ?? '';
+connector_assert( 1 === preg_match( '/\A[0-9a-f-]{36}\z/', $owned_id ) && 8 === ( $GLOBALS['options']['free_library_source_owners'][ $owned_id ] ?? null ), 'add-bucket --owner names the account whose books lie there.' );
+$GLOBALS['options'] = array();
+
 // No answer, message, output or stored value ever held a key or a secret.
 $said = json_encode( array( $answers, WP_CLI::$lines, WP_CLI::$errors, $GLOBALS['transients'] ), JSON_UNESCAPED_SLASHES );
 foreach ( array( 'test+secret/key', 'AKIDTEST', 'AKIDNEW' ) as $secret ) {

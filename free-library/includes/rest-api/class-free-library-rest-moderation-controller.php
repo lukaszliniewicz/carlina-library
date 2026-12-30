@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 if ( ! class_exists( 'Free_Library_Item_Activity_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-item-activity-adapter.php';
 }
@@ -136,7 +138,7 @@ class Free_Library_REST_Moderation_Controller {
 			return new WP_Error( 'db_error', __( 'Could not load the Library item.', 'free-library' ), array( 'status' => 500 ) );
 		}
 
-		if ( ! $item || 'pending' !== $item->status ) {
+		if ( ! $item || 'pending' !== $item->status || Free_Library_Own_Works::is_anothers( $item ) ) {
 			return new WP_Error( 'invalid_item', __( 'Invalid item or item not pending.', 'free-library' ), array( 'status' => 400 ) );
 		}
 

@@ -39,6 +39,9 @@ unset( $free_library_class, $free_library_file );
 if ( ! class_exists( 'Free_Library_Source_Enrichment_Job_Handler', false ) ) {
 	require_once __DIR__ . '/class-free-library-source-enrichment-job-handler.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-source-owners.php';
+}
 
 /**
  * Execute one bounded source_matching durable-job slice.
@@ -235,7 +238,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			if ( array() === $page['folders'] ) {
 				return $this->lookup_source ? $this->start_lookups( $source_uuid, $generation, $scan_ref, $run_id ) : $this->complete_result();
 			}
-			$stopped = $this->process_folders( $scan_ref, array_column( $page['folders'], 'folder_fingerprint' ), true );
+			$stopped = $this->process_folders( $source_uuid, $scan_ref, array_column( $page['folders'], 'folder_fingerprint' ), true );
 			if ( null !== $stopped ) {
 				return $stopped;
 			}
@@ -253,12 +256,13 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	 * A folder that cannot be grouped or saved, or that has files still to be
 	 * analysed, keeps its flag for a later run.
 	 *
+	 * @param string   $source_uuid  Source UUID.
 	 * @param string   $scan_ref     Scan reference.
 	 * @param string[] $fingerprints Folders.
 	 * @param bool     $again        Whether to take a folder that changed meanwhile once more.
 	 * @return array<string,mixed>|null A handler result that ends the slice, or null to go on.
 	 */
-	private function process_folders( string $scan_ref, array $fingerprints, bool $again ): ?array {
+	private function process_folders( string $source_uuid, string $scan_ref, array $fingerprints, bool $again ): ?array {
 		$folders = array();
 		$works   = array();
 		foreach ( $fingerprints as $fingerprint ) {
@@ -309,10 +313,11 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 		}
 
 		$matches = array();
+		$owner   = Free_Library_Own_Works::are_kept() ? Free_Library_Source_Owners::of( $source_uuid ) : null;
 		// A page of large folders may hold more works than one call takes.
 		foreach ( array_chunk( $works, Free_Library_Catalogue_Work_Matcher::MAX_WORKS ) as $chunk ) {
 			try {
-				$found = $this->matcher->match( $chunk );
+				$found = $this->matcher->match( $chunk, $owner );
 			} catch ( Throwable $exception ) {
 				$found = null;
 			}
@@ -340,7 +345,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 				$changed[] = $folder['request']['folder_fingerprint'];
 			}
 		}
-		return $again && $changed ? $this->process_folders( $scan_ref, $changed, false ) : null;
+		return $again && $changed ? $this->process_folders( $source_uuid, $scan_ref, $changed, false ) : null;
 	}
 
 	/**

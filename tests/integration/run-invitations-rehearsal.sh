@@ -20,6 +20,20 @@ readonly PROJECT
 FL_INVITE_PASSWORD="$(od -An -N 24 -tx1 /dev/urandom | tr -d ' \n')"
 export FL_INVITE_PASSWORD
 
+case "${FL_INVITE_DATABASE:-mariadb10.11}" in
+	mariadb10.11)
+		FL_INVITE_DB_IMAGE='mariadb:10.11.18-jammy@sha256:8020e05c4c498d06c87f0a1db010eb79bd6f8fb30e9b763d4690c34ce1e61008'
+		;;
+	mysql8.0)
+		FL_INVITE_DB_IMAGE='mysql:8.0.45@sha256:4af1f8815716546f5b12410f7621f37f93db8dd11a184706ef59111930b8c2ff'
+		;;
+	*)
+		printf 'Unsupported invitations rehearsal database selector: %s\n' "${FL_INVITE_DATABASE}" >&2
+		exit 2
+		;;
+esac
+export FL_INVITE_DB_IMAGE
+
 compose() {
 	docker compose --progress quiet --project-name "${PROJECT}" --file "${SCRIPT_DIR}/invitations.compose.yml" "$@"
 }
@@ -27,6 +41,9 @@ compose() {
 cleanup() {
 	local status=$?
 	trap - EXIT INT TERM HUP
+	if [ "${status}" -ne 0 ]; then
+		compose exec --no-TTY wordpress sh -c 'grep -A 12 "PHP Fatal\|PHP Parse" wp-content/debug.log | tail -n 40' >&2 || true
+	fi
 	if ! compose down --volumes --remove-orphans --timeout 2 >/dev/null 2>&1; then
 		printf 'Invitations rehearsal cleanup was incomplete (project=%s).\n' "${PROJECT}" >&2
 		[ "${status}" -ne 0 ] || status=1
@@ -47,7 +64,9 @@ for attempt in $(seq 1 40); do
 done
 compose run --rm --no-deps fixture
 compose run --rm --no-deps --entrypoint 'php /fixtures/account-reach-rehearsal.php' fixture
+compose run --rm --no-deps --entrypoint 'php /fixtures/own-works-duties-rehearsal.php' fixture
 compose run --rm --no-deps --entrypoint 'php /fixtures/accounts-rehearsal.php' fixture
+compose run --rm --no-deps --entrypoint 'php /fixtures/private-titles-rehearsal.php' fixture
 logged="$(compose logs --no-log-prefix wordpress 2>&1)"
 grep -q 'free-library/v1/invitation' <<<"${logged}" || { printf 'FAIL: the server log was not read.\n' >&2; exit 1; }
 if grep -Eq 'fi_[A-Za-z0-9_-]{43}' <<<"${logged}"; then

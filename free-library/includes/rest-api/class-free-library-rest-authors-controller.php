@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-author-response-projection.php';
 
 if ( ! class_exists( 'Free_Library_Author_Identifiers' ) ) {
@@ -423,6 +424,10 @@ class Free_Library_REST_Authors_Controller {
 		if ( ! $existing instanceof stdClass || null === $identity ) {
 			return $this->author_profile_read_error();
 		}
+		$told = $this->tells_of_author( $identity['id'] );
+		if ( true !== $told ) {
+			return false === $told ? new WP_Error( 'rest_author_not_found', __( 'Author not found.', 'free-library' ), array( 'status' => 404 ) ) : $this->author_profile_read_error();
+		}
 
 		// Pass ID explicitly to ensure update.
 		$params['author_id'] = $identity['id'];
@@ -486,6 +491,10 @@ class Free_Library_REST_Authors_Controller {
 		$identity = $this->author_profile_identity( $existing );
 		if ( ! $existing instanceof stdClass || null === $identity ) {
 			return $this->author_profile_read_error();
+		}
+		$told = $this->tells_of_author( $identity['id'] );
+		if ( true !== $told ) {
+			return false === $told ? new WP_Error( 'rest_author_not_found', __( 'Author not found.', 'free-library' ), array( 'status' => 404 ) ) : $this->author_profile_read_error();
 		}
 		if ( $id !== $identity['id'] ) {
 			return new WP_Error( 'rest_author_alias_target_changed', __( 'This author has changed. Reload the profile before trying again.', 'free-library' ), array( 'status' => 409 ) );
@@ -625,6 +634,10 @@ class Free_Library_REST_Authors_Controller {
 			}
 			if ( ! $author instanceof stdClass || null === $this->author_profile_identity( $author ) ) {
 				return $this->abort_author_transaction( new WP_Error( 'rest_author_delete_failed', __( 'The author could not be checked before deletion.', 'free-library' ), array( 'status' => 500 ) ), true, $wpdb );
+			}
+			$told = $this->tells_of_author( (int) $author->id );
+			if ( true !== $told ) {
+				return $this->abort_author_transaction( false === $told ? new WP_Error( 'rest_author_not_found', __( 'Invalid author slug.', 'free-library' ), array( 'status' => 404 ) ) : $this->author_profile_read_error(), true, $wpdb );
 			}
 
 			$external_guard = apply_filters( 'free_library_author_delete_guard', true, (int) $author->id );
@@ -898,11 +911,11 @@ class Free_Library_REST_Authors_Controller {
 			$params[] = $input['certainty'];
 		}
 
-		if ( ! $read_context['is_editor'] ) {
-			$found = Free_Library_Policy_Service::authors_sql( $authors_table );
-			if ( null === $found ) {
-				return $this->author_list_read_error();
-			}
+		$found = $read_context['is_editor'] ? Free_Library_Policy_Service::told_authors_sql( $authors_table ) : Free_Library_Policy_Service::authors_sql( $authors_table );
+		if ( null === $found && ! $read_context['is_editor'] ) {
+			return $this->author_list_read_error();
+		}
+		if ( null !== $found ) {
 			$where[] = $found['sql'];
 			array_push( $params, ...$found['query_params'] );
 		}
@@ -1319,6 +1332,21 @@ class Free_Library_REST_Authors_Controller {
 	}
 
 	/**
+	 * Whether the current librarian is told of a person at all: not of one who stands only on works that somebody
+	 * else keeps private (ADR-0226). A course names its people to everybody.
+	 *
+	 * @param int $author Person.
+	 * @return bool|null Null when the database could not say.
+	 */
+	private function tells_of_author( int $author ): ?bool {
+		$untold = Free_Library_Policy_Service::untold_authors( array( $author ), 0 );
+		if ( null === $untold ) {
+			return null;
+		}
+		return array() === $untold || ( function_exists( 'free_library_get_author_lms_courses' ) && ! empty( free_library_get_author_lms_courses( $author ) ) );
+	}
+
+	/**
 	 * Return the fixed failure for an incomplete author-profile read.
 	 *
 	 * @return WP_Error Finite author-profile database error.
@@ -1693,8 +1721,10 @@ class Free_Library_REST_Authors_Controller {
 			return $this->author_profile_read_error();
 		}
 
-		if ( ! $read_context['is_editor'] && empty( $lms_courses ) ) {
-			$can_discover = $this->current_principal_can_discover_author( $author_fields['id'] );
+		if ( empty( $lms_courses ) && ( ! $read_context['is_editor'] || Free_Library_Own_Works::are_kept() ) ) {
+			$can_discover = $read_context['is_editor']
+				? Free_Library_Policy_Service::tells_of_author( $author_fields['id'] )
+				: $this->current_principal_can_discover_author( $author_fields['id'] );
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 				return $this->author_profile_read_error();
 			}

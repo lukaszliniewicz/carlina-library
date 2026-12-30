@@ -8,7 +8,7 @@ import type { FormEvent } from 'react';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { ChooseFolder } from './ChooseFolder';
 import { Field } from './Field';
-import type { Connection, Source, SourcesClient } from './sourcesClient';
+import type { Connection, Owner, Source, SourcesClient } from './sourcesClient';
 import { accountOf, addressOf, bucketOf, errorSentence } from './sourceWords';
 
 /** How often the Library asks whether access has been allowed. */
@@ -25,6 +25,8 @@ interface Props {
     first: Kind;
     /** The source whose server is connected again. Without one, a new source is made. */
     again?: Source;
+    /** Who can own the source, if anybody. */
+    owners: Owner[];
     onDone: (source: Source) => void;
     onCancel: () => void;
 }
@@ -36,7 +38,7 @@ const kindTitle = (kind: Kind): string =>
         s3: __('Connect S3 storage', 'free-library'),
     })[kind];
 
-export function ConnectServer({ client, first, again, onDone, onCancel }: Props) {
+export function ConnectServer({ client, first, again, owners, onDone, onCancel }: Props) {
     const [kind, setKind] = useState(first);
     const nextcloud = kind === 'nextcloud';
     const [address, setAddress] = useState(again ? addressOf(again) : '');
@@ -176,8 +178,9 @@ export function ConnectServer({ client, first, again, onDone, onCancel }: Props)
                 }
                 roots={[{ id: connection.id, label: place, ready: true }]}
                 folders={client.connectedFolders}
-                add={(id, folder, label) =>
-                    takeUp(id, () => client.addConnected(id, folder, label))
+                owners={owners}
+                add={(id, folder, label, owner) =>
+                    takeUp(id, () => client.addConnected(id, folder, label, owner))
                 }
                 onAdded={onDone}
                 onCancel={onCancel}

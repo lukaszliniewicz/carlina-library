@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 if ( ! class_exists( 'Free_Library_Input' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-input.php';
 }
@@ -910,7 +912,7 @@ class Free_Library_MCP_Private_PDF_Import_Service {
 		$title         = $this->normalized_compare_text( $normalized['item']['title'] );
 		$slug          = $this->slug( $normalized['item']['title'] );
 		$isbn          = $this->isbn( $normalized['item']['identifier_1'] ?? '' );
-		$query         = "SELECT i.* FROM {$items_table} i WHERE LOWER(i.title) = LOWER(%s) OR i.slug = %s";
+		$query         = "SELECT i.* FROM {$items_table} i WHERE (LOWER(i.title) = LOWER(%s) OR i.slug = %s";
 		$args          = array( $normalized['item']['title'], $slug );
 		if ( '' !== $isbn ) {
 			// Loose ordered-character prefilter: the exact [0-9X] form is
@@ -918,6 +920,13 @@ class Free_Library_MCP_Private_PDF_Import_Service {
 			// stored identifier still reaches that check.
 			$query .= ' OR UPPER(i.identifier_1) LIKE %s';
 			$args[] = '%' . implode( '%', str_split( $isbn ) ) . '%';
+		}
+		$query .= ')';
+		// What somebody else keeps private is no reason that could be given (ADR-0226).
+		$known = Free_Library_Own_Works::known_sql( 'i' );
+		if ( null !== $known ) {
+			$query .= ' AND ' . $known['sql'];
+			$args   = array_merge( $args, $known['query_params'] );
 		}
 		$query .= ' ORDER BY i.id ASC LIMIT ' . ( self::MAX_COLLISION_ROWS + 1 );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The query is assembled from canonical table identifiers and fixed clauses; every value is supplied to prepare immediately below.
@@ -952,9 +961,9 @@ class Free_Library_MCP_Private_PDF_Import_Service {
 			$author_args         = array_merge( $author_args, $author_names );
 		}
 		if ( $author_conditions ) {
-			$author_query = "SELECT DISTINCT i.* FROM {$items_table} i INNER JOIN {$rel_table} r ON r.item_id = i.id INNER JOIN {$authors_table} a ON a.id = r.author_id WHERE " . implode( ' OR ', $author_conditions ) . ' ORDER BY i.id ASC LIMIT ' . ( self::MAX_COLLISION_ROWS + 1 );
+			$author_query = "SELECT DISTINCT i.* FROM {$items_table} i INNER JOIN {$rel_table} r ON r.item_id = i.id INNER JOIN {$authors_table} a ON a.id = r.author_id WHERE (" . implode( ' OR ', $author_conditions ) . ')' . ( null === $known ? '' : ' AND ' . $known['sql'] ) . ' ORDER BY i.id ASC LIMIT ' . ( self::MAX_COLLISION_ROWS + 1 );
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The query is assembled from canonical table identifiers and placeholder-only author clauses; values are prepared here.
-			$found_authors = $wpdb->get_results( $wpdb->prepare( $author_query, ...$author_args ) );
+			$found_authors = $wpdb->get_results( $wpdb->prepare( $author_query, ...array_merge( $author_args, $known['query_params'] ?? array() ) ) );
 			$found_authors = $this->admit_import_query_rows( $found_authors, 'id', self::MAX_COLLISION_ROWS );
 			if ( is_wp_error( $found_authors ) ) {
 				return $found_authors;

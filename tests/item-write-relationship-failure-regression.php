@@ -8,6 +8,7 @@ declare( strict_types=1 );
  * a transactional fake wpdb that restores full snapshots on rollback.
  */
 
+function get_option( $name, $fallback = false ) { return $fallback; }
 function item_write_relationship_assert( $condition, string $message ): void {
 	if ( $condition ) return;
 	fwrite( STDERR, "FAIL: {$message}\n" );

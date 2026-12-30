@@ -1952,6 +1952,15 @@ $blocked_delete                 = $controller->delete_author( author_route_reque
 author_assert( author_error_is( $blocked_delete, 'rest_author_has_items', 400 ) && array( 'status' => 400 ) === $blocked_delete->get_error_data() && in_array( 'ROLLBACK AND NO CHAIN NO RELEASE', $GLOBALS['wpdb']->queries, true ), 'Any item relationship, including draft/private data, must block author deletion.' );
 author_assert( ! in_array( 'DELETE wp_free_library_authors', $GLOBALS['wpdb']->queries, true ), 'A referenced author must not be deleted.' );
 
+// A person who stands only on what somebody keeps private is nobody, whatever they are referenced by.
+foreach ( array( array( array( (int) $source->id ), 'rest_author_not_found', 404 ), array( null, 'db_error', 500 ) ) as list( $untold, $code, $status ) ) {
+	$GLOBALS['wpdb']->queries            = array();
+	Free_Library_Policy_Service::$untold = $untold;
+	$untold_delete                       = $controller->delete_author( author_route_request( 'DELETE', 'source', array( 'slug' => 'source' ) ) );
+	author_assert( author_error_is( $untold_delete, $code, $status ) && in_array( 'ROLLBACK AND NO CHAIN NO RELEASE', $GLOBALS['wpdb']->queries, true ) && ! in_array( 'DELETE wp_free_library_authors', $GLOBALS['wpdb']->queries, true ), 'Somebody the account is not told of must not be deleted, nor said to be in use.' );
+}
+Free_Library_Policy_Service::$untold = array();
+
 $GLOBALS['wpdb']->queries              = array();
 $GLOBALS['wpdb']->item_count           = 0;
 $GLOBALS['wpdb']->author_delete_result = 0;
@@ -3402,6 +3411,15 @@ $profile_reset( $profile_db, (array) $profile_author );
 $GLOBALS['author_editor'] = true;
 $array_update             = $controller->update_author( $profile_request( 'Canonical-Spelling' ) );
 author_assert( $profile_error_is( $array_update ) && array() === $GLOBALS['author_save_calls'] && 0 === $GLOBALS['author_cache_bumps'], 'Update preflight requires the native object row before dereferencing its stored name.' );
+
+foreach ( array( array( array( 10 ), 'rest_author_not_found', 404 ), array( null, 'db_error', 500 ) ) as list( $untold, $code, $status ) ) {
+	$profile_reset( $profile_db, author_fixture( '10', 'created-author', 'Created Author' ) );
+	$GLOBALS['author_editor']            = true;
+	Free_Library_Policy_Service::$untold = $untold;
+	$untold_update                       = $controller->update_author( $profile_request( 'created-author' ) );
+	author_assert( author_error_is( $untold_update, $code, $status ) && array() === $GLOBALS['author_save_calls'], 'Somebody the account is not told of must not be changed.' );
+}
+Free_Library_Policy_Service::$untold = array();
 
 $profile_reset( $profile_db, author_fixture( '10', 'created-author', 'Created Author' ) );
 $profile_db->last_error   = 'stale diagnostic from an unrelated operation';
@@ -5989,6 +6007,14 @@ list( $alias_controller, $db, $request ) = author_alias_completion_context();
 $GLOBALS['author_current_user_id']       = 18;
 $result                                  = $alias_controller->add_author_alias( $request );
 author_assert( author_error_is( $result, 'rest_author_alias_principal_changed', 403 ) && array() === $db->prepared && array() === $db->queries && array() === $GLOBALS['author_append_calls'] && 0 === Free_Library_Public_Cache_Completion::$calls, 'An authorized actual actor change does not inherit the earlier actor binding.' );
+
+foreach ( array( array( array( 10 ), 'rest_author_not_found', 404 ), array( null, 'db_error', 500 ) ) as list( $untold, $code, $status ) ) {
+	list( $alias_controller, $db, $request ) = author_alias_completion_context();
+	Free_Library_Policy_Service::$untold     = $untold;
+	$result                                  = $alias_controller->add_author_alias( $request );
+	author_assert( author_error_is( $result, $code, $status ) && array() === $GLOBALS['author_append_calls'], 'Somebody the account is not told of must not be given another name.' );
+}
+Free_Library_Policy_Service::$untold = array();
 
 // The merged accessor deliberately exposes the body shadow, like WordPress.
 list( $alias_controller, $db, $request ) = author_alias_completion_context();

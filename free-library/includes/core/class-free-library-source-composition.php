@@ -929,6 +929,7 @@ final class Free_Library_Source_Composition {
 			'Free_Library_Media_Storage_Migration' => 'services/class-free-library-media-storage-migration.php',
 			'Free_Library_Source_Link_Store'       => 'core/class-free-library-source-link-store.php',
 			'Free_Library_Catalogue_Work_Matcher'  => 'core/class-free-library-catalogue-work-matcher.php',
+			'Free_Library_Source_Owners'           => 'services/class-free-library-source-owners.php',
 		) as $name => $file ) {
 			if ( ! class_exists( $name, false ) ) {
 				require_once dirname( __DIR__ ) . '/' . $file;
@@ -953,6 +954,8 @@ final class Free_Library_Source_Composition {
 				'may'       => static function ( int $actor ): bool {
 					return free_library_user_can_manage_sources( $actor ) && Free_Library_Source_Review_Store::may_create_items( $actor );
 				},
+				'owner'     => array( Free_Library_Source_Owners::class, 'of' ),
+				'may_own'   => array( Free_Library_Source_Owners::class, 'may_own' ),
 				'may_edit'  => array( Free_Library_Source_Review_Store::class, 'may_edit_item' ),
 				'preview'   => array( Free_Library_EPUB_Extractor::class, 'store_preview' ),
 				'discard'   => static function ( array $paths ): void {

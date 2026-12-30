@@ -12,6 +12,7 @@ class WP_Error {
     public function get_error_message() { return $this->message; }
     public function get_error_data() { return $this->data; }
 }
+function get_option( $name, $fallback = false ) { return $fallback; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function sanitize_text_field( $value ) { return trim( (string)$value ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string)$value ) ); }

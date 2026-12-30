@@ -15,6 +15,12 @@ if ( ! class_exists( 'Free_Library_Source_Service' ) ) {
 if ( ! trait_exists( 'Free_Library_REST_Source_Items', false ) ) {
 	require_once __DIR__ . '/trait-free-library-rest-source-items.php';
 }
+if ( ! class_exists( 'Free_Library_Own_Works', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+}
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-source-owners.php';
+}
 
 /**
  * Thin transport over the review store. A match is matched again when it is
@@ -568,9 +574,25 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			},
 			$stored
 		);
-		$matches = $this->matcher()->match( $works );
-		if ( null === $matches ) {
-			return $this->refusal( array( 'reason_code' => 'transient_failure' ) );
+		$matches = array();
+		if ( Free_Library_Own_Works::are_kept() ) {
+			$groups = array();
+			foreach ( $stored as $index => $row ) {
+				$owner            = Free_Library_Source_Owners::of( (string) $row['source_id'] );
+				$groups[ $owner ][] = $index;
+			}
+			foreach ( $groups as $owner => $indexes ) {
+				$found = $this->matcher()->match( array_intersect_key( $works, array_flip( $indexes ) ), (int) $owner );
+				if ( null === $found ) {
+					return $this->refusal( array( 'reason_code' => 'transient_failure' ) );
+				}
+				$matches += $found;
+			}
+		} else {
+			$matches = $this->matcher()->match( $works );
+			if ( null === $matches ) {
+				return $this->refusal( array( 'reason_code' => 'transient_failure' ) );
+			}
 		}
 		$sources = array_column( $stored, 'source_id' );
 		foreach ( $stored as $row ) {

@@ -75,6 +75,10 @@ export interface FreeLibrarySettings {
     personal_ratings?: boolean;
     /** Accounts are looked after in the Library: "My account", and adding people. */
     accounts_here?: boolean;
+    /** People keep books of their own here, and share them by name; told only to those signed in. */
+    own_works?: boolean;
+    /** Who may see a work that this account is about to add; empty for those who add none of their own. */
+    own_work_choices?: string[];
     /** Who may comment: at once, after approval, or nobody. */
     comments?: 'open' | 'approval' | 'off';
     pdfjs_wasm_url: string;
@@ -97,6 +101,8 @@ export interface FreeLibrarySettings {
     can_manage_sources?: boolean;
     /** Works came from the folders of a source, and this person may see their names (ADR-0223). */
     source_folders?: boolean;
+    /** This person may look at what others keep private (ADR-0226). */
+    private_works?: boolean;
     can_manage_files?: boolean;
     /** Members may connect reading apps (ADR-0192). */
     reading_apps?: boolean;

@@ -49,6 +49,7 @@ class WP_Error {
  * @param mixed $value Candidate.
  * @return bool
  */
+function get_option( $name, $fallback = false ) { return $fallback; }
 function is_wp_error( mixed $value ): bool {
 	return $value instanceof WP_Error;
 }

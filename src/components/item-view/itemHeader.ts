@@ -4,6 +4,7 @@ import type { RecommendationPresentation } from '../../types';
 import { getEditorialRecommendation } from '../../utils/recommendations';
 import { readMediaDeliveryUrl } from '../../utils/mediaDeliveryUrl';
 import { itemPath, slugSegment } from '../../utils/itemPath';
+import { readKeptWork, type KeptWork } from '../../utils/keptWork';
 
 export interface ItemCredit {
     readonly id: number;
@@ -30,6 +31,8 @@ export interface ItemHeaderPresentation {
     readonly editions: readonly SiblingEdition[];
     readonly isRecommendation: boolean;
     readonly isUnlisted: boolean;
+    /** Who sees it, where people have books of their own; null where nobody says. */
+    readonly kept: KeptWork | null;
     readonly editorial: Readonly<RecommendationPresentation> | null;
     readonly reason: string;
     readonly submitter: Readonly<{
@@ -143,6 +146,7 @@ export function readItemHeader(value: unknown): ItemHeaderPresentation {
         editions: readSiblings(value.sibling_translations, value.id),
         isRecommendation,
         isUnlisted: flag(value.is_unlisted),
+        kept: readKeptWork(value.kept),
         editorial,
         reason,
         submitter,

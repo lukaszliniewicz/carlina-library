@@ -29,6 +29,7 @@ class WP_REST_Response {
 }
 
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
+function get_option( $name, $fallback = false ) { return $fallback; }
 function get_current_user_id() { if ( ! empty( $GLOBALS['mcp_private_actor_throws'] ) ) throw new RuntimeException( 'Synthetic principal failure.' ); return $GLOBALS['mcp_private_actor'] ?? 8; }
 function free_library_is_editor_or_admin() { return $GLOBALS['mcp_private_admin'] ?? false; }
 function free_library_can_user_access_item( $item, $operation = 'view', $share = '' ) {

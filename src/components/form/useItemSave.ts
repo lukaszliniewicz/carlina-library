@@ -9,6 +9,12 @@ import type { RelatedMaterial } from './RelatedMaterials';
 import type { FileFormat } from './FileFormats';
 import type { ContentCover } from '../wizard/ContentStep';
 import type { useEditorInitialRead } from './useEditorInitialRead';
+import {
+    audienceFailure,
+    changeWorkAudience,
+    type Audience,
+    type AudiencePerson,
+} from '../sharing/audience';
 import type { useNotifications } from '../../contexts/NotificationsContext';
 import { editorAuthorPayload } from './editorAuthors';
 import {
@@ -138,6 +144,7 @@ export function useItemSave({
     navigate,
     onSaveCommitted,
     onIssueSaved,
+    own = null,
 }: {
     currentInitial: () => boolean;
     initialStatus: ReturnType<typeof useEditorInitialRead>['status'];
@@ -173,6 +180,8 @@ export function useItemSave({
     onSaveCommitted?: () => void;
     /** Set for a new issue of a periodical, which leads on to what comes next. */
     onIssueSaved?: ((saved: { id: number; status: string }) => void) | undefined;
+    /** Who is to see a book of one's own. Set where people have such books. */
+    own?: { audience: Audience; people: readonly AudiencePerson[] } | null;
 }) {
     const saveOperation = useRef<AbortController | null>(null);
     useEffect(
@@ -433,6 +442,7 @@ export function useItemSave({
                 deleteVersions: formData.is_recommendation
                     ? []
                     : removedVersionIds(savedVersionIds.current, [...fileFormats]),
+                own: own !== null,
             });
 
             const response = await apiFetch<unknown>({
@@ -450,6 +460,40 @@ export function useItemSave({
                 return;
             }
             onSaveCommitted?.();
+
+            // It is saved, and private, before anybody else gets to see it.
+            if (own && !isEditMode && own.audience !== 'me') {
+                if (savedItem.status !== 'publish') {
+                    notify(
+                        __(
+                            'Saved as a draft, which only you see. Choose who else sees it once it is published.',
+                            'free-library',
+                        ),
+                        'info',
+                    );
+                } else {
+                    try {
+                        await changeWorkAudience(
+                            savedItem.id,
+                            own.audience,
+                            own.people,
+                            session.nonce,
+                            operation.signal,
+                        );
+                    } catch (failure) {
+                        if (!current()) return;
+                        notify(
+                            sprintf(
+                                /* translators: %s: what went wrong. */
+                                __('Saved, but nobody else sees it yet. %s', 'free-library'),
+                                audienceFailure(failure),
+                            ),
+                            'error',
+                        );
+                    }
+                    if (!current()) return;
+                }
+            }
 
             if (isForcedPrivate) {
                 let destination: CollectionSaveDestination | null = null;

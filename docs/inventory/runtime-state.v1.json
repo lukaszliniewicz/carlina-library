@@ -1987,6 +1987,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Private_Works_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-private-works-controller.php",
+          "anchor": "Free_Library_REST_Private_Works_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Own_Account_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -4868,6 +4881,17 @@
         "anchor": "Free_Library_Accounts::are_looked_after"
       }
     },
+    "free_library_own_works": {
+      "domain": "behavioral_configuration",
+      "type": "string",
+      "sensitivity": "behavioral",
+      "public_exposure": "public_runtime",
+      "legacy_default": "",
+      "source": {
+        "path": "free-library/includes/core/class-free-library-own-works.php",
+        "anchor": "Free_Library_Own_Works::are_kept"
+      }
+    },
     "free_library_invitations_enabled": {
       "domain": "behavioral_configuration",
       "type": "boolean",
@@ -5025,6 +5049,17 @@
       "source": {
         "path": "free-library/includes/core/class-free-library-source-copy-runs.php",
         "anchor": "Free_Library_Source_Copy_Runs"
+      }
+    },
+    "free_library_source_owners": {
+      "domain": "behavioral_configuration",
+      "type": "array",
+      "sensitivity": "behavioral",
+      "public_exposure": "none",
+      "legacy_default": [],
+      "source": {
+        "path": "free-library/includes/services/class-free-library-source-owners.php",
+        "anchor": "Free_Library_Source_Owners"
       }
     },
     "free_library_subtitle_archive_folder_initializing": {
@@ -5727,6 +5762,11 @@
             "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
           },
           {
+            "class": "Free_Library_REST_Private_Works_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-private-works-controller.php",
+            "anchor": "Free_Library_REST_Private_Works_Controller::register_routes"
+          },
+          {
             "class": "Free_Library_REST_Own_Account_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php",
             "anchor": "Free_Library_REST_Own_Account_Controller::register_routes"
@@ -6319,6 +6359,28 @@
           "method": "WP_REST_Server::READABLE",
           "callback": "get_item",
           "permission_callback": "__return_true",
+          "controller": "Free_Library_REST_Items_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-items-controller.php",
+            "anchor": "Free_Library_REST_Items_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/items/(?P<id>[\\d]+)/audience",
+          "method": "PUT",
+          "callback": "change_item_audience",
+          "permission_callback": "check_logged_in",
+          "controller": "Free_Library_REST_Items_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-items-controller.php",
+            "anchor": "Free_Library_REST_Items_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/items/(?P<id>[\\d]+)/audience",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_item_audience",
+          "permission_callback": "check_logged_in",
           "controller": "Free_Library_REST_Items_Controller",
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-items-controller.php",
@@ -7888,6 +7950,17 @@
           }
         },
         {
+          "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/owner",
+          "method": "PUT",
+          "callback": "set_owner",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/schedule",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "set_schedule",
@@ -8361,6 +8434,39 @@
           }
         },
         {
+          "route_template": "/private-works",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "list_works",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Private_Works_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-private-works-controller.php",
+            "anchor": "Free_Library_REST_Private_Works_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/private-works/(?P<id>[1-9][0-9]*)/access",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "let_in",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Private_Works_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-private-works-controller.php",
+            "anchor": "Free_Library_REST_Private_Works_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/private-works/owner",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "take_over",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Private_Works_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-private-works-controller.php",
+            "anchor": "Free_Library_REST_Private_Works_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/account",
           "method": "WP_REST_Server::READABLE",
           "callback": "read_account",
@@ -8809,6 +8915,10 @@
       {
         "class": "Free_Library_REST_Accounts_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Private_Works_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-private-works-controller.php"
       },
       {
         "class": "Free_Library_REST_Own_Account_Controller",
@@ -13323,6 +13433,7 @@
     "known_wordpress_capability_strings": [
       "manage_options",
       "edit_others_posts",
+      "edit_posts",
       "edit_user",
       "edit_users",
       "edit_pages",
@@ -13360,6 +13471,11 @@
         "path": "free-library/includes/class-free-library-account-menu.php",
         "anchor": "Free_Library_Account_Menu::settings",
         "capability": "list_users, manage_options"
+      },
+      {
+        "path": "free-library/includes/core/class-free-library-own-works.php",
+        "anchor": "Free_Library_Own_Works::may_add",
+        "capability": "edit_posts"
       }
     ],
     "editorial_recommendations": {

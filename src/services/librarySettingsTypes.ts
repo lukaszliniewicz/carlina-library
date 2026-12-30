@@ -8,9 +8,10 @@ export interface LibrarySettingsValues {
     catalogue_paging: string;
     /** `on` or `off`. */
     personal_ratings: string;
-    /** Missing where the site has its own way to take in members. */
-    /** `on` or `off`; absent where the site itself takes people in. */
+    /** `on` or `off`. This and the next two are absent where the site has its own way to take in members. */
     accounts_here?: string;
+    /** `on` or `off`. */
+    own_works?: string;
     invitations_enabled?: boolean;
     reading_apps_enabled: boolean;
     hide_catalogue_intro: boolean;

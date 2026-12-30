@@ -162,6 +162,7 @@ final class MCP_Group_Test_DB {
 	}
 }
 
+function get_option( $name, $fallback = false ) { return $fallback; }
 function add_filter() {}
 function apply_filters( $name, $value ) { unset( $name ); return $value; }
 function do_action() {}

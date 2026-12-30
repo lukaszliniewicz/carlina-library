@@ -77,7 +77,7 @@ final class Free_Library_Setup_Adoption_Service {
 		if ( is_wp_error( $visibility ) ) {
 			return $visibility;
 		}
-		// A library for one person needs no comments. Operations recorded before this carry neither key.
+		// A library for one person needs no comments. Operations recorded before this carry no optional keys.
 		$exposure_target = $exposure['exposure_target'];
 		if ( 'personal_vault' === $validated['preset_id'] ) {
 			$comments = Free_Library_Setup_Adoption_Visibility::read_states( array( 'comments' => true ) );
@@ -88,13 +88,22 @@ final class Free_Library_Setup_Adoption_Service {
 			$exposure_target['comments'] = 'off';
 		}
 		// A library for people the owner lets in needs a way to let them in.
-		if ( 'private_circle' === $validated['preset_id'] && class_exists( 'Free_Library_Invitations', false ) && Free_Library_Invitations::available() ) {
+		if ( in_array( $validated['preset_id'], array( 'private_circle', 'family_library' ), true ) && class_exists( 'Free_Library_Invitations', false ) && Free_Library_Invitations::available() ) {
 			$invitations = Free_Library_Setup_Adoption_Visibility::read_states( array( 'invitations' => true ) );
 			if ( is_wp_error( $invitations ) ) {
 				return $invitations;
 			}
 			$visibility['invitations']      = $invitations['invitations'];
 			$exposure_target['invitations'] = '1';
+		}
+		// In a family people keep books of their own beside the shared shelves.
+		if ( 'family_library' === $validated['preset_id'] ) {
+			$own_works = Free_Library_Setup_Adoption_Visibility::read_states( array( 'own_works' => true ) );
+			if ( is_wp_error( $own_works ) ) {
+				return $own_works;
+			}
+			$visibility['own_works']      = $own_works['own_works'];
+			$exposure_target['own_works'] = 'on';
 		}
 
 		$actor_user_id = self::actor_user_id();

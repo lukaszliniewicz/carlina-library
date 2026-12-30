@@ -80,13 +80,18 @@ final class Review_World {
 	}
 
 	/** Group, match and save one folder as the job does. */
-	public function scan_folder( string $folder ): array {
+	public function scan_folder( string $folder, ?int $owner = null ): array {
 		$loaded = $this->world->load( $folder );
 		if ( 'not_found' === $loaded['reason_code'] ) {
 			return array();
 		}
 		$works   = Free_Library_Source_Work_Grouper::group( $loaded['files'], $loaded['fixed_groups'], $loaded['linked_items'] );
-		$matches = array_merge( ...array_map( array( $this->matcher, 'match' ), array_chunk( $works, Free_Library_Catalogue_Work_Matcher::MAX_WORKS ) ) );
+		$matches = array_merge(
+			...array_map(
+				fn( array $chunk ): ?array => $this->matcher->match( $chunk, $owner ),
+				array_chunk( $works, Free_Library_Catalogue_Work_Matcher::MAX_WORKS )
+			)
+		);
 		$files   = array_column( $loaded['files'], null, 'object_uuid' );
 		$saved   = $this->world->save_works(
 			$loaded,
@@ -98,13 +103,13 @@ final class Review_World {
 	}
 
 	/** A matching run: the stale folders are flagged and every flagged one is grouped. */
-	public function scan(): array {
+	public function scan( ?int $owner = null ): array {
 		$this->world->store->flag_stale_folders( array( 'schema_version' => 1, 'scan_ref' => $this->world->scan ) );
 		$waiting = $this->world->store->folders_to_group( array( 'schema_version' => 1, 'scan_ref' => $this->world->scan, 'after_id' => 0, 'limit' => 100 ) );
 		$totals  = array();
 		foreach ( $waiting['folders'] as $folder ) {
 			$name = $this->world->column( "SELECT o.locator_ref FROM wp_free_library_source_objects o WHERE o.id = {$folder['first_object_id']}" )[0];
-			foreach ( $this->scan_folder( false === strrpos( $name, '/' ) ? '' : substr( $name, 0, strrpos( $name, '/' ) ) ) as $key => $count ) {
+			foreach ( $this->scan_folder( false === strrpos( $name, '/' ) ? '' : substr( $name, 0, strrpos( $name, '/' ) ), $owner ) as $key => $count ) {
 				$totals[ $key ] = ( $totals[ $key ] ?? 0 ) + $count;
 			}
 		}

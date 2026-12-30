@@ -31,6 +31,7 @@ interface QuestionProps {
 const KIND_ICONS: Record<Kind, string> = {
     personal_vault: 'lock',
     private_circle: 'groups',
+    family_library: 'admin-home',
     personal_publisher: 'book',
     organization_library: 'portfolio',
 };
@@ -136,10 +137,15 @@ export function AudienceQuestion({ answers, presets, change }: QuestionProps) {
                               'What you publish is open: anyone can find and read the books. For anything else, choose another library type.',
                               'free-library',
                           )
-                        : __(
-                              'A library just for you is private: visitors are asked to sign in and see no titles. For anything else, choose another library type.',
-                              'free-library',
-                          )}
+                        : answers.kind === 'family_library'
+                          ? __(
+                                'A family’s library is for people with an account: visitors are asked to sign in and see no titles. Of the books that somebody keeps for themselves the others see nothing either. For anything else, choose another library type.',
+                                'free-library',
+                            )
+                          : __(
+                                'A library just for you is private: visitors are asked to sign in and see no titles. For anything else, choose another library type.',
+                                'free-library',
+                            )}
                 </p>
             ) : (
                 <Options legend={__('Who can see it', 'free-library')}>

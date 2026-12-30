@@ -15,6 +15,7 @@ const previous: CatalogueFilterState = {
     contentLanguage: 'en',
     includeRecommendations: true,
     drafts: '',
+    whose: '',
 };
 
 test('clearing a quick filter resets structural fields and keeps presentation intent', () => {

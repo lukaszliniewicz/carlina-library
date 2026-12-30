@@ -4,7 +4,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { Link } from 'react-router-dom';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import SelectField from '../../ui/SelectField';
-import type { Every, Source, SourceAction } from './sourcesClient';
+import type { Every, Owner, Source, SourceAction } from './sourcesClient';
 import {
     copyingSentence,
     count,
@@ -17,6 +17,7 @@ import {
     stateSentence,
     unseenSentence,
 } from './sourceWords';
+import { OwnerOfSource } from './WhoseBooks';
 
 /** Something to look at, with what can be done about it. The text is announced when it appears. */
 export function Notice({ text, children }: { text: string; children: ReactNode }) {
@@ -32,6 +33,7 @@ export function Notice({ text, children }: { text: string; children: ReactNode }
 
 export function SourceRow({
     source,
+    owners,
     working,
     reviewAddress,
     filesAddress,
@@ -40,11 +42,13 @@ export function SourceRow({
     onReconnect,
     onLookUp,
     onSchedule,
+    onOwner,
     onCopy,
     onStopCopying,
     onRemove,
 }: {
     source: Source;
+    owners: Owner[];
     reviewAddress: string;
     filesAddress: string;
     working: boolean;
@@ -55,6 +59,7 @@ export function SourceRow({
     onLookUp: (source: Source, enabled: boolean) => void;
     onSchedule: (source: Source, every: Every) => void;
     /** These are set for those who may add sources. */
+    onOwner: ((source: Source, owner: number) => void) | undefined;
     onCopy: ((source: Source) => void) | undefined;
     onStopCopying: ((source: Source) => void) | undefined;
     onRemove: ((source: Source) => void) | undefined;
@@ -106,6 +111,12 @@ export function SourceRow({
                 <p className="m-0 mt-1 text-sm break-words fl-text-muted">
                     {placeSentence(source)}
                 </p>
+                <OwnerOfSource
+                    source={source}
+                    owners={owners}
+                    working={working}
+                    onOwner={onOwner}
+                />
                 <div role="status" className="mt-3 text-sm fl-text-text">
                     <p className="m-0">{stateSentence(source)}</p>
                     {found && <p className="m-0 mt-1">{found}</p>}

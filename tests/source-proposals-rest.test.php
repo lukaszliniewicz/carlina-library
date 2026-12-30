@@ -102,13 +102,28 @@ function current_user_can( string $capability ): bool {
 function user_can( int $user_id, string $capability ): bool {
 	foreach ( PROPOSALS_REST_ACTORS as list( $id, $capabilities ) ) {
 		if ( $id === $user_id ) {
+			if ( PROPOSALS_REST_ACTORS['administrator'][0] === $user_id && in_array( $capability, array( 'edit_posts', 'edit_others_posts' ), true ) ) {
+				return true;
+			}
 			return in_array( $capability, $capabilities, true );
 		}
 	}
 	return false;
 }
+$GLOBALS['proposals_rest_options'] = array();
 function get_option( string $name, mixed $fallback = false ): mixed {
-	return 'free_library_page_id' === $name ? 12 : $fallback;
+	if ( 'free_library_page_id' === $name ) {
+		return 12;
+	}
+	return array_key_exists( $name, $GLOBALS['proposals_rest_options'] ) ? $GLOBALS['proposals_rest_options'][ $name ] : $fallback;
+}
+function update_option( string $name, mixed $value, mixed $autoload = null ): bool {
+	$GLOBALS['proposals_rest_options'][ $name ] = $value;
+	return true;
+}
+function delete_option( string $name ): bool {
+	unset( $GLOBALS['proposals_rest_options'][ $name ] );
+	return true;
 }
 function get_permalink( int $page ): string {
 	return 'https://example.test/library/';
@@ -746,5 +761,27 @@ proposal_store_same( array( 200, true ), array( $with->status, $with->data['resu
 proposal_store_same( 400, $call( 'source_manager', 'GET', '/source-checks/preview', array( 'filter' => 'added' ) )->status, 'of the filters a run has' );
 proposal_store_same( 403, $call( 'reader', 'GET', '/source-checks' )->status, 'not to a reader' );
 proposal_store_same( 1, $call( 'source_manager', 'POST', "/source-checks/{$started->data['run']}/undo" )->data['undone'], 'and taken back' );
+
+// A source that belongs to somebody: another person's private work is not a match,
+// the owner's own private work counts but is hidden from a reviewer, and public works still count.
+$db->exec( "INSERT INTO wp_free_library_items (id, title, identifier_1, identifier_2, slug, visibility, author_id, access_level, sharing_token, status) VALUES (8803, 'Anna Notes', '9780306406195', NULL, 'anna-notes', 'private', 8, 'default', '', 'publish'), (8804, 'Public Notes', NULL, NULL, 'public-notes', 'public', 8, 'default', '', 'publish')" );
+$world->file( 30, 'owned/anna.epub', $metadata( 'Anna Notes', array( 'isbn' => array( '9780306406195' ), 'origins' => array( 'title' => 'epub', 'authors' => 'epub', 'isbn' => 'epub' ) ) ) );
+$world->file( 31, 'owned/public.epub', $metadata( 'Public Notes' ) );
+$loaded = $world->load( 'owned' );
+$works  = Free_Library_Source_Work_Grouper::group( $loaded['files'], $loaded['fixed_groups'], $loaded['linked_items'] );
+$files  = array_column( $loaded['files'], null, 'object_uuid' );
+$GLOBALS['proposals_rest_options']['free_library_own_works'] = 'on';
+$GLOBALS['proposals_rest_options']['free_library_source_owners'] = array( $books => 8 );
+proposal_store_same( 403, $call( 'source_manager', 'GET', '/source-proposals' )->status, 'a source manager loses the review while a source belongs to somebody' );
+$owned_matches = $matcher->match( $works, 8 );
+$world->save_works( $loaded, array_map( static fn( array $work, array $found ): array => Free_Library_Source_Work_Payload::build( $loaded['folder'], $files, $work, $found ), $works, $owned_matches ), 'owned' );
+$admin_rows = $by_title( $call( 'administrator', 'GET', '/source-proposals', array( 'filter' => 'all_open', 'per_page' => '100' ) )->data['rows'] );
+proposal_store_same( array(), $admin_rows['Scanned Notes']['matches'], 'another person\'s private work is left out of an owned source\'s matches' );
+proposal_store_same( array( array( 'hidden' => true, 'reason' => 'isbn' ) ), $admin_rows['Anna Notes']['matches'], 'the owner\'s own private work counts and is only hidden from the reviewer' );
+proposal_store_same( array( array( 'item_id' => 8804, 'title' => 'Public Notes', 'url' => 'https://example.test/item/public-notes', 'reason' => 'title' ) ), $admin_rows['Public Notes']['matches'], 'everybody\'s public work still counts' );
+$GLOBALS['proposals_rest_options']['free_library_source_owners'] = array();
+$admin_rows = $by_title( $call( 'administrator', 'GET', '/source-proposals', array( 'filter' => 'all_open', 'per_page' => '100' ) )->data['rows'] );
+proposal_store_same( array(), $admin_rows['Anna Notes']['matches'], 'without an owner the matcher counts no private work of anybody' );
+proposal_store_same( 200, $call( 'source_manager', 'GET', '/source-proposals' )->status, 'without any owned source a source manager reads the review again' );
 
 fwrite( STDOUT, "PASS: source proposals REST routes\n" );

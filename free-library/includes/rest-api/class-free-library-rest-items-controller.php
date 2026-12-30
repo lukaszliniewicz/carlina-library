@@ -17,6 +17,7 @@ if ( ! class_exists( 'Free_Library_Catalogue_Seed_Service' ) ) {
 	require_once dirname( __DIR__ ) . '/services/class-free-library-catalogue-seed-service.php';
 }
 require_once dirname( __DIR__ ) . '/core/class-free-library-item-outline-cursor.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 
 if ( ! class_exists( 'Free_Library_Item_Edit_Read_Context' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-item-edit-read-context.php';
@@ -54,6 +55,7 @@ if ( ! class_exists( 'Free_Library_Origins', false ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-share-link-token.php';
+require_once dirname( __DIR__ ) . '/services/class-free-library-work-audience.php';
 
 /**
  * REST API Items Controller.
@@ -209,6 +211,41 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 					'methods'             => WP_REST_Server::DELETABLE,
 					'callback'            => array( $this, 'unshare_item' ),
 					'permission_callback' => array( $this, 'share_item_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/audience',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_item_audience' ),
+					'permission_callback' => array( $this, 'check_logged_in' ),
+				),
+				array(
+					'methods'             => 'PUT',
+					'callback'            => array( $this, 'change_item_audience' ),
+					'permission_callback' => array( $this, 'check_logged_in' ),
+					'args'                => array(
+						'audience' => array(
+							'type'        => 'string',
+							'enum'        => Free_Library_Work_Audience::CHOICES,
+							'required'    => true,
+							'description' => 'Who sees the item: me, people (named in people), library (everybody with an account) or internet.',
+						),
+						'people'   => array(
+							'type'        => 'array',
+							'items'       => array(
+								'type'    => 'integer',
+								'minimum' => 1,
+							),
+							'maxItems'    => 200,
+							'default'     => array(),
+							'description' => 'The accounts it is shared with, for people. They replace the ones before.',
+						),
+					),
 				),
 			)
 		);
@@ -947,7 +984,50 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 			}
 		}
 
+		// A book of one's own, perhaps for shelves of one's own (ADR-0226).
+		if ( empty( $params['lms_mode'] ) && Free_Library_Own_Works::may_add() && $this->are_own_shelves( $collection_ids ) ) {
+			return true;
+		}
+
 		return new WP_Error( 'rest_forbidden', __( 'You do not have permission to add items.', 'free-library' ), array( 'status' => 403 ) );
+	}
+
+	/**
+	 * Whether all of these collections belong to the current account, and to no group.
+	 *
+	 * @param array<array-key,mixed> $ids Collections; none is fine.
+	 */
+	private function are_own_shelves( array $ids ): bool {
+		foreach ( $ids as $id ) {
+			$shelf = free_library_get_collection_for_permissions( (int) $id );
+			if ( ! is_object( $shelf ) || (int) ( $shelf->author_id ?? 0 ) !== get_current_user_id() || (int) ( $shelf->bp_group_id ?? 0 ) > 0 ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Tell the owner of an item, or a librarian, who sees it and what may be chosen.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_item_audience( $request ) {
+		$found = Free_Library_Work_Audience::look( (int) $request['id'], get_current_user_id() );
+		return is_wp_error( $found ) ? $found : new WP_REST_Response( $found, 200 );
+	}
+
+	/**
+	 * Change who sees an item and its parts, in one step.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function change_item_audience( $request ) {
+		$people  = array_values( array_map( 'intval', (array) ( $request['people'] ?? array() ) ) );
+		$changed = Free_Library_Work_Audience::change( (int) $request['id'], (string) $request['audience'], $people, get_current_user_id() );
+		return is_wp_error( $changed ) ? $changed : new WP_REST_Response( $changed, 200 );
 	}
 
 	/**
@@ -1342,6 +1422,9 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 					unset( $data['lms_mode'] );
 					return $data;
 				}
+				if ( is_object( $existing_item ) && Free_Library_Own_Works::may_add() && (int) ( $existing_item->author_id ?? 0 ) === get_current_user_id() ) {
+					return $this->harden_own_work( $data, $existing_item, $allow_secret_links );
+				}
 				return $this->harden_detached_member_item_update( $data, $item_id, $allow_secret_links );
 			}
 			$stored_membership_ids = $this->get_stored_collection_ids_for_item( $item_id );
@@ -1349,6 +1432,8 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 				return $stored_membership_ids;
 			}
 			$collection_ids = $stored_collection_ids;
+		} elseif ( empty( $data['is_recommendation'] ) && Free_Library_Own_Works::may_add() && $this->are_own_shelves( $collection_ids ) ) {
+			return $this->harden_own_work( $data, null, $allow_secret_links );
 		} elseif ( empty( $collection_ids ) ) {
 			if ( ! empty( $data['is_recommendation'] ) ) {
 				return $data;
@@ -1412,6 +1497,88 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Let somebody save a book of their own, without what is for librarians (ADR-0226).
+	 *
+	 * A new one is private: who else sees it is chosen in a step of its own, which also looks after files, parts and
+	 * links. A saved form therefore leaves that alone.
+	 *
+	 * @param array<string,mixed> $data Prepared item input.
+	 * @param object|null         $existing Stored item, or null for a new one.
+	 * @param bool                $allow_secret_links Server-owned link policy, reduced by this operation.
+	 * @return array<string,mixed>
+	 */
+	private function harden_own_work( array $data, ?object $existing, bool &$allow_secret_links ): array {
+		$asked = '';
+		foreach ( array( 'item_status', 'status' ) as $key ) {
+			$asked = '' === $asked && is_scalar( $data[ $key ] ?? null ) ? sanitize_key( (string) $data[ $key ] ) : $asked;
+			unset( $data[ $key ] );
+		}
+		$extra = $this->own_extra_data( $data['extra_data'] ?? null );
+		foreach ( array(
+			'visibility',
+			'is_unlisted',
+			'access_level',
+			'item_buddypress_activity',
+			'post_to_activity',
+			'sharing_token',
+			'parent_id',
+			'item_parent_id',
+			'lms_mode',
+			'extra_data',
+			'translation_of',
+			'append_collections',
+			'delete_collections',
+			'append_related_materials',
+			'delete_related_materials',
+			'references',
+			'reference_additions',
+			'structure',
+			'auxiliary',
+			'related_materials',
+			'children',
+		) as $privileged_key ) {
+			unset( $data[ $privileged_key ] );
+		}
+		$data['item_buddypress_activity'] = '0';
+		if ( null === $existing ) {
+			$allow_secret_links  = false;
+			$data['item_status'] = 'draft' === $asked ? 'draft' : 'publish';
+			$data['visibility']  = 'private';
+			$data['is_unlisted'] = '1';
+			$data['extra_data']  = $extra;
+			return $data;
+		}
+		unset( $data['item_collections'], $data['collections'] );
+		if ( 'publish' === $asked && 'publish' !== (string) ( $existing->status ?? '' ) && 'private' === (string) ( $existing->visibility ?? '' ) ) {
+			$data['item_status'] = 'publish';
+		}
+		if ( array() !== $extra ) {
+			$stored             = $this->detached_extra_array( $existing->extra_data ?? null );
+			$data['extra_data'] = array_merge( $stored, $extra );
+		}
+		return $data;
+	}
+
+	/**
+	 * Fields of a type that somebody filled in: single values, and none by which the Library remembers something itself.
+	 *
+	 * @param mixed $extra Additional data of a saved form.
+	 * @return array<string,string>
+	 */
+	private function own_extra_data( $extra ): array {
+		$own = array();
+		foreach ( $this->detached_extra_array( $extra ) as $key => $value ) {
+			$name = sanitize_key( (string) $key );
+			if ( is_string( $key ) && ( is_string( $value ) || is_int( $value ) ) && strlen( (string) $value ) <= 5000
+				&& ! str_starts_with( $name, 'lms_' ) && ! str_starts_with( $name, '_' ) && Free_Library_Recommendations::META_KEY !== $key
+				&& ! in_array( $name, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'periodical_cover_collage_v1', 'issue_request', 'rights' ), true ) ) {
+				$own[ $key ] = (string) $value;
+			}
+		}
+		return $own;
 	}
 
 	/**
@@ -2829,6 +2996,7 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 				'sanitize_callback' => 'sanitize_key',
 				'description'       => 'publish; draft, also of others for editors; for editors pending, or with_drafts for what is published together with the drafts.',
 			),
+			'whose'                    => $this->whose_param_schema(),
 			'author'                   => array( 'sanitize_callback' => 'sanitize_text_field' ),
 			'submitter'                => array( 'sanitize_callback' => 'absint' ),
 			'type'                     => array(), // Slugs: text clean-up would strip one that is not in Latin letters.
@@ -2882,6 +3050,20 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 				'type'              => 'integer',
 				'sanitize_callback' => 'absint',
 			),
+		);
+	}
+
+	/**
+	 * The choice between one's own works, those of others that one may see, and everybody's (ADR-0226).
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function whose_param_schema(): array {
+		return array(
+			'type'              => 'string',
+			'enum'              => Free_Library_Own_Works::WHOSE,
+			'sanitize_callback' => 'sanitize_key',
+			'description'       => 'Where people have books of their own: mine, shared (with me by others), or everybody (what is private to nobody).',
 		);
 	}
 
@@ -2987,6 +3169,12 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 		if ( ! empty( $wpdb->last_error ) ) {
 			return new WP_Error( 'db_error', __( 'Shared items could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
 		}
+
+		$with_shelves = Free_Library_Own_Works::on_lent_shelves( $current_user_id );
+		if ( null === $with_shelves ) {
+			return new WP_Error( 'db_error', __( 'Shared items could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
+		}
+		$item_ids = array_values( array_unique( array_merge( array_map( 'intval', $item_ids ), $with_shelves ) ) );
 
 		if ( empty( $item_ids ) ) {
 			return new WP_REST_Response( array(), 200 );

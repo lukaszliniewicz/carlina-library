@@ -770,12 +770,13 @@ $matrix = array(
 	array(
 		'name'     => 'bp.absent.private_item_has_no_group_fallback',
 		'expected' => array( 'view' => false, 'manage_group' => false ),
-		'calls'    => array( 'current_user_can' => 2, 'shared_access' => 2 ),
+		'calls'    => array( 'current_user_can' => 2, 'get_option' => 1, 'shared_access' => 2 ),
 		'events'   => array(
 			'capability:edit_others_posts',
 			'capability:manage_options',
 			'shared-access',
 			'shared-access', // The direct collection grant is independently denied.
+			'option:free_library_own_works',
 		),
 	),
 	array(
@@ -807,7 +808,7 @@ $matrix = array(
 	array(
 		'name'     => 'bp.mod_only.private_read_and_manage_are_asymmetric',
 		'expected' => array( 'view' => false, 'edit' => true ),
-		'calls'    => array( 'current_user_can' => 4, 'shared_access' => 2, 'item_group_lookup' => 2, 'group_member' => 1, 'group_admin' => 2, 'group_mod' => 1 ),
+		'calls'    => array( 'current_user_can' => 4, 'get_option' => 1, 'shared_access' => 2, 'item_group_lookup' => 2, 'group_member' => 1, 'group_admin' => 2, 'group_mod' => 1 ),
 		'events'   => array(
 			'capability:edit_others_posts',
 			'capability:manage_options',
@@ -816,6 +817,7 @@ $matrix = array(
 			'group-admin',
 			'group-member',
 			'shared-access', // A denied group read still checks explicit collection grants.
+			'option:free_library_own_works',
 			'capability:edit_others_posts',
 			'capability:manage_options',
 			'group-lookup',

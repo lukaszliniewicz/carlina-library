@@ -15,6 +15,7 @@ function __( $text, $domain = '' ) { unset( $domain ); return $text; }
 function sanitize_text_field( $value ) { return trim( (string) $value ); }
 function wp_kses_post( $value ) { return (string) $value; }
 function current_time( $type = 'mysql' ) { unset( $type ); return '2026-09-12 12:00:00'; }
+function get_option( $name, $fallback = false ) { return $GLOBALS['item_command_options'][ $name ] ?? $fallback; }
 function get_current_user_id() { return 91; }
 function free_library_parse_date_for_sql( $value ) { return '' === (string) $value ? null : (string) $value . ' 00:00:00'; }
 function free_library_assert_item_library_writable( $item ) { unset( $item ); return true; }
@@ -273,7 +274,7 @@ final class Item_Command_Test_DB {
 			}
 			return $rows;
 		}
-		if ( str_contains( $query, 'SELECT id, author_id, bp_group_id FROM' ) ) {
+		if ( str_contains( $query, 'SELECT id, author_id, bp_group_id' ) ) {
 			$this->collection_events[] = $query;
 			preg_match( '/WHERE id IN \(([^)]+)\) ORDER BY id ASC/', $query, $match );
 			item_command_assert( isset( $match[1] ), 'collection lock must use ordered bounded IDs' );
@@ -1000,6 +1001,24 @@ $db->collections[45]['author_id'] = '91';
 $db->collection_relations = array( 45 );
 $result = item_command_collection_command( $service, $db, 'remove', array( 45 ) );
 item_command_assert( is_wp_error( $result ) && 'rest_forbidden' === $result->get_error_code() && array( 45 ) === $db->collection_relations, 'A collection author who lost group management cannot remove an item from the group collection' );
+
+// Where people keep shelves of their own (ADR-0226), somebody else's private shelf is not there for a librarian, and stays as it is.
+$GLOBALS['item_command_options'] = array( 'free_library_own_works' => 'on' );
+foreach ( array( 'replace' => array( 41, 48 ), 'remove' => array( 48 ), 'add' => array( 41, 44, 48 ) ) as $collection_mode => $left ) {
+	$db                             = item_command_collection_reset( $collection_base_item );
+	$GLOBALS['item_command_editor'] = true;
+	$db->item->visibility           = 'public';
+	$db->collections[48]            = array( 'id' => '48', 'author_id' => '99', 'bp_group_id' => '0', 'visibility' => 'private' );
+	$db->collection_relations       = array( 41, 48 );
+	$result                         = item_command_collection_command( $service, $db, $collection_mode, array( 'add' === $collection_mode ? 44 : 41 ) );
+	sort( $db->collection_relations );
+	item_command_assert( ! is_wp_error( $result ) && $left === $db->collection_relations, 'somebody else\'s private shelf keeps its work: ' . $collection_mode );
+	item_command_assert( ! is_wp_error( $result ) && ! str_contains( (string) json_encode( $result ), '48' ), 'and is not named: ' . $collection_mode );
+	$result = item_command_collection_command( $service, $db, $collection_mode, array( 48 ) );
+	$gone   = item_command_collection_command( $service, $db, 'add', array( 4999 ) );
+	item_command_assert( is_wp_error( $result ) && is_wp_error( $gone ) && array( $gone->code, $gone->message, $left ) === array( $result->code, $result->message, $db->collection_relations ), 'naming it is answered as if there were none: ' . $collection_mode );
+}
+$GLOBALS['item_command_options'] = array();
 
 /**
  * Reset one visibility patch fixture with explicit publication state.

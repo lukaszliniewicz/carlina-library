@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
 if ( ! class_exists( 'Free_Library_Item_Edit_Read_Context' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-item-edit-read-context.php';
@@ -2360,14 +2361,15 @@ class Free_Library_Item_Read_Service {
 
 	/**
 	 * Whether a refusal must look like a missing item: to a stranger for
-	 * externally marked items, and always to an account that is limited, because
-	 * an address is made of the title.
+	 * externally marked items, always to an account that is limited, because
+	 * an address is made of the title, and to everybody for what somebody else
+	 * keeps private.
 	 *
 	 * @param object $item Canonical root row, before any response enrichment.
 	 * @return bool Whether a denial must use the missing-item response.
 	 */
 	private function refusal_requires_concealment( $item ): bool {
-		if ( Free_Library_Account_Reach::is_limited() ) {
+		if ( Free_Library_Account_Reach::is_limited() || Free_Library_Own_Works::is_anothers( $item ) ) {
 			return true;
 		}
 		$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
@@ -2805,6 +2807,10 @@ class Free_Library_Item_Read_Service {
 		if ( is_wp_error( $localization_batch ) ) {
 			return $localization_batch;
 		}
+		$kept = Free_Library_Own_Works::kept( $items, (int) get_current_user_id() );
+		if ( null === $kept ) {
+			return $this->catalogue_unavailable();
+		}
 		$results = array();
 		// Share the first label lookup only within this projection batch.
 		$language_labels = null;
@@ -2834,6 +2840,9 @@ class Free_Library_Item_Read_Service {
 			$projection                                = Free_Library_LMS_Projection_Classifier::classify( $item );
 			if ( ! $can_access_content && in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) ) {
 				$item_data = $this->redact_lms_unavailable_delivery_material( $item_data );
+			}
+			if ( isset( $kept[ (int) $item->id ] ) ) {
+				$item_data['kept'] = $kept[ (int) $item->id ];
 			}
 			$results[] = $item_data;
 		}
@@ -3398,7 +3407,10 @@ class Free_Library_Item_Read_Service {
 		if ( null !== $context_error ) {
 			return $context_error;
 		}
-		$collection_ids = $wpdb->get_col( $wpdb->prepare( 'SELECT collection_id FROM %i WHERE item_id = %d', $collections_rel_table, $item->id ) );
+		// A shelf that somebody else keeps private is not named, not even by its number (ADR-0226).
+		$collection_ids = Free_Library_Own_Works::are_kept()
+			? $wpdb->get_col( $wpdb->prepare( "SELECT r.collection_id FROM %i r LEFT JOIN %i c ON c.id = r.collection_id WHERE r.item_id = %d AND NOT ( COALESCE( c.visibility, '' ) = 'private' AND COALESCE( c.bp_group_id, 0 ) < 1 AND COALESCE( c.author_id, 0 ) NOT IN ( 0, %d ) )", $collections_rel_table, $db_manager->get_table_name( 'collections' ), $item->id, (int) get_current_user_id() ) )
+			: $wpdb->get_col( $wpdb->prepare( 'SELECT collection_id FROM %i WHERE item_id = %d', $collections_rel_table, $item->id ) );
 		$context_error  = $context->guard();
 		if ( null !== $context_error ) {
 			return $context_error;
@@ -4958,7 +4970,7 @@ class Free_Library_Item_Read_Service {
 	/**
 	 * Apply the current field-removal rules after caller-owned access decisions.
 	 *
-	 * Editors receive the input unchanged. Other viewers lose the listed
+	 * Editors receive the input unchanged, unless somebody lent them the item. Other viewers lose the listed
 	 * edit/storage fields, internal metadata and selected nested credentials.
 	 * Unlisted fields remain; this is not a general public-field allowlist.
 	 *
@@ -4966,7 +4978,7 @@ class Free_Library_Item_Read_Service {
 	 * @return array<array-key,mixed> Unchanged editor data or filtered public data.
 	 */
 	private function prepare_public_item_response( array $data ) {
-		if ( free_library_is_editor_or_admin() ) {
+		if ( free_library_is_editor_or_admin() && ! Free_Library_Own_Works::is_anothers( $data ) ) {
 			return $data;
 		}
 
@@ -5456,7 +5468,7 @@ class Free_Library_Item_Read_Service {
 				// Here only site editors keep storage locators: asking per child would cost
 				// a permission read for every part. An owner or group manager reads them on
 				// the item itself or in the edit context.
-				$child_can_edit = free_library_is_editor_or_admin();
+				$child_can_edit = free_library_is_editor_or_admin() && ! Free_Library_Own_Works::is_anothers( $child_obj );
 				foreach ( $child_obj->versions as &$ver ) {
 					$ver['is_encrypted'] = (int) $ver['is_encrypted'];
 					$ver['url']          = $this->get_source_url(

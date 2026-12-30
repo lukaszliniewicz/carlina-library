@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/core/class-free-library-own-works.php';
+require_once __DIR__ . '/services/class-free-library-work-audience.php';
+
 /** Own frontend bundles and the public application bootstrap for this request. */
 final class Free_Library_Frontend_Assets {
 	/**
@@ -199,7 +202,8 @@ final class Free_Library_Frontend_Assets {
 			'guided_setup'                  => current_user_can( 'manage_options' ) && Free_Library_Installation_Context::is_guided_setup_available(),
 			// Only sites that name source folders, or have a key for other servers, see the tab.
 			'can_manage_sources'            => free_library_user_can_manage_sources(),
-			'source_folders'                => free_library_user_can_manage_sources() && Free_Library_Source_Folders::are_there(),
+			'source_folders'                => Free_Library_Source_Folders::may_use() && Free_Library_Source_Folders::are_there(),
+			'private_works'                 => current_user_can( 'manage_options' ) && Free_Library_Own_Works::are_kept(),
 			'can_manage_files'              => current_user_can( 'manage_options' ),
 			'recommendation_settings'       => Free_Library_Recommendations::settings(),
 			// Said to people who are signed in: a stranger learns nothing about whose library it is.
@@ -223,6 +227,9 @@ final class Free_Library_Frontend_Assets {
 			'catalogue_paging'              => Free_Library_Settings_Service::catalogue_paging(),
 			'hide_catalogue_intro'          => (bool) get_option( 'free_library_hide_catalogue_intro', false ),
 			'accounts_here'                 => is_user_logged_in() && Free_Library_Accounts::are_looked_after(),
+			'own_works'                     => is_user_logged_in() && Free_Library_Own_Works::are_kept(),
+			// Who may see a work that this account is about to add. Empty for those who add none of their own.
+			'own_work_choices'              => Free_Library_Work_Audience::choices_for_new(),
 			'name_in_bar'                   => Free_Library_Account_Menu::carries_name(),
 			'login_url'                     => wp_login_url(),
 			'account_menu'                  => Free_Library_Account_Menu::settings( '' !== $library_page_url ? $library_page_url : home_url( '/' ) ),

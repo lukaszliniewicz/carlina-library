@@ -950,6 +950,45 @@ foreach ( array( 'private_circle' => '1', 'personal_vault' => null ) as $invitat
 	setup_adoption_assert( ! is_wp_error( $invitation_undone ) && ! isset( $wpdb->rows['free_library_invitations_enabled'] ), 'Undoing restores the absent invitations setting.' );
 }
 
+// A family switches on invitations and books of one's own, records both, and
+// undoing puts books of one's own back as it was, absent or off.
+foreach ( array( 'absent' => null, 'off' => 'off' ) as $own_works_case => $own_works_before ) {
+	setup_adoption_reset();
+	$wpdb->rows['free_library_catalogue_visibility'] = 'public';
+	$wpdb->rows['free_library_access_visibility'] = 'public';
+	if ( null !== $own_works_before ) {
+		$wpdb->rows['free_library_own_works'] = $own_works_before;
+	}
+	$family_preview = Free_Library_Setup_Adoption_Service::preview( setup_adoption_command( 'family_library' ) );
+	setup_adoption_assert( ! is_wp_error( $family_preview ), 'A family preview succeeds with books of one\'s own ' . $own_works_case . '.' );
+	$family_journal = Free_Library_Setup_Adoption_Journal::read();
+	setup_adoption_assert( ! is_wp_error( $family_journal ) && null !== $family_journal['active'] && ! empty( $family_journal['active']['preconditions'] ), 'The family operation is recorded.' );
+	$family_operation = $family_journal['active'];
+	setup_adoption_assert( 'explicit_default' === $family_operation['target']['exposure_target']['kind'] && 'members_only' === $family_operation['target']['exposure_target']['catalogue_visibility'] && 'members_only' === $family_operation['target']['exposure_target']['access_visibility'], 'The family operation records fixed members-only exposure.' );
+	setup_adoption_assert( '1' === $family_operation['target']['exposure_target']['invitations'] && 'on' === $family_operation['target']['exposure_target']['own_works'], 'The family operation records invitations and books of one\'s own as its targets.' );
+	setup_adoption_assert( array( 'exists' => null !== $own_works_before, 'value' => $own_works_before ) === $family_operation['preconditions']['visibility']['own_works'] && array( 'exists' => false, 'value' => null ) === $family_operation['preconditions']['visibility']['invitations'], 'The family operation records whether each option was absent.' );
+	$family_confirm = Free_Library_Setup_Adoption_Service::confirm( setup_adoption_stage_command( $family_preview, 'confirm', 'apply_visibility' ) );
+	$family_apply = Free_Library_Setup_Adoption_Service::apply_visibility( setup_adoption_stage_command( $family_confirm, 'apply_visibility', $family_confirm['confirmation_token'] ) );
+	setup_adoption_assert( ! is_wp_error( $family_apply ) && 'on' === $wpdb->rows['free_library_own_works'] && '1' === $wpdb->rows['free_library_invitations_enabled'] && 'members_only' === $wpdb->rows['free_library_catalogue_visibility'] && 'members_only' === $wpdb->rows['free_library_access_visibility'], 'A family sets books of one\'s own, invitations and members-only exposure.' );
+	setup_adoption_assert( ! isset( $wpdb->rows['free_library_comments'] ), 'A family does not switch comments off.' );
+	$family_undo = Free_Library_Setup_Adoption_Service::confirm( setup_adoption_stage_command( $family_apply, 'confirm', 'rollback_visibility' ) );
+	$family_undone = Free_Library_Setup_Adoption_Service::rollback_visibility( setup_adoption_stage_command( $family_undo, 'rollback_visibility', $family_undo['confirmation_token'] ) );
+	setup_adoption_assert( ! is_wp_error( $family_undone ), 'Undoing a family succeeds.' );
+	setup_adoption_assert( null === $own_works_before ? ! isset( $wpdb->rows['free_library_own_works'] ) : 'off' === $wpdb->rows['free_library_own_works'], 'Undoing restores books of one\'s own as absent or off.' );
+	setup_adoption_assert( ! isset( $wpdb->rows['free_library_invitations_enabled'] ) && 'public' === $wpdb->rows['free_library_catalogue_visibility'] && 'public' === $wpdb->rows['free_library_access_visibility'], 'Undoing restores the rest of the family settings.' );
+}
+
+// An operation recorded before books of one's own existed carries no such key and stays valid.
+setup_adoption_reset();
+$no_own_works_preview = Free_Library_Setup_Adoption_Service::preview( setup_adoption_command( 'private_circle', 0, array( 'catalogue_visibility' => 'members_only', 'access_visibility' => 'members_only' ) ) );
+$no_own_works_journal = Free_Library_Setup_Adoption_Journal::read();
+setup_adoption_assert( ! is_wp_error( $no_own_works_preview ) && ! is_wp_error( $no_own_works_journal ) && null !== $no_own_works_journal['active'], 'A preview without the books-of-one\'s-own key is recorded and reads back.' );
+setup_adoption_assert( ! array_key_exists( 'own_works', $no_own_works_journal['active']['preconditions']['visibility'] ) && ! array_key_exists( 'own_works', $no_own_works_journal['active']['target']['exposure_target'] ) && ! is_wp_error( Free_Library_Setup_Adoption_Service::status() ), 'An operation without the books-of-one\'s-own key stays valid.' );
+setup_adoption_reset();
+$wpdb->rows['free_library_own_works'] = 'yes';
+$malformed_own_works = Free_Library_Setup_Adoption_Service::preview( setup_adoption_command( 'family_library' ) );
+setup_adoption_assert( is_wp_error( $malformed_own_works ) && 'free_library_setup_adoption_unavailable' === $malformed_own_works->get_error_code() && 0 === $wpdb->writes, 'An unknown stored books-of-one\'s-own value fails closed.' );
+
 // The visibility stage keeps immutable plan reasons separate from execution
 // outcomes.  A no-op apply therefore remains a valid journal transition and
 // status exposes the verified/no-change result through verification.

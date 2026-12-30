@@ -743,6 +743,8 @@ msgid "Sign in with your account to open it. Access follows the resource’s cur
 msgstr "アカウントでサインインして開いてください。アクセスはリソースの現在の設定に従います。"
 
 #: free-library/includes/core/class-free-library-share-notification-presentation.php:34
+#: free-library/includes/core/class-free-library-shared-page.php:43
+#: src/components/KeptBadge.tsx:11
 msgid "Shared with you"
 msgstr "あなたと共有されました"
 
@@ -23578,7 +23580,8 @@ msgstr ""
 msgid "This account is no longer there."
 msgstr "このアカウントはもうありません。"
 
-#: free-library/includes/rest-api/class-free-library-rest-accounts-controller.php:190
+#: free-library/includes/services/class-free-library-invitations.php:441
+#: src/components/people/PeopleManager.tsx:42
 msgid "Librarians and administrators always see everything."
 msgstr ""
 
@@ -23626,10 +23629,6 @@ msgstr ""
 #: src/components/people/AccountsList.tsx:207
 #, js-format
 msgid "Change what %s sees"
-msgstr ""
-
-#: src/components/people/PeopleManager.tsx:14
-msgid "Everybody with an account sees the whole library, unless you choose collections and categories for them. Librarians and administrators always see everything."
 msgstr ""
 
 #: src/components/people/PeopleManager.tsx:29
@@ -24829,4 +24828,456 @@ msgstr ""
 #: src/components/people/passwords.ts:28
 #, js-format
 msgid "Password: %s"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-own-works.php:119
+msgid "Who sees this work is changed for all of it at once, under “Who sees it?”."
+msgstr "この作品を誰が見られるかは、「誰が見られますか?」でまとめて変更します。"
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1185
+msgid "Only an account that may keep books of its own can own a source."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1189
+msgid "This source already has works, so its owner cannot be changed."
+msgstr ""
+
+#. translators: %s: title of the whole work.
+#: free-library/includes/services/class-free-library-private-works.php:135
+#, php-format
+msgid "This is a part of “%s”. Let yourself in to the whole."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-private-works.php:718
+#: free-library/includes/services/class-free-library-work-audience.php:498
+msgid "People have no books of their own in this library."
+msgstr "このライブラリでは個人の本を持つことはできません。"
+
+#: free-library/includes/services/class-free-library-private-works.php:719
+msgid "Only administrators can look after what is kept private."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-private-works.php:720
+#: free-library/includes/services/class-free-library-work-audience.php:508
+msgid "The database could not say. Please try again."
+msgstr "データベースから応答がありませんでした。もう一度お試しください。"
+
+#: free-library/includes/services/class-free-library-private-works.php:723
+msgid "This item is not kept private."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-private-works.php:724
+msgid "This is a draft, which only its owner can open."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-private-works.php:725
+msgid "This item belongs to a group."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-private-works.php:726
+msgid "This item has no account, so give it to one first."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-private-works.php:727
+msgid "Choose an account that may keep books of its own."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-work-audience.php:500
+msgid "Who sees this item is decided by the group, the course or the recommendation it belongs to."
+msgstr "このアイテムを見られる人は、それが属するグループ、コース、または推薦によって決まります。"
+
+#: free-library/includes/services/class-free-library-work-audience.php:501
+msgid "Publish this item first."
+msgstr "まずこのアイテムを公開してください。"
+
+#: free-library/includes/services/class-free-library-work-audience.php:502
+msgid "This is a part of another item. Choose who sees the whole."
+msgstr "これは別のアイテムの一部です。全体を誰が見られるかを選んでください。"
+
+#: free-library/includes/services/class-free-library-work-audience.php:503
+msgid "You cannot choose this for this item."
+msgstr "このアイテムではこれを選べません。"
+
+#: free-library/includes/services/class-free-library-work-audience.php:504
+msgid "Choose at least one person."
+msgstr "少なくとも1人を選んでください。"
+
+#: free-library/includes/services/class-free-library-work-audience.php:505
+msgid "One of these people has no account here."
+msgstr "この中に、ここにアカウントを持っていない人がいます。"
+
+#: free-library/includes/services/class-free-library-work-audience.php:506
+msgid "This item has too many parts to change them in one go."
+msgstr "このアイテムは部分が多すぎるため、一度に変更できません。"
+
+#: free-library/includes/services/class-free-library-work-audience.php:507
+msgid "This item was changed in the meantime. Look at it again, then choose."
+msgstr "このアイテムはその間に変更されました。もう一度確認してから選んでください。"
+
+#: src/components/browse/WhoseWorks.tsx:9
+msgid "You keep no books of your own here yet."
+msgstr "ここにはまだ自分の本がありません。"
+
+#: src/components/browse/WhoseWorks.tsx:10
+msgid "Nobody shares a book with you at present."
+msgstr "今のところ、あなたと共有されている本はありません。"
+
+#: src/components/browse/WhoseWorks.tsx:11
+msgid "There are no books for everybody yet."
+msgstr "全員向けの本はまだありません。"
+
+#: src/components/browse/WhoseWorks.tsx:22
+msgid "Everything I can read"
+msgstr "読めるものすべて"
+
+#: src/components/browse/WhoseWorks.tsx:23
+msgid "My own"
+msgstr "自分の本"
+
+#: src/components/browse/WhoseWorks.tsx:24
+msgid "Shared with me"
+msgstr "自分と共有された本"
+
+#: src/components/browse/WhoseWorks.tsx:25
+#: src/components/manage/sources/WhoseBooks.tsx:41
+#: src/components/people/PrivateWorks.tsx:258
+msgid "Everybody's"
+msgstr "みんなの本"
+
+#: src/components/browse/WhoseWorks.tsx:30
+#: src/components/manage/sources/WhoseBooks.tsx:124
+#: src/components/manage/sources/WhoseBooks.tsx:131
+msgid "Whose books"
+msgstr "誰の本"
+
+#: src/components/form/OwnAudience.tsx:37
+msgid "This is a part. Whoever sees the whole sees it too."
+msgstr "これは一部分です。全体を見られる人は、これも見られます。"
+
+#: src/components/form/OwnAudience.tsx:53
+msgid "Saving this form leaves alone who sees the item. That is changed separately, and at once."
+msgstr "このフォームを保存しても、アイテムを見られる人は変わりません。それは別に変更し、すぐに反映されます。"
+
+#: src/components/form/OwnAudience.tsx:59
+#: src/components/ItemCardActions.tsx:675
+#: src/components/sharing/AudienceChoice.tsx:57
+msgid "Who sees it?"
+msgstr "誰が見られますか?"
+
+#: src/components/form/useItemSave.ts:468
+msgid "Saved as a draft, which only you see. Choose who else sees it once it is published."
+msgstr "下書きとして保存しました。見られるのはあなただけです。公開した後で、ほかに誰が見られるかを選んでください。"
+
+#. translators: %s: what went wrong.
+#: src/components/form/useItemSave.ts:488
+#, js-format
+msgid "Saved, but nobody else sees it yet. %s"
+msgstr "保存しましたが、まだほかの人には見えません。%s"
+
+#: src/components/invitations/invitationWords.ts:18
+msgid "Also adds books of their own, and chooses who else sees them."
+msgstr ""
+
+#: src/components/invitations/invitationWords.ts:28
+msgid "Also adds, changes and publishes everything in the library except what others keep to themselves, and everything else that this site publishes."
+msgstr ""
+
+#: src/components/KeptBadge.tsx:10
+#, js-format
+msgid "From %s"
+msgstr "%sさんから"
+
+#. translators: %d: with how many other people a work is shared.
+#: src/components/KeptBadge.tsx:16
+#, js-format
+msgid "You and %d person"
+msgid_plural "You and %d people"
+msgstr[0] "あなたと%d人"
+
+#: src/components/KeptBadge.tsx:19
+msgid "Only you"
+msgstr "あなただけ"
+
+#: src/components/KeptBadge.tsx:22
+#, js-format
+msgid "%s, and whoever has the link"
+msgstr "%s、およびリンクを知っている人"
+
+#: src/components/manage/sources/ReviewList.tsx:318
+#, js-format
+msgid "Add %s work as a draft? You can take it back."
+msgid_plural "Add %s works as drafts? You can take them back."
+msgstr[0] ""
+
+#: src/components/manage/sources/WhoseBooks.tsx:38
+msgid "Choose…"
+msgstr ""
+
+#: src/components/manage/sources/WhoseBooks.tsx:54
+msgid "They become your private books, until you share them."
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/manage/sources/WhoseBooks.tsx:57
+#, js-format
+msgid "They become private books of %s. You find them in the catalogue only if they are shared with you."
+msgstr ""
+
+#: src/components/manage/sources/WhoseBooks.tsx:73
+msgid "Whose books are these?"
+msgstr ""
+
+#: src/components/manage/sources/WhoseBooks.tsx:79
+msgid "They go into the catalogue that everybody shares."
+msgstr ""
+
+#: src/components/manage/sources/WhoseBooks.tsx:106
+msgid "The account that these books belonged to is gone. Nothing is added until you say whose they are."
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/manage/sources/WhoseBooks.tsx:113
+#, js-format
+msgid "Private books of %s"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:161
+msgid "Let people keep books of their own"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:164
+msgid "Contributors and librarians add books of their own and choose who sees them. A private work is found only by its owner and the people it is shared with, and not by librarians. Administrators see the titles under \"People\" and could let themselves in, with their name. Above the catalogue, everybody can choose between their own books, those shared with them and the books for all. Switched off, librarians and administrators find every private work again."
+msgstr ""
+
+#: src/components/people/AccountChange.tsx:182
+msgid "Private ones stay private, and you can open them from then on."
+msgstr ""
+
+#: src/components/people/PeopleManager.tsx:33
+msgid "Everybody with an account sees the whole library, unless you choose collections and categories for them."
+msgstr ""
+
+#: src/components/people/PeopleManager.tsx:38
+msgid "Librarians and administrators always see everything, except what people keep private."
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:30
+msgid "yours"
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:32
+msgid "the account is gone"
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:34
+msgid "a draft"
+msgstr ""
+
+#. translators: %s: number of people.
+#: src/components/people/PrivateWorks.tsx:38
+#, js-format
+msgid "shared with %s person"
+msgid_plural "shared with %s people"
+msgstr[0] ""
+
+#: src/components/people/PrivateWorks.tsx:41
+msgid "shared by a link"
+msgstr ""
+
+#. translators: %s: number of books or other items.
+#: src/components/people/PrivateWorks.tsx:52
+#, js-format
+msgid "%s private item"
+msgid_plural "%s private items"
+msgstr[0] ""
+
+#. translators: %s: number of collections.
+#: src/components/people/PrivateWorks.tsx:58
+#, js-format
+msgid "%s private collection"
+msgid_plural "%s private collections"
+msgstr[0] ""
+
+#. translators: 1: number of items, 2: number of collections.
+#: src/components/people/PrivateWorks.tsx:65
+#, js-format
+msgid "%1$s and %2$s"
+msgstr ""
+
+#. translators: 1: title of a book, 2: name of a person.
+#: src/components/people/PrivateWorks.tsx:127
+#, js-format
+msgid "Open “%1$s”? %2$s will find your name among the people it is shared with."
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:134
+#: src/components/people/PrivateWorks.tsx:326
+msgid "Let me in"
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:154
+msgid "Take over what these accounts left? It stays private, and you can open, share or delete it from then on."
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:158
+msgid "Take it over"
+msgstr ""
+
+#. translators: %s: what was taken over, such as "3 private items".
+#: src/components/people/PrivateWorks.tsx:167
+#, js-format
+msgid "Yours now: %s."
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:180
+msgid "Kept private"
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:183
+msgid "What people keep to themselves is in nobody else’s catalogue, yours included. Here you can see titles and owners, and let yourself in where you have to."
+msgstr ""
+
+#. translators: %s: what is left, such as "3 private items and 1 private collection".
+#: src/components/people/PrivateWorks.tsx:193
+#, js-format
+msgid "Accounts that are gone have left %s. Nobody can open them until somebody takes them over."
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:206
+msgid "Take them over"
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:212
+msgid "This could not be read just now."
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:223
+msgid "Nobody keeps anything private yet."
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:230
+msgid "Show the titles"
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:247
+msgid "Whose"
+msgstr ""
+
+#: src/components/people/PrivateWorks.tsx:266
+msgid "Of accounts that are gone"
+msgstr ""
+
+#. translators: %s: title of a book.
+#: src/components/people/PrivateWorks.tsx:306
+#, js-format
+msgid "Open %s"
+msgstr ""
+
+#. translators: %s: title of a book.
+#: src/components/people/PrivateWorks.tsx:321
+#, js-format
+msgid "Let me into %s"
+msgstr ""
+
+#: src/components/sharing/audience.ts:80
+msgid "Who sees this could not be read. Please try again."
+msgstr "誰が見られるかを読み込めませんでした。もう一度お試しください。"
+
+#: src/components/sharing/audience.ts:126
+msgid "This could not be changed. Please try again."
+msgstr "変更できませんでした。もう一度お試しください。"
+
+#: src/components/sharing/AudienceChoice.tsx:11
+msgid "Only me"
+msgstr "自分だけ"
+
+#: src/components/sharing/AudienceChoice.tsx:12
+msgid "Nobody else finds it here, librarians included. An administrator could let themselves in, and you would see their name."
+msgstr "司書を含め、ほかの誰もここでは見つけられません。管理者は自分にアクセス権を与えることができますが、その場合は名前が表示されます。"
+
+#: src/components/sharing/AudienceChoice.tsx:18
+msgid "People I choose"
+msgstr "自分が選んだ人"
+
+#: src/components/sharing/AudienceChoice.tsx:19
+msgid "They can read it. They cannot change it or pass it on here."
+msgstr "読むことができます。変更したり、ここでほかの人に渡したりすることはできません。"
+
+#: src/components/sharing/AudienceChoice.tsx:22
+msgid "Everybody in this library"
+msgstr "このライブラリの全員"
+
+#: src/components/sharing/AudienceChoice.tsx:23
+msgid "Everybody who has an account here."
+msgstr "ここにアカウントを持つ全員です。"
+
+#: src/components/sharing/AudienceChoice.tsx:26
+msgid "Everybody on the internet"
+msgstr "インターネット上の全員"
+
+#: src/components/sharing/AudienceChoice.tsx:27
+msgid "Also people without an account, and search engines."
+msgstr "アカウントのない人や検索エンジンも含みます。"
+
+#: src/components/sharing/AudienceChoice.tsx:95
+msgid "People who can read it"
+msgstr "読むことができる人"
+
+#. translators: %s: name of a collection.
+#: src/components/sharing/WhoSeesDialog.tsx:23
+#, js-format
+msgid "“%s”, for whoever has the link"
+msgstr "「%s」(リンクを知っている人)"
+
+#. translators: 1: name of a collection. 2: number of people.
+#: src/components/sharing/WhoSeesDialog.tsx:26
+#, js-format
+msgid "“%1$s”, shared with %2$d person"
+msgid_plural "“%1$s”, shared with %2$d people"
+msgstr[0] "「%1$s」(%2$d人と共有)"
+
+#: src/components/sharing/WhoSeesDialog.tsx:37
+#, js-format
+msgid "%s and whoever has the link"
+msgstr "%sとリンクを知っている人"
+
+#. translators: %s: title of a work.
+#: src/components/sharing/WhoSeesDialog.tsx:122
+#, js-format
+msgid "Who sees “%s”?"
+msgstr "「%s」を見られるのは誰ですか?"
+
+#. translators: %d: number of parts of a work.
+#: src/components/sharing/WhoSeesDialog.tsx:142
+#, js-format
+msgid "Its %d part goes along."
+msgid_plural "Its %d parts go along."
+msgstr[0] "その%d個の部分にも適用されます。"
+
+#: src/components/sharing/WhoSeesDialog.tsx:155
+msgid "It stands on collections of yours that others can open, so they find it there:"
+msgstr "ほかの人が開けるあなたのコレクションに入っているため、そこで見つけられます:"
+
+#: src/setup/labels.ts:14
+msgid "Family library"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:147
+msgid "For a family or a household"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:148
+msgid "Some books for all, and everybody can keep their own."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:155
+msgid "People can keep books of their own."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:141
+msgid "A family’s library is for people with an account: visitors are asked to sign in and see no titles. Of the books that somebody keeps for themselves the others see nothing either. For anything else, choose another library type."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:170
+msgid "Not added: the person whose books this source holds has no account that may keep books of their own. Let the account add books again, or say in the source whose books they are, where that can still be chosen."
 msgstr ""

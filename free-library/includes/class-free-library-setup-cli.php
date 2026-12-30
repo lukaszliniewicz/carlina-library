@@ -23,13 +23,13 @@ final class Free_Library_Setup_CLI {
 	 * ## OPTIONS
 	 *
 	 * [--type=<type>]
-	 * : personal_vault, private_circle, personal_publisher or organization_library. Without it the command says where the setup stands.
+	 * : personal_vault, private_circle, family_library, personal_publisher or organization_library. Without it the command says where the setup stands.
 	 *
 	 * [--name=<name>]
 	 * : Name of the library.
 	 *
 	 * [--summary=<summary>]
-	 * : One sentence about it. May be left out for personal_vault and private_circle.
+	 * : One sentence about it. May be left out for personal_vault, private_circle and family_library.
 	 *
 	 * [--audience=<audience>]
 	 * : everyone, readers_sign_in or members. Only for private_circle and organization_library, where it is needed.

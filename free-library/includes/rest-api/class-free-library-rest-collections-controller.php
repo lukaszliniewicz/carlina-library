@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 if ( ! class_exists( 'Free_Library_Sharing_Token' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-sharing-token.php';
 }
@@ -933,7 +935,7 @@ class Free_Library_REST_Collections_Controller {
 			return new WP_Error( 'db_error', __( 'The collection access could not be checked.', 'free-library' ), array( 'status' => 500 ) );
 		}
 		if ( empty( $decision['allowed'] ) ) {
-			return Free_Library_Account_Reach::is_limited()
+			return Free_Library_Account_Reach::is_limited() || Free_Library_Own_Works::is_anothers( $collection )
 				? new WP_Error( 'rest_collection_not_found', __( 'Invalid collection ID.', 'free-library' ), array( 'status' => 404 ) )
 				: new WP_Error( 'rest_forbidden', __( 'You do not have permission to view this collection.', 'free-library' ), array( 'status' => 403 ) );
 		}
@@ -1877,7 +1879,7 @@ class Free_Library_REST_Collections_Controller {
 			return false;
 		}
 		if ( $collection_id > 0 ) {
-			if ( free_library_is_editor_or_admin() ) {
+			if ( free_library_is_editor_or_admin() && ! Free_Library_Own_Works::are_kept() ) {
 				return true;
 			}
 			global $wpdb;
@@ -1948,7 +1950,7 @@ class Free_Library_REST_Collections_Controller {
 		if ( is_wp_error( $collection_id ) ) {
 			return false;
 		}
-		if ( free_library_is_editor_or_admin() ) {
+		if ( free_library_is_editor_or_admin() && ! Free_Library_Own_Works::are_kept() ) {
 			return true;
 		}
 		global $wpdb;

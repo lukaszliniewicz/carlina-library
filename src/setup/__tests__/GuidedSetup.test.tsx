@@ -49,6 +49,10 @@ const TEMPLATES: Record<string, [string, string][]> = {
         ['owner', 'administrator'],
         ['members', 'subscriber'],
     ],
+    family_library: [
+        ['owner', 'administrator'],
+        ['members', 'subscriber'],
+    ],
     personal_publisher: [
         ['owner', 'administrator'],
         ['contributors', 'editor'],
@@ -88,6 +92,7 @@ const PRESETS: PresetSchema = {
     presets: {
         personal_vault: preset('personal_vault', 'members_only'),
         private_circle: preset('private_circle', null),
+        family_library: preset('family_library', 'members_only'),
         personal_publisher: preset('personal_publisher', 'public'),
         organization_library: preset('organization_library', null),
     },
@@ -775,6 +780,36 @@ test.each([
     expect(title()).toBe('Check and apply');
     expect(host.textContent?.includes('You can invite people with a link.')).toBe(told);
 });
+
+test.each([
+    ['false', false, true],
+    ['undefined', undefined, false],
+])(
+    'a family is told who sees it and what it sets, invitations %s',
+    async (_name, possible, invited) => {
+        if (possible !== undefined) mockSettings.invitations = possible;
+        await open();
+        expect(host.textContent).toContain('For a family or a household');
+        expect(host.textContent).toContain('Some books for all, and everybody can keep their own.');
+        await pick('For a family or a household');
+        await press('Continue');
+        expect(title()).toBe('Who can see it?');
+        expect(host.querySelectorAll('input[type="radio"]')).toHaveLength(0);
+        expect(host.textContent).toContain('A family’s library is for people with an account');
+        expect(host.textContent).not.toContain('just for you');
+        expect(host.textContent).toContain('Sign in to see the books.');
+        await press('Continue');
+        await type('Name', 'Our home');
+        await type('Short description', 'Books for all of us.');
+        for (let left = 4; left > 0; left -= 1) await press('Continue');
+        expect(title()).toBe('Check and apply');
+        expect(host.textContent?.includes('You can invite people with a link.')).toBe(invited);
+        expect(host.textContent).toContain('People can keep books of their own.');
+        await press(APPLY[0]!);
+        await press(APPLY[1]!);
+        expect(site.exposure).toEqual({});
+    },
+);
 
 test('a name is needed, in plain text', async () => {
     await open();

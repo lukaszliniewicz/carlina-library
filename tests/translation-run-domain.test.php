@@ -61,6 +61,7 @@ function __( $text, $domain = '' ): string {
 	return $text;
 }
 
+function get_option( $name, $fallback = false ) { return $fallback; }
 /** @return int */
 function get_current_user_id(): int {
 	return 1;

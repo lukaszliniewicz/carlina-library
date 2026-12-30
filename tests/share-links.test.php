@@ -27,6 +27,7 @@ final class Share_World {
 	public static string $zone = 'Pacific/Auckland';
 }
 
+function get_option( $name, $fallback = false ) { return $fallback; }
 function share_assert( $condition, string $message ): void {
 	if ( ! $condition ) {
 		fwrite( STDERR, "FAIL: {$message}\n" );

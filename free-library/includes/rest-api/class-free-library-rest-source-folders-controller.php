@@ -12,10 +12,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! trait_exists( 'Free_Library_REST_Source_Items', false ) ) {
 	require_once __DIR__ . '/trait-free-library-rest-source-items.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Folders', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-source-folders.php';
+}
 
 /** Thin transport over Free_Library_Source_Folders. */
 class Free_Library_REST_Source_Folders_Controller extends WP_REST_Controller {
 	use Free_Library_REST_Source_Items;
+
+	/**
+	 * Require a person who may see folders: a source manager, or an owner of a source.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return true|WP_Error
+	 */
+	public function manage_permissions_check( $request ) {
+		unset( $request );
+		if ( ! is_user_logged_in() ) {
+			return new WP_Error( 'rest_not_logged_in', __( 'Authentication is required.', 'free-library' ), array( 'status' => 401 ) );
+		}
+		if ( ! Free_Library_Source_Folders::may_use( (int) get_current_user_id() ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to manage sources.', 'free-library' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
 
 	/**
 	 * REST API namespace.

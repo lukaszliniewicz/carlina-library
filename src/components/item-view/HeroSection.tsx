@@ -3,6 +3,7 @@ import { Fragment, useState } from '@wordpress/element';
 import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import Icon from '../Icon';
+import KeptBadge from '../KeptBadge';
 import FauxCover from '../FauxCover';
 import CoverImage from '../cover/CoverImage';
 import EditorialRecommendationInfo from './EditorialRecommendationInfo';
@@ -129,7 +130,8 @@ export const ItemHeader = ({
                             {__('Recommended', 'free-library')}
                         </span>
                     )}
-                    {header.isUnlisted && (
+                    {header.kept && <KeptBadge kept={header.kept} />}
+                    {header.isUnlisted && !header.kept && (
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold fl-bg-sunken fl-text-muted tracking-wide uppercase border fl-border-border">
                             <Icon name="hidden" className="mr-1 text-[10px]" />
                             {__('Unlisted', 'free-library')}

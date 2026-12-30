@@ -27,8 +27,11 @@ export interface CatalogueFilterState {
     includeRecommendations: boolean;
     /** Published works only, together with the drafts, or the drafts alone. Editors only. */
     drafts: DraftsChoice;
+    /** Where people have books of their own: all that the reader finds, or one of three heaps. */
+    whose: WhoseChoice;
 }
 export type DraftsChoice = '' | 'with' | 'only';
+export type WhoseChoice = '' | 'mine' | 'shared' | 'everybody';
 const invalid = (): never => {
     throw new Error('Invalid catalogue metadata.');
 };

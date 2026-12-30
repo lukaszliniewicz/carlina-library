@@ -109,6 +109,7 @@ export default function LibrarySettings({
             changeSettings({
                 catalogue_paging: values.catalogue_paging,
                 personal_ratings: values.personal_ratings === 'on',
+                own_works: values.own_works === 'on',
                 recommendation_settings: values.recommendation_settings,
                 hide_catalogue_intro: values.hide_catalogue_intro,
                 ...(values.accounts_here === undefined

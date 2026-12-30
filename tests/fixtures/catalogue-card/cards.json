@@ -583,6 +583,12 @@
         "date_display": "",
         "language_code": "en",
         "visibility": "private",
+        "kept": {
+            "mine": true,
+            "people": 2,
+            "link": false,
+            "from": ""
+        },
         "content_summary": {
             "readable": true,
             "watchable": false,

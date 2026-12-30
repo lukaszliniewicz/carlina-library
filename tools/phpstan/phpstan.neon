@@ -104,6 +104,7 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-lms-document-upload-service.php
 		- ../../free-library/includes/services/class-free-library-lms-subtitle-upload-service.php
 		- ../../free-library/includes/services/class-free-library-gdrive-adoption-service.php
+		- ../../free-library/includes/services/class-free-library-work-audience.php
 		- ../../free-library/includes/services/class-free-library-youtube-upload-claim-service.php
 		- ../../free-library/includes/services/class-free-library-lms-reader-preview-service.php
 		- ../../free-library/includes/services/class-free-library-pdf-outline-extractor.php
@@ -291,6 +292,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-composition.php
 		- ../../free-library/includes/services/class-free-library-source-connections.php
 		- ../../free-library/includes/services/class-free-library-source-service.php
+		- ../../free-library/includes/services/class-free-library-source-owners.php
 		- ../../free-library/includes/services/class-free-library-source-cover-store.php
 		- ../../free-library/includes/services/class-free-library-source-cover-service.php
 		- ../../free-library/includes/services/class-free-library-source-draft-service.php
@@ -395,13 +397,16 @@ parameters:
 		- ../../free-library/includes/mcp/class-free-library-mcp-share-tools.php
 		- ../../free-library/includes/core/class-free-library-invited-page.php
 		- ../../free-library/includes/core/class-free-library-account-reach.php
+		- ../../free-library/includes/core/class-free-library-own-works.php
 		- ../../free-library/includes/services/class-free-library-invitations.php
 		- ../../free-library/includes/services/class-free-library-accounts.php
+		- ../../free-library/includes/services/class-free-library-private-works.php
 		- ../../free-library/includes/services/class-free-library-account-photo.php
 		- ../../free-library/includes/services/class-free-library-own-account.php
 		- ../../free-library/includes/services/class-free-library-invitation-acceptance.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-invitations-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-accounts-controller.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-private-works-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-own-account-controller.php
 		- ../../free-library/includes/mcp/class-free-library-mcp-invitation-tools.php
 		- ../../free-library/includes/mcp/class-free-library-mcp-setup-tools.php

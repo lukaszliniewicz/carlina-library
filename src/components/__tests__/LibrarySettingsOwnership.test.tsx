@@ -173,6 +173,29 @@ test('long lists, ratings and recommendations are chosen here, and the page lear
     );
 });
 
+test('books of their own are offered where the site can have them, and switched by name', async () => {
+    const box = () => host.querySelector<HTMLInputElement>('input[id$="-own-works"]');
+    await mount();
+    expect(box()).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(host);
+    const stored = snapshot();
+    Object.assign(stored.values, { own_works: 'off' });
+    mockReply.mockResolvedValue({ status: 200, data: stored });
+    await mount();
+    expect(box()?.checked).toBe(false);
+    act(() => box()?.click());
+    const saved = { ...stored, revision: 'c'.repeat(64) };
+    saved.values = { ...stored.values, own_works: 'on' } as typeof stored.values;
+    mockReply.mockResolvedValueOnce({ status: 200, data: saved });
+    await submit();
+    expect(writes()[0]?.[2]).toMatchObject({ changes: { own_works: 'on' } });
+    expect(box()?.checked).toBe(true);
+    expect(mockChangeSettings).toHaveBeenLastCalledWith(
+        expect.objectContaining({ own_works: true }),
+    );
+});
+
 test('a stored enabled encryption toggle stays operable without a key', async () => {
     const stored = snapshot();
     stored.values.encryption_enable = true;

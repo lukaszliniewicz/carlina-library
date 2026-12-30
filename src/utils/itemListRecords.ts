@@ -1,4 +1,5 @@
 import type { RecommendationPresentation, ResponsiveImageData } from '../types';
+import { readKeptWork, type KeptWork } from './keptWork';
 
 export const LIBRARY_ITEM_PAGE_SIZE = 100;
 
@@ -31,6 +32,8 @@ export interface LibraryListItem {
     permalink: string;
     library_permalink: string;
     visibility: 'public' | 'private' | null;
+    /** Who sees it, where people have books of their own. */
+    kept?: KeptWork;
     /** Whether it is published yet; left out where the answer does not say. */
     status?: string;
     // The producer forwards this VARCHAR unchanged; it is not an enum or a grant.
@@ -241,6 +244,7 @@ function readItem(value: unknown): LibraryListItem {
     const recommendation = value.is_recommendation
         ? readRecommendation(value.recommendation, value.recommendation_kind)
         : null;
+    const kept = readKeptWork(value.kept);
     return {
         id: value.id,
         title: value.title,
@@ -249,6 +253,7 @@ function readItem(value: unknown): LibraryListItem {
         permalink: value.permalink,
         library_permalink: value.library_permalink,
         visibility: value.visibility,
+        ...(kept ? { kept } : {}),
         ...(typeof value.status === 'string' ? { status: value.status } : {}),
         access_level: value.access_level,
         media_type: value.media_type ?? 'document',

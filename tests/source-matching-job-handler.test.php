@@ -10,6 +10,12 @@ declare(strict_types=1);
 
 define('ABSPATH', __DIR__ . '/fake-wordpress/');
 
+$GLOBALS['matching_handler_options'] = array();
+function get_option(string $name, mixed $fallback = false): mixed
+{
+    return array_key_exists($name, $GLOBALS['matching_handler_options']) ? $GLOBALS['matching_handler_options'][$name] : $fallback;
+}
+
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-source-matching-job-handler.php';
 
 /**
@@ -139,13 +145,16 @@ final class Matching_Test_Matcher
 {
     /** @var array<int,int> Works per call. */
     public array $calls = array();
+    /** @var array<int,?int> Owner of each call. */
+    public array $owners = array();
     /** @var array<string,array<int,array<string,mixed>>> Matches by title. */
     public array $known = array();
     public string $failure = '';
 
-    public function match(array $works): ?array
+    public function match(array $works, ?int $owner = null): ?array
     {
         $this->calls[] = count($works);
+        $this->owners[] = $owner;
         if ('throw' === $this->failure) {
             throw new RuntimeException('unavailable');
         }
@@ -400,5 +409,31 @@ foreach (array('gone' => array(true, 'fail'), 'enabled' => array(false, 'fail'),
     $store = $make_two();
     matching_handler_assert($outcome === $run($store, null, null, null, null, $registry)['outcome'] && array() === $store->log && array() === $jobs, "A source with {$property} must end in {$outcome} without asking the store.");
 }
+
+// The owner of the source is passed to the matcher only while books of one's own are kept.
+$store = new Matching_Test_Store();
+$store->add(10, array('Alpha.epub'));
+$matcher = new Matching_Test_Matcher();
+$run($store, null, $matcher);
+matching_handler_assert(array(null) === $matcher->owners, 'Without own books the matcher is told nothing of an owner.');
+$GLOBALS['matching_handler_options'] = array('free_library_own_works' => 'on');
+$store = new Matching_Test_Store();
+$store->add(10, array('Alpha.epub'));
+$matcher = new Matching_Test_Matcher();
+$run($store, null, $matcher);
+matching_handler_assert(array(0) === $matcher->owners, 'With own books an everybody\'s source passes owner 0.');
+$GLOBALS['matching_handler_options']['free_library_source_owners'] = array($source_uuid => 9);
+$store = new Matching_Test_Store();
+$store->add(10, array('Alpha.epub'));
+$matcher = new Matching_Test_Matcher();
+$run($store, null, $matcher);
+matching_handler_assert(array(9) === $matcher->owners, 'With own books an owned source passes its owner.');
+$GLOBALS['matching_handler_options'] = array('free_library_source_owners' => array($source_uuid => 9));
+$store = new Matching_Test_Store();
+$store->add(10, array('Alpha.epub'));
+$matcher = new Matching_Test_Matcher();
+$run($store, null, $matcher);
+matching_handler_assert(array(null) === $matcher->owners, 'With own books switched off the source owner is not passed.');
+$GLOBALS['matching_handler_options'] = array();
 
 fwrite(STDOUT, "PASS: source matching job handler contract\n");

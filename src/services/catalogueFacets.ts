@@ -1,4 +1,4 @@
-import type { DraftsChoice } from '../utils/catalogueMetadata';
+import type { DraftsChoice, WhoseChoice } from '../utils/catalogueMetadata';
 
 export interface FacetValue {
     value: string;
@@ -26,6 +26,7 @@ interface DiscoveryFilters {
     contentLanguage: string;
     includeRecommendations: boolean;
     drafts: DraftsChoice;
+    whose: WhoseChoice;
 }
 
 /** The people chosen in an address: their numbers, each once, as many as the server takes. */
@@ -54,6 +55,7 @@ export function catalogueDiscoveryParams(
     if (recommendations) params.set('is_recommendation', '1');
     else if (!filters.includeRecommendations) params.set('is_recommendation', '0');
     if (filters.drafts) params.set('status', filters.drafts === 'only' ? 'draft' : 'with_drafts');
+    if (filters.whose) params.set('whose', filters.whose);
     return params;
 }
 

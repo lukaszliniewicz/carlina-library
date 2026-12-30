@@ -4,8 +4,9 @@ import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../Icon';
 import { LoadingStatus } from '../../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
-import type { FolderAnswer, Source } from './sourcesClient';
+import type { FolderAnswer, Owner, Source } from './sourcesClient';
 import { blockedSentence, count, errorSentence } from './sourceWords';
+import { WhoseBooks } from './WhoseBooks';
 
 /** Where browsing starts: a folder that wp-config.php allows, or a server that was connected. */
 interface Root {
@@ -23,7 +24,9 @@ interface Props {
     title: string;
     roots: Root[];
     folders: (root: string, folder: string | null) => Promise<FolderAnswer>;
-    add: (root: string, folder: string | null, label: string) => Promise<Source>;
+    /** Who can own the source, if anybody. */
+    owners: Owner[];
+    add: (root: string, folder: string | null, label: string, owner: number) => Promise<Source>;
     onAdded: (source: Source) => void;
     onCancel: () => void;
 }
@@ -43,7 +46,7 @@ function trail({ root, folder }: Place): Place[] {
 const rowClass =
     'flex min-h-[44px] w-full items-center gap-3 px-2 py-2 text-start text-sm fl-text-text';
 
-export function ChooseFolder({ title, roots, folders, add, onAdded, onCancel }: Props) {
+export function ChooseFolder({ title, roots, folders, owners, add, onAdded, onCancel }: Props) {
     const ready = roots.filter((root) => root.ready);
     const only = ready.length === 1 ? ready[0] : undefined;
     const [place, setPlace] = useState<Place | null>(only ? { root: only, folder: null } : null);
@@ -51,6 +54,7 @@ export function ChooseFolder({ title, roots, folders, add, onAdded, onCancel }: 
     const [name, setName] = useState('');
     /** The name follows the folder until the person types one. */
     const [named, setNamed] = useState(false);
+    const [owner, setOwner] = useState(0);
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
     const [attempt, setAttempt] = useState(0);
@@ -91,7 +95,7 @@ export function ChooseFolder({ title, roots, folders, add, onAdded, onCancel }: 
         setSaving(true);
         setError('');
         try {
-            onAdded(await add(place.root.id, place.folder, shownName.trim()));
+            onAdded(await add(place.root.id, place.folder, shownName.trim(), owner));
         } catch (reason) {
             setError(errorSentence(reason));
             setSaving(false);
@@ -275,6 +279,13 @@ export function ChooseFolder({ title, roots, folders, add, onAdded, onCancel }: 
                         setName(event.target.value);
                     }}
                     className="mt-1 block w-full max-w-md rounded-md border px-3 py-2 fl-border-control-border fl-bg-surface fl-text-text"
+                />
+                <WhoseBooks
+                    id="fl-source-owner"
+                    owners={owners}
+                    value={owner}
+                    disabled={saving}
+                    onChange={setOwner}
                 />
                 <div className="mt-5 flex flex-wrap gap-3">
                     <button
