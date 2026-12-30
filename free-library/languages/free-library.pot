@@ -34,23 +34,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:791
+#: free-library/free-library.php:792
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:792
+#: free-library/free-library.php:793
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:804
+#: free-library/free-library.php:805
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:824
+#: free-library/free-library.php:825
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:840
+#: free-library/free-library.php:841
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -5275,19 +5275,19 @@ msgstr ""
 msgid "The deferred provider cleanup queue is busy. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:225
+#: free-library/includes/services/class-free-library-file-store.php:226
 msgid "The uploaded file could not be encrypted safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:237
+#: free-library/includes/services/class-free-library-file-store.php:238
 msgid "The local storage driver does not accept this file type."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:245
+#: free-library/includes/services/class-free-library-file-store.php:246
 msgid "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:271
+#: free-library/includes/services/class-free-library-file-store.php:272
 msgid "The file is too large to encrypt within the available memory."
 msgstr ""
 
@@ -6351,80 +6351,80 @@ msgstr ""
 msgid "The protected Free Library media root could not be created at %s. Set FREE_LIBRARY_PRIVATE_MEDIA_DIR (constant or environment variable) or the free_library_private_media_root filter to a directory PHP can write."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:340
+#: free-library/includes/services/class-free-library-local-storage.php:344
 msgid "Protected Free Library media paths must not contain dot segments."
 msgstr ""
 
 #. translators: %s: absolute directory path of the protected media root.
-#: free-library/includes/services/class-free-library-local-storage.php:348
+#: free-library/includes/services/class-free-library-local-storage.php:352
 #, php-format
 msgid "The protected Free Library media root is not writable at %s. Grant PHP write access or point FREE_LIBRARY_PRIVATE_MEDIA_DIR (constant or environment variable) or the free_library_private_media_root filter elsewhere."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:549
+#: free-library/includes/services/class-free-library-local-storage.php:553
 msgid "The storage path is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:558
+#: free-library/includes/services/class-free-library-local-storage.php:562
 msgid "The storage path is empty."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:561
-#: free-library/includes/services/class-free-library-local-storage.php:1173
-#: free-library/includes/services/class-free-library-local-storage.php:1211
+#: free-library/includes/services/class-free-library-local-storage.php:565
+#: free-library/includes/services/class-free-library-local-storage.php:1200
+#: free-library/includes/services/class-free-library-local-storage.php:1238
 msgid "The storage path is outside the configured root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:567
+#: free-library/includes/services/class-free-library-local-storage.php:571
 msgid "The storage path contains an invalid segment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:749
-#: free-library/includes/services/class-free-library-local-storage.php:767
+#: free-library/includes/services/class-free-library-local-storage.php:753
+#: free-library/includes/services/class-free-library-local-storage.php:771
 msgid "File is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:778
+#: free-library/includes/services/class-free-library-local-storage.php:782
 msgid "File type not allowed for security reasons."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:796
-#: free-library/includes/services/class-free-library-local-storage.php:807
-#: free-library/includes/services/class-free-library-local-storage.php:1020
+#: free-library/includes/services/class-free-library-local-storage.php:800
+#: free-library/includes/services/class-free-library-local-storage.php:811
+#: free-library/includes/services/class-free-library-local-storage.php:1022
 msgid "The destination is outside the configured storage root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:801
+#: free-library/includes/services/class-free-library-local-storage.php:805
 msgid "Could not create directory"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:903
-#: free-library/includes/services/class-free-library-local-storage.php:1033
-#: free-library/includes/services/class-free-library-local-storage.php:1047
+#: free-library/includes/services/class-free-library-local-storage.php:905
+#: free-library/includes/services/class-free-library-local-storage.php:1035
+#: free-library/includes/services/class-free-library-local-storage.php:1049
 msgid "Could not save file to local storage"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:916
+#: free-library/includes/services/class-free-library-local-storage.php:918
 msgid "The uploaded copy could not be removed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1092
+#: free-library/includes/services/class-free-library-local-storage.php:1094
 msgid "The local storage reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1100
+#: free-library/includes/services/class-free-library-local-storage.php:1102
 msgid "The local storage reference could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1107
+#: free-library/includes/services/class-free-library-local-storage.php:1109
 msgid "The existing local storage target could not be resolved safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1110
+#: free-library/includes/services/class-free-library-local-storage.php:1112
 msgid "The local storage target is not a file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1113
+#: free-library/includes/services/class-free-library-local-storage.php:1115
 msgid "The local file could not be deleted."
 msgstr ""
 
@@ -8952,7 +8952,7 @@ msgstr ""
 #: src/components/manage/sources/ConnectDrive.tsx:129
 #: src/components/manage/sources/CopyFiles.tsx:223
 #: src/components/manage/sources/LinkedFiles.tsx:252
-#: src/components/manage/sources/RemoveSource.tsx:342
+#: src/components/manage/sources/RemoveSource.tsx:344
 #: src/components/manage/sources/ReviewList.tsx:513
 #: src/components/manage/SourcesManager.tsx:307
 #: src/components/modals/ArticleSearchModal.tsx:117
@@ -9590,8 +9590,8 @@ msgstr ""
 #: src/components/manage/sources/ImportFile.tsx:199
 #: src/components/manage/sources/ImportFile.tsx:431
 #: src/components/manage/sources/ProposalEdit.tsx:254
-#: src/components/manage/sources/RemoveSource.tsx:363
-#: src/components/manage/sources/UploadFolder.tsx:359
+#: src/components/manage/sources/RemoveSource.tsx:365
+#: src/components/manage/sources/UploadFolder.tsx:360
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
 #: src/components/modals/EditAuthorModal.tsx:738
@@ -10036,7 +10036,7 @@ msgstr ""
 #: src/components/ItemForm.tsx:1135
 #: src/components/manage/sources/CopyFiles.tsx:245
 #: src/components/manage/sources/PrepareSite.tsx:41
-#: src/components/manage/sources/UploadFolder.tsx:358
+#: src/components/manage/sources/UploadFolder.tsx:359
 #: src/components/modals/AIModeModal.tsx:294
 #: src/components/people-lookup/PersonLookupDialog.tsx:389
 #: src/components/sharing/SharedWork.tsx:75
@@ -10608,7 +10608,7 @@ msgid "Open the collection"
 msgstr ""
 
 #: src/components/folders/CollectFolder.tsx:370
-#: src/components/manage/sources/UploadFolder.tsx:341
+#: src/components/manage/sources/UploadFolder.tsx:342
 #: src/components/people-lookup/PeopleLookupPanel.tsx:162
 msgid "Go on"
 msgstr ""
@@ -12133,7 +12133,7 @@ msgstr ""
 #: src/components/item-view/ItemReadPanel.tsx:276
 #: src/components/manage/sources/ImportRow.tsx:34
 #: src/components/manage/sources/ProposalRow.tsx:44
-#: src/components/manage/sources/RemoveSource.tsx:408
+#: src/components/manage/sources/RemoveSource.tsx:410
 #: src/components/manage/sources/SourceRow.tsx:94
 #: src/components/manage/sources/WhoseBooks.tsx:130
 #: src/setup/wizard/Apply.tsx:85
@@ -15159,7 +15159,7 @@ msgstr ""
 
 #: src/components/manage/files/RunProgress.tsx:36
 #: src/components/manage/sources/SourceRow.tsx:279
-#: src/components/manage/sources/UploadFolder.tsx:356
+#: src/components/manage/sources/UploadFolder.tsx:357
 #: src/components/people-lookup/PeopleLookupPanel.tsx:151
 msgid "Stop"
 msgstr ""
@@ -18078,7 +18078,7 @@ msgid "There is nothing to copy now."
 msgstr ""
 
 #: src/components/manage/sources/CopyFiles.tsx:236
-#: src/components/manage/sources/RemoveSource.tsx:261
+#: src/components/manage/sources/RemoveSource.tsx:263
 #: src/components/manage/sources/SourceRow.tsx:311
 #: src/components/manage/sources/SourceRow.tsx:315
 msgid "Copy the files"
@@ -18199,8 +18199,8 @@ msgstr[1] ""
 
 #: src/components/manage/sources/ImportRow.tsx:81
 #: src/components/manage/sources/ImportRow.tsx:85
-#: src/components/manage/sources/RemoveSource.tsx:409
-#: src/components/manage/sources/RemoveSource.tsx:415
+#: src/components/manage/sources/RemoveSource.tsx:411
+#: src/components/manage/sources/RemoveSource.tsx:417
 msgid "Carry on"
 msgstr ""
 
@@ -18881,75 +18881,75 @@ msgid_plural "%s private items or edited drafts read their files from here. They
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/RemoveSource.tsx:176
+#: src/components/manage/sources/RemoveSource.tsx:178
 msgid "This is not the name of the source."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/RemoveSource.tsx:215
+#: src/components/manage/sources/RemoveSource.tsx:217
 #, js-format
 msgid "Remove %s?"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:222
+#: src/components/manage/sources/RemoveSource.tsx:224
 msgid "The list leaves the sources. Nothing in the catalogue changes."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:227
+#: src/components/manage/sources/RemoveSource.tsx:229
 msgid "The Library forgets what it found in this folder and deletes what is left of it on the server. Files that were copied into the Library stay."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:231
+#: src/components/manage/sources/RemoveSource.tsx:233
 msgid "The Library stops reading this source and forgets what it found there. The files stay where they are."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:237
+#: src/components/manage/sources/RemoveSource.tsx:239
 msgid "Looking at what came from here…"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/RemoveSource.tsx:251
+#: src/components/manage/sources/RemoveSource.tsx:253
 #, js-format
 msgid "%s work in the Library still reads its file in this folder. Copy the file into the Library first."
 msgid_plural "%s works in the Library still read their files in this folder. Copy the files into the Library first."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/RemoveSource.tsx:268
+#: src/components/manage/sources/RemoveSource.tsx:270
 msgid "If you add the same folder again later, the review offers its files for the items that stayed."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:275
+#: src/components/manage/sources/RemoveSource.tsx:277
 msgid "The files are being copied into the Library now. Removing the source ends that."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:279
+#: src/components/manage/sources/RemoveSource.tsx:281
 msgid "To keep the files, copy them into the Library first and remove the source afterwards."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:291
+#: src/components/manage/sources/RemoveSource.tsx:293
 msgid "Copy the files first"
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/RemoveSource.tsx:311
+#: src/components/manage/sources/RemoveSource.tsx:313
 #, js-format
 msgid "To confirm, type the name of the source: %s"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:354
+#: src/components/manage/sources/RemoveSource.tsx:356
 msgid "Remove this list"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:355
+#: src/components/manage/sources/RemoveSource.tsx:357
 msgid "Remove this source"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:395
+#: src/components/manage/sources/RemoveSource.tsx:397
 msgid "Stopped before everything was removed."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:396
+#: src/components/manage/sources/RemoveSource.tsx:398
 msgid "Being removed. This goes on when you leave the page."
 msgstr ""
 
@@ -19626,64 +19626,64 @@ msgid "The folder could not be read. Try the button instead."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/UploadFolder.tsx:193
+#: src/components/manage/sources/UploadFolder.tsx:194
 #, js-format
 msgid "Go on uploading %s"
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:196
+#: src/components/manage/sources/UploadFolder.tsx:197
 #: src/components/manage/SourcesManager.tsx:522
 msgid "Upload a folder"
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:200
+#: src/components/manage/sources/UploadFolder.tsx:201
 msgid "Choose the same folder once more. What has arrived is not sent again."
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:204
+#: src/components/manage/sources/UploadFolder.tsx:205
 msgid "All its books go to the Library at once, with the folders they lie in. The Library then reads them, puts the files of one work together and suggests what to add."
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:230
+#: src/components/manage/sources/UploadFolder.tsx:231
 msgid "Choose another folder"
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:231
+#: src/components/manage/sources/UploadFolder.tsx:232
 msgid "Choose a folder"
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:234
+#: src/components/manage/sources/UploadFolder.tsx:235
 msgid "or drop it on this page"
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:239
+#: src/components/manage/sources/UploadFolder.tsx:240
 msgid "This browser cannot choose a folder. Open the Library on a computer."
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:255
+#: src/components/manage/sources/UploadFolder.tsx:256
 msgid "Nothing in it is a book that the Library can use."
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:269
+#: src/components/manage/sources/UploadFolder.tsx:270
 msgid "Uploaded"
 msgstr ""
 
 #. translators: 1: number of files that have arrived, 2: number of all files, 3: size of what has arrived, 4: size of everything.
-#: src/components/manage/sources/UploadFolder.tsx:280
+#: src/components/manage/sources/UploadFolder.tsx:281
 #, js-format
 msgid "%1$s of %2$s files, %3$s of %4$s"
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:289
+#: src/components/manage/sources/UploadFolder.tsx:290
 msgid "Keep this page open. If the upload breaks off, it can go on later where it was."
 msgstr ""
 
-#: src/components/manage/sources/UploadFolder.tsx:313
+#: src/components/manage/sources/UploadFolder.tsx:314
 msgid "Name in the list of sources"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/UploadFolder.tsx:344
+#: src/components/manage/sources/UploadFolder.tsx:345
 #, js-format
 msgid "Upload %s file"
 msgid_plural "Upload %s files"
