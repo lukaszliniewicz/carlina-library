@@ -217,6 +217,9 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const schedule = (source: Source, every: Every) =>
         change(source.source_id, () => client.schedule(source.source_id, every));
 
+    const setOwner = (source: Source, owner: number) =>
+        change(source.source_id, () => client.setOwner(source.source_id, owner));
+
     /** The answers about copying do not describe the source, so it is changed here as they say. */
     const withCopying = (source: Source, { state, files, reason }: Copying): Source => ({
         ...source,
@@ -365,6 +368,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 client={proposals}
                 place={place}
                 label={reviewed.label}
+                owner={reviewed.owner}
                 imported={Boolean(reviewed.import)}
                 addressOf={addressOf}
                 go={go}
@@ -372,10 +376,12 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 onDirtyChange={onDirtyChange}
             />
         );
+    const owners = answer.owners ?? [];
     if (adding === 'list')
         return (
             <ImportFile
                 client={client}
+                owners={owners}
                 onCancel={close}
                 onImported={(source) => {
                     put(source);
@@ -391,6 +397,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 title={__('Add a folder', 'free-library')}
                 roots={answer.roots.map(({ alias, ready }) => ({ id: alias, label: alias, ready }))}
                 folders={client.folders}
+                owners={owners}
                 add={client.add}
                 onCancel={close}
                 onAdded={begin}
@@ -400,6 +407,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         return answer.connect.ready ? (
             <ConnectServer
                 client={client}
+                owners={owners}
                 {...(typeof adding === 'string'
                     ? { first: adding }
                     : { again: adding, first: adding.service ?? 'nextcloud' })}
@@ -516,8 +524,14 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                                 <ImportRow
                                     key={source.source_id}
                                     source={source}
+                                    owners={owners}
                                     working={working !== null}
                                     reviewAddress={reviewAddress}
+                                    onOwner={
+                                        answer.can_add
+                                            ? (each, owner) => void setOwner(each, owner)
+                                            : undefined
+                                    }
                                     onGoOn={(each) => void act(each.source_id, 'scan')}
                                     onRemove={answer.can_add ? setRemoving : undefined}
                                 />
@@ -526,6 +540,12 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                             <SourceRow
                                 key={source.source_id}
                                 source={source}
+                                owners={owners}
+                                onOwner={
+                                    answer.can_add
+                                        ? (each, owner) => void setOwner(each, owner)
+                                        : undefined
+                                }
                                 reviewAddress={reviewAddress}
                                 filesAddress={addressOf({
                                     source: source.source_id,

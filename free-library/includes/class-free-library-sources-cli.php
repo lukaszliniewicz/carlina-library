@@ -2,7 +2,7 @@
 /**
  * WP-CLI commands for sources and their scans.
  *
- * `wp free-library sources add-folder|add-webdav|add-bucket|list|scan|status|cancel|confirm-absent|lookups|schedule|remove` composes protected
+ * `wp free-library sources add-folder|add-webdav|add-bucket|list|scan|status|cancel|confirm-absent|lookups|owner|schedule|remove` composes protected
  * source services lazily and refuses every operation until schema 14 is
  * installed and verified.
  *
@@ -76,6 +76,9 @@ final class Free_Library_Sources_CLI {
 	 * --label=<label>
 	 * : Display label for the source.
 	 *
+	 * [--owner=<user>]
+	 * : Account whose books the folder holds, by id, login or email; omit for everybody's.
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp --user=admin free-library sources add-folder --alias=books --folder=library --label="Library"
@@ -86,8 +89,8 @@ final class Free_Library_Sources_CLI {
 	 * @subcommand add-folder
 	 */
 	public function add_folder( $args, $assoc_args ): void {
-		if ( array() !== $args || ! array_key_exists( 'alias', $assoc_args ) || ! array_key_exists( 'label', $assoc_args ) || array() !== array_diff( array_keys( $assoc_args ), array( 'alias', 'folder', 'label' ) ) || ! is_string( $assoc_args['alias'] ) || ! is_string( $assoc_args['label'] ) || ( array_key_exists( 'folder', $assoc_args ) && ! is_string( $assoc_args['folder'] ) ) ) {
-			WP_CLI::error( 'Usage: wp free-library sources add-folder --alias=<alias> [--folder=<path>] --label=<label>.' );
+		if ( array() !== $args || ! array_key_exists( 'alias', $assoc_args ) || ! array_key_exists( 'label', $assoc_args ) || array() !== array_diff( array_keys( $assoc_args ), array( 'alias', 'folder', 'label', 'owner' ) ) || ! is_string( $assoc_args['alias'] ) || ! is_string( $assoc_args['label'] ) || ( array_key_exists( 'folder', $assoc_args ) && ! is_string( $assoc_args['folder'] ) ) || ( array_key_exists( 'owner', $assoc_args ) && ! is_string( $assoc_args['owner'] ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources add-folder --alias=<alias> [--folder=<path>] --label=<label> [--owner=<user>].' );
 			return;
 		}
 		$alias  = $assoc_args['alias'];
@@ -104,7 +107,8 @@ final class Free_Library_Sources_CLI {
 		if ( null === $actor ) {
 			return;
 		}
-		$result = $this->service->add( $actor, $alias, $folder, $label );
+		$owner  = array_key_exists( 'owner', $assoc_args ) ? self::owner_id( $assoc_args['owner'] ) : 0;
+		$result = $this->service->add( $actor, $alias, $folder, $label, $owner );
 		if ( 'ok' !== $result['state'] ) {
 			$this->report( $result, $alias );
 			return;
@@ -132,6 +136,9 @@ final class Free_Library_Sources_CLI {
 	 * --label=<label>
 	 * : Display label for the source.
 	 *
+	 * [--owner=<user>]
+	 * : Account whose books the folder holds, by id, login or email; omit for everybody's.
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp --user=admin free-library sources add-webdav --address=https://cloud.example.org --login=ann --password-file=- --label="Cloud"
@@ -143,8 +150,8 @@ final class Free_Library_Sources_CLI {
 	 */
 	public function add_webdav( $args, $assoc_args ): void {
 		$required = array( 'address', 'login', 'password-file', 'label' );
-		if ( array() !== $args || array() !== array_diff( $required, array_keys( $assoc_args ) ) || array() !== array_diff( array_keys( $assoc_args ), $required, array( 'folder' ) ) || array() !== array_filter( $assoc_args, static fn( $value ): bool => ! is_string( $value ) ) ) {
-			WP_CLI::error( 'Usage: wp free-library sources add-webdav --address=<address> --login=<login> --password-file=<file|-> [--folder=<path>] --label=<label>.' );
+		if ( array() !== $args || array() !== array_diff( $required, array_keys( $assoc_args ) ) || array() !== array_diff( array_keys( $assoc_args ), $required, array( 'folder', 'owner' ) ) || array() !== array_filter( $assoc_args, static fn( $value ): bool => ! is_string( $value ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources add-webdav --address=<address> --login=<login> --password-file=<file|-> [--folder=<path>] --label=<label> [--owner=<user>].' );
 			return;
 		}
 		if ( ! $this->require_schema() ) {
@@ -159,7 +166,9 @@ final class Free_Library_Sources_CLI {
 			WP_CLI::error( 'No password could be read. Put the app password in the file, or pipe it in with --password-file=-.' );
 			return;
 		}
-		$this->add_connection( $actor, $this->connections->connect( $actor, $assoc_args['address'], $assoc_args['login'], $password ), $assoc_args );
+		$owner     = array_key_exists( 'owner', $assoc_args ) ? self::owner_id( $assoc_args['owner'] ) : 0;
+		$connected = $this->connections->connect( $actor, $assoc_args['address'], $assoc_args['login'], $password );
+		$this->add_connection( $actor, $connected, $assoc_args, $owner );
 	}
 
 	/**
@@ -188,6 +197,9 @@ final class Free_Library_Sources_CLI {
 	 * --label=<label>
 	 * : Display label for the source.
 	 *
+	 * [--owner=<user>]
+	 * : Account whose books the folder holds, by id, login or email; omit for everybody's.
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp --user=admin free-library sources add-bucket --address=https://s3.eu-central-1.amazonaws.com --bucket=books --access-key=AKIAEXAMPLE --secret-file=- --label="Bucket"
@@ -199,8 +211,8 @@ final class Free_Library_Sources_CLI {
 	 */
 	public function add_bucket( $args, $assoc_args ): void {
 		$required = array( 'address', 'bucket', 'access-key', 'secret-file', 'label' );
-		if ( array() !== $args || array() !== array_diff( $required, array_keys( $assoc_args ) ) || array() !== array_diff( array_keys( $assoc_args ), $required, array( 'region', 'folder' ) ) || array() !== array_filter( $assoc_args, static fn( $value ): bool => ! is_string( $value ) ) ) {
-			WP_CLI::error( 'Usage: wp free-library sources add-bucket --address=<address> --bucket=<bucket> --access-key=<key> --secret-file=<file|-> [--region=<region>] [--folder=<path>] --label=<label>.' );
+		if ( array() !== $args || array() !== array_diff( $required, array_keys( $assoc_args ) ) || array() !== array_diff( array_keys( $assoc_args ), $required, array( 'region', 'folder', 'owner' ) ) || array() !== array_filter( $assoc_args, static fn( $value ): bool => ! is_string( $value ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources add-bucket --address=<address> --bucket=<bucket> --access-key=<key> --secret-file=<file|-> [--region=<region>] [--folder=<path>] --label=<label> [--owner=<user>].' );
 			return;
 		}
 		if ( ! $this->require_schema() ) {
@@ -215,7 +227,9 @@ final class Free_Library_Sources_CLI {
 			WP_CLI::error( 'No secret could be read. Put the secret access key in the file, or pipe it in with --secret-file=-.' );
 			return;
 		}
-		$this->add_connection( $actor, $this->connections->connect_bucket( $actor, $assoc_args['address'], $assoc_args['bucket'], $assoc_args['access-key'], $secret, $assoc_args['region'] ?? '' ), $assoc_args );
+		$owner     = array_key_exists( 'owner', $assoc_args ) ? self::owner_id( $assoc_args['owner'] ) : 0;
+		$connected = $this->connections->connect_bucket( $actor, $assoc_args['address'], $assoc_args['bucket'], $assoc_args['access-key'], $secret, $assoc_args['region'] ?? '' );
+		$this->add_connection( $actor, $connected, $assoc_args, $owner );
 	}
 
 	/**
@@ -236,14 +250,15 @@ final class Free_Library_Sources_CLI {
 	 * @param int                  $actor      Acting user.
 	 * @param array<string,mixed>  $connected  Answer of the connection.
 	 * @param array<string,string> $assoc_args Named arguments with `label` and maybe `folder`.
+	 * @param int                  $owner      Account whose books the folder holds, or 0 for everybody's.
 	 */
-	private function add_connection( int $actor, array $connected, array $assoc_args ): void {
+	private function add_connection( int $actor, array $connected, array $assoc_args, int $owner = 0 ): void {
 		if ( 'ok' !== $connected['state'] ) {
 			$this->report( $connected );
 			return;
 		}
 		$id     = $connected['connection']['id'];
-		$result = $this->service->add_connected( $actor, $id, $assoc_args['folder'] ?? null, $assoc_args['label'] );
+		$result = $this->service->add_connected( $actor, $id, $assoc_args['folder'] ?? null, $assoc_args['label'], $owner );
 		if ( 'ok' !== $result['state'] ) {
 			$this->connections->discard( $actor, $id );
 			$this->report( $result );
@@ -529,6 +544,68 @@ final class Free_Library_Sources_CLI {
 	}
 
 	/**
+	 * Say whose books a source holds: an account, or nobody.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <source-id>
+	 * : Source UUID.
+	 *
+	 * <user|nobody>
+	 * : Account by id, login or email, or nobody for everybody's.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources owner 123e4567-e89b-42d3-a456-426614174000 nobody
+	 *
+	 * @param array<int,string>   $args       Positional arguments.
+	 * @param array<string,mixed> $assoc_args Named arguments, which must be empty.
+	 * @return void
+	 */
+	public function owner( $args, $assoc_args ): void {
+		if ( 2 !== count( $args ) || array() !== $assoc_args ) {
+			WP_CLI::error( 'Usage: wp free-library sources owner <source-id> <user|nobody>.' );
+			return;
+		}
+		list( $source_uuid, $who ) = $args;
+		if ( 1 !== preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $source_uuid ) ) {
+			WP_CLI::error( 'The source id must be a lowercase source UUID.' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( true );
+		if ( null === $actor ) {
+			return;
+		}
+		$owner  = self::owner_id( $who );
+		$result = $this->service->set_owner( $actor, $source_uuid, $owner );
+		if ( 'ok' !== $result['state'] ) {
+			$this->report( $result );
+			return;
+		}
+		WP_CLI::line( 0 === $owner ? 'The source is everybody\'s.' : 'The source belongs to account ' . $owner . '.' );
+	}
+
+	/**
+	 * An account from an id, a login or an email; nobody is 0.
+	 *
+	 * @param string $who Identifier or nobody.
+	 */
+	private static function owner_id( string $who ): int {
+		if ( 'nobody' === $who ) {
+			return 0;
+		}
+		$user = ctype_digit( $who ) ? get_user_by( 'id', (int) $who ) : ( str_contains( $who, '@' ) ? get_user_by( 'email', $who ) : get_user_by( 'login', $who ) );
+		if ( ! $user ) {
+			WP_CLI::error( 'There is no such user.' );
+			return 0;
+		}
+		return (int) $user->ID;
+	}
+
+	/**
 	 * Say how often one source is scanned by itself. The first scan is one day or
 	 * one week from now, and WP-Cron has to run for it. A paused source is
 	 * scanned once it is resumed.
@@ -716,6 +793,8 @@ final class Free_Library_Sources_CLI {
 		$reason    = (string) ( $result['reason'] ?? '' );
 		$sentences = array(
 			'forbidden'                  => 'This account may not manage sources.',
+			'owner'                      => 'Only an account that may keep books of its own can own a source.',
+			'owner_fixed'                => 'This source already has works, so its owner cannot be changed.',
 			'busy'                       => 'Another source is being added or scanned. Run the command again.',
 			'root_refused'               => 'Root alias ' . $alias . ' is refused (' . $reason . ').',
 			'roots_not_configured'       => 'No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first.',

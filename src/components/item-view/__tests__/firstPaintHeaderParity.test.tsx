@@ -84,6 +84,7 @@ test('a sibling edition link keeps the share token the page was opened with', as
                         ],
                         isRecommendation: false,
                         isUnlisted: false,
+                        kept: null,
                         editorial: null,
                         reason: '',
                         submitter: null,

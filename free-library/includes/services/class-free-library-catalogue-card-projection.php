@@ -47,6 +47,7 @@ final class Free_Library_Catalogue_Card_Projection {
 		'media_type',
 		'visibility',
 		'is_unlisted',
+		'kept',
 		'is_recommendation',
 		'recommendation_kind',
 		'recommendation',

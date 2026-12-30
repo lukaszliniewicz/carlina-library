@@ -1539,6 +1539,12 @@
             }
         },
         "visibility": "private",
+        "kept": {
+            "mine": true,
+            "people": 2,
+            "link": false,
+            "from": ""
+        },
         "parent_title": null,
         "parent_slug": null,
         "content_summary": {

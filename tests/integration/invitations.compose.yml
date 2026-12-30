@@ -73,6 +73,12 @@ services:
               read_only: true
               bind:
                   selinux: z
+            - type: bind
+              source: ${FL_INVITE_ROOT}/tests/integration/own-works-duties-rehearsal.php
+              target: /fixtures/own-works-duties-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
 
 volumes:
     wordpress_files:

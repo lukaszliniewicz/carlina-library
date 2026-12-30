@@ -32,6 +32,7 @@ jest.mock('../../../utils/libraryRestTransport', () => ({
 const source = (changes: Partial<Source> = {}): Source => ({
     source_id: 'one',
     label: 'Fiction shelf',
+    owner: null,
     kind: 'local_mount',
     place: { alias: 'books', folder: 'fiction' },
     enabled: true,

@@ -19,6 +19,22 @@ function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function __( $text ) { return $text; }
 function remove_accents( $text ) { return strtr( $text, array( 'Ż' => 'Z', 'ó' => 'o', 'ł' => 'l', 'ty' => 'ty' ) ); }
 
+$GLOBALS['folders_options'] = array();
+$GLOBALS['folders_user']    = 7;
+function get_option( $name, $fallback = false ) { return array_key_exists( $name, $GLOBALS['folders_options'] ) ? $GLOBALS['folders_options'][ $name ] : $fallback; }
+function update_option( $name, $value, $autoload = null ) { $GLOBALS['folders_options'][ $name ] = $value; return true; }
+function delete_option( $name ) { unset( $GLOBALS['folders_options'][ $name ] ); return true; }
+function get_current_user_id() { return $GLOBALS['folders_user']; }
+function user_can( $user, $capability ) {
+	$caps = array(
+		7 => array( 'manage_options', 'free_library_manage_sources' ),
+		6 => array( 'free_library_manage_sources' ),
+		8 => array( 'edit_posts' ),
+		5 => array(),
+	);
+	return in_array( $capability, $caps[ (int) $user ] ?? array(), true );
+}
+
 final class Free_Library_Database {
 	public static function instance() { return new self(); }
 	public function get_table_name( $name ) { return 'wp_' . $name; }
@@ -206,5 +222,39 @@ $may = false;
 foreach ( array( $folders->start(), $folders->level( BOOKS, '' ), $folders->works_below( BOOKS, '' ) ) as $answer ) {
 	same( 403, $answer->get_error_data()['status'] ?? null, 'names of folders are for people who manage sources' );
 }
+// A source that belongs to somebody is seen by its owner only, and never by an administrator or a source manager.
+$GLOBALS['folders_options']['free_library_own_works'] = 'on';
+$GLOBALS['folders_options']['free_library_source_owners'] = array( BOOKS => 8 );
+$owned_folders = new Free_Library_Source_Folders( array( 'sources' => $places, 'works' => $works ) );
+$GLOBALS['folders_user'] = 7;
+same( 404, $owned_folders->level( BOOKS, '' )->get_error_data()['status'], 'an administrator does not see the folders of somebody else\'s source' );
+same( PAPERS, $owned_folders->level( PAPERS, '' )['source']['id'], 'an administrator still sees everybody\'s source' );
+same( PAPERS, $owned_folders->start()['source']['id'], 'and start leaves out the other\'s source' );
+same( true, Free_Library_Source_Folders::are_there(), 'the menu is there for what the administrator may see' );
+same( array( false, true ), array( $owned_folders->may_see_source( BOOKS ), $owned_folders->may_see_source( PAPERS ) ), 'who sees which source' );
+$GLOBALS['folders_user'] = 6;
+same( 404, $owned_folders->level( BOOKS, '' )->get_error_data()['status'], 'a source manager does not see somebody else\'s source either' );
+same( PAPERS, $owned_folders->level( PAPERS, '' )['source']['id'], 'a source manager keeps everybody\'s source' );
+same( PAPERS, $owned_folders->start()['source']['id'], 'and start leaves out the other\'s source for them' );
+same( true, Free_Library_Source_Folders::are_there(), 'the folders stay there for the source manager' );
+$GLOBALS['folders_user'] = 8;
+same( BOOKS, $owned_folders->level( BOOKS, '' )['source']['id'], 'an owner sees the folders of their own source' );
+same( 404, $owned_folders->level( PAPERS, '' )->get_error_data()['status'], 'an owner does not see everybody\'s source without the capability' );
+same( BOOKS, $owned_folders->start()['source']['id'], 'start gives the owner their source' );
+same( true, Free_Library_Source_Folders::are_there(), 'the menu is there for the owner' );
+same( true, Free_Library_Source_Folders::may_use(), 'an owner may use the folders view' );
+$GLOBALS['folders_user'] = 5;
+same( 403, $owned_folders->level( BOOKS, '' )->get_error_data()['status'] ?? null, 'a reader may not use the folders view' );
+same( false, Free_Library_Source_Folders::are_there(), 'nor has the menu' );
+same( false, Free_Library_Source_Folders::may_use(), 'nor the view' );
+$GLOBALS['folders_options']['free_library_source_owners'] = array( BOOKS => 8, PAPERS => 8 );
+$GLOBALS['folders_user'] = 7;
+same( false, Free_Library_Source_Folders::are_there(), 'when every source belongs to somebody the administrator has no folders' );
+same( array( 'sources' => array(), 'unread' => 0 ), $owned_folders->start(), 'and start is empty for them' );
+same( 404, $owned_folders->level( PAPERS, '' )->get_error_data()['status'], 'and the other source is not there either' );
+$GLOBALS['folders_user'] = 8;
+same( true, Free_Library_Source_Folders::are_there(), 'the owner still has folders' );
+$GLOBALS['folders_options'] = array();
+$GLOBALS['folders_user'] = 7;
 same( array(), $wpdb->logged, 'no statement failed on the way' );
 echo "source folders: {$checks} checks passed\n";

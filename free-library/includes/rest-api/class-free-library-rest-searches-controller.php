@@ -8,6 +8,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 if ( ! class_exists( 'Free_Library_Creator_Presentation_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-creator-presentation-adapter.php';
 }
@@ -216,6 +218,12 @@ class Free_Library_REST_Searches_Controller {
 			$policy_params = array_values( $predicates['query_params'] );
 			$author_where .= ' AND EXISTS ( SELECT 1 FROM ' . $author_rel_table . ' ar_author_search INNER JOIN ' . $items_table . ' i ON i.id = ar_author_search.item_id WHERE ar_author_search.author_id = a.id AND ' . implode( ' AND ', $policy_where ) . ' )';
 			$author_params = array_merge( $author_params, $policy_params );
+		} else {
+			$told = Free_Library_Policy_Service::told_authors_sql( 'a' );
+			if ( null !== $told ) {
+				$author_where .= ' AND ' . $told['sql'];
+				$author_params = array_merge( $author_params, $told['query_params'] );
+			}
 		}
 		$authors_sql = "SELECT DISTINCT a.id, a.name, a.author_type, a.slug, a.photo_path, a.network_user_id, a.bio, a.override_photo, a.override_bio FROM {$authors_table} a LEFT JOIN {$aliases_table} aa ON a.id = aa.author_id WHERE {$author_where} ORDER BY a.name ASC, a.id ASC LIMIT 50";
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Both table identifiers are fixed; the search and policy values are bound below.
@@ -451,6 +459,12 @@ class Free_Library_REST_Searches_Controller {
 			$join        = '';
 			$where       = array( "i.status = 'publish'", 'i.parent_id = 0', 'i.title LIKE %s' );
 			$args        = array( '%' . $db->esc_like( $search_term ) . '%' );
+			$known = Free_Library_Own_Works::known_sql( 'i' );
+			if ( null !== $known ) {
+				// Or the works of others would take the places of those that can be picked.
+				$where[] = $known['sql'];
+				array_push( $args, ...$known['query_params'] );
+			}
 			if ( ! free_library_is_editor_or_admin() ) {
 				// Unlisted items stay out of member pickers; their owner keeps
 				// them, and editors keep seeing the whole catalogue.

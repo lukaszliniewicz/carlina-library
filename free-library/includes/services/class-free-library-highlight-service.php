@@ -30,6 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 if ( ! class_exists( 'Free_Library_Settings_Lock' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-settings-lock.php';
 }
@@ -837,7 +839,8 @@ class Free_Library_Highlight_Service {
 		if ( ! empty( $wpdb->last_error ) ) {
 			return self::database_error( 'highlight_read_failed', __( 'The Library item could not be loaded.', 'free-library' ) );
 		}
-		return $row;
+		// What somebody else keeps private is not there (ADR-0226).
+		return Free_Library_Own_Works::is_anothers( $row ) ? null : $row;
 	}
 
 	/**

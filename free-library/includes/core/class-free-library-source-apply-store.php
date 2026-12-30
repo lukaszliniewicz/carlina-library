@@ -201,6 +201,24 @@ final class Free_Library_Source_Apply_Store {
 	}
 
 	/**
+	 * The source a draft item came from, as the reservation of its work names it.
+	 *
+	 * @param int $item_id Item.
+	 * @return string|null Null when no work made the item.
+	 */
+	public function item_source( int $item_id ): ?string {
+		$tables = $this->tables();
+		if ( null === $tables ) {
+			return null;
+		}
+		$row = $this->row(
+			"SELECT s.source_uuid FROM {$this->table_prefix}source_apply_reservations r INNER JOIN {$this->table_prefix}source_proposals p ON p.id = r.proposal_id INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE r.item_id = %d ORDER BY r.id DESC LIMIT 1",
+			array( $item_id )
+		);
+		return is_array( $row ) && is_string( $row['source_uuid'] ?? null ) ? $row['source_uuid'] : null;
+	}
+
+	/**
 	 * What the draft service needs of an item. Inside a transaction the row is locked.
 	 *
 	 * @param int $item_id Item.

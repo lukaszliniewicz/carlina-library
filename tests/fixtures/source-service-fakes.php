@@ -249,11 +249,26 @@ final class Source_Fake_Removal_Store {
     /** What the next mark answers. */
     public string $mark = 'ok';
     public array $marked = array();
+    /** Whether a link or a reservation has come from the source. */
+    public bool $has_work = false;
+    public array $discarded = array();
 
     public function __construct(private Source_Fake_Registry $registry) {}
 
     public function counts(string $source, bool $import): ?array {
         return $import ? array_merge($this->counts, array('drafts' => 0)) : $this->counts;
+    }
+
+    public function has_work(string $source): ?bool {
+        return null === $source ? null : $this->has_work;
+    }
+
+    public function discard(string $source, int $actor): bool {
+        $this->discarded[] = array($source, $actor);
+        if (isset($this->registry->sources[$source])) {
+            unset($this->registry->sources[$source]);
+        }
+        return true;
     }
 
     public function mark(string $source, int $actor): string {

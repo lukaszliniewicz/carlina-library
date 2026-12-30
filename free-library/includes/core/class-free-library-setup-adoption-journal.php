@@ -1128,7 +1128,7 @@ final class Free_Library_Setup_Adoption_Journal {
 				}
 			}
 		}
-		return array( 'personal_vault', 'private_circle', 'personal_publisher', 'organization_library', 'iarf_organization' );
+		return array( 'personal_vault', 'private_circle', 'family_library', 'personal_publisher', 'organization_library', 'iarf_organization' );
 	}
 
 	/**

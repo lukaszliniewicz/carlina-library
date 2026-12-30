@@ -73,7 +73,9 @@ const Navigation = () => {
             icon: 'admin-users',
             active: pathname === '/authors' || pathname.startsWith('/author/'),
         },
-        ...(settings.is_editor_or_admin || settings.can_manage_settings
+        ...(settings.is_editor_or_admin ||
+        settings.can_manage_settings ||
+        settings.own_work_choices?.length
             ? [
                   {
                       to: '/add-item',
@@ -81,6 +83,10 @@ const Navigation = () => {
                       icon: 'plus-alt2',
                       active: pathname === '/add-item',
                   },
+              ]
+            : []),
+        ...(settings.is_editor_or_admin || settings.can_manage_settings
+            ? [
                   {
                       to: '/manage',
                       label: __('Manage', 'free-library'),

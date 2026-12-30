@@ -10,6 +10,7 @@ final class WP_Error {
 final class WP_REST_Server {
     const READABLE = 'GET';
     const CREATABLE = 'POST';
+    const EDITABLE = 'POST, PUT, PATCH';
     const DELETABLE = 'DELETE';
 }
 class WP_REST_Controller {}
@@ -60,6 +61,7 @@ const SOURCES_REST_ACTORS = array(
     'reader' => array(5, array('read')),
     'source_manager' => array(6, array('free_library_manage_sources')),
     'administrator' => array(7, array('manage_options')),
+    'contributor' => array(8, array('edit_posts')),
 );
 
 function __(string $text, string $domain = ''): string {
@@ -86,6 +88,9 @@ function is_user_logged_in(): bool {
 function user_can(int $user_id, string $capability): bool {
     foreach (SOURCES_REST_ACTORS as list($id, $capabilities)) {
         if ($id === $user_id) {
+            if (in_array('manage_options', $capabilities, true) && in_array($capability, array('edit_posts', 'edit_others_posts'), true)) {
+                return true;
+            }
             return in_array($capability, $capabilities, true);
         }
     }
@@ -93,6 +98,48 @@ function user_can(int $user_id, string $capability): bool {
 }
 function current_user_can(string $capability): bool {
     return user_can(get_current_user_id(), $capability);
+}
+$GLOBALS['sources_rest_options'] = array();
+$GLOBALS['sources_rest_users']   = array(5 => 'Reader', 6 => 'Librarian', 7 => 'Administrator', 8 => 'Contributor');
+function get_option(string $name, mixed $fallback = false): mixed {
+    return array_key_exists($name, $GLOBALS['sources_rest_options']) ? $GLOBALS['sources_rest_options'][$name] : $fallback;
+}
+function update_option(string $name, mixed $value, mixed $autoload = null): bool {
+    $GLOBALS['sources_rest_options'][$name] = $value;
+    return true;
+}
+function delete_option(string $name): bool {
+    unset($GLOBALS['sources_rest_options'][$name]);
+    return true;
+}
+function get_userdata(int $user): object|false {
+    return isset($GLOBALS['sources_rest_users'][$user]) ? (object) array('ID' => $user, 'display_name' => $GLOBALS['sources_rest_users'][$user]) : false;
+}
+function wp_roles(): object {
+    return (object) array('roles' => array(
+        'administrator' => array('capabilities' => array('manage_options' => true, 'edit_posts' => true)),
+        'contributor'   => array('capabilities' => array('edit_posts' => true)),
+        'subscriber'    => array('capabilities' => array()),
+    ));
+}
+function get_users(array $args): array {
+    $capabilities = array();
+    foreach ((array) ($args['role__in'] ?? array()) as $role) {
+        foreach (array_keys((array) (wp_roles()->roles[$role]['capabilities'] ?? array())) as $capability) {
+            $capabilities[$capability] = true;
+        }
+    }
+    $users = array();
+    foreach ($GLOBALS['sources_rest_users'] as $id => $name) {
+        foreach (array_keys($capabilities) as $capability) {
+            if (user_can((int) $id, $capability)) {
+                $users[] = (object) array('ID' => $id, 'display_name' => $name);
+                break;
+            }
+        }
+    }
+    usort($users, static fn(object $a, object $b): int => strcmp($a->display_name, $b->display_name));
+    return array_slice($users, 0, (int) $args['number']);
 }
 
 require_once __DIR__ . '/fixtures/source-service-fakes.php';
@@ -116,7 +163,9 @@ $jobs = new Source_Fake_Job_Store();
 $lock = new Source_Fake_Lock();
 $ready = true;
 $applied = 0;
+$service_removals = new Source_Fake_Removal_Store($registry);
 $service = new Free_Library_Source_Service(array(
+    'removal_store' => $service_removals,
     'roots_reader' => new Free_Library_Source_Roots_Reader(array('library' => $temp), array('abspath' => ABSPATH)),
     'source_registry' => $registry,
     'scan_store' => $scans,
@@ -191,7 +240,7 @@ $call = static function (string $actor, string $method, string $path, array $par
             continue;
         }
         foreach ($definitions as $definition) {
-            if ($definition['methods'] !== $method) {
+            if (!in_array($method, array_map('trim', explode(',', (string) $definition['methods'])), true)) {
                 continue;
             }
             $request = new WP_REST_Request($route, $params + array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY));
@@ -226,6 +275,7 @@ $cases = array(
     array('POST', "/sources/{$unknown}/pause", false),
     array('POST', "/sources/{$unknown}/resume", false),
     array('POST', "/sources/{$unknown}/lookups", false),
+    array('PUT', "/sources/{$unknown}/owner", true),
     array('POST', "/sources/{$unknown}/schedule", false),
     array('POST', "/sources/{$unknown}/confirm-absent", false),
     array('POST', "/sources/{$unknown}/reconnect", true),
@@ -243,7 +293,7 @@ $cases = array(
     array('POST', "/sources/{$unknown}/copying", true),
     array('DELETE', "/sources/{$unknown}/copying", true),
 );
-sources_rest_assert(20 === count($GLOBALS['routes']), 'Twenty route templates are registered.');
+sources_rest_assert(21 === count($GLOBALS['routes']), 'Twenty-one route templates are registered.');
 foreach ($cases as [$method, $path, $admin_only]) {
     sources_rest_assert(401 === $call('signed_out', $method, $path)->status, "Signed out must be refused: {$method} {$path}");
     sources_rest_assert(403 === $call('reader', $method, $path)->status, "A reader must be refused: {$method} {$path}");
@@ -311,6 +361,41 @@ $ready = true;
 $registry->broken = false;
 $lock->refuse = false;
 $jobs->pending = array();
+// Sources that belong to somebody: the owners list, adding with an owner, changing it, refusing a fixed one.
+$GLOBALS['sources_rest_options'] = array();
+$without_owners = $call('administrator', 'GET', '/sources');
+sources_rest_assert(200 === $without_owners->status && !array_key_exists('owners', $without_owners->data), 'The owners list is missing while own books are switched off.');
+$GLOBALS['sources_rest_options']['free_library_own_works'] = 'on';
+$admins_owners = $call('administrator', 'GET', '/sources');
+sources_rest_assert(200 === $admins_owners->status && array(array('id' => 7, 'name' => 'Administrator'), array('id' => 8, 'name' => 'Contributor')) === $admins_owners->data['owners'], 'An administrator sees who may own, by name, while own books are kept.');
+$managers_sources = $call('source_manager', 'GET', '/sources');
+sources_rest_assert(200 === $managers_sources->status && !array_key_exists('owners', $managers_sources->data), 'A source manager does not get the owners list.');
+$bad_owner = $call('administrator', 'POST', '/sources', array('alias' => 'library', 'folder' => 'Music', 'label' => 'Music', 'owner' => 5));
+sources_rest_assert(400 === $bad_owner->status && 'source_owner' === $bad_owner->data['code'], 'An account that may not own one is refused with 400.');
+$bad_type = $call('administrator', 'POST', '/sources', array('alias' => 'library', 'folder' => 'Music', 'label' => 'Music', 'owner' => 'x'));
+sources_rest_assert(400 === $bad_type->status && 'source_invalid_request' === $bad_type->data['code'], 'An owner that is no number is refused.');
+$with_owner = $call('administrator', 'POST', '/sources', array('alias' => 'library', 'folder' => 'Music', 'label' => 'Music', 'owner' => 8));
+$music_id = $with_owner->data['source_id'] ?? '';
+sources_rest_assert(200 === $with_owner->status && array('id' => 8, 'name' => 'Contributor') === ($with_owner->data['owner'] ?? null), 'Adding with an owner answers with the entry carrying the owner.');
+sources_rest_assert(403 === $call('source_manager', 'GET', '/sources')->status, 'While a source belongs to somebody a source manager no longer looks after sources.');
+sources_rest_assert(403 === $call('source_manager', 'PUT', "/sources/{$music_id}/owner", array('owner' => 7))->status, 'Only an administrator changes an owner.');
+$service_removals->has_work = true;
+$fixed = $call('administrator', 'PUT', "/sources/{$music_id}/owner", array('owner' => 7));
+sources_rest_assert(409 === $fixed->status && 'source_owner_fixed' === $fixed->data['code'], 'After a work has come the owner is fixed with 409.');
+$service_removals->has_work = false;
+$changed_owner = $call('administrator', 'PUT', "/sources/{$music_id}/owner", array('owner' => 7));
+sources_rest_assert(200 === $changed_owner->status && array('id' => 7, 'name' => 'Administrator') === $changed_owner->data['owner'], 'Changing an owner answers with the entry.');
+unset($GLOBALS['sources_rest_users'][7]);
+$service_removals->has_work = true;
+$new_owner = $call('administrator', 'PUT', "/sources/{$music_id}/owner", array('owner' => 8));
+sources_rest_assert(200 === $new_owner->status && array('id' => 8, 'name' => 'Contributor') === $new_owner->data['owner'], 'When the owner account is gone the owner can be set anew despite works.');
+$GLOBALS['sources_rest_users'][7] = 'Administrator';
+$service_removals->has_work = false;
+$back = $call('administrator', 'PUT', "/sources/{$music_id}/owner", array('owner' => 0));
+sources_rest_assert(200 === $back->status && null === $back->data['owner'] && 200 === $call('source_manager', 'GET', '/sources')->status, 'Owner 0 makes it everybody\'s again and a source manager may look after sources.');
+$GLOBALS['sources_rest_options'] = array();
+unset($registry->sources[$music_id]);
+
 $GLOBALS['routes'] = array();
 (new Free_Library_REST_Sources_Controller($catalogue, null, $imports))->register_routes();
 $csv = static function (string $content) use ($temp_imports): array {
@@ -330,9 +415,15 @@ $reread = $call('administrator', 'POST', "/sources/imports/files/{$upload}", arr
 sources_rest_assert(200 === $reread->status && 2 === $reread->data['records'] && $chosen['fields'] === array_column($reread->data['layout']['columns'], 'field'), 'Other choices give another reading.');
 $none = $call('administrator', 'POST', '/sources/imports', array('upload' => $upload, 'label' => 'List') + array('fields' => array('nothing', 'authors')) + $chosen);
 sources_rest_assert(400 === $none->status && 'source_no_works' === $none->data['code'], 'No titles, no import.');
-$made = $call('administrator', 'POST', '/sources/imports', array('upload' => $upload, 'label' => ' List ') + $chosen);
-sources_rest_assert(201 === $made->status && 'catalogue_file' === $made->data['kind'] && 'List' === $made->data['label'], 'An import answers with the entry: ' . json_encode($made->data));
+$GLOBALS['sources_rest_options']['free_library_own_works'] = 'on';
+$bad_import_owner = $call('administrator', 'POST', '/sources/imports', array('upload' => $upload, 'label' => 'List', 'owner' => 5) + $chosen);
+sources_rest_assert(400 === $bad_import_owner->status && 'source_owner' === $bad_import_owner->data['code'], 'An import refuses an owner who may not own.');
+$made = $call('administrator', 'POST', '/sources/imports', array('upload' => $upload, 'label' => ' List ', 'owner' => 8) + $chosen);
+sources_rest_assert(201 === $made->status && 'catalogue_file' === $made->data['kind'] && 'List' === $made->data['label'] && array('id' => 8, 'name' => 'Contributor') === ($made->data['owner'] ?? null), 'An import answers with the entry, its owner too: ' . json_encode($made->data));
 $source = $made->data['source_id'];
+$clear_import_owner = $call('administrator', 'PUT', "/sources/{$source}/owner", array('owner' => 0));
+sources_rest_assert(200 === $clear_import_owner->status && null === $clear_import_owner->data['owner'], 'The owner of an imported list can be taken away immediately.');
+$GLOBALS['sources_rest_options'] = array();
 sources_rest_assert(array('name' => 'list.csv', 'format' => 'csv', 'records' => 2, 'read' => 0, 'left_out' => 0) === $made->data['import'] && array('state' => 'importing', 'found' => 0, 'reason' => null) === $made->data['activity'], 'It is being imported.');
 sources_rest_assert(null === $made->data['place'] && null === $made->data['last_scan'] && null === $made->data['lookups'] && true === $made->data['reachable'] && array(0) === array_values(array_unique($made->data['files'])) && array(0) === array_values(array_unique($made->data['links'])), 'It has no folder, scan or files.');
 $jobs->pending = array();

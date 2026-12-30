@@ -258,6 +258,8 @@ export interface EditorItemPayloadInput {
     readonly auxiliaryItems: readonly EditorChildEntry[];
     readonly deletedAuthors: readonly number[];
     readonly deleteVersions: readonly number[];
+    /** A book of one's own starts private; of one that is there the form leaves alone who sees it. */
+    readonly own: boolean;
 }
 
 /** Build the complete root save payload from admitted draft values only. */
@@ -290,10 +292,16 @@ export const editorItemPayload = (input: EditorItemPayloadInput) => {
             isRecommendation && formData.recommendation_kind === 'editorial'
                 ? formData.recommendation_editorial_note
                 : '',
-        is_unlisted: formData.is_unlisted,
-        post_to_activity: formData.post_to_activity,
-        access_level: formData.access_level,
-        visibility: formData.visibility,
+        ...(input.own
+            ? input.isEditMode
+                ? {}
+                : { is_unlisted: true, access_level: 'default', visibility: 'private' }
+            : {
+                  is_unlisted: formData.is_unlisted,
+                  access_level: formData.access_level,
+                  visibility: formData.visibility,
+              }),
+        post_to_activity: input.own ? false : formData.post_to_activity,
         language_code: formData.language || 'und',
         language: formData.language || 'und',
         publisher: formData.publisher,

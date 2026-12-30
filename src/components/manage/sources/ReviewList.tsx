@@ -28,7 +28,9 @@ import {
 import { doneSentence, filterLabel, isDraft } from './proposalWords';
 import { REVIEW_FILTERS, type ReviewPlace } from './reviewPlace';
 import { count, errorSentence } from './sourceWords';
+import type { Owner } from './sourcesClient';
 import { SourcesError } from './sourcesTransport';
+import { becomesSentence } from './WhoseBooks';
 
 /** How often works on their way in or out are looked at again. */
 const MOVING_MS = 3000;
@@ -38,6 +40,8 @@ interface Props {
     place: ReviewPlace;
     /** The name of the source. */
     label: string;
+    /** Whose private books they become; null when they are everybody's. */
+    owner?: Owner | null;
     /** Whether the works come from a list and so have no files. */
     imported?: boolean;
     /** An address within this tab, for links. */
@@ -51,6 +55,7 @@ export function ReviewList({
     client,
     place,
     label,
+    owner = null,
     imported = false,
     addressOf,
     go,
@@ -58,7 +63,11 @@ export function ReviewList({
     onDirtyChange,
 }: Props) {
     const { confirm } = useNotifications();
-    const { catalogue_visibility: catalogueVisibility, own_use: ownUse } = useSettings();
+    const {
+        catalogue_visibility: catalogueVisibility,
+        own_use: ownUse,
+        user_id: me,
+    } = useSettings();
     /** The last answer, and which address it answers. */
     const [list, setList] = useState<(ProposalsPage & { at: string }) | null>(null);
     const [error, setError] = useState('');
@@ -288,27 +297,37 @@ export function ReviewList({
         return () => setSaid((before) => (before === underway.current ? '' : before));
     }, [moving]);
 
-    const audience =
-        catalogueVisibility === 'public'
-            ? __('Everybody can then find them in the catalogue.', 'free-library')
-            : __(
-                  'They are then in the catalogue, for everybody with an account here.',
-                  'free-library',
-              );
+    const audience = owner
+        ? becomesSentence(owner, me)
+        : catalogueVisibility === 'public'
+          ? __('Everybody can then find them in the catalogue.', 'free-library')
+          : __(
+                'They are then in the catalogue, for everybody with an account here.',
+                'free-library',
+            );
     // One's own library has nobody to look over a draft; elsewhere somebody reads a work before others see it.
+    const straight = ownUse || owner !== null;
     const inOrder = (add: JSX.Element, asDrafts: JSX.Element) =>
-        ownUse ? [add, asDrafts] : [asDrafts, add];
+        straight ? [add, asDrafts] : [asDrafts, add];
     const addThese = async (how: 'accept' | 'add', all = everything) => {
         const many = all ? total : number;
         const drafted = how === 'accept';
         const question = drafted
-            ? /* translators: %s: number of works. */
-              _n(
-                  'Add %s work as a draft? Only people who look after the Library see it until it is published, and you can take it back.',
-                  'Add %s works as drafts? Only people who look after the Library see them until they are published, and you can take them back.',
-                  many,
-                  'free-library',
-              )
+            ? owner
+                ? /* translators: %s: number of works. */
+                  _n(
+                      'Add %s work as a draft? You can take it back.',
+                      'Add %s works as drafts? You can take them back.',
+                      many,
+                      'free-library',
+                  )
+                : /* translators: %s: number of works. */
+                  _n(
+                      'Add %s work as a draft? Only people who look after the Library see it until it is published, and you can take it back.',
+                      'Add %s works as drafts? Only people who look after the Library see them until they are published, and you can take them back.',
+                      many,
+                      'free-library',
+                  )
             : /* translators: %s: number of works. */
               _n(
                   'Add %s work to the catalogue?',
@@ -322,7 +341,9 @@ export function ReviewList({
                 message: [
                     sprintf(question, count(many)),
                     ...(drafted
-                        ? []
+                        ? owner
+                            ? [audience]
+                            : []
                         : [
                               audience,
                               __(
@@ -404,6 +425,11 @@ export function ReviewList({
             >
                 {label}
             </h2>
+            {owner?.name && (
+                <p className="m-0 mt-1 max-w-2xl text-sm fl-text-muted">
+                    {becomesSentence(owner, me)}
+                </p>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                 <div
@@ -568,7 +594,7 @@ export function ReviewList({
                                         key="add"
                                         type="button"
                                         className={
-                                            ownUse ? primaryButtonClass : secondaryButtonClass
+                                            straight ? primaryButtonClass : secondaryButtonClass
                                         }
                                         disabled={busy}
                                         onClick={() => void addThese('add', true)}
@@ -583,7 +609,7 @@ export function ReviewList({
                                         key="accept"
                                         type="button"
                                         className={
-                                            ownUse ? secondaryButtonClass : primaryButtonClass
+                                            straight ? secondaryButtonClass : primaryButtonClass
                                         }
                                         disabled={busy}
                                         onClick={() => void addThese('accept', true)}
@@ -725,7 +751,7 @@ export function ReviewList({
                                             key="add"
                                             type="button"
                                             className={
-                                                ownUse ? primaryButtonClass : secondaryButtonClass
+                                                straight ? primaryButtonClass : secondaryButtonClass
                                             }
                                             disabled={working}
                                             onClick={() => void addThese('add')}
@@ -736,7 +762,7 @@ export function ReviewList({
                                             key="accept"
                                             type="button"
                                             className={
-                                                ownUse ? secondaryButtonClass : primaryButtonClass
+                                                straight ? secondaryButtonClass : primaryButtonClass
                                             }
                                             disabled={working}
                                             onClick={() => void addThese('accept')}

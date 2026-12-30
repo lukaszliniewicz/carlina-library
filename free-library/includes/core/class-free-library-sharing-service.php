@@ -32,8 +32,9 @@ final class Free_Library_Sharing_Service {
 	 * Bind one invocation to its admitted immutable entity kind.
 	 *
 	 * @param 'item'|'collection' $entity_type Fixed entity kind.
+	 * @param bool                $notify      Whether new recipients are told.
 	 */
-	private function __construct( private readonly string $entity_type ) {}
+	private function __construct( private readonly string $entity_type, private readonly bool $notify = true ) {}
 
 	/**
 	 * Mutate only the exact sharing intent and acknowledge its owned commit.
@@ -42,13 +43,14 @@ final class Free_Library_Sharing_Service {
 	 * @param int                    $id Target identity.
 	 * @param array<array-key,mixed> $intent Internal normalized intent.
 	 * @param int                    $actor_id Explicit current principal.
+	 * @param bool                   $notify Whether new recipients are told.
 	 * @return array{id:int,token_changed?:bool}|WP_Error
 	 */
-	public static function mutate( string $entity_type, int $id, array $intent, int $actor_id ): array|WP_Error {
+	public static function mutate( string $entity_type, int $id, array $intent, int $actor_id, bool $notify = true ): array|WP_Error {
 		if ( ! in_array( $entity_type, array( 'item', 'collection' ), true ) ) {
 			return new WP_Error( 'db_error', __( 'The sharing could not be updated.', 'free-library' ), array( 'status' => 500 ) );
 		}
-		return ( new self( $entity_type ) )->mutate_record( $id, $intent, $actor_id );
+		return ( new self( $entity_type, $notify ) )->mutate_record( $id, $intent, $actor_id );
 	}
 
 	/**
@@ -785,7 +787,7 @@ final class Free_Library_Sharing_Service {
 		if ( is_wp_error( $proof ) ) {
 			return $proof;
 		}
-		foreach ( $new_grants as $user_id => $date ) {
+		foreach ( $this->notify ? $new_grants : array() as $user_id => $date ) {
 			if ( $user_id === $actor_id ) {
 				continue;
 			}

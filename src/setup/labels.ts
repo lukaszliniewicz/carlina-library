@@ -11,6 +11,7 @@ export const presetLabel = (presetId: string): string => {
     const labels: Record<string, string> = {
         personal_vault: __('Personal vault', 'free-library'),
         private_circle: __('Private circle', 'free-library'),
+        family_library: __('Family library', 'free-library'),
         personal_publisher: __('Personal publisher', 'free-library'),
         organization_library: __('Organization library', 'free-library'),
         iarf_organization: __('Host-managed organization', 'free-library'),

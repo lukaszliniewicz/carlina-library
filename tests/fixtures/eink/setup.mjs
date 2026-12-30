@@ -2,6 +2,7 @@
 const ids = [
     'personal_vault',
     'private_circle',
+    'family_library',
     'personal_publisher',
     'organization_library',
     'iarf_organization',

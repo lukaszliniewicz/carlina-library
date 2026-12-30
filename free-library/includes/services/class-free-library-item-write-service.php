@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 if ( ! class_exists( 'Free_Library_Sharing_Token' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-sharing-token.php';
 }
@@ -2456,6 +2458,15 @@ class Free_Library_Item_Write_Service {
 		if ( ! $visibility ) {
 			$visibility = 'public';
 		}
+		$whole = $existing_item ? null : Free_Library_Own_Works::as_whole( $parent_id );
+		if ( is_wp_error( $whole ) ) {
+			return $whole;
+		}
+		if ( null !== $whole ) {
+			$visibility   = $whole['visibility'];
+			$is_unlisted  = $whole['is_unlisted'];
+			$access_level = $whole['access_level'];
+		}
 
 		$publication_stored = null;
 		if ( $existing_item ) {
@@ -2471,6 +2482,12 @@ class Free_Library_Item_Write_Service {
 				'is_recommendation' => ! empty( $existing_item->is_recommendation ),
 				'extra_data'        => $existing_item->extra_data ?? null,
 			);
+		}
+		if ( $existing_item && $visibility !== $publication_stored['visibility'] ) {
+			$settled = Free_Library_Own_Works::visibility_change( $existing_item );
+			if ( is_wp_error( $settled ) ) {
+				return $settled;
+			}
 		}
 		$publication_guard = Free_Library_Policy_Service::assert_item_publication_write(
 			array(
@@ -2697,7 +2714,7 @@ class Free_Library_Item_Write_Service {
 			$data['date_created'] = current_time( 'mysql' );
 
 			// Slug generation.
-			$slug_base = sanitize_title( $title );
+			$slug_base = Free_Library_Own_Works::address( sanitize_title( $title ), $data['visibility'], 'work' );
 			$slug      = $slug_base;
 			$i         = 2;
 			while ( true ) {
@@ -4707,13 +4724,16 @@ class Free_Library_Item_Write_Service {
 					return $this->relationship_failure( 'save' );
 				}
 				$collections = array();
+				// Shelves that somebody else keeps private stay as they are, whoever saves the work (ADR-0226).
+				$private   = Free_Library_Own_Works::are_kept() ? ', visibility' : '';
+				$untouched = array();
 				if ( ! empty( $lock_ids ) ) {
 					$placeholders = implode( ', ', array_fill( 0, count( $lock_ids ), '%d' ) );
 					$rows         = null;
 					if ( ! $this->checked_database_call(
-						static function () use ( $wpdb, $cols_table, $lock_ids, $placeholders ) {
+						static function () use ( $wpdb, $cols_table, $lock_ids, $placeholders, $private ) {
                             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only generated integer placeholders are interpolated; the canonical table and sorted IDs are prepared.
-							return $wpdb->get_results( $wpdb->prepare( "SELECT id, author_id, bp_group_id FROM %i WHERE id IN ({$placeholders}) ORDER BY id ASC FOR UPDATE", array_merge( array( $cols_table ), $lock_ids ) ) );
+							return $wpdb->get_results( $wpdb->prepare( "SELECT id, author_id, bp_group_id{$private} FROM %i WHERE id IN ({$placeholders}) ORDER BY id ASC FOR UPDATE", array_merge( array( $cols_table ), $lock_ids ) ) );
 						},
 						$rows
 					) || ! is_array( $rows ) || ! array_is_list( $rows ) || count( $rows ) > count( $lock_ids ) ) {
@@ -4733,6 +4753,9 @@ class Free_Library_Item_Write_Service {
 							'author_id'   => $author_id,
 							'bp_group_id' => $group_id,
 						);
+						if ( '' !== $private && Free_Library_Own_Works::is_anothers( $collection, (int) $current_user_id ) ) {
+							$untouched[ $id ] = true;
+						}
 					}
 				}
 				// A borrowed repeatable-read snapshot must agree with the current locking read.
@@ -4742,8 +4765,8 @@ class Free_Library_Item_Write_Service {
 				}
 				$existing_lookup = array_flip( $existing_ids );
 
-				$can_manage_membership = static function ( $collection_id ) use ( $collections, $current_user_id, $is_admin ) {
-					if ( ! isset( $collections[ $collection_id ] ) ) {
+				$can_manage_membership = static function ( $collection_id ) use ( $collections, $current_user_id, $is_admin, $untouched ) {
+					if ( ! isset( $collections[ $collection_id ] ) || isset( $untouched[ $collection_id ] ) ) {
 						return false;
 					}
 					$collection = $collections[ $collection_id ];
@@ -4754,7 +4777,7 @@ class Free_Library_Item_Write_Service {
 				};
 
 				if ( ! $append ) {
-					if ( $is_admin ) {
+					if ( $is_admin && array() === $untouched ) {
 						$deleted = null;
 						if ( ! $this->checked_database_call(
 							static function () use ( $wpdb, $rel_table, $item_id ) {
@@ -4791,7 +4814,7 @@ class Free_Library_Item_Write_Service {
 					}
 				} elseif ( ! empty( $delete_ids ) ) {
 					foreach ( $delete_ids as $collection_id ) {
-						$may_delete = $is_admin || $can_manage_membership( $collection_id );
+						$may_delete = ( $is_admin && ! isset( $untouched[ $collection_id ] ) ) || $can_manage_membership( $collection_id );
 						if ( $may_delete ) {
 							$deleted = null;
 							if ( ! $this->checked_database_call(

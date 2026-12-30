@@ -13,6 +13,7 @@ import {
 import ItemCard from './ItemCard';
 import CataloguePageLink from './CataloguePageLink';
 import CatalogueBar from './browse/CatalogueBar';
+import WhoseWorks, { emptyHeap } from './browse/WhoseWorks';
 import { FurtherPage, LongListEnd, useLongList } from './browse/FurtherPages';
 import { secondaryButtonClass } from './ui/buttonStyles';
 import HighlightsSection from './highlights/HighlightsSection';
@@ -59,6 +60,9 @@ import { listingLanguageTarget, prefixedListingLanguage } from '../utils/prefixe
 const readDraftsChoice = (value: string | null): FilterState['drafts'] =>
     value === 'with' || value === 'only' ? value : '';
 
+const readWhoseChoice = (value: string | null): FilterState['whose'] =>
+    value === 'mine' || value === 'shared' || value === 'everybody' ? value : '';
+
 interface BrowseProps {
     initialData?: unknown;
     isRecommendationView?: boolean;
@@ -78,6 +82,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
     const [searchParams, setSearchParams] = useSearchParams();
     const usesRecommendations = recommendationsAreUsed(settings);
     const mayListDrafts = settings.is_editor_or_admin === true && !isRecommendationView;
+    const hasOwnWorks = settings.own_works === true && !isRecommendationView;
     const bootstrapLanguageCodes = useMemo<string[]>(
         () =>
             Array.isArray(settings?.languages)
@@ -126,6 +131,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                 isRecommendationView ||
                 (usesRecommendations && searchParams.get('include_recommendations') === '1'),
             drafts: mayListDrafts ? readDraftsChoice(searchParams.get('drafts')) : '',
+            whose: hasOwnWorks ? readWhoseChoice(searchParams.get('whose')) : '',
         }),
         [
             searchParams,
@@ -134,6 +140,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
             preferredLanguage,
             listingPrefix,
             mayListDrafts,
+            hasOwnWorks,
         ],
     );
     // Router navigation may render asynchronously. Keep consecutive user actions
@@ -173,6 +180,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                 include_recommendations:
                     next.includeRecommendations && !isRecommendationView ? '1' : '',
                 drafts: next.drafts,
+                whose: next.whose,
             };
             params.delete('s'); // WordPress reserves s for the site-wide search.
             params.delete('language');
@@ -581,6 +589,13 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                             )}
                         </CatalogueBar>
 
+                        {hasOwnWorks && (
+                            <WhoseWorks
+                                whose={filters.whose}
+                                onWhose={(whose) => handleFilterChange('whose', whose)}
+                            />
+                        )}
+
                         {!isRecommendationView &&
                             currentPage === 1 &&
                             !filters.keyword &&
@@ -588,7 +603,8 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                             !filters.type &&
                             !filters.language &&
                             !filters.authors &&
-                            !filters.drafts && (
+                            !filters.drafts &&
+                            !filters.whose && (
                                 <HighlightsSection
                                     contentLanguage={
                                         localizationEnabled ? effectiveContentLanguage : undefined
@@ -717,10 +733,12 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                                     {__('No items found.', 'free-library')}
                                 </p>
                                 <p className="fl-text-muted">
-                                    {__(
-                                        'Try adjusting your filters or search terms.',
-                                        'free-library',
-                                    )}
+                                    {filters.whose && !filters.keyword && activeFilterCount === 0
+                                        ? emptyHeap(filters.whose)
+                                        : __(
+                                              'Try adjusting your filters or search terms.',
+                                              'free-library',
+                                          )}
                                 </p>
                                 <button
                                     className="mt-4 fl-text-link hover:fl-text-link-hover font-medium"
@@ -732,6 +750,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                                             type: '',
                                             language: '',
                                             authors: '',
+                                            whose: '',
                                         });
                                     }}
                                 >

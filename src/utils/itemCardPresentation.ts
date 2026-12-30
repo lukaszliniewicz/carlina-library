@@ -1,5 +1,6 @@
 import type { RecommendationPresentation, ResponsiveImageData } from '../types';
 import { readLibraryThumbnail } from './itemListRecords';
+import { readKeptWork, type KeptWork } from './keptWork';
 import { readMediaDeliveryUrl } from './mediaDeliveryUrl';
 import { getEditorialRecommendation } from './recommendations';
 import { isRecord } from './records';
@@ -18,6 +19,8 @@ interface ItemCardPresentation {
     readonly permalink: string;
     readonly libraryPermalink: string;
     readonly isPrivate: boolean;
+    /** Who sees it, where people have books of their own; null where nobody says. */
+    readonly kept: KeptWork | null;
     readonly isDraft: boolean;
     readonly mediaType: string;
     readonly author: string;
@@ -119,6 +122,7 @@ export function readItemCardPresentation(
         permalink: target(value.permalink),
         libraryPermalink: target(value.library_permalink),
         isPrivate: visibility === 'private',
+        kept: readKeptWork(value.kept),
         isDraft: value.status === 'draft',
         mediaType: text(value.media_type) || 'document',
         author: text(value.item_author),

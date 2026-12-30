@@ -99,6 +99,7 @@ class Server {
     pace = 200;
     /** Whether the works come from a list of books in a file. */
     list = false;
+    owner: { id: number; name: string } | null = null;
     constructor(works: Proposal[]) {
         this.works = works;
     }
@@ -254,6 +255,7 @@ const sourcesAnswer = (server: Server) => ({
         {
             source_id: SOURCE,
             label: 'Books',
+            owner: server.owner,
             kind: 'local_mount',
             place: { alias: 'books', folder: null },
             enabled: true,
@@ -457,6 +459,29 @@ test('in a library of one’s own, going straight into the catalogue comes first
         expect(offered.slice(0, 2)).toEqual(['Add to the catalogue', 'Add as drafts']);
     } finally {
         delete mockSettings.own_use;
+    }
+});
+
+test('books of one person are said to become theirs, and need nobody to look them over', async () => {
+    const server = new Server([work(1, {}), work(2, {})]);
+    server.owner = { id: 7, name: 'Ben' };
+    await show(server);
+    const theirs = 'They become private books of Ben.';
+    expect(host.textContent).toContain(theirs);
+    const all = [...host.querySelectorAll('button')].map(named);
+    expect(all.indexOf('Add all 2 to the catalogue')).toBeLessThan(
+        all.indexOf('Add all 2 as drafts'),
+    );
+    mockConfirm.mockResolvedValue(false);
+    for (const [name, asked] of [
+        ['Add all 2 as drafts', 'Add 2 works as drafts? You can take them back.'],
+        ['Add all 2 to the catalogue', 'Add 2 works to the catalogue?'],
+    ] as const) {
+        await press(name);
+        const { message } = mockConfirm.mock.lastCall![0] as { message: string };
+        expect(message).toContain(asked);
+        expect(message).toContain(theirs);
+        expect(message).not.toMatch(/look after the Library|Everybody/);
     }
 });
 

@@ -770,6 +770,7 @@ final class Reading_Workspace_WPDB {
     }
 }
 
+function get_option( $name, $fallback = false ) { return $fallback; }
 function register_rest_route( $namespace, $route, $handlers ) {
     foreach ( $handlers as $handler ) {
         $GLOBALS['reading_workspace_routes'][] = array(

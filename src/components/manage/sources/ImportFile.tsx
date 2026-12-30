@@ -11,6 +11,7 @@ import {
     type ImportChoices,
     type ImportedWork,
     type ImportField,
+    type Owner,
     type Reading,
     type Source,
     type SourcesClient,
@@ -19,6 +20,7 @@ import { fieldClass, ImportColumns } from './ImportColumns';
 import { DELIMITERS, delimiterLabel, ENCODINGS, encodingLabel } from './importWords';
 import { creditLine, otherCredits } from './proposalWords';
 import { count, errorSentence, leftOutSentence, moment } from './sourceWords';
+import { WhoseBooks } from './WhoseBooks';
 import { WorkDetails } from './WorkDetails';
 
 /** Whatever is not said is guessed again: other separators make other columns. */
@@ -63,15 +65,18 @@ function Example({ work }: { work: ImportedWork }) {
 
 interface Props {
     client: SourcesClient;
+    /** Who can own the works, if anybody. */
+    owners: Owner[];
     onCancel: () => void;
     onImported: (source: Source) => void;
 }
 
-export function ImportFile({ client, onCancel, onImported }: Props) {
+export function ImportFile({ client, owners, onCancel, onImported }: Props) {
     const [reading, setReading] = useState<Reading | null>(null);
     const [busy, setBusy] = useState<'file' | 'columns' | 'again' | 'import' | null>(null);
     const [error, setError] = useState('');
     const [label, setLabel] = useState('');
+    const [owner, setOwner] = useState(0);
     const heading = useRef<HTMLHeadingElement>(null);
     const latest = useRef(0);
     /** What the works on the screen were read with. */
@@ -128,7 +133,9 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
         setBusy('import');
         setError('');
         try {
-            onImported(await client.importFile(reading.upload, label.trim(), choicesOf(reading)));
+            onImported(
+                await client.importFile(reading.upload, label.trim(), choicesOf(reading), owner),
+            );
         } catch (reason) {
             setError(errorSentence(reason));
             setBusy(null);
@@ -388,6 +395,13 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
                     disabled={busy === 'import'}
                     onChange={(event) => setLabel(event.target.value)}
                     className={`${fieldClass} mt-1 block w-full max-w-md`}
+                />
+                <WhoseBooks
+                    id="fl-import-owner"
+                    owners={owners}
+                    value={owner}
+                    disabled={busy === 'import'}
+                    onChange={setOwner}
                 />
                 <div className="mt-5 flex flex-wrap gap-3">
                     <button

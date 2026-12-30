@@ -153,7 +153,7 @@ const Manage = () => {
                     ]
                   : []),
               // Said only to administrators, and only where the Library itself takes people in.
-              ...(typeof settings.invitations === 'boolean'
+              ...(typeof settings.invitations === 'boolean' || settings.private_works
                   ? [
                         {
                             id: 'people',
@@ -365,7 +365,9 @@ const Manage = () => {
                             fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}
                         >
                             <PeopleManager
-                                invitations={settings.invitations === true}
+                                invitations={settings.invitations}
+                                privateWorks={settings.private_works === true}
+                                me={Number(settings.user_id)}
                                 accountsHere={settings.accounts_here === true}
                                 address={String(
                                     settings.library_page_url || window.location.origin,

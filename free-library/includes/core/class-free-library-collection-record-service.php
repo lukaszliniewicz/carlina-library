@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-free-library-own-works.php';
+
 /**
  * Owns finite checked collection record writes, never post-commit presentation work.
  *
@@ -1073,10 +1075,11 @@ final class Free_Library_Collection_Record_Service {
 	 * @param array  $context Captured ownership.
 	 * @phpstan-param RecordContext $context
 	 * @param string $title Submitted title.
+	 * @param string $visibility Who sees the collection, or nothing where that is a matter of a group.
 	 * @return string|WP_Error
 	 */
-	private function slug( array $context, string $title ): string|WP_Error {
-		$base = sanitize_title( $title );
+	private function slug( array $context, string $title, string $visibility ): string|WP_Error {
+		$base = Free_Library_Own_Works::address( sanitize_title( $title ), $visibility, 'collection' );
 		if ( ! $this->valid_base( $base ) ) {
 			return $this->failure();
 		}
@@ -1120,7 +1123,7 @@ final class Free_Library_Collection_Record_Service {
 		if ( is_wp_error( $allowed ) ) {
 			return $allowed;
 		}
-		$slug = $this->slug( $context, $input['title'] );
+		$slug = $this->slug( $context, $input['title'], $input['bp_group_id'] > 0 ? '' : $input['visibility'] );
 		if ( is_wp_error( $slug ) ) {
 			return $slug;
 		}

@@ -370,6 +370,13 @@ $transients = $GLOBALS['transients'];
 $cli->add_webdav( array(), array( 'address' => $origin . '/webdav', 'login' => 'ann', 'password-file' => $file, 'folder' => 'Music', 'label' => 'Again' ) );
 connector_assert( str_contains( WP_CLI::$errors[3], 'overlaps' ) && $transients === $GLOBALS['transients'], 'A refused add keeps no connection.' );
 
+// A webdav source may belong to an account that may keep books of its own.
+$GLOBALS['options']['free_library_own_works'] = 'on';
+$cli->add_webdav( array(), array( 'address' => $origin . '/webdav', 'login' => 'ann', 'password-file' => $file, 'folder' => 'books 10', 'label' => 'Other', 'owner' => 'user8' ) );
+$owned_id = WP_CLI::$lines[3] ?? '';
+connector_assert( 1 === preg_match( '/\A[0-9a-f-]{36}\z/', $owned_id ) && 8 === ( $GLOBALS['options']['free_library_source_owners'][ $owned_id ] ?? null ), 'add-webdav --owner names the account whose books lie there.' );
+$GLOBALS['options'] = array();
+
 // No answer, message, output or stored value ever held a password or a token.
 $said = json_encode( array( $answers, WP_CLI::$lines, WP_CLI::$errors, $GLOBALS['transients'] ) );
 foreach ( array( 'app-pass', 'poll-secret-token', base64_encode( 'ann:app-pass-one' ) ) as $secret ) {

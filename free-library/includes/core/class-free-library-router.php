@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-free-library-own-works.php';
+
 if ( ! class_exists( 'Free_Library_Author_Page_Rule' ) ) {
 	require_once __DIR__ . '/class-free-library-author-page-rule.php';
 }
@@ -107,7 +109,7 @@ class Free_Library_Router {
 		$query       = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only catalogue navigation.
 		$raw_page    = $query['fl_page'] ?? '1';
 		$valid_page  = is_scalar( $raw_page ) && 1 === preg_match( '/\A[1-9][0-9]{0,8}\z/', (string) $raw_page );
-		$filter_keys = array( 'q', 's', 'search_in', 'orderby', 'order', 'category', 'type', 'available_in', 'language', 'lang', 'include_recommendations' );
+		$filter_keys = array( 'q', 's', 'search_in', 'orderby', 'order', 'category', 'type', 'available_in', 'language', 'lang', 'include_recommendations', 'authors', 'whose' );
 		return array(
 			'page'     => $valid_page ? (int) $raw_page : 1,
 			'filtered' => ! $valid_page || (bool) array_intersect( $filter_keys, array_keys( $query ) ),
@@ -717,7 +719,7 @@ class Free_Library_Router {
 					$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
 					if (
 						( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) && (int) get_current_user_id() < 1 )
-						|| Free_Library_Account_Reach::is_limited()
+						|| Free_Library_Policy_Service::conceals_item( $item )
 					) {
 						// What an account is not let see does not exist for it,
 						// and a public Library alias must not reveal a degraded or
@@ -798,7 +800,7 @@ class Free_Library_Router {
 						$author_has_public_work = $author_has_entries;
 					}
 				}
-				if ( $author && ( free_library_is_editor_or_admin() || $author_has_public_work ) ) {
+				if ( $author && ( $author_has_public_work || ( free_library_is_editor_or_admin() && Free_Library_Policy_Service::tells_of_author( (int) $author['id'] ) ) ) ) {
 					if ( $former_address ) {
 						// Only a visitor who may see the person learns where
 						// they are now; others get the plain 404.
@@ -839,13 +841,16 @@ class Free_Library_Router {
 						'data' => $collection,
 					);
 					$entity_found                = true;
-				} elseif ( $collection || Free_Library_Account_Reach::is_limited() ) {
+				} elseif ( $collection || Free_Library_Account_Reach::is_limited() || Free_Library_Own_Works::are_kept() ) {
 					// The page has to come, since a secret link is in the part of the
 					// address that PHP does not see. To an account with a limit it is
-					// the same whether or not there is such a collection.
+					// the same whether or not there is such a collection, and so it is
+					// for everybody with a shelf that somebody else keeps private.
+					$hidden = Free_Library_Account_Reach::is_limited() || ! $collection || Free_Library_Own_Works::is_anothers( $collection );
+
 					$free_library_current_entity = array(
 						'type' => 'view',
-						'data' => array( 'view' => 'collection' ) + ( Free_Library_Account_Reach::is_limited() ? array( 'missing' => true ) : array() ),
+						'data' => array( 'view' => 'collection' ) + ( $hidden ? array( 'missing' => true ) : array() ),
 					);
 					$entity_found                = true;
 				}
@@ -1311,12 +1316,13 @@ class Free_Library_Router {
 
 	/**
 	 * Whether the title of the page says that nothing is there. For an account
-	 * with a limit it does not, since a secret link may still open the page.
+	 * with a limit it does not, since a secret link may still open the page, nor
+	 * where people keep works to themselves.
 	 *
 	 * @param array<array-key,mixed> $data What the page shows.
 	 */
 	private static function says_missing( array $data ): bool {
-		return ! empty( $data['missing'] ) && ! Free_Library_Account_Reach::is_limited();
+		return ! empty( $data['missing'] ) && ! Free_Library_Account_Reach::is_limited() && ! Free_Library_Own_Works::are_kept();
 	}
 
 	/**

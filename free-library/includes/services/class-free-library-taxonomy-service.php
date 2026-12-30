@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-account-reach.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 
 /** Read canonical taxonomy values and configuration. */
 class Free_Library_Taxonomy_Service {
@@ -127,6 +128,11 @@ class Free_Library_Taxonomy_Service {
 				}
 				$terms[] = (object) $fields;
 			}
+			$untold = 'content_category' === $taxonomy ? $this->kept_categories( $terms ) : array();
+			if ( null === $untold ) {
+				return $failure;
+			}
+			$terms = array_values( array_filter( $terms, static fn( stdClass $term ): bool => ! isset( $untold[ (int) $term->id ] ) ) );
 			foreach ( $terms as $term ) {
 				$config = $term->type_config;
 				if ( is_string( $config ) && '' !== $config && '0' !== $config ) {
@@ -141,6 +147,39 @@ class Free_Library_Taxonomy_Service {
 		} catch ( Throwable $error ) {
 			return $failure;
 		}
+	}
+
+	/**
+	 * Categories under which there is nothing but works that somebody else keeps private (ADR-0226). One that stands above
+	 * a category which is told stays, or the tree would fall apart.
+	 *
+	 * @param list<stdClass> $terms All categories.
+	 * @return array<int,true>|null By number, or null when the database could not say.
+	 */
+	private function kept_categories( array $terms ): ?array {
+		global $wpdb;
+		$known = Free_Library_Own_Works::known_sql( 'i' );
+		if ( null === $known ) {
+			return array();
+		}
+		$database         = Free_Library_Database::instance();
+		$wpdb->last_error = '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition comes with a value for each of its placeholders.
+		$found = $wpdb->get_col( $wpdb->prepare( "SELECT r.term_id FROM %i r INNER JOIN %i i ON i.id = r.item_id GROUP BY r.term_id HAVING MAX(CASE WHEN {$known['sql']} THEN 1 ELSE 0 END) = 0", array_merge( array( $database->get_table_name( 'term_relationships' ), $database->get_table_name( 'items' ) ), $known['query_params'] ) ) );
+		if ( ! is_array( $found ) || ! empty( $wpdb->last_error ) ) {
+			return null;
+		}
+		$kept    = array_fill_keys( array_map( 'intval', $found ), true );
+		$parents = array();
+		foreach ( $terms as $term ) {
+			$parents[ (int) $term->id ] = (int) $term->parent;
+		}
+		foreach ( array_keys( array_diff_key( $parents, $kept ) ) as $told ) {
+			for ( $above = $parents[ $told ]; isset( $kept[ $above ] ); $above = $parents[ $above ] ?? 0 ) {
+				unset( $kept[ $above ] );
+			}
+		}
+		return $kept;
 	}
 
 	/**
@@ -188,7 +227,7 @@ class Free_Library_Taxonomy_Service {
 	 */
 	public function untold_categories( array $terms, int $item ): ?array {
 		global $wpdb;
-		if ( array() === $terms || ! Free_Library_Account_Reach::is_limited() ) {
+		if ( array() === $terms || ( ! Free_Library_Account_Reach::is_limited() && ! Free_Library_Own_Works::are_kept() ) ) {
 			return array();
 		}
 		$told     = $this->get_public_terms_result( 'content_category' );

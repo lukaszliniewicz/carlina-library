@@ -3,6 +3,8 @@ import { __, _x, sprintf } from '@wordpress/i18n';
 import { formatDate } from '../../utils/date';
 import type { Invitation, Role } from './invitationsClient';
 
+const ownWorks = () => window.freeLibrarySettings?.own_works === true;
+
 export const roles = (): { role: Role; label: string; can: string }[] => [
     {
         role: 'subscriber',
@@ -12,18 +14,25 @@ export const roles = (): { role: Role; label: string; can: string }[] => [
     {
         role: 'contributor',
         label: __('Contributor', 'free-library'),
-        can: __(
-            'Also suggests works, which a librarian looks at before others see them.',
-            'free-library',
-        ),
+        can: ownWorks()
+            ? __('Also adds books of their own, and chooses who else sees them.', 'free-library')
+            : __(
+                  'Also suggests works, which a librarian looks at before others see them.',
+                  'free-library',
+              ),
     },
     {
         role: 'editor',
         label: __('Librarian', 'free-library'),
-        can: __(
-            'Also adds, changes and publishes everything in the library, and everything else that this site publishes.',
-            'free-library',
-        ),
+        can: ownWorks()
+            ? __(
+                  'Also adds, changes and publishes everything in the library except what others keep to themselves, and everything else that this site publishes.',
+                  'free-library',
+              )
+            : __(
+                  'Also adds, changes and publishes everything in the library, and everything else that this site publishes.',
+                  'free-library',
+              ),
     },
 ];
 

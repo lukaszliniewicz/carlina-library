@@ -24,6 +24,9 @@ foreach ( $raw_tools as $raw_tool ) {
 // Raised for the tool for share links.
 mcp_assert( $raw_input_total < 79000, 'The published input schemas should stay below 79 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
 
+$setup_tool = Free_Library_MCP_Setup_Tools::definition( array() );
+mcp_assert( array( 'personal_vault', 'private_circle', 'family_library', 'personal_publisher', 'organization_library' ) === $setup_tool['inputSchema']['properties']['type']['enum'], 'The setup tool schema lists the family kind after the private circle.' );
+
 $raw_upload = array_column( $raw_tools, null, 'name' )['library_upload']['inputSchema'];
 $raw_update = array_column( $raw_tools, null, 'name' )['library_update']['inputSchema'];
 $raw_toc    = array_column( $raw_tools, null, 'name' )['library_toc']['inputSchema'];

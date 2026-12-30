@@ -36,6 +36,7 @@ describe('catalogue facet request and response boundary', () => {
             contentLanguage: 'en',
             includeRecommendations: false,
             drafts: '' as const,
+            whose: '' as const,
         };
         expect(
             Object.fromEntries(catalogueDiscoveryParams(filters, 'belief', true, false)),
@@ -66,6 +67,10 @@ describe('catalogue facet request and response boundary', () => {
                 'bibliographic_author_ids[]',
             ),
         ).toEqual(['7', '12']);
+        expect(
+            catalogueDiscoveryParams({ ...filters, whose: 'shared' }, '', true, false).get('whose'),
+        ).toBe('shared');
+        expect(catalogueDiscoveryParams(filters, '', true, false).has('whose')).toBe(false);
         const status = (drafts: '' | 'with' | 'only') =>
             catalogueDiscoveryParams({ ...filters, drafts }, '', true, false).get('status');
         expect([status(''), status('with'), status('only')]).toEqual([

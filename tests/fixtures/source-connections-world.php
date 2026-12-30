@@ -12,6 +12,18 @@ define( 'MONTH_IN_SECONDS', 2592000 );
 $GLOBALS['transients'] = array();
 $GLOBALS['actor']      = 7;
 $GLOBALS['routes']     = array();
+$GLOBALS['options']    = array();
+function get_option( string $name, mixed $fallback = false ): mixed {
+	return array_key_exists( $name, $GLOBALS['options'] ) ? $GLOBALS['options'][ $name ] : $fallback;
+}
+function update_option( string $name, mixed $value, mixed $autoload = null ): bool {
+	$GLOBALS['options'][ $name ] = $value;
+	return true;
+}
+function delete_option( string $name ): bool {
+	unset( $GLOBALS['options'][ $name ] );
+	return true;
+}
 
 function __( string $text, string $domain = '' ): string {
 	return $text;
@@ -41,6 +53,19 @@ function wp_json_encode( $value, int $flags = 0 ) {
 }
 function get_current_user_id(): int {
 	return $GLOBALS['actor'];
+}
+function get_userdata( int $user ): object|false {
+	$names = array( 6 => 'Contributor', 7 => 'Administrator', 8 => 'Writer' );
+	return isset( $names[ $user ] ) ? (object) array( 'ID' => $user, 'display_name' => $names[ $user ] ) : false;
+}
+function get_user_by( string $field, mixed $value ): object|false {
+	$by = array(
+		'id'    => array( 6 => 6, 7 => 7, 8 => 8 ),
+		'login' => array( 'user6' => 6, 'user7' => 7, 'user8' => 8 ),
+		'email' => array( 'user8@example.test' => 8 ),
+	);
+	$id = $by[ $field ][ $value ] ?? 0;
+	return $id > 0 ? get_userdata( $id ) : false;
 }
 function is_user_logged_in(): bool {
 	return true;

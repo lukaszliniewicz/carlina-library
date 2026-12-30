@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 /**
  * One pass over the items that the person looks after. It only reads: nothing is
  * repaired, marked or remembered. A read that fails is an error, never a clean
@@ -894,7 +896,6 @@ final class Free_Library_Doctor {
 				'listed'  => false,
 			);
 		}
-		$this->looked['people'] = count( $people );
 		uasort(
 			$people,
 			static function ( array $one, array $other ): int {
@@ -902,20 +903,35 @@ final class Free_Library_Doctor {
 				return 0 !== $order ? $order : (int) $one['id'] <=> (int) $other['id'];
 			}
 		);
+		// Whoever stands only on what somebody else keeps private is not told of, and not counted either (ADR-0226).
+		$untold   = Free_Library_Own_Works::untold( get_current_user_id() );
+		$kept     = array();
+		$versions = array() === $untold ? array() : array_column( self::rows( 'SELECT id, item_id FROM %i', self::table( 'item_versions' ) ), 'item_id', 'id' );
 		foreach ( self::rows( 'SELECT item_id, author_id FROM %i', self::table( 'item_author_relationships' ) ) as $row ) {
-			if ( isset( $people[ (int) $row['author_id'] ] ) ) {
+			if ( isset( $untold[ (int) $row['item_id'] ] ) ) {
+				$kept[ (int) $row['author_id'] ] = true;
+			} elseif ( isset( $people[ (int) $row['author_id'] ] ) ) {
 				$people[ (int) $row['author_id'] ]['items'][ (int) $row['item_id'] ] = true;
 			}
 		}
 		foreach ( self::rows( 'SELECT author_id, version_id, toc_entry_id, entry_state FROM %i', self::table( 'version_toc_authors' ) ) as $row ) {
 			$id = (int) $row['author_id'];
-			if ( isset( $people[ $id ] ) ) {
+			if ( isset( $untold[ (int) ( $versions[ (int) $row['version_id'] ] ?? 0 ) ] ) ) {
+				$kept[ $id ] = true;
+			} elseif ( isset( $people[ $id ] ) ) {
 				$people[ $id ]['listed'] = true;
 				if ( 'published' === $row['entry_state'] ) {
 					$people[ $id ]['entries'][ $row['version_id'] . ' ' . $row['toc_entry_id'] ] = true;
 				}
 			}
 		}
+		foreach ( array_keys( $kept ) as $id ) {
+			if ( isset( $people[ $id ] ) && ! $people[ $id ]['items'] && ! $people[ $id ]['listed'] ) {
+				unset( $people[ $id ] );
+			}
+		}
+		$this->looked['people'] = count( $people );
+
 		$shown = static fn( array $person ): array => array(
 			'id'      => (int) $person['id'],
 			'name'    => $person['name'],

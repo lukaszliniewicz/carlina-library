@@ -30,7 +30,7 @@ temporal meaning so that a descriptor cannot become an accidental role writer.
 Introduce schema version `1` of two pure, passively loaded contracts:
 
 - `Free_Library_Preset_Contract` defines an ordered, metadata-only description
-  of `personal_vault`, `private_circle`, `personal_publisher`,
+  of `personal_vault`, `private_circle`, `family_library`, `personal_publisher`,
   `organization_library`, and `iarf_organization`;
 - `Free_Library_Exposure_Preview` validates explicit preset/choice input and
   returns an allowlisted, deterministic explanation of default exposure intent.
@@ -50,13 +50,17 @@ Each preset descriptor distinguishes three kinds of intent:
 Unknown or malformed preset/choice input fails the preview closed with bounded
 reason codes. Arbitrary input is never echoed into the result.
 
-The five presets have the following minimum meaning:
+The presets have the following minimum meaning:
 
 - **Personal Vault:** personal identity, neutral compatibility, one owner,
   hidden collaboration, and members-only catalogue/access defaults;
 - **Private Circle:** personal identity, neutral compatibility, invite-oriented
   collaboration, with catalogue/access choices required until native workspace
   and invitation behavior exists;
+- **Family Library:** personal identity, neutral compatibility, invite-oriented
+  collaboration, and members-only catalogue/access defaults; like Private
+  Circle it is for people the owner lets in, and families also keep books of
+  their own;
 - **Personal Publisher:** personal identity, neutral compatibility, one owner
   with optional contributors, and public catalogue/access defaults; publication
   workflow, feed behavior, and draft-versus-published rules remain deferred;

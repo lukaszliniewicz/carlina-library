@@ -12,6 +12,12 @@
 define( 'ABSPATH', __DIR__ . '/fake-wordpress/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 
+$GLOBALS['proposal_store_options'] = array();
+function get_option( string $name, mixed $fallback = false ): mixed {
+	return array_key_exists( $name, $GLOBALS['proposal_store_options'] ) ? $GLOBALS['proposal_store_options'][ $name ] : $fallback;
+}
+
+require_once __DIR__ . '/../free-library/includes/core/class-free-library-catalogue-work-matcher.php';
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-proposal-store.php';
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-work-grouper.php';
 require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
@@ -870,5 +876,52 @@ foreach ( array(
 ) as $refusal ) {
 	proposal_store_same( 'not_ready', $refusal['reason_code'], 'an unverified schema is refused' );
 }
+
+// Re-matching an arrangement passes the source owner when own books are kept.
+$world = new Proposal_Store_World();
+$world->db->exec( 'ALTER TABLE wp_free_library_items ADD COLUMN author_id INTEGER; ALTER TABLE wp_free_library_items ADD COLUMN visibility TEXT DEFAULT \'public\'' );
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title, identifier_1, identifier_2, status, author_id, visibility) VALUES (10, 'Own Private', NULL, NULL, 'publish', 7, 'private'), (11, 'Other Private', NULL, NULL, 'publish', 8, 'private')" );
+$world->file( 1, 'books/a.epub', array( 'metadata' => $title( 'Own Private' ) ) );
+$world->file( 2, 'books/b.epub', array( 'metadata' => $title( 'Other Private' ) ) );
+$world->counted();
+$GLOBALS['proposal_store_options']['free_library_own_works'] = 'on';
+$GLOBALS['proposal_store_options']['free_library_source_owners'] = array( '11111111-1111-4111-8111-111111111111' => 7 );
+$rows = array();
+foreach ( $world->db->get_results( 'SELECT proposal_uuid, revision FROM wp_free_library_source_proposals ORDER BY id', ARRAY_A ) as $row ) {
+	$rows[] = array( 'proposal_id' => $row['proposal_uuid'], 'revision' => (int) $row['revision'] );
+}
+$merged = $world->store->arrange( array( 'schema_version' => 1, 'action' => 'merge', 'actor' => 7, 'rows' => $rows ), new Free_Library_Catalogue_Work_Matcher( $world->db, 'wp_' ) );
+proposal_store_same( 'ok', $merged['state'], 'the merge is saved' );
+$payload = json_decode( (string) $world->column( "SELECT payload FROM wp_free_library_source_proposals WHERE proposal_state = 'open' ORDER BY id LIMIT 1" )[0], true );
+proposal_store_same( array( 10 ), array_column( $payload['matches'] ?? array(), 'item_id' ), 'the recheck counts the owner\'s private work and not another\'s' );
+$GLOBALS['proposal_store_options'] = array();
+
+// Two people may each have the same book: neither copy stands in the way of the other's, nor names it.
+$world = new Proposal_Store_World();
+$world->db->exec( 'ALTER TABLE wp_free_library_items ADD COLUMN author_id INTEGER; ALTER TABLE wp_free_library_items ADD COLUMN visibility TEXT DEFAULT \'public\'' );
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, author_id, visibility) VALUES (20, 'Hers', 'publish', 8, 'private'), (21, 'His', 'publish', 7, 'private'), (22, 'For all', 'publish', 8, 'public')" );
+$world->file( 1, 'far/hers.pdf', array( 'source' => 2, 'hash' => $same ) );
+$world->file( 2, 'books/his.pdf', array( 'hash' => $same ) );
+$world->file( 3, 'books/his-again.pdf', array( 'hash' => $same ) );
+$copies = static function () use ( $world ): array {
+	$found = array();
+	foreach ( $world->load()['files'] as $file ) {
+		$found[ $file['object_id'] ] = null === $file['duplicate_of'] ? null : array( (int) substr( $file['duplicate_of']['object_uuid'], -12 ), $file['duplicate_of']['item_id'] );
+	}
+	return $found;
+};
+$uuids  = $world->column( 'SELECT source_uuid FROM wp_free_library_catalogue_sources ORDER BY id' );
+proposal_store_same( array( 2 => array( 1, null ), 3 => array( 1, null ) ), $copies(), 'without books of one\'s own, a copy in another source is a copy' );
+$GLOBALS['proposal_store_options'] = array( 'free_library_own_works' => 'on', 'free_library_source_owners' => array( $uuids[0] => 7, $uuids[1] => 8 ) );
+proposal_store_same( array( 2 => null, 3 => array( 2, null ) ), $copies(), 'a file in somebody else\'s source is no original, one in the same source is' );
+$world->link( 2, 20 );
+proposal_store_same( null, $copies()[3], 'nor is one that became somebody else\'s private work' );
+$world->db->exec( 'UPDATE wp_free_library_item_versions SET item_id = 21 WHERE item_id = 20' );
+proposal_store_same( array( 2, 21 ), $copies()[3], 'one\'s own private work is' );
+$GLOBALS['proposal_store_options']['free_library_source_owners'] = array( $uuids[1] => 8 );
+proposal_store_same( null, $copies()[3], 'a source for everybody knows of nobody\'s private work' );
+$world->db->exec( 'UPDATE wp_free_library_item_versions SET item_id = 22 WHERE item_id = 21' );
+proposal_store_same( array( 2, 22 ), $copies()[3], 'and of every work that all may see' );
+$GLOBALS['proposal_store_options'] = array();
 
 fwrite( STDOUT, "Source proposal store contract tests passed.\n" );

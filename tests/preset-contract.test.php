@@ -80,10 +80,10 @@ preset_contract_assert(array_keys($schema) === array('schema_version', 'metadata
 preset_contract_assert(1 === $schema['schema_version'], 'The preset schema version must be one.');
 preset_contract_assert(true === $schema['metadata_only'], 'The preset schema must be metadata-only.');
 preset_contract_assert('preview_only' === $schema['application_posture'], 'The preset schema must be preview-only.');
-preset_contract_assert($schema['preset_ids'] === array('personal_vault', 'private_circle', 'personal_publisher', 'organization_library', 'iarf_organization'), 'Preset identifiers must have the exact stable order.');
+preset_contract_assert($schema['preset_ids'] === array('personal_vault', 'private_circle', 'family_library', 'personal_publisher', 'organization_library', 'iarf_organization'), 'Preset identifiers must have the exact stable order.');
 preset_contract_assert(array_keys($schema['presets']) === $schema['preset_ids'], 'Preset descriptors must use the exact stable order.');
 preset_contract_assert(
-    'de93ec3904753876262dbceed042df27620eb3d0d61b1822aae860b97bb3bea7' === hash('sha256', serialize($schema)),
+    '1e02b1bcb0e1b42b3689579e8e1b8ad1ae61da2f7de90327f89b53311d3daeab' === hash('sha256', serialize($schema)),
     'Every ordered preset descriptor field must change only through an intentional schema-contract update.'
 );
 
@@ -119,6 +119,14 @@ preset_contract_assert('administrator' === $schema['presets']['personal_vault'][
 preset_contract_assert('public' === $schema['presets']['personal_publisher']['exposure_intent']['catalogue_visibility'], 'Personal Publisher catalogue is public by default.');
 preset_contract_assert('public' === $schema['presets']['personal_publisher']['exposure_intent']['access_visibility'], 'Personal Publisher access is public by default.');
 preset_contract_assert('choice_required' === $schema['presets']['private_circle']['exposure_intent']['kind'], 'Private Circle requires explicit exposure choices.');
+$family = $schema['presets']['family_library'];
+preset_contract_assert('Family Library' === $family['label'] && 'personal' === $family['identity_kind'] && 'neutral' === $family['compatibility_profile'], 'Family Library is a neutral personal preset.');
+preset_contract_assert(array('kind' => 'explicit_default', 'catalogue_visibility' => 'members_only', 'access_visibility' => 'members_only') === $family['configuration_intent'] && array('kind' => 'explicit_default', 'catalogue_visibility' => 'members_only', 'access_visibility' => 'members_only') === $family['exposure_intent'], 'Family Library has fixed members-only exposure.');
+$family_private_circle = $family;
+unset($family_private_circle['preset_id'], $family_private_circle['label'], $family_private_circle['configuration_intent'], $family_private_circle['exposure_intent']);
+$circle_private_circle = $schema['presets']['private_circle'];
+unset($circle_private_circle['preset_id'], $circle_private_circle['label'], $circle_private_circle['configuration_intent'], $circle_private_circle['exposure_intent']);
+preset_contract_assert($family_private_circle === $circle_private_circle, 'Family Library keeps the accounts, collaboration, roles and deferred features of Private Circle.');
 preset_contract_assert('choice_required' === $schema['presets']['organization_library']['exposure_intent']['kind'], 'Organization Library requires explicit exposure choices.');
 preset_contract_assert('preserve_current' === $schema['presets']['iarf_organization']['exposure_intent']['kind'], 'The organisation preset preserves current exposure.');
 preset_contract_assert('iarf' === $schema['presets']['iarf_organization']['compatibility_profile'], 'The organisation preset retains its compatibility profile.');

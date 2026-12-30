@@ -21,6 +21,9 @@ if ( ! interface_exists( 'Free_Library_Durable_Job_Handler', false ) ) {
 if ( ! trait_exists( 'Free_Library_Source_Job', false ) ) {
 	require_once __DIR__ . '/trait-free-library-source-job.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-source-owners.php';
+}
 
 /**
  * Execute one bounded source_removal durable-job slice.
@@ -224,7 +227,14 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 		if ( $deleted['rows'] > 0 ) {
 			return true;
 		}
+		$owner = Free_Library_Source_Owners::of( $source['uuid'] );
+		if ( $owner > 0 && ! Free_Library_Source_Owners::set( $source['uuid'], 0 ) ) {
+			return false;
+		}
 		if ( ! $this->store->delete_source( $source['id'], $source['uuid'] ) ) {
+			if ( $owner > 0 ) {
+				Free_Library_Source_Owners::set( $source['uuid'], $owner );
+			}
 			return false;
 		}
 		call_user_func( $this->removed, $source['uuid'] );

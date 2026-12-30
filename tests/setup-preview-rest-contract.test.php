@@ -219,6 +219,10 @@ $fixed_preview = $controller->preview_exposure( $fixed_request );
 setup_preview_assert( $fixed_preview instanceof WP_REST_Response && 200 === $fixed_preview->status && true === $fixed_preview->data['preview_ready'], 'Fixed preset preview must return a ready HTTP 200 envelope.' );
 setup_preview_assert( 1 === $fixed_request->reads, 'POST preview must read JSON params exactly once.' );
 
+$family_request = new Setup_Preview_Test_Request( array( 'preset_id' => 'family_library', 'exposure_choices' => array() ) );
+$family_preview = $controller->preview_exposure( $family_request );
+setup_preview_assert( $family_preview instanceof WP_REST_Response && 200 === $family_preview->status && array( 'kind' => 'explicit_default', 'catalogue_visibility' => 'members_only', 'access_visibility' => 'members_only' ) === $family_preview->data['exposure_target'], 'Family Library preview fixes members-only exposure without choices.' );
+
 $choice_request = new Setup_Preview_Test_Request( array(
     'preset_id' => 'private_circle',
     'exposure_choices' => array( 'catalogue_visibility' => 'public', 'access_visibility' => 'members_only' ),

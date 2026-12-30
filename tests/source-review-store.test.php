@@ -11,6 +11,11 @@
 define( 'ABSPATH', __DIR__ . '/fake-wordpress/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 
+$GLOBALS['review_options'] = array();
+function get_option( string $name, mixed $fallback = false ): mixed {
+	return array_key_exists( $name, $GLOBALS['review_options'] ) ? $GLOBALS['review_options'][ $name ] : $fallback;
+}
+
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-review-store.php';
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-catalogue-work-matcher.php';
 require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';

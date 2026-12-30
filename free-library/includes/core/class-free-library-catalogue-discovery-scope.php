@@ -14,6 +14,7 @@ if ( ! class_exists( 'Free_Library_Group_Adapter' ) ) {
 
 require_once __DIR__ . '/class-free-library-share-link-token.php';
 require_once __DIR__ . '/class-free-library-account-reach.php';
+require_once __DIR__ . '/class-free-library-own-works.php';
 
 /**
  * Internal mutable state kept outside the opaque scope object.
@@ -490,13 +491,10 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			}
 
 			if ( empty( $params['include'] ) ) {
-				$group_library = $this->group_library_listing_predicate( $params, $bp_group_ids );
-				if ( null === $group_library ) {
-					$state->where[] = 'i.is_unlisted = 0';
-				} else {
-					$state->where[] = '(i.is_unlisted = 0 OR ' . $group_library['sql'] . ')';
-					array_push( $state->query_params, ...$group_library['query_params'] );
-				}
+				$listed = self::listed_sql( 'i', $current_user_id, $this->group_library_listing_predicate( $params, $bp_group_ids ) );
+
+				$state->where[] = $listed['sql'];
+				array_push( $state->query_params, ...$listed['query_params'] );
 			}
 
 			$collection_share_sql = '';
@@ -544,6 +542,11 @@ final class Free_Library_Catalogue_Discovery_Scope {
 				$col_rel                   = $db_manager->get_table_name( 'collection_relationships' );
 				$shared_access_sql         = "OR EXISTS (SELECT 1 FROM {$shared_access_table} sa WHERE sa.user_id = %d AND ((sa.entity_type = 'item' AND sa.entity_id = i.id) OR (sa.entity_type = 'collection' AND i.parent_id = 0 AND EXISTS (SELECT 1 FROM {$cols} cgrant JOIN {$col_rel} cr_grant ON cr_grant.collection_id = cgrant.id WHERE cgrant.id = sa.entity_id AND cr_grant.item_id = i.id AND cgrant.author_id = i.author_id AND cgrant.visibility = 'private' AND cgrant.bp_group_id = 0))))";
 				$visibility_query_params[] = $current_user_id;
+				if ( Free_Library_Own_Works::are_kept() ) {
+					$lent               = Free_Library_Own_Works::lent_sql( 'i', $current_user_id );
+					$shared_access_sql .= " OR (i.visibility = 'private' AND {$lent['sql']})";
+					array_push( $visibility_query_params, ...$lent['query_params'] );
+				}
 			}
 			if ( ! empty( $bp_group_ids ) ) {
 				array_push( $visibility_query_params, ...$bp_group_ids );
@@ -589,6 +592,14 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			}
 		}
 
+		$own_user = $state->has_member_access && Free_Library_Own_Works::are_kept() ? (int) get_current_user_id() : 0;
+		foreach ( array( $state->editor ? Free_Library_Own_Works::known_sql( 'i', $own_user ) : null, Free_Library_Own_Works::whose_sql( (string) ( $params['whose'] ?? '' ), 'i', $own_user ) ) as $own ) {
+			if ( null !== $own ) {
+				$state->where[] = $own['sql'];
+				array_push( $state->query_params, ...$own['query_params'] );
+			}
+		}
+
 		if ( $state->author_attribution_scope ) {
 			if ( $state->editor ) {
 				$state->where[] = $this->build_editor_author_attribution_predicate();
@@ -609,9 +620,10 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			}
 		} elseif ( ! empty( $params['with_whole'] ) ) {
 			if ( $state->editor ) {
+				$known = Free_Library_Own_Works::known_sql( self::WHOLE_ALIAS, $own_user );
 				$whole = array(
-					'where'        => array( self::WHOLE_ALIAS . '.id = i.parent_id' ),
-					'query_params' => array(),
+					'where'        => array_merge( array( self::WHOLE_ALIAS . '.id = i.parent_id' ), null === $known ? array() : array( $known['sql'] ) ),
+					'query_params' => $known['query_params'] ?? array(),
 				);
 			} else {
 				$whole = $this->visible_parent( $current_user_id, $share_token, $bp_group_ids, $collection_share_ids, $catalogue_visibility );
@@ -622,6 +634,34 @@ final class Free_Library_Catalogue_Discovery_Scope {
 				'query_params' => null === $whole ? array() : $whole['query_params'],
 			);
 		}
+	}
+
+	/**
+	 * SQL for the works that a list shows. One that is unlisted shows only in the library of its group, and where people
+	 * have books of their own to its owner and to those it was lent to (ADR-0226).
+	 *
+	 * @param string                                             $alias Alias of the items table.
+	 * @param int                                                $user  Account, or zero for a stranger.
+	 * @param array{sql:string,query_params:array<int,int>}|null $group Works of a group whose library is asked for.
+	 * @return array{sql:string,query_params:array<int,int>}
+	 */
+	private static function listed_sql( string $alias, int $user, ?array $group = null ): array {
+		$either = array( "{$alias}.is_unlisted = 0" );
+		$values = array();
+		if ( null !== $group ) {
+			$either[] = $group['sql'];
+			array_push( $values, ...$group['query_params'] );
+		}
+		if ( $user > 0 && Free_Library_Own_Works::are_kept() ) {
+			$lent     = Free_Library_Own_Works::lent_sql( $alias, $user );
+			$either[] = "{$alias}.author_id = %d";
+			$either[] = "({$alias}.visibility = 'private' AND {$lent['sql']})";
+			array_push( $values, $user, ...$lent['query_params'] );
+		}
+		return array(
+			'sql'          => 1 === count( $either ) ? $either[0] : '(' . implode( ' OR ', $either ) . ')',
+			'query_params' => $values,
+		);
 	}
 
 	/**
@@ -801,6 +841,11 @@ final class Free_Library_Catalogue_Discovery_Scope {
                 )
             )";
 			$params[]     = (int) $current_user_id;
+			if ( Free_Library_Own_Works::are_kept() ) {
+				$lent         = Free_Library_Own_Works::lent_sql( $parent_alias, (int) $current_user_id );
+				$visibility[] = "({$parent_alias}.visibility = 'private' AND {$lent['sql']})";
+				array_push( $params, ...$lent['query_params'] );
+			}
 		}
 		if ( ! empty( $bp_group_ids ) ) {
 			$group_placeholders = implode( ',', array_fill( 0, count( $bp_group_ids ), '%d' ) );
@@ -828,13 +873,15 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			array_push( $params, ...array_map( 'intval', $collection_share_ids ) );
 		}
 
+		$listed       = self::listed_sql( $parent_alias, (int) $current_user_id );
 		$parent_where = array(
 			"{$parent_alias}.id = i.parent_id",
 			"{$parent_alias}.parent_id = 0",
 			"{$parent_alias}.status = 'publish'",
-			"{$parent_alias}.is_unlisted = 0",
+			$listed['sql'],
 			'(' . implode( ' OR ', $visibility ) . ')',
 		);
+		$params       = array_merge( $listed['query_params'], $params );
 		if ( ! $this->state()->has_member_access ) {
 			$levels = array( 'public', 'public_view_private_access' );
 			if ( 'public' === $catalogue_visibility ) {

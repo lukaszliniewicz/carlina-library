@@ -17,6 +17,18 @@ function model_assert( bool $condition, string $message ): void {
 
 defined( 'DAY_IN_SECONDS' ) || define( 'DAY_IN_SECONDS', 86400 );
 $transients = array();
+if ( ! function_exists( 'get_option' ) ) {
+	/**
+	 * An option, or its default.
+	 *
+	 * @param string $name     Its name.
+	 * @param mixed  $fallback Default.
+	 * @return mixed
+	 */
+	function get_option( string $name, mixed $fallback = false ) {
+		return $GLOBALS['options'][ $name ] ?? $fallback;
+	}
+}
 /**
  * A transient, or false.
  *

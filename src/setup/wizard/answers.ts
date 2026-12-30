@@ -10,7 +10,11 @@ import type {
 } from '../types';
 
 export type Kind =
-    'personal_vault' | 'private_circle' | 'personal_publisher' | 'organization_library';
+    | 'personal_vault'
+    | 'private_circle'
+    | 'family_library'
+    | 'personal_publisher'
+    | 'organization_library';
 export type Audience = 'everyone' | 'readers_sign_in' | 'members';
 export type SourceKind = 'folder' | 'server' | 'bucket';
 type PageAnswer = { kind: 'create_new' } | { kind: 'use_existing'; page_id: number };
@@ -49,6 +53,7 @@ export const noAnswers = (): Answers => ({
 export const KINDS: readonly Kind[] = [
     'personal_vault',
     'private_circle',
+    'family_library',
     'personal_publisher',
     'organization_library',
 ];
@@ -136,6 +141,11 @@ export function kindWords(kind: Kind): { title: string; line: string } {
                     'For family, friends or a small group. Each of them needs an account on this site.',
                     'free-library',
                 ),
+            };
+        case 'family_library':
+            return {
+                title: __('For a family or a household', 'free-library'),
+                line: __('Some books for all, and everybody can keep their own.', 'free-library'),
             };
         case 'personal_publisher':
             return {

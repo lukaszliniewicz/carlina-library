@@ -32,6 +32,7 @@ final class Free_Library_Preset_Contract {
 			'preset_ids'          => array(
 				'personal_vault',
 				'private_circle',
+				'family_library',
 				'personal_publisher',
 				'organization_library',
 				'iarf_organization',
@@ -101,6 +102,48 @@ final class Free_Library_Preset_Contract {
 						'kind'                 => 'choice_required',
 						'catalogue_visibility' => null,
 						'access_visibility'    => null,
+					),
+					'role_template_intent'  => array(
+						'posture'   => 'future_adoption_target',
+						'templates' => array(
+							'owner'   => 'administrator',
+							'members' => 'member',
+						),
+					),
+					'deferred_capabilities' => array(
+						'free_library_manage_members',
+						'free_library_manage_workspaces',
+						'free_library_manage_sources',
+					),
+					'deferred_features'     => array(
+						'native_workspaces',
+						'invitations',
+						'source_connectors',
+					),
+				),
+				'family_library'       => array(
+					'preset_id'             => 'family_library',
+					'label'                 => 'Family Library',
+					'identity_kind'         => 'personal',
+					'compatibility_profile' => 'neutral',
+					'application_posture'   => 'preview_only',
+					'accounts'              => array(
+						'model'        => 'invited_members',
+						'owner_policy' => 'one_owner',
+					),
+					'collaboration'         => array(
+						'model'   => 'invite_oriented',
+						'sharing' => 'explicit_invitation',
+					),
+					'configuration_intent'  => array(
+						'kind'                 => 'explicit_default',
+						'catalogue_visibility' => 'members_only',
+						'access_visibility'    => 'members_only',
+					),
+					'exposure_intent'       => array(
+						'kind'                 => 'explicit_default',
+						'catalogue_visibility' => 'members_only',
+						'access_visibility'    => 'members_only',
 					),
 					'role_template_intent'  => array(
 						'posture'   => 'future_adoption_target',

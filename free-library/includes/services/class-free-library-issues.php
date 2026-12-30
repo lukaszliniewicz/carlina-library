@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 /**
  * Issues of periodicals.
  *
@@ -168,10 +170,10 @@ class Free_Library_Issues {
 				$same[] = $row;
 			}
 		}
-		// A private issue of somebody else is counted and not named.
+		// A private issue of somebody else is counted and not named, or not even counted where people keep works to themselves.
 		$named = array_filter( $same, static fn( object $row ): bool => 'private' !== (string) $row->visibility || (int) $row->author_id === get_current_user_id() );
 		return array(
-			'total'  => count( $same ),
+			'total'  => count( Free_Library_Own_Works::are_kept() ? $named : $same ),
 			'issues' => array_map( array( $this, 'summary' ), array_slice( Free_Library_Issue_Order::sort( $named ), 0, self::SAME_NUMBER_LIMIT ) ),
 		);
 	}

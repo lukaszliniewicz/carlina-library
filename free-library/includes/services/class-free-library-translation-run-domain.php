@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-recommendations.php';
 
 /**
@@ -1028,6 +1029,11 @@ final class Free_Library_Translation_Run_Domain implements Free_Library_Translat
 		$ownership = $this->ownership_predicate( 'i' );
 		$where     = array( 'i.id > %d', 'i.language_code = %s', 'i.language_code <> %s', 'NOT EXISTS (SELECT 1 FROM %i lm WHERE lm.item_id = i.id AND lm.language_code = %s AND lm.managed_by = %s)', $ownership );
 		$args      = array( $after, $source, $target, $tables['localizations'], $target, 'lms' );
+		$others = Free_Library_Own_Works::not_anothers_sql( 'i', $actor );
+		if ( null !== $others ) {
+			$where[] = $others['sql'];
+			array_push( $args, ...$others['query_params'] );
+		}
 		if ( isset( $selector['since'] ) && is_string( $selector['since'] ) && '' !== $selector['since'] ) {
 			$where[] = 'i.date_modified >= %s';
 			$args[]  = $selector['since'] . ' 00:00:00';

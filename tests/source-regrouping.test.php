@@ -11,6 +11,10 @@
 define( 'ABSPATH', __DIR__ . '/fake-wordpress/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 
+function get_option( string $name, mixed $fallback = false ): mixed {
+	return $fallback;
+}
+
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-proposal-store.php';
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-matching-job-handler.php';
 require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';

@@ -4,7 +4,8 @@
  *
  * The item, its versions, their links, the reservation and the proposal change
  * in one transaction, so whatever fails on the way leaves nothing behind. The
- * work is done as the person who decided, and creating a draft tells nobody.
+ * work is done as the owner of its source, or as the person who decided when
+ * the source is everybody's, and creating a draft tells nobody.
  *
  * @package FreeLibrary
  */
@@ -19,6 +20,14 @@ if ( ! class_exists( 'Free_Library_Origins', false ) ) {
 
 if ( ! class_exists( 'Free_Library_Source_Lookup_Rules', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-source-lookup-rules.php';
+}
+
+if ( ! class_exists( 'Free_Library_Own_Works', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+}
+
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-owners.php';
 }
 
 /**
@@ -58,7 +67,9 @@ final class Free_Library_Source_Draft_Service {
 	 * create items), may_edit (account, item id), preview (image bytes to a
 	 * staged path), discard (paths of a cover that is no longer needed),
 	 * lock_item (item id, returns the release or null), marks (item id, the marks
-	 * of its details). Flag: announce, whether a new item starts with "post to activity".
+	 * of its details), owner (source uuid, returns its owner or 0), may_own
+	 * (account, whether it may own a source). Flag: announce, whether a new item
+	 * starts with "post to activity".
 	 *
 	 * @param array<string,mixed> $ports Ports.
 	 */
@@ -99,39 +110,51 @@ final class Free_Library_Source_Draft_Service {
 	 * through the item write service, under the item's lock and at the revision
 	 * read there. It tells nobody.
 	 *
-	 * @param int $actor   Who publishes, the current user.
-	 * @param int $item_id Item.
-	 * @return bool False when it is no draft, may not be edited by this person, is busy, or the save was refused.
+	 * @param int    $actor       Who asked to publish.
+	 * @param int    $item_id     Item.
+	 * @param string $source_uuid Source of the work, or empty to find it by the item.
+	 * @return bool False when it is no draft, may not be edited by the writer, is busy, or the save was refused.
 	 */
-	public function publish( int $actor, int $item_id ): bool {
+	public function publish( int $actor, int $item_id, string $source_uuid = '' ): bool {
 		// Many are waiting: one that is busy is left for the next time.
 		$release = call_user_func( $this->ports['lock_item'], $item_id, 0 );
 		if ( null === $release ) {
 			return false;
 		}
 		try {
-			$item = $this->ports['store']->item( $item_id );
-			if ( ! is_array( $item ) || 'draft' !== $item['status'] || true !== call_user_func( $this->ports['may_edit'], $actor, $item_id ) ) {
-				return false;
+			if ( '' === $source_uuid && method_exists( $this->ports['store'], 'item_source' ) ) {
+				$source_uuid = (string) ( $this->ports['store']->item_source( $item_id ) ?? '' );
 			}
-			$data = array(
-				'status'            => 'publish',
-				// A draft of this job asks to be posted to activity when it is published: hundreds at once must not.
-				'post_to_activity'  => 0,
-				'expected_revision' => (int) $item['content_revision'],
-			);
-			// The writer unslashes what it keeps, stored texts included.
-			foreach ( array( 'title', 'description', 'submission_reason' ) as $key ) {
-				if ( is_string( $item[ $key ] ?? null ) ) {
-					$data[ $key ] = wp_slash( $item[ $key ] );
+			$owner    = '' === $source_uuid ? 0 : $this->owner_of( $source_uuid );
+			$writer   = $owner > 0 ? $owner : $actor;
+			$previous = (int) get_current_user_id();
+			wp_set_current_user( $writer );
+			try {
+				$item = $this->ports['store']->item( $item_id );
+				if ( ! is_array( $item ) || 'draft' !== $item['status'] || true !== call_user_func( $this->ports['may_edit'], $writer, $item_id ) ) {
+					return false;
 				}
+				$data = array(
+					'status'            => 'publish',
+					// A draft of this job asks to be posted to activity when it is published: hundreds at once must not.
+					'post_to_activity'  => 0,
+					'expected_revision' => (int) $item['content_revision'],
+				);
+				// The writer unslashes what it keeps, stored texts included.
+				foreach ( array( 'title', 'description', 'submission_reason' ) as $key ) {
+					if ( is_string( $item[ $key ] ?? null ) ) {
+						$data[ $key ] = wp_slash( $item[ $key ] );
+					}
+				}
+				if ( ! is_wp_error( $this->ports['writer']->update_item( $item_id, $data ) ) ) {
+					return true;
+				}
+				// The writer also reports what went wrong after the save.
+				$item = $this->ports['store']->item( $item_id );
+				return is_array( $item ) && 'publish' === $item['status'];
+			} finally {
+				wp_set_current_user( $previous );
 			}
-			if ( ! is_wp_error( $this->ports['writer']->update_item( $item_id, $data ) ) ) {
-				return true;
-			}
-			// The writer also reports what went wrong after the save.
-			$item = $this->ports['store']->item( $item_id );
-			return is_array( $item ) && 'publish' === $item['status'];
 		} finally {
 			$release();
 		}
@@ -151,8 +174,13 @@ final class Free_Library_Source_Draft_Service {
 			if ( ! get_userdata( $actor ) || true !== call_user_func( $this->ports['may'], $actor ) ) {
 				return $this->without_actor( $work );
 			}
+			$owner = $this->owner( $work );
+			if ( $owner > 0 && 'reserved' === $work['state'] && ( ! get_userdata( $owner ) || ! $this->may_own( $owner ) ) ) {
+				return $this->give_back( $work['id'], 'owner' );
+			}
+			$writer   = $owner > 0 ? $owner : $actor;
 			$previous = (int) get_current_user_id();
-			wp_set_current_user( $actor );
+			wp_set_current_user( $writer );
 			try {
 				if ( 'reserved' === $work['state'] ) {
 					return $this->apply( $work );
@@ -240,7 +268,38 @@ final class Free_Library_Source_Draft_Service {
 	}
 
 	/**
-	 * Publish a draft that somebody asked for before it was made, as that person.
+	 * The owner of the source of a work.
+	 *
+	 * @param array<string,mixed> $work Work.
+	 * @phpstan-param Work $work
+	 */
+	private function owner( array $work ): int {
+		return $this->owner_of( (string) $work['proposal']['source_uuid'] );
+	}
+
+	/**
+	 * The owner of a source, or 0 when it is everybody's.
+	 *
+	 * @param string $source_uuid Source UUID.
+	 */
+	private function owner_of( string $source_uuid ): int {
+		if ( ! isset( $this->ports['owner'] ) || '' === $source_uuid ) {
+			return 0;
+		}
+		return max( 0, (int) call_user_func( $this->ports['owner'], $source_uuid ) );
+	}
+
+	/**
+	 * Whether an owner may still keep a source.
+	 *
+	 * @param int $owner Account.
+	 */
+	private function may_own( int $owner ): bool {
+		return ! isset( $this->ports['may_own'] ) || true === call_user_func( $this->ports['may_own'], $owner );
+	}
+
+	/**
+	 * Publish a draft that somebody asked for before it was made, as the writer.
 	 *
 	 * Whoever may not publish it, or a draft that is refused a few times, leaves
 	 * it a draft that says so.
@@ -257,14 +316,10 @@ final class Free_Library_Source_Draft_Service {
 		$allowed   = get_userdata( $actor ) && true === call_user_func( $this->ports['may'], $actor );
 		$published = false;
 		if ( $allowed ) {
-			$previous = (int) get_current_user_id();
-			wp_set_current_user( $actor );
 			try {
-				$published = $this->publish( $actor, $work['item_id'] );
+				$published = $this->publish( $actor, $work['item_id'], (string) $work['proposal']['source_uuid'] );
 			} catch ( Throwable $exception ) {
 				$published = false;
-			} finally {
-				wp_set_current_user( $previous );
 			}
 		}
 		$item  = $published ? null : $this->ports['store']->item( $work['item_id'] );
@@ -373,6 +428,8 @@ final class Free_Library_Source_Draft_Service {
 		}
 		$fields = array_merge( $payload['fields'], $payload['edits'] ?? array() );
 		$target = (int) ( $work['progress']['target_item_id'] ?? ( 'new_version' === $kind ? $payload['item_id'] : 0 ) );
+		$owner  = $this->owner( $work );
+		$writer = $owner > 0 ? $owner : (int) $work['actor'];
 
 		if ( 0 === $target && 'new_work' === $kind ) {
 			$matched = $fields;
@@ -384,7 +441,8 @@ final class Free_Library_Source_Draft_Service {
 						'fields'     => $matched,
 						'file_title' => $payload['file_title'],
 					),
-				)
+				),
+				Free_Library_Own_Works::are_kept() ? $owner : null
 			);
 			if ( null === $matches ) {
 				return array( 'retry' => 'match_failed' );
@@ -407,12 +465,12 @@ final class Free_Library_Source_Draft_Service {
 			if ( false === $item ) {
 				return array( 'retry' => 'read_failed' );
 			}
-			if ( null === $item || true !== call_user_func( $this->ports['may_edit'], $work['actor'], $target ) ) {
+			if ( null === $item || true !== call_user_func( $this->ports['may_edit'], $writer, $target ) ) {
 				return array( 'return' => 'refused' );
 			}
 			$item_id = $target;
 		} else {
-			$item_id = $this->ports['writer']->create_item_without_provider_folder( $this->item_data( $fields, $payload ) );
+			$item_id = $this->ports['writer']->create_item_without_provider_folder( $this->item_data( $fields, $payload, $owner ) );
 			if ( is_wp_error( $item_id ) ) {
 				$status = self::status( $item_id );
 				return $status >= 400 && $status < 500 ? array( 'return' => 'refused' ) : array( 'retry' => 'item_write_failed' );
@@ -449,7 +507,7 @@ final class Free_Library_Source_Draft_Service {
 			$version_id = null !== $old ? (int) $old['id'] : $store->add_version(
 				array(
 					'item_id'           => (int) $item_id,
-					'author_id'         => $work['actor'],
+					'author_id'         => $writer,
 					'file_type'         => $file['file_type'],
 					'original_filename' => $file['name'],
 					'language_code'     => free_library_normalize_language_code( $item['language_code'], 'und' ),
@@ -684,9 +742,10 @@ final class Free_Library_Source_Draft_Service {
 	 *
 	 * @param array<string,mixed> $fields  Fields as corrected.
 	 * @param array<string,mixed> $payload Payload of the work.
+	 * @param int                 $owner   Owner of the source, or 0 for everybody's.
 	 * @return array<string,mixed>
 	 */
-	private function item_data( array $fields, array $payload ): array {
+	private function item_data( array $fields, array $payload, int $owner = 0 ): array {
 		$edits = $payload['edits'] ?? array();
 		$type  = array_key_exists( 'item_type', $edits ) && '' !== $edits['item_type'] ? $edits['item_type'] : $payload['item_type'];
 		$doi   = (string) ( $fields['doi'] ?? '' );
@@ -744,6 +803,13 @@ final class Free_Library_Source_Draft_Service {
 		}
 		if ( ! empty( $fields['tags'] ) ) {
 			$data['tags'] = $fields['tags'];
+		}
+		if ( $owner > 0 ) {
+			// As the form stores a new private work of one's own: kept to the owner, listed nowhere, and no word of it in activity.
+			$data['visibility']       = 'private';
+			$data['is_unlisted']      = 1;
+			$data['access_level']     = 'default';
+			$data['post_to_activity'] = 0;
 		}
 		return $data;
 	}
@@ -903,7 +969,9 @@ final class Free_Library_Source_Draft_Service {
 		}
 		$present = array_map( 'intval', array_column( $versions, 'id' ) );
 		$added   = array_map( 'intval', $progress['version_ids'] ?? array() );
-		$may     = true === call_user_func( $this->ports['may_edit'], $work['actor'], $item_id );
+		$owner   = $this->owner( $work );
+		$writer  = $owner > 0 ? $owner : (int) $work['actor'];
+		$may     = true === call_user_func( $this->ports['may_edit'], $writer, $item_id );
 
 		// A file that was copied into the Library may be the only one left: its draft is as good as edited.
 		$copied = $this->ports['links']->any_copied( isset( $progress['target_item_id'] ) ? array_merge( $added, array_map( 'intval', array_column( $progress['taken'] ?? array(), 'id' ) ) ) : $present );
@@ -1079,7 +1147,9 @@ final class Free_Library_Source_Draft_Service {
 			return self::retry( 'read_failed' );
 		}
 		// After a run that died, this may be long after the draft was made.
-		if ( null === $item || true !== call_user_func( $this->ports['may_edit'], $work['actor'], $item_id ) ) {
+		$owner = $this->owner( $work );
+		$writer = $owner > 0 ? $owner : (int) $work['actor'];
+		if ( null === $item || true !== call_user_func( $this->ports['may_edit'], $writer, $item_id ) ) {
 			return $this->covered( $work, 'none', null );
 		}
 		$versions = $this->ports['store']->versions( $item_id );

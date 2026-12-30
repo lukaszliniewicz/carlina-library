@@ -14,6 +14,13 @@ if ( ! class_exists( 'Free_Library_Anonymous_Index_Query_Spec' ) ) {
  */
 final class Free_Library_Policy_Service {
 	/**
+	 * People whom the account is not told of, or null when the database could not say.
+	 *
+	 * @var list<int>|null
+	 */
+	public static ?array $untold = array();
+
+	/**
 	 * Preserve the canonical anonymous-index authority used by existing cases.
 	 *
 	 * @param array<string,mixed> $params Existing anonymous index constraints.
@@ -21,6 +28,28 @@ final class Free_Library_Policy_Service {
 	 */
 	public static function begin_anonymous_index_query( array $params = array() ) {
 		return new Free_Library_Anonymous_Index_Query_Spec( $params );
+	}
+
+	/**
+	 * Nobody has books of their own here, so librarians are told of everybody.
+	 *
+	 * @param string $authors The authors table, or its alias.
+	 */
+	public static function told_authors_sql( string $authors ): ?array {
+		unset( $authors );
+		return null;
+	}
+
+	/**
+	 * So nobody is unknown to them. Who is, is for own-works.test.php and the rehearsal of accounts.
+	 *
+	 * @param list<int> $authors People.
+	 * @param int       $item    Work that names them, or zero.
+	 * @return list<int>|null
+	 */
+	public static function untold_authors( array $authors, int $item ): ?array {
+		unset( $item );
+		return null === self::$untold ? null : array_values( array_intersect( $authors, self::$untold ) );
 	}
 
 	/**

@@ -332,6 +332,8 @@ $open = Free_Library_Setup_Run::status();
 run_assert( 'open' === $open['status'] && null === $open['type'] && null === $open['name'] && null === $open['audience'] && null === $open['page'], 'A new site is open and nothing is set.' );
 run_assert( array( 'types', 'page', 'pages', 'roles' ) === array_keys( $open['choices'] ) && array( array( 'id' => 10, 'title' => 'Books' ) ) === $open['choices']['pages'], 'The pages that show the catalogue are offered.' );
 run_assert( array( 'type' => 'personal_vault', 'audience_fixed' => true, 'audience' => 'members' ) === $open['choices']['types'][0] && false === $open['choices']['types'][1]['audience_fixed'], 'The types say whether the audience is fixed.' );
+run_assert( array( 'personal_vault', 'private_circle', 'family_library', 'personal_publisher', 'organization_library' ) === array_column( $open['choices']['types'], 'type' ), 'The family kind is listed after the private circle.' );
+run_assert( array( 'type' => 'family_library', 'audience_fixed' => true, 'audience' => 'members' ) === $open['choices']['types'][2] && array( 'owner', 'members' ) === array_column( $open['choices']['roles']['family_library'], 'assignment' ), 'A family fixes who sees it and has the roles of a private circle.' );
 run_assert( array( 'administrators', 'managers', 'members' ) === array_column( $open['choices']['roles']['organization_library'], 'assignment' ) && 'editor' === $open['choices']['roles']['organization_library'][1]['suggested'], 'The roles of each type, with the suggested one.' );
 
 // The dry run completes the answers and writes nothing.
@@ -400,6 +402,33 @@ $before = $wpdb->rows;
 run_refused( Free_Library_Setup_Run::run( $vault, 1 ), 'finished', 'A second run' );
 run_refused( Free_Library_Setup_Run::check( $vault, 1 ), 'finished', 'A second dry run' );
 run_assert( $before === $wpdb->rows, 'and it changes nothing.' );
+
+// A family: no audience is asked, the summary may be left out, and books of one's own and invitations are switched on.
+if ( ! class_exists( 'Free_Library_Invitations', false ) ) {
+	/** Invitations that can exist; the real rules have their own test. */
+	class Free_Library_Invitations {
+		public static bool $available = true;
+		public static function available(): bool {
+			return self::$available;
+		}
+	}
+}
+run_reset();
+run_page( 10, 'Books', '[free_library]' );
+$family = array(
+	'type' => 'family_library',
+	'name' => 'Our home',
+);
+run_assert( array( 'type' => 'family_library', 'name' => 'Our home', 'summary' => 'A private library.', 'audience' => 'members', 'page' => 10, 'roles' => array( 'owner' => 'administrator', 'members' => 'subscriber' ) ) === Free_Library_Setup_Run::check( $family, 1 ), 'A family completes without a summary or an audience.' );
+$done = Free_Library_Setup_Run::run( $family, 1 );
+run_assert( ! is_wp_error( $done ) && 'finished' === $done['status'] && 'family_library' === $done['type'] && 'members' === $done['audience'], 'A family is set up: ' . var_export( $done, true ) );
+run_assert( 'members_only' === $wpdb->rows['free_library_catalogue_visibility'] && 'members_only' === $wpdb->rows['free_library_access_visibility'] && 'on' === $wpdb->rows['free_library_own_works'] && '1' === $wpdb->rows['free_library_invitations_enabled'] && ! isset( $wpdb->rows['free_library_comments'] ), 'A family fixes members-only exposure and switches on books of one\'s own and invitations.' );
+run_reset();
+run_page( 10, 'Books', '[free_library]' );
+Free_Library_Invitations::$available = false;
+$done = Free_Library_Setup_Run::run( $family, 1 );
+run_assert( ! is_wp_error( $done ) && 'on' === $wpdb->rows['free_library_own_works'] && ! isset( $wpdb->rows['free_library_invitations_enabled'] ), 'Without invitations a family still switches on books of one\'s own.' );
+Free_Library_Invitations::$available = true;
 
 // An organisation, with a chosen page and roles.
 run_reset();

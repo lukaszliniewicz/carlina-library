@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-share-link-token.php';
 
 /** Keeps the links and says what they open. */
@@ -183,7 +184,7 @@ final class Free_Library_Share_Links {
 		if ( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) ) {
 			return false;
 		}
-		if ( free_library_is_editor_or_admin( $user ) ) {
+		if ( free_library_is_editor_or_admin( $user ) && ! Free_Library_Own_Works::is_anothers( $item, $user ) ) {
 			return true;
 		}
 		if ( 'private' !== ( $item->visibility ?? null ) ) {
@@ -234,7 +235,7 @@ final class Free_Library_Share_Links {
 		if ( 'list' !== $type && null === $object ) {
 			return false;
 		}
-		if ( free_library_is_editor_or_admin( $actor ) ) {
+		if ( free_library_is_editor_or_admin( $actor ) && ! Free_Library_Own_Works::is_anothers( $object, $actor ) ) {
 			return true;
 		}
 		if ( 'list' === $type ) {
@@ -473,6 +474,13 @@ final class Free_Library_Share_Links {
 		$editor    = self::is_member( $actor ) && free_library_is_editor_or_admin( $actor );
 		$where     = $editor ? '1 = 1' : 'created_by = %d';
 		$values    = $editor ? array( $this->table() ) : array( $this->table(), $actor );
+		$private   = $editor && Free_Library_Own_Works::are_kept();
+		if ( $private ) {
+			// Whoever lends a book of their own tells nobody else of it (ADR-0226).
+			$where    = "(created_by = %d OR (object_type <> 'list' AND NOT EXISTS (SELECT 1 FROM %i kept_item WHERE object_type = 'item' AND kept_item.id = object_id AND kept_item.visibility = 'private' AND kept_item.author_id NOT IN (0, %d)) AND NOT EXISTS (SELECT 1 FROM %i kept_shelf WHERE object_type = 'collection' AND kept_shelf.id = object_id AND kept_shelf.visibility = 'private' AND kept_shelf.bp_group_id = 0 AND kept_shelf.author_id NOT IN (0, %d))))";
+			$values[] = $actor;
+			array_push( $values, self::database()->get_table_name( 'items' ), $actor, self::database()->get_table_name( 'collections' ), $actor );
+		}
 		$available = true;
 		$offset    = ( $page - 1 ) * self::PER_PAGE;
 		if ( $open_only ) {
@@ -502,7 +510,7 @@ final class Free_Library_Share_Links {
 			) : array();
 		}
 		$earlier = null;
-		if ( $editor && $available ) {
+		if ( $editor && ! $private && $available ) {
 			$counted = $this->read(
 				"SELECT (SELECT COUNT(*) FROM %i WHERE sharing_token IS NOT NULL AND sharing_token <> '') AS items, (SELECT COUNT(*) FROM %i WHERE sharing_token IS NOT NULL AND sharing_token <> '') AS collections, (SELECT COUNT(DISTINCT user_id) FROM %i WHERE meta_key = '_free_library_profile_sharing_token' AND meta_value <> '') AS lists",
 				array( self::database()->get_table_name( 'items' ), self::database()->get_table_name( 'collections' ), $wpdb->usermeta ),
@@ -545,7 +553,7 @@ final class Free_Library_Share_Links {
 		}
 		$type   = (string) $row->object_type;
 		$object = $this->object( $type, (int) $row->object_id, $available );
-		$mine   = self::is_member( $actor ) && ( (int) $row->created_by === $actor || free_library_is_editor_or_admin( $actor ) );
+		$mine   = self::is_member( $actor ) && ( (int) $row->created_by === $actor || ( free_library_is_editor_or_admin( $actor ) && ! Free_Library_Own_Works::is_anothers( $object, $actor ) ) );
 		return $mine || $this->looks_after( $type, (int) $row->object_id, $actor, $object ) ? $row : self::error( 'not_found' );
 	}
 

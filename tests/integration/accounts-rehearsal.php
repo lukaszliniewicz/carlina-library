@@ -347,8 +347,8 @@ foreach ( array( $lent, $kept_shelf ) as $shelf ) {
 $linked = $row( 'collections', array( 'title' => 'Linked', 'slug' => 'linked', 'visibility' => 'private', 'author_id' => $id ) );
 $row( 'share_links', array( 'link_uuid' => wp_generate_uuid4(), 'object_type' => 'collection', 'object_id' => $linked, 'token_hash' => str_repeat( 'b', 64 ), 'created_by' => $other, 'created_at' => '2026-01-01 00:00:00' ) );
 $row( 'collection_relationships', array( 'collection_id' => $linked, 'item_id' => $secret ) );
-foreach ( array( 'items' => array( 'title' => 'By Anna', 'slug' => 'by-anna', 'status' => 'publish', 'sharing_token' => str_repeat( 'c', 32 ), 'content_revision' => 3 ), 'collections' => array( 'title' => 'Shelf of Anna', 'slug' => 'shelf-of-anna', 'sharing_token' => str_repeat( 'd', 32 ) ) ) as $table => $row ) {
-	account_assert( 1 === $wpdb->insert( $database->get_table_name( $table ), $row + array( 'author_id' => $id ) ), "a row in {$table}", $wpdb->last_error );
+foreach ( array( 'items' => array( 'title' => 'By Anna', 'slug' => 'by-anna', 'status' => 'publish', 'sharing_token' => str_repeat( 'c', 32 ), 'content_revision' => 3 ), 'collections' => array( 'title' => 'Shelf of Anna', 'slug' => 'shelf-of-anna', 'sharing_token' => str_repeat( 'd', 32 ) ) ) as $table => $of_anna ) {
+	account_assert( 1 === $wpdb->insert( $database->get_table_name( $table ), $of_anna + array( 'author_id' => $id ) ), "a row in {$table}", $wpdb->last_error );
 }
 // The connection to the database is lost on the way: before the first step, in the middle and at the very end.
 foreach ( array( 'lost-early', 'lost', 'lost-late' ) as $when ) {
@@ -374,6 +374,50 @@ clean_user_cache( $id );
 clearstatcache();
 account_assert( ! get_userdata( $id ) && ! is_file( $kept ) && 0 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE author_id = %d', $database->get_table_name( 'items' ), $id ) ), 'account and picture are gone' );
 $refused( $owner->rest( 'DELETE', "/accounts/{$id}" ), 404, 'account_not_found', 'an account that is gone' );
+
+// Books kept private: the list, letting oneself in, and giving what is left behind to an account.
+update_option( 'free_library_own_works', 'on' );
+$neighbour     = wp_insert_user( array( 'user_login' => 'rehearsal_neighbour', 'user_pass' => wp_generate_password( 24 ), 'role' => 'contributor' ) );
+$gone_owner    = wp_insert_user( array( 'user_login' => 'rehearsal_gone', 'user_pass' => wp_generate_password( 24 ), 'role' => 'contributor' ) );
+$kept_by_other = $row( 'items', array( 'title' => 'Kept by the neighbour', 'slug' => 'kept-by-neighbour', 'status' => 'publish', 'visibility' => 'private', 'author_id' => $neighbour ) );
+$orphan        = $row( 'items', array( 'title' => 'Left behind', 'slug' => 'left-behind', 'status' => 'publish', 'visibility' => 'private', 'author_id' => $gone_owner ) );
+$orphan_part   = $row( 'items', array( 'title' => 'Left behind part', 'slug' => 'left-behind-part', 'status' => 'publish', 'visibility' => 'private', 'author_id' => $gone_owner, 'parent_id' => $orphan ) );
+$orphan_shelf  = $row( 'collections', array( 'title' => 'Left shelf', 'slug' => 'left-shelf', 'visibility' => 'private', 'author_id' => $gone_owner ) );
+$mine_on_shelf = $row( 'items', array( 'title' => 'Mine on a lent shelf', 'slug' => 'mine-on-shelf', 'status' => 'publish', 'visibility' => 'private', 'author_id' => 1 ) );
+$row( 'shared_access', array( 'entity_type' => 'collection', 'entity_id' => $orphan_shelf, 'user_id' => $neighbour ) );
+$row( 'collection_relationships', array( 'collection_id' => $orphan_shelf, 'item_id' => $mine_on_shelf ) );
+wp_delete_user( $gone_owner );
+$private = $owner->ok( 'GET', '/private-works' );
+$titles  = array_column( $private['works'], 'title' );
+account_assert( in_array( 'Kept by the neighbour', $titles, true ) && in_array( 'Left behind', $titles, true ) && ! in_array( 'Left behind part', $titles, true ), 'the private list names works and not parts', $titles );
+account_assert( $private['without_owner']['works'] >= 1 && $private['without_owner']['collections'] >= 1, 'what has no account is counted', $private['without_owner'] );
+// Whoever stands only on such a work is nobody to the administrator: not to read, change, name, merge or delete.
+$unseen = $row( 'authors', array( 'name' => 'Unseen Writer', 'slug' => 'unseen-writer' ) );
+$known  = $row( 'authors', array( 'name' => 'Known Writer', 'slug' => 'known-writer' ) );
+$row( 'item_author_relationships', array( 'item_id' => $kept_by_other, 'author_id' => $unseen, 'author_role' => 'author' ) );
+$about = static fn( int $id, string $slug ): array => array(
+	'read'       => $owner->rest( 'GET', "/authors/{$slug}" ),
+	'change'     => $owner->rest( 'PUT', "/authors/{$slug}", array( 'bio' => 'Who is this?' ) ),
+	'name'       => $owner->rest( 'POST', "/authors/{$slug}/aliases", array( 'expected_user_id' => 1, 'author_id' => $id, 'alias' => 'Another name' ) ),
+	'merge'      => $owner->rest( 'POST', '/authors/merge', array( 'primary_id' => $id, 'merge_ids' => array( $known ), 'dry_run' => true ) ),
+	'merge into' => $owner->rest( 'POST', '/authors/merge', array( 'primary_id' => $known, 'merge_ids' => array( $id ), 'dry_run' => true ) ),
+	'delete'     => $owner->rest( 'DELETE', "/authors/{$slug}" ),
+);
+$said = $about( $unseen, 'unseen-writer' );
+account_assert( $said === $about( 999999, 'nothing-here' ), 'whoever stands only on somebody\'s private work is nobody', $said );
+account_assert( array( 404, 404, 404, 404, 409, 404 ) === array_column( $said, 0 ), 'and is not found', $said );
+account_assert( 200 === $owner->rest( 'PUT', '/authors/known-writer', array( 'bio' => 'Known.' ) )[0], 'others are changed as before' );
+$let = $owner->ok( 'POST', "/private-works/{$kept_by_other}/access" );
+account_assert( 200 === $owner->rest( 'GET', '/authors/unseen-writer' )[0] && 200 === $owner->rest( 'PUT', '/authors/unseen-writer', array( 'bio' => 'Somebody.' ) )[0], 'whoever reads the work knows its author' );
+account_assert( true === $let['open'] && 'kept-by-neighbour' === $let['slug'], 'the administrator lets themselves in', $let );
+$audience = Free_Library_Work_Audience::look( $kept_by_other, $neighbour );
+account_assert( in_array( (int) $neighbour, array_column( $audience['people'], 'id' ), true ) === false && in_array( get_userdata( 1 )->display_name, array_column( $audience['people'], 'name' ), true ), 'the owner sees the administrator among the readers', $audience );
+account_assert( count( $audience['people'] ) >= 1, 'the people who were there stay', $audience );
+$taken = $owner->ok( 'POST', '/private-works/owner', array( 'to' => 1 ) );
+account_assert( $taken['works'] >= 2 && $taken['collections'] >= 1, 'what an account left behind is given to another', $taken );
+account_assert( 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT author_id FROM %i WHERE id = %d', $database->get_table_name( 'items' ), $orphan_part ) ), 'parts go with their whole' );
+account_assert( 0 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE collection_id = %d AND item_id = %d', $database->get_table_name( 'collection_relationships' ), $orphan_shelf, $mine_on_shelf ) ), 'a lent shelf does not open the heir\'s own work to its readers' );
+$refused( $agent->rest( 'GET', '/private-works', null, $basic ), 403, 'account_session', 'no program reads what is kept private' );
 
 // Where BuddyPress keeps the accounts there is none of this.
 touch( WP_CONTENT_DIR . '/rehearsal-buddypress' );

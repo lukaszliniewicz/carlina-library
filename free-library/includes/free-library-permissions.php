@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/core/class-free-library-own-works.php';
+require_once __DIR__ . '/services/class-free-library-source-owners.php';
+
 /**
  * Return the current principal's member-data admission.
  *
@@ -21,28 +24,39 @@ function free_library_current_user_has_member_access(): bool {
 }
 
 /**
+ * Take a row as it was given, or read it by its number.
+ *
+ * A row that was read for something else may not say whose the work or the
+ * collection is. Where people keep books of their own that decides, so what is
+ * missing is read (ADR-0226).
+ *
+ * @param mixed  $given Raw row as an object or array, or a number.
+ * @param string $table Table without its prefix: items or collections.
+ * @return mixed
+ */
+function free_library_row_for_permissions( mixed $given, string $table ): mixed {
+	$given = is_array( $given ) ? (object) $given : $given;
+	$id    = is_object( $given ) ? (int) ( $given->id ?? 0 ) : (int) $given;
+	if ( is_object( $given ) && ( $id < 1 || ( property_exists( $given, 'visibility' ) && property_exists( $given, 'author_id' ) ) || ! Free_Library_Own_Works::are_kept() ) ) {
+		return $given;
+	}
+	if ( $id < 1 ) {
+		return null;
+	}
+
+	global $wpdb;
+	$stored = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', Free_Library_Database::instance()->get_table_name( $table ), $id ) );
+	return $stored && is_object( $given ) ? (object) ( (array) $given + (array) $stored ) : $stored;
+}
+
+/**
  * Resolve an item without asserting that a raw database result is valid.
  *
  * @param mixed $item_or_id Raw item object, array or scalar identity.
  * @return mixed
  */
 function free_library_get_item_for_permissions( mixed $item_or_id ): mixed {
-	if ( is_object( $item_or_id ) ) {
-		return $item_or_id;
-	}
-
-	if ( is_array( $item_or_id ) ) {
-		return (object) $item_or_id;
-	}
-
-	$item_id = (int) $item_or_id;
-	if ( $item_id <= 0 ) {
-		return null;
-	}
-
-	global $wpdb;
-	$items_table = Free_Library_Database::instance()->get_table_name( 'items' );
-	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $items_table, $item_id ) );
+	return free_library_row_for_permissions( $item_or_id, 'items' );
 }
 
 /**
@@ -130,6 +144,10 @@ function free_library_user_can_manage_sources( int $user_id = 0 ): bool {
 	if ( $user_id < 1 || ! Free_Library_Membership_Adapter::is_approved_principal( $user_id ) ) {
 		return false;
 	}
+	// The review shows titles of books that belong to somebody, so only administrators look after sources while one has an owner.
+	if ( Free_Library_Source_Owners::are_any() && ! user_can( $user_id, 'manage_options' ) ) {
+		return false;
+	}
 	return user_can( $user_id, 'manage_options' ) || user_can( $user_id, 'free_library_manage_sources' );
 }
 
@@ -205,17 +223,25 @@ function free_library_get_lms_projection_course_id( mixed $item_or_id ): int {
 /**
  * Retain the ordinary Library write refusal for owned or ambiguous LMS items.
  *
+ * What somebody else keeps private is answered as what is not there (ADR-0226).
+ *
  * @param mixed $item_or_id Raw item object, array or scalar identity.
  * @return true|WP_Error
  */
 function free_library_assert_item_library_writable( mixed $item_or_id ): true|WP_Error {
-	$item = free_library_get_item_for_permissions( $item_or_id );
-	if ( ! $item ) {
+	$item  = free_library_get_item_for_permissions( $item_or_id );
+	$actor = (int) get_current_user_id();
+	$lent  = $item && $actor > 0 && ! empty( $item->id ) && Free_Library_Own_Works::is_anothers( $item, $actor );
+	if ( ! $item || ( $lent && Free_Library_Policy_Service::conceals_item( $item ) ) ) {
 		return new WP_Error(
 			'rest_item_not_found',
 			__( 'The Library item does not exist.', 'free-library' ),
 			array( 'status' => 404 )
 		);
+	}
+	// Whoever was lent a work reads it. Its owner looks after it.
+	if ( $lent ) {
+		return new WP_Error( 'rest_forbidden', __( 'You do not have permission to edit this item.', 'free-library' ), array( 'status' => 403 ) );
 	}
 
 	$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
@@ -313,7 +339,7 @@ function free_library_user_can_edit_item( mixed $item_or_id, mixed $params = arr
 	if ( 'editorial' === Free_Library_Recommendations::kind( $item ) ) {
 		return Free_Library_Recommendations::can_curate( $explicit_actor ? $user_id : 0 );
 	}
-	if ( free_library_is_editor_or_admin( $explicit_actor ? $user_id : 0 ) ) {
+	if ( free_library_is_editor_or_admin( $explicit_actor ? $user_id : 0 ) && ! Free_Library_Own_Works::is_anothers( $item, $user_id ) ) {
 		return true;
 	}
 	if ( $user_id <= 0 ) {
@@ -324,6 +350,10 @@ function free_library_user_can_edit_item( mixed $item_or_id, mixed $params = arr
 	$status     = isset( $item->status ) ? (string) $item->status : '';
 	$visibility = isset( $item->visibility ) ? (string) $item->visibility : 'public';
 	if ( $is_owner && ( in_array( $status, array( 'draft', 'pending' ), true ) || 'private' === $visibility ) ) {
+		return true;
+	}
+	// Whoever gave a book of their own to everybody still looks after it (ADR-0226).
+	if ( $is_owner && Free_Library_Own_Works::may_add( $user_id ) ) {
 		return true;
 	}
 	if ( ! $is_owner && ! Free_Library_Group_Adapter::has_management_provider() ) {
@@ -376,7 +406,7 @@ function free_library_user_can_share_item( mixed $item_or_id, mixed $user_id = 0
 	if ( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) ) {
 		return false;
 	}
-	if ( free_library_is_editor_or_admin( $explicit_actor ? $user_id : 0 ) ) {
+	if ( free_library_is_editor_or_admin( $explicit_actor ? $user_id : 0 ) && ! Free_Library_Own_Works::is_anothers( $item, $user_id ) ) {
 		return true;
 	}
 	if ( $user_id <= 0 ) {
@@ -433,22 +463,7 @@ function free_library_user_can_issue_item_secret_link( mixed $item_or_id, mixed 
  * @return mixed
  */
 function free_library_get_collection_for_permissions( mixed $collection_or_id ): mixed {
-	if ( is_object( $collection_or_id ) ) {
-		return $collection_or_id;
-	}
-
-	if ( is_array( $collection_or_id ) ) {
-		return (object) $collection_or_id;
-	}
-
-	$collection_id = (int) $collection_or_id;
-	if ( $collection_id <= 0 ) {
-		return null;
-	}
-
-	global $wpdb;
-	$collections_table = Free_Library_Database::instance()->get_table_name( 'collections' );
-	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $collections_table, $collection_id ) );
+	return free_library_row_for_permissions( $collection_or_id, 'collections' );
 }
 
 /**
@@ -464,7 +479,8 @@ function free_library_get_collection_for_permissions( mixed $collection_or_id ):
 function free_library_user_can_manage_collection( mixed $collection_or_id, mixed $user_id = 0 ): bool {
 	$explicit_actor = (int) $user_id > 0;
 	$user_id        = $explicit_actor ? (int) $user_id : get_current_user_id();
-	if ( free_library_is_editor_or_admin( $explicit_actor ? $user_id : 0 ) ) {
+	$editor         = free_library_is_editor_or_admin( $explicit_actor ? $user_id : 0 );
+	if ( $editor && ! Free_Library_Own_Works::are_kept() ) {
 		return true;
 	}
 
@@ -475,6 +491,9 @@ function free_library_user_can_manage_collection( mixed $collection_or_id, mixed
 	$collection = free_library_get_collection_for_permissions( $collection_or_id );
 	if ( ! $collection || empty( $collection->id ) ) {
 		return false;
+	}
+	if ( $editor && ! Free_Library_Own_Works::is_anothers( $collection, $user_id ) ) {
+		return true;
 	}
 
 	if ( ! empty( $collection->bp_group_id ) ) {
@@ -496,7 +515,8 @@ function free_library_user_can_manage_collection( mixed $collection_or_id, mixed
  * @return bool
  */
 function free_library_user_can_read_collection( mixed $collection_or_id, mixed $user_id = 0 ): bool {
-	if ( free_library_is_editor_or_admin() ) {
+	$editor = free_library_is_editor_or_admin();
+	if ( $editor && ! Free_Library_Own_Works::are_kept() ) {
 		return true;
 	}
 
@@ -508,6 +528,9 @@ function free_library_user_can_read_collection( mixed $collection_or_id, mixed $
 	$collection = free_library_get_collection_for_permissions( $collection_or_id );
 	if ( ! $collection || empty( $collection->id ) ) {
 		return false;
+	}
+	if ( $editor && ! Free_Library_Own_Works::is_anothers( $collection, $user_id ) ) {
+		return true;
 	}
 
 	if ( (int) ( $collection->author_id ?? 0 ) === $user_id ) {
@@ -584,8 +607,13 @@ function free_library_user_can_share_collection( mixed $collection_or_id, mixed 
 function free_library_user_can_attach_item_to_collection( mixed $item_or_id, mixed $collection_id, mixed $user_id = 0, mixed $is_existing_relationship = false ): bool {
 	$explicit_actor = (int) $user_id > 0;
 	$user_id        = $explicit_actor ? (int) $user_id : get_current_user_id();
-	if ( free_library_is_editor_or_admin( $explicit_actor ? $user_id : 0 ) || $is_existing_relationship ) {
+	if ( $is_existing_relationship ) {
 		return true;
+	}
+	if ( free_library_is_editor_or_admin( $explicit_actor ? $user_id : 0 ) ) {
+		// A librarian may put anything on a shelf but what somebody else keeps private: the answer would say that it is there.
+		$kept = Free_Library_Own_Works::are_kept() ? free_library_get_item_for_permissions( $item_or_id ) : null;
+		return ! $kept || ! Free_Library_Policy_Service::conceals_item( $kept, $user_id );
 	}
 
 	if ( $user_id <= 0 ) {

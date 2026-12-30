@@ -3,6 +3,7 @@ import { useId, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { roles } from '../invitations/invitationWords';
 import type { Role } from '../invitations/invitationsClient';
+import { useSettings } from '../../contexts/SettingsContext';
 import Icon from '../Icon';
 import { dangerButtonClass, primaryButtonClass } from '../ui/buttonStyles';
 import PasswordFields, { Tick } from './PasswordFields';
@@ -155,6 +156,7 @@ export function CloseAccount({
 }: Change & { onClosed: (handed: Handed) => void }) {
     const id = useId();
     const [sure, setSure] = useState(false);
+    const { own_works: ownWorks } = useSettings();
     const { busy, run, refusal } = useChange();
     return (
         <form
@@ -173,6 +175,15 @@ export function CloseAccount({
                         'free-library',
                     ),
                     account.name,
+                )}
+                {ownWorks === true && (
+                    <>
+                        {' '}
+                        {__(
+                            'Private ones stay private, and you can open them from then on.',
+                            'free-library',
+                        )}
+                    </>
                 )}
             </p>
             <Tick

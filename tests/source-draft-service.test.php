@@ -35,8 +35,20 @@ function wp_set_current_user( int $user ): void {
 function get_userdata( int $user ): object|false {
 	return 99 === $user ? false : (object) array( 'ID' => $user );
 }
+$GLOBALS['draft_options'] = array();
 function get_option( string $name, mixed $fallback = false ): mixed {
-	return 'free_library_source_boundary_schema' === $name ? array( 'ready' ) : $fallback;
+	if ( 'free_library_source_boundary_schema' === $name ) {
+		return array( 'ready' );
+	}
+	return array_key_exists( $name, $GLOBALS['draft_options'] ) ? $GLOBALS['draft_options'][ $name ] : $fallback;
+}
+function update_option( string $name, mixed $value, mixed $autoload = null ): bool {
+	$GLOBALS['draft_options'][ $name ] = $value;
+	return true;
+}
+function delete_option( string $name ): bool {
+	unset( $GLOBALS['draft_options'][ $name ] );
+	return true;
 }
 function current_time( string $type ): string {
 	return '2026-03-04 05:06:07';
@@ -55,6 +67,9 @@ function free_library_bump_public_cache_version(): void {
 }
 function free_library_normalize_language_code( mixed $code, string $fallback ): string {
 	return is_string( $code ) && '' !== $code ? $code : $fallback;
+}
+function user_can( int $user, string $capability ): bool {
+	return $user > 0 && 'edit_posts' === $capability;
 }
 
 require_once __DIR__ . '/fixtures/origins-stand-in.php';
@@ -106,12 +121,16 @@ final class Draft_Writer {
 	public ?WP_Error $after_save = null;
 	/** Whether the next creation ends the transaction it is in. */
 	public bool $ends_transaction = false;
+	/** Whose account the writer acts as, and the user seen at each write. */
+	public int $expected_user = DRAFT_ACTOR;
+	public array $users       = array();
 
 	public function __construct( private Source_Store_Fake_WPDB $db ) {}
 
 	public function create_item_without_provider_folder( array $data ): mixed {
 		proposal_store_assert( $this->db->in_transaction, 'the item is written inside the transaction' );
-		proposal_store_same( DRAFT_ACTOR, get_current_user_id(), 'the item is written as the person who decided' );
+		$this->users['create'][] = get_current_user_id();
+		proposal_store_same( $this->expected_user, get_current_user_id(), 'the item is written as the person who decided, or the owner' );
 		if ( in_array( $data['title'], $this->bad_titles, true ) ) {
 			++$this->bad_calls;
 			return new WP_Error( 'item_save_failed', '', array( 'status' => 500 ) );
@@ -127,11 +146,18 @@ final class Draft_Writer {
 			$this->db->query( 'COMMIT AND NO CHAIN NO RELEASE' );
 		}
 		$id              = 1 + (int) $this->db->db->querySingle( 'SELECT COALESCE(MAX(id), 100) FROM wp_free_library_items' );
-		$this->db->exec( "INSERT INTO wp_free_library_items (id, title, identifier_1, identifier_2, status, language_code, content_revision, date_modified) VALUES ({$id}, '" . SQLite3::escapeString( stripslashes( $data['title'] ) ) . "', '{$data['identifier_1']}', '{$data['identifier_2']}', '{$data['status']}', '{$data['language_code']}', 1, '2026-03-04 05:06:07')" );
+		$visibility      = (string) ( $data['visibility'] ?? 'public' );
+		$unlisted        = ! empty( $data['is_unlisted'] ) ? 1 : 0;
+		$access          = (string) ( $data['access_level'] ?? 'default' );
+		$activity        = (int) ( $data['post_to_activity'] ?? 0 );
+		$author          = get_current_user_id();
+		$this->db->exec( "INSERT INTO wp_free_library_items (id, title, identifier_1, identifier_2, status, language_code, content_revision, date_modified, author_id, visibility, is_unlisted, access_level, post_to_activity) VALUES ({$id}, '" . SQLite3::escapeString( stripslashes( $data['title'] ) ) . "', '{$data['identifier_1']}', '{$data['identifier_2']}', '{$data['status']}', '{$data['language_code']}', 1, '2026-03-04 05:06:07', {$author}, '{$visibility}', {$unlisted}, '{$access}', {$activity})" );
 		return $id;
 	}
 
 	public function delete_item( int $id ): mixed {
+		$this->users['delete'][] = get_current_user_id();
+		proposal_store_same( $this->expected_user, get_current_user_id(), 'a draft is deleted as the writer' );
 		if ( false === $this->delete_answer || ( $this->delete_answer instanceof WP_Error && empty( $this->delete_answer->data['catalogue_deleted'] ) ) ) {
 			++$this->bad_calls;
 			return $this->delete_answer;
@@ -146,6 +172,8 @@ final class Draft_Writer {
 
 	public function update_item( int $id, array $data, ?array $context = null ): mixed {
 		proposal_store_assert( ! $this->db->in_transaction, 'the cover is attached, and a draft published, outside a transaction' );
+		$this->users['update'][] = get_current_user_id();
+		proposal_store_same( $this->expected_user, get_current_user_id(), 'a cover and a publication are written as the writer' );
 		if ( null === $context ) {
 			return $this->publish( $id, $data );
 		}
@@ -212,6 +240,10 @@ final class Draft_World {
 	/** Whether the actor still holds the rights, and may edit. */
 	public bool $may      = true;
 	public bool $may_edit = true;
+	/** Owner of the source, and whether they may still own. */
+	public int $owner      = 0;
+	public bool $may_own   = true;
+	public array $may_edit_asked = array();
 	/** Items that may not be edited all the same. */
 	public array $forbidden = array();
 	/** What the cover reader and the preview store answer. */
@@ -234,7 +266,7 @@ final class Draft_World {
 		$GLOBALS['draft_bumps'] = 0;
 		$this->review           = new Review_World();
 		$this->db               = $this->review->world->db;
-		foreach ( array( 'description TEXT', 'submission_reason TEXT', 'language_code TEXT', 'content_revision INTEGER DEFAULT 1', 'date_modified TEXT', 'thumbnail_path TEXT', 'og_image_path TEXT', 'extra_data TEXT', 'parent_id INTEGER' ) as $column ) {
+		foreach ( array( 'description TEXT', 'submission_reason TEXT', 'language_code TEXT', 'content_revision INTEGER DEFAULT 1', 'date_modified TEXT', 'thumbnail_path TEXT', 'og_image_path TEXT', 'extra_data TEXT', 'parent_id INTEGER', 'author_id INTEGER', 'visibility TEXT DEFAULT \'public\'', 'is_unlisted INTEGER DEFAULT 0', 'access_level TEXT DEFAULT \'default\'', 'post_to_activity INTEGER DEFAULT 0' ) as $column ) {
 			$this->db->exec( "ALTER TABLE wp_free_library_items ADD COLUMN {$column}" );
 		}
 		$this->db->exec(
@@ -270,7 +302,12 @@ final class Draft_World {
 					}
 				},
 				'may'       => fn( int $actor ): bool => $this->may,
-				'may_edit'  => fn( int $actor, int $item ): bool => $this->may_edit && ! in_array( $item, $this->forbidden, true ),
+				'owner'     => fn( string $source_uuid ): int => $this->owner,
+				'may_own'   => fn( int $owner ): bool => $this->may_own && Free_Library_Source_Owners::may_own( $owner ),
+				'may_edit'  => function ( int $actor, int $item ): bool {
+					$this->may_edit_asked[] = array( $actor, $item );
+					return $this->may_edit && ! in_array( $item, $this->forbidden, true );
+				},
 				'preview'   => function ( string $bytes ): ?string {
 					$this->previewed[] = $bytes;
 					return $this->staged;
@@ -1332,7 +1369,6 @@ final class Removal_World {
 	public function __construct( array $titles ) {
 		$this->world = new Draft_World();
 		$db          = $this->world->db;
-		$db->exec( "ALTER TABLE wp_free_library_items ADD COLUMN visibility TEXT DEFAULT 'public'" );
 		$db->exec(
 			'CREATE TABLE wp_free_library_source_secrets (id INTEGER PRIMARY KEY, source_uuid TEXT);
 			CREATE TABLE wp_free_library_durable_jobs (id INTEGER PRIMARY KEY, source_id INTEGER);
@@ -1633,5 +1669,134 @@ $imports->handle( array( 'command' => Free_Library_Catalogue_Import_Job_Handler:
 $world->run( $world->accept( 'Listed Book' ) );
 $details = Free_Library_Origins::$details[0][1] ?? array();
 proposal_store_same( array( 'list', '', 'books.csv', 'catalogue' ), array( $details['route'] ?? null, $details['place'] ?? null, $details['name'] ?? null, $details['facts']['fields']['title'] ?? null ), 'the details of a listed work are from the list' );
+
+// Works of a source that belongs to somebody are written by its owner and start private.
+$GLOBALS['draft_options']['free_library_own_works'] = 'on';
+$world        = new Draft_World();
+$world->cover = array( 'state' => 'ok', 'bytes' => 'image' );
+$world->owner = 8;
+$world->writer->expected_user = 8;
+$world->file( 1, 'books/owned.epub', 'Owned', array(), array( 'has_cover' => true ) );
+$world->review->scan();
+$id = $world->accept( 'Owned' );
+proposal_store_same( 'done', $world->run( $id )['state'], 'a work of an owned source is made' );
+$own = $world->writer->created[0];
+proposal_store_same(
+	array( 'private', 1, 'default', 0, 'draft' ),
+	array( $own['visibility'], $own['is_unlisted'], $own['access_level'], $own['post_to_activity'], $own['status'] ),
+	'a new item of an owned source is private, unlisted, default access, and not posted'
+);
+$item_id = $world->reservation( $id )['item_id'];
+$stored  = $world->db->db->querySingle( "SELECT author_id, visibility, is_unlisted, access_level, post_to_activity FROM wp_free_library_items WHERE id = {$item_id}", true );
+proposal_store_same(
+	array( 8, 'private', 1, 'default', 0 ),
+	array( (int) $stored['author_id'], $stored['visibility'], (int) $stored['is_unlisted'], $stored['access_level'], (int) $stored['post_to_activity'] ),
+	'the stored item belongs to the owner and stays private'
+);
+proposal_store_same( 8, (int) $world->column( "SELECT author_id FROM wp_free_library_item_versions WHERE item_id = {$item_id}" )[0], 'the version belongs to the writer' );
+proposal_store_same( array( DRAFT_ACTOR, DRAFT_ACTOR ), array( (int) $world->column( "SELECT created_by FROM wp_free_library_source_links WHERE item_id = {$item_id}" )[0], Free_Library_Origins::$files[0][1]['user_id'] ), 'the link and the origin record stay the actor\'s' );
+proposal_store_same( 8, $world->writer->users['create'][0], 'the item was made as the owner' );
+proposal_store_same( 8, $world->writer->users['update'][0], 'the cover was attached as the owner' );
+proposal_store_same( array( 8, $item_id ), $world->may_edit_asked[0], 'may_edit was asked about the owner' );
+$published = $world->review->decide( 'publish', array( $world->review->row( 'Owned', 'added' ) ) );
+proposal_store_same( array( 'ok', 1 ), array( $published['state'], $published['done'] ), 'the owner\'s draft is published by the reviewer' );
+proposal_store_same( array( 'publish' ), $world->column( "SELECT status FROM wp_free_library_items WHERE id = {$item_id}" ), 'the work is published' );
+proposal_store_same( 8, $world->writer->users['update'][1], 'the publication acts as the owner' );
+proposal_store_same( array( 8, $item_id ), $world->may_edit_asked[1], 'the publication asks may_edit about the owner' );
+
+// Taking back a draft of an owned source acts as the owner.
+$world        = new Draft_World();
+$world->owner = 8;
+$world->writer->expected_user = 8;
+$world->file( 1, 'books/owned.epub', 'Owned' );
+$world->review->scan();
+$id      = $world->accept( 'Owned' );
+$world->run( $id );
+$item_id = $world->reservation( $id )['item_id'];
+$world->take_back( 'Owned' );
+proposal_store_same( 'done', $world->run( $id )['state'], 'an untouched draft of an owned source is taken back' );
+proposal_store_same( array( 8 ), $world->writer->users['delete'] ?? array(), 'the deletion acts as the owner' );
+proposal_store_same( array( 8, $item_id ), end( $world->may_edit_asked ), 'taking back asks may_edit about the owner' );
+
+// When the owner may not own, the work is given back and nothing is written.
+foreach ( array( 'owner gone' => 99, 'owner may not own' => 8, 'own books off' => 8 ) as $label => $owner ) {
+	$GLOBALS['draft_options'] = 'own books off' === $label ? array() : array( 'free_library_own_works' => 'on' );
+	$world        = new Draft_World();
+	$world->owner = $owner;
+	$world->may_own = 'owner may not own' !== $label;
+	$world->file( 1, 'books/owned.epub', 'Owned' );
+	$world->review->scan();
+	$id = $world->accept( 'Owned' );
+	$world->run( $id );
+	proposal_store_same(
+		array( 'returned', 'owner', 0, array( 0, 0, 0, 0 ) ),
+		array( $world->reservation( $id )['state'], $world->reservation( $id )['progress']['reason'], count( $world->writer->created ), $world->written() ),
+		"{$label}: the work is given back with reason owner and nothing is written"
+	);
+}
+$GLOBALS['draft_options']['free_library_own_works'] = 'on';
+
+// Matching counts one's own private work and everybody's, never somebody else's private work.
+$world        = new Draft_World();
+$world->owner = 8;
+$world->writer->expected_user = 8;
+foreach ( array( 1 => array( 'Other', '10.1000/other' ), 2 => array( 'Own', '10.1000/own' ), 3 => array( 'Open', '10.1000/open' ) ) as $number => list( $title, $doi ) ) {
+	$world->file( $number, "books/{$number}.epub", $title, array(), array( 'doi' => $doi, 'origins' => array( 'title' => 'epub', 'authors' => 'epub', 'doi' => 'epub' ) ) );
+}
+$world->review->scan( 8 );
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title, identifier_1, identifier_2, status, author_id, visibility) VALUES (201, 'Other Private', '', '10.1000/other', 'publish', 99, 'private'), (202, 'Own Private', '', '10.1000/own', 'publish', 8, 'private'), (203, 'Public Book', '', '10.1000/open', 'publish', 99, 'public')" );
+$other = $world->accept( 'Other' );
+$own   = $world->accept( 'Own' );
+$open  = $world->accept( 'Open' );
+$world->run( $other );
+$world->run( $own );
+$world->run( $open );
+$created = count( $world->writer->created );
+proposal_store_same( array( 'applied', 1 ), array( $world->reservation( $other )['state'], $created ), 'somebody else\'s private book does not count as a match' );
+proposal_store_same( array( 'returned', 'known_now', 202 ), array( $world->reservation( $own )['state'], $world->reservation( $own )['progress']['reason'], $world->reservation( $own )['payload']['matches'][0]['item_id'] ?? null ), 'one\'s own private book counts' );
+proposal_store_same( array( 'returned', 'known_now', 203 ), array( $world->reservation( $open )['state'], $world->reservation( $open )['progress']['reason'], $world->reservation( $open )['payload']['matches'][0]['item_id'] ?? null ), 'everybody\'s book counts' );
+// Joining files to an existing item asks may_edit about the owner, as the writer.
+$world        = new Draft_World();
+$world->owner = 8;
+$world->writer->expected_user = 8;
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, language_code, content_revision) VALUES (50, 'Held', 'publish', 'de', 4)" );
+$world->file( 1, 'books/attach.epub', 'Tale' );
+$world->review->scan();
+$id = $world->accept( 'Tale', 'attach', 50 );
+$world->run( $id );
+proposal_store_same( array( 'applied', 50, array( array( 8, 50 ) ) ), array( $world->reservation( $id )['state'], $world->reservation( $id )['item_id'], $world->may_edit_asked ), 'an owned source joins an item only as the owner may edit it' );
+$world          = new Draft_World();
+$world->owner   = 8;
+$world->writer->expected_user = 8;
+$world->forbidden = array( 50 );
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, language_code, content_revision) VALUES (50, 'Held', 'publish', 'de', 4)" );
+$world->file( 1, 'books/attach.epub', 'Tale' );
+$world->review->scan();
+$id = $world->accept( 'Tale', 'attach', 50 );
+$world->run( $id );
+proposal_store_same( array( 'returned', 'refused', array( array( 8, 50 ) ) ), array( $world->reservation( $id )['state'], $world->reservation( $id )['progress']['reason'], $world->may_edit_asked ), 'an item its owner may not edit is refused, and the actor is not asked in their place' );
+
+// Removing a source takes the drafts of its owner back as the owner, and takes away its entry.
+$GLOBALS['draft_options'] = array(
+	'free_library_own_works'        => 'on',
+	'free_library_source_owners'    => array( REMOVED_SOURCE => 8 ),
+);
+$removal = new Removal_World( array( 'Owned' ) );
+$world   = $removal->world;
+$world->owner = 8;
+$world->writer->expected_user = 8;
+$removal->add( 'Owned' );
+proposal_store_same( array( 8, 'private' ), array( $world->writer->users['create'][0], $world->writer->created[0]['visibility'] ), 'the source owner made the draft' );
+$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+$removal->job();
+proposal_store_same( array( 0, array( 8 ), array( REMOVED_SOURCE ), false ), array( $removal->rows( 'items' ), $world->writer->users['delete'] ?? array(), $removal->removed, array_key_exists( REMOVED_SOURCE, $GLOBALS['draft_options']['free_library_source_owners'] ?? array() ) ), 'taking the source away takes its owner\'s draft back as the owner and clears the owner entry' );
+
+// A reservation on its way counts as work for changing the owner of a source.
+$removal = new Removal_World( array( 'Waiting' ) );
+proposal_store_same( false, $removal->store->has_work( REMOVED_SOURCE ), 'a source with nothing on its way has no work' );
+$removal->add( 'Waiting', false );
+proposal_store_same( true, $removal->store->has_work( REMOVED_SOURCE ), 'a reservation on its way counts as work' );
+
+$GLOBALS['draft_options'] = array();
 
 echo "PASS: source draft service\n";

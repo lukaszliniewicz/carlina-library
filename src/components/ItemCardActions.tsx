@@ -6,6 +6,8 @@ import { useState, useEffect, useRef, useCallback, useId, useMemo } from '@wordp
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import ShareModal from './modals/ShareModal';
+import WhoSeesDialog from './sharing/WhoSeesDialog';
+import type { WorkAudience } from './sharing/audience';
 import { highlightsAreOn } from '../utils/highlightRecords';
 import { useSettings } from '../contexts/SettingsContext';
 import { useNotifications } from '../contexts/NotificationsContext';
@@ -36,6 +38,8 @@ interface ActionButtonsProps {
     /** Shows where the details came from, on the item's own page. */
     onDetails?: (() => void) | undefined;
     onDelete?: (() => void) | undefined;
+    /** Called when who sees the item was changed here. */
+    onAudience?: ((now: WorkAudience) => void) | undefined;
     compact?: boolean;
     primaryOnly?: boolean;
     secondaryOnly?: boolean;
@@ -54,6 +58,7 @@ const CurrentItemCardActions = ({
     onEmbed,
     onDetails,
     onDelete,
+    onAudience,
     compact = false,
     primaryOnly = false,
     secondaryOnly = false,
@@ -69,6 +74,7 @@ const CurrentItemCardActions = ({
     useEffect(() => setSharingVisibility(cardState.visibility), [data.id, cardState.visibility]);
     const [menuOpen, setMenuOpen] = useState(false);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+    const [asksWhoSees, setAsksWhoSees] = useState(false);
     const [readerChoiceOwner, setReaderChoiceOwner] = useState<object | null>(null);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
     const menuId = useId();
@@ -184,6 +190,29 @@ const CurrentItemCardActions = ({
         is_highlighted: highlighted,
         capabilities: { highlight: management.highlight },
     };
+    const mayAskWhoSees = settings.own_works === true && canEdit && !isRecommendation;
+    // Of a private work the question says all that sharing does, and leads on to its links.
+    const asksInstead = mayAskWhoSees && sharingVisibility === 'private';
+    const whoSees = asksWhoSees && (
+        <WhoSeesDialog
+            itemId={data.id}
+            title={data.title}
+            onClose={() => setAsksWhoSees(false)}
+            onChanged={(now) => {
+                setSharingVisibility(now.kept ? 'private' : 'public');
+                onAudience?.(now);
+            }}
+            {...(canShare && data.slug
+                ? {
+                      onLinks: () => {
+                          setAsksWhoSees(false);
+                          setIsShareModalOpen(true);
+                      },
+                  }
+                : {})}
+            returnFocus={menuButtonRef}
+        />
+    );
     const showHighlight =
         !hideHighlightAction &&
         !isEmbedded &&
@@ -580,7 +609,7 @@ const CurrentItemCardActions = ({
                             </button>
                         )}
 
-                        {!managementOnly && data.slug && (
+                        {!managementOnly && data.slug && !asksInstead && (
                             <button
                                 onClick={(e) => {
                                     e.stopPropagation();
@@ -632,6 +661,20 @@ const CurrentItemCardActions = ({
                                             </>
                                         ),
                                     })}
+                                {mayAskWhoSees && (
+                                    <button
+                                        type="button"
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            setMenuOpen(false);
+                                            setAsksWhoSees(true);
+                                        }}
+                                        className="w-full text-start px-4 py-2 hover:fl-bg-sunken fl-text-link flex items-center justify-start"
+                                    >
+                                        <Icon name="groups" className="me-2 text-sm" />
+                                        {__('Who sees it?', 'free-library')}
+                                    </button>
+                                )}
                                 {canEdit &&
                                     onDetails &&
                                     (settings.is_editor_or_admin || !isRecommendation) && (
@@ -691,6 +734,7 @@ const CurrentItemCardActions = ({
                         )}
                     </ActionPopover>
                 )}
+                {whoSees}
                 {isShareModalOpen && (
                     <ShareModal
                         isOpen={true}
@@ -935,6 +979,7 @@ const CurrentItemCardActions = ({
                 </div>
             )}
 
+            {whoSees}
             {isShareModalOpen && (
                 <ShareModal
                     isOpen={true}

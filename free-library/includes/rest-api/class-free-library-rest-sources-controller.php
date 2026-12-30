@@ -42,6 +42,10 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			'type'     => 'string',
 			'required' => true,
 		),
+		'owner'  => array(
+			'type'    => 'integer',
+			'minimum' => 0,
+		),
 	);
 
 	/**
@@ -200,6 +204,25 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 					'methods'             => WP_REST_Server::DELETABLE,
 					'callback'            => array( $this, 'stop_copying' ),
 					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/owner',
+			array(
+				array(
+					'methods'             => 'PUT',
+					'callback'            => array( $this, 'set_owner' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+					'args'                => array(
+						'owner' => array(
+							'type'     => 'integer',
+							'minimum'  => 0,
+							'required' => true,
+						),
+					),
 				),
 			)
 		);
@@ -585,8 +608,12 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		if ( null !== $not_ready ) {
 			return $not_ready;
 		}
+		$owner = self::owner_number( $request->get_param( 'owner' ) );
+		if ( null === $owner ) {
+			return $this->refusal( array( 'code' => 'invalid_request' ) );
+		}
 		$user   = (int) get_current_user_id();
-		$result = is_string( $alias ) ? $this->service->add( $user, $alias, $folder, trim( $label ) ) : $this->service->add_connected( $user, $connection, $folder, trim( $label ) );
+		$result = is_string( $alias ) ? $this->service->add( $user, $alias, $folder, trim( $label ), $owner ) : $this->service->add_connected( $user, $connection, $folder, trim( $label ), $owner );
 		return 'ok' === $result['state'] ? $this->entry( $result['source_id'] ) : $this->refusal( $result );
 	}
 
@@ -637,6 +664,26 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		}
 		$source_id = (string) $request['uuid'];
 		$result    = $this->service->set_lookups( (int) get_current_user_id(), $source_id, $enabled );
+		return 'ok' === $result['state'] ? $this->entry( $source_id ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Give a source to an account, or back to everybody. Answers with its entry.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function set_owner( $request ) {
+		$owner = self::owner_number( $request->get_param( 'owner' ) );
+		if ( null === $owner || null === $request->get_param( 'owner' ) ) {
+			return $this->refusal( array( 'code' => 'invalid_request' ) );
+		}
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$source_id = (string) $request['uuid'];
+		$result    = $this->service->set_owner( (int) get_current_user_id(), $source_id, $owner );
 		return 'ok' === $result['state'] ? $this->entry( $source_id ) : $this->refusal( $result );
 	}
 
@@ -814,7 +861,11 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		if ( null !== $not_ready ) {
 			return $not_ready;
 		}
-		$result = $this->imports->create( (int) get_current_user_id(), (string) $request['upload'], trim( (string) $request['label'] ), self::choices( $request ) );
+		$owner = self::owner_number( $request->get_param( 'owner' ) );
+		if ( null === $owner ) {
+			return $this->refusal( array( 'code' => 'invalid_request' ) );
+		}
+		$result = $this->imports->create( (int) get_current_user_id(), (string) $request['upload'], trim( (string) $request['label'] ), self::choices( $request ), $owner );
 		if ( 'ok' !== $result['state'] ) {
 			return $this->refusal( 'invalid_request' === $result['code'] ? array( 'reason' => 'import' ) + $result : $result );
 		}
@@ -971,18 +1022,73 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			$sources = $listed['sources'];
 			$without = $listed['without_source'];
 		}
-		return new WP_REST_Response(
-			array(
-				'setup'          => $setup,
-				'can_add'        => current_user_can( 'manage_options' ),
-				'roots'          => $roots,
-				'refused'        => $refused,
-				'sources'        => $sources,
-				'without_source' => $without,
-				'connect'        => $this->connections->readiness(),
-			),
-			200
+		$data = array(
+			'setup'          => $setup,
+			'can_add'        => current_user_can( 'manage_options' ),
+			'roots'          => $roots,
+			'refused'        => $refused,
+			'sources'        => $sources,
+			'without_source' => $without,
+			'connect'        => $this->connections->readiness(),
 		);
+		if ( current_user_can( 'manage_options' ) && Free_Library_Own_Works::are_kept() ) {
+			$data['owners'] = self::owners();
+		}
+		return new WP_REST_Response( $data, 200 );
+	}
+
+	/**
+	 * Accounts that may own a source: those whose roles include edit_posts, by name.
+	 *
+	 * @return list<array{id:int,name:string}>
+	 */
+	private static function owners(): array {
+		$roles = function_exists( 'wp_roles' ) ? wp_roles() : null;
+		$slugs = array();
+		if ( is_object( $roles ) ) {
+			foreach ( $roles->roles as $slug => $role ) {
+				if ( ! empty( $role['capabilities']['edit_posts'] ) ) {
+					$slugs[] = (string) $slug;
+				}
+			}
+		}
+		if ( array() === $slugs || ! function_exists( 'get_users' ) ) {
+			return array();
+		}
+		$users = get_users(
+			array(
+				'role__in' => $slugs,
+				'orderby'  => 'display_name',
+				'order'    => 'ASC',
+				'number'   => 100,
+			)
+		);
+		$list  = array();
+		foreach ( (array) $users as $user ) {
+			$id = (int) ( $user->ID ?? 0 );
+			if ( $id > 0 && Free_Library_Source_Owners::may_own( $id ) ) {
+				$list[] = array(
+					'id'   => $id,
+					'name' => (string) ( $user->display_name ?? '' ),
+				);
+			}
+		}
+		return $list;
+	}
+
+	/**
+	 * An owner from a request: 0 when left out, or null when it is not a whole number.
+	 *
+	 * @param mixed $value Raw parameter.
+	 */
+	private static function owner_number( $value ): ?int {
+		if ( null === $value ) {
+			return 0;
+		}
+		if ( is_int( $value ) && $value >= 0 ) {
+			return $value;
+		}
+		return is_string( $value ) && 1 === preg_match( '/^[0-9]{1,9}$/D', $value ) ? (int) $value : null;
 	}
 
 	/**
@@ -1073,6 +1179,14 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			case 'forbidden':
 				$status  = 403;
 				$message = __( 'You do not have permission to manage sources.', 'free-library' );
+				break;
+			case 'owner':
+				$status  = 400;
+				$message = __( 'Only an account that may keep books of its own can own a source.', 'free-library' );
+				break;
+			case 'owner_fixed':
+				$status  = 409;
+				$message = __( 'This source already has works, so its owner cannot be changed.', 'free-library' );
 				break;
 			case 'not_found':
 				$status  = 404;

@@ -19,7 +19,7 @@ final class Free_Library_Contents_Search {
 	const ITEM_LIMIT   = 2000;
 	const MAX_PER_PAGE = 50;
 	// The filters of the catalogue that say something about the item.
-	const FILTERS = array( 'content_category', 'type', 'available_in', 'is_recommendation' );
+	const FILTERS = array( 'content_category', 'type', 'available_in', 'is_recommendation', 'whose' );
 
 	/**
 	 * One page of the entries that answer.

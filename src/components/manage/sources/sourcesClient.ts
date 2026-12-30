@@ -16,9 +16,17 @@ type ActivityState =
 
 export type Every = 'off' | 'daily' | 'weekly';
 
+/** An account that can have books of its own. */
+export interface Owner {
+    id: number;
+    name: string;
+}
+
 export interface Source {
     source_id: string;
     label: string;
+    /** Whose books it holds; null when they are everybody's. The name is empty once the account is gone. */
+    owner: Owner | null;
     kind: string;
     /** Null when the Library cannot read how the source is set up. */
     place:
@@ -170,6 +178,8 @@ export interface SourcesAnswer {
     /** Whether another server can be connected, and what is missing. */
     connect: { ready: boolean; reason: 'no_key' | 'invalid_key' | 'no_curl' | null };
     sources: Source[];
+    /** Who can own a source. Missing where people keep no books of their own, and for those who may not add. */
+    owners?: Owner[];
     /** Items that lost a file when its source was removed. */
     without_source: number;
 }
@@ -316,6 +326,9 @@ function isReading(value: unknown): value is Reading {
 
 export type SourceAction = 'scan' | 'cancel' | 'pause' | 'resume';
 
+/** Nothing is said of an owner where the books are everybody's. */
+const ownedBy = (owner: number) => (owner > 0 ? { owner } : {});
+
 export function createSourcesClient(settings: SessionSettings) {
     const send = createSend(settings);
     const inside = (folder: string | null) =>
@@ -329,8 +342,8 @@ export function createSourcesClient(settings: SessionSettings) {
             if (folder !== null) query.set('folder', folder);
             return send('GET', `sources/folders?${query.toString()}`, isFolder);
         },
-        add: (alias: string, folder: string | null, label: string) =>
-            send('POST', 'sources', isSource, { alias, folder, label }),
+        add: (alias: string, folder: string | null, label: string, owner: number) =>
+            send('POST', 'sources', isSource, { alias, folder, label, ...ownedBy(owner) }),
         /** Start to connect a server: a Nextcloud by its address alone, any WebDAV server with a login. */
         connect: (url: string, login?: Login) =>
             send('POST', 'sources/connections', isConnection, { url, ...login }),
@@ -346,8 +359,11 @@ export function createSourcesClient(settings: SessionSettings) {
             send('GET', `sources/connections/${id}/folders${inside(folder)}`, isFolder),
         /** Give up a connection. What was allowed for it is taken back. */
         disconnect: (id: string) => send('DELETE', `sources/connections/${id}`, isRecord),
-        addConnected: (connection: string, folder: string | null, label: string) =>
-            send('POST', 'sources', isSource, { connection, folder, label }),
+        addConnected: (connection: string, folder: string | null, label: string, owner: number) =>
+            send('POST', 'sources', isSource, { connection, folder, label, ...ownedBy(owner) }),
+        /** Say whose books a source holds, before any work has come from it. */
+        setOwner: (sourceId: string, owner: number) =>
+            send('PUT', `sources/${sourceId}/owner`, isSource, { owner }),
         reconnect: (sourceId: string, connection: string) =>
             send('POST', `sources/${sourceId}/reconnect`, isSource, { connection }),
         act: (sourceId: string, action: SourceAction) =>
@@ -365,8 +381,13 @@ export function createSourcesClient(settings: SessionSettings) {
         readAgain: (upload: string, choices: ImportChoices) =>
             send('POST', `sources/imports/files/${upload}`, isReading, { ...choices }),
         forgetFile: (upload: string) => send('DELETE', `sources/imports/files/${upload}`, isRecord),
-        importFile: (upload: string, label: string, choices: ImportChoices) =>
-            send('POST', 'sources/imports', isSource, { upload, label, ...choices }),
+        importFile: (upload: string, label: string, choices: ImportChoices, owner: number) =>
+            send('POST', 'sources/imports', isSource, {
+                upload,
+                label,
+                ...choices,
+                ...ownedBy(owner),
+            }),
         copying: (sourceId: string) => send('GET', `sources/${sourceId}/copying`, isCopying),
         /** Copy the files of the items that somebody looks after. It goes on in the background. */
         copy: (sourceId: string) => send('POST', `sources/${sourceId}/copying`, isCopying),

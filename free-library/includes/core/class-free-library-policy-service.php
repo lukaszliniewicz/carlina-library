@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/class-free-library-share-link-token.php';
 require_once __DIR__ . '/class-free-library-account-reach.php';
+require_once __DIR__ . '/class-free-library-own-works.php';
 
 // The service is bootstrapped before the broad helper module in production.
 // Keep its direct-load contract narrow for CLI regressions and integrations
@@ -237,6 +238,45 @@ final class Free_Library_Policy_Service {
 	}
 
 	/**
+	 * SQL for the people that a librarian is told of, and that anybody may name by number: all but those who stand only
+	 * on works that somebody else keeps private (ADR-0226).
+	 *
+	 * @param string $authors The authors table, or its alias, in the caller's query.
+	 * @return array{sql:string,query_params:list<int>}|null Null for everybody.
+	 */
+	public static function told_authors_sql( string $authors ): ?array {
+		$known = Free_Library_Own_Works::known_sql( 'i' );
+		if ( null === $known ) {
+			return null;
+		}
+		$credits  = self::begin_anonymous_index_query( array( 'top_level' => false ) )->credit_source();
+		$items    = Free_Library_Database::instance()->get_table_name( 'items' );
+		$credited = "EXISTS (SELECT 1 FROM {$credits} told_credit INNER JOIN {$items} i ON i.id = told_credit.item_id WHERE told_credit.author_id = {$authors}.id";
+		return array(
+			'sql'          => "(NOT {$credited}) OR {$credited} AND {$known['sql']}))",
+			'query_params' => $known['query_params'],
+		);
+	}
+
+	/**
+	 * Whether a librarian is told of this person.
+	 *
+	 * @param int $author Person.
+	 * @return bool False also when the database did not answer.
+	 */
+	public static function tells_of_author( int $author ): bool {
+		global $wpdb;
+		$told = self::told_authors_sql( 'a' );
+		if ( null === $told ) {
+			return true;
+		}
+		$wpdb->last_error = '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The condition is the policy's own; its values are prepared here.
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i a WHERE a.id = %d AND {$told['sql']}", array_merge( array( Free_Library_Database::instance()->get_table_name( 'authors' ), $author ), $told['query_params'] ) ) );
+		return null !== $found && empty( $wpdb->last_error );
+	}
+
+	/**
 	 * SQL for the number of works that the current reader finds of each person: those they are named with, and those in
 	 * which a chapter or paper is theirs. A work counts once.
 	 *
@@ -267,18 +307,21 @@ final class Free_Library_Policy_Service {
 
 	/**
 	 * Whether a refusal has to sound as if there were no such work: a limited
-	 * account is not told that there is one (ADR-0220).
+	 * account is not told that there is one (ADR-0220), and nobody is told what
+	 * somebody else keeps private (ADR-0226).
 	 *
 	 * @param mixed $item Raw item row that was refused.
 	 * @param int   $user Account, or zero for the one that asks now.
 	 */
 	public static function conceals_item( $item, int $user = 0 ): bool {
-		return Free_Library_Account_Reach::is_limited( $user ) && empty( self::decide_item_metadata_view( $item, '', $user > 0 ? $user : null )['allowed'] );
+		$told = ! Free_Library_Account_Reach::is_limited( $user ) && ! Free_Library_Own_Works::is_anothers( $item, $user > 0 ? $user : null );
+		return ! $told && empty( self::decide_item_metadata_view( $item, '', $user > 0 ? $user : null )['allowed'] );
 	}
 
 	/**
-	 * Of these people, those whom a limited account is not told of. Naming one
-	 * by number is answered as if there were nobody. Whoever stands on the work
+	 * Of these people, those whom an account is not told of: a limited one of
+	 * all but its own, others of those who stand only on what somebody keeps
+	 * private. Naming one by number is answered as if there were nobody. Whoever stands on the work
 	 * already may stay there, and on its parts.
 	 *
 	 * @param list<int> $authors People.
@@ -289,11 +332,12 @@ final class Free_Library_Policy_Service {
 	 */
 	public static function untold_authors( array $authors, int $item, int $whole = 0, int $user = 0 ): ?array {
 		global $wpdb;
-		if ( array() === $authors || ! Free_Library_Account_Reach::is_limited( $user ) ) {
+		$limited = Free_Library_Account_Reach::is_limited( $user );
+		if ( array() === $authors || ( ! $limited && ! Free_Library_Own_Works::are_kept() ) ) {
 			return array();
 		}
 		// What an account finds is answered for the one that asks now only.
-		$found = $user > 0 && (int) get_current_user_id() !== $user ? null : self::authors_sql( 'a' );
+		$found = $user > 0 && (int) get_current_user_id() !== $user ? null : ( $limited ? self::authors_sql( 'a' ) : self::told_authors_sql( 'a' ) );
 		if ( null === $found ) {
 			return null;
 		}
@@ -321,7 +365,7 @@ final class Free_Library_Policy_Service {
 	 * @return list<int>|null Null when the database could not say.
 	 */
 	public static function untold_categories( array $terms, int $item, int $user = 0 ): ?array {
-		if ( array() === $terms || ! Free_Library_Account_Reach::is_limited( $user ) ) {
+		if ( array() === $terms || ( ! Free_Library_Account_Reach::is_limited( $user ) && ! Free_Library_Own_Works::are_kept() ) ) {
 			return array();
 		}
 		return $user > 0 && (int) get_current_user_id() !== $user ? null : ( new Free_Library_Taxonomy_Service() )->untold_categories( $terms, $item );
@@ -450,7 +494,7 @@ final class Free_Library_Policy_Service {
 
 		if ( self::positive_id( self::item_value( $collection, 'id', 0 ) ) <= 0 ) {
 			$reason_code = 'legacy_collection_metadata_denied';
-		} elseif ( array_key_exists( 'principal_id', $context ) ? self::explicit_collection_editor( $principal_id ) : self::legacy_editor_or_admin() ) {
+		} elseif ( ! Free_Library_Own_Works::is_anothers( $collection, $principal_id ) && ( array_key_exists( 'principal_id', $context ) ? self::explicit_collection_editor( $principal_id ) : self::legacy_editor_or_admin() ) ) {
 			$allowed     = true;
 			$reason_code = 'legacy_collection_metadata_allowed';
 		} elseif ( $open ) {
@@ -1446,7 +1490,8 @@ final class Free_Library_Policy_Service {
 		}
 		$editor = null === $principal_id ? self::legacy_editor_or_admin()
 			: ( $explicit_member && ( user_can( $principal_id, 'edit_others_posts' ) || user_can( $principal_id, 'manage_options' ) ) );
-		if ( $editor ) {
+		// Not even they see what somebody keeps for themselves, unless it was lent to them (ADR-0226).
+		if ( $editor && ! Free_Library_Own_Works::is_anothers( $item_obj, $principal_id ) ) {
 			return true;
 		}
 
@@ -1521,6 +1566,8 @@ final class Free_Library_Policy_Service {
 					return false;
 				} elseif ( self::collection_share_grant_allows_item( $item_obj, $current_user_id, $is_logged_in, $available ) ) {
 					$is_authorized = true;
+				} elseif ( $available && $is_logged_in ) {
+					$is_authorized = Free_Library_Own_Works::lends( self::positive_id( $item_obj->id ?? 0 ), (int) $current_user_id, $available );
 				}
 			}
 

@@ -2,21 +2,26 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Link } from 'react-router-dom';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
-import type { Source } from './sourcesClient';
+import type { Owner, Source } from './sourcesClient';
 import { count, foundSentence, placeSentence, stateSentence } from './sourceWords';
+import { OwnerOfSource } from './WhoseBooks';
 
 export function ImportRow({
     source,
+    owners,
     working,
     reviewAddress,
     onGoOn,
+    onOwner,
     onRemove,
 }: {
     source: Source;
+    owners: Owner[];
     working: boolean;
     reviewAddress: string;
     onGoOn: (source: Source) => void;
-    /** Set for those who may add sources. */
+    /** These are set for those who may add sources. */
+    onOwner: ((source: Source, owner: number) => void) | undefined;
     onRemove: ((source: Source) => void) | undefined;
 }) {
     const { proposals } = source;
@@ -43,6 +48,12 @@ export function ImportRow({
                 <p className="m-0 mt-1 text-sm break-words fl-text-muted">
                     {placeSentence(source)}
                 </p>
+                <OwnerOfSource
+                    source={source}
+                    owners={owners}
+                    working={working}
+                    onOwner={onOwner}
+                />
                 <div role="status" className="mt-3 text-sm fl-text-text">
                     <p className="m-0">{stateSentence(source)}</p>
                     {found && <p className="m-0 mt-1">{found}</p>}

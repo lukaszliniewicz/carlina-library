@@ -153,8 +153,19 @@ export default function WhatIsOffered({
                 )}
                 <Recommendations form={form} checkbox={checkbox} />
             </SettingsCard>
-            {draft.invitations_enabled !== undefined && (
+            {(draft.invitations_enabled ?? draft.own_works) !== undefined && (
                 <SettingsCard title={__('People', 'free-library')}>
+                    {draft.own_works !== undefined &&
+                        checkbox(
+                            'own-works',
+                            __('Let people keep books of their own', 'free-library'),
+                            draft.own_works === 'on',
+                            (on) => change('own_works', on ? 'on' : 'off'),
+                            __(
+                                'Contributors and librarians add books of their own and choose who sees them. A private work is found only by its owner and the people it is shared with, and not by librarians. Administrators see the titles under "People" and could let themselves in, with their name. Above the catalogue, everybody can choose between their own books, those shared with them and the books for all. Switched off, librarians and administrators find every private work again.',
+                                'free-library',
+                            ),
+                        )}
                     {draft.accounts_here !== undefined &&
                         checkbox(
                             'accounts-here',
@@ -166,14 +177,15 @@ export default function WhatIsOffered({
                                 'free-library',
                             ),
                         )}
-                    {toggle(
-                        'invitations_enabled',
-                        __('Let administrators invite people', 'free-library'),
-                        __(
-                            'An invitation is a link with which one person makes one account. You invite somebody under "People", once the page is loaded again. Switched off, no invitation works.',
-                            'free-library',
-                        ),
-                    )}
+                    {draft.invitations_enabled !== undefined &&
+                        toggle(
+                            'invitations_enabled',
+                            __('Let administrators invite people', 'free-library'),
+                            __(
+                                'An invitation is a link with which one person makes one account. You invite somebody under "People", once the page is loaded again. Switched off, no invitation works.',
+                                'free-library',
+                            ),
+                        )}
                 </SettingsCard>
             )}
             <SettingsCard title={__('Other languages', 'free-library')}>

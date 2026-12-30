@@ -25,6 +25,12 @@ if ( ! class_exists( 'Free_Library_Catalogue_Configuration_Handler', false ) ) {
 if ( ! class_exists( 'Free_Library_Source_Work_Payload', false ) ) {
 	require_once __DIR__ . '/class-free-library-source-work-payload.php';
 }
+if ( ! class_exists( 'Free_Library_Own_Works', false ) ) {
+	require_once __DIR__ . '/class-free-library-own-works.php';
+}
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-source-owners.php';
+}
 
 /**
  * Execute one bounded source_import durable-job slice.
@@ -208,6 +214,7 @@ final class Free_Library_Catalogue_Import_Job_Handler implements Free_Library_Du
 	 * @return string `ok`, `conflict`, `gone` or `failed`.
 	 */
 	private function write_batch( string $source_uuid, int $held, array $works ): string {
+		$owner   = Free_Library_Own_Works::are_kept() ? Free_Library_Source_Owners::of( $source_uuid ) : null;
 		$matches = $this->matcher->match(
 			array_map(
 				static fn( array $work ): array => array(
@@ -215,7 +222,8 @@ final class Free_Library_Catalogue_Import_Job_Handler implements Free_Library_Du
 					'file_title' => '',
 				),
 				$works
-			)
+			),
+			$owner
 		);
 		if ( null === $matches ) {
 			return 'failed';

@@ -3,8 +3,8 @@
  * Narrow executor for the separately confirmed adoption visibility stage.
  *
  * This class is intentionally not a general option writer.  It owns only the
- * two legacy visibility options, and the comments option when the recorded
- * operation names it, and performs conditional SQL plus exact
+ * two legacy visibility options, and the optional options when the recorded
+ * operation names them, and performs conditional SQL plus exact
  * readback so absent rows remain distinct from explicit values.
  *
  * @package Free_Library
@@ -25,15 +25,20 @@ final class Free_Library_Setup_Adoption_Visibility {
 	const INVITATIONS_OPTION = 'free_library_invitations_enabled';
 	/** How WordPress stores a switch: on, or off in either of two ways. */
 	const INVITATION_VALUES = array( '1', '0', '' );
+	const OWN_WORKS_OPTION = 'free_library_own_works';
+	/** Stored values of the switch for books people keep themselves. */
+	const OWN_WORKS_VALUES = array( 'on', 'off', '' );
 	/** Options that only some operations own, by their key in the record. */
 	const OPTIONAL = array(
 		'comments'    => self::COMMENTS_OPTION,
 		'invitations' => self::INVITATIONS_OPTION,
+		'own_works'   => self::OWN_WORKS_OPTION,
 	);
 	/** The one target each optional option can have. */
 	const OPTIONAL_TARGETS = array(
 		'comments'    => 'off',
 		'invitations' => '1',
+		'own_works'   => 'on',
 	);
 
 	/**
@@ -389,7 +394,10 @@ final class Free_Library_Setup_Adoption_Visibility {
 		if ( 'comments' === $key ) {
 			return self::COMMENT_VALUES;
 		}
-		return 'invitations' === $key ? self::INVITATION_VALUES : array( 'public', 'members_only' );
+		if ( 'invitations' === $key ) {
+			return self::INVITATION_VALUES;
+		}
+		return 'own_works' === $key ? self::OWN_WORKS_VALUES : array( 'public', 'members_only' );
 	}
 
 	/**

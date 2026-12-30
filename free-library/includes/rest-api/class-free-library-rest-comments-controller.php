@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-share-link-token.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 
 if ( ! class_exists( 'Free_Library_Comment_Events_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-comment-events-adapter.php';
@@ -1408,7 +1409,8 @@ class Free_Library_REST_Comments_Controller {
 			);
 		}
 
-		if ( get_current_user_id() != $comment->user_id && ! free_library_is_editor_or_admin() ) {
+		// What is said about a private work is no librarian's to look after, also when it was lent to one.
+		if ( get_current_user_id() != $comment->user_id && ( ! free_library_is_editor_or_admin() || ( Free_Library_Own_Works::are_kept() && Free_Library_Own_Works::is_anothers( free_library_get_item_for_permissions( (int) $comment->item_id ) ) ) ) ) {
 			return new WP_Error(
 				'rest_not_found',
 				__( 'Comment not found.', 'free-library' ),

@@ -4,6 +4,8 @@ import { Link, useLocation } from 'react-router-dom';
 import ItemCardActions from './ItemCardActions';
 import { MyStars } from './MyRating';
 import Icon from './Icon';
+import KeptBadge from './KeptBadge';
+import type { WorkAudience } from './sharing/audience';
 import FauxCover from './FauxCover';
 import CoverImage from './cover/CoverImage';
 import {
@@ -14,6 +16,7 @@ import {
 } from '../utils/searchText';
 import EditorialRecommendationInfo from './item-view/EditorialRecommendationInfo';
 import { readItemCardPresentation } from '../utils/itemCardPresentation';
+import type { KeptWork } from '../utils/keptWork';
 import { getItemLanguageLabel } from './item-view/languagePresentation';
 import { readContentLanguageChoice } from './item-view/contentLanguageChoice';
 import useShareToken, { withShareTokenFragment } from '../hooks/useShareToken';
@@ -179,6 +182,7 @@ const ItemCard = ({
 }: ItemCardProps) => {
     const [isDeleted, setIsDeleted] = useState(false);
     const [failedThumbnail, setFailedThumbnail] = useState('');
+    const [changed, setChanged] = useState<{ item: unknown; kept: KeptWork | null } | null>(null);
     const presentation = useMemo(() => {
         try {
             return readItemCardPresentation(item, showLanguageCoverage);
@@ -193,6 +197,11 @@ const ItemCard = ({
                 {__('Item is unavailable.', 'free-library')}
             </div>
         );
+    // Who sees it may have been changed from its menu since the list was read.
+    const now = changed?.item === item ? changed : null;
+    const kept = now ? now.kept : presentation.kept;
+    const isPrivate = now ? now.kept !== null : presentation.isPrivate;
+    const handleAudience = (audience: WorkAudience) => setChanged({ item, kept: audience.kept });
 
     const {
         thumbnailImage,
@@ -239,6 +248,7 @@ const ItemCard = ({
                 compact={true}
                 onEmbed={onEmbed}
                 onDelete={handleCardDelete}
+                onAudience={handleAudience}
                 isEmbedded={isEmbedded}
             />
         );
@@ -299,10 +309,14 @@ const ItemCard = ({
                         <EditorialRecommendationInfo recommendation={editorial} compact />
                     )}
                     <div className="fl-metadata-row text-[11px] fl-text-muted min-w-0 flex flex-wrap items-center gap-y-1">
-                        {presentation.isPrivate && (
-                            <span className="fl-bg-warning-surface fl-text-warning px-1.5 py-0.5 rounded font-bold uppercase text-[9px] border fl-border-border">
-                                {__('Private', 'free-library')}
-                            </span>
+                        {kept ? (
+                            <KeptBadge kept={kept} />
+                        ) : (
+                            isPrivate && (
+                                <span className="fl-bg-warning-surface fl-text-warning px-1.5 py-0.5 rounded font-bold uppercase text-[9px] border fl-border-border">
+                                    {__('Private', 'free-library')}
+                                </span>
+                            )
                         )}
                         {isDraft && (
                             <span className="fl-bg-warning-surface fl-text-warning px-1.5 py-0.5 rounded font-bold uppercase text-[9px] border fl-border-border">
@@ -363,6 +377,7 @@ const ItemCard = ({
                         hideHighlightAction={hideHighlightAction}
                         onEmbed={onEmbed}
                         onDelete={handleCardDelete}
+                        onAudience={handleAudience}
                         isEmbedded={useAbsoluteLinks}
                     />
                 </div>
@@ -432,10 +447,14 @@ const ItemCard = ({
                     )}
 
                     <div className="fl-metadata-row text-xs fl-text-muted flex flex-wrap items-center mb-3">
-                        {presentation.isPrivate && (
-                            <span className="fl-bg-warning-surface fl-text-warning px-2 py-0.5 rounded-full font-bold uppercase text-[10px] border fl-border-border">
-                                {__('Private', 'free-library')}
-                            </span>
+                        {kept ? (
+                            <KeptBadge kept={kept} />
+                        ) : (
+                            isPrivate && (
+                                <span className="fl-bg-warning-surface fl-text-warning px-2 py-0.5 rounded-full font-bold uppercase text-[10px] border fl-border-border">
+                                    {__('Private', 'free-library')}
+                                </span>
+                            )
                         )}
                         {isDraft && (
                             <span className="fl-bg-warning-surface fl-text-warning px-2 py-0.5 rounded-full font-bold uppercase text-[10px] border fl-border-border">
@@ -513,6 +532,7 @@ const ItemCard = ({
                             hideHighlightAction={hideHighlightAction}
                             onEmbed={onEmbed}
                             onDelete={handleCardDelete}
+                            onAudience={handleAudience}
                             layout={actionLayout}
                             className="w-full"
                             primaryOnly

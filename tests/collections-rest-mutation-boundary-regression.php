@@ -262,6 +262,7 @@ function current_time( string $type ): string { unset( $type ); return '2026-08-
  *
  * @return int Current fixture principal.
  */
+function get_option( $name, $fallback = false ) { return $fallback; }
 function get_current_user_id(): int {
 	return $GLOBALS['collection_mutation_user_id'];
 }

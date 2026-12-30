@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 require_once __DIR__ . '/trait-free-library-author-writes.php';
 
 foreach ( array(
@@ -273,10 +274,16 @@ final class Free_Library_Author_Merge {
 			}
 			$by_id[ $id ] = $row;
 		}
+		// Somebody named only by works that another account keeps private is not there for this one (ADR-0226).
+		$untold = Free_Library_Policy_Service::untold_authors( $all_ids, 0 );
+		if ( null === $untold ) {
+			throw new RuntimeException( 'author_lookup_failed' );
+		}
+		$by_id = array_diff_key( $by_id, array_flip( $untold ) );
 		if ( ! isset( $by_id[ $primary_id ] ) ) {
 			throw new RuntimeException( 'primary_author_not_found' );
 		}
-		if ( count( $rows ) !== count( $all_ids ) ) {
+		if ( count( $by_id ) !== count( $all_ids ) ) {
 			throw new RuntimeException( 'author_set_changed' );
 		}
 		return $by_id;
@@ -746,6 +753,19 @@ final class Free_Library_Author_Merge {
 					'printed'    => $occurrence['printed'],
 					'draft'      => $occurrence['draft'],
 				);
+			}
+		}
+
+		// What somebody else keeps private is not even counted (ADR-0226). The merge itself still takes it along.
+		$untold   = Free_Library_Own_Works::untold( get_current_user_id() );
+		$told     = static fn( array $row ): bool => ! isset( $untold[ $row['item_id'] ] );
+		$moves    = array_values( array_filter( $moves, $told ) );
+		$contents = array_values( array_filter( $contents, $told ) );
+		if ( array() !== $untold ) {
+			$listed_in = $this->version_items( $wpdb, array_column( $listed, 'version_id' ) );
+			foreach ( $ids as $id ) {
+				$works[ $id ]   = array_diff_key( $works[ $id ], $untold );
+				$entries[ $id ] = array_filter( $entries[ $id ], static fn( string $entry ): bool => ! isset( $untold[ $listed_in[ (int) $entry ] ?? 0 ] ), ARRAY_FILTER_USE_KEY );
 			}
 		}
 

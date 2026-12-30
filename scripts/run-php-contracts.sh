@@ -168,6 +168,7 @@ php_tests=(
   tests/catalogue-bibtex-reader.test.php
   tests/sources-cli.test.php
   tests/source-service.test.php
+  tests/source-owners.test.php
   tests/sources-rest.test.php
   tests/source-connections.test.php
   tests/source-bucket-connections.test.php
@@ -314,6 +315,11 @@ php_tests=(
   tests/mcp-source-tools.test.php
   tests/share-links.test.php
   tests/account-reach.test.php
+  tests/own-works.test.php
+  tests/own-work-form.test.php
+  tests/work-audience.test.php
+  tests/private-works.test.php
+  tests/private-works-rest.test.php
   tests/invitations.test.php
   tests/mcp-translation-forwarding.test.php
   tests/mcp-actor-resolution.test.php

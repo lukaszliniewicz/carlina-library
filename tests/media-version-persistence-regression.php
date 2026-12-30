@@ -17,6 +17,7 @@ class WP_Error {
 	public function get_error_data() {
 		return $this->data; }
 }
+function get_option( $name, $fallback = false ) { return $fallback; }
 function is_wp_error( $v ) {
 	return $v instanceof WP_Error; }
 function __( $v ) {

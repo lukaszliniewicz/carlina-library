@@ -16,6 +16,25 @@ function is_multisite(): bool {
 function get_current_blog_id(): int {
 	return 1;
 }
+$GLOBALS['import_options'] = array();
+function get_option( string $name, mixed $fallback = false ): mixed {
+	return array_key_exists( $name, $GLOBALS['import_options'] ) ? $GLOBALS['import_options'][ $name ] : $fallback;
+}
+function update_option( string $name, mixed $value, mixed $autoload = null ): bool {
+	$GLOBALS['import_options'][ $name ] = $value;
+	return true;
+}
+function delete_option( string $name ): bool {
+	unset( $GLOBALS['import_options'][ $name ] );
+	return true;
+}
+$GLOBALS['import_users'] = array( 1 => (object) array( 'ID' => 1, 'display_name' => 'Admin' ), 6 => (object) array( 'ID' => 6, 'display_name' => 'Contributor' ) );
+function get_userdata( int $user ): object|false {
+	return $GLOBALS['import_users'][ $user ] ?? false;
+}
+function user_can( int $user, string $capability ): bool {
+	return 1 === $user || ( 6 === $user && 'edit_posts' === $capability );
+}
 
 require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
 require_once __DIR__ . '/fixtures/source-service-fakes.php';
@@ -182,9 +201,20 @@ check( 'invalid_request' === $service->create( 1, $upload, 'Books', array( 'fiel
 check( 'invalid_request' === $service->create( 1, $upload, 'Books', array( 'fields' => array( 'title' ) ) + $choices )['code'], 'fields for another file are refused' );
 check( 'no_works' === $service->create( 1, $upload, 'Books', array( 'fields' => array( 'nothing', 'authors' ) ) + $choices )['code'], 'a file without titles is not imported' );
 check( 'upload_gone' === $service->create( 2, $upload, 'Books', $choices )['code'], 'somebody else cannot import it' );
+check( 'owner' === $service->create( 1, $upload, 'Books', $choices, 6 )['code'], 'an import cannot belong to somebody while own books are switched off' );
+$GLOBALS['import_options']['free_library_own_works'] = 'on';
+check( 'owner' === $service->create( 1, $upload, 'Books', $choices, 5 )['code'] && 'owner' === $service->create( 1, $upload, 'Books', $choices, 99 )['code'] && 0 === count( $registry->fake->sources ), 'the owner of an import must be an account that may own' );
+$GLOBALS['import_options'] = array();
 $made = $service->create( 1, $upload, 'Books', $choices );
 check( 'ok' === $made['state'] && 1 === count( $jobs->enqueued ) && 'source_import' === $jobs->enqueued[0]['kind'], 'an import makes a source and queues its job' );
 $source = $made['source_id'];
+$GLOBALS['import_options']['free_library_own_works'] = 'on';
+$owned_upload = $service->upload( 1, $file( books( 1 ) ) )['reading']['upload'];
+$owned_made   = $service->create( 1, $owned_upload, 'Owned', $choices, 6 );
+check( 'ok' === $owned_made['state'] && 6 === $GLOBALS['import_options']['free_library_source_owners'][ $owned_made['source_id'] ] && isset( $registry->fake->sources[ $owned_made['source_id'] ] ), 'an import may belong to an account that may own' );
+unset( $registry->fake->sources[ $owned_made['source_id'] ] );
+array_pop( $jobs->enqueued );
+$GLOBALS['import_options'] = array();
 $row();
 check( $source === $service->create( 1, $upload, 'Books', $choices )['source_id'] && 1 === count( $registry->fake->sources ), 'asked twice, there is one source' );
 check( 'upload_gone' === $service->reading( 1, $upload, array() )['code'], 'a file a source was made of is read no more' );
@@ -198,8 +228,10 @@ check( null === $uploads->bytes( $second ) && 'ok' === $service->delete_upload( 
 // The job.
 $matcher = new class() {
 	public bool $broken = false;
-	public function match( array $works ): ?array {
+	public array $owners = array();
+	public function match( array $works, ?int $owner = null ): ?array {
 		check( count( $works ) <= Free_Library_Catalogue_Work_Matcher::MAX_WORKS, 'a batch fits the matcher' );
+		$this->owners[] = $owner;
 		return $this->broken ? null : array_map( static fn( array $work ): array => 'Book 2' === $work['fields']['title'] ? array( array( 'item_id' => 7, 'reason' => 'title_author' ) ) : array(), $works );
 	}
 };
@@ -235,7 +267,11 @@ $matcher->broken = false;
 $db->fail_after = 30;
 check( 'retry' === $job()['outcome'] && 0 === $count(), 'a batch is written whole or not at all' );
 $db->fail_after = -1;
+$GLOBALS['import_options']['free_library_own_works'] = 'on';
+$GLOBALS['import_options']['free_library_source_owners'] = array( $source => 6 );
 check( 'complete' === $job()['outcome'] && 100 === $count() && 1 === count( $enqueued ), 'a slice that is out of time enqueues the next' );
+check( 6 === end( $matcher->owners ), 'an import matches as the source owner when own books are kept' );
+$GLOBALS['import_options'] = array();
 check( 100 === $store->last_record( $source ) && 0 === $store->last_record( '99999999-9999-4999-8999-999999999999' ), 'the last record taken says where to go on' );
 check( array( 'state' => 'conflict' ) === $store->append( $source, 0, array() ), 'a second run cannot write a batch twice' );
 $cost = 0.0;

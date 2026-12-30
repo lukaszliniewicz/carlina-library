@@ -25,6 +25,7 @@ import ItemReadPanel from './item-view/ItemReadPanel';
 import { readItemActionFiles } from './item-view/itemActionFiles';
 import { selectReadCopies, selectReadingLayout, selectRecording } from './item-view/itemReadPanel';
 import { isRecord } from '../utils/records';
+import type { KeptWork } from '../utils/keptWork';
 import ItemSidebarActions from './item-view/ItemSidebarActions';
 import SectionHeading from './item-view/SectionHeading';
 import ItemCollections from './item-view/ItemCollections';
@@ -171,6 +172,8 @@ const ItemView = () => {
     ]);
     const isLoading = status === 'loading';
     useInitialViewReady(!isLoading);
+    /** Who sees it, once that was changed here; it holds for the item that was read. */
+    const [changed, setChanged] = useState<{ item: unknown; kept: KeptWork | null } | null>(null);
     const [modalIntent, setModalIntent] = useState<{
         owner: typeof current;
         itemId: number;
@@ -389,6 +392,7 @@ const ItemView = () => {
                         onDelete={() => {
                             if (current()) navigate('/', { replace: true });
                         }}
+                        onAudience={({ kept }) => setChanged({ item, kept })}
                     />
                 </div>
             </div>
@@ -398,7 +402,11 @@ const ItemView = () => {
                 {/* 1. Header Area: Title & Authors */}
                 <div className="fl-area-header">
                     <ItemHeader
-                        header={headerPresentation}
+                        header={
+                            changed?.item === item
+                                ? { ...headerPresentation, kept: changed.kept, isUnlisted: false }
+                                : headerPresentation
+                        }
                         textLanguage={ownTextLanguage}
                         thumbnail={
                             readingLayout ? <ItemCoverThumb cover={coverPresentation} /> : undefined
@@ -546,9 +554,9 @@ const ItemView = () => {
                 <Suspense fallback={null}>
                     <DetailsDialog
                         itemId={item.id}
-                        onClose={(changed) => {
+                        onClose={(saved) => {
                             closeModal();
-                            if (changed) reload();
+                            if (saved) reload();
                         }}
                     />
                 </Suspense>

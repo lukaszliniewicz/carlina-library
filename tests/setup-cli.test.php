@@ -146,6 +146,9 @@ setup_cli_assert( '' !== setup_cli( $assoc, array( '--role=members:editor', '--r
 
 setup_cli_assert( '' === setup_cli( array( 'dry-run' => true, 'type' => 'personal_vault', 'name' => 'Books' ) ) && 'check' === Free_Library_Setup_Run::$calls[0][0] && 1 === count( Free_Library_Setup_Run::$calls ), '--dry-run only checks.' );
 setup_cli_assert( str_contains( WP_CLI::$lines[0], '"name": "Books"' ) && array() === WP_CLI::$successes, 'and shows the answers.' );
+$cli_source = (string) file_get_contents( dirname( __DIR__ ) . '/free-library/includes/class-free-library-setup-cli.php' );
+setup_cli_assert( str_contains( $cli_source, 'personal_vault, private_circle, family_library, personal_publisher or organization_library' ) && str_contains( $cli_source, 'personal_vault, private_circle and family_library' ), 'The command help lists the family kind and its optional summary.' );
+setup_cli_assert( '' === setup_cli( array( 'dry-run' => true, 'type' => 'family_library', 'name' => 'Home' ) ) && 'check' === Free_Library_Setup_Run::$calls[0][0] && 'family_library' === Free_Library_Setup_Run::$calls[0][1]['type'], 'A family may be checked without an audience or summary.' );
 setup_cli_assert( '' !== setup_cli( array( 'name' => 'Books' ) ) && array() === Free_Library_Setup_Run::$calls, 'Answers without a type are refused.' );
 setup_cli_assert( '' !== setup_cli( array( 'type' => 'x', 'other' => 'y' ) ) && array() === Free_Library_Setup_Run::$calls, 'An unknown option is refused.' );
 

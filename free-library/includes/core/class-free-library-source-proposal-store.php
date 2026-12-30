@@ -30,6 +30,12 @@ if ( ! class_exists( 'Free_Library_Source_Work_Grouper', false ) ) {
 if ( ! class_exists( 'Free_Library_Source_Work_Payload', false ) ) {
 	require_once __DIR__ . '/class-free-library-source-work-payload.php';
 }
+if ( ! class_exists( 'Free_Library_Own_Works', false ) ) {
+	require_once __DIR__ . '/class-free-library-own-works.php';
+}
+if ( ! class_exists( 'Free_Library_Source_Owners', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-source-owners.php';
+}
 
 /**
  * Persist the proposals of source folders with the files they are made of.
@@ -133,7 +139,11 @@ final class Free_Library_Source_Proposal_Store {
 			return $scan['failure'];
 		}
 		$folders = array();
-		foreach ( self::stale_queries( $tables, $scan['source_id'] ) as list( $sql, $args ) ) {
+		$twins   = $this->twin_rule( $tables, $scan['source_id'] );
+		if ( null === $twins ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		foreach ( self::stale_queries( $tables, $scan['source_id'], $twins ) as list( $sql, $args ) ) {
 			$rows = $this->rows( $sql, $args );
 			if ( null === $rows ) {
 				return self::failure( 'transient_failure', 'unavailable' );
@@ -161,12 +171,13 @@ final class Free_Library_Source_Proposal_Store {
 	 *
 	 * @param array<string,string> $tables Constructed canonical table mappings.
 	 * @param int                  $source_id Source identity.
+	 * @param array{0:string,1:string,2:string} $twins Rule for copies.
 	 * @return list<array{0:string,1:array<int,int|string>}> Each statement with its values.
 	 */
-	private static function stale_queries( array $tables, int $source_id ): array {
+	private static function stale_queries( array $tables, int $source_id, array $twins ): array {
 		$version                 = Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION;
 		$formats                 = implode( ', ', array_fill( 0, count( Free_Library_Source_Work_Grouper::BOOK_FORMATS ), '%s' ) );
-		list( $joins, $is_twin ) = self::twin_rule( $tables );
+		list( $joins, $is_twin ) = $twins;
 		$proposed                = "FROM {$tables['proposals']} p INNER JOIN {$tables['members']} m ON m.proposal_id = p.id INNER JOIN {$tables['analyses']} a ON a.source_object_id = m.source_object_id";
 		// An ignored proposal keeps what was known of its files until a person takes it back.
 		$kept    = "INSTR( p.payload, '" . self::IGNORED . "' ) = 0";
@@ -211,13 +222,35 @@ final class Free_Library_Source_Proposal_Store {
 	 * item (v.item_id) or is older than a. An ignored file is nobody's original.
 	 * Which version of the analyser took the hash makes no difference to it.
 	 *
-	 * @param array<string,string> $tables Constructed canonical table mappings.
-	 * @return array{0:string,1:string} Joins that follow b, and conditions.
+	 * Where accounts keep books of their own, a source knows of no file in the
+	 * source of another account, and of no private work of one: two people may
+	 * each have the same book, and neither is told of the other's.
+	 *
+	 * @param array<string,string> $tables    Constructed canonical table mappings.
+	 * @param int                  $source_id Source of file a.
+	 * @return array{0:string,1:string,2:string}|null Joins that follow b, conditions, and what a version v of a named item has to meet. Null when the sources could not be read.
 	 */
-	private static function twin_rule( array $tables ): array {
+	private function twin_rule( array $tables, int $source_id ): ?array {
+		$known = '';
+		$apart = '';
+		if ( Free_Library_Own_Works::are_kept() ) {
+			$sources = $this->rows( "SELECT id, source_uuid FROM {$tables['sources']}", array() );
+			$owners  = array();
+			foreach ( $sources ?? array() as $source ) {
+				$owners[ (int) $source['id'] ] = Free_Library_Source_Owners::of( (string) $source['source_uuid'] );
+			}
+			if ( ! isset( $owners[ $source_id ] ) ) {
+				return null;
+			}
+			$owner  = $owners[ $source_id ];
+			$others = array_keys( array_filter( $owners, static fn( int $of ): bool => $of > 0 && $of !== $owner ) );
+			$known  = " AND NOT EXISTS (SELECT 1 FROM {$tables['items']} k WHERE k.id = v.item_id AND k.visibility = 'private' AND k.author_id <> {$owner})";
+			$apart  = $known . ( $others ? ' AND b.source_id NOT IN ( ' . implode( ', ', $others ) . ' )' : '' );
+		}
 		return array(
 			"INNER JOIN {$tables['objects']} t ON t.id = b.source_object_id AND t.observation_revision = b.observation_revision LEFT JOIN {$tables['ignores']} ti ON ti.source_id = t.source_id AND ti.locator_fingerprint = t.locator_fingerprint LEFT JOIN {$tables['links']} l ON l.source_object_id = t.id LEFT JOIN {$tables['versions']} v ON v.id = l.item_version_id",
-			"b.source_object_id <> a.source_object_id AND b.size_bytes = a.size_bytes AND a.size_bytes > 0 AND b.state <> 'started' AND t.observation_state = 'available' AND ti.id IS NULL",
+			"b.source_object_id <> a.source_object_id AND b.size_bytes = a.size_bytes AND a.size_bytes > 0 AND b.state <> 'started' AND t.observation_state = 'available' AND ti.id IS NULL{$apart}",
+			$known,
 		);
 	}
 
@@ -453,9 +486,17 @@ final class Free_Library_Source_Proposal_Store {
 				return $unavailable;
 			}
 		}
+		$owner = null;
+		if ( Free_Library_Own_Works::are_kept() ) {
+			$source = $this->row( "SELECT source_uuid FROM {$tables['sources']} WHERE id = %d LIMIT 1", array( $source_id ) );
+			if ( ! is_array( $source ) ) {
+				return $unavailable;
+			}
+			$owner = Free_Library_Source_Owners::of( (string) $source['source_uuid'] );
+		}
 		$matches = array();
 		foreach ( array_chunk( $works, Free_Library_Catalogue_Work_Matcher::MAX_WORKS ) as $chunk ) {
-			$matched = $matcher->match( $chunk );
+			$matched = $matcher->match( $chunk, $owner );
 			if ( ! is_array( $matched ) ) {
 				return $unavailable;
 			}
@@ -594,9 +635,13 @@ final class Free_Library_Source_Proposal_Store {
 		// Every link state still ties the file to its item: held and missing links await a person or a scan.
 		$links = $this->rows( "SELECT l.source_object_id, MIN(v.item_id) AS item_id FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE v.item_id > 0 AND l.source_object_id IN ( {$objects} ) GROUP BY l.source_object_id ORDER BY l.source_object_id ASC", $folder );
 		// One row per file that has a twin: the linked one if any, else an older one.
-		list( $joins, $is_twin ) = self::twin_rule( $tables );
-		$duplicates              = $this->rows(
-			"SELECT d.object_id, o.object_uuid, (SELECT MIN(v.item_id) FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE l.source_object_id = o.id AND v.item_id > 0) AS item_id FROM (SELECT a.source_object_id AS object_id, COALESCE(MIN(CASE WHEN v.item_id > 0 THEN b.source_object_id END), MIN(CASE WHEN b.source_object_id < a.source_object_id THEN b.source_object_id END)) AS twin_id FROM {$tables['analyses']} a INNER JOIN {$tables['analyses']} b ON b.full_hash = a.full_hash {$joins} WHERE a.source_id = %d AND a.folder_fingerprint = %s AND {$is_twin} GROUP BY a.source_object_id) d INNER JOIN {$tables['objects']} o ON o.id = d.twin_id ORDER BY d.object_id ASC",
+		$twins = $this->twin_rule( $tables, $source_id );
+		if ( null === $twins ) {
+			return array( 'failure' => self::failure( 'transient_failure', 'unavailable' ) );
+		}
+		list( $joins, $is_twin, $known ) = $twins;
+		$duplicates                      = $this->rows(
+			"SELECT d.object_id, o.object_uuid, (SELECT MIN(v.item_id) FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE l.source_object_id = o.id AND v.item_id > 0{$known}) AS item_id FROM (SELECT a.source_object_id AS object_id, COALESCE(MIN(CASE WHEN v.item_id > 0 THEN b.source_object_id END), MIN(CASE WHEN b.source_object_id < a.source_object_id THEN b.source_object_id END)) AS twin_id FROM {$tables['analyses']} a INNER JOIN {$tables['analyses']} b ON b.full_hash = a.full_hash {$joins} WHERE a.source_id = %d AND a.folder_fingerprint = %s AND {$is_twin} GROUP BY a.source_object_id) d INNER JOIN {$tables['objects']} o ON o.id = d.twin_id ORDER BY d.object_id ASC",
 			array( $source_id, $fingerprint )
 		);
 		if ( null === $proposals || null === $files || null === $links || null === $duplicates ) {

@@ -17,6 +17,10 @@ require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
 require_once __DIR__ . '/fixtures/source-proposal-world.php';
 require_once __DIR__ . '/fixtures/source-review-world.php';
 
+function get_option( string $name, mixed $fallback = false ): mixed {
+	return $fallback;
+}
+
 function proposal_store_assert( $condition, string $message ): void {
 	if ( ! $condition ) {
 		fwrite( STDERR, "FAIL: {$message}\n" );

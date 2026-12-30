@@ -140,6 +140,7 @@ const presets = (): PresetSchema => ({
     preset_ids: [
         'personal_vault',
         'private_circle',
+        'family_library',
         'personal_publisher',
         'organization_library',
         'iarf_organization',
@@ -147,6 +148,7 @@ const presets = (): PresetSchema => ({
     presets: {
         personal_vault: preset('personal_vault'),
         private_circle: preset('private_circle', 'choice_required'),
+        family_library: preset('family_library'),
         personal_publisher: preset('personal_publisher'),
         organization_library: preset('organization_library', 'choice_required'),
         iarf_organization: preset('iarf_organization', 'preserve_current'),
@@ -1399,6 +1401,7 @@ describe('setup assistant', () => {
         for (const presetId of [
             'personal_vault',
             'private_circle',
+            'family_library',
             'personal_publisher',
             'organization_library',
             'iarf_organization',
@@ -1572,6 +1575,10 @@ describe('setup assistant', () => {
         input(mount, '#free-library-setup-preset', 'private_circle');
         await settle();
         expect(mount.textContent).toContain('Not available yet for this preset:');
+        expect(mount.textContent).toContain('Source connectors');
+        input(mount, '#free-library-setup-preset', 'family_library');
+        await settle();
+        expect(mount.textContent).toContain('Family library');
         expect(mount.textContent).toContain('Source connectors');
     });
 

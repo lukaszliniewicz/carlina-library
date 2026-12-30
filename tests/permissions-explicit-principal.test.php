@@ -34,6 +34,7 @@ function perm_assert( bool $condition, string $message ): void {
 	}
 }
 
+function get_option( $name, $fallback = false ) { return $fallback; }
 /** Return the scenario's current user. */
 function get_current_user_id(): int {
 	return (int) $GLOBALS['perm_current_user'];

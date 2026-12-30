@@ -11,7 +11,9 @@ jest.mock('@wordpress/api-fetch', () => ({
     __esModule: true,
     default: (options: Record<string, unknown>) => mockFetch(options),
 }));
-const mockSettings = { catalogue_visibility: 'members_only' };
+const mockSettings: { catalogue_visibility: string; own_works?: boolean } = {
+    catalogue_visibility: 'members_only',
+};
 jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
@@ -237,6 +239,23 @@ test('after the last account of the last page there is a page before it', async 
     );
     expect(client.accounts).toHaveBeenLastCalledWith(1, '');
     expect(host.textContent).toContain('Cleo');
+});
+
+test('where people keep books of their own, the screens say what becomes of them', async () => {
+    const before = window.freeLibrarySettings;
+    mockSettings.own_works = true;
+    window.freeLibrarySettings = { ...before, own_works: true } as typeof before;
+    try {
+        await show(people([account()]));
+        await press('Change the account of Anna');
+        expect(host.textContent).toContain('Also adds books of their own');
+        expect(host.textContent).toContain('except what others keep to themselves');
+        expect(host.textContent).toContain('Private ones stay private, and you can open them');
+        expect(host.textContent).not.toContain('Also suggests works');
+    } finally {
+        delete mockSettings.own_works;
+        window.freeLibrarySettings = before;
+    }
 });
 
 test('nobody is added or changed where accounts are looked after elsewhere', async () => {

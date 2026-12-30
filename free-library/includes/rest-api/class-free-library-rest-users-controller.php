@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+
 if ( ! class_exists( 'Free_Library_Sharing_Token' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-sharing-token.php';
 }
@@ -158,7 +160,7 @@ class Free_Library_REST_Users_Controller {
 		$visibility    = $profile['profile_visibility'];
 		$profile_token = $profile['profile_sharing_token'];
 
-		if ( 'private' === $visibility && $user_id !== $current_user_id && ! free_library_is_editor_or_admin() ) {
+		if ( 'private' === $visibility && $user_id !== $current_user_id && ( Free_Library_Own_Works::are_kept() || ! free_library_is_editor_or_admin() ) ) {
 			if ( '' === $share_token || '' === $profile_token || ! hash_equals( $profile_token, $share_token ) ) {
 				return new WP_Error( 'rest_forbidden', __( 'This library profile is private.', 'free-library' ), array( 'status' => 403 ) );
 			}

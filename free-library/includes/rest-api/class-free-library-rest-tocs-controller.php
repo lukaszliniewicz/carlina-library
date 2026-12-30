@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 
 /** REST boundary for version-owned draft and published TOCs. */
 class Free_Library_REST_TOCs_Controller {
@@ -96,6 +97,11 @@ class Free_Library_REST_TOCs_Controller {
 						'is_recommendation'        => array(
 							'type'              => 'boolean',
 							'sanitize_callback' => 'rest_sanitize_boolean',
+						),
+						'whose'                    => array(
+							'type'              => 'string',
+							'enum'              => Free_Library_Own_Works::WHOSE,
+							'sanitize_callback' => 'sanitize_key',
 						),
 					),
 				),

@@ -181,6 +181,7 @@ final class Moderation_Transition_WPDB {
     }
 }
 
+function get_option( $name, $fallback = false ) { return $fallback; }
 function register_rest_route( $namespace, $route, $handlers ) {
     foreach ( $handlers as $handler ) {
         $GLOBALS['moderation_transition_routes'][] = array(

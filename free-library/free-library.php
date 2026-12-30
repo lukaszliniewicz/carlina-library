@@ -408,7 +408,9 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-inv
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-invitations-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-accounts.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-account-photo.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-private-works.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-accounts-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-private-works-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-own-account-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-stored-files-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-item-details-controller.php';

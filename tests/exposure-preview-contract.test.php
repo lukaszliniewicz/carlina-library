@@ -114,6 +114,11 @@ exposure_preview_assert('public_catalogue_discovery_default' === $publisher['car
 exposure_preview_assert('public_content_default' === $publisher['cards'][1]['intent'], 'Publisher content intent must describe its public default.');
 exposure_preview_assert('public_indexing_default' === $publisher['cards'][4]['intent'], 'Publisher indexing intent must describe its public default.');
 
+$family = Free_Library_Exposure_Preview::preview(array('preset_id' => 'family_library', 'exposure_choices' => array()));
+exposure_preview_assert(true === $family['preview_ready'], 'Family Library is fixed and needs no exposure choices.');
+exposure_preview_assert(array('kind' => 'explicit_default', 'catalogue_visibility' => 'members_only', 'access_visibility' => 'members_only') === $family['exposure_target'], 'Family Library fixes both exposure targets at members only.');
+exposure_preview_assert('members_only_catalogue_discovery_default' === $family['cards'][0]['intent'] && 'members_only_content_default' === $family['cards'][1]['intent'] && 'restricted_indexing_default' === $family['cards'][4]['intent'], 'Family Library uses the members-only exposure explanation.');
+
 $circle = Free_Library_Exposure_Preview::preview(array(
     'preset_id' => 'private_circle',
     'exposure_choices' => array('catalogue_visibility' => 'public', 'access_visibility' => 'members_only'),
@@ -155,6 +160,7 @@ $invalid_requests = array(
     array('request' => array('preset_id' => 'personal_vault', 'exposure_choices' => array('catalogue_visibility' => 'public')), 'reason' => 'unexpected_exposure_choice'),
     array('request' => array('preset_id' => 'personal_vault', 'exposure_choices' => array('catalogue_visibility' => 'public', 'secret' => 'do-not-echo')), 'reason' => 'unexpected_exposure_choice'),
     array('request' => array('preset_id' => 'private_circle', 'exposure_choices' => array()), 'reason' => 'missing_or_extra_exposure_choice'),
+    array('request' => array('preset_id' => 'family_library', 'exposure_choices' => array('catalogue_visibility' => 'public', 'access_visibility' => 'public')), 'reason' => 'unexpected_exposure_choice'),
     array('request' => array('preset_id' => 'private_circle', 'exposure_choices' => array('catalogue_visibility' => 'secret', 'access_visibility' => 'public')), 'reason' => 'invalid_exposure_choice'),
     array('request' => array('preset_id' => 'iarf_organization', 'exposure_choices' => array('catalogue_visibility' => 'public', 'access_visibility' => 'public')), 'reason' => 'unexpected_exposure_choice'),
     array('request' => array('preset_id' => 'personal_vault', 'exposure_choices' => array('credential' => 'secret')), 'reason' => 'unexpected_exposure_choice'),

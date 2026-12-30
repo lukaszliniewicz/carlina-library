@@ -49,6 +49,15 @@ function item_collection_relationship_run_child( string $scenario ): array {
 
 if ( '--child' !== ( $argv[1] ?? '' ) ) {
 	$expected = array(
+		'others_private_shelf'                => array(
+			'relationships'      => array( 2, 3 ),
+			'events'             => array( 'principal', 'editor', 'get_col', 'collections:2,3,4,5', 'relations:lock', 'delete:5', 'insert:3' ),
+			'member_calls'       => array(),
+			'admin_calls'        => 0,
+			'mod_calls'          => 0,
+			'collection_lookups' => array( 2, 3, 4, 5 ),
+			'write_failures'     => array(),
+		),
 		'editor_bypass'                       => array(
 			'relationships'      => array( 3 ),
 			'events'             => array( 'principal', 'editor', 'get_col', 'collections:2,3', 'relations:lock', 'delete:item', 'insert:3' ),
@@ -550,6 +559,9 @@ function get_current_user_id() {
 	return (int) $GLOBALS['item_collection_relationship']['current_user_id'];
 }
 
+function get_option( $name, $fallback = false ) {
+	return 'free_library_own_works' === $name ? ( $GLOBALS['item_collection_relationship']['own_works'] ?? $fallback ) : $fallback;
+}
 function free_library_is_editor_or_admin() {
 	$GLOBALS['item_collection_relationship']['events'][] = 'editor';
 	return (bool) $GLOBALS['item_collection_relationship']['is_admin'];
@@ -592,6 +604,20 @@ $db->collections = array(
 );
 
 switch ( $scenario ) {
+	case 'others_private_shelf':
+		// 2 is somebody else's private shelf with this work on it, 4 one without it, 5 an open shelf that loses it.
+		$GLOBALS['item_collection_relationship']['is_admin']   = true;
+		$GLOBALS['item_collection_relationship']['own_works'] = 'on';
+		$db->relationships                                     = array( 2, 5 );
+		$db->collections                                       = array(
+			2 => (object) array( 'author_id' => 99, 'bp_group_id' => 0, 'visibility' => 'private' ),
+			3 => (object) array( 'author_id' => 99, 'bp_group_id' => 0, 'visibility' => 'public' ),
+			4 => (object) array( 'author_id' => 99, 'bp_group_id' => 0, 'visibility' => 'private' ),
+			5 => (object) array( 'author_id' => 99, 'bp_group_id' => 0, 'visibility' => 'public' ),
+		);
+		$collection_ids                                        = array( 3, 4 );
+		$data = array();
+		break;
 	case 'editor_bypass':
 		$GLOBALS['item_collection_relationship']['is_admin'] = true;
 		$db->relationships                                   = array( 2, 3 );
