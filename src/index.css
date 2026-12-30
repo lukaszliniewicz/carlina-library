@@ -1218,6 +1218,42 @@ a.fl-edition-card:focus-visible {
     }
 }
 
+/* The marker: a sheet of glass over the page, a box that follows the finger, and light on the words it means. */
+[data-reader-marker-glass] {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    cursor: crosshair;
+    /* One finger draws. Two still zoom and move the page. */
+    touch-action: pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+[data-reader-marker-box],
+[data-reader-marker-light] > i {
+    position: absolute;
+    inset: 0 auto auto 0;
+    pointer-events: none;
+}
+[data-reader-marker-box] {
+    border: 2px solid var(--iarf-appearance-focus);
+    border-radius: 6px;
+}
+[data-reader-marker-box][hidden] {
+    display: none;
+}
+[data-reader-marker-light] > i {
+    border-radius: 2px;
+    background: rgb(250 204 21 / 0.4);
+}
+[data-free-library-display='eink'] [data-reader-marker-light] > i {
+    border-bottom: 3px solid #111;
+    border-radius: 0;
+    background: none;
+}
+
 .reader-selection-popover {
     --reader-safe-bottom: env(safe-area-inset-bottom, 0px);
 }

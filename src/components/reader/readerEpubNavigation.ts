@@ -35,9 +35,11 @@ export const mapEpubTocEntries = (
 const savedHighlightMarks =
     '.free-library-epub-highlight rect,.free-library-epub-highlight-active rect,.free-library-epub-highlight-located rect';
 
-/** Whether a point on the reader surface lies on a saved EPUB highlight. */
-export const hitsSavedEpubHighlight = (surface: ParentNode, x: number, y: number) =>
-    Array.from(surface.querySelectorAll(savedHighlightMarks)).some((mark) => {
+/** The saved EPUB highlight at a point on the reader surface. It opens at a click on itself. */
+export const savedEpubHighlightAt = (surface: ParentNode, x: number, y: number): Element | null => {
+    const line = Array.from(surface.querySelectorAll(savedHighlightMarks)).find((mark) => {
         const rect = mark.getBoundingClientRect();
         return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
     });
+    return line?.closest('g') ?? line ?? null;
+};

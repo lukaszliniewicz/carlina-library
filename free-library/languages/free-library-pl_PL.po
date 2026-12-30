@@ -26755,3 +26755,61 @@ msgstr "Zgadzam się, wyślij"
 #: free-library/includes/services/class-free-library-speech-service.php:531
 msgid "The speech service had an error."
 msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:20
+msgid "Highlighted"
+msgstr "Zakreślono"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:31
+#: src/components/reader/useReaderMarker.ts:110
+msgid "Could not remove the highlight."
+msgstr "Nie udało się usunąć zakreślenia."
+
+#. translators: %d: number of highlights that wait for a connection.
+#: src/components/reader/ReaderMarkerStrip.tsx:41
+#, js-format
+msgid "%d highlight is not saved yet"
+msgid_plural "%d highlights are not saved yet"
+msgstr[0] "%d zakreślenie nie jest jeszcze zapisane"
+msgstr[1] "%d zakreślenia nie są jeszcze zapisane"
+msgstr[2] "%d zakreśleń nie jest jeszcze zapisanych"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:53
+msgid "Already highlighted"
+msgstr "Już zakreślone"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:55
+msgid "This page is still loading"
+msgstr "Ta strona jeszcze się wczytuje"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:56
+msgid "There is no text in this box"
+msgstr "W tej ramce nie ma tekstu"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:57
+msgid "Draw a box over a passage"
+msgstr "Narysuj ramkę na fragmencie tekstu"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:92
+msgid "Turn the marker off"
+msgstr "Wyłącz zakreślacz"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:89
+msgid "Highlight the selected text, or turn the marker on or off"
+msgstr "Zakreśl zaznaczony tekst albo włącz lub wyłącz zakreślacz"
+
+#: src/components/reader/ReaderView.tsx:1104
+msgid "Log in to save highlights"
+msgstr "Zaloguj się, aby zapisywać zakreślenia"
+
+#: src/components/reader/ReaderView.tsx:1106
+msgid "Turn the marker off (H)"
+msgstr "Wyłącz zakreślacz (H)"
+
+#: src/components/reader/ReaderView.tsx:1107
+msgid "Marker: draw a box over a passage to highlight it (H)"
+msgstr "Zakreślacz: narysuj ramkę na fragmencie tekstu, aby go zakreślić (H)"
+
+#: src/components/reader/ReaderView.tsx:1119
+msgid "Marker"
+msgstr "Zakreślacz"

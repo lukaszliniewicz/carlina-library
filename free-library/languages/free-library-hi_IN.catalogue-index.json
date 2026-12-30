@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "hi_IN",
-  "po_sha256": "46cde17da2ff3420d9515c918aab16f52250f270ab0786bdc5c610a23f60c840",
+  "po_sha256": "cf922fbf48cabef76b4d94f12dc7b14f6e5f9020fad9665b86e5596ce7b38df7",
   "nplurals": 2,
   "entries": [
     {
@@ -4011,6 +4011,20 @@
       ]
     },
     {
+      "id": "118228820d",
+      "msgctxt": null,
+      "msgid": "Could not remove the highlight.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx",
+        "src/components/reader/useReaderMarker.ts"
+      ],
+      "flags": [],
+      "msgstr": "हाइलाइट हटाया नहीं जा सका।",
+      "msgstr_plural": null
+    },
+    {
       "id": "1188425b37",
       "msgctxt": "translation review",
       "msgid": "Show the picture",
@@ -4649,6 +4663,19 @@
       ],
       "flags": [],
       "msgstr": "बड़ा टेक्स्ट",
+      "msgstr_plural": null
+    },
+    {
+      "id": "13ce08699c",
+      "msgctxt": null,
+      "msgid": "Marker",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मार्कर",
       "msgstr_plural": null
     },
     {
@@ -18298,6 +18325,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5049f43e9a",
+      "msgctxt": null,
+      "msgid": "There is no text in this box",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस बॉक्स में कोई टेक्स्ट नहीं है",
+      "msgstr_plural": null
+    },
+    {
       "id": "504bcd33b6",
       "msgctxt": null,
       "msgid": "The Google authorization expiry is invalid.",
@@ -22081,6 +22121,26 @@
       "flags": [],
       "msgstr": "आइटम साझाकरण अपडेट नहीं किया जा सका।",
       "msgstr_plural": null
+    },
+    {
+      "id": "61e32b545e",
+      "msgctxt": null,
+      "msgid": "%d highlight is not saved yet",
+      "msgid_plural": "%d highlights are not saved yet",
+      "comments": [
+        "translators: %d: number of highlights that wait for a connection."
+      ],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d हाइलाइट अभी सहेजा नहीं गया है",
+        "%d हाइलाइट अभी सहेजे नहीं गए हैं"
+      ]
     },
     {
       "id": "61e38a75fe",
@@ -28871,6 +28931,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7e82eaeeee",
+      "msgctxt": null,
+      "msgid": "Turn the marker off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मार्कर बंद करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "7e8cd2056d",
       "msgctxt": null,
       "msgid": "Title",
@@ -29185,6 +29258,19 @@
       ],
       "flags": [],
       "msgstr": "इस सुझाव पर पहले ही निर्णय लिया जा चुका है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7facc4f520",
+      "msgctxt": null,
+      "msgid": "Already highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पहले से हाइलाइट है",
       "msgstr_plural": null
     },
     {
@@ -30380,6 +30466,19 @@
       ],
       "flags": [],
       "msgstr": "एक ही संख्या वाले अंक",
+      "msgstr_plural": null
+    },
+    {
+      "id": "857cd56f99",
+      "msgctxt": null,
+      "msgid": "Log in to save highlights",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "हाइलाइट सहेजने के लिए लॉग इन करें",
       "msgstr_plural": null
     },
     {
@@ -32226,6 +32325,19 @@
       ],
       "flags": [],
       "msgstr": "अपलोड किए गए PDF में PDF डेटा नहीं है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8d95301cb8",
+      "msgctxt": null,
+      "msgid": "Turn the marker off (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मार्कर बंद करें (H)",
       "msgstr_plural": null
     },
     {
@@ -35932,6 +36044,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9e29d47d4d",
+      "msgctxt": null,
+      "msgid": "This page is still loading",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह पृष्ठ अभी लोड हो रहा है",
+      "msgstr_plural": null
+    },
+    {
       "id": "9e410a5060",
       "msgctxt": null,
       "msgid": "File version not found.",
@@ -37367,6 +37492,19 @@
       ],
       "flags": [],
       "msgstr": "मान्य उपनाम आवश्यक है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a41cb6425e",
+      "msgctxt": null,
+      "msgid": "Draw a box over a passage",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "किसी अंश पर बॉक्स बनाएँ",
       "msgstr_plural": null
     },
     {
@@ -45953,6 +46091,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "cbb9771cea",
+      "msgctxt": null,
+      "msgid": "Highlight the selected text, or turn the marker on or off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "चुने गए टेक्स्ट को हाइलाइट करें, या मार्कर चालू या बंद करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "cbba13b581",
       "msgctxt": null,
       "msgid": "AI-Assisted Import",
@@ -49292,6 +49443,19 @@
       ],
       "flags": [],
       "msgstr": "इस आइटम की अनुशंसा करने का उपयोगकर्ता द्वारा दिया गया कारण।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d9e58c38d9",
+      "msgctxt": null,
+      "msgid": "Marker: draw a box over a passage to highlight it (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मार्कर: किसी अंश को हाइलाइट करने के लिए उस पर बॉक्स बनाएँ (H)",
       "msgstr_plural": null
     },
     {
@@ -54019,6 +54183,19 @@
       ],
       "flags": [],
       "msgstr": "लिंक कॉपी किया गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f00cee7c29",
+      "msgctxt": null,
+      "msgid": "Highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "हाइलाइट किया गया",
       "msgstr_plural": null
     },
     {

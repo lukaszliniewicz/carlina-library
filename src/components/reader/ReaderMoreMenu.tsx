@@ -186,6 +186,8 @@ export const ReaderMoreMenu = ({
     openingFile,
     onShowShortcuts,
     onShare,
+    onNote,
+    noteDisabled = false,
     formatSwitches = [],
 }: {
     open: boolean;
@@ -204,6 +206,9 @@ export const ReaderMoreMenu = ({
     onShowShortcuts?: () => void;
     /** Share this place; the menu carries the same entries at every width. */
     onShare?: () => void;
+    /** A note on this page, where the marker has its place in the bar. */
+    onNote?: (() => void) | undefined;
+    noteDisabled?: boolean;
     formatSwitches?: readonly ReaderFormatSwitch[];
 }) => {
     const shareToken = useShareToken();
@@ -279,6 +284,14 @@ export const ReaderMoreMenu = ({
             >
                 <div className={sheet ? 'pb-3' : 'py-1.5'}>
                     <SaveRow open={open} itemId={itemId} session={session} loginUrl={loginUrl} />
+                    {onNote && (
+                        <MenuRow
+                            icon="edit-page"
+                            label={__('Add a note here', 'free-library')}
+                            disabled={noteDisabled}
+                            onClick={run(onNote)}
+                        />
+                    )}
                     {onShare && (
                         <MenuRow
                             icon="share"

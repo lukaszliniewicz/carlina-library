@@ -65,9 +65,13 @@ jest.mock('../ReaderPdfEngine', () => {
     };
     return { __esModule: true, default: Engine };
 });
+let mockMarker: unknown = null;
 jest.mock('../ReaderEpubEngine', () => ({
     __esModule: true,
-    default: () => null,
+    default: ({ marker }: { marker: unknown }) => {
+        mockMarker = marker;
+        return null;
+    },
 }));
 jest.mock('../ReaderWorkspaceSidebar', () => {
     const React = jest.requireActual<typeof import('react')>('react');
@@ -460,6 +464,52 @@ test('the offer waits for an answer until somebody reads on, and never again aft
     // Printed page labels that arrive late describe the same place once more.
     act(() => mockMove(at(4)));
     expect(mockToast?.stays).toBe(false);
+});
+
+test('in an EPUB the marker has the place of the note in the phone bar, and the H key turns it on and off', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (query: string) => ({
+            matches: query === '(max-width: 899px)',
+            media: query,
+            onchange: null,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+        }),
+    });
+    const { useReaderPayload } =
+        jest.requireMock<typeof import('../useReaderPayload')>('../useReaderPayload');
+    const payload = useReaderPayload({} as Parameters<typeof useReaderPayload>[0]).payload!;
+    const names = () =>
+        [...host.querySelectorAll('[data-reader-bottom-bar] .grid button')].map(
+            (button) => button.textContent,
+        );
+    await act(async () => root.render(<ReaderView />));
+    expect(names()).toEqual(['Contents', 'Search', 'Bookmark', 'Note', 'Display']);
+    payload.format = 'epub';
+    try {
+        act(() => root.unmount());
+        root = createRoot(host);
+        await act(async () => root.render(<ReaderView />));
+        expect(names()).toEqual(['Contents', 'Search', 'Bookmark', 'Marker', 'Display']);
+        const button = [...host.querySelectorAll('button')].find(
+            ({ textContent }) => textContent === 'Marker',
+        );
+        expect(button?.getAttribute('aria-pressed')).toBe('false');
+        expect(mockMarker).toBeNull();
+        await act(async () => button?.click());
+        expect(button?.getAttribute('aria-pressed')).toBe('true');
+        expect(mockMarker).not.toBeNull();
+        expect(host.querySelector('[data-reader-bottom-bar]')?.textContent).toContain(
+            'Draw a box over a passage',
+        );
+        await act(async () => {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true }));
+        });
+        expect(mockMarker).toBeNull();
+    } finally {
+        payload.format = 'pdf';
+    }
 });
 
 test('the phone bottom bar offers the engine page field with a full touch target', async () => {

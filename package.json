@@ -135,6 +135,7 @@
         "test:lms-network-search-authority": "php tests/lms-network-search-authority-regression.php",
         "test:reader-delivery": "php tests/reader-delivery-regression.php",
         "test:reader-mobile:browser": "node tests/reader-mobile-browser.mjs",
+        "test:reader-marker:browser": "node tests/reader-marker-browser.mjs",
         "test:reader-settings:browser": "node tests/reader-settings-browser.mjs",
         "test:reader-pdf:browser": "node tests/pdf-reader-layout-browser.mjs",
         "test:reader-djvu:browser": "node tests/reader-djvu-browser.mjs",

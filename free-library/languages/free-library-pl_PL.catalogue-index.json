@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "pl_PL",
-  "po_sha256": "5cddbdf4e2b84ae62c748cd642233ebb20a5778522f23199a56bff44b08ea68b",
+  "po_sha256": "8bab8f213545a69b3fec60eb252a340d33f13d520fb487d10ea54574edb8bce3",
   "nplurals": 3,
   "entries": [
     {
@@ -4015,6 +4015,20 @@
       ]
     },
     {
+      "id": "118228820d",
+      "msgctxt": null,
+      "msgid": "Could not remove the highlight.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx",
+        "src/components/reader/useReaderMarker.ts"
+      ],
+      "flags": [],
+      "msgstr": "Nie udało się usunąć zakreślenia.",
+      "msgstr_plural": null
+    },
+    {
       "id": "1188425b37",
       "msgctxt": "translation review",
       "msgid": "Show the picture",
@@ -4654,6 +4668,19 @@
       ],
       "flags": [],
       "msgstr": "Większy tekst",
+      "msgstr_plural": null
+    },
+    {
+      "id": "13ce08699c",
+      "msgctxt": null,
+      "msgid": "Marker",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zakreślacz",
       "msgstr_plural": null
     },
     {
@@ -18321,6 +18348,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5049f43e9a",
+      "msgctxt": null,
+      "msgid": "There is no text in this box",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "W tej ramce nie ma tekstu",
+      "msgstr_plural": null
+    },
+    {
       "id": "504bcd33b6",
       "msgctxt": null,
       "msgid": "The Google authorization expiry is invalid.",
@@ -22108,6 +22148,27 @@
       "flags": [],
       "msgstr": "Nie można zaktualizować udostępniania elementu.",
       "msgstr_plural": null
+    },
+    {
+      "id": "61e32b545e",
+      "msgctxt": null,
+      "msgid": "%d highlight is not saved yet",
+      "msgid_plural": "%d highlights are not saved yet",
+      "comments": [
+        "translators: %d: number of highlights that wait for a connection."
+      ],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d zakreślenie nie jest jeszcze zapisane",
+        "%d zakreślenia nie są jeszcze zapisane",
+        "%d zakreśleń nie jest jeszcze zapisanych"
+      ]
     },
     {
       "id": "61e38a75fe",
@@ -28911,6 +28972,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7e82eaeeee",
+      "msgctxt": null,
+      "msgid": "Turn the marker off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyłącz zakreślacz",
+      "msgstr_plural": null
+    },
+    {
       "id": "7e8cd2056d",
       "msgctxt": null,
       "msgid": "Title",
@@ -29225,6 +29299,19 @@
       ],
       "flags": [],
       "msgstr": "Ta sugestia została już rozstrzygnięta.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7facc4f520",
+      "msgctxt": null,
+      "msgid": "Already highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Już zakreślone",
       "msgstr_plural": null
     },
     {
@@ -30421,6 +30508,19 @@
       ],
       "flags": [],
       "msgstr": "Numery czasopism o tym samym oznaczeniu",
+      "msgstr_plural": null
+    },
+    {
+      "id": "857cd56f99",
+      "msgctxt": null,
+      "msgid": "Log in to save highlights",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zaloguj się, aby zapisywać zakreślenia",
       "msgstr_plural": null
     },
     {
@@ -32268,6 +32368,19 @@
       ],
       "flags": [],
       "msgstr": "Przesłany PDF nie zawiera danych PDF.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8d95301cb8",
+      "msgctxt": null,
+      "msgid": "Turn the marker off (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyłącz zakreślacz (H)",
       "msgstr_plural": null
     },
     {
@@ -35979,6 +36092,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9e29d47d4d",
+      "msgctxt": null,
+      "msgid": "This page is still loading",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ta strona jeszcze się wczytuje",
+      "msgstr_plural": null
+    },
+    {
       "id": "9e410a5060",
       "msgctxt": null,
       "msgid": "File version not found.",
@@ -37418,6 +37544,19 @@
       ],
       "flags": [],
       "msgstr": "Wymagana jest prawidłowa nazwa aliasu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a41cb6425e",
+      "msgctxt": null,
+      "msgid": "Draw a box over a passage",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Narysuj ramkę na fragmencie tekstu",
       "msgstr_plural": null
     },
     {
@@ -46017,6 +46156,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "cbb9771cea",
+      "msgctxt": null,
+      "msgid": "Highlight the selected text, or turn the marker on or off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zakreśl zaznaczony tekst albo włącz lub wyłącz zakreślacz",
+      "msgstr_plural": null
+    },
+    {
       "id": "cbba13b581",
       "msgctxt": null,
       "msgid": "AI-Assisted Import",
@@ -49363,6 +49515,19 @@
       ],
       "flags": [],
       "msgstr": "Powód rekomendacji elementu podany przez użytkownika.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d9e58c38d9",
+      "msgctxt": null,
+      "msgid": "Marker: draw a box over a passage to highlight it (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zakreślacz: narysuj ramkę na fragmencie tekstu, aby go zakreślić (H)",
       "msgstr_plural": null
     },
     {
@@ -54095,6 +54260,19 @@
       ],
       "flags": [],
       "msgstr": "Skopiowano link.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f00cee7c29",
+      "msgctxt": null,
+      "msgid": "Highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zakreślono",
       "msgstr_plural": null
     },
     {

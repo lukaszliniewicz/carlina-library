@@ -839,14 +839,14 @@ msgstr ""
 #: src/components/my-library/readingLabels.ts:12
 #: src/components/my-library/SavedReadingCard.tsx:294
 #: src/components/reader/EpubNotePopover.tsx:36
-#: src/components/reader/ReaderAnnotationPopover.tsx:54
-#: src/components/reader/ReaderAnnotationPopover.tsx:102
+#: src/components/reader/ReaderAnnotationPopover.tsx:57
+#: src/components/reader/ReaderAnnotationPopover.tsx:107
 #: src/components/reader/readerAnnotationPresentation.ts:70
 #: src/components/reader/ReaderNote.tsx:168
 #: src/components/reader/ReaderNotesPanel.tsx:630
 #: src/components/reader/ReaderSelectionToolbar.tsx:285
-#: src/components/reader/ReaderView.tsx:1447
-#: src/components/reader/ReaderView.tsx:1704
+#: src/components/reader/ReaderView.tsx:1510
+#: src/components/reader/ReaderView.tsx:1779
 msgid "Note"
 msgstr ""
 
@@ -1932,14 +1932,14 @@ msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:297
 #: src/components/manage/sources/importWords.ts:11
-#: src/components/reader/ReaderView.tsx:106
+#: src/components/reader/ReaderView.tsx:108
 #: src/components/toc/VersionTocEditor.tsx:36
 #: src/utils/contributorRoles.ts:6
 msgid "Translator"
 msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:298
-#: src/components/reader/ReaderView.tsx:108
+#: src/components/reader/ReaderView.tsx:110
 #: src/components/toc/VersionTocEditor.tsx:37
 #: src/utils/contributorRoles.ts:8
 msgid "Compiler"
@@ -1949,7 +1949,7 @@ msgstr ""
 #: free-library/includes/free-library-first-paint.php:299
 #: free-library/includes/services/class-free-library-invitations.php:73
 #: src/components/invitations/invitationWords.ts:16
-#: src/components/reader/ReaderView.tsx:112
+#: src/components/reader/ReaderView.tsx:114
 #: src/components/toc/VersionTocEditor.tsx:38
 #: src/utils/citation.ts:311
 #: src/utils/contributorRoles.ts:9
@@ -1957,7 +1957,7 @@ msgid "Contributor"
 msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:300
-#: src/components/reader/ReaderView.tsx:110
+#: src/components/reader/ReaderView.tsx:112
 #: src/components/toc/VersionTocEditor.tsx:39
 #: src/utils/contributorRoles.ts:10
 msgid "Corporate author"
@@ -2159,7 +2159,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:251
 #: src/components/reader/ReaderEngineControls.tsx:57
 #: src/components/reader/ReaderEngineControls.tsx:222
-#: src/components/reader/ReaderView.tsx:1121
+#: src/components/reader/ReaderView.tsx:1184
 msgid "Previous page"
 msgstr ""
 
@@ -2167,7 +2167,7 @@ msgstr ""
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
 #: src/components/reader/ReaderEngineControls.tsx:230
-#: src/components/reader/ReaderView.tsx:1120
+#: src/components/reader/ReaderView.tsx:1183
 msgid "Next page"
 msgstr ""
 
@@ -9103,6 +9103,7 @@ msgstr ""
 #: src/components/people/PrivateWorks.tsx:226
 #: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:227
+#: src/components/reader/ReaderMarkerStrip.tsx:15
 #: src/components/reader/ReaderPdfEngine.tsx:1603
 #: src/components/reader/ReaderUnavailable.tsx:57
 #: src/components/reader/useReaderAnnotationActions.ts:398
@@ -9343,7 +9344,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:110
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:160
-#: src/components/reader/ReaderView.tsx:1545
+#: src/components/reader/ReaderView.tsx:1609
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
@@ -9455,7 +9456,7 @@ msgstr ""
 #: src/components/manage/sources/importWords.ts:9
 #: src/components/modals/ArticleSearchModal.tsx:82
 #: src/components/modals/BookSearchModal.tsx:103
-#: src/components/reader/ReaderView.tsx:102
+#: src/components/reader/ReaderView.tsx:104
 #: src/components/ScrollToTop.tsx:70
 #: src/components/toc/VersionTocEditor.tsx:34
 #: src/utils/contributorRoles.ts:4
@@ -9471,7 +9472,7 @@ msgstr ""
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/people/AccountsList.tsx:268
 #: src/components/people/PrivateWorks.tsx:291
-#: src/components/reader/ReaderView.tsx:1182
+#: src/components/reader/ReaderView.tsx:1245
 msgid "Search"
 msgstr ""
 
@@ -9628,7 +9629,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:171
 #: src/components/reader/ReaderNotesPanel.tsx:581
 #: src/components/reader/ReaderSelectionToolbar.tsx:256
-#: src/components/reader/ReaderView.tsx:1457
+#: src/components/reader/ReaderView.tsx:1521
 msgid "Share"
 msgstr ""
 
@@ -9955,7 +9956,7 @@ msgstr ""
 #. translators: %s: PDF page number.
 #. translators: %s: page number in an in-text citation, such as "p. 12".
 #: src/components/contents-entries/EntryParts.tsx:42
-#: src/components/reader/ReaderView.tsx:163
+#: src/components/reader/ReaderView.tsx:165
 #: src/components/toc/ItemTableOfContents.tsx:52
 #: src/utils/citation.ts:747
 #, js-format
@@ -12994,7 +12995,7 @@ msgid "Continue listening"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:225
-#: src/components/reader/ReaderView.tsx:1035
+#: src/components/reader/ReaderView.tsx:1065
 msgid "Listen instead"
 msgstr ""
 
@@ -13383,7 +13384,7 @@ msgstr ""
 
 #: src/components/ItemView.tsx:278
 #: src/components/reader/ReaderShortcutsDialog.tsx:78
-#: src/components/reader/ReaderView.tsx:1682
+#: src/components/reader/ReaderView.tsx:1755
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:56
 #: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
@@ -18360,7 +18361,7 @@ msgid "Subtitle"
 msgstr ""
 
 #: src/components/manage/sources/importWords.ts:10
-#: src/components/reader/ReaderView.tsx:104
+#: src/components/reader/ReaderView.tsx:106
 #: src/components/toc/VersionTocEditor.tsx:35
 #: src/utils/contributorRoles.ts:5
 msgid "Editor"
@@ -21209,8 +21210,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1470
-#: src/components/reader/ReaderView.tsx:1715
+#: src/components/reader/ReaderView.tsx:1534
+#: src/components/reader/ReaderView.tsx:1791
 msgid "Display"
 msgstr ""
 
@@ -22375,7 +22376,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1197
+#: src/components/reader/ReaderView.tsx:1260
 msgid "Bookmark"
 msgstr ""
 
@@ -22539,12 +22540,13 @@ msgid "Hide details"
 msgstr ""
 
 #: src/components/my-library/SavedReadingActions.tsx:67
-#: src/components/reader/ReaderAnnotationPopover.tsx:122
+#: src/components/reader/ReaderAnnotationPopover.tsx:127
 #: src/components/reader/ReaderNotesPanel.tsx:540
 msgid "Edit note"
 msgstr ""
 
 #: src/components/my-library/SavedReadingActions.tsx:67
+#: src/components/reader/ReaderMarkerStrip.tsx:23
 msgid "Add note"
 msgstr ""
 
@@ -22587,7 +22589,7 @@ msgid "Saved reading note"
 msgstr ""
 
 #: src/components/my-library/SavedReadingCard.tsx:325
-#: src/components/reader/ReaderAnnotationPopover.tsx:103
+#: src/components/reader/ReaderAnnotationPopover.tsx:108
 #: src/components/reader/ReaderNote.tsx:169
 #: src/components/reader/ReaderNotesPanel.tsx:631
 #: src/components/reader/ReaderNotesPanel.tsx:889
@@ -22720,7 +22722,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceSidebar.tsx:154
 #: src/components/my-library/WorkspaceSidebar.tsx:192
 #: src/components/Navigation.tsx:39
-#: src/components/reader/ReaderView.tsx:955
+#: src/components/reader/ReaderView.tsx:985
 #: src/components/ScrollToTop.tsx:78
 msgid "My Library"
 msgstr ""
@@ -22784,6 +22786,7 @@ msgid "Could not delete the saved reading items."
 msgstr ""
 
 #: src/components/MyLibrary.tsx:995
+#: src/components/reader/ReaderMarkerStrip.tsx:26
 #: src/components/reader/useReaderAnnotationActions.ts:505
 #: src/components/reader/useReaderAnnotationActions.ts:578
 msgid "Undo"
@@ -23984,17 +23987,17 @@ msgstr ""
 msgid "Darkens faint print on this screen. The file is unchanged."
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:54
+#: src/components/reader/ReaderAnnotationPopover.tsx:57
 msgid "Highlight"
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:101
+#: src/components/reader/ReaderAnnotationPopover.tsx:106
 #: src/components/reader/ReaderNotesPanel.tsx:629
 #: src/components/reader/ReaderSelectionToolbar.tsx:225
 msgid "Write a note"
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:129
+#: src/components/reader/ReaderAnnotationPopover.tsx:134
 msgid "Show in My notes"
 msgstr ""
 
@@ -24108,8 +24111,8 @@ msgstr ""
 
 #: src/components/reader/ReaderDisplayPanel.tsx:467
 #: src/components/reader/ReaderShortcutsDialog.tsx:77
-#: src/components/reader/ReaderView.tsx:1480
-#: src/components/reader/ReaderView.tsx:1485
+#: src/components/reader/ReaderView.tsx:1544
+#: src/components/reader/ReaderView.tsx:1549
 msgid "Full screen"
 msgstr ""
 
@@ -24164,53 +24167,53 @@ msgstr ""
 msgid "Zoom in"
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:261
+#: src/components/reader/ReaderEpubEngine.tsx:267
 msgid "Unable to load the EPUB reader."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:360
+#: src/components/reader/ReaderEpubEngine.tsx:368
 msgid "This font could not be loaded. Your previous font is still in use. Please try again."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:514
+#: src/components/reader/ReaderEpubEngine.tsx:522
 msgid "Unable to load this book."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:515
+#: src/components/reader/ReaderEpubEngine.tsx:523
 msgid "Unable to load this EPUB."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:534
+#: src/components/reader/ReaderEpubEngine.tsx:542
 msgid "Unable to initialize the EPUB reader."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:646
+#: src/components/reader/ReaderEpubEngine.tsx:654
 msgid "This font could not be loaded. Please choose another font."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:982
+#: src/components/reader/ReaderEpubEngine.tsx:1010
 msgid "This book has copy protection. It opens only on a Kindle, or in the Kindle app of the person who bought it."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1018
+#: src/components/reader/ReaderEpubEngine.tsx:1046
 msgid "The selected reading position could not be opened."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1116
+#: src/components/reader/ReaderEpubEngine.tsx:1144
 msgid "Unable to restore this reading position. Please choose a section from the contents."
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1344
+#: src/components/reader/ReaderEpubEngine.tsx:1372
 msgid "EPUB reader controls"
 msgstr ""
 
 #. translators: %d: downloaded percentage.
-#: src/components/reader/ReaderEpubEngine.tsx:1416
+#: src/components/reader/ReaderEpubEngine.tsx:1444
 #, js-format
 msgid "Loading book… %d%%"
 msgstr ""
 
-#: src/components/reader/ReaderEpubEngine.tsx:1421
+#: src/components/reader/ReaderEpubEngine.tsx:1449
 msgid "Opening book…"
 msgstr ""
 
@@ -24237,6 +24240,56 @@ msgstr ""
 msgid "Primary"
 msgstr ""
 
+#: src/components/reader/ReaderMarkerStrip.tsx:20
+msgid "Highlighted"
+msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:31
+#: src/components/reader/useReaderMarker.ts:110
+msgid "Could not remove the highlight."
+msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:38
+#: src/components/reader/useReaderAnnotationActions.ts:392
+msgid "Couldn't save your highlight."
+msgstr ""
+
+#. translators: %d: number of highlights that wait for a connection.
+#: src/components/reader/ReaderMarkerStrip.tsx:41
+#, js-format
+msgid "%d highlight is not saved yet"
+msgid_plural "%d highlights are not saved yet"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:53
+msgid "Already highlighted"
+msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:55
+msgid "This page is still loading"
+msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:56
+msgid "There is no text in this box"
+msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:57
+msgid "Draw a box over a passage"
+msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:92
+msgid "Turn the marker off"
+msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:92
+#: src/components/reader/ReaderPdfEngine.tsx:1280
+#: src/components/reader/ReaderPopover.tsx:273
+#: src/components/ui/ReaderToast.tsx:102
+#: src/components/ui/ReaderToast.tsx:103
+msgid "Dismiss"
+msgstr ""
+
 #: src/components/reader/ReaderMoreMenu.tsx:128
 msgid "Log in to save books"
 msgstr ""
@@ -24245,59 +24298,64 @@ msgstr ""
 msgid "Checking My Books…"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:228
+#: src/components/reader/ReaderMoreMenu.tsx:233
 msgid "Retry loading related editions"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:238
+#: src/components/reader/ReaderMoreMenu.tsx:243
 msgid "Also in"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:260
-#: src/components/reader/ReaderMoreMenu.tsx:329
+#: src/components/reader/ReaderMoreMenu.tsx:265
+#: src/components/reader/ReaderMoreMenu.tsx:342
 msgid "Languages and editions"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:274
-#: src/components/reader/ReaderView.tsx:1335
-#: src/components/reader/ReaderView.tsx:1336
-#: src/components/reader/ReaderView.tsx:1500
-#: src/components/reader/ReaderView.tsx:1501
+#: src/components/reader/ReaderMoreMenu.tsx:279
+#: src/components/reader/ReaderView.tsx:1398
+#: src/components/reader/ReaderView.tsx:1399
+#: src/components/reader/ReaderView.tsx:1564
+#: src/components/reader/ReaderView.tsx:1565
 msgid "More"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:285
-#: src/components/reader/ReaderView.tsx:1453
+#: src/components/reader/ReaderMoreMenu.tsx:290
+#: src/components/reader/ReaderShortcutsDialog.tsx:84
+msgid "Add a note here"
+msgstr ""
+
+#: src/components/reader/ReaderMoreMenu.tsx:298
+#: src/components/reader/ReaderView.tsx:1517
 msgid "Share this place"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:291
+#: src/components/reader/ReaderMoreMenu.tsx:304
 #: src/components/reader/ReaderNotesPanel.tsx:564
 msgid "Copy citation"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:306
+#: src/components/reader/ReaderMoreMenu.tsx:319
 msgid "Opening the file…"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:307
+#: src/components/reader/ReaderMoreMenu.tsx:320
 msgid "Open the file"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:315
-#: src/components/reader/ReaderShortcutsDialog.tsx:89
+#: src/components/reader/ReaderMoreMenu.tsx:328
+#: src/components/reader/ReaderShortcutsDialog.tsx:94
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:336
+#: src/components/reader/ReaderMoreMenu.tsx:349
 msgid "Related to"
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:339
+#: src/components/reader/ReaderMoreMenu.tsx:352
 msgid "Choose an edition to view its details and available formats. Your reading position stays with this copy."
 msgstr ""
 
-#: src/components/reader/ReaderMoreMenu.tsx:354
+#: src/components/reader/ReaderMoreMenu.tsx:367
 msgid "Back to this catalogue record"
 msgstr ""
 
@@ -24469,13 +24527,6 @@ msgstr ""
 msgid "The selected reading position is outside this PDF. It opened at the last page."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1280
-#: src/components/reader/ReaderPopover.tsx:273
-#: src/components/ui/ReaderToast.tsx:102
-#: src/components/ui/ReaderToast.tsx:103
-msgid "Dismiss"
-msgstr ""
-
 #: src/components/reader/ReaderPdfEngine.tsx:1568
 msgid "Loading page..."
 msgstr ""
@@ -24579,23 +24630,23 @@ msgstr ""
 msgid "Bookmark this place"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:84
-msgid "Add a note here"
-msgstr ""
-
-#: src/components/reader/ReaderShortcutsDialog.tsx:85
+#: src/components/reader/ReaderShortcutsDialog.tsx:88
 msgid "Highlight the selected text"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:86
+#: src/components/reader/ReaderShortcutsDialog.tsx:89
+msgid "Highlight the selected text, or turn the marker on or off"
+msgstr ""
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:91
 msgid "This list"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:105
+#: src/components/reader/ReaderShortcutsDialog.tsx:110
 msgid "Use single keys too"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:109
+#: src/components/reader/ReaderShortcutsDialog.tsx:114
 msgid "Switch them off if you dictate, or if letters you type by accident get in the way."
 msgstr ""
 
@@ -24607,143 +24658,160 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:685
+#: src/components/reader/ReaderView.tsx:714
 msgid "Could not save reading progress. It will retry when you reconnect or continue reading."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:774
+#: src/components/reader/ReaderView.tsx:803
 msgid "Could not copy the citation."
 msgstr ""
 
 #. translators: %s: page number.
-#: src/components/reader/ReaderView.tsx:781
+#: src/components/reader/ReaderView.tsx:810
 #, js-format
 msgid "Citation copied with page %s and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:785
+#: src/components/reader/ReaderView.tsx:814
 msgid "Citation copied with the chapter and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:790
+#: src/components/reader/ReaderView.tsx:819
 msgid "Citation copied with the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:791
+#: src/components/reader/ReaderView.tsx:820
 msgid "Citation copied"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:862
+#: src/components/reader/ReaderView.tsx:892
 #: src/index.tsx:209
 msgid "Loading reader..."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:867
+#: src/components/reader/ReaderView.tsx:897
 msgid "Reader data was not available."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:952
+#: src/components/reader/ReaderView.tsx:982
 msgid "Back to My Library"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:953
+#: src/components/reader/ReaderView.tsx:983
 msgid "Back to the book page"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:956
+#: src/components/reader/ReaderView.tsx:986
 msgid "Book page"
 msgstr ""
 
 #. translators: %s: another reading copy, such as "PDF · Deutsch".
-#: src/components/reader/ReaderView.tsx:1026
+#: src/components/reader/ReaderView.tsx:1056
 #, js-format
 msgid "Switch to %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1054
+#: src/components/reader/ReaderView.tsx:1084
 msgid "Bookmarks are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1056
+#: src/components/reader/ReaderView.tsx:1086
 msgid "Log in to save bookmarks"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1058
+#: src/components/reader/ReaderView.tsx:1088
 msgid "Remove this bookmark (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1059
+#: src/components/reader/ReaderView.tsx:1089
 msgid "Bookmark this place (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1061
+#: src/components/reader/ReaderView.tsx:1091
+#: src/components/reader/ReaderView.tsx:1102
 msgid "Saved notes are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1063
+#: src/components/reader/ReaderView.tsx:1093
 msgid "Log in to save notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1064
+#: src/components/reader/ReaderView.tsx:1094
 msgid "Add a note here (N)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1142
-#: src/components/reader/ReaderView.tsx:1143
-#: src/components/reader/ReaderView.tsx:1156
+#: src/components/reader/ReaderView.tsx:1104
+msgid "Log in to save highlights"
+msgstr ""
+
+#: src/components/reader/ReaderView.tsx:1106
+msgid "Turn the marker off (H)"
+msgstr ""
+
+#: src/components/reader/ReaderView.tsx:1107
+msgid "Marker: draw a box over a passage to highlight it (H)"
+msgstr ""
+
+#: src/components/reader/ReaderView.tsx:1119
+msgid "Marker"
+msgstr ""
+
+#: src/components/reader/ReaderView.tsx:1205
+#: src/components/reader/ReaderView.tsx:1206
+#: src/components/reader/ReaderView.tsx:1219
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1196
+#: src/components/reader/ReaderView.tsx:1259
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1245
+#: src/components/reader/ReaderView.tsx:1308
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1258
+#: src/components/reader/ReaderView.tsx:1321
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1269
+#: src/components/reader/ReaderView.tsx:1332
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1374
+#: src/components/reader/ReaderView.tsx:1437
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:67
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:168
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:246
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1375
+#: src/components/reader/ReaderView.tsx:1438
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1388
+#: src/components/reader/ReaderView.tsx:1451
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1391
-#: src/components/reader/ReaderView.tsx:1401
+#: src/components/reader/ReaderView.tsx:1454
+#: src/components/reader/ReaderView.tsx:1464
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1466
+#: src/components/reader/ReaderView.tsx:1530
 msgid "Display: theme, page and text (D)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1479
-#: src/components/reader/ReaderView.tsx:1484
+#: src/components/reader/ReaderView.tsx:1543
+#: src/components/reader/ReaderView.tsx:1548
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1540
+#: src/components/reader/ReaderView.tsx:1604
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1626
+#: src/components/reader/ReaderView.tsx:1687
 msgid "Reader controls"
 msgstr ""
 
@@ -24757,10 +24825,6 @@ msgstr ""
 
 #: src/components/reader/useReaderAnnotationActions.ts:390
 msgid "Couldn't save your bookmark."
-msgstr ""
-
-#: src/components/reader/useReaderAnnotationActions.ts:392
-msgid "Couldn't save your highlight."
 msgstr ""
 
 #: src/components/reader/useReaderAnnotationActions.ts:394

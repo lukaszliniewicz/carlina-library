@@ -26579,3 +26579,60 @@ msgstr "सहमत होकर भेजें"
 #: free-library/includes/services/class-free-library-speech-service.php:531
 msgid "The speech service had an error."
 msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:20
+msgid "Highlighted"
+msgstr "हाइलाइट किया गया"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:31
+#: src/components/reader/useReaderMarker.ts:110
+msgid "Could not remove the highlight."
+msgstr "हाइलाइट हटाया नहीं जा सका।"
+
+#. translators: %d: number of highlights that wait for a connection.
+#: src/components/reader/ReaderMarkerStrip.tsx:41
+#, js-format
+msgid "%d highlight is not saved yet"
+msgid_plural "%d highlights are not saved yet"
+msgstr[0] "%d हाइलाइट अभी सहेजा नहीं गया है"
+msgstr[1] "%d हाइलाइट अभी सहेजे नहीं गए हैं"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:53
+msgid "Already highlighted"
+msgstr "पहले से हाइलाइट है"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:55
+msgid "This page is still loading"
+msgstr "यह पृष्ठ अभी लोड हो रहा है"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:56
+msgid "There is no text in this box"
+msgstr "इस बॉक्स में कोई टेक्स्ट नहीं है"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:57
+msgid "Draw a box over a passage"
+msgstr "किसी अंश पर बॉक्स बनाएँ"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:92
+msgid "Turn the marker off"
+msgstr "मार्कर बंद करें"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:89
+msgid "Highlight the selected text, or turn the marker on or off"
+msgstr "चुने गए टेक्स्ट को हाइलाइट करें, या मार्कर चालू या बंद करें"
+
+#: src/components/reader/ReaderView.tsx:1104
+msgid "Log in to save highlights"
+msgstr "हाइलाइट सहेजने के लिए लॉग इन करें"
+
+#: src/components/reader/ReaderView.tsx:1106
+msgid "Turn the marker off (H)"
+msgstr "मार्कर बंद करें (H)"
+
+#: src/components/reader/ReaderView.tsx:1107
+msgid "Marker: draw a box over a passage to highlight it (H)"
+msgstr "मार्कर: किसी अंश को हाइलाइट करने के लिए उस पर बॉक्स बनाएँ (H)"
+
+#: src/components/reader/ReaderView.tsx:1119
+msgid "Marker"
+msgstr "मार्कर"

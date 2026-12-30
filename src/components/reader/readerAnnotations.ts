@@ -1,6 +1,10 @@
 import apiFetch from '@wordpress/api-fetch';
 import { shareTokenHeaders } from '../../hooks/useShareToken';
-import { readReadingAnnotations, ReadingAnnotation } from '../../services/readingRecords';
+import {
+    readReadingAnnotation,
+    readReadingAnnotations,
+    ReadingAnnotation,
+} from '../../services/readingRecords';
 
 export interface ReaderAnnotation extends ReadingAnnotation {
     user_id: number;
@@ -8,6 +12,23 @@ export interface ReaderAnnotation extends ReadingAnnotation {
 }
 
 export class ReaderAnnotationsLimitError extends Error {}
+
+/** One annotation as the server gives it back: only when it is this person's, in this very file. */
+export const admitReaderAnnotation = (
+    value: unknown,
+    expected: { userId: number; itemId: number; versionId: number; format: string },
+): ReaderAnnotation => {
+    const row = readReadingAnnotation(value);
+    if (
+        row.user_id !== expected.userId ||
+        row.item_id !== expected.itemId ||
+        row.version_id !== expected.versionId ||
+        row.format !== expected.format ||
+        (row.item !== undefined && row.item.id !== expected.itemId)
+    )
+        throw new Error('Invalid annotation acknowledgement.');
+    return { ...row, user_id: row.user_id, item_id: row.item_id };
+};
 
 const PAGE_SIZE = 100;
 const MAX_ROWS = 5000;

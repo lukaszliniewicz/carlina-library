@@ -12,6 +12,8 @@ interface ReaderAnnotationPopoverProps {
     anchor: HTMLElement | null;
     stageRef?: RefObject<HTMLElement | null>;
     isSaving: boolean;
+    /** Opened to write its note at once. */
+    startsEditing?: boolean;
     onClose: () => void;
     /** Whoever puts another highlight here asks this first. */
     guard?: ReturnType<typeof useReaderNoteDismissGuard>;
@@ -34,13 +36,14 @@ const ReaderAnnotationPopoverContent = ({
     anchor,
     stageRef,
     isSaving,
+    startsEditing = false,
     onClose,
     guard,
     onUnsaved,
     onSaveNote,
     onShowInMyNotes,
 }: ReaderAnnotationPopoverProps) => {
-    const [editing, setEditing] = useState(false);
+    const [editing, setEditing] = useState(startsEditing);
     const [draft, setDraft] = useState(annotation.note || '');
     const { changed, capture } = useReaderAnnotationDraft();
     const ownGuard = useReaderNoteDismissGuard();
@@ -56,13 +59,15 @@ const ReaderAnnotationPopoverContent = ({
         dismissWithGuard(onClose);
     };
 
+    // Whoever came only to write goes back to the page.
+    const endEditing = () => (startsEditing ? onClose() : setEditing(false));
     const save = () => {
         const isDraftCurrent = capture();
         // The write path already shows its retry toast and rethrows; the
         // popover has nothing left to do with the failure.
         void onSaveNote(annotation.id, draft, isDraftCurrent)
             .then((saved) => {
-                if (saved && isDraftCurrent()) setEditing(false);
+                if (saved && isDraftCurrent()) endEditing();
             })
             .catch(() => undefined);
     };
@@ -94,7 +99,7 @@ const ReaderAnnotationPopoverContent = ({
                             setDraft(value);
                         }}
                         onSubmit={save}
-                        onCancel={() => setEditing(false)}
+                        onCancel={endEditing}
                         isSaving={isSaving}
                         allowEmpty
                         focusOnMount

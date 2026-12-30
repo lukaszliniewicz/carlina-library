@@ -69,8 +69,10 @@ import { useReaderDetailsDismissal } from './useReaderDismissal';
 import { useReaderNotesDraft } from './ReaderNotesPanel';
 import ReaderSelectionToolbar from './ReaderSelectionToolbar';
 import { ReaderAnnotationPopover } from './ReaderAnnotationPopover';
+import { ReaderMarkerStatus, ReaderMarkerStrip } from './ReaderMarkerStrip';
+import { useReaderMarker } from './useReaderMarker';
 import { useReaderNoteDismissGuard } from './ReaderNoteDismiss';
-import { ALargeSmall, Maximize, Minimize, PanelLeft, Undo2 } from 'lucide-react';
+import { ALargeSmall, Highlighter, Maximize, Minimize, PanelLeft, Undo2 } from 'lucide-react';
 import Icon from '../Icon';
 import { ReaderLoading } from './ReaderLoading';
 import { readRecordings } from '../listen/listeningPayload';
@@ -89,7 +91,7 @@ import { ReaderPageField } from './ReaderEngineControls';
 import { ReaderMoreMenu, type ReaderFormatSwitch } from './ReaderMoreMenu';
 import { ReaderToast } from '../ui/ReaderToast';
 import { ReaderShortcutsDialog } from './ReaderShortcutsDialog';
-import { readerChapterFor, readerPlaceDetail } from './readerPlace';
+import { readerChapterFor, readerPlaceDetail, withReaderPlaceChapter } from './readerPlace';
 import { isReaderLocationMove } from './readerLocationChange';
 import { appPlaceOffer } from './readerAppPlace';
 import { getReaderNotePlainText } from './readerNoteText';
@@ -311,6 +313,7 @@ const ReaderView = () => {
     const [annotationPopover, setAnnotationPopover] = useState<{
         id: number;
         anchor: HTMLElement | null;
+        startsEditing?: boolean;
     } | null>(null);
     const popoverNote = useReaderNoteDismissGuard();
     const isPopoverNoteUnsaved = useRef(false);
@@ -587,6 +590,7 @@ const ReaderView = () => {
         handleUpdateBookmarkCitation,
         handleUpdateBookmarkTags,
         handleCreateSelectionAnnotation,
+        forgetAnnotation,
         toast,
         dismissToast,
         resetToast,
@@ -649,6 +653,31 @@ const ReaderView = () => {
         deepLinkActions: deepLinkActionsRef,
         readerShellRef,
     });
+
+    // PDF and DjVu follow. Until then their bar keeps the note where it was.
+    const canMark = payload?.format === 'epub';
+    const marker = useReaderMarker({
+        owner: payloadOwner,
+        payload,
+        session: readerSession,
+        shareToken,
+        enabled: canPersistReadingState && canMark,
+        saved: visibleSelectionAnnotations,
+        withChapter: (locator) => withReaderPlaceChapter(locator, chapterOf(locator)),
+        setSaved: setSelectionAnnotations,
+        remove: removeAnnotation,
+        forget: forgetAnnotation,
+        writeNote: ({ id }) => setAnnotationPopover({ id, anchor: null, startsEditing: true }),
+    });
+    const poppedAnnotation = visibleSelectionAnnotations.find(
+        ({ id }) => id === annotationPopover?.id,
+    );
+    const focusStage = () => readerStageRef.current?.focus({ preventScroll: true });
+    const toggleMarker = () => {
+        if (pendingTextSelection) handleCancelPendingTextSelection();
+        setShowCentreHint(false);
+        marker.toggle();
+    };
 
     useLayoutEffect(() => {
         lastLocationRef.current = null;
@@ -843,9 +872,10 @@ const ReaderView = () => {
             g: goToPageField,
             h:
                 canPersistReadingState &&
-                pendingTextSelection !== null &&
-                !isSavingSelection &&
-                (() => void handleCreateSelectionAnnotation('').catch(() => undefined)),
+                (pendingTextSelection
+                    ? !isSavingSelection &&
+                      (() => void handleCreateSelectionAnnotation('').catch(() => undefined))
+                    : canMark && toggleMarker),
             m: () => toggleSidebarTab('annotations'),
             n:
                 canPersistReadingState &&
@@ -1068,6 +1098,27 @@ const ReaderView = () => {
     const noteDisabled =
         workingPreview ||
         (!signedOut && (!canPersistReadingState || !currentLocation || isSavingLocationNote));
+    const markerTitle = workingPreview
+        ? __('Saved notes are available after course publication', 'free-library')
+        : signedOut
+          ? __('Log in to save highlights', 'free-library')
+          : marker.isOn
+            ? __('Turn the marker off (H)', 'free-library')
+            : __('Marker: draw a box over a passage to highlight it (H)', 'free-library');
+    const markerButton = (className: (active: boolean) => string, icon: string) =>
+        canMark && (
+            <button
+                type="button"
+                onClick={signedOut ? goToLogin : toggleMarker}
+                disabled={workingPreview || (!signedOut && !canPersistReadingState)}
+                aria-pressed={signedOut ? undefined : marker.isOn}
+                title={markerTitle}
+                className={className(marker.isOn)}
+            >
+                <Icon name={Highlighter} className={icon} />
+                <span>{__('Marker', 'free-library')}</span>
+            </button>
+        );
     const onBookmark = signedOut ? goToLogin : handleToggleBookmark;
     const onNote = signedOut ? goToLogin : handleStartLocationNote;
     const placeChapter = currentLocation
@@ -1099,6 +1150,18 @@ const ReaderView = () => {
         readerChromeHidden || (isCompactViewport && Boolean(pendingTextSelection));
     // Manual mode hidden: the bars leave the layout altogether, not just fade.
     const readerBarsLayoutHidden = isManualControls && !readerControlsVisible;
+    // On phones it stands in the bar while that is there. On wide screens the button shows that the marker is on.
+    const hasMarkerNews = marker.isOn || marker.trouble !== null;
+    const isMarkerInBar = hasMarkerNews && isCompactViewport && !readerToolbarHidden;
+    const isMarkerFloating =
+        hasMarkerNews &&
+        !isMarkerInBar &&
+        // Its "Add note" would take the place of a note that is being typed.
+        !poppedAnnotation &&
+        (isCompactViewport ||
+            readerChromeHidden ||
+            marker.news !== null ||
+            marker.trouble !== null);
     const headerButton = (active = false) =>
         `inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium leading-none disabled:cursor-not-allowed disabled:opacity-45 ${
             active ? 'fl-bg-selection fl-text-link' : 'fl-text-text hover:fl-bg-sunken'
@@ -1446,6 +1509,7 @@ const ReaderView = () => {
                             <Icon name="edit-page" className="h-4 w-4" />
                             <span>{__('Note', 'free-library')}</span>
                         </button>
+                        {markerButton(headerButton, 'h-4 w-4')}
                         <button
                             type="button"
                             onClick={shareCurrentPlace}
@@ -1574,6 +1638,8 @@ const ReaderView = () => {
                             />
                         ) : (
                             <EpubReader
+                                // A note that is being written has the page to itself.
+                                marker={poppedAnnotation ? null : marker.marker}
                                 storedFormat={payload.version.stored_format}
                                 place={place}
                                 onRememberPosition={rememberPosition}
@@ -1602,25 +1668,20 @@ const ReaderView = () => {
                     </ReaderDisplayContext.Provider>
                 </main>
             </div>
-            {annotationPopover &&
-                (() => {
-                    const annotation = visibleSelectionAnnotations.find(
-                        (row) => row.id === annotationPopover.id,
-                    );
-                    return annotation ? (
-                        <ReaderAnnotationPopover
-                            annotation={annotation}
-                            anchor={annotationPopover.anchor}
-                            stageRef={readerStageRef}
-                            isSaving={busyAnnotationIds.includes(annotation.id)}
-                            onClose={() => setAnnotationPopover(null)}
-                            guard={popoverNote}
-                            onUnsaved={notePopoverUnsaved}
-                            onSaveNote={handleUpdateBookmarkNote}
-                            onShowInMyNotes={handleShowAnnotationInMyNotes}
-                        />
-                    ) : null;
-                })()}
+            {annotationPopover && poppedAnnotation && (
+                <ReaderAnnotationPopover
+                    annotation={poppedAnnotation}
+                    anchor={annotationPopover.anchor}
+                    stageRef={readerStageRef}
+                    isSaving={busyAnnotationIds.includes(poppedAnnotation.id)}
+                    startsEditing={annotationPopover.startsEditing === true}
+                    onClose={() => setAnnotationPopover(null)}
+                    guard={popoverNote}
+                    onUnsaved={notePopoverUnsaved}
+                    onSaveNote={handleUpdateBookmarkNote}
+                    onShowInMyNotes={handleShowAnnotationInMyNotes}
+                />
+            )}
             {isCompactViewport && (
                 <nav
                     aria-label={__('Reader controls', 'free-library')}
@@ -1639,21 +1700,33 @@ const ReaderView = () => {
                           : {})}
                 >
                     <div className="relative flex items-center gap-1 px-1 pb-1 pt-0.5">
-                        {pagerArrow('left')}
-                        <p
-                            className="m-0 min-w-0 flex-1 truncate text-center text-xs leading-snug fl-text-text"
-                            aria-live="polite"
-                        >
-                            {place.chapter && (
-                                <span className="font-semibold">{place.chapter}</span>
-                            )}
-                            {place.chapter && place.detail && (
-                                <span className="fl-text-muted"> · </span>
-                            )}
-                            {place.detail && <span className="fl-text-muted">{place.detail}</span>}
-                        </p>
-                        {pagerArrow('right')}
-                        {pager?.page && <ReaderPageField {...pager.page} touch />}
+                        {isMarkerInBar ? (
+                            <ReaderMarkerStrip
+                                marker={marker}
+                                floating={false}
+                                onLeave={focusStage}
+                            />
+                        ) : (
+                            <>
+                                {pagerArrow('left')}
+                                <p
+                                    className="m-0 min-w-0 flex-1 truncate text-center text-xs leading-snug fl-text-text"
+                                    aria-live="polite"
+                                >
+                                    {place.chapter && (
+                                        <span className="font-semibold">{place.chapter}</span>
+                                    )}
+                                    {place.chapter && place.detail && (
+                                        <span className="fl-text-muted"> · </span>
+                                    )}
+                                    {place.detail && (
+                                        <span className="fl-text-muted">{place.detail}</span>
+                                    )}
+                                </p>
+                                {pagerArrow('right')}
+                                {pager?.page && <ReaderPageField {...pager.page} touch />}
+                            </>
+                        )}
                         <span
                             aria-hidden="true"
                             data-reader-bottom-progress=""
@@ -1693,16 +1766,19 @@ const ReaderView = () => {
                             {bookmarkIcon('h-5 w-5')}
                             <span>{bookmarkLabel}</span>
                         </button>
-                        <button
-                            type="button"
-                            onClick={onNote}
-                            disabled={noteDisabled}
-                            title={noteTitle}
-                            className={barButton(currentLocationNotePending)}
-                        >
-                            <Icon name="edit-page" className="h-5 w-5" />
-                            <span>{__('Note', 'free-library')}</span>
-                        </button>
+                        {/* Five places: with the marker here, the note is in the More menu. */}
+                        {markerButton(barButton, 'h-5 w-5') || (
+                            <button
+                                type="button"
+                                onClick={onNote}
+                                disabled={noteDisabled}
+                                title={noteTitle}
+                                className={barButton(currentLocationNotePending)}
+                            >
+                                <Icon name="edit-page" className="h-5 w-5" />
+                                <span>{__('Note', 'free-library')}</span>
+                            </button>
+                        )}
                         <button
                             ref={displayTriggerRef}
                             type="button"
@@ -1750,6 +1826,8 @@ const ReaderView = () => {
                 onOpenFile={handleOpenAsset}
                 openingFile={isOpeningAsset}
                 onShare={shareCurrentPlace}
+                onNote={canMark && isCompactViewport ? onNote : undefined}
+                noteDisabled={noteDisabled}
                 formatSwitches={formatSwitches}
                 onShowShortcuts={() => setShortcutsOpen(true)}
             />
@@ -1758,6 +1836,10 @@ const ReaderView = () => {
                 onClose={() => setShortcutsOpen(false)}
                 format={payload.format}
             />
+            {canMark && <ReaderMarkerStatus marker={marker} />}
+            {isMarkerFloating && (
+                <ReaderMarkerStrip marker={marker} floating onLeave={focusStage} />
+            )}
             {bookSearch}
             <ReaderToast
                 toast={toast ?? appOffer}

@@ -26579,3 +26579,60 @@ msgstr "Elfogadom és elküldöm"
 #: free-library/includes/services/class-free-library-speech-service.php:531
 msgid "The speech service had an error."
 msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:20
+msgid "Highlighted"
+msgstr "Kiemelve"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:31
+#: src/components/reader/useReaderMarker.ts:110
+msgid "Could not remove the highlight."
+msgstr "Nem sikerült eltávolítani a szövegkiemelést."
+
+#. translators: %d: number of highlights that wait for a connection.
+#: src/components/reader/ReaderMarkerStrip.tsx:41
+#, js-format
+msgid "%d highlight is not saved yet"
+msgid_plural "%d highlights are not saved yet"
+msgstr[0] "%d szövegkiemelés még nincs mentve"
+msgstr[1] "%d szövegkiemelés még nincs mentve"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:53
+msgid "Already highlighted"
+msgstr "Már ki van emelve"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:55
+msgid "This page is still loading"
+msgstr "Ez az oldal még töltődik"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:56
+msgid "There is no text in this box"
+msgstr "Ebben a keretben nincs szöveg"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:57
+msgid "Draw a box over a passage"
+msgstr "Rajzoljon keretet egy szövegrészre"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:92
+msgid "Turn the marker off"
+msgstr "A kiemelő kikapcsolása"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:89
+msgid "Highlight the selected text, or turn the marker on or off"
+msgstr "A kijelölt szöveg kiemelése, vagy a kiemelő be- és kikapcsolása"
+
+#: src/components/reader/ReaderView.tsx:1104
+msgid "Log in to save highlights"
+msgstr "Bejelentkezés a szövegkiemelések mentéséhez"
+
+#: src/components/reader/ReaderView.tsx:1106
+msgid "Turn the marker off (H)"
+msgstr "A kiemelő kikapcsolása (H)"
+
+#: src/components/reader/ReaderView.tsx:1107
+msgid "Marker: draw a box over a passage to highlight it (H)"
+msgstr "Kiemelő: rajzoljon keretet egy szövegrészre a kiemeléséhez (H)"
+
+#: src/components/reader/ReaderView.tsx:1119
+msgid "Marker"
+msgstr "Kiemelő"

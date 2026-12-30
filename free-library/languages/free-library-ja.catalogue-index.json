@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "ja",
-  "po_sha256": "590327d2ce27cbbeb3b4cc966e7bd7abc92d8f6702874c22ac791485b3b42bea",
+  "po_sha256": "27388b45bf58124e8fc1f5385b2cbaa67a49a62ed80b956b525939fa572fc499",
   "nplurals": 1,
   "entries": [
     {
@@ -4007,6 +4007,20 @@
       ]
     },
     {
+      "id": "118228820d",
+      "msgctxt": null,
+      "msgid": "Could not remove the highlight.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx",
+        "src/components/reader/useReaderMarker.ts"
+      ],
+      "flags": [],
+      "msgstr": "ハイライトを削除できませんでした。",
+      "msgstr_plural": null
+    },
+    {
       "id": "1188425b37",
       "msgctxt": "translation review",
       "msgid": "Show the picture",
@@ -4644,6 +4658,19 @@
       ],
       "flags": [],
       "msgstr": "文字を大きく",
+      "msgstr_plural": null
+    },
+    {
+      "id": "13ce08699c",
+      "msgctxt": null,
+      "msgid": "Marker",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "マーカー",
       "msgstr_plural": null
     },
     {
@@ -18275,6 +18302,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5049f43e9a",
+      "msgctxt": null,
+      "msgid": "There is no text in this box",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "この枠の中に文字がありません",
+      "msgstr_plural": null
+    },
+    {
       "id": "504bcd33b6",
       "msgctxt": null,
       "msgid": "The Google authorization expiry is invalid.",
@@ -22054,6 +22094,25 @@
       "flags": [],
       "msgstr": "アイテムの共有を更新できませんでした。",
       "msgstr_plural": null
+    },
+    {
+      "id": "61e32b545e",
+      "msgctxt": null,
+      "msgid": "%d highlight is not saved yet",
+      "msgid_plural": "%d highlights are not saved yet",
+      "comments": [
+        "translators: %d: number of highlights that wait for a connection."
+      ],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d件のハイライトはまだ保存されていません"
+      ]
     },
     {
       "id": "61e38a75fe",
@@ -28831,6 +28890,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7e82eaeeee",
+      "msgctxt": null,
+      "msgid": "Turn the marker off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "マーカーをオフにする",
+      "msgstr_plural": null
+    },
+    {
       "id": "7e8cd2056d",
       "msgctxt": null,
       "msgid": "Title",
@@ -29145,6 +29217,19 @@
       ],
       "flags": [],
       "msgstr": "この提案は既に判断されています。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7facc4f520",
+      "msgctxt": null,
+      "msgid": "Already highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "すでにハイライトされています",
       "msgstr_plural": null
     },
     {
@@ -30339,6 +30424,19 @@
       ],
       "flags": [],
       "msgstr": "番号が重複している号",
+      "msgstr_plural": null
+    },
+    {
+      "id": "857cd56f99",
+      "msgctxt": null,
+      "msgid": "Log in to save highlights",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ログインしてハイライトを保存",
       "msgstr_plural": null
     },
     {
@@ -32184,6 +32282,19 @@
       ],
       "flags": [],
       "msgstr": "アップロードされたPDFにPDFデータが含まれていません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8d95301cb8",
+      "msgctxt": null,
+      "msgid": "Turn the marker off (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "マーカーをオフにする (H)",
       "msgstr_plural": null
     },
     {
@@ -35885,6 +35996,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9e29d47d4d",
+      "msgctxt": null,
+      "msgid": "This page is still loading",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このページはまだ読み込み中です",
+      "msgstr_plural": null
+    },
+    {
       "id": "9e410a5060",
       "msgctxt": null,
       "msgid": "File version not found.",
@@ -37316,6 +37440,19 @@
       ],
       "flags": [],
       "msgstr": "有効な別名が必要です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a41cb6425e",
+      "msgctxt": null,
+      "msgid": "Draw a box over a passage",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "文章の上に枠を描いてください",
       "msgstr_plural": null
     },
     {
@@ -45889,6 +46026,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "cbb9771cea",
+      "msgctxt": null,
+      "msgid": "Highlight the selected text, or turn the marker on or off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "選択したテキストをハイライト、またはマーカーのオン・オフ",
+      "msgstr_plural": null
+    },
+    {
       "id": "cbba13b581",
       "msgctxt": null,
       "msgid": "AI-Assisted Import",
@@ -49221,6 +49371,19 @@
       ],
       "flags": [],
       "msgstr": "このアイテムを推薦する理由としてユーザーが入力した内容。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d9e58c38d9",
+      "msgctxt": null,
+      "msgid": "Marker: draw a box over a passage to highlight it (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "マーカー：文章の上に枠を描くとハイライトします (H)",
       "msgstr_plural": null
     },
     {
@@ -53943,6 +54106,19 @@
       ],
       "flags": [],
       "msgstr": "リンクをコピーしました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f00cee7c29",
+      "msgctxt": null,
+      "msgid": "Highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ハイライトしました",
       "msgstr_plural": null
     },
     {

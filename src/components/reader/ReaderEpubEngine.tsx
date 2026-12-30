@@ -2,7 +2,7 @@ import type { Book, Contents, Location, Rendition } from 'epubjs';
 import type Navigation from 'epubjs/types/navigation';
 import type { RenditionOptions } from 'epubjs/types/rendition';
 import type Section from 'epubjs/types/section';
-import { hitsSavedEpubHighlight, mapEpubTocEntries } from './readerEpubNavigation';
+import { mapEpubTocEntries, savedEpubHighlightAt } from './readerEpubNavigation';
 import { createPortal, useEffect, useLayoutEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { readerWorkerUrl } from './readerAssetUrls';
@@ -34,6 +34,9 @@ import { epubSearchHighlights } from './bookSearchHighlights';
 import { readReaderPreferences, saveReaderPreferences } from './readerPreferences';
 import { prepareEpubFont, type EpubFont } from './epubFonts';
 import { createReaderPageNavigation } from './readerPageNavigation';
+import { readEpubMarkerPage } from './readerEpubMarker';
+import type { MarkerPage } from './readerMarkerGlass';
+import { type ReaderMarker, ReaderMarkerSheet } from './ReaderMarkerSheet';
 import {
     applyEpubReadingTheme,
     applyEpubStylesToContents,
@@ -218,6 +221,7 @@ const EpubReader = ({
     onReaderInteraction,
     onToggleControls,
     place,
+    marker,
     storedFormat,
 }: {
     assetUrl: string;
@@ -245,6 +249,8 @@ const EpubReader = ({
     onReaderInteraction?: () => void;
     /** The chapter and page the coordinator names from the book's contents. */
     place?: { chapter: string; detail: string };
+    /** Set while the marker is on. */
+    marker?: ReaderMarker | null;
 }) => {
     const [preferences] = useState(readReaderPreferences);
     const [epubRuntime, setEpubRuntime] = useState<typeof import('./epubRuntime') | null>(null);
@@ -275,6 +281,8 @@ const EpubReader = ({
     const noteControllerRef = useRef<ReturnType<typeof createEpubNoteController> | null>(null);
     const [epubNote, setEpubNote] = useState<EpubNoteState | null>(null);
     const renditionRef = useRef<Rendition | null>(null);
+    const markerGlassRef = useRef<{ drop: () => void } | null>(null);
+    const readMarkerPageRef = useRef<() => MarkerPage | 'loading' | 'no-text'>(() => 'loading');
     const readerInteractionRef = useRef(onReaderInteraction);
     const toggleControlsRef = useRef(onToggleControls);
     toggleControlsRef.current = onToggleControls;
@@ -602,7 +610,7 @@ const EpubReader = ({
                 ),
             toggleControls: () => toggleControlsRef.current?.(),
             // Saved highlights are drawn over the chapter, outside its document.
-            opensAt: (x, y) => hitsSavedEpubHighlight(surface, x, y),
+            opensAt: (x, y) => savedEpubHighlightAt(surface, x, y) !== null,
             rightToLeft: () => progressesRightToLeft(rendition),
             turn: (direction) => {
                 hasUserNavigatedRef.current = true;
@@ -837,8 +845,9 @@ const EpubReader = ({
         };
         rendition.on('relocated', (location: Location) => {
             if (disposed) return;
-            // A page turn leaves the note behind.
+            // A page turn leaves the note behind, and a box that is being drawn.
             noteController.close();
+            markerGlassRef.current?.drop();
             if (!spineDocuments?.length) spineDocuments = readSpineDocuments();
             prefetchNext(Number(location?.start?.index || 0));
             if (reflowAnchorRef.current) return;
@@ -890,12 +899,14 @@ const EpubReader = ({
             }
         });
 
-        rendition.on('selected', (cfiRange: string, contents: Contents) => {
-            if (disposed) return;
-            const contentSelection = contents?.window?.getSelection?.();
-            const selectedText = contentSelection?.toString?.().replace(/\s+/g, ' ').trim() || '';
-            if (!selectedText || selectedText.length < 2 || !cfiRange) return;
-
+        /** A highlight or note that somebody may make of this range. */
+        const selectionFrom = (
+            contents: Contents,
+            range: Range | null,
+            cfiRange: string,
+            selectedText: string,
+            clearSelection: () => void,
+        ): ReaderTextSelectionState => {
             const progressPercent = getEpubProgressPercent(book, cfiRange) || progressRef.current;
 
             // The file, page and contents anchor of the selection, so a highlight names its
@@ -904,13 +915,7 @@ const EpubReader = ({
             const sectionHref = Number.isFinite(sectionIndex)
                 ? book.spine.get(sectionIndex)?.href || ''
                 : '';
-            const tocFragment = sectionHref
-                ? tocFragmentFor(
-                      sectionHref,
-                      contents,
-                      contentSelection?.rangeCount ? contentSelection.getRangeAt(0) : null,
-                  )
-                : '';
+            const tocFragment = sectionHref ? tocFragmentFor(sectionHref, contents, range) : '';
             const locator = {
                 format: 'epub',
                 cfi: cfiRange,
@@ -921,39 +926,62 @@ const EpubReader = ({
                     : {}),
                 ...(tocFragment ? { toc_fragment: tocFragment } : {}),
             };
-            const rangeRect = contentSelection?.rangeCount
-                ? contentSelection.getRangeAt(0).getBoundingClientRect()
-                : null;
-            const frameElement = contents?.document?.defaultView?.frameElement;
-            const frameRect = frameElement?.getBoundingClientRect();
-            const selectionBounds =
-                rangeRect && frameRect
-                    ? getSelectionBoundsFromValues(
-                          frameRect.top + rangeRect.top,
-                          frameRect.left + rangeRect.left,
-                          rangeRect.width,
-                          rangeRect.height,
-                      )
-                    : undefined;
-
-            // The page on screen; the coordinator adds the chapter.
-            const selectionLabel = readerPlaceDetail('epub', rendition.location?.start, {
-                sentenceStart: true,
-            });
-            textSelectionRef.current({
+            const rangeRect = range?.getBoundingClientRect();
+            const frameRect =
+                contents?.document?.defaultView?.frameElement?.getBoundingClientRect();
+            return {
                 format: 'epub',
                 selected_text: selectedText,
                 locator,
                 progress_percent: progressPercent,
-                label: selectionLabel,
+                // The page on screen; the coordinator adds the chapter.
+                label: readerPlaceDetail('epub', rendition.location?.start, {
+                    sentenceStart: true,
+                }),
                 key: getSelectionKey(selectedText, locator),
-                bounds: selectionBounds,
-                clearSelection: () => {
+                bounds:
+                    rangeRect && frameRect
+                        ? getSelectionBoundsFromValues(
+                              frameRect.top + rangeRect.top,
+                              frameRect.left + rangeRect.left,
+                              rangeRect.width,
+                              rangeRect.height,
+                          )
+                        : undefined,
+                clearSelection,
+            };
+        };
+
+        rendition.on('selected', (cfiRange: string, contents: Contents) => {
+            if (disposed) return;
+            const contentSelection = contents?.window?.getSelection?.();
+            const selectedText = contentSelection?.toString?.().replace(/\s+/g, ' ').trim() || '';
+            if (!selectedText || selectedText.length < 2 || !cfiRange) return;
+            const range = contentSelection?.rangeCount ? contentSelection.getRangeAt(0) : null;
+            textSelectionRef.current(
+                selectionFrom(contents, range, cfiRange, selectedText, () => {
                     contentSelection?.removeAllRanges?.();
-                    clearReaderTextSelection(frameElement);
-                },
-            });
+                    clearReaderTextSelection(contents?.document?.defaultView?.frameElement);
+                }),
+            );
         });
+
+        readMarkerPageRef.current = () => {
+            const chapters = currentContents();
+            if (disposed || !chapters.length) return 'loading';
+            return readEpubMarkerPage(
+                chapters,
+                container.getBoundingClientRect(),
+                (contents, range, text) =>
+                    selectionFrom(
+                        contents,
+                        range,
+                        contents.cfiFromRange(range),
+                        text,
+                        () => undefined,
+                    ),
+            );
+        };
 
         Promise.resolve(book.loaded?.navigation || book.ready.then(() => book.navigation))
             .then((navigation: Navigation) => {
@@ -1391,7 +1419,7 @@ const EpubReader = ({
                     displaySlot.slot,
                 )}
             <ReaderTouchPager
-                visible={isFullscreen && chromeHidden}
+                visible={isFullscreen && chromeHidden && !marker}
                 indicator={pageIndicator}
                 rightToLeft={rightToLeft}
                 canGoPrevious={canGoPreviousPage}
@@ -1435,6 +1463,17 @@ const EpubReader = ({
                     className="h-full w-full"
                     style={{ backgroundColor: surfaceBackground }}
                 />
+                {marker && (
+                    <ReaderMarkerSheet
+                        ref={markerGlassRef}
+                        read={() => readMarkerPageRef.current()}
+                        marker={marker}
+                        savedAt={(x, y) =>
+                            epubSurfaceRef.current &&
+                            savedEpubHighlightAt(epubSurfaceRef.current, x, y)
+                        }
+                    />
+                )}
             </div>
         </div>
     );

@@ -126,6 +126,29 @@ test('a highlight with note text is titled Note and shows the note', () => {
     expect(host.textContent).toContain('My thought');
 });
 
+test('opened to write a note, it closes when the note is saved or given up', async () => {
+    const highlight: ReaderAnnotation = {
+        ...readerAnnotation(9),
+        annotation_type: 'highlight',
+        selected_text: 'Quoted words',
+    };
+    const press = (name: string) =>
+        act(async () =>
+            [...host.querySelectorAll('button')]
+                .find((button) => button.textContent === name)!
+                .click(),
+        );
+    const first = renderPopover(highlight, { startsEditing: true });
+    act(() => typeInto(host.querySelector('textarea')!, 'A thought'));
+    await press('Save note');
+    expect(first.onSaveNote.mock.calls[0]?.slice(0, 2)).toEqual([9, 'A thought']);
+    expect(first.onClose).toHaveBeenCalledTimes(1);
+    act(() => root.render(null));
+    const second = renderPopover(highlight, { startsEditing: true });
+    await press('Cancel');
+    expect(second.onClose).toHaveBeenCalledTimes(1);
+});
+
 test('Edit note opens the editor in the shell and saves through the callback', async () => {
     const annotation: ReaderAnnotation = {
         ...readerAnnotation(7),

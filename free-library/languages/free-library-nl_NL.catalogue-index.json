@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "nl_NL",
-  "po_sha256": "434902adcf046b8e29969b0044e1e12d90178e19314f0289d11769c0e6a417a7",
+  "po_sha256": "d9ecc8ecd20d2b948458de56c8df76f6bb2a55f96f7511fd3efc6fe85ebe1e3d",
   "nplurals": 2,
   "entries": [
     {
@@ -4011,6 +4011,20 @@
       ]
     },
     {
+      "id": "118228820d",
+      "msgctxt": null,
+      "msgid": "Could not remove the highlight.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx",
+        "src/components/reader/useReaderMarker.ts"
+      ],
+      "flags": [],
+      "msgstr": "De markering kon niet worden verwijderd.",
+      "msgstr_plural": null
+    },
+    {
       "id": "1188425b37",
       "msgctxt": "translation review",
       "msgid": "Show the picture",
@@ -4649,6 +4663,19 @@
       ],
       "flags": [],
       "msgstr": "Grotere tekst",
+      "msgstr_plural": null
+    },
+    {
+      "id": "13ce08699c",
+      "msgctxt": null,
+      "msgid": "Marker",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Marker",
       "msgstr_plural": null
     },
     {
@@ -18298,6 +18325,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5049f43e9a",
+      "msgctxt": null,
+      "msgid": "There is no text in this box",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Er staat geen tekst in dit kader",
+      "msgstr_plural": null
+    },
+    {
       "id": "504bcd33b6",
       "msgctxt": null,
       "msgid": "The Google authorization expiry is invalid.",
@@ -22081,6 +22121,26 @@
       "flags": [],
       "msgstr": "Het delen van het item kon niet worden bijgewerkt.",
       "msgstr_plural": null
+    },
+    {
+      "id": "61e32b545e",
+      "msgctxt": null,
+      "msgid": "%d highlight is not saved yet",
+      "msgid_plural": "%d highlights are not saved yet",
+      "comments": [
+        "translators: %d: number of highlights that wait for a connection."
+      ],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d markering is nog niet opgeslagen",
+        "%d markeringen zijn nog niet opgeslagen"
+      ]
     },
     {
       "id": "61e38a75fe",
@@ -28871,6 +28931,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7e82eaeeee",
+      "msgctxt": null,
+      "msgid": "Turn the marker off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Marker uitzetten",
+      "msgstr_plural": null
+    },
+    {
       "id": "7e8cd2056d",
       "msgctxt": null,
       "msgid": "Title",
@@ -29185,6 +29258,19 @@
       ],
       "flags": [],
       "msgstr": "Over deze suggestie is al beslist.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7facc4f520",
+      "msgctxt": null,
+      "msgid": "Already highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Al gemarkeerd",
       "msgstr_plural": null
     },
     {
@@ -30380,6 +30466,19 @@
       ],
       "flags": [],
       "msgstr": "Afleveringen met hetzelfde nummer",
+      "msgstr_plural": null
+    },
+    {
+      "id": "857cd56f99",
+      "msgctxt": null,
+      "msgid": "Log in to save highlights",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Log in om markeringen op te slaan",
       "msgstr_plural": null
     },
     {
@@ -32226,6 +32325,19 @@
       ],
       "flags": [],
       "msgstr": "De geüploade PDF bevat geen PDF-gegevens.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8d95301cb8",
+      "msgctxt": null,
+      "msgid": "Turn the marker off (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Marker uitzetten (H)",
       "msgstr_plural": null
     },
     {
@@ -35932,6 +36044,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9e29d47d4d",
+      "msgctxt": null,
+      "msgid": "This page is still loading",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Deze pagina wordt nog geladen",
+      "msgstr_plural": null
+    },
+    {
       "id": "9e410a5060",
       "msgctxt": null,
       "msgid": "File version not found.",
@@ -37367,6 +37492,19 @@
       ],
       "flags": [],
       "msgstr": "Er is een geldige aliasnaam nodig.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a41cb6425e",
+      "msgctxt": null,
+      "msgid": "Draw a box over a passage",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Teken een kader over een passage",
       "msgstr_plural": null
     },
     {
@@ -45953,6 +46091,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "cbb9771cea",
+      "msgctxt": null,
+      "msgid": "Highlight the selected text, or turn the marker on or off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De geselecteerde tekst markeren, of de marker aan- of uitzetten",
+      "msgstr_plural": null
+    },
+    {
       "id": "cbba13b581",
       "msgctxt": null,
       "msgid": "AI-Assisted Import",
@@ -49292,6 +49443,19 @@
       ],
       "flags": [],
       "msgstr": "De door de gebruiker opgegeven reden om dit item aan te bevelen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d9e58c38d9",
+      "msgctxt": null,
+      "msgid": "Marker: draw a box over a passage to highlight it (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Marker: teken een kader over een passage om die te markeren (H)",
       "msgstr_plural": null
     },
     {
@@ -54019,6 +54183,19 @@
       ],
       "flags": [],
       "msgstr": "Link gekopieerd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f00cee7c29",
+      "msgctxt": null,
+      "msgid": "Highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Gemarkeerd",
       "msgstr_plural": null
     },
     {
