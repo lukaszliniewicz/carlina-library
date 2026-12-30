@@ -160,6 +160,7 @@ final class Free_Library_Upload_Storage {
 	 * @return true|WP_Error
 	 */
 	public function connect( array $settings, #[\SensitiveParameter] string $secret ) {
+		$this->app_password = null;
 		$asked              = $settings['region'] ?? '';
 		$settings['region'] = '' === $asked ? 'us-east-1' : $asked;
 		$there              = fn(): bool => $this->files_there();
@@ -189,6 +190,7 @@ final class Free_Library_Upload_Storage {
 	 * @return true|WP_Error
 	 */
 	public function connect_nextcloud( int $user, string $connection, ?string $folder ) {
+		$this->app_password = null;
 		// Taken before it is tried: the password is the storage's from here on, and giving up the connection does not withdraw it any more.
 		$held    = $this->connections()->take( $user, $connection );
 		$account = $held['account'] ?? array();
@@ -231,6 +233,8 @@ final class Free_Library_Upload_Storage {
 	 * @return true|WP_Error
 	 */
 	public function disconnect() {
+		$this->app_password = null;
+
 		$files  = null;
 		$kind   = $this->bucket()->kind();
 		$login  = $this->bucket()->login();
@@ -297,7 +301,7 @@ final class Free_Library_Upload_Storage {
 				$gone[ (string) $row['file_key'] ] = true;
 			}
 		}
-		foreach ( Free_Library_Stored_Files_Table::rows( 'SELECT DISTINCT source_value FROM %i WHERE source_value LIKE %s', Free_Library_Stored_Files_Table::name( 'item_versions' ), $wpdb->esc_like( Free_Library_Bucket_Storage::SCHEME ) . '%' ) as $row ) {
+		foreach ( Free_Library_Stored_Files_Table::rows( 'SELECT source_value FROM %i WHERE source_value LIKE %s', Free_Library_Stored_Files_Table::name( 'item_versions' ), $wpdb->esc_like( Free_Library_Bucket_Storage::SCHEME ) . '%' ) as $row ) {
 			$key = (string) $row['source_value'];
 			if ( ! isset( $gone[ $key ] ) ) {
 				$files[ $key ] = $files[ $key ] ?? 0;

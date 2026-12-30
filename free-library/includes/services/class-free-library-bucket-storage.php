@@ -436,7 +436,8 @@ final class Free_Library_Bucket_Storage {
 		if ( ! class_exists( 'Free_Library_Stored_Files_Table' ) ) {
 			require_once dirname( __DIR__ ) . '/core/class-free-library-stored-files-table.php';
 		}
-		$versions = Free_Library_Stored_Files_Table::rows( 'SELECT DISTINCT source_value FROM %i WHERE source_value LIKE %s', Free_Library_Stored_Files_Table::name( 'item_versions' ), $wpdb->esc_like( self::SCHEME ) . '%' );
+		// Not DISTINCT: the database may take names that differ in capitals for one.
+		$versions = Free_Library_Stored_Files_Table::rows( 'SELECT source_value FROM %i WHERE source_value LIKE %s', Free_Library_Stored_Files_Table::name( 'item_versions' ), $wpdb->esc_like( self::SCHEME ) . '%' );
 		$listed   = Free_Library_Stored_Files_Table::rows( "SELECT file_key FROM %i WHERE storage = 'bucket' AND is_folder = 0 AND state <> 'gone'", Free_Library_Stored_Files_Table::name( 'stored_files' ) );
 		return array_fill_keys( array_map( 'strval', array_merge( array_column( $versions, 'source_value' ), array_column( $listed, 'file_key' ) ) ), true );
 	}

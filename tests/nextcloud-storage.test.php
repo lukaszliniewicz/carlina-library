@@ -261,6 +261,10 @@ $service = $again();
 same( null, $service->app_password(), 'Nothing is said before anything is let go.' );
 same( true, $service->disconnect(), 'It is let go all the same.' );
 same( array( 'left', 'another password' ), array( $service->app_password(), end( $connections->revoked ) ), 'And that is said as well.' );
+$fault();
+same( true, $service->connect_nextcloud( 1, $hold(), '' ), 'The next change' );
+same( null, $service->app_password(), 'says nothing of the one before.' );
+same( true, $service->disconnect(), 'Let go.' );
 $connections->confirms = true;
 $fault();
 
