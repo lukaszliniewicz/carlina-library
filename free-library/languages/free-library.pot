@@ -9541,7 +9541,7 @@ msgstr ""
 
 #: src/components/CatalogueIntro.tsx:26
 #: src/components/editions/WaitingEditions.tsx:347
-#: src/components/reader/ReaderNote.tsx:415
+#: src/components/reader/ReaderNote.tsx:424
 msgid "Discard"
 msgstr ""
 
@@ -9549,7 +9549,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:205
 #: src/components/form/useEditorLeaveGuard.ts:41
 #: src/components/highlights/HighlightManager.tsx:344
-#: src/components/reader/ReaderNote.tsx:422
+#: src/components/reader/ReaderNote.tsx:431
 msgid "Keep editing"
 msgstr ""
 
@@ -9744,7 +9744,7 @@ msgstr ""
 #: src/components/MyLibrary.tsx:1958
 #: src/components/people/AccountsList.tsx:86
 #: src/components/people/AddPerson.tsx:153
-#: src/components/reader/ReaderNote.tsx:440
+#: src/components/reader/ReaderNote.tsx:449
 #: src/components/reader/ReaderNotesPanel.tsx:674
 #: src/components/sharing/ShareLinks.tsx:321
 #: src/components/sharing/WhoSeesDialog.tsx:187
@@ -11600,7 +11600,7 @@ msgstr ""
 #: src/components/manage/CategoryEditor.tsx:118
 #: src/components/manage/LibrarySettings.tsx:742
 #: src/components/manage/sources/ProposalEdit.tsx:246
-#: src/components/reader/ReaderNote.tsx:447
+#: src/components/reader/ReaderNote.tsx:456
 #: src/components/reader/ReaderNotesPanel.tsx:683
 #: src/components/sharing/WhoSeesDialog.tsx:196
 #: src/components/toc/contributions/EntryKinds.tsx:152
@@ -11927,12 +11927,12 @@ msgid "Add Auxiliary Material"
 msgstr ""
 
 #: src/components/form/RichTextEditor.tsx:37
-#: src/components/reader/ReaderNote.tsx:295
+#: src/components/reader/ReaderNote.tsx:297
 msgid "Bold"
 msgstr ""
 
 #: src/components/form/RichTextEditor.tsx:45
-#: src/components/reader/ReaderNote.tsx:300
+#: src/components/reader/ReaderNote.tsx:302
 msgid "Italic"
 msgstr ""
 
@@ -24305,23 +24305,23 @@ msgstr ""
 msgid "Write a note…"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:305
+#: src/components/reader/ReaderNote.tsx:307
 msgid "Bulleted list"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:315
+#: src/components/reader/ReaderNote.tsx:317
 msgid "Numbered list"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:406
+#: src/components/reader/ReaderNote.tsx:415
 msgid "Discard your changes?"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:430
+#: src/components/reader/ReaderNote.tsx:439
 msgid "⌘+Enter to save"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:431
+#: src/components/reader/ReaderNote.tsx:440
 msgid "Ctrl+Enter to save"
 msgstr ""
 
