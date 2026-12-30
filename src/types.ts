@@ -98,6 +98,8 @@ export interface FreeLibrarySettings {
     own_work_choices?: string[];
     /** Authors can be looked up in Wikidata; told only to those who look after authors. */
     people_lookup?: boolean;
+    /** Language packs for spoken notes (ADR-0234); told only to those signed in. */
+    speech?: import('./speech/speechOffer').SpeechOffer | null;
     /** Whose work this library presents. */
     presented_person?: PresentedPerson | null;
     /** Who may comment: at once, after approval, or nobody. */

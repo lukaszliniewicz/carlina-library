@@ -796,6 +796,8 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `POST, DELETE`                  | `/authors/{id}/lookup`                   | Editors or administrators                                          |
 | `POST`                          | `/authors/{id}/lookup/take`              | Editors or administrators                                          |
 | `GET, POST`                     | `/people-lookup`                         | Editors or administrators (GET); Administrators (POST)              |
+| `GET`                           | `/speech-models`                         | Administrators                                                     |
+| `POST, DELETE`                  | `/speech-models/{id}`                    | Administrators                                                     |
 | `GET`                           | `/taxonomies`                            | Anyone                                                             |
 | `GET, POST`                     | `/taxonomies/{taxonomy}/terms`           | Anyone (GET); Editors or administrators (POST)                     |
 | `POST, PUT, PATCH, DELETE`      | `/taxonomies/{taxonomy}/terms/{id}`      | Editors or administrators                                          |
@@ -2082,6 +2084,16 @@ Take over some of what was found: `{ "wikidata": "Q…", "take": ["photo", "bio"
 ### `GET /people-lookup`
 
 How far the search for all authors is: `{ state, looked_at, taken, waiting, none, left, total, suggestions }`. `state` is `idle`, `running`, `paused`, `stopped`, `done` or `failed`. `suggestions` holds the first authors who wait for somebody to choose, each `{ id, name, slug, candidates }`. `POST` with `{ "action": "start" }` or `{ "action": "stop" }` answers the same.
+
+### `GET /speech-models`
+
+The language packs with which people can speak their notes: `{ packs: [ { id, bytes, languages, here } ] }`. `languages` are the codes of the languages in the pack, and `here` says whether people can use it.
+
+### `POST /speech-models/{id}`
+
+Fetches the next 8 MB of a pack from GitHub, and answers `{ id, complete, received_bytes, total_bytes }`. Ask again until `complete` is `true`; from then on people have the microphone in their notes. After a break it goes on where it was. `DELETE` removes a pack and answers `{ id, removed: true }`.
+
+- **Errors:** `404 speech_model_unknown`, `409 speech_model_busy` (another one is being fetched), `507 speech_model_no_room`, `500 speech_model_no_folder`, `500 speech_model_not_saved`, `500 speech_model_files_left` (the pack is off, but its files are still in the upload folder), and `502 speech_model_not_reached` or `speech_model_wrong` (what came was not the pack, and was thrown away).
 
 ### `GET /taxonomies/{taxonomy}/terms`
 

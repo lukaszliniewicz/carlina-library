@@ -3,6 +3,10 @@ import { __ } from '@wordpress/i18n';
 import Icon from '../Icon';
 import { ReaderNoteDismissContext } from './ReaderNoteDismiss';
 import { isApplePlatform } from '../../utils/platform';
+import { insertSpoken } from '../../speech/insertSpoken';
+import { rememberLanguage, speechHere, usualLanguage } from '../../speech/speechOffer';
+import { useSpokenNote } from '../../speech/useSpokenNote';
+import { VoiceNoteButton, VoiceNoteLine } from '../../speech/VoiceNote';
 
 type ReaderNoteFormat = 'bold' | 'italic' | 'bullet-list' | 'numbered-list';
 
@@ -284,6 +288,15 @@ const getListContinuationEdit = (
     };
 };
 
+/** Whether the focus is on something outside this form, here or in the page around the Library. */
+const isFocusElsewhere = (form: HTMLFormElement | null | undefined): boolean => {
+    const root = form?.getRootNode();
+    if (!form || !(root instanceof Document || root instanceof ShadowRoot)) return false;
+    const inPage = form.ownerDocument.activeElement;
+    const active = root instanceof ShadowRoot && inPage === root.host ? root.activeElement : inPage;
+    return !!active && active !== form.ownerDocument.body && !form.contains(active);
+};
+
 export const ReaderNoteComposer = ({
     value,
     onChange,
@@ -316,7 +329,31 @@ export const ReaderNoteComposer = ({
         if (confirmingDiscard) discardButtonRef.current?.focus();
     }, [confirmingDiscard]);
 
-    const isDirty = value !== savedText;
+    const valueRef = useRef(value);
+    valueRef.current = value;
+    const [speech] = useState(speechHere);
+    const [spokenLanguage, setSpokenLanguage] = useState(() =>
+        speech ? usualLanguage(speech) : '',
+    );
+    const microphoneRef = useRef<HTMLButtonElement>(null);
+    const spoken = useSpokenNote(speech, spokenLanguage, (text) => {
+        const textarea = textareaRef.current;
+        const edit = insertSpoken(
+            valueRef.current,
+            textarea?.selectionEnd ?? valueRef.current.length,
+            text,
+        );
+        onChange(edit.value);
+        // Whoever went on to write somewhere else meanwhile stays there.
+        if (isFocusElsewhere(textarea?.form)) return;
+        window.requestAnimationFrame(() => {
+            textareaRef.current?.focus();
+            textareaRef.current?.setSelectionRange(edit.cursor, edit.cursor);
+        });
+    });
+
+    // What somebody is saying is as good as written.
+    const isDirty = value !== savedText || spoken.busy;
     const stateRef = useRef({ isDirty, confirmingDiscard, isSaving });
     stateRef.current = { isDirty, confirmingDiscard, isSaving };
 
@@ -349,6 +386,7 @@ export const ReaderNoteComposer = ({
         const proceed = pendingDismissRef.current;
         pendingDismissRef.current = null;
         setConfirmingDiscard(false);
+        spoken.cancel();
         onCancel();
         proceed?.();
     };
@@ -374,8 +412,10 @@ export const ReaderNoteComposer = ({
         });
     };
 
+    const canSubmit =
+        !isSaving && !isSubmitDisabled && !spoken.busy && (allowEmpty || !!value.trim());
     const submit = () => {
-        if (isSaving || isSubmitDisabled || (!allowEmpty && !value.trim())) return;
+        if (!canSubmit) return;
         onSubmit();
     };
 
@@ -405,6 +445,7 @@ export const ReaderNoteComposer = ({
 
     return (
         <form
+            data-reader-note=""
             className={`overflow-hidden rounded-lg border fl-border-border fl-bg-surface shadow-sm ${className}`.trim()}
             onSubmit={(event) => {
                 event.preventDefault();
@@ -425,7 +466,35 @@ export const ReaderNoteComposer = ({
                         {button.content}
                     </button>
                 ))}
+                {speech && (
+                    <VoiceNoteButton
+                        offer={speech}
+                        step={spoken.step}
+                        language={spokenLanguage}
+                        disabled={isSaving}
+                        buttonRef={microphoneRef}
+                        onLanguage={(language) => {
+                            setSpokenLanguage(language);
+                            rememberLanguage(language);
+                        }}
+                        onPress={() => void spoken.press()}
+                    />
+                )}
             </div>
+            {speech && (
+                <VoiceNoteLine
+                    step={spoken.step}
+                    onLoad={() => {
+                        // The buttons in this line go, and the focus with them.
+                        microphoneRef.current?.focus();
+                        void spoken.load();
+                    }}
+                    onCancel={() => {
+                        microphoneRef.current?.focus();
+                        spoken.cancel();
+                    }}
+                />
+            )}
             <div className="p-1.5 pb-0">
                 <textarea
                     ref={textareaRef}
@@ -513,9 +582,7 @@ export const ReaderNoteComposer = ({
                         </button>
                         <button
                             type="submit"
-                            disabled={
-                                isSaving || isSubmitDisabled || (!allowEmpty && !value.trim())
-                            }
+                            disabled={!canSubmit}
                             className="inline-flex min-h-9 items-center whitespace-nowrap rounded-lg fl-bg-action px-4 text-sm font-semibold fl-text-on-action hover:fl-bg-action-hover disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:min-h-11"
                         >
                             {isSaving ? __('Saving…', 'free-library') : submitLabel}

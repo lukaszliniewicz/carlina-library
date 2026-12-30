@@ -324,3 +324,4 @@ decision changes.
 - [ADR-0231: Kindle and DjVu files are read as what they resemble](0231-more-formats-to-read.md): a MOBI or AZW3 becomes an EPUB in the browser and a DjVu is drawn page by page, so places, notes and everything around them stay of the two kinds that there are; the server sends the file as it is.
 - [ADR-0232: Files that agents send](0232-files-that-agents-send.md): an agent asks for an address for one file, sends the bytes there, and the ordinary upload puts it wherever the library keeps its files.
 - [ADR-0233: Uploading a folder](0233-uploading-a-folder.md): a folder from somebody's computer becomes a source of its own, is read like any other, and its files then move to where uploads go.
+- [ADR-0234: Notes that are spoken](0234-notes-that-are-spoken.md): speech becomes text in the reader's own browser, with a program in the package and language packs that an administrator gets once, and no sound leaves the device.

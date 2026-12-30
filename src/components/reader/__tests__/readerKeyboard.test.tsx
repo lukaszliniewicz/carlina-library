@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { takeMicrophone } from '../../../speech/speaking';
 import {
     READER_ACTION_SHORTCUT_EVENT,
     readerActionKey,
@@ -119,6 +120,36 @@ it('hears the keys here and those that the frame of a book hands on', () => {
     act(() => root.render(null));
     expect(press('d')).toBe(false);
     expect(run).toHaveBeenCalledTimes(3);
+});
+
+it('leaves a note alone, and closes nothing that somebody is speaking', () => {
+    const run = jest.fn<(key: string) => boolean>().mockReturnValue(true);
+    const Listener = () => {
+        useReaderActionKeys(run);
+        return (
+            <form data-reader-note="">
+                <button type="button">Microphone</button>
+            </form>
+        );
+    };
+    act(() => root.render(<Listener />));
+    const press = (target: EventTarget) =>
+        target.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', bubbles: true }));
+    press(host.querySelector('button') as HTMLButtonElement);
+    expect(run).not.toHaveBeenCalled();
+
+    const remind = jest.fn();
+    const microphone = takeMicrophone(remind);
+    press(window);
+    expect(run).toHaveBeenCalledTimes(1);
+    microphone?.speaks();
+    press(window);
+    window.dispatchEvent(new CustomEvent(READER_ACTION_SHORTCUT_EVENT, { detail: 'd' }));
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(remind).toHaveBeenCalledTimes(2);
+    microphone?.giveBack();
+    press(window);
+    expect(run).toHaveBeenCalledTimes(2);
 });
 
 it('lists the keys of a format and lets one do without the single ones', () => {

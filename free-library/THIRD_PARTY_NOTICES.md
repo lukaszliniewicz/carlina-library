@@ -21,13 +21,13 @@ directory inside the archive. The ZIP contains:
 - the plugin entry file, PHP source under `includes/`, and `assets/`, `bin/`
   and `languages/`;
 - `build/`: the compiled JavaScript and CSS, the PDF.js worker and viewer
-  stylesheets, the PDF.js wasm components, and the reader fonts with their
+  stylesheets, the PDF.js wasm components, TinyASR, and the reader fonts with their
   manifest and licence texts;
 - `vendor/`: the 16 Composer runtime packages from `composer.lock`, each
   keeping its own licence, copying or NOTICE file;
 - `LICENSE`, this file and `third-party-components.json`;
-- `licenses/`: the PDF.js (Apache-2.0), Lucide (ISC and MIT), Tailwind CSS,
-  djvu-rs and foliate-js (all MIT) licence texts, and the notices of what is
+- `licenses/`: the PDF.js and TinyASR (both Apache-2.0), Lucide (ISC and MIT),
+  Tailwind CSS, djvu-rs and foliate-js (all MIT) licence texts, and the notices of what is
   compiled into djvu-rs;
 - `build/pdfjs-wasm/`: the OpenJPEG, PDF.js OpenJPEG, QCMS and PDF.js QCMS
   licence texts;
@@ -49,8 +49,8 @@ in `vendor/`.
 
 I reviewed each licence in the inventory, plus the bundled assets that do not
 come from a lock entry: the five reader fonts, the PDF.js wasm components, the
-copied Lucide paths, the Tailwind CSS output, the crates inside djvu-rs and the
-Kindle parser of foliate-js. I read the licence texts
+copied Lucide paths, the Tailwind CSS output, the crates inside djvu-rs, the
+Kindle parser of foliate-js and TinyASR. I read the licence texts
 installed with the packages, checked that each licence can be distributed in
 a GPL-2.0-or-later work, and recorded the attribution each one requires.
 
@@ -62,7 +62,7 @@ a GPL-2.0-or-later work, and recorded the attribution each one requires.
 | ISC | 9 npm, including `lucide-react` | Yes | Keep the copyright and permission notice. Lucide's Feather-derived portions are MIT. |
 | BSD-2-Clause | 1 npm (`epubjs`), OpenJPEG and two PDF.js glue files | Yes | Keep the notice; do not use the names to endorse. |
 | BSD-3-Clause | 1 Composer (`firebase/php-jwt`) | Yes | Keep the notice; do not use the names to endorse. |
-| Apache-2.0 | 2 npm, 3 Composer, PDF.js | Yes under GPL-3.0, no under GPL-2.0-only | Keep the licence, any NOTICE contents, and state changes. |
+| Apache-2.0 | 2 npm, 3 Composer, PDF.js, TinyASR | Yes under GPL-3.0, no under GPL-2.0-only | Keep the licence, any NOTICE contents, and state changes. |
 | 0BSD | 1 npm (`tslib`) | Yes | None. |
 | Zlib | 1 npm (`pako`, with MIT) | Yes | Keep the notice; do not misrepresent the origin. |
 | GPL-2.0-or-later | 6 npm (`@wordpress/*`, host-provided) | Same licence | None beyond the project licence. |
@@ -76,7 +76,7 @@ Library is offered as GPL-2.0-or-later, so a distribution that includes these
 components is conveyed under GPL-3.0 or later. Do not describe such a
 distribution as GPL-2.0-only. The affected components are `pdfjs-dist` and
 `localforage` in npm, `google/apiclient`, `google/apiclient-services` and
-`google/auth` in Composer, and the PDF.js wasm components. The Apache terms
+`google/auth` in Composer, the PDF.js wasm components, and TinyASR. The Apache terms
 require the licence text to travel with the work, any NOTICE file contents to
 be kept, and modified files to carry a statement of change. The PDF.js
 licence text ships at `licenses/pdfjs-dist-Apache-2.0.txt`, and the Composer
@@ -114,6 +114,18 @@ from a named commit into `src/vendor/foliate-js/`, since the project publishes n
 package. Three small corrections are listed beside it. It is compiled into the
 reader. The licence text ships at
 `licenses/foliate-js-MIT.txt`.
+
+### TinyASR
+
+TinyASR (Apache-2.0) turns speech into text in the browser. The package ships
+its WebAssembly file, unchanged and from a named commit, at `build/speech/`; the
+source of record is `src/vendor/tinyasr/`. The project has no NOTICE file. The
+licence text ships at `licenses/tinyasr-Apache-2.0.txt`.
+
+The language packs are not in the package. A library fetches those that its
+administrator chooses from the same commit. They are under the Apache License
+2.0 too, and were trained mainly on YODAS v3 (ESPnet, CC BY 3.0). What finds
+speech in a recording is Silero VAD (MIT), and comes with them.
 
 ### Reader fonts
 

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.201",
   "locale": "de_DE_formal",
-  "po_sha256": "53127af1d81313bd72a5d1021c31ddb7c27ea3e54d8ee0fc846d7acbae89aa82",
+  "po_sha256": "02a044771c5608a3e649612e0fa93c0ac15fb03d2e5e6c6c7ef0e03c94f54bb7",
   "nplurals": 2,
   "entries": [
     {
@@ -1185,6 +1185,23 @@
       ],
       "flags": [],
       "msgstr": "Abspielen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "050b4f888b",
+      "msgctxt": null,
+      "msgid": "To write down what you say, this device loads %d MB once and keeps them. What you say stays on your device.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: size in megabytes."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Um aufzuschreiben, was Sie sagen, lädt dieses Gerät einmal %d MB und behält sie. Was Sie sagen, bleibt auf Ihrem Gerät.",
       "msgstr_plural": null
     },
     {
@@ -12209,6 +12226,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "358f506f5c",
+      "msgctxt": null,
+      "msgid": "Ready. Press the microphone and speak.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bereit. Drücken Sie auf das Mikrofon und sprechen Sie.",
+      "msgstr_plural": null
+    },
+    {
       "id": "35a976ef31",
       "msgctxt": null,
       "msgid": "Your connection or account changed. Reload the library before playing this recording.",
@@ -18458,6 +18488,19 @@
       ],
       "flags": [],
       "msgstr": "Sammlung erstellen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "51c75f21f3",
+      "msgctxt": null,
+      "msgid": "Nothing was understood. Is the right language chosen, and the microphone on?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es wurde nichts verstanden. Ist die richtige Sprache gewählt und das Mikrofon eingeschaltet?",
       "msgstr_plural": null
     },
     {
@@ -25107,6 +25150,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6fbe8c17db",
+      "msgctxt": null,
+      "msgid": "Your browser may ask whether you allow the microphone.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ihr Browser fragt vielleicht, ob Sie das Mikrofon erlauben.",
+      "msgstr_plural": null
+    },
+    {
       "id": "6ff1cc813f",
       "msgctxt": null,
       "msgid": "The EPUB contains an unsafe archive path.",
@@ -25591,6 +25647,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "71bbc22813",
+      "msgctxt": null,
+      "msgid": "No microphone could be used. Is one connected, and is no other program using it?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es konnte kein Mikrofon verwendet werden. Ist eines angeschlossen, und verwendet es gerade kein anderes Programm?",
+      "msgstr_plural": null
+    },
+    {
       "id": "71bceb8efe",
       "msgctxt": "translation review",
       "msgid": "Offered again.",
@@ -25752,6 +25821,19 @@
       ],
       "flags": [],
       "msgstr": "Teile in dieser Fassung",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7222d70946",
+      "msgctxt": null,
+      "msgid": "Stop, and write it down",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Beenden und aufschreiben",
       "msgstr_plural": null
     },
     {
@@ -26203,6 +26285,19 @@
       ],
       "flags": [],
       "msgstr": "Einreichung abgelehnt und in den Papierkorb verschoben.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "73f32c0c29",
+      "msgctxt": null,
+      "msgid": "Another note is being spoken. Finish that one first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Es wird gerade eine andere Notiz gesprochen. Beenden Sie zuerst diese.",
       "msgstr_plural": null
     },
     {
@@ -26725,6 +26820,19 @@
       ],
       "flags": [],
       "msgstr": "Das hat gerade nicht geklappt. Versuchen Sie es gleich noch einmal.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "760aab10e2",
+      "msgctxt": null,
+      "msgid": "The language pack could not be loaded. Check your connection and try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Das Sprachpaket konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "msgstr_plural": null
     },
     {
@@ -30761,6 +30869,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8875f2d2bf",
+      "msgctxt": null,
+      "msgid": "Writing it down…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wird aufgeschrieben …",
+      "msgstr_plural": null
+    },
+    {
       "id": "8881c6e63f",
       "msgctxt": null,
       "msgid": "The recommendation curator name is too long.",
@@ -31203,6 +31324,19 @@
       ],
       "flags": [],
       "msgstr": "Wer das ist",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8a6bdb6b18",
+      "msgctxt": null,
+      "msgid": "Load",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Laden",
       "msgstr_plural": null
     },
     {
@@ -34038,6 +34172,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "96a9f1d9dd",
+      "msgctxt": null,
+      "msgid": "This note is still listening. Stop it first, then go on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Diese Notiz hört noch zu. Beenden Sie sie zuerst, dann geht es weiter.",
+      "msgstr_plural": null
+    },
+    {
       "id": "96ce6e6193",
       "msgctxt": null,
       "msgid": "First Name",
@@ -36318,7 +36465,8 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/class-free-library-setup-notice.php"
+        "free-library/includes/class-free-library-setup-notice.php",
+        "src/speech/VoiceNote.tsx"
       ],
       "flags": [],
       "msgstr": "Jetzt nicht",
@@ -39748,6 +39896,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "afb3b49627",
+      "msgctxt": null,
+      "msgid": "Speak your note",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Notiz sprechen",
+      "msgstr_plural": null
+    },
+    {
       "id": "afcfecc0de",
       "msgctxt": null,
       "msgid": "Online seminars.",
@@ -41811,6 +41972,19 @@
       ],
       "flags": [],
       "msgstr": "Die Bereinigung der Vorschau konnte nicht bestätigt werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b9ddecce64",
+      "msgctxt": null,
+      "msgid": "Loading the language",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sprache wird geladen",
       "msgstr_plural": null
     },
     {
@@ -50330,6 +50504,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e0e77e5c6f",
+      "msgctxt": null,
+      "msgid": "Language you speak",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sprache, die Sie sprechen",
+      "msgstr_plural": null
+    },
+    {
       "id": "e11536cd9c",
       "msgctxt": null,
       "msgid": "Reload Library",
@@ -51691,6 +51878,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e750b658a7",
+      "msgctxt": null,
+      "msgid": "This page may not use the microphone. You can allow it in the settings of your browser.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Diese Seite darf das Mikrofon nicht verwenden. Sie können es in den Einstellungen Ihres Browsers erlauben.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e757716413",
       "msgctxt": null,
       "msgid": "Term data must be an object.",
@@ -52232,6 +52432,19 @@
       ],
       "flags": [],
       "msgstr": "Suchergebnisse",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e988aaf2e9",
+      "msgctxt": null,
+      "msgid": "Writing broke off. What was understood until then is in your note.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Das Aufschreiben brach ab. Was bis dahin verstanden wurde, steht in Ihrer Notiz.",
       "msgstr_plural": null
     },
     {
@@ -53468,6 +53681,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef77fad7d3",
+      "msgctxt": null,
+      "msgid": "Speak now. Press the button again when you are done.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sprechen Sie jetzt. Drücken Sie die Taste noch einmal, wenn Sie fertig sind.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ef7f22f126",
       "msgctxt": null,
       "msgid": "You are not allowed to manage setup.",
@@ -53958,6 +54184,19 @@
       ],
       "flags": [],
       "msgstr": "%s auswählen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f173ced1ab",
+      "msgctxt": null,
+      "msgid": "The settings of this website do not allow speech to be written down.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Die Einstellungen dieser Website lassen nicht zu, dass Gesprochenes aufgeschrieben wird.",
       "msgstr_plural": null
     },
     {

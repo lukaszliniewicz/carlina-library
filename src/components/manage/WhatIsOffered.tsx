@@ -1,6 +1,7 @@
 /** "What this library offers": every switch in one place, each with what it does. */
 import { __ } from '@wordpress/i18n';
 import { SettingsCard, type SettingsFields, type SettingsForm, fieldClass } from './settingsFields';
+import SpokenNotes from './SpokenNotes';
 import WhoseWork from './WhoseWork';
 
 /** Recommendations, and what belongs to them while the library has any. */
@@ -131,6 +132,7 @@ export default function WhatIsOffered({
                         'free-library',
                     ),
                 )}
+                <SpokenNotes id={`${form.id}-spoken-notes`} />
             </SettingsCard>
             <SettingsCard title={__('Authors', 'free-library')}>
                 <WhoseWork

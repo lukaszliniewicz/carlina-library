@@ -395,9 +395,12 @@ export const ReaderNotesPanel = ({
         );
     }, [all]);
     const query = search.trim().toLocaleLowerCase();
+    const editedId = editing?.id;
 
     const groups = useMemo(() => {
         const shown = all.filter((annotation) => {
+            // What somebody is writing on stays, whatever is being looked for.
+            if (annotation.id === editedId) return true;
             if (
                 annotationFilter !== 'all' &&
                 getReaderAnnotationCategory(annotation) !== annotationFilter
@@ -443,7 +446,7 @@ export const ReaderNotesPanel = ({
                 ),
             }))
             .sort((left, right) => left.first - right.first);
-    }, [all, annotationFilter, activeTag, query, format, contents, spine]);
+    }, [all, editedId, annotationFilter, activeTag, query, format, contents, spine]);
     const shownCount = groups.reduce((total, group) => total + group.rows.length, 0);
     const named = groups.some((group) => group.chapter);
     const filtered = annotationFilter !== 'all' || Boolean(activeTag) || Boolean(query);
@@ -855,6 +858,8 @@ export const ReaderNotesPanel = ({
                         )}
                     </h3>
                     <ReaderNoteComposer
+                        // Each place has a note of its own, and so has whatever is being said about it.
+                        key={pendingLocationNoteLocation.key}
                         value={pendingNote}
                         savedValue=""
                         onChange={(value) => {

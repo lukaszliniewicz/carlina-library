@@ -1,3 +1,4 @@
+import { heldBySpeech, isSpeaking, unlessSpoken } from '../../speech/speaking';
 import { getLibraryCopyLabel, readInsteadLabel } from '../../utils/libraryFiles';
 import { itemPath as itemPagePath } from '../../utils/itemPath';
 import EpubReader from './ReaderEpubEngine';
@@ -696,9 +697,9 @@ const ReaderView = () => {
             setCurrentLocation(location);
             if (location.user_initiated) setReadOn(true);
             // A page turn leaves an open annotation popover behind, unless
-            // somebody is writing in it; a same-page update such as printed
+            // somebody is writing or speaking in it; a same-page update such as printed
             // page labels arriving late does not.
-            if (moved && !isPopoverNoteUnsaved.current) setAnnotationPopover(null);
+            if (moved && !isPopoverNoteUnsaved.current && !isSpeaking()) setAnnotationPopover(null);
         },
         [payloadOwner],
     );
@@ -718,8 +719,12 @@ const ReaderView = () => {
         (selection: ReaderTextSelectionState) => {
             if (!payloadOwner?.isCurrent()) return;
             // A new pointer selection must not overwrite a draft while its
-            // outside-click discard confirmation is pending.
-            if (isSelectionComposerOpen && getReaderNotePlainText(selectionAnnotationNote).trim())
+            // outside-click discard confirmation is pending. Nor may it close
+            // any note that somebody is speaking.
+            if (
+                heldBySpeech() ||
+                (isSelectionComposerOpen && getReaderNotePlainText(selectionAnnotationNote).trim())
+            )
                 return;
             markSelectionDraftChanged();
             setShowCentreHint(false);
@@ -907,6 +912,7 @@ const ReaderView = () => {
         );
     };
     const shareAnnotation = (annotation: ReaderAnnotation) => {
+        if (heldBySpeech()) return;
         setIsMobileSidebarOpen(false);
         setShareTarget(
             makeReaderShareTarget(
@@ -948,6 +954,10 @@ const ReaderView = () => {
     // When the list is the entry just behind the book, go back to it: a new entry
     // would make the browser's Back button open the book again.
     const handleClose = (event: React.MouseEvent<HTMLAnchorElement>) => {
+        if (event.button === 0 && !event.metaKey && !event.ctrlKey && heldBySpeech()) {
+            event.preventDefault();
+            return;
+        }
         if (
             !libraryReturnRoute ||
             event.defaultPrevented ||
@@ -980,7 +990,8 @@ const ReaderView = () => {
         if (
             !Number.isFinite(nextVersionId) ||
             nextVersionId <= 0 ||
-            nextVersionId === payload.version.id
+            nextVersionId === payload.version.id ||
+            heldBySpeech()
         )
             return;
 
@@ -1019,7 +1030,9 @@ const ReaderView = () => {
         formatSwitches.push({
             id: recording.id,
             label: __('Listen instead', 'free-library'),
-            onSelect: () => navigate(withShareTokenFragment(`/listen/${recording.id}`, shareToken)),
+            onSelect: unlessSpoken(() =>
+                navigate(withShareTokenFragment(`/listen/${recording.id}`, shareToken)),
+            ),
         });
     const currentLocationBookmarked = currentLocation
         ? visibleBookmarks.some(
@@ -1198,7 +1211,9 @@ const ReaderView = () => {
         readingStateError: readingStateError,
         isSavingLocationNote: isSavingLocationNote,
         busyAnnotationIds: busyAnnotationIds,
-        onTabChange: setActiveSidebarTab,
+        onTabChange: (tab: ReaderSidebarTab) => {
+            if (tab === activeSidebarTab || !heldBySpeech()) setActiveSidebarTab(tab);
+        },
         onContentSelect: handleContentSelect,
         onContentShare: shareFromContents,
         onAnnotationShare: shareAnnotation,
@@ -1349,7 +1364,9 @@ const ReaderView = () => {
                         </Link>
                         <button
                             type="button"
-                            onClick={() => setIsSidebarOpen((open) => !open)}
+                            onClick={() => {
+                                if (!heldBySpeech()) setIsSidebarOpen((open) => !open);
+                            }}
                             aria-pressed={isSidebarOpen}
                             aria-label={__('Contents and notes', 'free-library')}
                             title={__('Contents and notes (S)', 'free-library')}

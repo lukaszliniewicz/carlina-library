@@ -62,7 +62,7 @@ export async function discoverPdfjsShippedPaths() {
     };
 }
 
-/** The programs that draw DjVu pages, and the script that reads Kindle files, by what the build named them. */
+/** The programs that draw DjVu pages and write speech down, and the script that reads Kindle files, by their names in the build. */
 const discoverReadingFormats = async () => {
     const names = (await readdir(resolve(projectRoot, 'free-library/build'))).sort();
     const djvu = names.filter((name) => name.endsWith('.wasm')).map((name) => `build/${name}`);
@@ -73,7 +73,11 @@ const discoverReadingFormats = async () => {
     }
     assert.equal(djvu.length, 2, 'djvu-rs ships two WebAssembly files');
     assert.ok(kindle.length > 0, 'the Kindle parser was not found in the build output');
-    return { djvu, kindle };
+    const speech = (await readdir(resolve(projectRoot, 'free-library/build/speech')))
+        .filter((name) => name.endsWith('.wasm'))
+        .map((name) => `build/speech/${name}`);
+    assert.equal(speech.length, 1, 'TinyASR is one WebAssembly file');
+    return { djvu, kindle, speech };
 };
 
 const assertShippedPath = async (shippedPath) => {
@@ -127,6 +131,12 @@ export async function buildImportantBundledAttribution() {
             license: 'MIT',
             shipped_paths: formats.kindle,
             license_file: 'licenses/foliate-js-MIT.txt',
+        },
+        {
+            component: 'TinyASR',
+            license: 'Apache-2.0',
+            shipped_paths: formats.speech,
+            license_file: 'licenses/tinyasr-Apache-2.0.txt',
         },
     ];
     for (const component of attribution) {

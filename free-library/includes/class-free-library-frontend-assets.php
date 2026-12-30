@@ -231,6 +231,8 @@ final class Free_Library_Frontend_Assets {
 			// Who may see a work that this account is about to add. Empty for those who add none of their own.
 			'own_work_choices'              => Free_Library_Work_Audience::choices_for_new(),
 			'people_lookup'                 => free_library_is_editor_or_admin() && Free_Library_People_Lookup::enabled(),
+			// What the browser needs to write down spoken notes. Only for those who can write notes.
+			'speech'                        => is_user_logged_in() ? ( new Free_Library_Speech_Models() )->offered() : null,
 			'presented_person'              => Free_Library_Presented_Person::shown(),
 			'name_in_bar'                   => Free_Library_Account_Menu::carries_name(),
 			'login_url'                     => wp_login_url(),

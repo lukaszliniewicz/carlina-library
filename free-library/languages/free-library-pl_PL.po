@@ -23533,6 +23533,7 @@ msgid "The setup of %s is not finished."
 msgstr "Konfiguracja wtyczki %s nie jest jeszcze ukończona."
 
 #: free-library/includes/class-free-library-setup-notice.php:56
+#: src/speech/VoiceNote.tsx:157
 msgid "Not now"
 msgstr "Nie teraz"
 
@@ -26371,4 +26372,172 @@ msgstr ""
 
 #: src/components/manage/files/PlacesForFiles.tsx:131
 msgid "The Nextcloud"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:401
+msgid "There is no such language pack."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:402
+msgid "Another language pack is being fetched. Try again when it is there."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:403
+msgid "The language pack could not be written to the upload folder."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:404
+msgid "There is not enough room on the server for this language pack."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:405
+msgid "The language pack could not be fetched from GitHub. Try again later; what is here already is kept."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:406
+msgid "What came from GitHub is not the language pack this library expects, so it was thrown away. Try again."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:49
+#, js-format
+msgid "Removed: %s."
+msgstr ""
+
+#. translators: %s: names of languages.
+#: src/components/manage/SpokenNotes.tsx:52
+#, js-format
+msgid "Here now: %s. People see a microphone in their notes once they load the page again."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:76
+msgid "People can speak their notes in the languages you get here. The server fetches each language once from GitHub (the TinyASR project), and everybody’s browser loads it from this library when they first use it. What they say is written down on their own device and goes nowhere."
+msgstr ""
+
+#. translators: %d: size in megabytes.
+#: src/components/manage/SpokenNotes.tsx:98
+#, js-format
+msgid "%d MB"
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:111
+#, js-format
+msgid "Get %s"
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:127
+msgid "Get"
+msgstr ""
+
+#: src/services/speechModels.ts:18
+msgid "The library did not answer as expected. Try again."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:16
+msgid "This page may not use the microphone. You can allow it in the settings of your browser."
+msgstr "Ta strona nie może używać mikrofonu. Możesz na to zezwolić w ustawieniach przeglądarki."
+
+#: src/speech/VoiceNote.tsx:21
+msgid "No microphone could be used. Is one connected, and is no other program using it?"
+msgstr "Nie udało się użyć mikrofonu. Czy jest podłączony i czy nie używa go inny program?"
+
+#: src/speech/VoiceNote.tsx:26
+msgid "Another note is being spoken. Finish that one first."
+msgstr "Trwa dyktowanie innej notatki. Najpierw ją dokończ."
+
+#: src/speech/VoiceNote.tsx:28
+msgid "The language pack could not be loaded. Check your connection and try again."
+msgstr "Nie udało się wczytać pakietu językowego. Sprawdź połączenie i spróbuj ponownie."
+
+#: src/speech/VoiceNote.tsx:33
+msgid "The settings of this website do not allow speech to be written down."
+msgstr "Ustawienia tej witryny nie pozwalają na zapisywanie mowy jako tekstu."
+
+#: src/speech/VoiceNote.tsx:38
+msgid "Nothing was understood. Is the right language chosen, and the microphone on?"
+msgstr "Nic nie udało się zrozumieć. Czy wybrano właściwy język i czy mikrofon jest włączony?"
+
+#: src/speech/VoiceNote.tsx:69
+msgid "Stop, and write it down"
+msgstr "Zatrzymaj i zapisz jako tekst"
+
+#: src/speech/VoiceNote.tsx:70
+msgid "Speak your note"
+msgstr "Podyktuj notatkę"
+
+#: src/speech/VoiceNote.tsx:76
+msgid "Language you speak"
+msgstr "Język, w którym mówisz"
+
+#. translators: %d: size in megabytes.
+#: src/speech/VoiceNote.tsx:149
+#, js-format
+msgid "To write down what you say, this device loads %d MB once and keeps them. What you say stays on your device."
+msgstr "Aby zapisywać to, co mówisz, to urządzenie raz pobierze %d MB i je zachowa. To, co mówisz, zostaje na Twoim urządzeniu."
+
+#: src/speech/VoiceNote.tsx:163
+msgid "Load"
+msgstr "Pobierz"
+
+#: src/speech/VoiceNote.tsx:175
+msgid "Loading the language"
+msgstr "Pobieranie języka"
+
+#: src/speech/VoiceNote.tsx:183
+msgid "Your browser may ask whether you allow the microphone."
+msgstr "Przeglądarka może zapytać, czy zezwalasz na użycie mikrofonu."
+
+#: src/speech/VoiceNote.tsx:186
+msgid "Speak now. Press the button again when you are done."
+msgstr "Mów teraz. Gdy skończysz, naciśnij przycisk ponownie."
+
+#: src/speech/VoiceNote.tsx:187
+msgid "Writing it down…"
+msgstr "Zapisywanie jako tekst…"
+
+#: src/speech/VoiceNote.tsx:190
+msgid "Ready. Press the microphone and speak."
+msgstr "Gotowe. Naciśnij mikrofon i mów."
+
+#: src/components/manage/SpokenNotes.tsx:74
+msgid "Spoken notes"
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:85
+msgid "This website forbids its pages to use the microphone (the header Permissions-Policy). Until that is changed, nobody sees the microphone."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:89
+msgid "This address has no HTTPS, and browsers give the microphone only to pages that do. Nobody sees it here."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:38
+msgid "Writing broke off. What was understood until then is in your note."
+msgstr "Zapisywanie zostało przerwane. To, co udało się dotąd zrozumieć, jest w Twojej notatce."
+
+#: src/speech/VoiceNote.tsx:203
+msgid "This note is still listening. Stop it first, then go on."
+msgstr "Ta notatka wciąż słucha. Najpierw zatrzymaj nagrywanie, potem przejdź dalej."
+
+#: free-library/includes/services/class-free-library-speech-models.php:462
+msgid "Only an administrator can change this."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:465
+msgid "The choice could not be saved. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:466
+msgid "Nobody can use it any more, but its files could not be deleted from the upload folder."
+msgstr ""
+
+#. translators: %s: names of languages.
+#: src/components/manage/SpokenNotes.tsx:38
+#, js-format
+msgid "Getting %s. This takes a moment."
+msgstr ""
+
+#. translators: %s: names of languages.
+#: src/components/manage/SpokenNotes.tsx:118
+#, js-format
+msgid "Getting %s"
 msgstr ""

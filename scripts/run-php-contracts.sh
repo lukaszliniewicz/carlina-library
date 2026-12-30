@@ -440,6 +440,7 @@ php_tests=(
   tests/catalogue-discovery-author-attribution.test.php
   tests/page-settings-contract.test.php
   tests/people-lookup.test.php
+  tests/speech-models.test.php
   tests/people-photo-fetcher.test.php
   tests/presented-person.test.php
 )

@@ -128,7 +128,8 @@ As it comes, the library answers only on the computer it runs on.
 other devices, for people you know or for everybody, with Tailscale, a domain or
 Cloudflare Tunnel.
 
-Reading apps and agents need HTTPS. The one exception is `http://localhost`.
+Reading apps, agents and the microphone for spoken notes need HTTPS. The one
+exception is `http://localhost`.
 
 A library for yourself has no reason to be on the internet. A name that only
 resolves at home, or over a VPN, is enough, and it is the safer choice.

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from '@wordpress/element';
+import { heldBySpeech } from '../../speech/speaking';
 import { readReaderSingleKeys } from './readerPreferences';
 
 export const isReaderKeyboardEventEditable = (event: KeyboardEvent) =>
@@ -59,6 +60,8 @@ export const readerActionKey = (event: KeyboardEvent): string => {
     )
         return '';
     const under = elementsUnder(event);
+    // Beside a note, also on its buttons, nobody means the reader.
+    if (under.some((element) => element.matches('[data-reader-note]'))) return '';
     // A key that opens a panel closes it again, also from within.
     const own = under.some((element) => element.dataset.readerKey?.includes(key));
     const typing = own
@@ -76,10 +79,11 @@ export function useReaderActionKeys(run: (key: string) => boolean) {
     useEffect(() => {
         const pressed = (event: KeyboardEvent) => {
             const key = readerActionKey(event);
-            if (key && latest.current(key)) event.preventDefault();
+            // A key could close the note that somebody is speaking.
+            if (key && !heldBySpeech() && latest.current(key)) event.preventDefault();
         };
         const handedOn = (event: Event) => {
-            latest.current(String((event as CustomEvent).detail || ''));
+            if (!heldBySpeech()) latest.current(String((event as CustomEvent).detail || ''));
         };
         window.addEventListener('keydown', pressed);
         window.addEventListener(READER_ACTION_SHORTCUT_EVENT, handedOn);

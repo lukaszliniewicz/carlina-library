@@ -36,6 +36,12 @@ module.exports = {
                 test: /pdfjs-dist[\\/]build[\\/]pdf\.mjs$/,
                 loader: path.resolve(__dirname, 'scripts', 'pdfjs-build-path-loader.cjs'),
             },
+            // The program that writes speech down, and the part that runs beside the browser's sound, go out as they are.
+            {
+                test: /[\\/]src[\\/](?:vendor[\\/]tinyasr[\\/]tinyasr\.wasm|speech[\\/]listener\.worklet\.js)$/,
+                type: 'asset/resource',
+                generator: { filename: 'speech/[name].[contenthash][ext]' },
+            },
         ],
     },
     // Catalogue cards, native image pickers and their interaction helpers are

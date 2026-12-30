@@ -1,3 +1,4 @@
+import { heldBySpeech, unlessSpoken } from '../speech/speaking';
 import type { LibraryListItem } from '../utils/itemListRecords';
 import { getLoginUrl } from '../utils/libraryAccess';
 import AccountMenu from './AccountMenu';
@@ -1575,6 +1576,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     };
 
     const beginEditReadingAnnotationNote = (annotation: ReadingAnnotation) => {
+        if (heldBySpeech()) return;
         setSelectedReadingAnnotationId(annotation.id);
         setEditingReadingAnnotationId(annotation.id);
         setEditingReadingNote(annotation.note || '');
@@ -1606,6 +1608,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     };
 
     const beginEditReadingAnnotationCitation = (annotation: ReadingAnnotation) => {
+        if (heldBySpeech()) return;
         setSelectedReadingAnnotationId(annotation.id);
         setEditingReadingCitationAnnotationId(annotation.id);
         setEditingReadingCitation(annotation.citation_text || '');
@@ -1628,6 +1631,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     };
 
     const beginEditReadingAnnotationTags = (annotation: ReadingAnnotation) => {
+        if (heldBySpeech()) return;
         setSelectedReadingAnnotationId(annotation.id);
         setEditingReadingTagsAnnotationId(annotation.id);
         setEditingReadingTags(getReadingAnnotationTags(annotation).join(', '));
@@ -2055,7 +2059,12 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
         readingDateFilter !== 'all',
         readingTagFilter !== '',
     ].filter(Boolean).length;
-    const clearNoteFilters = () => {
+    // Another filter loads another list. While somebody speaks a note, the one with its card stays.
+    const showNotesOf = unlessSpoken(setReadingResourceFilter);
+    const searchNotes = unlessSpoken(setReadingSearchTerm);
+    const showNotesWithTag = unlessSpoken(setReadingTagFilter);
+    const loadMoreNotes = unlessSpoken(handleLoadMoreReadingAnnotations);
+    const clearNoteFilters = unlessSpoken(() => {
         setReadingSearchTerm('');
         setReadingResourceFilter('all');
         setReadingCollectionFilter('all');
@@ -2063,7 +2072,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
         setReadingAnnotationFilter('all');
         setReadingTagFilter('');
         setSavedReadingSortOption('recent');
-    };
+    });
     const renderNoteTypeChips = () => (
         <div
             role="group"
@@ -2082,7 +2091,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                         key={filter}
                         pressed={readingAnnotationFilter === filter}
                         count={readingAnnotationCounts[filter]}
-                        onClick={() => setReadingAnnotationFilter(filter)}
+                        onClick={unlessSpoken(() => setReadingAnnotationFilter(filter))}
                     >
                         {getReadingAnnotationFilterLabel(filter)}
                     </FilterChip>
@@ -2095,7 +2104,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 <SearchableFilter
                     label={__('Filter by resource', 'free-library')}
                     value={readingResourceFilter}
-                    onChange={setReadingResourceFilter}
+                    onChange={showNotesOf}
                     options={[
                         { value: 'all', label: __('All resources', 'free-library') },
                         ...readingResourceOptions
@@ -2115,7 +2124,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 <SearchableFilter
                     label={__('Filter by collection', 'free-library')}
                     value={readingCollectionFilter}
-                    onChange={setReadingCollectionFilter}
+                    onChange={unlessSpoken(setReadingCollectionFilter)}
                     options={[
                         { value: 'all', label: __('All collections', 'free-library') },
                         ...readingCollectionOptions.map((collection) => ({
@@ -2130,9 +2139,10 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 <SelectField
                     id="saved-reading-filter-date"
                     value={readingDateFilter}
-                    onChange={(event) =>
-                        setReadingDateFilter(event.target.value as ReadingDateFilter)
-                    }
+                    onChange={(event) => {
+                        if (!heldBySpeech())
+                            setReadingDateFilter(event.target.value as ReadingDateFilter);
+                    }}
                     className="h-11 w-full rounded-md border fl-border-control-border fl-bg-surface px-3 text-sm fl-text-text shadow-sm focus:fl-border-focus focus:outline-none focus:ring-1 focus:fl-ring-focus"
                 >
                     {(['all', 'today', 'week', 'month'] as ReadingDateFilter[]).map((filter) => (
@@ -2147,9 +2157,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 <SelectField
                     id="saved-reading-filter-tag"
                     value={readingTagFilter}
-                    onChange={(event) =>
-                        setReadingTagFilter(normalizeReadingTag(event.target.value))
-                    }
+                    onChange={(event) => showNotesWithTag(normalizeReadingTag(event.target.value))}
                     className="h-11 w-full rounded-md border fl-border-control-border fl-bg-surface px-3 text-sm fl-text-text shadow-sm focus:fl-border-focus focus:outline-none focus:ring-1 focus:fl-ring-focus"
                 >
                     <option value="">{__('All tags', 'free-library')}</option>
@@ -2250,7 +2258,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 )
             }
             onBulkToggle={() => toggleReadingAnnotationSelection(annotation.id)}
-            onTagClick={setReadingTagFilter}
+            onTagClick={showNotesWithTag}
             onCopyCitation={(text) => void handleCopyReadingText(text, annotation.id)}
             onBeginCitation={() => beginEditReadingAnnotationCitation(annotation)}
             onCitationChange={setEditingReadingCitation}
@@ -2294,7 +2302,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                         <div className="mt-4 flex justify-center">
                             <button
                                 type="button"
-                                onClick={handleLoadMoreReadingAnnotations}
+                                onClick={loadMoreNotes}
                                 disabled={isLoadingMoreReadingAnnotations}
                                 className={secondaryButtonClass}
                             >
@@ -2438,7 +2446,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                     <div className="mt-4 flex flex-col items-center gap-2 text-center">
                         <button
                             type="button"
-                            onClick={handleLoadMoreReadingAnnotations}
+                            onClick={loadMoreNotes}
                             disabled={isLoadingMoreReadingAnnotations}
                             className={secondaryButtonClass}
                         >
@@ -2528,7 +2536,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                         tabs={sidebarTabs}
                         catalogueDestination={resolveLibraryDestination('/')}
                         onToggleCollapse={() => setIsLibrarySidebarCollapsed((current) => !current)}
-                        onTabChange={setActiveTab}
+                        onTabChange={unlessSpoken(setActiveTab)}
                         onResizeStart={handleLibrarySidebarResizeStart}
                         onWidthChange={setLibrarySidebarWidth}
                     />
@@ -2590,7 +2598,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                                 savedBookSortOption={savedBookSortOption}
                                 onSortChange={setSavedBookSortOption}
                                 readingSearchTerm={readingSearchTerm}
-                                onSearchChange={setReadingSearchTerm}
+                                onSearchChange={searchNotes}
                                 normalizedReadingSearchTerm={normalizedReadingSearchTerm}
                                 navigableCurrentReads={navigableCurrentReads}
                                 readerDestination={readerDestination}
@@ -2635,7 +2643,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                                     hasSavedReadingItems || isReadingTypeReloading
                                 }
                                 searchTerm={readingSearchTerm}
-                                onSearchChange={setReadingSearchTerm}
+                                onSearchChange={searchNotes}
                                 filterControls={renderNoteFilterControls()}
                                 sortControl={renderNoteSortControl()}
                                 typeChips={renderNoteTypeChips()}
@@ -2675,7 +2683,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                                 selectedResource={selectedSavedReadingResource}
                                 readerDestination={readerDestination}
                                 resolveDestination={resolveLibraryDestination}
-                                onAllResources={() => setReadingResourceFilter('all')}
+                                onAllResources={() => showNotesOf('all')}
                                 items={renderSavedReadingItems()}
                             />
                         )}

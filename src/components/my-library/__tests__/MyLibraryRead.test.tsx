@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import apiFetch from '@wordpress/api-fetch';
 import MyLibrary from '../../MyLibrary';
+import { takeMicrophone } from '../../../speech/speaking';
 import { ReadingAnnotation } from '../workspaceRecords';
 import { collectionFixture } from '../collectionTestFixture';
 import { itemFixture, mediaFixture } from '../itemTestFixture';
@@ -1202,6 +1203,37 @@ test('a selected download failure releases its link and URL and reports a neutra
             .querySelectorAll('a[href="blob:synthetic-export"]')
             .forEach((link) => link.remove());
     }
+});
+
+test('the list stays as it is while somebody speaks a note in it', async () => {
+    fetchMock.mockImplementation(async ({ path }) =>
+        String(path).startsWith('reader/annotations?')
+            ? [savedRow(1), savedRow(2)]
+            : healthy(String(path)),
+    );
+    const { host } = mount();
+    await flush();
+    const editor = () => readingCard(host, 1).querySelector('textarea');
+    editReadingField(host, 1, 'note', 'Typed so far');
+    const field = editor();
+    expect(field).not.toBeNull();
+    const asked = fetchMock.mock.calls.length;
+
+    const remind = jest.fn();
+    const microphone = takeMicrophone(remind);
+    microphone?.speaks();
+    setReadingSearch(host, 'annotations', 'something else');
+    clickChip(host, 'Bookmarks');
+    clickCardMenuItem(readingCard(host, 2), 'Details');
+    await flush();
+    expect(editor()).toBe(field);
+    expect(remind).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(asked);
+
+    microphone?.giveBack();
+    setReadingSearch(host, 'annotations', 'Original note 2');
+    await flush();
+    expect(host.querySelector('.fl-saved-note-card[data-annotation-id="1"]')).toBeNull();
 });
 
 test('a late single-copy completion cannot mark a refreshed workspace as copied', async () => {

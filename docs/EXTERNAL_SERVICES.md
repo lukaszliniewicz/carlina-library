@@ -112,6 +112,19 @@ this program with the address of its project, as Wikimedia asks of programs. The
 address of the site is not sent. A photograph that is taken over is copied into
 the library, so that readers load it from there.
 
+## Speaking notes
+
+**Off until an administrator gets a language** in **Manage > Settings**. Then the
+server fetches the files of that language once, and browsers load them from the
+library, not from GitHub.
+
+| Service | Host                        | What starts it                   | What is sent                                                                                 |
+| ------- | --------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
+| GitHub  | `raw.githubusercontent.com` | An administrator presses **Get** | The name of the file, the server's IP address, `Carlina-Library/<version>` as the user agent |
+
+What somebody says is written down on their own device. No sound is sent, to the
+library or to anybody else, and none is kept.
+
 ## A Nextcloud or WebDAV server you connect
 
 A Nextcloud or other WebDAV server can be a source of the library. **Nothing is

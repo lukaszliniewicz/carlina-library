@@ -241,6 +241,16 @@ test('search filters by text, note, chapter and tag', async () => {
     expect(host.textContent).toContain('3 of 5 items');
 });
 
+test('a card that somebody is writing on stays, whatever is searched for', async () => {
+    await render(base());
+    await openMenu(5);
+    await click(button('Edit note'));
+    const input = card(5).querySelector('textarea');
+    await type(host.querySelector('input[type="search"]') as HTMLInputElement, 'opening');
+    expect(cardIds()).toEqual([2, 5]);
+    expect(card(5).querySelector('textarea')).toBe(input);
+});
+
 test('nothing matching offers Show everything, which clears search and filters', async () => {
     const props = base();
     await renderStateful(props);
@@ -491,7 +501,10 @@ test('a place note typed at one place survives starting another', async () => {
     });
     await act(async () => showPlace(place('first', 1)));
     await type(host.querySelector('textarea')!, 'First thought');
+    const first = host.querySelector('textarea');
     await act(async () => showPlace(place('second', 2)));
+    // A field of its own, so what is being said about the first place cannot come out here.
+    expect(host.querySelector('textarea')).not.toBe(first);
     await type(host.querySelector('textarea')!, 'Second thought');
     // Back at the first place its own unsaved text is still there.
     await act(async () => showPlace(place('first', 1)));
