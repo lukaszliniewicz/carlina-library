@@ -578,7 +578,7 @@ $linked_author = array( 'id' => 9, 'author_type' => 'network', 'bio' => 'Earlier
 $own_entry     = array( 'author_type' => 'custom' ) + $linked_author;
 $with_own_text = array( 'override_bio' => '1' ) + $linked_author;
 router_boundary_assert( array( 'bio' => '', 'photo_path' => '', 'og_photo_path' => '' ) + $linked_author == Free_Library_Router::author_as_shown( $linked_author ), 'linked-author-metadata-leaves-out-what-the-page-does-not-show' );
-router_boundary_assert( $own_entry === Free_Library_Router::author_as_shown( $own_entry ) && 'Earlier text' === Free_Library_Router::author_as_shown( $with_own_text )['bio'] && '' === Free_Library_Router::author_as_shown( $with_own_text )['photo_path'], 'an-entry-of-its-own-and-an-override-are-shown' );
+router_boundary_assert( $own_entry === Free_Library_Router::author_as_shown( $own_entry ) && array( 'photo_path' => '', 'og_photo_path' => '' ) + $with_own_text == Free_Library_Router::author_as_shown( $with_own_text ), 'an-entry-of-its-own-and-an-override-are-shown' );
 
 // Both metadata paths ask search engines to leave a thin person's page alone.
 $entity_before_authors = $GLOBALS['free_library_current_entity'];
