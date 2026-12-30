@@ -142,10 +142,10 @@ final class Free_Library_People_Lookup_Client {
 				$work_key = $data['works'][0]['key'] ?? '';
 				if ( is_string( $work_key ) && 1 === preg_match( '#^/works/OL[0-9]+W$#D', $work_key ) ) {
 					$work = $this->openlibrary_json( self::OPEN_LIBRARY . $work_key . '.json' );
-					if ( 'busy' === ( $work['state'] ?? null ) ) {
+					if ( ! self::has_answered( $work ) ) {
 						return self::from_failure( $work, 'openlibrary', 'authors' );
 					}
-					if ( 200 === ( $work['status'] ?? null ) ) {
+					if ( 200 === $work['status'] ) {
 						$work_data = json_decode( (string) ( $work['body'] ?? '' ), true );
 						if ( is_array( $work_data ) ) {
 							$keys = self::author_keys( $work_data['authors'] ?? null );
@@ -156,10 +156,10 @@ final class Free_Library_People_Lookup_Client {
 			$authors = array();
 			foreach ( array_slice( $keys, 0, 3 ) as $key ) {
 				$record = $this->openlibrary_json( self::OPEN_LIBRARY . $key . '.json' );
-				if ( 'busy' === ( $record['state'] ?? null ) ) {
+				if ( ! self::has_answered( $record ) ) {
 					return self::from_failure( $record, 'openlibrary', 'authors' );
 				}
-				if ( 200 !== ( $record['status'] ?? null ) ) {
+				if ( 200 !== $record['status'] ) {
 					continue;
 				}
 				$person = json_decode( (string) ( $record['body'] ?? '' ), true );
@@ -298,6 +298,16 @@ final class Free_Library_People_Lookup_Client {
 			}
 			if ( array() !== $occupation_ids && array() !== $entities ) {
 				$occupation_labels = $this->occupation_labels( array_keys( $occupation_ids ), $lang );
+				if ( is_int( $occupation_labels ) ) {
+					return self::from_failure(
+						array(
+							'status' => 429,
+							'wait'   => $occupation_labels,
+						),
+						'wikidata',
+						'entities'
+					);
+				}
 				foreach ( $entities as &$entity ) {
 					foreach ( $occupation_qids[ (string) $entity['wikidata'] ] ?? array() as $occupation ) {
 						if ( isset( $occupation_labels[ $occupation ] ) ) {
@@ -461,9 +471,9 @@ final class Free_Library_People_Lookup_Client {
 	 *
 	 * @param list<string> $ids  Occupation QIDs, up to three for each person.
 	 * @param string       $lang Library language code.
-	 * @return array<string,string> Labels by QID.
+	 * @return array<string,string>|int Labels by QID, none when they cannot be had, or the seconds that Wikidata asks to wait.
 	 */
-	private function occupation_labels( array $ids, string $lang ): array {
+	private function occupation_labels( array $ids, string $lang ): array|int {
 		$ids = array_slice( array_values( array_unique( $ids ) ), 0, 3 * self::MAX_ENTITIES );
 		$url = self::WIKIDATA_API . '?' . http_build_query(
 			array(
@@ -475,7 +485,10 @@ final class Free_Library_People_Lookup_Client {
 			)
 		);
 		$answer = $this->json( $url, 'wikidata' );
-		if ( 'answered' !== ( $answer['state'] ?? null ) || 200 !== ( $answer['status'] ?? null ) ) {
+		if ( 'busy' === $answer['state'] ) {
+			return (int) $answer['wait'];
+		}
+		if ( 'answered' !== $answer['state'] || 200 !== ( $answer['status'] ?? null ) ) {
 			return array();
 		}
 		$data = json_decode( (string) $answer['body'], true );
@@ -560,6 +573,15 @@ final class Free_Library_People_Lookup_Client {
 			return $response;
 		}
 		return array( 'state' => 'failed', 'reason' => 'too_many_redirects' );
+	}
+
+	/**
+	 * Whether a service said something about what was asked: here it is, or it is not there.
+	 *
+	 * @param array<string,mixed> $answer Finite HTTP answer.
+	 */
+	private static function has_answered( array $answer ): bool {
+		return 'answered' === ( $answer['state'] ?? null ) && in_array( $answer['status'] ?? null, array( 200, 404, 410 ), true );
 	}
 
 	/**

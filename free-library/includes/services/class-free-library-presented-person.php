@@ -11,13 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 foreach ( array(
-	'Free_Library_Author_Page_Rule'             => dirname( __DIR__ ) . '/core/class-free-library-author-page-rule.php',
-	'Free_Library_Author_Response_Projection'   => dirname( __DIR__ ) . '/core/class-free-library-author-response-projection.php',
-	'Free_Library_Creator_Presentation_Adapter' => dirname( __DIR__ ) . '/core/class-free-library-creator-presentation-adapter.php',
-	'Free_Library_Person_Name'                  => dirname( __DIR__ ) . '/core/class-free-library-person-name.php',
-	'Free_Library_Stored_Text'                  => dirname( __DIR__ ) . '/core/class-free-library-stored-text.php',
-	'Free_Library_Author_Service'               => __DIR__ . '/class-free-library-author-service.php',
-	'Free_Library_People_Lookup'                => __DIR__ . '/class-free-library-people-lookup.php',
+	'Free_Library_Author_Page_Rule' => dirname( __DIR__ ) . '/core/class-free-library-author-page-rule.php',
+	'Free_Library_Person_Name'      => dirname( __DIR__ ) . '/core/class-free-library-person-name.php',
+	'Free_Library_Policy_Service'   => dirname( __DIR__ ) . '/core/class-free-library-policy-service.php',
+	'Free_Library_Stored_Text'      => dirname( __DIR__ ) . '/core/class-free-library-stored-text.php',
+	'Free_Library_Author_Service'   => __DIR__ . '/class-free-library-author-service.php',
+	'Free_Library_People_Lookup'    => __DIR__ . '/class-free-library-people-lookup.php',
 ) as $needed => $file ) {
 	if ( ! class_exists( $needed, false ) ) {
 		require_once $file;
@@ -60,7 +59,7 @@ final class Free_Library_Presented_Person {
 	 */
 	public static function shown(): ?array {
 		$id = self::id();
-		if ( $id < 1 || ( ! is_user_logged_in() && 'public' !== get_option( 'free_library_catalogue_visibility', 'public' ) ) ) {
+		if ( $id < 1 || ( ! free_library_current_user_has_member_access() && 'public' !== get_option( 'free_library_catalogue_visibility', 'public' ) ) ) {
 			return null;
 		}
 		$key = $id . '|' . get_current_user_id();
@@ -191,8 +190,6 @@ final class Free_Library_Presented_Person {
 		$photo = '';
 		if ( ( $own || (int) $row->override_photo > 0 ) && '' !== (string) $row->photo_path ) {
 			$photo = (string) free_library_get_local_file_url( (string) $row->photo_path );
-		} elseif ( ! $own && (int) $row->network_user_id > 0 && function_exists( 'bp_is_active' ) ) {
-			$photo = (string) Free_Library_Author_Response_Projection::avatar_value( Free_Library_Creator_Presentation_Adapter::full_avatar_url( (int) $row->network_user_id ) );
 		}
 		$lines = $own || (int) $row->override_bio > 0 ? self::first_lines( Free_Library_Stored_Text::read( (string) $row->bio ) ) : '';
 		// The licences ask for the maker wherever the picture and the text are shown.
@@ -224,7 +221,7 @@ final class Free_Library_Presented_Person {
 	}
 
 	/**
-	 * Whether a work or a chapter of theirs can be found by everybody who sees the catalogue.
+	 * Whether a work or a chapter of theirs can be found by the current reader.
 	 *
 	 * @param int $id Number of an author.
 	 * @return bool
@@ -240,22 +237,37 @@ final class Free_Library_Presented_Person {
 	 * @return bool
 	 */
 	private static function is_alone( int $id ): bool {
-		return ! self::is_named( 'r.author_id <> %d', $id );
+		// Whoever wrote only a chapter is in the list of authors as well.
+		return ! self::is_named( 'r.author_id <> %d', $id ) && ! self::is_named( 'r.author_id <> %d', $id, true );
 	}
 
 	/**
-	 * Whether a published work that is not private names somebody.
+	 * Whether a published work that is not private, and that the current reader may see, names somebody.
 	 *
-	 * @param string $who Fixed condition with one place for a number.
-	 * @param int    $id  Number of an author.
+	 * @param string $who      Fixed condition with one place for a number.
+	 * @param int    $id       Number of an author.
+	 * @param bool   $chapters Whether the names in tables of contents count too.
 	 * @return bool Also true when the read fails: the menu then keeps its usual word.
 	 */
-	private static function is_named( string $who, int $id ): bool {
+	private static function is_named( string $who, int $id, bool $chapters = false ): bool {
 		global $wpdb;
-		$database         = Free_Library_Database::instance();
+		$database = Free_Library_Database::instance();
+		$credits  = $database->get_table_name( 'item_author_relationships' );
+		if ( $chapters ) {
+			$rule = Free_Library_Policy_Service::begin_anonymous_index_query( array( 'top_level' => false ) );
+			if ( ! $rule->is_valid() ) {
+				return true;
+			}
+			$credits = $rule->credit_source();
+		}
+		$open = '';
+		if ( ! free_library_current_user_has_member_access() ) {
+			// Works for members only are not there for a visitor, and whoever wrote nothing else has no page.
+			$open = " AND COALESCE( i.access_level, '' ) IN ( 'public', 'public_view_private_access'" . ( 'public' === get_option( 'free_library_catalogue_visibility', 'public' ) ? ", 'default', ''" : '' ) . ' )';
+		}
 		$wpdb->last_error = '';
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One of two fixed conditions of this class.
-		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i r INNER JOIN %i i ON i.id = r.item_id WHERE {$who} AND i.status = 'publish' AND i.visibility <> 'private' AND COALESCE( i.is_unlisted, 0 ) = 0 LIMIT 1", $database->get_table_name( 'item_author_relationships' ), $database->get_table_name( 'items' ), $id ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Fixed conditions of this class and the list of credits of the catalogue's own rule.
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$credits} r INNER JOIN %i i ON i.id = r.item_id WHERE {$who} AND i.status = 'publish' AND i.visibility <> 'private' AND COALESCE( i.is_unlisted, 0 ) = 0{$open} LIMIT 1", $database->get_table_name( 'items' ), $id ) );
 		return null !== $found || ! empty( $wpdb->last_error );
 	}
 }

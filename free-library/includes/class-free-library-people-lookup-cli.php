@@ -106,6 +106,10 @@ final class Free_Library_People_Lookup_CLI {
 	 */
 	public function status( array $args = array(), array $assoc_args = array() ): void {
 		unset( $args, $assoc_args );
-		WP_CLI::line( wp_json_encode( Free_Library_People_Lookup_Job_Handler::status(), JSON_PRETTY_PRINT ) );
+		$status = Free_Library_People_Lookup_Job_Handler::status();
+		if ( null === $status ) {
+			WP_CLI::error( 'The state of the people lookup job could not be read.' );
+		}
+		WP_CLI::line( wp_json_encode( $status, JSON_PRETTY_PRINT ) );
 	}
 }

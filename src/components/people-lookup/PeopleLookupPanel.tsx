@@ -56,8 +56,15 @@ export default function PeopleLookupPanel({
     const [busy, setBusy] = useState(false);
     const [open, setOpen] = useState<Suggestion | null>(null);
     const mounted = useRef(true);
+    /** Number of the newest request, and whether that is Start or Stop. */
+    const newest = useRef(0);
+    const pressed = useRef(false);
 
     const ask = useCallback(async (action?: 'start' | 'stop') => {
+        // The answer to Start or Stop says how things stand. One asked for before or beside it does not.
+        if (!action && pressed.current) return;
+        const mine = ++newest.current;
+        pressed.current = Boolean(action);
         try {
             const answer = readPeopleLookup(
                 await apiFetch<unknown>({
@@ -65,11 +72,13 @@ export default function PeopleLookupPanel({
                     ...(action ? { method: 'POST', data: { action } } : {}),
                 }),
             );
-            if (!mounted.current) return;
+            if (!mounted.current || mine !== newest.current) return;
             setLookup(answer);
             setFailed(false);
         } catch {
-            if (mounted.current) setFailed(true);
+            if (mounted.current && mine === newest.current) setFailed(true);
+        } finally {
+            if (mine === newest.current) pressed.current = false;
         }
     }, []);
     useEffect(() => {

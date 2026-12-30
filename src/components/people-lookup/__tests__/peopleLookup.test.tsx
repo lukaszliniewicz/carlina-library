@@ -14,8 +14,17 @@ jest.mock('@wordpress/api-fetch', () => ({
 }));
 jest.mock('../../Modal', () => ({
     __esModule: true,
-    default: ({ title, children }: { title: string; children: ReactNode }) => (
+    default: ({
+        title,
+        onClose,
+        children,
+    }: {
+        title: string;
+        onClose: () => void;
+        children: ReactNode;
+    }) => (
         <div role="dialog" aria-label={title}>
+            <button onClick={onClose}>Escape</button>
             {children}
         </div>
     ),
@@ -145,6 +154,39 @@ test('a suggestion can be put away, and an entry without anything new offers not
     expect([...missing(other!, readLook(look({ number: 'Q1' })).has)]).toEqual([]);
 });
 
+/** A request whose answer the test gives when it likes. */
+const later = () => {
+    let answer: (value: unknown) => void = () => undefined;
+    const request = new Promise<unknown>((resolve) => {
+        answer = resolve;
+    });
+    return { request, answer: (value: unknown) => act(async () => answer(value)) };
+};
+
+test('the dialog stays while something is written, and says so once it is', async () => {
+    mockRequest.mockResolvedValueOnce(look());
+    await show(dialog);
+    const away = later();
+    mockRequest.mockReturnValueOnce(away.request);
+    await press('None of them');
+    expect(button('Close').disabled).toBe(true);
+    await press('Escape');
+    expect(closed).not.toHaveBeenCalled();
+    await away.answer(null);
+    expect(closed.mock.calls).toEqual([[true]]);
+});
+
+test('an answer after the dialog has gone closes nothing', async () => {
+    mockRequest.mockResolvedValueOnce(look());
+    await show(dialog);
+    const away = later();
+    mockRequest.mockReturnValueOnce(away.request);
+    await press('None of them');
+    await show(<p>Another page</p>);
+    await away.answer(null);
+    expect(closed).not.toHaveBeenCalled();
+});
+
 test('nobody found, and a service that does not answer, are said', async () => {
     mockRequest.mockResolvedValueOnce({ ...look(), candidates: [] });
     await show(dialog);
@@ -199,6 +241,28 @@ test('an administrator starts and stops the look through everybody', async () =>
         await jest.advanceTimersByTimeAsync(60000);
     });
     expect(mockRequest.mock.calls).toHaveLength(asked);
+});
+
+test('an answer that was asked for before Stop does not bring the run back', async () => {
+    jest.useFakeTimers();
+    mockRequest.mockResolvedValueOnce(state({ state: 'running' }));
+    await show(<PeopleLookupPanel mayStart onChanged={() => undefined} />);
+    const [poll, stop] = [later(), later()];
+    mockRequest.mockReturnValueOnce(poll.request);
+    await act(async () => {
+        await jest.advanceTimersByTimeAsync(10000);
+    });
+    mockRequest.mockReturnValueOnce(stop.request);
+    await press('Stop');
+    const asked = mockRequest.mock.calls.length;
+    await act(async () => {
+        await jest.advanceTimersByTimeAsync(10000);
+    });
+    expect(mockRequest.mock.calls).toHaveLength(asked);
+    await stop.answer(state({ state: 'stopped', looked_at: 30 }));
+    await poll.answer(state({ state: 'running', looked_at: 29 }));
+    expect(button('Go on').disabled).toBe(false);
+    expect(text()).toContain('30 looked at');
 });
 
 test('who may not start it still picks among the suggestions', async () => {

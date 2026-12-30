@@ -27,21 +27,24 @@ $GLOBALS['options'] = array();
 function get_option( $name, $fallback = false ) { return $GLOBALS['options'][ $name ] ?? $fallback; }
 function update_option( $name, $value ) { $GLOBALS['options'][ $name ] = $value; return true; }
 function get_current_user_id() { return $GLOBALS['now']; }
-function is_user_logged_in() { return $GLOBALS['now'] > 0; }
+/** Account 8 has signed in and is not a member yet. */
+function free_library_current_user_has_member_access() { return $GLOBALS['now'] > 0 && 8 !== $GLOBALS['now']; }
 function free_library_get_local_file_url( $path ) { return 'https://books.example/files/' . $path; }
 
 final class Free_Library_Database {
 	public static function instance() { return new self(); }
 	public function get_table_name( $name ) { return 'wp_free_library_' . $name; }
 }
-final class Free_Library_Policy_Service {}
+/** Gives the credits as the list of authors counts them: works and chapters. */
+final class Free_Library_Policy_Service {
+	public static function begin_anonymous_index_query( array $scope ): object {
+		return new class() {
+			public function is_valid(): bool { return true; }
+			public function credit_source(): string { return '(SELECT author_id, item_id FROM wp_free_library_item_author_relationships UNION ALL SELECT author_id, item_id FROM chapters)'; }
+		};
+	}
+}
 function sanitize_text_field( $value ) { return trim( strip_tags( (string) $value ) ); }
-final class Free_Library_Creator_Presentation_Adapter {
-	public static function full_avatar_url( $user ) { return "https://books.example/avatar/$user"; }
-}
-final class Free_Library_Author_Response_Projection {
-	public static function avatar_value( $value ) { return $value; }
-}
 final class Free_Library_Contents_Search {
 	public function has_entries_by( int $id ): bool { return 5 === $id; }
 }
@@ -84,11 +87,12 @@ $GLOBALS['wpdb'] = new class() {
 };
 $wpdb->pdo->exec(
 	"CREATE TABLE wp_free_library_authors (id INTEGER, name TEXT, slug TEXT, author_type TEXT, network_user_id INTEGER DEFAULT 0, bio TEXT DEFAULT '', override_bio INTEGER DEFAULT 0, photo_path TEXT DEFAULT '', override_photo INTEGER DEFAULT 0);
-	CREATE TABLE wp_free_library_items (id INTEGER, status TEXT, visibility TEXT, is_unlisted INTEGER);
+	CREATE TABLE wp_free_library_items (id INTEGER, status TEXT, visibility TEXT, is_unlisted INTEGER, access_level TEXT DEFAULT 'default');
+	CREATE TABLE chapters (item_id INTEGER, author_id INTEGER);
 	CREATE TABLE wp_free_library_item_author_relationships (item_id INTEGER, author_id INTEGER);
 	INSERT INTO wp_free_library_authors (id, name, slug, author_type, bio, photo_path) VALUES (1, 'Ada Example', 'ada', 'custom', '<p>First line.</p><p>It\\''s the <b>second</b> &amp; last.</p>', 'people/ada.jpg'), (2, 'Bob Other', 'bob', 'custom', '', ''), (5, 'Eve Chapter', 'eve', 'custom', '', '');
 	INSERT INTO wp_free_library_authors (id, name, slug, author_type, network_user_id, bio, photo_path) VALUES (3, 'Carl Account', 'carl', 'network', 30, 'Old text of the entry.', 'people/carl.jpg');
-	INSERT INTO wp_free_library_items VALUES (10, 'publish', 'public', 0), (11, 'draft', 'public', 0), (12, 'publish', 'private', 0), (13, 'publish', 'public', 1);
+	INSERT INTO wp_free_library_items (id, status, visibility, is_unlisted) VALUES (10, 'publish', 'public', 0), (11, 'draft', 'public', 0), (12, 'publish', 'private', 0), (13, 'publish', 'public', 1);
 	INSERT INTO wp_free_library_item_author_relationships VALUES (10, 1), (11, 2), (12, 2), (13, 2);"
 );
 
@@ -132,6 +136,17 @@ $before = $wpdb->asked;
 Free_Library_Presented_Person::shown();
 $check( 'the same page asks once', $before, $wpdb->asked );
 
+$wpdb->pdo->exec( 'INSERT INTO chapters VALUES (10, 5)' );
+$as( 0 );
+$check( 'whoever wrote a chapter is in the list of authors, so she is not alone', false, Free_Library_Presented_Person::shown()['alone'] );
+$wpdb->pdo->exec( 'DELETE FROM chapters' );
+$wpdb->pdo->exec( "UPDATE wp_free_library_items SET access_level = 'members_only' WHERE id = 10" );
+$as( 0 );
+$check( 'a visitor finds no page of somebody whose works are all for members', false, Free_Library_Presented_Person::shown()['page'] );
+$as( 7 );
+$check( 'a member does', true, Free_Library_Presented_Person::shown()['page'] );
+$wpdb->pdo->exec( "UPDATE wp_free_library_items SET access_level = 'default' WHERE id = 10" );
+
 $wpdb->pdo->exec( "UPDATE wp_free_library_items SET status = 'publish' WHERE id = 11" );
 $as( 0 );
 $check( 'with a second person in the catalogue she is not alone', false, Free_Library_Presented_Person::shown()['alone'] );
@@ -143,6 +158,8 @@ $wpdb->broken = false;
 $GLOBALS['options']['free_library_catalogue_visibility'] = 'members_only';
 $as( 0 );
 $check( 'a closed library says nothing to strangers', null, Free_Library_Presented_Person::shown() );
+$as( 8 );
+$check( 'nor to an account that is not a member yet', null, Free_Library_Presented_Person::shown() );
 $as( 7 );
 $check( 'and names the person to its members', 'Ada Example', Free_Library_Presented_Person::shown()['name'] );
 unset( $GLOBALS['options']['free_library_catalogue_visibility'] );

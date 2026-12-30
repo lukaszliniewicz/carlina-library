@@ -2321,9 +2321,10 @@ class Free_Library_Router {
 			$title               = stripslashes( $data['name'] );
 			$description         = stripslashes( $data['bio'] ?? '' );
 			$credit              = class_exists( 'Free_Library_People_Lookup' ) ? ( new Free_Library_People_Lookup() )->credits( (int) ( $data['id'] ?? 0 ) ) : array();
-			$credit_line         = class_exists( 'Free_Library_People_Lookup' ) ? Free_Library_People_Lookup::credit_line( $credit['bio_credit'] ?? null ) : '';
-			if ( '' !== $credit_line ) {
-				$description .= ' ' . $credit_line;
+			$short_credit        = class_exists( 'Free_Library_People_Lookup' ) ? Free_Library_People_Lookup::short_credit( $credit['bio_credit'] ?? null ) : '';
+			if ( '' !== $short_credit ) {
+				// Shortened here, or the credit would be what is cut off.
+				$description = wp_html_excerpt( $description, 160 - mb_strlen( $short_credit, 'UTF-8' ), '…' ) . ' (' . $short_credit . ')';
 			}
 			$canonical           = free_library_get_author_permalink( $data['slug'] );
 			$image               = $this->prepare_seo_image( $this->get_entity_image_url( $type, $data ), $title );

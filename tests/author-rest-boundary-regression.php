@@ -3104,6 +3104,7 @@ author_assert(
 		'photo_url'           => 'https://network.example/avatar/thumb/42.jpg',
 		'network_user_avatar' => 'https://network.example/avatar/thumb/42.jpg',
 		'network_user_name'   => 'Network Person',
+		'bio_credit'          => null,
 		'aliases'             => array(
 			array(
 				'name' => 'Edit Alias',

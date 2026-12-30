@@ -226,6 +226,8 @@ export default function PersonLookupDialog({
     const [candidate, setCandidate] = useState<Candidate | null>(null);
     const [chosen, setChosen] = useState<ReadonlySet<Taking>>(new Set());
     const [busy, setBusy] = useState(false);
+    /** While something is being written the dialog stays, or the page would not learn of it. */
+    const [writing, setWriting] = useState(false);
     const [error, setError] = useState('');
     const mounted = useRef(true);
     const path = `authors/${author.id}/lookup`;
@@ -253,6 +255,17 @@ export default function PersonLookupDialog({
             if (mounted.current) setBusy(false);
         }
     }, []);
+    const write = useCallback(
+        async (request: () => Promise<unknown>) => {
+            setWriting(true);
+            await ask(request);
+            if (mounted.current) setWriting(false);
+        },
+        [ask],
+    );
+    const close = () => {
+        if (!writing) onClose(false);
+    };
     useEffect(() => {
         mounted.current = true;
         void ask(read);
@@ -267,7 +280,7 @@ export default function PersonLookupDialog({
         setChosen(missing(one, has));
     };
     const take = () =>
-        ask(async () => {
+        write(async () => {
             if (!look || !candidate) return;
             try {
                 await apiFetch<unknown>({
@@ -275,7 +288,7 @@ export default function PersonLookupDialog({
                     method: 'POST',
                     data: { wikidata: candidate.wikidata, take: [...chosen], seen: look.seen },
                 });
-                onClose(true);
+                if (mounted.current) onClose(true);
             } catch (reason) {
                 // Whoever was faster is shown before anything is chosen again.
                 if (isRecord(reason) && reason.code === 'people_changed') {
@@ -306,7 +319,7 @@ export default function PersonLookupDialog({
                 author.name,
             )}
             isOpen
-            onClose={() => onClose(false)}
+            onClose={close}
             className="free-library-modal-large"
         >
             <p role="status" className={busy ? 'mb-3 text-sm' : 'sr-only'}>
@@ -383,9 +396,9 @@ export default function PersonLookupDialog({
                         className={secondaryButtonClass}
                         disabled={busy}
                         onClick={() =>
-                            void ask(async () => {
+                            void write(async () => {
                                 await apiFetch<unknown>({ path, method: 'DELETE' });
-                                onClose(true);
+                                if (mounted.current) onClose(true);
                             })
                         }
                     >
@@ -396,7 +409,8 @@ export default function PersonLookupDialog({
                     <button
                         type="button"
                         className={quietButtonClass}
-                        onClick={() => onClose(false)}
+                        disabled={writing}
+                        onClick={close}
                     >
                         {__('Close', 'free-library')}
                     </button>

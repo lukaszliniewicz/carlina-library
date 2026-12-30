@@ -1,5 +1,5 @@
 /** Asked once the setup is done, for somebody who publishes: whose work it is. */
-import { useId, useMemo, useState } from '@wordpress/element';
+import { useEffect, useId, useMemo, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import WhoseWork, { NOBODY, type Presented } from '../../components/manage/WhoseWork';
 import { useSettings } from '../../contexts/SettingsContext';
@@ -17,9 +17,27 @@ export function WhoseWorkQuestion() {
         return bootstrap ? createLibrarySettingsClient(bootstrap) : null;
     }, [restUrl, restNonce]);
     const [person, setPerson] = useState<Presented>(NOBODY);
-    const [busy, setBusy] = useState(false);
+    const [busy, setBusy] = useState(true);
     const [said, setSaid] = useState('');
     const [error, setError] = useState('');
+    // Whoever comes back from another step finds the person they have named already.
+    useEffect(() => {
+        if (!client) return undefined;
+        const reading = new AbortController();
+        const isGone = () => reading.signal.aborted;
+        client
+            .getSnapshot(reading.signal)
+            .then(({ values }) => {
+                if (!isGone()) setPerson(values.presented_person);
+            })
+            .catch((reason: unknown) => {
+                if (!isGone()) setError(librarySettingsErrorMessage(reason));
+            })
+            .finally(() => {
+                if (!isGone()) setBusy(false);
+            });
+        return () => reading.abort();
+    }, [client]);
     if (!client) return null;
     const choose = async (next: Presented) => {
         setBusy(true);

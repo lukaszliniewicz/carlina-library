@@ -48,6 +48,8 @@ final class Free_Library_People_Lookup_Job_Handler implements Free_Library_Durab
 	const BATCH_LIMIT                = 25;
 	const SLICE_BUDGET_SECONDS       = 15.0;
 	const RETRY_DELAY_SECONDS        = 5;
+	/** A day, more than which a job may not ask for. Whoever wants a longer pause says so again. */
+	const LONGEST_WAIT               = 86400;
 	const DEFAULT_MEMORY_BYTES       = 134217728;
 	const FAILURE_FINGERPRINT_DOMAIN = 'free-library/people-lookup-failure/v1';
 
@@ -173,16 +175,19 @@ final class Free_Library_People_Lookup_Job_Handler implements Free_Library_Durab
 				return $this->result( 'complete', 'accepted', $this->counts() );
 			}
 			foreach ( $page as $author ) {
+				if ( self::is_to_stop() ) {
+					return $this->result( 'complete', 'accepted', $this->counts() );
+				}
 				$id   = (int) ( $author['id'] ?? 0 );
-				$done = Free_Library_Person_Name::is_nobody( (string) ( $author['name'] ?? '' ) ) ? $this->store->set( $id, 'none' ) : $this->lookup->look( $id );
+				$done = Free_Library_Person_Name::is_nobody( (string) ( $author['name'] ?? '' ) ) ? $this->store->set( $id, 'none', null, null, true ) : $this->lookup->look( $id );
 				if ( ! is_wp_error( $done ) && is_array( $done ) ) {
 					$done = $this->lookup->take_alone( $id );
 				}
 				if ( is_wp_error( $done ) ) {
 					// Whoever was found but not finished with is looked up again, and does not wait for somebody to pick.
-					$noted = $this->store->set( $id, 'failed' );
+					$noted = $this->store->set( $id, 'failed', null, null, true );
 					if ( 'people_lookup_busy' === $done->get_error_code() ) {
-						return $this->retry_result( 'people_lookup_busy', max( 1, (int) ( $done->get_error_data()['wait'] ?? 60 ) ) );
+						return $this->retry_result( 'people_lookup_busy', max( 1, min( self::LONGEST_WAIT, (int) ( $done->get_error_data()['wait'] ?? 60 ) ) ) );
 					}
 					// One person who cannot be looked up does not hold up the others. Three in a row, and it is the connection.
 					++$failed;
@@ -198,6 +203,15 @@ final class Free_Library_People_Lookup_Job_Handler implements Free_Library_Durab
 				}
 			}
 		}
+	}
+
+	/** Whether somebody has pressed Stop meanwhile. Within one request WordPress would answer from memory. */
+	private static function is_to_stop(): bool {
+		if ( function_exists( 'wp_cache_delete' ) ) {
+			wp_cache_delete( 'free_library_people_lookup_stop', 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
+		}
+		return '1' === (string) get_option( 'free_library_people_lookup_stop', '' );
 	}
 
 	/**
@@ -313,11 +327,13 @@ final class Free_Library_People_Lookup_Job_Handler implements Free_Library_Durab
 			try {
 				$store->request_cancel(
 					array(
-						'job_id'           => $active['job_id'],
+						'schema_version'    => 1,
+						'job_id'            => $active['job_id'],
 						'expected_revision' => $active['revision'],
 					),
 					array(
-						'reason_code' => 'cancelled',
+						'schema_version' => 1,
+						'reason_code'    => 'cancelled',
 					)
 				);
 			} catch ( Throwable $error ) {

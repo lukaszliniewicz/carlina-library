@@ -65,8 +65,9 @@ final class Free_Library_People_Lookup_Store {
 	 * @param string                    $state       One of STATES.
 	 * @param array<string,mixed>|null  $found       Bounded candidates to keep.
 	 * @param string|null               $try_again_at UTC datetime for a pause.
+	 * @param bool                      $unsettled   Leave what somebody has taken over or put away as it is.
 	 */
-	public function set( int $author_id, string $state, ?array $found = null, ?string $try_again_at = null ): bool {
+	public function set( int $author_id, string $state, ?array $found = null, ?string $try_again_at = null, bool $unsettled = false ): bool {
 		global $wpdb;
 		if ( $author_id < 1 || ! in_array( $state, self::STATES, true ) ) {
 			return false;
@@ -76,8 +77,12 @@ final class Free_Library_People_Lookup_Store {
 			return false;
 		}
 		$now = current_time( 'mysql', true );
-		$sql = $wpdb->prepare(
-			'INSERT INTO %i (author_id, state, found, looked_at, try_again_at) VALUES (%d, %s, NULLIF(%s, \'\'), %s, NULLIF(%s, \'\')) ON DUPLICATE KEY UPDATE state = VALUES(state), found = VALUES(found), looked_at = VALUES(looked_at), try_again_at = VALUES(try_again_at)',
+		// One statement, so that nobody can put the person away between a look and the write. The state is last: the other columns ask for the old one.
+		$onto = $unsettled
+			? "found = IF(state IN ('taken', 'dismissed'), found, VALUES(found)), looked_at = IF(state IN ('taken', 'dismissed'), looked_at, VALUES(looked_at)), try_again_at = IF(state IN ('taken', 'dismissed'), try_again_at, VALUES(try_again_at)), state = IF(state IN ('taken', 'dismissed'), state, VALUES(state))"
+			: 'state = VALUES(state), found = VALUES(found), looked_at = VALUES(looked_at), try_again_at = VALUES(try_again_at)';
+		$sql  = $wpdb->prepare(
+			"INSERT INTO %i (author_id, state, found, looked_at, try_again_at) VALUES (%d, %s, NULLIF(%s, ''), %s, NULLIF(%s, '')) ON DUPLICATE KEY UPDATE {$onto}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One of the two fixed lists above.
 			$this->table(),
 			$author_id,
 			$state,
@@ -110,23 +115,15 @@ final class Free_Library_People_Lookup_Store {
 	 * What was borrowed for one author: photo, bio and Wikidata number.
 	 *
 	 * @param int $author_id Author ID.
-	 * @return array<string,mixed>
+	 * @return array<string,mixed>|null Null when it could not be read, and so must not be written either.
 	 */
-	public function borrowed( int $author_id ): array {
-		global $wpdb;
-		$sql = $wpdb->prepare( 'SELECT borrowed FROM %i WHERE id = %d', $this->authors_table(), $author_id );
-		if ( ! is_string( $sql ) ) {
-			return array();
+	public function borrowed( int $author_id ): ?array {
+		$row = $this->read( 'SELECT borrowed FROM %i WHERE id = %d', array( $this->authors_table(), $author_id ) );
+		if ( null === $row ) {
+			return null;
 		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared and admitted immediately above.
-		$json = $wpdb->get_var( $sql );
-		if ( '' === (string) $wpdb->last_error && is_string( $json ) && '' !== $json ) {
-			$decoded = json_decode( $json, true );
-			if ( is_array( $decoded ) ) {
-				return $decoded;
-			}
-		}
-		return array();
+		$decoded = json_decode( (string) ( $row['borrowed'] ?? '' ), true );
+		return is_array( $decoded ) ? $decoded : array();
 	}
 
 	/**
@@ -270,7 +267,7 @@ final class Free_Library_People_Lookup_Store {
 	 * @param int  $after_id Last author ID passed.
 	 * @param int  $limit    Maximum rows.
 	 * @param bool $count    When true, no LIMIT or cursor.
-	 * @return array{sql:string,params:list<int>}
+	 * @return array{sql:string,params:list<int|string>}
 	 */
 	private function selection( int $after_id, int $limit, bool $count = false ): array {
 		global $wpdb;
@@ -297,10 +294,12 @@ final class Free_Library_People_Lookup_Store {
                 SELECT 1 FROM %i r INNER JOIN %i i ON i.id = r.item_id
                 WHERE r.author_id = a.id AND r.author_role = %s
                   AND i.status = %s AND i.is_unlisted = 0 AND i.visibility <> %s' . $extra . '
+                  AND (COALESCE(i.parent_id, 0) = 0 OR EXISTS (SELECT 1 FROM %i p WHERE p.id = i.parent_id AND p.status = %s AND p.is_unlisted = 0 AND p.visibility <> %s))
               )';
 		$params = array_merge(
 			array( $authors, $lookups, 'failed', 'person', '', '', '', '', $rels, $items, 'author', 'publish', 'private' ),
-			$known_params
+			$known_params,
+			array( $items, 'publish', 'private' )
 		);
 		if ( ! $count ) {
 			$sql    .= ' AND a.id > %d ORDER BY a.id ASC LIMIT %d';

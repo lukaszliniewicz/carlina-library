@@ -131,14 +131,9 @@ final class Free_Library_People_Lookup {
 			}
 		}
 		$qids = array_slice( array_keys( $ways ), 0, self::MAX_CANDIDATES );
-		$seen = self::mark_of_row( $row, $number );
-		$now  = self::has( $row, $number );
 		if ( array() === $qids ) {
 			$this->suggest( $author_id, array() );
-			return $now + array(
-				'candidates' => array(),
-				'seen'       => $seen,
-			);
+			return $this->keep( $author_id, $row, $number, array(), array(), array() );
 		}
 
 		$entity_answer = $client->entities( $qids, $lang );
@@ -168,6 +163,9 @@ final class Free_Library_People_Lookup {
 				$summary = $client->first_lines( $page_lang, $title );
 				if ( 'busy' === ( $summary['state'] ?? null ) ) {
 					return self::busy( (int) ( $summary['wait'] ?? 60 ) );
+				}
+				if ( 'failed' === ( $summary['state'] ?? null ) ) {
+					return self::unavailable();
 				}
 				if ( 'found' === ( $summary['state'] ?? null ) && is_array( $summary['bio'] ?? null ) ) {
 					$summaries[ $qid ] = $summary['bio'];
@@ -212,9 +210,10 @@ final class Free_Library_People_Lookup {
 					'page'        => $picture['page'],
 				),
 				'bio'         => null === $bio ? null : array(
-					'text' => $bio['text'],
-					'lang' => $bio['lang'],
-					'page' => $bio['page'],
+					'text'     => $bio['text'],
+					'lang'     => $bio['lang'],
+					'page'     => $bio['page'],
+					'revision' => (int) ( $bio['revision'] ?? 0 ),
 				),
 				'ways'        => array_values( $ways[ $qid ] ),
 			);
@@ -288,9 +287,7 @@ final class Free_Library_People_Lookup {
 	 * @param array<string,string>      $titles     Titles of their articles, by number.
 	 */
 	private function suggest( int $author_id, array $candidates, array $files = array(), array $titles = array() ): void {
-		if ( ! in_array( $this->store()->state( $author_id ), array( 'taken', 'dismissed' ), true ) ) {
-			$this->store()->set( $author_id, array() === $candidates ? 'none' : 'waiting', array() === $candidates ? null : compact( 'candidates', 'files', 'titles' ) );
-		}
+		$this->store()->set( $author_id, array() === $candidates ? 'none' : 'waiting', array() === $candidates ? null : compact( 'candidates', 'files', 'titles' ), null, true );
 	}
 
 	/**
@@ -388,6 +385,15 @@ final class Free_Library_People_Lookup {
 				return $looked;
 			}
 			$kept = get_transient( $this->transient_key( $author_id ) );
+			$row  = $this->row( $author_id );
+			if ( null === $row ) {
+				return self::missing();
+			}
+		}
+		// Asking takes a while. Who was found belongs to the author as they were then.
+		$changed = $this->changed_since( $author_id, $row, (string) ( $kept['seen'] ?? '' ) );
+		if ( null !== $changed ) {
+			return $changed;
 		}
 		$candidates = is_array( $kept['candidates'] ?? null ) ? $kept['candidates'] : array();
 		$matches    = array();
@@ -438,7 +444,7 @@ final class Free_Library_People_Lookup {
 				'state' => 'none',
 			);
 		}
-		$result = $this->commit( $author_id, self::mark_of_row( $row, $number ), (string) $chosen['wikidata'], $what, $chosen, (string) ( $kept['files'][ $chosen['wikidata'] ] ?? '' ), (string) ( $kept['titles'][ $chosen['wikidata'] ] ?? '' ) );
+		$result = $this->commit( $author_id, self::mark_of_row( $row, $number ), (string) $chosen['wikidata'], $what, $chosen, (string) ( $kept['files'][ $chosen['wikidata'] ] ?? '' ), (string) ( $kept['titles'][ $chosen['wikidata'] ] ?? '' ), true );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -460,7 +466,9 @@ final class Free_Library_People_Lookup {
 			return self::missing();
 		}
 		delete_transient( $this->transient_key( $author_id ) );
-		return $this->store()->set( $author_id, 'dismissed' ) ? true : self::unavailable();
+		// Under the lock, so that the search for everybody sees it before it writes.
+		$done = $this->with_author_locked( $author_id, fn(): array|WP_Error => $this->store()->set( $author_id, 'dismissed' ) ? array() : self::unavailable() );
+		return is_wp_error( $done ) ? $done : true;
 	}
 
 	/**
@@ -472,7 +480,7 @@ final class Free_Library_People_Lookup {
 	public function credits( int $author_id ): array {
 		$borrowed = $this->store()->borrowed( $author_id );
 		$row      = $this->row( $author_id );
-		return null === $row ? self::credits_from( array(), array() ) : self::credits_from( $row, $borrowed );
+		return null === $row ? self::credits_from( array(), array() ) : self::credits_from( $row, $borrowed ?? array() );
 	}
 
 	/**
@@ -542,22 +550,38 @@ final class Free_Library_People_Lookup {
 	}
 
 	/**
-	 * Say that the present biography is the author's own, removing its credit.
+	 * The credit where there is little room, such as the description for search engines. The page has the whole line.
 	 *
-	 * @param int $author_id Author ID.
+	 * @param array<string,mixed>|null $credit Biography credit.
+	 */
+	public static function short_credit( ?array $credit ): string {
+		return '' === self::credit_line( $credit ) ? '' : trim( 'Wikipedia, ' . (string) ( $credit['licence'] ?? '' ), ', ' );
+	}
+
+	/**
+	 * Forget where the biography came from: somebody has written their own, or emptied the field.
+	 *
+	 * @param int  $author_id Author ID.
+	 * @param bool $emptied   Whether nothing is there any more, so that nothing is said of whose text it is.
 	 * @return true|WP_Error
 	 */
-	public function own_bio( int $author_id ): true|WP_Error {
+	public function own_bio( int $author_id, bool $emptied = false ): true|WP_Error {
 		if ( null === $this->row( $author_id ) ) {
 			return self::missing();
 		}
 		// Under the lock, so that a photograph taken at the same moment keeps its credit.
 		$done = $this->with_author_locked(
 			$author_id,
-			function () use ( $author_id ): array|WP_Error {
+			function () use ( $author_id, $emptied ): array|WP_Error {
 				$borrowed = $this->store()->borrowed( $author_id );
+				if ( null === $borrowed ) {
+					return self::unavailable();
+				}
+				if ( $emptied && ! isset( $borrowed['bio'] ) ) {
+					return array();
+				}
 				unset( $borrowed['bio'] );
-				return $this->store()->save_author( $author_id, $borrowed, array( 'override_bio' => 1 ) ) ? array() : self::unavailable();
+				return $this->store()->save_author( $author_id, $borrowed, $emptied ? array() : array( 'override_bio' => 1 ) ) ? array() : self::unavailable();
 			}
 		);
 		return is_wp_error( $done ) ? $done : true;
@@ -823,9 +847,10 @@ final class Free_Library_People_Lookup {
 	 * @param array<string,mixed> $candidate Candidate record.
 	 * @param string              $file      Commons file name for the 500 px picture.
 	 * @param string              $title     Wikipedia article title of the text.
+	 * @param bool                $alone     Whether nobody chose, so that a suggestion put away meanwhile stays away.
 	 * @return array<string,mixed>|WP_Error
 	 */
-	private function commit( int $author_id, string $seen, string $wikidata, array $what, array $candidate, string $file, string $title = '' ): array|WP_Error {
+	private function commit( int $author_id, string $seen, string $wikidata, array $what, array $candidate, string $file, string $title = '', bool $alone = false ): array|WP_Error {
 		$staged = null;
 		if ( in_array( 'photo', $what, true ) ) {
 			$staged = $this->stage_photo( $file, (string) ( $candidate['picture']['page'] ?? '' ) );
@@ -836,7 +861,13 @@ final class Free_Library_People_Lookup {
 		$stored = '';
 		$result = $this->with_author_locked(
 			$author_id,
-			function ( array $locked ) use ( $author_id, $seen, $wikidata, $what, $candidate, $title, $staged, &$stored ): array|WP_Error {
+			function ( array $locked ) use ( $author_id, $seen, $wikidata, $what, $candidate, $title, $staged, $alone, &$stored ): array|WP_Error {
+				if ( $alone && 'dismissed' === $this->store()->state( $author_id ) ) {
+					return array(
+						'taken' => array(),
+						'state' => 'dismissed',
+					);
+				}
 				$changed = $this->changed_since( $author_id, $locked, $seen );
 				if ( null !== $changed ) {
 					return $changed;
@@ -874,7 +905,10 @@ final class Free_Library_People_Lookup {
 	 */
 	private function write_choice( int $author_id, string $wikidata, array $what, array $candidate, string $title, string $saved ): array|WP_Error {
 		$borrowed = $this->store()->borrowed( $author_id );
-		$columns  = array();
+		if ( null === $borrowed ) {
+			return self::unavailable();
+		}
+		$columns = array();
 		foreach ( $what as $field ) {
 			if ( 'photo' === $field ) {
 				$columns['photo_path']    = $saved;
@@ -1091,7 +1125,7 @@ final class Free_Library_People_Lookup {
 	}
 
 	/**
-	 * Mark of the fields a person may replace.
+	 * Mark of the fields a person may replace, and of those that say who the author is.
 	 *
 	 * @param array<string,mixed> $row      Author row.
 	 * @param string              $wikidata Stored Wikidata number, when any.
@@ -1105,6 +1139,8 @@ final class Free_Library_People_Lookup {
 					(string) ( $row['date_of_birth'] ?? '' ),
 					(string) ( $row['date_of_death'] ?? '' ),
 					$wikidata,
+					(string) ( $row['name'] ?? '' ),
+					(int) ( $row['network_user_id'] ?? 0 ),
 				)
 			)
 		);

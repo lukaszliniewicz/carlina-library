@@ -97,7 +97,7 @@ final class People_WPDB {
 		$this->pdo->exec( 'CREATE TABLE wp_authors (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, author_type TEXT DEFAULT "network", entity_type TEXT DEFAULT "person", network_user_id INTEGER DEFAULT 0, bio TEXT, override_bio INTEGER DEFAULT 0, photo_path TEXT, og_photo_path TEXT, override_photo INTEGER DEFAULT 0, date_of_birth TEXT, date_of_death TEXT, certainty TEXT DEFAULT "printed", certainty_note TEXT, borrowed TEXT, date_modified TEXT)' );
 		$this->pdo->exec( 'CREATE TABLE wp_author_lookups (author_id INTEGER PRIMARY KEY, state TEXT, found TEXT, looked_at TEXT, try_again_at TEXT)' );
 		$this->pdo->exec( 'CREATE TABLE wp_author_identifiers (author_id INTEGER, scheme TEXT, value TEXT, date_created TEXT, PRIMARY KEY (author_id, scheme))' );
-		$this->pdo->exec( 'CREATE TABLE wp_items (id INTEGER PRIMARY KEY, identifier_1 TEXT, status TEXT, visibility TEXT, is_unlisted INTEGER)' );
+		$this->pdo->exec( 'CREATE TABLE wp_items (id INTEGER PRIMARY KEY, identifier_1 TEXT, status TEXT, visibility TEXT, is_unlisted INTEGER, parent_id INTEGER DEFAULT 0)' );
 		$this->pdo->exec( 'CREATE TABLE wp_item_author_relationships (item_id INTEGER, author_id INTEGER, author_role TEXT, display_name TEXT, sort_order INTEGER)' );
 		$this->pdo->exec( 'CREATE TABLE wp_terms (term_id INTEGER PRIMARY KEY, taxonomy TEXT, logical_archetype TEXT, slug TEXT)' );
 		$this->pdo->exec( 'CREATE TABLE wp_term_relationships (item_id INTEGER, term_id INTEGER)' );
@@ -118,8 +118,8 @@ final class People_WPDB {
 		}
 		$sql = str_replace( 'START TRANSACTION', 'BEGIN', (string) $sql );
 		if ( str_contains( $sql, 'ON DUPLICATE KEY UPDATE' ) ) {
-			$sql = preg_replace( '/ ON DUPLICATE KEY UPDATE.*$/s', '', $sql ) ?? $sql;
-			$sql = preg_replace( '/^INSERT INTO /', 'INSERT OR REPLACE INTO ', $sql ) ?? $sql;
+			list( $insert, $onto ) = explode( ' ON DUPLICATE KEY UPDATE ', $sql, 2 );
+			$sql = $insert . ' ON CONFLICT DO UPDATE SET ' . preg_replace( array( '/VALUES\((\w+)\)/', '/\bIF\(/' ), array( 'excluded.$1', 'IIF(' ), $onto );
 		}
 		$this->last_error = '';
 		return $this->pdo->exec( $sql );
@@ -221,6 +221,17 @@ $http->respond( 'https://openlibrary.org/authors/OL2A.json', 200, array( 'name' 
 $isbn = $client->by_isbn( '978-0-15-641540-0' );
 people_check( 'found' === $isbn['state'] && 'Q25161' === $isbn['authors'][0]['wikidata'], 'ISBN goes through Open Library author wikidata' );
 people_check( count( $http->paced ) === count( $http->urls ), 'pacer called before every request' );
+// Somebody who was not asked about is not somebody who is not known.
+$http->respond( 'https://openlibrary.org/isbn/9780000000019.json', 200, array( 'works' => array( array( 'key' => '/works/OL9W' ) ) ) );
+$http->respond( 'https://openlibrary.org/isbn/9780000000026.json', 200, array( 'authors' => array( array( 'key' => '/authors/OL2A' ), array( 'key' => '/authors/OL9A' ) ) ) );
+$said = static fn( string $isbn ): string => $client->by_isbn( $isbn )['state'];
+people_check( array( 'not_found', 'found' ) === array( $said( '9780000000019' ), $said( '9780000000026' ) ), 'a work or a person whom Open Library does not have is left out' );
+foreach ( array( 'https://openlibrary.org/works/OL9W.json', 'https://openlibrary.org/authors/OL9A.json' ) as $inner ) {
+	$http->answers[ $inner ] = array( 'state' => 'failed', 'reason' => 'unreachable' );
+}
+people_check( array( 'failed', 'failed' ) === array( $said( '9780000000019' ), $said( '9780000000026' ) ), 'but one that did not answer is a failure' );
+$http->respond( 'https://openlibrary.org/works/OL9W.json', 500, array() );
+people_check( 'failed' === $said( '9780000000019' ), 'and so is an error of the service' );
 people_check( 1 === preg_match( '#Carlina Library/[0-9.]+ \(https://github\.com/lukaszliniewicz/carlina-library\)#', Free_Library_People_Lookup_Client::user_agent() ), 'user agent names plugin, version and project' );
 
 $http->respond( 'https://www.wikidata.org/w/api.php?' . http_build_query( array( 'action' => 'wbsearchentities', 'search' => 'Ursula K Le Guin', 'language' => 'en', 'type' => 'item', 'limit' => 7, 'format' => 'json' ) ), 200, array( 'search' => array( array( 'id' => 'Q25161', 'label' => 'Ursula K. Le Guin', 'description' => 'American writer' ) ) ) );
@@ -247,6 +258,13 @@ $http->respond( $occupation_url, 200, array( 'entities' => array( 'Q36180' => ar
 $entities = $client->entities( array( 'Q25161' ), 'en' );
 people_check( 'found' === $entities['state'] && '1929-10-21' === $entities['entities'][0]['born'] && '2018' === $entities['entities'][0]['died'], 'dates read with year-only precision 9' );
 people_check( array( 'writer' ) === $entities['entities'][0]['occupations'] && 'Ursula K. Le Guin (2004).jpg' === $entities['entities'][0]['picture'], 'occupation labels and P18 read' );
+$labels = $http->answers[ $occupation_url ];
+$http->answers[ $occupation_url ] = array( 'state' => 'answered', 'status' => 429, 'headers' => array( 'retry-after' => '120' ), 'body' => '' );
+$paused = $client->entities( array( 'Q25161' ), 'en' );
+people_check( array( 'busy', 120 ) === array( $paused['state'], $paused['wait'] ), 'a pause that is asked for with the occupations is one for the whole' );
+$http->answers[ $occupation_url ] = array( 'state' => 'failed', 'reason' => 'unreachable' );
+people_check( array( 'found', array() ) === array( $client->entities( array( 'Q25161' ), 'en' )['state'], $client->entities( array( 'Q25161' ), 'en' )['entities'][0]['occupations'] ), 'without occupations the person is still known' );
+$http->answers[ $occupation_url ] = $labels;
 
 $commons_url = 'https://commons.wikimedia.org/w/api.php?' . http_build_query( array( 'action' => 'query', 'titles' => 'File:Ursula K. Le Guin (2004).jpg', 'prop' => 'imageinfo', 'iiprop' => 'url|mime|extmetadata', 'iiurlwidth' => 250, 'format' => 'json', 'formatversion' => 2 ) );
 $http->respond( $commons_url, 200, array( 'query' => array( 'pages' => array( array(
@@ -353,9 +371,10 @@ $row = $wpdb->get_row( 'SELECT * FROM wp_authors WHERE id = 12', ARRAY_A );
 people_check( 'free-library/authors/12_ursula-k-le-guin/photo.png' === $row['photo_path'] && 1 === (int) $row['override_photo'] && 1 === (int) $row['override_bio'], 'photo stored by author service way and overrides set' );
 people_check( '1929-10-21' === $row['date_of_birth'] && '2018' === $row['date_of_death'], 'dates taken on request' );
 $borrowed = json_decode( (string) $row['borrowed'], true );
-people_check( 'Q25161' === $borrowed['wikidata'] && 'CC BY-SA 4.0' === $borrowed['bio']['licence'] && 16 === strlen( (string) $borrowed['bio']['mark'] ), 'borrowed record stores credits and mark' );
+people_check( 'Q25161' === $borrowed['wikidata'] && 'CC BY-SA 4.0' === $borrowed['bio']['licence'] && 16 === strlen( (string) $borrowed['bio']['mark'] ) && 1234 === $borrowed['bio']['revision'], 'borrowed record stores credits, mark and revision' );
 $credits = $service->credits( 12 );
 people_check( 'Marion & Fred' === $credits['photo_credit']['by'] && false === $credits['bio_credit']['changed'], 'credits show maker and unchanged text' );
+people_check( array( 'Wikipedia, CC BY-SA 4.0', '' ) === array( Free_Library_People_Lookup::short_credit( $credits['bio_credit'] ), Free_Library_People_Lookup::short_credit( null ) ), 'a short credit for where there is little room' );
 $fresh = $service->look( 12 );
 people_check( 'taken' === ( new Free_Library_People_Lookup_Store() )->state( 12 ) && array( 'number' ) === $fresh['candidates'][0]['ways'] && '1929-10-21' === $fresh['has']['born'] && 'https://books.example.org/files/' . $row['photo_path'] === $fresh['has']['photo'], 'whoever looks again does not make it a suggestion' );
 $wpdb->query( "UPDATE wp_authors SET bio = 'Handwritten by the author.' WHERE id = 12" );
@@ -366,6 +385,10 @@ $expired = $service->take( 12, 'Q25161', array( 'bio' ), $look['seen'] );
 people_check( is_wp_error( $expired ) && 'people_lookup_expired' === $expired->get_error_code(), '410 when nothing is kept' );
 $own = $service->own_bio( 12 );
 people_check( true === $own && null === $service->credits( 12 )['bio_credit'], 'bio_is_own removes the biography credit' );
+$wpdb->query( "UPDATE wp_authors SET bio = '', override_bio = 0, borrowed = '" . json_encode( array( 'bio' => $borrowed['bio'], 'photo' => $borrowed['photo'] ) ) . "' WHERE id = 12" );
+$emptied = $service->own_bio( 12, true );
+$wpdb->query( "UPDATE wp_authors SET bio = 'Another text.' WHERE id = 12" );
+people_check( true === $emptied && null === $service->credits( 12 )['bio_credit'] && 'Marion & Fred' === $service->credits( 12 )['photo_credit']['by'] && 0 === (int) $wpdb->get_var( 'SELECT override_bio FROM wp_authors WHERE id = 12' ), 'an emptied field takes its credit along, and no other' );
 
 // What somebody writes while the photograph is on its way stays, and so does another number that they gave the person.
 $again                       = $service->look( 12 );
@@ -428,6 +451,54 @@ Free_Library_Policy_Service::$told = null;
 $progress = $store->progress();
 people_check( is_array( $progress ) && $progress['looked_at'] >= 3 && $progress['taken'] >= 1 && $progress['waiting'] >= 1, 'progress numbers reported' );
 
+// What somebody decides while it is at work holds. The author has no candidates of an earlier look here.
+$new = static function ( int $id ) use ( $wpdb ): void {
+	$wpdb->query( "INSERT INTO wp_authors (id, name, slug, bio, photo_path) VALUES ({$id}, 'Ursula K Le Guin', 'u-{$id}', '', '')" );
+	$wpdb->query( "INSERT INTO wp_item_author_relationships (item_id, author_id, author_role, display_name, sort_order) VALUES (8, {$id}, 'author', NULL, 0)" );
+};
+$bio_of = static fn( int $id ): string => (string) $wpdb->get_var( "SELECT bio FROM wp_authors WHERE id = {$id}" );
+$new( 16 );
+$photos->meanwhile = static function () use ( $service ): void { $service->dismiss( 16 ); };
+$put_away          = $service->take_alone( 16 );
+$photos->meanwhile = null;
+people_check( array( array(), 'dismissed', 'dismissed', '' ) === array( $put_away['taken'], $put_away['state'], $store->state( 16 ), $bio_of( 16 ) ), 'a suggestion put away while the photograph is on its way stays away' );
+$store->set( 16, 'failed', null, null, true );
+$store->set( 16, 'waiting', array( 'candidates' => array() ), null, true );
+people_check( 'dismissed' === $store->state( 16 ), 'and no answer of the job brings it back' );
+$new( 17 );
+$service->look( 17 );
+$wpdb->query( "INSERT INTO wp_author_identifiers (author_id, scheme, value) VALUES (17, 'wikidata', 'Q42')" );
+$other = $service->take_alone( 17 );
+people_check( is_wp_error( $other ) && 'people_changed' === $other->get_error_code() && '' === $bio_of( 17 ), 'who was found under one number is not filled in under another' );
+$new( 18 );
+$photos->meanwhile = static function () use ( $wpdb ): void { $wpdb->query( 'UPDATE wp_authors SET network_user_id = 5 WHERE id = 18' ); };
+$other             = $service->take_alone( 18 );
+$photos->meanwhile = null;
+people_check( is_wp_error( $other ) && '' === $bio_of( 18 ), 'nor somebody who was linked to an account meanwhile' );
+$wpdb->query( 'DELETE FROM wp_item_author_relationships WHERE author_id IN (16, 17, 18)' );
+// Nobody found is an answer too, and is not asked for twice.
+$http->respond( 'https://www.wikidata.org/w/api.php?' . http_build_query( array( 'action' => 'wbsearchentities', 'search' => 'Nobody Known', 'language' => 'en', 'type' => 'item', 'limit' => 7, 'format' => 'json' ) ), 200, array( 'search' => array() ) );
+$wpdb->query( "INSERT INTO wp_authors (id, name, slug, bio, photo_path) VALUES (19, 'Nobody Known', 'nobody-known', '', '')" );
+$service->look( 19 );
+$asked = count( $http->urls );
+people_check( array( array(), 'none' ) === array_values( $service->take_alone( 19 ) ) && count( $http->urls ) === $asked, 'nobody found is kept as an answer' );
+// An article that did not answer is not an article without text.
+$summary_url    = 'https://en.wikipedia.org/api/rest_v1/page/summary/Ursula_K._Le_Guin';
+$summary_answer = $http->answers[ $summary_url ];
+$http->answers[ $summary_url ] = array( 'state' => 'failed', 'reason' => 'unreachable' );
+$unread = $service->look( 12 );
+people_check( is_wp_error( $unread ) && 'people_lookup_unavailable' === $unread->get_error_code(), 'without an answer from Wikipedia the look has failed' );
+$http->answers[ $summary_url ] = $summary_answer;
+// Whoever wrote only a part of something that is not told of is not asked about.
+$wpdb->query( "INSERT INTO wp_items (id, identifier_1, status, visibility, is_unlisted, parent_id) VALUES (30, '', 'draft', 'public', 0, 0), (31, '', 'publish', 'public', 0, 30)" );
+$wpdb->query( "INSERT INTO wp_authors (id, name, slug, bio, photo_path) VALUES (30, 'Part Writer', 'part-writer', '', '')" );
+$wpdb->query( "INSERT INTO wp_item_author_relationships (item_id, author_id, author_role, display_name, sort_order) VALUES (31, 30, 'author', NULL, 0)" );
+$asks_about = static fn(): bool => in_array( '30', array_column( $store->next_authors( 29, 5 ), 'id' ), false );
+$hidden     = $asks_about();
+$wpdb->query( "UPDATE wp_items SET status = 'publish' WHERE id = 30" );
+people_check( array( false, true ) === array( $hidden, $asks_about() ), 'a part counts when its whole is published' );
+$wpdb->query( 'DELETE FROM wp_item_author_relationships WHERE author_id = 30' );
+
 // By itself it fills what is empty, and leaves the dates that somebody wrote.
 $wpdb->query( "INSERT INTO wp_authors (id, name, slug, bio, photo_path, date_of_birth) VALUES (15, 'Ursula K Le Guin', 'u-k-le-guin-3', 'Mine.', '', '1930')" );
 $wpdb->query( 'INSERT INTO wp_item_author_relationships (item_id, author_id, author_role, display_name, sort_order) VALUES (8, 15, "author", NULL, 0)' );
@@ -440,10 +511,12 @@ final class People_Failing_Lookup {
 	public array $asked = array();
 	public array $fails = array();
 	public array $busy = array();
-	public function look( int $id ) { $this->asked[] = $id; return in_array( $id, $this->fails, true ) ? new WP_Error( 'people_lookup_unavailable', '' ) : array( 'candidates' => array() ); }
+	public ?int $stopped_at = null;
+	public int $wait = 5;
+	public function look( int $id ) { $this->asked[] = $id; if ( $id === $this->stopped_at ) { update_option( 'free_library_people_lookup_stop', '1' ); } return in_array( $id, $this->fails, true ) ? new WP_Error( 'people_lookup_unavailable', '' ) : array( 'candidates' => array() ); }
 	public function take_alone( int $id ) {
 		( new Free_Library_People_Lookup_Store() )->set( $id, in_array( $id, $this->busy, true ) ? 'waiting' : 'none', array( 'candidates' => array() ) );
-		return in_array( $id, $this->busy, true ) ? new WP_Error( 'people_lookup_busy', '', array( 'wait' => 5 ) ) : array( 'taken' => array() );
+		return in_array( $id, $this->busy, true ) ? new WP_Error( 'people_lookup_busy', '', array( 'wait' => $this->wait ) ) : array( 'taken' => array() );
 	}
 }
 foreach ( array( 21 => '***', 22 => 'Anna One', 23 => 'Ben Two', 24 => 'Cleo Three' ) as $id => $name ) {
@@ -464,8 +537,16 @@ $wpdb->query( 'DELETE FROM wp_author_lookups WHERE author_id > 20' );
 $failing->fails = array();
 $failing->busy  = array( 22 );
 people_check( 'complete' !== $run()['outcome'] && 'failed' === $store->state( 22 ), 'who was found but not finished with is not left to somebody to pick' );
+$failing->wait = 2592000;
+people_check( 86400 === $run()['retry_delay_seconds'], 'a pause of a month is asked for a day at a time' );
 $failing->busy = array();
 people_check( 'complete' === $run()['outcome'] && 'none' === $store->state( 22 ), 'and is looked up again' );
+$wpdb->query( 'DELETE FROM wp_author_lookups WHERE author_id > 20' );
+$failing->asked      = array();
+$failing->stopped_at = 22;
+people_check( 'complete' === $run()['outcome'] && array( 22 ) === $failing->asked, 'after Stop nobody else is asked about' );
+delete_option( 'free_library_people_lookup_stop' );
+$failing->stopped_at = null;
 people_check( Free_Library_People_Lookup_Job_Handler::build_command()['idempotency_fingerprint'] !== Free_Library_People_Lookup_Job_Handler::build_command()['idempotency_fingerprint'], 'a second run is another job' );
 
 // Job envelope and switch off.

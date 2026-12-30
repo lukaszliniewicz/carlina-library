@@ -401,6 +401,10 @@ final class Free_Library_Author_Merge {
 						$borrowed['wikidata'] = $source['wikidata'];
 					}
 					$changed = true;
+				} elseif ( isset( $borrowed[ $what ] ) ) {
+					// It belonged to what stood here before.
+					unset( $borrowed[ $what ] );
+					$changed = true;
 				}
 			}
 		}

@@ -465,7 +465,8 @@ class Free_Library_REST_Authors_Controller {
 		}
 
 		// Last, since what was saved is completed also when this fails.
-		$owned = empty( $params['bio_is_own'] ) ? true : ( new Free_Library_People_Lookup() )->own_bio( $identity['id'] );
+		$emptied = array_key_exists( 'bio', $params ) && '' === trim( (string) $params['bio'] );
+		$owned   = empty( $params['bio_is_own'] ) && ! $emptied ? true : ( new Free_Library_People_Lookup() )->own_bio( $identity['id'], $emptied );
 		$saved = $this->complete_author_save( $wpdb, $result, false );
 		return is_wp_error( $owned ) ? $owned : $saved;
 	}
@@ -1582,6 +1583,18 @@ class Free_Library_REST_Authors_Controller {
 	}
 
 	/**
+	 * Whom to name for a photograph and a text that were taken over (ADR-0228).
+	 *
+	 * @param array<mixed> $author   Stored row.
+	 * @param mixed        $borrowed What is stored of where they came from.
+	 * @return array{photo_credit:array<string,string>|null,bio_credit:array<string,mixed>|null}
+	 */
+	private function borrowed_credits( array $author, $borrowed ): array {
+		$known = json_decode( is_string( $borrowed ) ? $borrowed : '', true );
+		return Free_Library_People_Lookup::credits_from( $author, is_array( $known ) ? $known : array() );
+	}
+
+	/**
 	 * Add what only editors see of a person: certainty, note and all identifiers.
 	 *
 	 * @param array<string,mixed>      $data        Author projection.
@@ -1993,8 +2006,7 @@ class Free_Library_REST_Authors_Controller {
 		$data['bio'] = $bio;
 
 		if ( 'directory' !== $context ) {
-			$borrowed = json_decode( (string) ( $data['borrowed'] ?? '' ), true );
-			$credits  = Free_Library_People_Lookup::credits_from( (array) $author, is_array( $borrowed ) ? $borrowed : array() );
+			$credits = $this->borrowed_credits( (array) $author, $data['borrowed'] ?? null );
 			$data['photo_credit'] = $credits['photo_credit'];
 			$data['bio_credit']   = $credits['bio_credit'];
 		}
@@ -2110,6 +2122,8 @@ class Free_Library_REST_Authors_Controller {
 			'photo_url'           => '',
 			'network_user_avatar' => '',
 			'network_user_name'   => '',
+			// So that whoever writes a text of their own can say so.
+			'bio_credit'          => $this->borrowed_credits( $author_data_raw, $author_data_raw['borrowed'] ?? null )['bio_credit'],
 		);
 
 		if ( 'network' === $author_data['author_type'] && ! empty( $author_data['network_user_id'] ) ) {

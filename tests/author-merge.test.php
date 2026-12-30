@@ -474,6 +474,14 @@ function family(): void {
 	volume( 15, 5, array( entry( 'Kept to myself', array( by( 'J. Carter', 2 ) ) ) ) );
 }
 
+/** Whom to name for a text or a photograph goes with it, and not with what comes in its place. */
+library();
+$from = static fn( string $by ): array => array( 'by' => $by, 'mark' => str_repeat( 'a', 16 ) );
+person( 1, 'Josiah Carter', array( 'borrowed' => json_encode( array( 'wikidata' => 'Q1', 'photo' => $from( 'first' ), 'bio' => $from( 'first' ) ) ) ) );
+person( 2, 'J. Carter', array( 'bio' => 'Our own words.', 'photo_path' => 'free-library/authors/2/photo.jpg', 'borrowed' => json_encode( array( 'photo' => $from( 'second' ) ) ) ) );
+done( merge( array( 2 ), false, false, trial( array( 2 ) )['state'] ), 'credits of two entries' );
+same( array( 'wikidata' => 'Q1', 'photo' => $from( 'second' ) ), json_decode( (string) value( 'SELECT borrowed FROM wp_free_library_authors WHERE id = 1' ), true ), 'the credit of what came, and none for a text of ones own' );
+
 /** The printed name readers see for each credit, as `item|role => names`. */
 function printed(): array {
 	$out = array();
