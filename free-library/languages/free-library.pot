@@ -3609,7 +3609,7 @@ msgid "You do not have permission to share links."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:305
-#: free-library/includes/services/class-free-library-accounts.php:514
+#: free-library/includes/services/class-free-library-accounts.php:515
 #: free-library/includes/services/class-free-library-invitations.php:406
 #: free-library/includes/services/class-free-library-share-links.php:869
 msgid "The request is incomplete or a value in it is not valid."
@@ -4214,48 +4214,48 @@ msgstr ""
 msgid "The picture could not be stored on the server."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:306
+#: free-library/includes/services/class-free-library-accounts.php:305
 msgid "Log in on the page of the library first, and choose a password of your own."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:326
+#: free-library/includes/services/class-free-library-accounts.php:325
 msgid "Choose another password than the one you were given."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:357
+#: free-library/includes/services/class-free-library-accounts.php:356
 msgid "Somebody else chose the password you came in with. Choose one that only you know, then log in with it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:511
+#: free-library/includes/services/class-free-library-accounts.php:512
 msgid "Only administrators can look after accounts."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:512
+#: free-library/includes/services/class-free-library-accounts.php:513
 msgid "Accounts and passwords are changed in a browser in which you are logged in."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:513
+#: free-library/includes/services/class-free-library-accounts.php:514
 msgid "Accounts are not looked after in this library."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:515
+#: free-library/includes/services/class-free-library-accounts.php:516
 msgid "An account can be a Reader, a Contributor or a Librarian."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:516
+#: free-library/includes/services/class-free-library-accounts.php:517
 #: free-library/includes/services/class-free-library-invitations.php:438
 msgid "This account is no longer there."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:517
+#: free-library/includes/services/class-free-library-accounts.php:518
 msgid "You change your own account under \"My account\", and those of administrators in WordPress."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:518
+#: free-library/includes/services/class-free-library-accounts.php:519
 msgid "The password is new, but not all reading apps and assistants could be disconnected. Try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:519
+#: free-library/includes/services/class-free-library-accounts.php:520
 #: free-library/includes/services/class-free-library-invitations.php:418
 msgid "This could not be done just now. Try again in a moment."
 msgstr ""
