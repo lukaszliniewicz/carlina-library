@@ -363,6 +363,11 @@ nobody has worked on it. The tab uses the REST routes under
 `free-library/v1/sources` and `free-library/v1/source-proposals`; see the
 [API reference](free-library/API_REFERENCE.md).
 
+Books on somebody's own computer come in the same way: with "Upload a folder" an
+administrator sends a whole folder, subfolders included, from the browser. It
+becomes a source of its own, is scanned once, and its files then move to where
+uploads go. An upload that breaks off goes on where it was.
+
 Once works from a source are in the Library, whoever may manage sources also finds
 **Folders** in the menu: the same works by the folders their files lie in, one
 level at a time. "Make a collection" turns a folder into a collection, with the

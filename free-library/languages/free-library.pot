@@ -24,7 +24,7 @@ msgstr ""
 msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
 msgstr ""
 
-#: free-library/free-library.php:691
+#: free-library/free-library.php:692
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:345
@@ -34,23 +34,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:789
+#: free-library/free-library.php:791
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:790
+#: free-library/free-library.php:792
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:802
+#: free-library/free-library.php:804
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:822
+#: free-library/free-library.php:824
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:838
+#: free-library/free-library.php:840
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -163,20 +163,20 @@ msgstr ""
 msgid "Google authorization changed. Reload and try again."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:255
-#: free-library/includes/class-free-library-mcp-server.php:263
+#: free-library/includes/class-free-library-mcp-server.php:256
+#: free-library/includes/class-free-library-mcp-server.php:264
 msgid "A WordPress Application Password is required."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:271
+#: free-library/includes/class-free-library-mcp-server.php:272
 msgid "Editorial permissions are required to use the Free Library MCP server."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:3087
+#: free-library/includes/class-free-library-mcp-server.php:3088
 msgid "Translation runs are unavailable."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:4112
+#: free-library/includes/class-free-library-mcp-server.php:4113
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:841
 msgid "The bulk text item workflow has been retired. Use revisioned item relation commands for categories and the complete item edit form for tags."
 msgstr ""
@@ -837,14 +837,14 @@ msgstr ""
 #: src/components/my-library/readingLabels.ts:12
 #: src/components/my-library/SavedReadingCard.tsx:295
 #: src/components/reader/EpubNotePopover.tsx:36
-#: src/components/reader/ReaderAnnotationPopover.tsx:41
-#: src/components/reader/ReaderAnnotationPopover.tsx:89
+#: src/components/reader/ReaderAnnotationPopover.tsx:49
+#: src/components/reader/ReaderAnnotationPopover.tsx:97
 #: src/components/reader/readerAnnotationPresentation.ts:70
 #: src/components/reader/ReaderNote.tsx:297
 #: src/components/reader/ReaderNotesPanel.tsx:626
 #: src/components/reader/ReaderSelectionToolbar.tsx:275
-#: src/components/reader/ReaderView.tsx:1422
-#: src/components/reader/ReaderView.tsx:1677
+#: src/components/reader/ReaderView.tsx:1427
+#: src/components/reader/ReaderView.tsx:1683
 msgid "Note"
 msgstr ""
 
@@ -1876,8 +1876,8 @@ msgstr ""
 #: src/components/ItemForm.tsx:92
 #: src/components/manage/sources/ImportRow.tsx:96
 #: src/components/manage/sources/ImportRow.tsx:109
-#: src/components/manage/sources/SourceRow.tsx:233
-#: src/components/manage/sources/SourceRow.tsx:241
+#: src/components/manage/sources/SourceRow.tsx:264
+#: src/components/manage/sources/SourceRow.tsx:272
 msgid "Review"
 msgstr ""
 
@@ -2157,7 +2157,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:251
 #: src/components/reader/ReaderEngineControls.tsx:57
 #: src/components/reader/ReaderEngineControls.tsx:222
-#: src/components/reader/ReaderView.tsx:1100
+#: src/components/reader/ReaderView.tsx:1105
 msgid "Previous page"
 msgstr ""
 
@@ -2165,7 +2165,7 @@ msgstr ""
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
 #: src/components/reader/ReaderEngineControls.tsx:230
-#: src/components/reader/ReaderView.tsx:1099
+#: src/components/reader/ReaderView.tsx:1104
 msgid "Next page"
 msgstr ""
 
@@ -2195,7 +2195,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-share-links-controller.php:106
 #: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:32
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:134
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:750
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:825
 #: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:114
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:147
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:296
@@ -3669,8 +3669,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:306
 #: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:35
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:874
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:753
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1184
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:828
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1382
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:35
 #: free-library/includes/services/class-free-library-source-folders.php:136
 msgid "You do not have permission to manage sources."
@@ -3703,7 +3703,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:313
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:542
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:909
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1265
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1463
 msgid "The source tables are not ready. Set up sources first."
 msgstr ""
 
@@ -3714,7 +3714,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:316
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:528
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:854
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1116
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1278
 msgid "The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -3741,7 +3741,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:540
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:903
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1180
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1378
 msgid "This source is being removed."
 msgstr ""
 
@@ -3793,146 +3793,182 @@ msgstr ""
 msgid "This is saved, but the list could not be read again. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:770
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:845
 msgid "Only an administrator may add or connect sources."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1121
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1283
 msgid "The import could not be started as sent. Give it a name, and if that does not help, upload the file again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1122
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1284
 msgid "The request is incomplete or malformed. Choose a folder and give it a name."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1126
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1288
 msgid "Confirm that the source tables should be created."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1131
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1293
 msgid "The name cannot be used. Give a shorter, plain one."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1136
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1298
 #: free-library/includes/services/class-free-library-media-service.php:2692
 msgid "No file arrived. Choose it again; if that does not help, it may be larger than this server accepts."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1140
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1302
 msgid "The file is larger than 10 MB, or than this server accepts. Split it into smaller files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1144
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1306
 msgid "The file could not be stored or read on the server. Try again; if it goes on, check the server’s error log."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1148
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1310
 msgid "The Library has no private folder to keep the file in while it reads it. Set FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php to a folder outside the website that PHP can write to."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1152
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1314
 msgid "This is a spreadsheet file. Save it as CSV and upload that."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1156
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1318
 msgid "The file could not be read as a list of books. Upload a CSV file that has at least one row."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1160
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1322
 msgid "No record has a title. Choose the column with the titles."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1164
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1326
 msgid "The file has more than 20,000 works. Split it into smaller files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1168
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1330
 msgid "The file is no longer on the server. Upload it again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1172
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1334
+msgid "The folder has no files that the Library can use, or more than 50,000 of them."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1338
+msgid "The Library has no private folder on the server that it can write to. Whoever runs the server has to look."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1342
+msgid "There is not enough free space on the server for this folder."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1346
+msgid "This upload has ended. Upload the rest as a new folder."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1350
+msgid "This folder is still being uploaded. Go on with the upload, or use what has arrived."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1354
+msgid "The Library cannot store a file of this name or format."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1358
+msgid "A part of the file did not arrive as it was sent. Try again."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1362
+msgid "This file is being uploaded in another window as well."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1366
+msgid "Works in the Library still use files of this folder. Copy its files into the Library first."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1370
 msgid "What this source holds has changed. Look at the numbers again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1176
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1374
 msgid "There is not enough free space on the disk for these files. Make room, then try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1188
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1386
 msgid "Only an account that may keep books of its own can own a source."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1192
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1390
 msgid "This source already has works, so its owner cannot be changed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1196
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1394
 msgid "This source no longer exists. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1200
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1398
 msgid "This root is not configured. Reload the page and choose another."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1204
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1402
 msgid "No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1208
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1406
 msgid "The library may not use this root. Correct it in wp-config.php."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1212
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1410
 msgid "The folder is not reachable. Check that it exists, that the disk is mounted and that the server may read it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1216
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1414
 msgid "This folder holds Nextcloud’s own data, which can only be read through Nextcloud. Choose another folder."
 msgstr ""
 
 #. translators: %s: name of the source that is in the way.
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1221
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1419
 #, php-format
 msgid "This folder overlaps the source “%s”. Choose a folder outside it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1225
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1423
 msgid "The library keeps its own uploads in this folder, and would find them a second time. Choose a folder outside it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1229
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1427
 msgid "Choose a folder of the Drive. The whole of it cannot be a source."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1233
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1431
 msgid "This source is paused. Resume it first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1238
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1436
 msgid "This source is not set up in a way that allows this. Reload the page; if it stays, add the folder again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1242
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1440
 msgid "Another change to the sources is under way. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1246
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1444
 msgid "This source is being scanned. Wait for the scan to finish."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1250
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1448
 msgid "The source has been scanned since. Reload the page and look again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1254
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1452
 msgid "The scan is still running. Cancel it again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1261
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1459
 msgid "The source changed in the meantime. Reload the page and try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1268
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1466
 msgid "The source tables could not be set up. Run “wp free-library source-schema preflight” on the server to see why."
 msgstr ""
 
@@ -4147,85 +4183,85 @@ msgstr ""
 msgid "You do not have permission to modify this Library item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:849
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:889
 msgid "The uploaded file is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:865
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:905
 msgid "The bucket is not set up for original-file storage."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:880
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:920
 msgid "The uploaded file type could not be verified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:887
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:927
 msgid "The uploaded PDF does not contain PDF data."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:895
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:935
 msgid "The uploaded file exceeds the configured server-upload limit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:937
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:977
 msgid "This PDF is too large for server-side cover generation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1685
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1725
 msgid "The video description must be text."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1940
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1980
 msgid "You may only preview an attachment you uploaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1944
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1984
 msgid "Local file not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1948
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1991
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1988
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2031
 msgid "File is larger than 100MB. Cover generation skipped."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1953
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1995
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1993
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2035
 msgid "File is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1974
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2014
 msgid "The exact staged Drive upload is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1977
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2017
 msgid "The Drive object does not match the staged upload."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1981
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2021
 msgid "Google Drive API not authorized."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2012
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2052
 msgid "Could not create temp file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2023
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2063
 msgid "No media_id or gdrive_id specified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2031
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2071
 msgid "File content is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2132
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2172
 msgid "Some temporary previews could not be removed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2142
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2182
 msgid "Cleanup complete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2491
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2536
 msgid "The controlled Library 1.7 migration must be applied before uploading media."
 msgstr ""
 
@@ -6159,15 +6195,15 @@ msgstr ""
 msgid "A dependent Library row could not be deleted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-linked-file-service.php:127
+#: free-library/includes/services/class-free-library-linked-file-service.php:152
 msgid "This file has changed since it was added and is waiting for review."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-linked-file-service.php:130
+#: free-library/includes/services/class-free-library-linked-file-service.php:155
 msgid "The Library can no longer reach this file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-linked-file-service.php:140
+#: free-library/includes/services/class-free-library-linked-file-service.php:165
 msgid "This file is not available right now."
 msgstr ""
 
@@ -6334,8 +6370,8 @@ msgid "The storage path is empty."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-local-storage.php:561
-#: free-library/includes/services/class-free-library-local-storage.php:1171
-#: free-library/includes/services/class-free-library-local-storage.php:1209
+#: free-library/includes/services/class-free-library-local-storage.php:1173
+#: free-library/includes/services/class-free-library-local-storage.php:1211
 msgid "The storage path is outside the configured root."
 msgstr ""
 
@@ -6354,7 +6390,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-local-storage.php:796
 #: free-library/includes/services/class-free-library-local-storage.php:807
-#: free-library/includes/services/class-free-library-local-storage.php:1018
+#: free-library/includes/services/class-free-library-local-storage.php:1020
 msgid "The destination is outside the configured storage root."
 msgstr ""
 
@@ -6362,33 +6398,33 @@ msgstr ""
 msgid "Could not create directory"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:901
-#: free-library/includes/services/class-free-library-local-storage.php:1031
-#: free-library/includes/services/class-free-library-local-storage.php:1045
+#: free-library/includes/services/class-free-library-local-storage.php:903
+#: free-library/includes/services/class-free-library-local-storage.php:1033
+#: free-library/includes/services/class-free-library-local-storage.php:1047
 msgid "Could not save file to local storage"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:914
+#: free-library/includes/services/class-free-library-local-storage.php:916
 msgid "The uploaded copy could not be removed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1090
+#: free-library/includes/services/class-free-library-local-storage.php:1092
 msgid "The local storage reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1098
+#: free-library/includes/services/class-free-library-local-storage.php:1100
 msgid "The local storage reference could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1105
+#: free-library/includes/services/class-free-library-local-storage.php:1107
 msgid "The existing local storage target could not be resolved safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1108
+#: free-library/includes/services/class-free-library-local-storage.php:1110
 msgid "The local storage target is not a file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1111
+#: free-library/includes/services/class-free-library-local-storage.php:1113
 msgid "The local file could not be deleted."
 msgstr ""
 
@@ -8914,11 +8950,11 @@ msgstr ""
 #: src/components/manage/PendingComments.tsx:146
 #: src/components/manage/sources/ChooseFolder.tsx:265
 #: src/components/manage/sources/ConnectDrive.tsx:129
-#: src/components/manage/sources/CopyFiles.tsx:218
+#: src/components/manage/sources/CopyFiles.tsx:223
 #: src/components/manage/sources/LinkedFiles.tsx:252
-#: src/components/manage/sources/RemoveSource.tsx:316
+#: src/components/manage/sources/RemoveSource.tsx:342
 #: src/components/manage/sources/ReviewList.tsx:513
-#: src/components/manage/SourcesManager.tsx:306
+#: src/components/manage/SourcesManager.tsx:307
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
@@ -9171,7 +9207,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:110
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:160
-#: src/components/reader/ReaderView.tsx:1520
+#: src/components/reader/ReaderView.tsx:1525
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
@@ -9299,7 +9335,7 @@ msgstr ""
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/people/AccountsList.tsx:268
 #: src/components/people/PrivateWorks.tsx:291
-#: src/components/reader/ReaderView.tsx:1161
+#: src/components/reader/ReaderView.tsx:1166
 msgid "Search"
 msgstr ""
 
@@ -9456,7 +9492,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:171
 #: src/components/reader/ReaderNotesPanel.tsx:577
 #: src/components/reader/ReaderSelectionToolbar.tsx:246
-#: src/components/reader/ReaderView.tsx:1432
+#: src/components/reader/ReaderView.tsx:1437
 msgid "Share"
 msgstr ""
 
@@ -9550,11 +9586,12 @@ msgstr ""
 #: src/components/manage/sources/ConnectDrive.tsx:133
 #: src/components/manage/sources/ConnectServer.tsx:300
 #: src/components/manage/sources/ConnectServer.tsx:434
-#: src/components/manage/sources/CopyFiles.tsx:240
+#: src/components/manage/sources/CopyFiles.tsx:245
 #: src/components/manage/sources/ImportFile.tsx:199
 #: src/components/manage/sources/ImportFile.tsx:431
 #: src/components/manage/sources/ProposalEdit.tsx:254
-#: src/components/manage/sources/RemoveSource.tsx:337
+#: src/components/manage/sources/RemoveSource.tsx:363
+#: src/components/manage/sources/UploadFolder.tsx:359
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
 #: src/components/modals/EditAuthorModal.tsx:738
@@ -9997,8 +10034,9 @@ msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:568
 #: src/components/ItemForm.tsx:1135
-#: src/components/manage/sources/CopyFiles.tsx:240
+#: src/components/manage/sources/CopyFiles.tsx:245
 #: src/components/manage/sources/PrepareSite.tsx:41
+#: src/components/manage/sources/UploadFolder.tsx:358
 #: src/components/modals/AIModeModal.tsx:294
 #: src/components/people-lookup/PersonLookupDialog.tsx:389
 #: src/components/sharing/SharedWork.tsx:75
@@ -10570,6 +10608,7 @@ msgid "Open the collection"
 msgstr ""
 
 #: src/components/folders/CollectFolder.tsx:370
+#: src/components/manage/sources/UploadFolder.tsx:341
 #: src/components/people-lookup/PeopleLookupPanel.tsx:162
 msgid "Go on"
 msgstr ""
@@ -10698,8 +10737,8 @@ msgstr ""
 #: src/components/manage/QuickFiltersManager.tsx:115
 #: src/components/manage/sources/ImportRow.tsx:116
 #: src/components/manage/sources/ImportRow.tsx:120
-#: src/components/manage/sources/SourceRow.tsx:289
-#: src/components/manage/sources/SourceRow.tsx:293
+#: src/components/manage/sources/SourceRow.tsx:322
+#: src/components/manage/sources/SourceRow.tsx:326
 #: src/components/my-library/SavedBooksTab.tsx:296
 #: src/components/MyLibrary.tsx:1953
 #: src/components/translation/TranslationBibliographyPanel.tsx:775
@@ -12094,8 +12133,8 @@ msgstr ""
 #: src/components/item-view/ItemReadPanel.tsx:276
 #: src/components/manage/sources/ImportRow.tsx:34
 #: src/components/manage/sources/ProposalRow.tsx:44
-#: src/components/manage/sources/RemoveSource.tsx:382
-#: src/components/manage/sources/SourceRow.tsx:87
+#: src/components/manage/sources/RemoveSource.tsx:408
+#: src/components/manage/sources/SourceRow.tsx:94
 #: src/components/manage/sources/WhoseBooks.tsx:130
 #: src/setup/wizard/Apply.tsx:85
 #, js-format
@@ -12814,7 +12853,7 @@ msgid "Continue listening"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:225
-#: src/components/reader/ReaderView.tsx:1016
+#: src/components/reader/ReaderView.tsx:1021
 msgid "Listen instead"
 msgstr ""
 
@@ -13203,7 +13242,7 @@ msgstr ""
 
 #: src/components/ItemView.tsx:278
 #: src/components/reader/ReaderShortcutsDialog.tsx:78
-#: src/components/reader/ReaderView.tsx:1655
+#: src/components/reader/ReaderView.tsx:1661
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:56
 #: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
@@ -13415,7 +13454,7 @@ msgid "Play"
 msgstr ""
 
 #: src/components/listen/PlayerControls.tsx:98
-#: src/components/manage/sources/SourceRow.tsx:257
+#: src/components/manage/sources/SourceRow.tsx:290
 msgid "Pause"
 msgstr ""
 
@@ -13432,8 +13471,8 @@ msgid "%1$s of %2$s"
 msgstr ""
 
 #: src/components/Manage.tsx:76
-#: src/components/manage/SourcesManager.tsx:450
-#: src/components/manage/SourcesManager.tsx:481
+#: src/components/manage/SourcesManager.tsx:484
+#: src/components/manage/SourcesManager.tsx:515
 msgid "Sources"
 msgstr ""
 
@@ -15030,14 +15069,14 @@ msgstr ""
 
 #. translators: 1: folder, 2: name of an S3 bucket, 3: address of the storage.
 #: src/components/manage/files/PlacesForFiles.tsx:36
-#: src/components/manage/sources/sourceWords.ts:84
+#: src/components/manage/sources/sourceWords.ts:85
 #, js-format
 msgid "%1$s in the bucket %2$s on %3$s"
 msgstr ""
 
 #. translators: 1: name of an S3 bucket, 2: address of the storage.
 #: src/components/manage/files/PlacesForFiles.tsx:43
-#: src/components/manage/sources/sourceWords.ts:91
+#: src/components/manage/sources/sourceWords.ts:92
 #, js-format
 msgid "The whole bucket %1$s on %2$s"
 msgstr ""
@@ -15045,7 +15084,7 @@ msgstr ""
 #. translators: 1: folder, 2: address of a Nextcloud, 3: user name there.
 #. translators: 1: folder, 2: address of a server, 3: name of an account there.
 #: src/components/manage/files/PlacesForFiles.tsx:56
-#: src/components/manage/sources/sourceWords.ts:105
+#: src/components/manage/sources/sourceWords.ts:106
 #, js-format
 msgid "%1$s on %2$s, as %3$s"
 msgstr ""
@@ -15057,8 +15096,8 @@ msgstr ""
 #: src/components/manage/files/PlacesForFiles.tsx:181
 #: src/components/manage/files/PlacesForFiles.tsx:313
 #: src/components/manage/sources/ConnectServer.tsx:60
-#: src/components/manage/SourcesManager.tsx:430
-#: src/components/manage/SourcesManager.tsx:489
+#: src/components/manage/SourcesManager.tsx:464
+#: src/components/manage/SourcesManager.tsx:524
 msgid "Connect a Nextcloud"
 msgstr ""
 
@@ -15083,8 +15122,8 @@ msgid "The Nextcloud can be disconnected when no files are left in it."
 msgstr ""
 
 #: src/components/manage/files/PlacesForFiles.tsx:278
-#: src/components/manage/sources/SourceRow.tsx:213
-#: src/components/manage/sources/SourceRow.tsx:217
+#: src/components/manage/sources/SourceRow.tsx:222
+#: src/components/manage/sources/SourceRow.tsx:226
 msgid "Connect again"
 msgstr ""
 
@@ -15119,7 +15158,8 @@ msgid "Files over %d MB go from the browser straight to Google Drive."
 msgstr ""
 
 #: src/components/manage/files/RunProgress.tsx:36
-#: src/components/manage/sources/SourceRow.tsx:248
+#: src/components/manage/sources/SourceRow.tsx:279
+#: src/components/manage/sources/UploadFolder.tsx:356
 #: src/components/people-lookup/PeopleLookupPanel.tsx:151
 msgid "Stop"
 msgstr ""
@@ -17806,8 +17846,8 @@ msgid "My Drive"
 msgstr ""
 
 #: src/components/manage/sources/ConnectDrive.tsx:108
-#: src/components/manage/SourcesManager.tsx:429
-#: src/components/manage/SourcesManager.tsx:491
+#: src/components/manage/SourcesManager.tsx:463
+#: src/components/manage/SourcesManager.tsx:526
 msgid "Use Google Drive"
 msgstr ""
 
@@ -17816,18 +17856,18 @@ msgid "Asking Google…"
 msgstr ""
 
 #: src/components/manage/sources/ConnectDrive.tsx:120
-#: src/components/manage/sources/SourceRow.tsx:222
+#: src/components/manage/sources/SourceRow.tsx:231
 msgid "Open the settings for Google"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:61
-#: src/components/manage/SourcesManager.tsx:431
+#: src/components/manage/SourcesManager.tsx:465
 msgid "Connect a WebDAV server"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:62
-#: src/components/manage/SourcesManager.tsx:428
-#: src/components/manage/SourcesManager.tsx:490
+#: src/components/manage/SourcesManager.tsx:462
+#: src/components/manage/SourcesManager.tsx:525
 #: src/setup/wizard/Done.tsx:37
 msgid "Connect S3 storage"
 msgstr ""
@@ -18021,21 +18061,26 @@ msgstr[1] ""
 msgid "Copy the files of %s into the Library?"
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:188
+#: src/components/manage/sources/CopyFiles.tsx:189
+msgid "The items then keep their files when this source is removed."
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:193
 msgid "The items then keep their files when this source is removed or cannot be reached. The files here stay where they are."
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:194
+#: src/components/manage/sources/CopyFiles.tsx:199
 msgid "Looking at the files…"
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:199
+#: src/components/manage/sources/CopyFiles.tsx:204
 msgid "There is nothing to copy now."
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:231
-#: src/components/manage/sources/SourceRow.tsx:278
-#: src/components/manage/sources/SourceRow.tsx:282
+#: src/components/manage/sources/CopyFiles.tsx:236
+#: src/components/manage/sources/RemoveSource.tsx:261
+#: src/components/manage/sources/SourceRow.tsx:311
+#: src/components/manage/sources/SourceRow.tsx:315
 msgid "Copy the files"
 msgstr ""
 
@@ -18054,7 +18099,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/sources/ImportFile.tsx:160
-#: src/components/manage/SourcesManager.tsx:492
+#: src/components/manage/SourcesManager.tsx:527
 msgid "Import a list of books"
 msgstr ""
 
@@ -18154,14 +18199,14 @@ msgstr[1] ""
 
 #: src/components/manage/sources/ImportRow.tsx:81
 #: src/components/manage/sources/ImportRow.tsx:85
-#: src/components/manage/sources/RemoveSource.tsx:383
-#: src/components/manage/sources/RemoveSource.tsx:389
+#: src/components/manage/sources/RemoveSource.tsx:409
+#: src/components/manage/sources/RemoveSource.tsx:415
 msgid "Carry on"
 msgstr ""
 
 #. translators: %s: number of works.
 #: src/components/manage/sources/ImportRow.tsx:101
-#: src/components/manage/sources/SourceRow.tsx:238
+#: src/components/manage/sources/SourceRow.tsx:269
 #, js-format
 msgid "Review %s work"
 msgid_plural "Review %s works"
@@ -18333,9 +18378,9 @@ msgid "No file is gone or changed."
 msgstr ""
 
 #: src/components/manage/sources/PrepareSite.tsx:49
-#: src/components/manage/SourcesManager.tsx:402
-#: src/components/manage/SourcesManager.tsx:488
-msgid "Add a folder"
+#: src/components/manage/SourcesManager.tsx:436
+#: src/components/manage/SourcesManager.tsx:523
+msgid "Add a folder on the server"
 msgstr ""
 
 #: src/components/manage/sources/PrepareSite.tsx:51
@@ -18836,63 +18881,75 @@ msgid_plural "%s private items or edited drafts read their files from here. They
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/RemoveSource.tsx:174
+#: src/components/manage/sources/RemoveSource.tsx:176
 msgid "This is not the name of the source."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/RemoveSource.tsx:213
+#: src/components/manage/sources/RemoveSource.tsx:215
 #, js-format
 msgid "Remove %s?"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:220
+#: src/components/manage/sources/RemoveSource.tsx:222
 msgid "The list leaves the sources. Nothing in the catalogue changes."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:224
+#: src/components/manage/sources/RemoveSource.tsx:227
+msgid "The Library forgets what it found in this folder and deletes what is left of it on the server. Files that were copied into the Library stay."
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:231
 msgid "The Library stops reading this source and forgets what it found there. The files stay where they are."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:230
+#: src/components/manage/sources/RemoveSource.tsx:237
 msgid "Looking at what came from here…"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:242
+#. translators: %s: number of works.
+#: src/components/manage/sources/RemoveSource.tsx:251
+#, js-format
+msgid "%s work in the Library still reads its file in this folder. Copy the file into the Library first."
+msgid_plural "%s works in the Library still read their files in this folder. Copy the files into the Library first."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/sources/RemoveSource.tsx:268
 msgid "If you add the same folder again later, the review offers its files for the items that stayed."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:249
+#: src/components/manage/sources/RemoveSource.tsx:275
 msgid "The files are being copied into the Library now. Removing the source ends that."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:253
+#: src/components/manage/sources/RemoveSource.tsx:279
 msgid "To keep the files, copy them into the Library first and remove the source afterwards."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:265
+#: src/components/manage/sources/RemoveSource.tsx:291
 msgid "Copy the files first"
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/RemoveSource.tsx:285
+#: src/components/manage/sources/RemoveSource.tsx:311
 #, js-format
 msgid "To confirm, type the name of the source: %s"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:328
+#: src/components/manage/sources/RemoveSource.tsx:354
 msgid "Remove this list"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:329
+#: src/components/manage/sources/RemoveSource.tsx:355
 msgid "Remove this source"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:369
+#: src/components/manage/sources/RemoveSource.tsx:395
 msgid "Stopped before everything was removed."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:370
+#: src/components/manage/sources/RemoveSource.tsx:396
 msgid "Being removed. This goes on when you leave the page."
 msgstr ""
 
@@ -19082,57 +19139,67 @@ msgstr ""
 msgid "Put together"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:91
+#: src/components/manage/sources/SourceRow.tsx:98
 msgid "Look up missing details online"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:92
+#: src/components/manage/sources/SourceRow.tsx:99
 msgid "Scan automatically"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:134
-#: src/components/manage/sources/SourceRow.tsx:138
-#: src/components/manage/SourcesManager.tsx:255
+#: src/components/manage/sources/SourceRow.tsx:141
+#: src/components/manage/sources/SourceRow.tsx:145
+#: src/components/manage/SourcesManager.tsx:256
 msgid "They are gone"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:146
-#: src/components/manage/sources/SourceRow.tsx:148
+#: src/components/manage/sources/SourceRow.tsx:153
+#: src/components/manage/sources/SourceRow.tsx:155
 msgid "See these files"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:164
+#: src/components/manage/sources/SourceRow.tsx:172
 msgid "Never"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:165
+#: src/components/manage/sources/SourceRow.tsx:173
 msgid "Every day"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:166
+#: src/components/manage/sources/SourceRow.tsx:174
 msgid "Every week"
 msgstr ""
 
 #. translators: %s: date and time.
-#: src/components/manage/sources/SourceRow.tsx:172
+#: src/components/manage/sources/SourceRow.tsx:180
 #, js-format
 msgid "Next on %s"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:200
+#: src/components/manage/sources/SourceRow.tsx:209
 msgid "Only the DOI or ISBN of a work is sent: to doi.org, Open Library and, if this site uses it, Google Books."
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:252
+#: src/components/manage/sources/SourceRow.tsx:238
+#: src/components/manage/sources/SourceRow.tsx:242
+msgid "Go on with the upload"
+msgstr ""
+
+#: src/components/manage/sources/SourceRow.tsx:249
+#: src/components/manage/sources/SourceRow.tsx:253
+msgid "Use what is there"
+msgstr ""
+
+#: src/components/manage/sources/SourceRow.tsx:285
 msgid "Scan now"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:260
+#: src/components/manage/sources/SourceRow.tsx:293
 msgid "Resume"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:266
-#: src/components/manage/sources/SourceRow.tsx:270
+#: src/components/manage/sources/SourceRow.tsx:299
+#: src/components/manage/sources/SourceRow.tsx:303
 msgid "Stop copying"
 msgstr ""
 
@@ -19143,89 +19210,93 @@ msgid "A list of books: %s"
 msgstr ""
 
 #: src/components/manage/sources/sourceWords.ts:73
+msgid "Uploaded from a computer"
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:74
 msgid "Its settings cannot be read."
 msgstr ""
 
 #. translators: %s: folder on the server, such as books/fiction.
-#: src/components/manage/sources/sourceWords.ts:77
+#: src/components/manage/sources/sourceWords.ts:78
 #, js-format
 msgid "%s on this server"
 msgstr ""
 
 #. translators: 1: folder, 2: email address of a Google account.
-#: src/components/manage/sources/sourceWords.ts:98
+#: src/components/manage/sources/sourceWords.ts:99
 #, js-format
 msgid "%1$s in the Google Drive of %2$s"
 msgstr ""
 
 #. translators: 1: address of a server, 2: name of an account there.
-#: src/components/manage/sources/sourceWords.ts:112
+#: src/components/manage/sources/sourceWords.ts:113
 #, js-format
 msgid "All files on %1$s, as %2$s"
 msgstr ""
 
 #. translators: %s: email address of a Google account.
-#: src/components/manage/sources/sourceWords.ts:148
+#: src/components/manage/sources/sourceWords.ts:149
 #, js-format
 msgid "The Library cannot look into the Google Drive of %s. Connect that account again in the settings, then scan again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:157
+#: src/components/manage/sources/sourceWords.ts:158
 #, js-format
 msgid "%s no longer lets the Library in. Connect it again."
 msgstr ""
 
 #. translators: %s: address of S3 storage.
-#: src/components/manage/sources/sourceWords.ts:163
+#: src/components/manage/sources/sourceWords.ts:164
 #, js-format
 msgid "The Library can no longer read its key for %s. Connect it again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:169
+#: src/components/manage/sources/sourceWords.ts:170
 #, js-format
 msgid "The Library can no longer read its password for %s. Connect it again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:178
+#: src/components/manage/sources/sourceWords.ts:179
 #, js-format
 msgid "The folder is no longer on %s. If it was moved back or shared again, scan again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:187
+#: src/components/manage/sources/sourceWords.ts:188
 #, js-format
 msgid "%s did not answer. Scan again when it can be reached."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:190
+#: src/components/manage/sources/sourceWords.ts:191
 msgid "The folder cannot be opened. Check that the disk is connected and that the web server may read it."
 msgstr ""
 
 #. translators: 1: number of works read, 2: number of all works.
-#: src/components/manage/sources/sourceWords.ts:204
+#: src/components/manage/sources/sourceWords.ts:205
 #, js-format
 msgid "Reading the list: %1$s of %2$s works."
 msgstr ""
 
 #. translators: 1: number of works read, 2: number of all works.
-#: src/components/manage/sources/sourceWords.ts:211
+#: src/components/manage/sources/sourceWords.ts:212
 #, js-format
 msgid "Stopped after %1$s of %2$s works."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:217
+#: src/components/manage/sources/sourceWords.ts:218
 msgid "Stopped before all works had been taken back."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:218
+#: src/components/manage/sources/sourceWords.ts:219
 msgid "Stopped before all chosen works had arrived."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:221
+#: src/components/manage/sources/sourceWords.ts:222
 #, js-format
 msgid "%s work was read."
 msgid_plural "%s works were read."
@@ -19233,55 +19304,65 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of entries in a list of books.
-#: src/components/manage/sources/sourceWords.ts:230
+#: src/components/manage/sources/sourceWords.ts:231
 #, js-format
 msgid "%s entry has no title and is left out."
 msgid_plural "%s entries have no title and are left out."
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: number of files that have arrived, 2: number of all files.
+#: src/components/manage/sources/sourceWords.ts:245
+#, js-format
+msgid "%1$s of %2$s files have arrived. Go on with the upload, or use what is there."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:252
+msgid "No file has arrived yet."
+msgstr ""
+
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:246
+#: src/components/manage/sources/sourceWords.ts:261
 #, js-format
 msgid "Adding works: %s left."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:252
+#: src/components/manage/sources/sourceWords.ts:267
 #, js-format
 msgid "Taking works back: %s left."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:258
+#: src/components/manage/sources/sourceWords.ts:273
 msgid "Paused, with works still on their way. Resume to carry on with them."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:262
+#: src/components/manage/sources/sourceWords.ts:277
 msgid "Paused. New files are not looked for."
 msgstr ""
 
 #. translators: %s: number of files found so far.
-#: src/components/manage/sources/sourceWords.ts:267
+#: src/components/manage/sources/sourceWords.ts:282
 #, js-format
 msgid "Looking for files: %s so far."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:270
+#: src/components/manage/sources/sourceWords.ts:285
 msgid "Looking for files…"
 msgstr ""
 
 #. translators: 1: number of files read, 2: number of all files.
-#: src/components/manage/sources/sourceWords.ts:275
+#: src/components/manage/sources/sourceWords.ts:290
 #, js-format
 msgid "Reading files: %1$s of %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:281
+#: src/components/manage/sources/sourceWords.ts:296
 msgid "All files are read. Sorting them into works…"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:285
+#: src/components/manage/sources/sourceWords.ts:300
 #, js-format
 msgid "Stopped with %s work still to add. Scan again to carry on."
 msgid_plural "Stopped with %s works still to add. Scan again to carry on."
@@ -19289,7 +19370,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:296
+#: src/components/manage/sources/sourceWords.ts:311
 #, js-format
 msgid "Stopped with %s work still to take back. Scan again to carry on."
 msgid_plural "Stopped with %s works still to take back. Scan again to carry on."
@@ -19297,23 +19378,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files still to be read.
-#: src/components/manage/sources/sourceWords.ts:308
+#: src/components/manage/sources/sourceWords.ts:323
 #, js-format
 msgid "Stopped with %s file still to read. Scan again to carry on."
 msgid_plural "Stopped with %s files still to read. Scan again to carry on."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:316
+#: src/components/manage/sources/sourceWords.ts:331
 msgid "The last scan ended before it had finished. If nobody stopped it, look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:320
+#: src/components/manage/sources/sourceWords.ts:335
 msgid "Not scanned yet."
 msgstr ""
 
 #. translators: 1: date and time, 2: number of files.
-#: src/components/manage/sources/sourceWords.ts:323
+#: src/components/manage/sources/sourceWords.ts:338
 #, js-format
 msgid "Last scanned on %1$s: %2$s file."
 msgid_plural "Last scanned on %1$s: %2$s files."
@@ -19321,7 +19402,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:336
+#: src/components/manage/sources/sourceWords.ts:351
 #, js-format
 msgid "%s could not be read."
 msgid_plural "%s could not be read."
@@ -19329,7 +19410,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:356
+#: src/components/manage/sources/sourceWords.ts:371
 #, js-format
 msgid "%s work to add"
 msgid_plural "%s works to add"
@@ -19337,7 +19418,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:364
+#: src/components/manage/sources/sourceWords.ts:379
 #, js-format
 msgid "%s that the Library may already have"
 msgid_plural "%s that the Library may already have"
@@ -19345,7 +19426,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:377
+#: src/components/manage/sources/sourceWords.ts:392
 #, js-format
 msgid "%s in a format that the Library does not take"
 msgid_plural "%s in formats that the Library does not take"
@@ -19353,7 +19434,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:390
+#: src/components/manage/sources/sourceWords.ts:405
 #, js-format
 msgid "%s copy of another file"
 msgid_plural "%s copies of other files"
@@ -19361,13 +19442,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a list such as "1,288 works to add and 9 copies of other files".
-#: src/components/manage/sources/sourceWords.ts:399
+#: src/components/manage/sources/sourceWords.ts:414
 #, js-format
 msgid "Found: %s."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:409
+#: src/components/manage/sources/sourceWords.ts:424
 #, js-format
 msgid "%s file that the Library uses is gone."
 msgid_plural "%s files that the Library uses are gone."
@@ -19375,7 +19456,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:422
+#: src/components/manage/sources/sourceWords.ts:437
 #, js-format
 msgid "%s file that the Library uses has changed and waits to be accepted."
 msgid_plural "%s files that the Library uses have changed and wait to be accepted."
@@ -19383,7 +19464,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of items.
-#: src/components/manage/sources/sourceWords.ts:439
+#: src/components/manage/sources/sourceWords.ts:454
 #, js-format
 msgid "%s item in the Library lost a file when its source was removed."
 msgid_plural "%s items in the Library lost a file when their source was removed."
@@ -19391,19 +19472,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:458
+#: src/components/manage/sources/sourceWords.ts:473
 #, js-format
 msgid "Copying files into the Library, %s to go."
 msgid_plural "Copying files into the Library, %s to go."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:466
+#: src/components/manage/sources/sourceWords.ts:481
 msgid "Copying files into the Library…"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:469
+#: src/components/manage/sources/sourceWords.ts:484
 #, js-format
 msgid "%s file was not copied into the Library."
 msgid_plural "%s files were not copied into the Library."
@@ -19411,106 +19492,203 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:483
+#: src/components/manage/sources/sourceWords.ts:498
 #, js-format
 msgid "The last scan did not find %s file that was there before. If it was moved or a disk is not connected, put it back and scan again."
 msgid_plural "The last scan did not find %s files that were there before. If they were moved or a disk is not connected, put them back and scan again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:495
+#: src/components/manage/sources/sourceWords.ts:510
 msgid "The file is gone. Put it back and scan again, or remove the file from the item."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:500
+#: src/components/manage/sources/sourceWords.ts:515
 msgid "The file has changed and cannot be opened. If it was still being copied, scan again once the copy is complete."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:505
+#: src/components/manage/sources/sourceWords.ts:520
 msgid "The file has changed and is of another kind now. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:510
+#: src/components/manage/sources/sourceWords.ts:525
 msgid "The file has changed and names another ISBN or DOI than the item. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:514
+#: src/components/manage/sources/sourceWords.ts:529
 msgid "The file has changed since it was added. Nobody can read it here until the new one is accepted."
 msgstr ""
 
 #. translators: %s: address of a Nextcloud.
-#: src/components/manage/sources/sourceWords.ts:524
+#: src/components/manage/sources/sourceWords.ts:539
 #, js-format
 msgid "%s did not confirm that the app password is withdrawn. Delete it there, in the security settings of the account."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:534
+#: src/components/manage/sources/sourceWords.ts:549
 msgid "Belongs to Nextcloud, which has to be asked for its files."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:535
+#: src/components/manage/sources/sourceWords.ts:550
 msgid "The Library keeps its own uploads here."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:536
+#: src/components/manage/sources/sourceWords.ts:551
 msgid "Already part of another source."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:540
+#: src/components/manage/sources/sourceWords.ts:555
 #, js-format
 msgid "Already added as %s."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:546
+#: src/components/manage/sources/sourceWords.ts:561
 #, js-format
 msgid "Contains %s, which is a source already."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:551
+#: src/components/manage/sources/sourceWords.ts:566
 #, js-format
 msgid "Already read as part of %s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:559
+#: src/components/manage/sources/sourceWords.ts:574
 msgid "CARLINA_LIBRARY_SOURCE_ROOTS has to be a list of folders."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:561
+#: src/components/manage/sources/sourceWords.ts:576
 msgid "its name may hold only small letters, digits, hyphens and underscores"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:565
+#: src/components/manage/sources/sourceWords.ts:580
 msgid "its path is not a full path"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:566
+#: src/components/manage/sources/sourceWords.ts:581
 msgid "it does not exist or cannot be opened"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:567
+#: src/components/manage/sources/sourceWords.ts:582
 msgid "it belongs to Nextcloud"
 msgstr ""
 
 #. translators: 1: name of a folder in wp-config.php, 2: the reason.
-#: src/components/manage/sources/sourceWords.ts:571
+#: src/components/manage/sources/sourceWords.ts:586
 #, js-format
 msgid "%1$s is left out: %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:573
+#: src/components/manage/sources/sourceWords.ts:588
 msgid "it overlaps another folder or a folder of the site"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:580
+#: src/components/manage/sources/sourceWords.ts:595
 msgid "The site did not answer. Check the connection and try again."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:581
+#: src/components/manage/sources/sourceWords.ts:596
 msgid "Something went wrong. Try again."
 msgstr ""
+
+#. translators: 1: number of files, 2: their size, such as 3.2 GB.
+#: src/components/manage/sources/UploadFolder.tsx:29
+#, js-format
+msgid "%1$s file, %2$s"
+msgid_plural "%1$s files, %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/UploadFolder.tsx:37
+#, js-format
+msgid "%s other file is left out. The Library takes EPUB, PDF, DjVu, MOBI and AZW3, and the covers and metadata files beside them."
+msgid_plural "%s other files are left out. The Library takes EPUB, PDF, DjVu, MOBI and AZW3, and the covers and metadata files beside them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/sources/UploadFolder.tsx:48
+msgid "None of these files is among those that have arrived. Choose the folder that the upload was begun with."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:96
+msgid "The upload stops when you leave. It can go on later where it was."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:100
+msgid "Leave"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:134
+msgid "The folder could not be read. Try the button instead."
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/UploadFolder.tsx:193
+#, js-format
+msgid "Go on uploading %s"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:196
+#: src/components/manage/SourcesManager.tsx:522
+msgid "Upload a folder"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:200
+msgid "Choose the same folder once more. What has arrived is not sent again."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:204
+msgid "All its books go to the Library at once, with the folders they lie in. The Library then reads them, puts the files of one work together and suggests what to add."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:230
+msgid "Choose another folder"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:231
+msgid "Choose a folder"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:234
+msgid "or drop it on this page"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:239
+msgid "This browser cannot choose a folder. Open the Library on a computer."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:255
+msgid "Nothing in it is a book that the Library can use."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:269
+msgid "Uploaded"
+msgstr ""
+
+#. translators: 1: number of files that have arrived, 2: number of all files, 3: size of what has arrived, 4: size of everything.
+#: src/components/manage/sources/UploadFolder.tsx:280
+#, js-format
+msgid "%1$s of %2$s files, %3$s of %4$s"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:289
+msgid "Keep this page open. If the upload breaks off, it can go on later where it was."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:313
+msgid "Name in the list of sources"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/UploadFolder.tsx:344
+#, js-format
+msgid "Upload %s file"
+msgid_plural "Upload %s files"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/components/manage/sources/WhoseBooks.tsx:38
 msgid "Choose…"
@@ -19571,55 +19749,63 @@ msgid "Tags: %s"
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/SourcesManager.tsx:162
+#: src/components/manage/SourcesManager.tsx:163
 #, js-format
 msgid "%s was removed."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/SourcesManager.tsx:181
+#: src/components/manage/SourcesManager.tsx:182
 #, js-format
 msgid "The files of %s are in the Library."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/SourcesManager.tsx:247
+#: src/components/manage/SourcesManager.tsx:248
 #, js-format
 msgid "Is %s file gone for good? The Library looks for it once more. A work that uses it stays, but cannot be read until the file is back. A work that you have not added yet leaves the review."
 msgid_plural "Are %s files gone for good? The Library looks for them once more. Works that use them stay, but cannot be read until the files are back. Works that you have not added yet leave the review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/SourcesManager.tsx:263
+#: src/components/manage/SourcesManager.tsx:264
 msgid "This adds the tables that sources need to the database of the site. Nothing that is there now changes."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:267
-#: src/components/manage/SourcesManager.tsx:470
+#: src/components/manage/SourcesManager.tsx:268
+#: src/components/manage/SourcesManager.tsx:504
 msgid "Set up sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:310
+#: src/components/manage/SourcesManager.tsx:311
 msgid "Loading sources…"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:441
-msgid "A source is a folder of books, on this server, in a Nextcloud, in S3 storage or in Google Drive, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
+#. translators: %s: names of files.
+#: src/components/manage/SourcesManager.tsx:418
+#, js-format
+msgid "The server did not take this file, because of its name: %s"
+msgid_plural "The server did not take these files, because of their names: %s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/SourcesManager.tsx:475
+msgid "A source is a folder of books, uploaded from your computer, on this server, in a Nextcloud, in S3 storage or in Google Drive, or a list of books in a file. The Library groups the files into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:454
+#: src/components/manage/SourcesManager.tsx:488
 msgid "The tables for sources cannot be read. Look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:469
+#: src/components/manage/SourcesManager.tsx:503
 msgid "Update sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:474
+#: src/components/manage/SourcesManager.tsx:508
 msgid "An administrator has to set up sources first."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:589
+#: src/components/manage/SourcesManager.tsx:633
 msgid "See these items"
 msgstr ""
 
@@ -20757,8 +20943,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1445
-#: src/components/reader/ReaderView.tsx:1688
+#: src/components/reader/ReaderView.tsx:1450
+#: src/components/reader/ReaderView.tsx:1694
 msgid "Display"
 msgstr ""
 
@@ -21923,7 +22109,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1176
+#: src/components/reader/ReaderView.tsx:1181
 msgid "Bookmark"
 msgstr ""
 
@@ -22087,7 +22273,7 @@ msgid "Hide details"
 msgstr ""
 
 #: src/components/my-library/SavedReadingActions.tsx:67
-#: src/components/reader/ReaderAnnotationPopover.tsx:109
+#: src/components/reader/ReaderAnnotationPopover.tsx:117
 #: src/components/reader/ReaderNotesPanel.tsx:536
 msgid "Edit note"
 msgstr ""
@@ -22135,7 +22321,7 @@ msgid "Saved reading note"
 msgstr ""
 
 #: src/components/my-library/SavedReadingCard.tsx:327
-#: src/components/reader/ReaderAnnotationPopover.tsx:90
+#: src/components/reader/ReaderAnnotationPopover.tsx:98
 #: src/components/reader/ReaderNote.tsx:298
 #: src/components/reader/ReaderNotesPanel.tsx:627
 #: src/components/reader/ReaderNotesPanel.tsx:883
@@ -22267,7 +22453,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceSidebar.tsx:154
 #: src/components/my-library/WorkspaceSidebar.tsx:192
 #: src/components/Navigation.tsx:39
-#: src/components/reader/ReaderView.tsx:941
+#: src/components/reader/ReaderView.tsx:946
 #: src/components/ScrollToTop.tsx:78
 msgid "My Library"
 msgstr ""
@@ -23531,16 +23717,16 @@ msgstr ""
 msgid "Darkens faint print on this screen. The file is unchanged."
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:41
+#: src/components/reader/ReaderAnnotationPopover.tsx:49
 msgid "Highlight"
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:88
+#: src/components/reader/ReaderAnnotationPopover.tsx:96
 #: src/components/reader/ReaderNotesPanel.tsx:625
 msgid "Write a note"
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:116
+#: src/components/reader/ReaderAnnotationPopover.tsx:124
 msgid "Show in My notes"
 msgstr ""
 
@@ -23654,8 +23840,8 @@ msgstr ""
 
 #: src/components/reader/ReaderDisplayPanel.tsx:467
 #: src/components/reader/ReaderShortcutsDialog.tsx:77
-#: src/components/reader/ReaderView.tsx:1455
 #: src/components/reader/ReaderView.tsx:1460
+#: src/components/reader/ReaderView.tsx:1465
 msgid "Full screen"
 msgstr ""
 
@@ -23805,15 +23991,15 @@ msgid "Languages and editions"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:274
-#: src/components/reader/ReaderView.tsx:1312
-#: src/components/reader/ReaderView.tsx:1313
-#: src/components/reader/ReaderView.tsx:1475
-#: src/components/reader/ReaderView.tsx:1476
+#: src/components/reader/ReaderView.tsx:1317
+#: src/components/reader/ReaderView.tsx:1318
+#: src/components/reader/ReaderView.tsx:1480
+#: src/components/reader/ReaderView.tsx:1481
 msgid "More"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:285
-#: src/components/reader/ReaderView.tsx:1428
+#: src/components/reader/ReaderView.tsx:1433
 msgid "Share this place"
 msgstr ""
 
@@ -24162,143 +24348,143 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:677
+#: src/components/reader/ReaderView.tsx:681
 msgid "Could not save reading progress. It will retry when you reconnect or continue reading."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:761
+#: src/components/reader/ReaderView.tsx:766
 msgid "Could not copy the citation."
 msgstr ""
 
 #. translators: %s: page number.
-#: src/components/reader/ReaderView.tsx:768
+#: src/components/reader/ReaderView.tsx:773
 #, js-format
 msgid "Citation copied with page %s and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:772
+#: src/components/reader/ReaderView.tsx:777
 msgid "Citation copied with the chapter and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:777
+#: src/components/reader/ReaderView.tsx:782
 msgid "Citation copied with the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:778
+#: src/components/reader/ReaderView.tsx:783
 msgid "Citation copied"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:849
+#: src/components/reader/ReaderView.tsx:854
 #: src/index.tsx:209
 msgid "Loading reader..."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:854
+#: src/components/reader/ReaderView.tsx:859
 msgid "Reader data was not available."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:938
+#: src/components/reader/ReaderView.tsx:943
 msgid "Back to My Library"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:939
+#: src/components/reader/ReaderView.tsx:944
 msgid "Back to the book page"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:942
+#: src/components/reader/ReaderView.tsx:947
 msgid "Book page"
 msgstr ""
 
 #. translators: %s: another reading copy, such as "PDF · Deutsch".
-#: src/components/reader/ReaderView.tsx:1007
+#: src/components/reader/ReaderView.tsx:1012
 #, js-format
 msgid "Switch to %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1033
+#: src/components/reader/ReaderView.tsx:1038
 msgid "Bookmarks are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1035
+#: src/components/reader/ReaderView.tsx:1040
 msgid "Log in to save bookmarks"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1037
+#: src/components/reader/ReaderView.tsx:1042
 msgid "Remove this bookmark (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1038
+#: src/components/reader/ReaderView.tsx:1043
 msgid "Bookmark this place (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1040
+#: src/components/reader/ReaderView.tsx:1045
 msgid "Saved notes are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1042
+#: src/components/reader/ReaderView.tsx:1047
 msgid "Log in to save notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1043
+#: src/components/reader/ReaderView.tsx:1048
 msgid "Add a note here (N)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1121
-#: src/components/reader/ReaderView.tsx:1122
-#: src/components/reader/ReaderView.tsx:1135
+#: src/components/reader/ReaderView.tsx:1126
+#: src/components/reader/ReaderView.tsx:1127
+#: src/components/reader/ReaderView.tsx:1140
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1175
+#: src/components/reader/ReaderView.tsx:1180
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1222
+#: src/components/reader/ReaderView.tsx:1227
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1235
+#: src/components/reader/ReaderView.tsx:1240
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1246
+#: src/components/reader/ReaderView.tsx:1251
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1349
+#: src/components/reader/ReaderView.tsx:1354
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:67
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:168
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:246
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1350
+#: src/components/reader/ReaderView.tsx:1355
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1363
+#: src/components/reader/ReaderView.tsx:1368
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1366
-#: src/components/reader/ReaderView.tsx:1376
+#: src/components/reader/ReaderView.tsx:1371
+#: src/components/reader/ReaderView.tsx:1381
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1441
+#: src/components/reader/ReaderView.tsx:1446
 msgid "Display: theme, page and text (D)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1454
 #: src/components/reader/ReaderView.tsx:1459
+#: src/components/reader/ReaderView.tsx:1464
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1515
+#: src/components/reader/ReaderView.tsx:1520
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1599
+#: src/components/reader/ReaderView.tsx:1605
 msgid "Reader controls"
 msgstr ""
 

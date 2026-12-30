@@ -234,7 +234,11 @@ final class Free_Library_Copy_Into_Library {
 			return self::failed( $untouched ? 'not_whole' : 'changed' );
 		}
 
-		return $this->keep( $version, $link, $partial, $provider, $actor );
+		$kept = $this->keep( $version, $link, $partial, $provider, $actor );
+		if ( 'copied' === $kept['state'] ) {
+			$this->files()->let_go( $link );
+		}
+		return $kept;
 	}
 
 	/**

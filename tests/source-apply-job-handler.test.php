@@ -33,6 +33,8 @@ final class Apply_Test_World {
 	/** Called after each work, to add more. */
 	public ?Closure $after = null;
 	public array $enqueued = array();
+	/** Sources of which it was said that nothing is left to add. */
+	public array $added = array();
 	public float $now      = 100.0;
 	public float $cost     = 0.0;
 	public bool $unreadable = false;
@@ -81,7 +83,12 @@ final class Apply_Test_World {
 				$world->enqueued[] = $command;
 				return array( 'state' => 'ok', 'reason_code' => 'accepted' );
 			},
-			fn(): float => $world->now
+			fn(): float => $world->now,
+			null,
+			null,
+			function ( string $source ) use ( $world ): void {
+				$world->added[] = $source;
+			}
 		);
 	}
 
@@ -98,6 +105,7 @@ apply_handler_assert( null === Free_Library_Source_Apply_Job_Handler::build_comm
 
 $world = new Apply_Test_World();
 apply_handler_assert( 'complete' === $world->handle()['outcome'] && 0 === $world->composed, 'nothing waiting composes nothing' );
+apply_handler_assert( array( APPLY_SOURCE ) === $world->added, 'and it is said that nothing is left to add' );
 
 $world          = new Apply_Test_World();
 $world->waiting = array( 1, 2 );
@@ -118,7 +126,7 @@ apply_handler_assert( 'complete' === $result['outcome'] && array( 1, 2, 3 ) === 
 $world           = new Apply_Test_World();
 $world->waiting  = array( 2 );
 $world->outcomes = array( 2 => 'retry' );
-apply_handler_assert( 'retry' === $world->handle()['outcome'] && array() === $world->enqueued, 'a slice in which nothing moved is tried again later' );
+apply_handler_assert( 'retry' === $world->handle()['outcome'] && array() === $world->enqueued && array() === $world->added, 'a slice in which nothing moved is tried again later, and nothing is said yet' );
 
 $world           = new Apply_Test_World();
 $world->waiting  = array( 2 );

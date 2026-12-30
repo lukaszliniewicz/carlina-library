@@ -8,9 +8,11 @@ import type { ReaderAnnotation } from '../readerAnnotations';
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
 
+const onUnsaved = jest.fn<(unsaved: boolean) => void>();
 let root: Root;
 let host: HTMLDivElement;
 beforeEach(() => {
+    onUnsaved.mockReset();
     host = document.createElement('div');
     document.body.append(host);
     root = createRoot(host);
@@ -63,6 +65,7 @@ const renderPopover = (annotation: ReaderAnnotation, overrides: Record<string, u
                 annotation={annotation}
                 anchor={null}
                 isSaving={false}
+                onUnsaved={onUnsaved}
                 onClose={onClose}
                 onSaveNote={onSaveNote}
                 onShowInMyNotes={onShowInMyNotes}
@@ -246,6 +249,7 @@ test('switching to another annotation resets the open editor and draft', () => {
                     annotation={annotation}
                     anchor={null}
                     isSaving={false}
+                    onUnsaved={onUnsaved}
                     onClose={jest.fn()}
                     onSaveNote={onSaveNote}
                     onShowInMyNotes={jest.fn()}
@@ -271,6 +275,15 @@ test('switching to another annotation resets the open editor and draft', () => {
             .click(),
     );
     expect(host.querySelector('textarea')!.value).toBe('Second note');
+});
+
+test('it says whether something unsaved stands in it', () => {
+    openEditor(jest.fn());
+    const textarea = document.querySelector<HTMLTextAreaElement>('.fl-reader-note-input')!;
+    act(() => typeInto(textarea, 'Another thought'));
+    expect(onUnsaved).toHaveBeenLastCalledWith(true);
+    act(() => typeInto(textarea, 'Saved note'));
+    expect(onUnsaved).toHaveBeenLastCalledWith(false);
 });
 
 test('a failed save keeps the editor open and leaves no unhandled rejection', async () => {

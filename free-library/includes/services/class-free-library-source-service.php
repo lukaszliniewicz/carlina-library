@@ -57,7 +57,7 @@ final class Free_Library_Source_Service {
 	 * Capture optional precomposed ports.
 	 *
 	 * Keys: roots_reader, source_registry, scan_store, job_store,
-	 * analysis_store, proposal_store, reconciliation_store, removal_store, copying, uploads, storage, connections, source_opener (objects); clock, sleeper, wake, lock, schema_verify,
+	 * analysis_store, proposal_store, reconciliation_store, removal_store, copying, uploads, uploaded_folders, storage, connections, source_opener (objects); clock, sleeper, wake, lock, schema_verify,
 	 * schema_preflight, schema_apply, arm_worker, may (callables). The lock
 	 * returns the callable that releases it, or null when it is not obtained;
 	 * `may` receives the account and whether an administrator is needed.
@@ -74,6 +74,7 @@ final class Free_Library_Source_Service {
 		foreach ( array( 'class-free-library-source-roots-reader.php', 'class-free-library-local-mount-allowlist.php', 'class-free-library-source-composition.php', 'class-free-library-webdav-configuration-handler.php', 'class-free-library-s3-configuration-handler.php', 'class-free-library-catalogue-configuration-handler.php' ) as $file ) {
 			require_once dirname( __DIR__ ) . '/core/' . $file;
 		}
+		require_once __DIR__ . '/class-free-library-uploaded-folders.php';
 	}
 
 	/**
@@ -85,7 +86,7 @@ final class Free_Library_Source_Service {
 		$reader    = $this->roots_reader();
 		$allowlist = Free_Library_Source_Composition::allowlist( $reader );
 		$roots     = array();
-		foreach ( array_keys( $reader->accepted_roots() ) as $alias ) {
+		foreach ( array_keys( $reader->roots_to_choose() ) as $alias ) {
 			$roots[] = array(
 				'alias' => (string) $alias,
 				'ready' => 'ok' === ( $allowlist->probe( (string) $alias )['state'] ?? null ),
@@ -213,6 +214,161 @@ final class Free_Library_Source_Service {
 				return $this->add_locked( $actor, $alias, $folder, $label, $owner );
 			}
 		);
+	}
+
+	/**
+	 * Register a folder that will be uploaded from somebody's computer.
+	 *
+	 * @param int    $actor Acting user.
+	 * @param string $label Display label.
+	 * @param int    $files Files that will come.
+	 * @param int    $bytes Their bytes together.
+	 * @param int    $owner Account whose books the folder holds, or 0 for everybody's.
+	 * @return array<string,mixed> `source_id`.
+	 */
+	public function add_uploaded( int $actor, string $label, int $files, int $bytes, int $owner = 0 ): array {
+		if ( $actor < 1 || '' === trim( $label ) || trim( $label ) !== $label ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
+		if ( $owner < 0 || ( $owner > 0 && ! $this->may_own( $owner ) ) ) {
+			return self::error( 'owner' );
+		}
+		$folder = $this->uploaded_folders()->make( $actor, $files, $bytes );
+		if ( 'ok' !== $folder['state'] ) {
+			return $folder;
+		}
+		$configuration = array(
+			'mount_alias' => Free_Library_Uploaded_Folders::ALIAS,
+			'folder'      => $folder['id'],
+		);
+		$result        = $this->locked( fn(): array => $this->register( $actor, 'local_mount', $label, $configuration, null, $owner ) );
+		if ( 'ok' !== $result['state'] ) {
+			$this->uploaded_folders()->remove( $folder['id'] );
+		}
+		return $result;
+	}
+
+	/**
+	 * What has come of an uploaded folder, so that an upload that broke off can go on.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `open` and `files`, bytes by path.
+	 */
+	public function uploaded( int $actor, string $source_id ): array {
+		$found = $this->uploaded_folder( $actor, $source_id );
+		if ( 'ok' !== $found['state'] ) {
+			return $found;
+		}
+		$files = $this->uploaded_folders()->files( $found['folder'] );
+		$note  = $this->uploaded_folders()->note( $found['folder'] );
+		return null === $files || null === $note ? self::error( 'upload_no_folder' ) : self::ok(
+			array(
+				'open'  => $note['open'],
+				'files' => $files,
+			)
+		);
+	}
+
+	/**
+	 * Take bytes of a file of an uploaded folder.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @param string $path      Path of the file in the folder.
+	 * @param int    $size      Bytes of the whole file.
+	 * @param int    $from      Where these begin.
+	 * @param string $bytes     The bytes.
+	 * @param string $sender    What the sender calls itself.
+	 * @return array<string,mixed> `received` and `complete`.
+	 */
+	public function take_uploaded( int $actor, string $source_id, string $path, int $size, int $from, string $bytes, string $sender ): array {
+		$found = $this->uploaded_folder( $actor, $source_id );
+		return 'ok' === $found['state'] ? $this->uploaded_folders()->take( $found['folder'], $path, $size, $from, $bytes, $sender ) : $found;
+	}
+
+	/**
+	 * Say that an uploaded folder is whole, and read it as any other folder is read.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `scan_ref`.
+	 */
+	public function finish_uploaded( int $actor, string $source_id ): array {
+		$found = $this->uploaded_folder( $actor, $source_id );
+		if ( 'ok' !== $found['state'] ) {
+			return $found;
+		}
+		$note = $this->uploaded_folders()->note( $found['folder'] );
+		if ( ( $note['open'] ?? false ) && ! $this->uploaded_folders()->close( $found['folder'] ) ) {
+			return self::error( 'upload_empty' );
+		}
+		return $this->scan( $actor, $source_id );
+	}
+
+	/**
+	 * The folder of a source whose files were uploaded.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `folder`.
+	 */
+	private function uploaded_folder( int $actor, string $source_id ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
+		$read = $this->read_live( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		$folder = Free_Library_Uploaded_Folders::of( $read['configuration'] );
+		return null === $folder ? self::error( 'unsupported_type' ) : self::ok( array( 'folder' => $folder ) );
+	}
+
+	/**
+	 * Copy into the library what was added from uploaded folders, so that it lies where uploads belong. Drafts that nobody
+	 * has edited wait, as they do in every source, because they can still be taken back.
+	 *
+	 * @param string|null $source_id One source, or null for all of them.
+	 */
+	public function keep_uploaded( ?string $source_id = null ): void {
+		foreach ( $this->registered_folders( 'local_mount' )['sources'] as $source ) {
+			$folder = null === $source_id || $source_id === $source['source_id'] ? Free_Library_Uploaded_Folders::of( $source['configuration'] ) : null;
+			$note   = null === $folder ? null : $this->uploaded_folders()->note( $folder );
+			if ( null === $note || $note['open'] ) {
+				continue;
+			}
+			$this->locked(
+				function () use ( $source, $note ): array {
+					$read = $this->read_live( $source['source_id'] );
+					if ( 'ok' === $read['state'] ) {
+						$this->copy_runs()->start( $source['source_id'], $note['user'], true );
+					}
+					return self::ok();
+				}
+			);
+		}
+	}
+
+	/** Do the daily work on uploaded folders: copy what may be copied now, and delete folders that no source reads. */
+	public function sweep_uploaded(): void {
+		$this->keep_uploaded();
+		$registered = $this->registered_folders( 'local_mount' );
+		if ( $registered['complete'] ) {
+			$this->uploaded_folders()->sweep( array_values( array_filter( array_map( static fn( array $source ): ?string => Free_Library_Uploaded_Folders::of( $source['configuration'] ), $registered['sources'] ) ) ) );
+		}
+	}
+
+	/** The uploaded folders. */
+	private function uploaded_folders(): object {
+		$this->ports['uploaded_folders'] ??= new Free_Library_Uploaded_Folders();
+		return $this->ports['uploaded_folders'];
 	}
 
 	/**
@@ -420,7 +576,7 @@ final class Free_Library_Source_Service {
 				if ( 'ok' !== $allowed['state'] ) {
 					return $allowed;
 				}
-				$started = $this->copy_runs()->start( $source_id, $actor );
+				$started = $this->copy_runs()->start( $source_id, $actor, null !== $allowed['uploaded'] );
 				if ( 'ok' !== $started ) {
 					return self::error( 'no_space' === $started ? 'copy_no_space' : 'sources_unreadable' );
 				}
@@ -469,7 +625,7 @@ final class Free_Library_Source_Service {
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
-		return in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ? self::ok() : self::error( 'unsupported_type' );
+		return in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ? self::ok( array( 'uploaded' => Free_Library_Uploaded_Folders::of( $read['configuration'] ) ) ) : self::error( 'unsupported_type' );
 	}
 
 	/** The copying of sources, with the ports of these rules. */
@@ -584,7 +740,7 @@ final class Free_Library_Source_Service {
 			return $listed;
 		}
 		$roots = array();
-		foreach ( array_keys( $reader->accepted_roots() ) as $alias ) {
+		foreach ( array_keys( $reader->roots_to_choose() ) as $alias ) {
 			$roots[] = array(
 				'alias'  => $alias,
 				'status' => 'accepted',
@@ -1033,6 +1189,10 @@ final class Free_Library_Source_Service {
 		if ( $counts['published'] + $counts['others'] !== $stay ) {
 			return self::error( 'removal_changed' );
 		}
+		if ( $stay > 0 && null !== Free_Library_Uploaded_Folders::of( $read['configuration'] ) ) {
+			// The files go with the folder at the end of the removal job, and there may be no others.
+			return self::error( 'upload_in_use' );
+		}
 		$store = $this->removal_store();
 		if ( null === $store ) {
 			return self::error( 'sources_unreadable' );
@@ -1421,6 +1581,10 @@ final class Free_Library_Source_Service {
 		if ( true !== ( $source['enabled'] ?? null ) ) {
 			return self::error( 'disabled' );
 		}
+		$folder = Free_Library_Uploaded_Folders::of( $read['configuration'] );
+		if ( null !== $folder && ( $this->uploaded_folders()->note( $folder )['open'] ?? false ) ) {
+			return self::error( 'upload_open' );
+		}
 		$generation = $source['configuration_generation'] ?? null;
 		if ( ! is_int( $generation ) || $generation < 1 || null === self::place( $source['source_type'], $read['configuration'] ) ) {
 			return self::error( 'invalid_configuration' );
@@ -1769,8 +1933,39 @@ final class Free_Library_Source_Service {
 					'proposals' => $proposed['counts'],
 					'links'     => $links,
 					'import'    => null,
+					'upload'    => $this->upload_entry( $configuration ),
 				) + $this->schedule_of( $source_id ),
 			)
+		);
+	}
+
+	/**
+	 * What the entry of an uploaded folder says of its upload.
+	 *
+	 * @param array<string,mixed>|null $configuration Source configuration.
+	 * @return array{open:bool,files:int,bytes:int,here:array{files:int,bytes:int}|null}|null Null for every other source;
+	 *         `files` and `bytes` are what was announced, `here` what has come while it is open.
+	 */
+	private function upload_entry( ?array $configuration ): ?array {
+		$folder = Free_Library_Uploaded_Folders::of( $configuration );
+		$note   = null === $folder ? null : $this->uploaded_folders()->note( $folder );
+		if ( null === $folder || null === $note ) {
+			return null === $folder ? null : array(
+				'open'  => false,
+				'files' => 0,
+				'bytes' => 0,
+				'here'  => null,
+			);
+		}
+		$here = $note['open'] ? $this->uploaded_folders()->files( $folder ) ?? array() : null;
+		return array(
+			'open'  => $note['open'],
+			'files' => $note['files'],
+			'bytes' => $note['bytes'],
+			'here'  => null === $here ? null : array(
+				'files' => count( $here ),
+				'bytes' => array_sum( $here ),
+			),
 		);
 	}
 
@@ -1856,6 +2051,7 @@ final class Free_Library_Source_Service {
 					'proposals' => $proposed['counts'],
 					'links'     => array_fill_keys( array( 'gone', 'changed', 'unseen' ), 0 ),
 					'import'    => $import,
+					'upload'    => null,
 				) + $this->schedule_of( $source_id ),
 			)
 		);
@@ -1990,7 +2186,7 @@ final class Free_Library_Source_Service {
 				if ( 'ok' !== $read['state'] ) {
 					return $read;
 				}
-				if ( ! in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ) {
+				if ( ! in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) || ( 'off' !== $every && null !== Free_Library_Uploaded_Folders::of( $read['configuration'] ) ) ) {
 					return self::error( 'unsupported_type' );
 				}
 				$args = array( $source_id );
@@ -2724,7 +2920,7 @@ final class Free_Library_Source_Service {
 	 * @return array<string,mixed>|null Error envelope, or null when the root is accepted.
 	 */
 	private static function root_refusal( Free_Library_Source_Roots_Reader $reader, string $alias ): ?array {
-		$accepted = $reader->accepted_roots();
+		$accepted = $reader->roots_to_choose();
 		if ( isset( $accepted[ $alias ] ) ) {
 			return null;
 		}

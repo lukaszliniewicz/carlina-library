@@ -2207,6 +2207,34 @@ final class Free_Library_MCP_Tool_Schemas {
 			'dry_run' => $dry_run_schema,
 		);
 
+		$file_upload = array(
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'properties'           => array_merge(
+				$common_properties,
+				array(
+					'action' => array( 'const' => 'file_upload_url' ),
+					'data'   => array(
+						'type'                 => 'object',
+						'additionalProperties' => false,
+						'properties'           => array(
+							'file_name'         => array(
+								'type'        => 'string',
+								'minLength'   => 3,
+								'maxLength'   => 200,
+								'description' => 'Name with its ending, such as book.pdf.',
+							),
+							'file_size'         => array( 'type' => 'integer', 'minimum' => 1, 'description' => 'Bytes.' ),
+							'sha256'            => array( 'type' => 'string', 'pattern' => '^[a-f0-9]{64}$', 'description' => 'Of the file, to be compared with what arrives.' ),
+							'auto_select_cover' => array( 'type' => 'boolean', 'description' => 'Take the first page of a PDF, or the cover of an EPUB, as the cover.' ),
+						),
+						'required'             => array( 'file_name', 'file_size' ),
+					),
+				)
+			),
+			'required'             => array( 'action', 'data' ),
+		);
+
 		$gdrive_stage = array(
 			'type'                 => 'object',
 			'additionalProperties' => false,
@@ -2786,7 +2814,7 @@ final class Free_Library_MCP_Tool_Schemas {
 			'$schema' => 'https://json-schema.org/draft/2020-12/schema',
 			'type'    => 'object',
 			'$defs'   => $defs,
-			'oneOf'   => array( $gdrive_stage, $gdrive_process, $item_pdf_cover, $other_actions, $cancel_staged_file, $rename_item_file, $replace_item_pdf, $rollback_item_pdf, $attach_staged_epub, $trash_item_file, $restore_item_file, $purge_item_file, $replace_item_epub, $rollback_item_epub, $withdraw_item_file, $reinstate_item_file, $attach_edition, $publish_edition ),
+			'oneOf'   => array( $gdrive_stage, $gdrive_process, $item_pdf_cover, $other_actions, $cancel_staged_file, $rename_item_file, $replace_item_pdf, $rollback_item_pdf, $attach_staged_epub, $trash_item_file, $restore_item_file, $purge_item_file, $replace_item_epub, $rollback_item_epub, $withdraw_item_file, $reinstate_item_file, $attach_edition, $publish_edition, $file_upload ),
 		);
 	}
 

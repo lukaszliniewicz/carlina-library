@@ -21,6 +21,7 @@ require_once __DIR__ . '/mcp/class-free-library-mcp-setup-tools.php';
 require_once __DIR__ . '/services/class-free-library-contributions.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-authority.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-service.php';
+require_once __DIR__ . '/services/class-free-library-sent-files.php';
 
 if ( ! class_exists( 'Free_Library_Origins', false ) ) {
 	require_once __DIR__ . '/services/class-free-library-origins.php';
@@ -685,7 +686,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_upload',
 				'title'        => 'Prepare and process library media',
-				'description'  => 'Prepare Google Drive or YouTube uploads, process previews/covers, cancel staged files, and run bounded existing-item file commands. Staging requires data.file_name, data.file_type, and positive data.file_size; processing requires data.gdrive_id and the positive data.staged_file_id. File commands put the routing item_id in the path and revision-bound fields in data, with current expected_revision and idempotency_key; replacements trash the predecessor for 30 days or indefinitely with retention_days=null, and expiry only permits explicit purge while current references block it. Replacement does not copy a PDF or EPUB table of contents. Rename, replacement, rollback, trash, restore, purge and EPUB attach require data.live_change_authorized=true (the legacy data.iarf_mcp_live_change_authorized alias is accepted and must agree if both are supplied) as a transport acknowledgment only; both are stripped before dispatch and never grant authorization. Previews need no acknowledgment. Binary multipart upload is excluded. Set dry_run=true or use library_preview to inspect the exact request without dispatching REST. For an edition made by machine (an EPUB made from a PDF of an item): download the original and hash those bytes, make the edition, upload it when it is finished (an upload nobody attaches is kept for a day; where files are stored on the server or in a bucket, send it to POST /uploads/file), attach it with action=attach_edition and tell the person where it waits. Use action=publish_edition only when the person asks for it. Both take data.live_change_authorized=true like the file commands, and their own fields instead of expected_revision and idempotency_key. A recording comes back the same way with kind=audio: one file with its chapters inside (M4B), made from a PDF or EPUB of the item, the voice and model in made_with; whether the licence of the voice allows it is yours to check. A large one goes through action=gdrive_upload_url and process_gdrive_file where the site stores on Drive, otherwise through POST /uploads/file, which takes no more than the server accepts in one request.',
+				'description'  => 'To bring a file into the library, wherever it keeps its files, call action=file_upload_url with data.file_name and data.file_size (and data.sha256), PUT the bytes to the upload_url it returns, and use the file_id of the last answer: in versions of library_create resource=item, or as the staged file of a file command. Everything about this is in free-library://mcp/files. Also prepare Google Drive or YouTube uploads, process previews/covers, cancel staged files, and run bounded existing-item file commands. The Google Drive and YouTube actions require data.file_name, data.file_type, and positive data.file_size; processing requires data.gdrive_id and the positive data.staged_file_id. File commands put the routing item_id in the path and revision-bound fields in data, with current expected_revision and idempotency_key; replacements trash the predecessor for 30 days or indefinitely with retention_days=null, and expiry only permits explicit purge while current references block it. Replacement does not copy a PDF or EPUB table of contents. Rename, replacement, rollback, trash, restore, purge and EPUB attach require data.live_change_authorized=true (the legacy data.iarf_mcp_live_change_authorized alias is accepted and must agree if both are supplied) as a transport acknowledgment only; both are stripped before dispatch and never grant authorization. Previews need no acknowledgment. The bytes never go into MCP JSON. Set dry_run=true or use library_preview to inspect the exact request without dispatching REST. For an edition made by machine (an EPUB made from a PDF of an item): download the original and hash those bytes, make the edition, upload it when it is finished (action=file_upload_url; an upload nobody attaches is kept for a day), attach it with action=attach_edition and tell the person where it waits. Use action=publish_edition only when the person asks for it. Both take data.live_change_authorized=true like the file commands, and their own fields instead of expected_revision and idempotency_key. A recording comes back the same way with kind=audio: one file with its chapters inside (M4B), made from a PDF or EPUB of the item, the voice and model in made_with; whether the licence of the voice allows it is yours to check. A large one is sent in pieces.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_upload_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Prepare and process library media', false, true, false, true ),
@@ -4437,6 +4438,7 @@ class Free_Library_MCP_Server {
 	 */
 	private function resolve_upload_operation( $action, $params, $data ) {
 		$routes = array(
+			'file_upload_url'         => array( 'POST', '/uploads/sent-files' ),
 			'gdrive_upload_url'       => array( 'POST', '/uploads/gdrive-url' ),
 			'youtube_upload_url'      => array( 'POST', '/uploads/youtube-url' ),
 			'process_gdrive_file'     => array( 'POST', '/uploads/process-gdrive-file' ),
@@ -4451,6 +4453,13 @@ class Free_Library_MCP_Server {
 
 		if ( ! isset( $routes[ $action ] ) ) {
 			return $this->invalid_arguments( 'Unknown library_upload action.' );
+		}
+
+		if ( 'file_upload_url' === $action ) {
+			if ( array_diff( array_keys( $data ), array( 'file_name', 'file_size', 'sha256', 'auto_select_cover' ) ) || ! is_string( $data['file_name'] ?? null ) || ! is_int( $data['file_size'] ?? null )
+				|| ( isset( $data['sha256'] ) && ! is_string( $data['sha256'] ) ) || ( isset( $data['auto_select_cover'] ) && ! is_bool( $data['auto_select_cover'] ) ) ) {
+				return $this->invalid_arguments( 'file_upload_url takes data.file_name, data.file_size in bytes, and if wanted data.sha256 and data.auto_select_cover.' );
+			}
 		}
 
 		if ( 'gdrive_upload_url' === $action ) {

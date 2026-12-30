@@ -46,7 +46,7 @@ function Page({
 
 export function AllowFolders({ onCancel }: { onCancel: () => void }) {
     return (
-        <Page title={__('Add a folder', 'free-library')} onCancel={onCancel}>
+        <Page title={__('Add a folder on the server', 'free-library')} onCancel={onCancel}>
             <ConfigLine line={FOLDERS_LINE}>
                 {__(
                     'First tell the site which folders on the server it may read. Add this line to wp-config.php with the full path of your folder, then load this page again. You can name several folders.',

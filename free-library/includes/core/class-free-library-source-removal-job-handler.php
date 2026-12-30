@@ -69,6 +69,13 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 	private $removed;
 
 	/**
+	 * Uploaded folders exposing remove(), or null where there are none.
+	 *
+	 * @var object|null
+	 */
+	private $uploads;
+
+	/**
 	 * Capture the ports and the slice budget.
 	 *
 	 * @param object        $source_registry     Source registry, which the job trait asks for.
@@ -80,9 +87,10 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 	 * @param callable|null $clock               Clock returning Unix seconds.
 	 * @param callable|null $memory_usage        Memory-usage port returning bytes.
 	 * @param int|null      $memory_budget_bytes Memory budget in bytes.
+	 * @param object|null   $uploads             Uploaded folders exposing remove().
 	 * @throws InvalidArgumentException When a dependency or budget is invalid.
 	 */
-	public function __construct( object $source_registry, object $store, callable $drafts, object $covers, callable $removed, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
+	public function __construct( object $source_registry, object $store, callable $drafts, object $covers, callable $removed, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null, ?object $uploads = null ) {
 		if ( ! method_exists( $store, 'next_source' ) || ! method_exists( $covers, 'forget' ) ) {
 			throw new InvalidArgumentException( 'Invalid source removal handler dependency.' );
 		}
@@ -91,6 +99,7 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 		$this->drafts  = $drafts;
 		$this->covers  = $covers;
 		$this->removed = $removed;
+		$this->uploads = $uploads;
 	}
 
 	/** Return the durable job kind handled by this implementation. */
@@ -197,7 +206,15 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 			if ( null !== $failed ) {
 				return $moved ? $this->enqueue_next_slice() : $this->retry_result( $failed );
 			}
-			if ( ! $this->delete_next( $source, $limit ) ) {
+			$settings = $this->store->settings( $source['id'] );
+			$folder   = null === $settings ? null : self::uploaded_folder( $source, $settings );
+			$reads    = null === $folder ? 0 : $this->store->reading_items( $source['id'] );
+			if ( null === $settings || null === $reads ) {
+				return $this->retry_result( 'read_failed' );
+			}
+			// Somebody began to work on a draft after the source was marked, or a work was added at that moment. The files of
+			// an uploaded folder may be the only ones there are, so it stays, and is copied like any other.
+			if ( $reads > 0 ? ! $this->store->unmark( $source['id'], $source['uuid'] ) : ! $this->delete_next( $source, $limit, $folder ) ) {
 				return $this->retry_result( 'write_failed' );
 			}
 			$moved = true;
@@ -212,8 +229,9 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 	 *
 	 * @param array{id:int,uuid:string,type:string,actor:int} $source Source.
 	 * @param int                                            $limit  Most rows.
+	 * @param string|null                                    $folder Its uploaded folder, which goes last.
 	 */
-	private function delete_next( array $source, int $limit ): bool {
+	private function delete_next( array $source, int $limit, ?string $folder ): bool {
 		$deleted = $this->store->delete_some( $source['id'], $limit );
 		if ( null === $deleted ) {
 			return false;
@@ -237,8 +255,29 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 			}
 			return false;
 		}
+		if ( null !== $folder && null !== $this->uploads ) {
+			$this->uploads->remove( $folder );
+		}
 		call_user_func( $this->removed, $source['uuid'] );
 		return true;
+	}
+
+	/**
+	 * The uploaded folder that a source reads.
+	 *
+	 * One with damaged settings has none here. The daily sweep deletes the folder once the source is gone.
+	 *
+	 * @param array{id:int,uuid:string,type:string,actor:int} $source   Source.
+	 * @param array<mixed>                                    $settings Its settings.
+	 */
+	private static function uploaded_folder( array $source, array $settings ): ?string {
+		if ( 'local_mount' !== $source['type'] ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Uploaded_Folders', false ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-uploaded-folders.php';
+		}
+		return Free_Library_Uploaded_Folders::of( $settings );
 	}
 
 	/**

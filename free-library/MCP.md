@@ -64,7 +64,7 @@ Derived results such as collection shortcodes retain the same REST read authorit
 | `library_ensure` | Idempotently resolve linked records | canonical Library author for a WordPress user |
 | `library_update` | Update and workflow actions | metadata PATCH, relation commands, bibliography sections, activity publication, legacy records, ordering, merges, reading state, bookmarks, moderation |
 | `library_delete` | Permanent deletion or unsharing | items, authors, collections, terms, comments, annotations, shares |
-| `library_upload` | Prepare/process remote media, attach EPUB formats | Google Drive, YouTube, PDF previews, existing-PDF first-page covers, staged EPUB attach, taking in and publishing editions made by machine |
+| `library_upload` | Bring files, prepare/process remote media, attach EPUB formats | a file for whatever storage the library uses, Google Drive, YouTube, PDF previews, existing-PDF first-page covers, staged EPUB attach, taking in and publishing editions made by machine |
 
 Optional integrations shape the listing, never the contract: `library_upload` shows only the Google Drive and YouTube actions this installation is authorized for, `library_private_pdf_import` is listed only with Google Drive, and item activity is listed only where the host can publish it. The `free-library/contract` metadata still describes the complete static tool set; the legacy `net.iarf.free-library/contract` key carries the same value.
 
@@ -505,4 +505,4 @@ source/target-explicit translation review.
   - Action `free_library_mcp_execution_exception` fires only on unexpected failures with the fixed-message `RuntimeException`, tool name and a redacted summary (`tool`, `resource`/`action`, numeric `id`, `error_code`). It never receives raw tool arguments by default; raw arguments are available only when the explicit `free_library_mcp_execution_exception_debug_arguments` filter returns true.
   - Filter `free_library_mcp_execution_exception_debug_arguments` defaults to false; enabling it sends raw tool arguments to the diagnostics listener and must be treated as a trusted debug-only switch.
   - Filter `free_library_mcp_rate_limit` receives the per-actor call limit and actor ID as documented above.
-- Binary multipart upload is intentionally not encoded into MCP JSON. Use `library_upload` to prepare or process supported remote media and the existing upload UI/API for raw binary transfer.
+- Binary multipart upload is intentionally not encoded into MCP JSON. `library_upload action=file_upload_url` gives an address to which the bytes are sent (ADR-0232).

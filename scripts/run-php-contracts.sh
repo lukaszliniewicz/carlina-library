@@ -340,6 +340,8 @@ php_tests=(
   tests/mcp-oauth-projection.test.php
   tests/oauth-delegation-source-context.test.php
   tests/delegated-upload-service.test.php
+  tests/sent-files.test.php
+  tests/uploaded-folders.test.php
   tests/delegated-upload-lms-authority.test.php
   tests/mcp-permission-policy-absent.test.php
   tests/document-bibliography-mcp.test.php

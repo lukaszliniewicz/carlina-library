@@ -41,7 +41,7 @@ final class Free_Library_Linked_File_Service {
 	 * from an item id to its `status` and `visibility`, or null); remote_client
 	 * (callable like Free_Library_Source_Composition::remote_client() without
 	 * the registry); source_files (callable from a source and its configuration
-	 * to its Free_Library_Source_Files, or null).
+	 * to its Free_Library_Source_Files, or null); uploaded_folders (object).
 	 *
 	 * @param array<string,mixed> $ports Port overrides.
 	 */
@@ -61,6 +61,31 @@ final class Free_Library_Linked_File_Service {
 			}
 		}
 		require_once __DIR__ . '/class-free-library-open-handle.php';
+	}
+
+	/**
+	 * Delete the original of a file that was copied into the Library, when it came with an uploaded folder and nothing
+	 * reads it there any more. The files of every other source are never touched.
+	 *
+	 * @param array<string,mixed> $link Its link.
+	 */
+	public function let_go( array $link ): void {
+		$read = $this->link_store()->read_location( array( 'link_uuid' => $link['link_uuid'] ) );
+		if ( 'ok' !== $read['state'] || 'copied' !== $read['link']['link_mode'] ) {
+			return;
+		}
+		$source = $this->source_registry()->read_configuration(
+			array(
+				'schema_version' => 1,
+				'source_id'      => $read['source_uuid'],
+			)
+		);
+		require_once __DIR__ . '/class-free-library-uploaded-folders.php';
+		$folder = 'ok' === ( $source['state'] ?? null ) ? Free_Library_Uploaded_Folders::of( $source['configuration'] ) : null;
+		if ( null === $folder || ! str_starts_with( $read['locator'], $folder . '/' ) || false !== $this->link_store()->reads_in_place( $read['link']['source_object_id'] ) ) {
+			return;
+		}
+		( $this->ports['uploaded_folders'] ?? new Free_Library_Uploaded_Folders() )->let_go( $read['locator'] );
 	}
 
 	/**

@@ -310,6 +310,10 @@ const ReaderView = () => {
         id: number;
         anchor: HTMLElement | null;
     } | null>(null);
+    const isPopoverNoteUnsaved = useRef(false);
+    const notePopoverUnsaved = useCallback((unsaved: boolean) => {
+        isPopoverNoteUnsaved.current = unsaved;
+    }, []);
     const [sidebarWidth, setSidebarWidth] = useState(() => {
         try {
             const stored = window.localStorage.getItem('freeLibraryReaderSidebarWidth');
@@ -691,9 +695,10 @@ const ReaderView = () => {
             lastLocationRef.current = location;
             setCurrentLocation(location);
             if (location.user_initiated) setReadOn(true);
-            // A page turn leaves an open annotation popover behind; a same-page
-            // update such as printed page labels arriving late does not.
-            if (moved) setAnnotationPopover(null);
+            // A page turn leaves an open annotation popover behind, unless
+            // somebody is writing in it; a same-page update such as printed
+            // page labels arriving late does not.
+            if (moved && !isPopoverNoteUnsaved.current) setAnnotationPopover(null);
         },
         [payloadOwner],
     );
@@ -1589,6 +1594,7 @@ const ReaderView = () => {
                             stageRef={readerStageRef}
                             isSaving={busyAnnotationIds.includes(annotation.id)}
                             onClose={() => setAnnotationPopover(null)}
+                            onUnsaved={notePopoverUnsaved}
                             onSaveNote={handleUpdateBookmarkNote}
                             onShowInMyNotes={handleShowAnnotationInMyNotes}
                         />

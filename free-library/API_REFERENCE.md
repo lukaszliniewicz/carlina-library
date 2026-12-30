@@ -883,6 +883,8 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `POST`         | `/uploads/item-pdf-cover`           | Item editors                         |
 | `GET`          | `/media/items/{id}/cover/{profile}` | Anyone                               |
 | `PUT`          | `/uploads/delegated/{upload_id}`    | A valid delegated-upload capability  |
+| `POST`         | `/uploads/sent-files`               | Agents for users who may upload      |
+| `PUT`          | `/uploads/sent-files/{id}`          | Whoever has the address              |
 
 ### Setup and settings
 
@@ -988,6 +990,8 @@ Folders the library reads: on its own server, on a Nextcloud or another WebDAV s
 | `GET`               | `/sources/connections/{id}/folders` | Administrators; the person who started the connection |
 | `POST`              | `/sources/imports/files`            | Administrators                                        |
 | `POST, DELETE`      | `/sources/imports/files/{upload}`   | Administrators                                        |
+| `POST`              | `/sources/uploads`                  | Administrators                                        |
+| `GET, PUT, POST`    | `/sources/{uuid}/upload`            | Administrators                                        |
 | `POST`              | `/sources/imports`                  | Administrators                                        |
 | `DELETE`            | `/sources/{uuid}`                   | Administrators                                        |
 | `GET`               | `/sources/{uuid}/removal`           | Administrators                                        |
@@ -1032,12 +1036,16 @@ Folders the library reads: on its own server, on a Nextcloud or another WebDAV s
 - `POST /sources/{uuid}/schedule` takes `{ every }` (`off`, `daily` or `weekly`) and answers with the source. `next_scan` is the time of the next timed scan in ISO 8601 UTC, or `null` while `every` is `off`. The first one is a day or a week away, plus up to an hour. WP-Cron runs it; a paused source is skipped until it is resumed.
 - `GET /sources/{uuid}/removal` answers `{ waiting, drafts, published, others }`, what removing the source would take and leave: works in the review that were not added, unedited drafts that go (always `0` for a catalogue file), and the items that stay, published ones and others.
 - `DELETE /sources/{uuid}?stay=15` removes a source; `stay` is `published + others` as the person saw it (`400` without it, `409` `source_removal_changed` when it is another number now). The source is marked, its password forgotten and its scans and timetable ended at once; a background job takes back the unedited drafts (as the source's owner when it belongs to somebody), deletes what the Library knows of the source, takes away its owner entry and last the source itself. Files at the source are not touched, and the items that stay keep their versions. The answer is `{ source, app_password }`, with `app_password` `withdrawn`, `left` (the Nextcloud did not confirm it) or `null` (there was none, or another source uses the same one). Until it is gone, the source has `activity.state` `removing`, or `failed` with `reason` `removal_stopped` when no removal job waits or runs, and `every` `off`; `DELETE` then needs no `stay` and wakes the job, and every other action answers `409` `source_being_removed`.
+- `upload` on a source is `null`, or `{ open, files, bytes, here }` for a folder that was uploaded (ADR-0233). `files` and `bytes` are what was announced; `here` is `{ files, bytes }` of what has come while the upload is `open`, else `null`. Such a source has no timetable, and its files are copied into the Library by themselves.
+- `POST /sources/uploads` takes `{ label, files, bytes, owner }` and answers `201` with the source, whose folder is empty. `GET /sources/{uuid}/upload` answers `{ open, files: [ { path, size } ], maximum_piece_bytes }` with the files that are whole.
+- `PUT /sources/{uuid}/upload?path=&size=&from=&sender=` takes a piece of a file as its body (`application/octet-stream`) and answers `{ received, complete }`. `path` is the place in the folder with `/` between its parts, `size` that of the whole file, `from` where the piece begins and `sender` 16 to 64 hexadecimal digits that stay the same for all pieces of one upload window; pieces of two senders are kept apart. Taken are EPUB, PDF, DjVu, MOBI and AZW3, metadata files (OPF) and pictures (JPEG, PNG, WebP). When `received` is not what was expected, go on from there. `POST /sources/{uuid}/upload` ends the upload, scans the folder and answers with the source.
+- An upload refuses with `source_upload_empty`, `source_upload_name` or `source_upload_piece` (400), `source_upload_busy`, `source_upload_closed`, `source_upload_open` (a scan before its end) or `source_upload_in_use` (removing it while works read files there) (409), `source_upload_no_folder` (503) or `source_upload_no_room` (507).
 - `copying` on a source is `null`, or `{ state, files, reason }` about copying its files into the Library. `state` is `copying` while a run goes on, or `stopped` after a run that ended with files left, until another run starts or nothing is left. `files` is what is still to copy, `reason` a sentence when a run ended early, else `null`.
 - `GET /sources/{uuid}/copying` answers `{ state, reason, files, bytes, unsized, copied, left_out, waiting, to, free, failed: [{ reason, files }] }`. `state` is `idle`, `copying` or `stopped`, by the rule above. `files` and `bytes` are still to copy, `unsized` of them without a known size; files held for review are in `waiting` instead. `copied` counts the files already copied, `left_out` the drafts nobody has edited, which are not copied. `to` is `server`, `google_drive` or `bucket`, `free` the free bytes where copies go (`null` for Google Drive, a bucket or when unknown), and `failed` says why files of the last run are still not copied.
 - `POST /sources/{uuid}/copying` starts copying in the background and answers `202` with the same; while a run goes on it does nothing new. `409` `source_copy_no_space` when the files do not fit. `DELETE` stops after the step at work and answers `200` with the same.
 - A copied file is the Library's own: the version keeps its id, name and place, and reads no longer touch the source. In Google Drive a copy is private and only the Library hands it out. `GET /source-links`, the `links` counts of a source and its removal count only files that are still read from the source. Removing a source leaves copied files with their items and never takes back a draft that has one, and such a work cannot be taken back in the review.
 - Pausing starts no further work. A step that is running, a few seconds of reading files, still finishes.
-- Errors carry a `source_` code with status 400, 403, 404, 409, 410, 413, 500, 502 or 503. Someone who is signed out gets `rest_not_logged_in` (401), and someone without the right `rest_forbidden` (403).
+- Errors carry a `source_` code with status 400, 403, 404, 409, 410, 413, 500, 502, 503 or 507. Someone who is signed out gets `rest_not_logged_in` (401), and someone without the right `rest_forbidden` (403).
 - A catalogue file: `POST /sources/imports/files` (multipart, field `file`) answers `201` with a reading: `{ upload, name, size_bytes, before, format, encoding, layout: { delimiter, has_heading, columns: [ { heading, field, samples } ] }, records, left_out, examples }`. `format` is `csv`, `ris` or `bibtex`, and `layout` is `null` for the last two; `records` counts what has a title, `left_out` what has none; `columns` has at most 200, and further ones of a wider table are not read; `examples` are the fields of the first five works, each with `item_type` and `needs_check`; `before` is `null` or `{ source_id, label, added_at }` of the newest import of the same content. `POST /sources/imports/files/{upload}` with any of `encoding` (`utf-8`, `utf-16le`, `utf-16be`, `windows-1252`, `windows-1250`, `iso-8859-1`), `delimiter` (`,`, `;`, tab, `|`), `has_heading` and `fields` (one per column) answers `200` with a reading made with those choices; what is not sent is guessed. Only the person who uploaded a file can go on with it. `DELETE` on it answers `{ deleted: true }`, also when it was gone. A file nobody went on with is deleted after a day, and so is one that could not be deleted when it was asked for.
 - `POST /sources/imports` with `upload`, `label`, optional `owner` and the choices as the last reading had them (all four for `csv`, only `encoding` for the others) answers `201` with the source; `owner` follows the same rule as for `POST /sources` (`400 source_owner`). Its `kind` is `catalogue_file`, `place`, `answer`, `service`, `lookups` and `last_scan` are `null`, `reachable` is `true`, the file and link counts are `0`, and `import` is `{ name, format, records, read, left_out }`. `activity.state` is `importing` (`found` is the works read), then `creating`, `taking_back` or `idle`, or `failed` with `reason` `import_stopped`; `POST /sources/{uuid}/scan` goes on with a stopped import. `pause`, `cancel`, `resume`, `lookups`, `schedule` and `confirm-absent` answer `409` `source_unsupported_type`.
 - Refusals of an import carry `source_file_missing`, `source_spreadsheet_file`, `source_format_unknown` (no text, no rows, or no table), `source_no_works` (no record has a title), `source_too_many_works`, `source_invalid_request` (400), `source_upload_gone` (404), `source_busy` (409), `source_file_too_large` (413), `source_no_private_folder` or `source_file_unreadable` (500).
@@ -1185,7 +1193,7 @@ Both commands take `dry_run: true`, which runs every check and writes nothing. A
 
 #### `POST /items/{id}/editions`
 
-Upload the finished file first (`POST /uploads/file` or Google Drive). An upload that nobody attaches is removed after a day.
+Upload the finished file first (`POST /uploads/file`, an address from `POST /uploads/sent-files`, or Google Drive). An upload that nobody attaches is removed after a day.
 
 `kind` is `text` (an EPUB from a PDF) or `audio` (one audio file, with its chapters inside, from a PDF or an EPUB; the EPUB may itself be a published edition). For `audio`:
 
@@ -1719,6 +1727,30 @@ The application uses it when a download link's capability has run out, since a l
 the browser sends no nonce (since 1.7.163 the download itself also accepts the member's session).
 Refuses visitors and requests carrying `media_cap` or `lms_course_id`. `Cache-Control: private,
 no-store`.
+
+### `POST /uploads/sent-files`
+
+An address for one file that an agent sends (ADR-0232), wherever the library keeps its files. For callers with an application password or an OAuth connection; a browser uses `POST /uploads/file`.
+
+| Key                 | Meaning                                                                   |
+| ------------------- | ------------------------------------------------------------------------- |
+| `file_name`         | Required, with the ending of a format that the library takes              |
+| `file_size`         | Required, bytes                                                           |
+| `sha256`            | Of the file; what arrives is compared with it                             |
+| `auto_select_cover` | `true` takes the first page of a PDF, or the cover of an EPUB, as a cover |
+
+It answers 201 with `upload_url`, `upload_method` (`PUT`), `upload_headers`, `maximum_piece_bytes`, `expires_at`, `file_name` and `file_size`. An address lasts an hour at most, and with OAuth no longer than the token that asked for it, so ask for one right before sending.
+
+`PUT` the bytes to `upload_url` with `Content-Type: application/octet-stream`, without a login. A file of up to `maximum_piece_bytes` goes in one request. A larger one goes in pieces with `Content-Range: bytes first-last/size`, one after the other. The answers:
+
+- 202 `{complete: false, received_bytes}`: go on from there.
+- 201 `{complete: true, file_id, …}`: what `POST /uploads/file` answers.
+- 409 `{complete: false, received_bytes}`: the piece left a gap. 409 `free_library_sent_file_busy`: the file is being stored.
+- 410 `free_library_sent_file_gone`: ask for a new address. 403 `free_library_sent_file_refused`: the connection was withdrawn.
+- 422 `free_library_sent_file_differs`: another `sha256`; begin again.
+- What the upload itself refuses, such as 415 `invalid_mime`. After an answer of 500 or more the file is still there.
+
+An empty body with `Content-Range: bytes */size` asks how much has arrived, stores the file if all of it is there, and gets the last answer again. Nobody has to send a file twice because an answer was lost.
 
 ### `POST /uploads/file`
 

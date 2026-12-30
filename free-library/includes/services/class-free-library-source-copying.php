@@ -124,9 +124,10 @@ final class Free_Library_Source_Copying {
 	 *
 	 * @param string $source_uuid Source uuid.
 	 * @param int    $actor       Who starts it.
+	 * @param bool   $clears      Whether each file leaves the source once it is copied, so that room for one is enough.
 	 * @return 'ok'|'no_space'|'failed'
 	 */
-	public function start( string $source_uuid, int $actor ): string {
+	public function start( string $source_uuid, int $actor, bool $clears = false ): string {
 		$run   = $this->runs()->get( $source_uuid );
 		$state = null === $run ? null : $this->state( $source_uuid, $run );
 		if ( 'copying' === ( $state[0] ?? null ) ) {
@@ -141,7 +142,7 @@ final class Free_Library_Source_Copying {
 			$this->runs()->forget( $source_uuid );
 			return 'ok';
 		}
-		if ( 'server' === $this->file_store()->destination() ) {
+		if ( ! $clears && 'server' === $this->file_store()->destination() ) {
 			$free = $this->copier()->free();
 			if ( null !== $free && $totals['bytes'] + Free_Library_Copy_Into_Library::MARGIN > $free ) {
 				return 'no_space';

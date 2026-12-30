@@ -106,6 +106,7 @@ is 'the owner is the only account' owner "$(one exec -T library library wp user 
 APP="$(one exec -T library library wp user application-password create owner test --porcelain)"
 is 'a visitor is sent to the login' 302 "$(status "$U/library/")"
 is 'and learns nothing about people' 401 "$(status "$U/wp-json/wp/v2/users")"
+is 'an address for one file is asked for its key' 410 "$(status -X PUT --data x "$U/wp-json/free-library/v1/uploads/sent-files/00000000000000000000000000000000")"
 is 'nor from the feed' 302 "$(status "$U/feed/")"
 api 8146 POST /free-library/v1/items '{"title":"A hidden book","status":"publish"}' >/dev/null
 is 'nor about a book, before the setup asks who may see them' 0 "$(curl -s "$U/wp-json/free-library/v1/items/1" | grep -c 'A hidden book')"

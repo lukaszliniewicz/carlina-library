@@ -166,6 +166,63 @@ final class Free_Library_Source_Removal_Store {
 	}
 
 	/**
+	 * How many items read a file where it lies in a source.
+	 *
+	 * @param int $source_id Source.
+	 * @return int|null Null when it cannot be read.
+	 */
+	public function reading_items( int $source_id ): ?int {
+		$tables = $this->tables();
+		$row    = null === $tables ? false : $this->row( "SELECT COUNT(DISTINCT v.item_id) AS items FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id INNER JOIN {$tables['items']} i ON i.id = v.item_id WHERE l.source_id = %d AND l.link_mode = 'in_place'", array( $source_id ) );
+		return is_array( $row ) ? self::count_int( $row['items'] ?? null ) : null;
+	}
+
+	/**
+	 * The settings of a source, also while it is being removed.
+	 *
+	 * @param int $source_id Source.
+	 * @return array<mixed>|null Empty when they are damaged, null when the database does not answer.
+	 */
+	public function settings( int $source_id ): ?array {
+		$tables = $this->tables();
+		$row    = null === $tables ? false : $this->row( "SELECT c.payload FROM {$tables['configurations']} c INNER JOIN {$tables['sources']} s ON s.source_uuid = c.source_uuid AND s.configuration_ref = c.configuration_ref WHERE s.id = %d", array( $source_id ) );
+		if ( false === $row ) {
+			return null;
+		}
+		$settings = null === $row ? null : json_decode( (string) $row['payload'], true );
+		return is_array( $settings ) ? $settings : array();
+	}
+
+	/**
+	 * Take the mark of a source back, so that it is there as before. It has no password that could be gone.
+	 *
+	 * @param int    $source_id   Source.
+	 * @param string $source_uuid Source uuid.
+	 */
+	public function unmark( int $source_id, string $source_uuid ): bool {
+		$tables    = $this->tables();
+		$timestamp = $this->now();
+		if ( null === $tables || null === $timestamp || ! $this->begin_transaction() ) {
+			return false;
+		}
+		try {
+			$here = $this->on_this_connection();
+			$back = 1 === $this->write(
+				"UPDATE {$tables['sources']} SET enabled = 1, readiness_state = 'unavailable', readiness_code = 'not_ready', configuration_generation = configuration_generation + 1, revision = revision + 1, updated_at = %s WHERE id = %d AND readiness_state = 'quarantined'{$here}",
+				array( $timestamp, $source_id )
+			) && 1 === $this->write( "UPDATE {$tables['configurations']} SET configuration_generation = configuration_generation + 1 WHERE source_uuid = %s AND configuration_ref = (SELECT configuration_ref FROM {$tables['sources']} WHERE id = %d){$here}", array( $source_uuid, $source_id ) );
+			if ( ! $back ) {
+				$this->rollback();
+				return false;
+			}
+			return $this->commit();
+		} catch ( Throwable $exception ) {
+			$this->rollback();
+			return false;
+		}
+	}
+
+	/**
 	 * The source that was marked first.
 	 *
 	 * @return array{id:int,uuid:string,type:string,actor:int}|array{}|null Empty when none is marked, null when it cannot be read.

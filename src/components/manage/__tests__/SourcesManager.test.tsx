@@ -530,9 +530,9 @@ test('a folder is opened level by level, named after itself, added and scanned',
         return { data: list() };
     };
     await show();
-    await press('Add a folder');
+    await press('Add a folder on the server');
     const name = () => host.querySelector<HTMLInputElement>('#fl-source-name')!.value;
-    expect(host.ownerDocument.activeElement?.textContent).toBe('Add a folder');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Add a folder on the server');
     expect(name()).toBe('books');
     await press('Fiction');
     expect(name()).toBe('Fiction');
@@ -570,7 +570,7 @@ test('an added folder is shown even when the list cannot be read again', async (
         return added ? new Error('network') : { data: list() };
     };
     await show();
-    await press('Add a folder');
+    await press('Add a folder on the server');
     await press('Add this folder and scan it');
     expect([...host.querySelectorAll('h3')].map((each) => each.textContent)).toEqual([
         'Books',
@@ -586,7 +586,7 @@ test('the fault of one folder is gone from the list of all of them', async () =>
     mockAnswer = ({ path }) =>
         path.startsWith('sources/folders') ? new Error('network') : { data: list({ roots }) };
     await show();
-    await press('Add a folder');
+    await press('Add a folder on the server');
     await press('films');
     expect(host.querySelector('[role="alert"]')).not.toBeNull();
     await press('All folders');
@@ -600,7 +600,7 @@ test('a folder that cannot be opened offers another try', async () => {
         return broken ? new Error('network') : { data: folder() };
     };
     await show();
-    await press('Add a folder');
+    await press('Add a folder on the server');
     expect(host.querySelector('[role="alert"]')?.textContent).toMatch(/did not answer/);
     broken = false;
     await press('Try again');
@@ -618,7 +618,7 @@ test('without allowed folders the line for wp-config.php is shown to whoever add
     });
     await show();
     expect(host.textContent).toContain('films is left out: its path is not a full path.');
-    await press('Add a folder');
+    await press('Add a folder on the server');
     expect(host.querySelector('code')?.textContent).toContain('CARLINA_LIBRARY_SOURCE_ROOTS');
     await press('Back');
     expect(host.querySelector('code')).toBeNull();
@@ -628,7 +628,7 @@ test('someone who may not add folders sees the sources only', async () => {
     mockAnswer = () => ({ data: list({ can_add: false, roots: [] }) });
     await show();
     expect(host.querySelector('code')).toBeNull();
-    expect(host.textContent).not.toContain('Add a folder');
+    expect(host.textContent).not.toContain('Add a folder on the server');
     expect(host.textContent).not.toContain('Connect a Nextcloud');
     expect(button('Scan now: Books')).toBeTruthy();
 });
@@ -1206,7 +1206,7 @@ test('whoever adds a folder says whose books lie in it, where people keep their 
         return { data: path.startsWith('sources/folders') ? folder() : list({ owners }) };
     };
     await show();
-    await press('Add a folder');
+    await press('Add a folder on the server');
     const field = host.querySelector<HTMLSelectElement>('#fl-source-owner')!;
     expect([...field.options].map(({ text }) => text)).toEqual(["Everybody's", 'Ann', 'Ben']);
     expect(host.textContent).toContain('the catalogue that everybody shares');
@@ -1229,7 +1229,7 @@ test('nobody is asked whose books these are where people keep none of their own'
     });
     await show();
     expect(host.textContent).not.toContain('Whose books');
-    await press('Add a folder');
+    await press('Add a folder on the server');
     expect(host.querySelector('#fl-source-owner')).toBeNull();
 });
 

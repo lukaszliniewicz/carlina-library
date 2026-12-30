@@ -720,7 +720,12 @@ final class Free_Library_Source_Composition {
 			$enqueue,
 			null,
 			null,
-			$memory_budget_bytes
+			$memory_budget_bytes,
+			static function ( string $source_uuid ): void {
+				require_once dirname( __DIR__ ) . '/services/class-free-library-source-service.php';
+				// The runner that is at work goes on with the job of copying.
+				( new Free_Library_Source_Service( array( 'wake' => static function (): void {} ) ) )->keep_uploaded( $source_uuid );
+			}
 		);
 	}
 
@@ -775,6 +780,9 @@ final class Free_Library_Source_Composition {
 		if ( ! class_exists( 'Free_Library_Source_Cover_Store', false ) ) {
 			require_once dirname( __DIR__ ) . '/services/class-free-library-source-cover-store.php';
 		}
+		if ( ! class_exists( 'Free_Library_Uploaded_Folders', false ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-uploaded-folders.php';
+		}
 		$store = self::removal_store();
 		$apply = self::apply_store();
 		if ( null === $store || null === $apply ) {
@@ -794,7 +802,8 @@ final class Free_Library_Source_Composition {
 			$enqueue,
 			null,
 			null,
-			$memory_budget_bytes
+			$memory_budget_bytes,
+			new Free_Library_Uploaded_Folders()
 		);
 	}
 

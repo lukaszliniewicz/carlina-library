@@ -185,10 +185,15 @@ export function CopyFiles({
             </h2>
             <p className="m-0 mt-1 text-sm break-words fl-text-muted">{placeSentence(source)}</p>
             <p className="m-0 mt-4 text-sm fl-text-text">
-                {__(
-                    'The items then keep their files when this source is removed or cannot be reached. The files here stay where they are.',
-                    'free-library',
-                )}
+                {source.upload
+                    ? __(
+                          'The items then keep their files when this source is removed.',
+                          'free-library',
+                      )
+                    : __(
+                          'The items then keep their files when this source is removed or cannot be reached. The files here stay where they are.',
+                          'free-library',
+                      )}
             </p>
             {!copying && !error && (
                 <LoadingStatus label={__('Looking at the files…', 'free-library')} />

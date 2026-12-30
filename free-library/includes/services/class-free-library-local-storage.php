@@ -851,6 +851,8 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 						$copied = @stream_copy_to_stream( $source_handle, $target_handle );
 						// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Flush failure is checked before accepting the copy.
 						$flushed   = @fflush( $target_handle );
+						// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- What is on the disk outlasts a power cut, and the original may go next. Some disks cannot say so.
+						@fsync( $target_handle );
 						$held_stat = fstat( $target_handle );
 						clearstatcache( true, $target_file );
 						// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A concurrently missing target is a finite ownership failure.

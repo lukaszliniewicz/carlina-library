@@ -32,6 +32,9 @@ final class WP_REST_Request implements ArrayAccess {
     public function get_file_params(): array {
         return $this->params['files'] ?? array();
     }
+    public function get_body(): string {
+        return $this->params['body'] ?? '';
+    }
     public function get_param(string $key): mixed {
         return $this->params[$key] ?? null;
     }
@@ -69,6 +72,15 @@ function __(string $text, string $domain = ''): string {
 }
 function register_rest_route(string $namespace, string $route, array $definitions): void {
     $GLOBALS['routes']['/' . $namespace . $route] = $definitions;
+}
+function wp_json_encode(mixed $value): string|false {
+    return json_encode($value);
+}
+function wp_max_upload_size(): int {
+    return 2097152;
+}
+function wp_delete_file(string $path): bool {
+    return !is_file($path) || unlink($path);
 }
 function add_filter(string $hook, callable $callback, int $priority = 10, int $args = 1): void {
     $GLOBALS['filters'][$hook] = $callback;
@@ -287,13 +299,17 @@ $cases = array(
     array('POST', '/sources/imports/files/' . str_repeat('0', 32), true),
     array('DELETE', '/sources/imports/files/' . str_repeat('0', 32), true),
     array('POST', '/sources/imports', true),
+    array('POST', '/sources/uploads', true),
+    array('GET', "/sources/{$unknown}/upload", true),
+    array('PUT', "/sources/{$unknown}/upload", true),
+    array('POST', "/sources/{$unknown}/upload", true),
     array('DELETE', "/sources/{$unknown}", true),
     array('GET', "/sources/{$unknown}/removal", true),
     array('GET', "/sources/{$unknown}/copying", true),
     array('POST', "/sources/{$unknown}/copying", true),
     array('DELETE', "/sources/{$unknown}/copying", true),
 );
-sources_rest_assert(21 === count($GLOBALS['routes']), 'Twenty-one route templates are registered.');
+sources_rest_assert(23 === count($GLOBALS['routes']), 'Twenty-three route templates are registered.');
 foreach ($cases as [$method, $path, $admin_only]) {
     sources_rest_assert(401 === $call('signed_out', $method, $path)->status, "Signed out must be refused: {$method} {$path}");
     sources_rest_assert(403 === $call('reader', $method, $path)->status, "A reader must be refused: {$method} {$path}");
@@ -484,6 +500,51 @@ sources_rest_assert(200 === $call('administrator', 'DELETE', "/sources/{$folder_
 $folders->start = 'no_space';
 $full = $call('administrator', 'POST', "/sources/{$folder_source}/copying");
 sources_rest_assert(409 === $full->status && 'source_copy_no_space' === $full->data['code'] && false !== strpos($full->data['message'], 'free space'), 'What does not fit is refused with a sentence: ' . json_encode($full));
+
+// A folder from somebody's computer (ADR-0233).
+$sent_storage = new class($temp_imports) {
+    public function __construct(private string $root) {}
+    public function protected_folder(string $name, bool $create): ?string {
+        $path = $this->root . '/' . $name;
+        return is_dir($path) || ($create && mkdir($path, 0700, true)) ? $path . '/' : null;
+    }
+};
+$sent_registry = new Source_Fake_Registry();
+(new Free_Library_REST_Sources_Controller(new Free_Library_Source_Service(array(
+    'roots_reader' => new Free_Library_Source_Roots_Reader(array('library' => $temp), array('abspath' => ABSPATH), array(), $temp_imports . '/uploaded-folders'),
+    'source_registry' => $sent_registry,
+    'scan_store' => new Source_Fake_Scan_Store(),
+    'job_store' => new Source_Fake_Job_Store(),
+    'analysis_store' => new Source_Fake_Analysis_Store(),
+    'proposal_store' => new Source_Fake_Proposal_Store(),
+    'reconciliation_store' => new Source_Fake_Reconciliation_Store(),
+    'lookup_store' => new Source_Fake_Lookup_Store(),
+    'uploaded_folders' => new Free_Library_Uploaded_Folders($sent_storage),
+    'lock' => $lock,
+    'wake' => static function (): void {},
+    'sleeper' => static function (): void {},
+    'arm_worker' => static function (): void {},
+    'schema_verify' => static fn(): array => array('verified' => true),
+)), null, $imports))->register_routes();
+$none = $call('administrator', 'POST', '/sources/uploads', array('label' => 'Shelf', 'files' => 60000, 'bytes' => 6));
+sources_rest_assert(400 === $none->status && 'source_upload_empty' === $none->data['code'] && array() === $sent_registry->sources, 'More files than one folder may bring are refused: ' . json_encode($none));
+$sent = $call('administrator', 'POST', '/sources/uploads', array('label' => ' Shelf ', 'files' => 2, 'bytes' => 6));
+sources_rest_assert(201 === $sent->status && 'Shelf' === $sent->data['label'] && array('open' => true, 'files' => 2, 'bytes' => 6, 'here' => array('files' => 0, 'bytes' => 0)) === $sent->data['upload'], 'An upload answers with the source: ' . json_encode($sent));
+$way = "/sources/{$sent->data['source_id']}/upload";
+$early = $call('administrator', 'POST', $way);
+sources_rest_assert(400 === $early->status && 'source_upload_empty' === $early->data['code'], 'Nothing has come yet.');
+$half = $call('administrator', 'PUT', $way, array('path' => 'Sagas/one.epub', 'size' => 4, 'from' => 0, 'sender' => str_repeat('a', 32), 'body' => 'ab'));
+sources_rest_assert(200 === $half->status && array('received' => 2, 'complete' => false) === $half->data, 'A piece is taken: ' . json_encode($half));
+$whole = $call('administrator', 'PUT', $way, array('path' => 'Sagas/one.epub', 'size' => 4, 'from' => 2, 'sender' => str_repeat('a', 32), 'body' => 'cd'));
+sources_rest_assert(array('received' => 4, 'complete' => true) === $whole->data, 'The last one makes the file.');
+$odd = $call('administrator', 'PUT', $way, array('path' => '../one.epub', 'size' => 2, 'from' => 0, 'sender' => str_repeat('a', 32), 'body' => 'ab'));
+sources_rest_assert(400 === $odd->status && 'source_upload_name' === $odd->data['code'], 'A path that leads out is refused: ' . json_encode($odd));
+$here = $call('administrator', 'GET', $way);
+sources_rest_assert(200 === $here->status && true === $here->data['open'] && array(array('path' => 'Sagas/one.epub', 'size' => 4)) === $here->data['files'] && 2097152 === $here->data['maximum_piece_bytes'], 'What is there is listed: ' . json_encode($here));
+$ended = $call('administrator', 'POST', $way);
+sources_rest_assert(200 === $ended->status && false === $ended->data['upload']['open'] && 'scanning' === $ended->data['activity']['state'], 'Then it is scanned: ' . json_encode($ended));
+$late = $call('administrator', 'PUT', $way, array('path' => 'two.epub', 'size' => 2, 'from' => 0, 'sender' => str_repeat('a', 32), 'body' => 'ab'));
+sources_rest_assert(409 === $late->status && 'source_upload_closed' === $late->data['code'], 'And takes nothing more.');
 $GLOBALS['routes'] = $catalogue_routes;
 $numbers = $call('administrator', 'GET', "/sources/{$source}/removal");
 sources_rest_assert(200 === $numbers->status && array('waiting' => 40, 'drafts' => 0, 'published' => 12, 'others' => 3) === $numbers->data, 'What removing takes and leaves: ' . json_encode($numbers));

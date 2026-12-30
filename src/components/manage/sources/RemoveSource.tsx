@@ -165,7 +165,9 @@ export function RemoveSource({
 
     const stay = removal ? removal.published + removal.others : 0;
     // An import takes no file with it, so there is nothing to be sure of.
-    const asks = stay > 0 && !source.import;
+    const asks = stay > 0 && !source.import && !source.upload;
+    /** The only copy of these files is here. */
+    const inUse = stay > 0 && Boolean(source.upload);
 
     const submit = async () => {
         if (!removal || working) return;
@@ -199,7 +201,7 @@ export function RemoveSource({
         }
     };
 
-    const said = removal ? consequences(source, removal) : [];
+    const said = removal && !inUse ? consequences(source, removal) : [];
     return (
         <section aria-labelledby="fl-remove-source" className="max-w-2xl">
             <h2
@@ -221,10 +223,15 @@ export function RemoveSource({
                           'The list leaves the sources. Nothing in the catalogue changes.',
                           'free-library',
                       )
-                    : __(
-                          'The Library stops reading this source and forgets what it found there. The files stay where they are.',
-                          'free-library',
-                      )}
+                    : source.upload
+                      ? __(
+                            'The Library forgets what it found in this folder and deletes what is left of it on the server. Files that were copied into the Library stay.',
+                            'free-library',
+                        )
+                      : __(
+                            'The Library stops reading this source and forgets what it found there. The files stay where they are.',
+                            'free-library',
+                        )}
             </p>
             {!removal && !error && (
                 <LoadingStatus label={__('Looking at what came from here…', 'free-library')} />
@@ -235,6 +242,25 @@ export function RemoveSource({
                         <li key={sentence}>{sentence}</li>
                     ))}
                 </ul>
+            )}
+            {inUse && (
+                <>
+                    <p className="m-0 mt-4 text-sm fl-text-text">
+                        {sprintf(
+                            /* translators: %s: number of works. */
+                            _n(
+                                '%s work in the Library still reads its file in this folder. Copy the file into the Library first.',
+                                '%s works in the Library still read their files in this folder. Copy the files into the Library first.',
+                                stay,
+                                'free-library',
+                            ),
+                            count(stay),
+                        )}
+                    </p>
+                    <button type="button" className={`${primaryButtonClass} mt-3`} onClick={onCopy}>
+                        {__('Copy the files', 'free-library')}
+                    </button>
+                </>
             )}
             {asks && (
                 <>
@@ -322,7 +348,7 @@ export function RemoveSource({
                     <button
                         type="submit"
                         className={dangerButtonClass}
-                        disabled={!removal || working}
+                        disabled={!removal || inUse || working}
                     >
                         {source.import
                             ? __('Remove this list', 'free-library')

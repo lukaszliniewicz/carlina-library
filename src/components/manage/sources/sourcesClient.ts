@@ -87,6 +87,28 @@ export interface Source {
         /** Entries without a title. */
         left_out: number;
     } | null;
+    /** For a folder that was uploaded from a computer, what was announced, and what is there while it is open. */
+    upload?: (Amount & { open: boolean; here: Amount | null }) | null;
+}
+
+interface Amount {
+    files: number;
+    bytes: number;
+}
+
+/** Which bytes of which file these are, and what the sender calls itself. */
+interface Piece {
+    path: string;
+    size: number;
+    from: number;
+    sender: string;
+}
+
+/** What is there of a folder that is being uploaded. */
+interface Uploaded {
+    open: boolean;
+    files: { path: string; size: number }[];
+    maximum_piece_bytes: number;
 }
 
 /** What a column of a list of books can hold. */
@@ -317,6 +339,12 @@ function isFolder(value: unknown): value is FolderAnswer {
     return isRecord(value) && 'blocked' in value && Array.isArray(value.folders);
 }
 
+const isUploaded = (value: unknown): value is Uploaded =>
+    isRecord(value) && Array.isArray(value.files) && typeof value.maximum_piece_bytes === 'number';
+
+const isReceived = (value: unknown): value is { received: number; complete: boolean } =>
+    isRecord(value) && typeof value.received === 'number' && typeof value.complete === 'boolean';
+
 function isConnection(value: unknown): value is Connection {
     return isRecord(value) && typeof value.id === 'string' && typeof value.state === 'string';
 }
@@ -400,6 +428,25 @@ export function createSourcesClient(settings: SessionSettings) {
                 ...choices,
                 ...ownedBy(owner),
             }),
+        /** Make a source for a folder that will be uploaded. */
+        startUpload: (label: string, { files, bytes }: Amount, owner: number) =>
+            send('POST', 'sources/uploads', isSource, { label, files, bytes, ...ownedBy(owner) }),
+        uploaded: (sourceId: string) => send('GET', `sources/${sourceId}/upload`, isUploaded),
+        sendPiece: (
+            sourceId: string,
+            { path, size, from, sender }: Piece,
+            piece: Blob,
+            signal: AbortSignal,
+        ) =>
+            send(
+                'PUT',
+                `sources/${sourceId}/upload?${new URLSearchParams({ path, size: String(size), from: String(from), sender }).toString()}`,
+                isReceived,
+                piece,
+                signal,
+            ),
+        /** Say that nothing more will come. The folder is scanned at once. */
+        finishUpload: (sourceId: string) => send('POST', `sources/${sourceId}/upload`, isSource),
         copying: (sourceId: string) => send('GET', `sources/${sourceId}/copying`, isCopying),
         /** Copy the files of the items that somebody looks after. It goes on in the background. */
         copy: (sourceId: string) => send('POST', `sources/${sourceId}/copying`, isCopying),

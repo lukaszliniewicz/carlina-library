@@ -26,6 +26,8 @@ final class Free_Library_Source_Roots_Reader {
 	const MAX_PATH_BYTES = 4096;
 	/** Deployment alias format shared with local-mount configuration. */
 	const ALIAS_PATTERN = '/^[a-z][a-z0-9_-]{0,62}$/D';
+	/** The root of folders that were uploaded, which only the Library itself uses. */
+	const UPLOADED = 'carlina-uploaded-folders';
 
 	/**
 	 * Accepted deployment aliases mapped to configured root paths.
@@ -54,9 +56,10 @@ final class Free_Library_Source_Roots_Reader {
 	 * @param mixed              $raw_roots       Raw constant value or alias-to-root map.
 	 * @param array<mixed,mixed> $excluded_paths  Excluded deployment locations keyed by role.
 	 * @param array<mixed,mixed> $filesystem      Optional native-call seams for tests.
+	 * @param string|null        $uploaded        Where the Library keeps uploaded folders. It lies in the protected storage.
 	 * @throws InvalidArgumentException When a filesystem callable is invalid.
 	 */
-	public function __construct( $raw_roots, array $excluded_paths = array(), array $filesystem = array() ) {
+	public function __construct( $raw_roots, array $excluded_paths = array(), array $filesystem = array(), ?string $uploaded = null ) {
 		$defaults = array(
 			'clearstatcache' => 'clearstatcache',
 			'lstat'          => 'lstat',
@@ -70,6 +73,11 @@ final class Free_Library_Source_Roots_Reader {
 		}
 		$this->filesystem = $defaults;
 
+		$canonical = null === $uploaded ? null : $this->fresh_realpath( $uploaded );
+		if ( is_string( $canonical ) && self::valid_absolute_path( $canonical ) ) {
+			$this->roots[ self::UPLOADED ] = $canonical;
+		}
+
 		if ( null === $raw_roots || array() === $raw_roots ) {
 			return;
 		}
@@ -82,7 +90,7 @@ final class Free_Library_Source_Roots_Reader {
 		}
 
 		foreach ( $raw_roots as $alias => $root ) {
-			if ( ! self::valid_alias( $alias ) ) {
+			if ( ! self::valid_alias( $alias ) || self::UPLOADED === $alias ) {
 				$this->refused[] = array(
 					'alias'  => self::display_alias( $alias ),
 					'reason' => 'invalid_alias',
@@ -142,7 +150,7 @@ final class Free_Library_Source_Roots_Reader {
 		if ( '' !== $protected ) {
 			$excluded['protected_storage'] = $protected;
 		}
-		return new self( $raw_roots, $excluded );
+		return new self( $raw_roots, $excluded, array(), self::uploaded_folders_path() );
 	}
 
 	/**
@@ -152,6 +160,15 @@ final class Free_Library_Source_Roots_Reader {
 	 */
 	public function accepted_roots(): array {
 		return $this->roots;
+	}
+
+	/**
+	 * Return the accepted roots a person may choose folders from.
+	 *
+	 * @return array<string,string>
+	 */
+	public function roots_to_choose(): array {
+		return array_diff_key( $this->roots, array( self::UPLOADED => true ) );
 	}
 
 	/**
@@ -332,6 +349,19 @@ final class Free_Library_Source_Roots_Reader {
 			return dirname( rtrim( (string) ABSPATH, '/\\' ) ) . '/free-library-private';
 		}
 		return '';
+	}
+
+	/** Where the Library keeps folders that were uploaded, or null while there are none. */
+	private static function uploaded_folders_path(): ?string {
+		if ( ! class_exists( 'Free_Library_Local_Storage' ) || ! function_exists( 'wp_upload_dir' ) || ! function_exists( 'wp_normalize_path' ) ) {
+			return null;
+		}
+		require_once dirname( __DIR__ ) . '/services/class-free-library-uploaded-folders.php';
+		try {
+			return ( new Free_Library_Uploaded_Folders() )->root();
+		} catch ( Throwable $exception ) {
+			return null;
+		}
 	}
 
 	/**

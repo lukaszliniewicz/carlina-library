@@ -25,6 +25,7 @@ import { LeavingRow, RemoveSource } from './sources/RemoveSource';
 import { ReviewList } from './sources/ReviewList';
 import { placeParams, readPlace, REMOVED, type ReviewPlace } from './sources/reviewPlace';
 import { Notice, SourceRow } from './sources/SourceRow';
+import { UploadFolder } from './sources/UploadFolder';
 import {
     type Copying,
     type Every,
@@ -85,7 +86,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const [error, setError] = useState('');
     /** What is being added, or the source whose server is being connected again. */
     const [adding, setAdding] = useState<
-        'list' | 'folder' | 'nextcloud' | 's3' | 'gdrive' | Source | null
+        'upload' | 'list' | 'folder' | 'nextcloud' | 's3' | 'gdrive' | Source | null
     >(null);
     const [removing, setRemoving] = useState<Source | null>(null);
     /** The source whose files are to be copied into the Library. */
@@ -394,12 +395,45 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 }}
             />
         );
+    if (adding === 'upload' || (typeof adding === 'object' && adding?.upload))
+        return (
+            <UploadFolder
+                client={client}
+                owners={owners}
+                {...(typeof adding === 'string' ? {} : { again: adding })}
+                leaveGuard={leaveGuard}
+                onDirtyChange={onDirtyChange}
+                onCancel={() => {
+                    close();
+                    // What has arrived stands in its row.
+                    void load(true);
+                }}
+                onSent={(source, refused) => {
+                    put(source);
+                    close();
+                    if (refused.length)
+                        notify(
+                            sprintf(
+                                /* translators: %s: names of files. */
+                                _n(
+                                    'The server did not take this file, because of its name: %s',
+                                    'The server did not take these files, because of their names: %s',
+                                    refused.length,
+                                    'free-library',
+                                ),
+                                refused.slice(0, 10).join(', '),
+                            ),
+                            'error',
+                        );
+                }}
+            />
+        );
     if (adding === 'folder')
         return answer.roots.length === 0 ? (
             <AllowFolders onCancel={close} />
         ) : (
             <ChooseFolder
-                title={__('Add a folder', 'free-library')}
+                title={__('Add a folder on the server', 'free-library')}
                 roots={answer.roots.map(({ alias, ready }) => ({ id: alias, label: alias, ready }))}
                 folders={client.folders}
                 owners={owners}
@@ -439,7 +473,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const intro = (
         <p className="m-0 max-w-2xl text-sm fl-text-muted">
             {__(
-                'A source is a folder of books, on this server, in a Nextcloud, in S3 storage or in Google Drive, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
+                'A source is a folder of books, uploaded from your computer, on this server, in a Nextcloud, in S3 storage or in Google Drive, or a list of books in a file. The Library groups the files into works and suggests what to add. Nothing appears in the catalogue until you say so.',
                 'free-library',
             )}
         </p>
@@ -485,7 +519,8 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                     <div ref={addButtons} className="flex flex-wrap gap-2">
                         {(
                             [
-                                ['folder', __('Add a folder', 'free-library')],
+                                ['upload', __('Upload a folder', 'free-library')],
+                                ['folder', __('Add a folder on the server', 'free-library')],
                                 ['nextcloud', __('Connect a Nextcloud', 'free-library')],
                                 ['s3', __('Connect S3 storage', 'free-library')],
                                 ['gdrive', __('Use Google Drive', 'free-library')],
@@ -573,6 +608,15 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                                 onCopy={answer.can_add ? setCopying : undefined}
                                 onStopCopying={
                                     answer.can_add ? (each) => void stopCopying(each) : undefined
+                                }
+                                onUpload={answer.can_add ? setAdding : undefined}
+                                onUploaded={
+                                    answer.can_add
+                                        ? (each) =>
+                                              void change(each.source_id, () =>
+                                                  client.finishUpload(each.source_id),
+                                              )
+                                        : undefined
                                 }
                                 onRemove={answer.can_add ? setRemoving : undefined}
                             />

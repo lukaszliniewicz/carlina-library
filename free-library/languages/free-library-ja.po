@@ -16824,11 +16824,6 @@ msgstr ""
 msgid "Sources"
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:104
-#: src/components/manage/SourcesManager.tsx:304
-msgid "Add a folder"
-msgstr ""
-
 #: src/components/manage/sources/AddFolder.tsx:107
 msgid "Open the folder that holds your books, with everything below it. The Library reads the files where they are and changes nothing in the folder."
 msgstr ""
@@ -25268,11 +25263,47 @@ msgstr ""
 msgid "Choose start or stop."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1225
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1334
+msgid "The folder has no files that the Library can use, or more than 50,000 of them."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1338
+msgid "The Library has no private folder on the server that it can write to. Whoever runs the server has to look."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1342
+msgid "There is not enough free space on the server for this folder."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1346
+msgid "This upload has ended. Upload the rest as a new folder."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1350
+msgid "This folder is still being uploaded. Go on with the upload, or use what has arrived."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1354
+msgid "The Library cannot store a file of this name or format."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1358
+msgid "A part of the file did not arrive as it was sent. Try again."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1362
+msgid "This file is being uploaded in another window as well."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1366
+msgid "Works in the Library still use files of this folder. Copy its files into the Library first."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1423
 msgid "The library keeps its own uploads in this folder, and would find them a second time. Choose a folder outside it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1229
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1427
 msgid "Choose a folder of the Drive. The whole of it cannot be a source."
 msgstr ""
 
@@ -25564,8 +25595,8 @@ msgid "My Drive"
 msgstr ""
 
 #: src/components/manage/sources/ConnectDrive.tsx:108
-#: src/components/manage/SourcesManager.tsx:429
-#: src/components/manage/SourcesManager.tsx:491
+#: src/components/manage/SourcesManager.tsx:463
+#: src/components/manage/SourcesManager.tsx:526
 msgid "Use Google Drive"
 msgstr ""
 
@@ -25574,7 +25605,7 @@ msgid "Asking Google…"
 msgstr ""
 
 #: src/components/manage/sources/ConnectDrive.tsx:120
-#: src/components/manage/sources/SourceRow.tsx:222
+#: src/components/manage/sources/SourceRow.tsx:231
 msgid "Open the settings for Google"
 msgstr ""
 
@@ -25602,24 +25633,170 @@ msgstr ""
 msgid "The copies go to the Nextcloud, as uploads do."
 msgstr ""
 
+#: src/components/manage/sources/CopyFiles.tsx:189
+msgid "The items then keep their files when this source is removed."
+msgstr ""
+
+#: src/components/manage/sources/PrepareSite.tsx:49
+#: src/components/manage/SourcesManager.tsx:436
+#: src/components/manage/SourcesManager.tsx:523
+msgid "Add a folder on the server"
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:237
+msgid "The Library forgets what it found in this folder and deletes what is left of it on the server. Files that were copied into the Library stay."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/RemoveSource.tsx:261
+#, js-format
+msgid "%s work in the Library still reads its file in this folder. Copy the file into the Library first."
+msgid_plural "%s works in the Library still read their files in this folder. Copy the files into the Library first."
+msgstr[0] ""
+
+#: src/components/manage/sources/SourceRow.tsx:238
+#: src/components/manage/sources/SourceRow.tsx:242
+msgid "Go on with the upload"
+msgstr ""
+
+#: src/components/manage/sources/SourceRow.tsx:249
+#: src/components/manage/sources/SourceRow.tsx:253
+msgid "Use what is there"
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:73
+msgid "Uploaded from a computer"
+msgstr ""
+
 #. translators: 1: folder, 2: email address of a Google account.
-#: src/components/manage/sources/sourceWords.ts:98
+#: src/components/manage/sources/sourceWords.ts:99
 #, js-format
 msgid "%1$s in the Google Drive of %2$s"
 msgstr ""
 
 #. translators: %s: email address of a Google account.
-#: src/components/manage/sources/sourceWords.ts:148
+#: src/components/manage/sources/sourceWords.ts:149
 #, js-format
 msgid "The Library cannot look into the Google Drive of %s. Connect that account again in the settings, then scan again."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:524
+#. translators: 1: number of files that have arrived, 2: number of all files.
+#: src/components/manage/sources/sourceWords.ts:245
+#, js-format
+msgid "%1$s of %2$s files have arrived. Go on with the upload, or use what is there."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:252
+msgid "No file has arrived yet."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:539
 msgid "The Library keeps its own uploads here."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:441
-msgid "A source is a folder of books, on this server, in a Nextcloud, in S3 storage or in Google Drive, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
+#. translators: 1: number of files, 2: their size, such as 3.2 GB.
+#: src/components/manage/sources/UploadFolder.tsx:29
+#, js-format
+msgid "%1$s file, %2$s"
+msgid_plural "%1$s files, %2$s"
+msgstr[0] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/UploadFolder.tsx:37
+#, js-format
+msgid "%s other file is left out. The Library takes EPUB, PDF, DjVu, MOBI and AZW3, and the covers and metadata files beside them."
+msgid_plural "%s other files are left out. The Library takes EPUB, PDF, DjVu, MOBI and AZW3, and the covers and metadata files beside them."
+msgstr[0] ""
+
+#: src/components/manage/sources/UploadFolder.tsx:48
+msgid "None of these files is among those that have arrived. Choose the folder that the upload was begun with."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:96
+msgid "The upload stops when you leave. It can go on later where it was."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:100
+msgid "Leave"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:130
+msgid "The folder could not be read. Try the button instead."
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/UploadFolder.tsx:186
+#, js-format
+msgid "Go on uploading %s"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:189
+#: src/components/manage/SourcesManager.tsx:522
+msgid "Upload a folder"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:193
+msgid "Choose the same folder once more. What has arrived is not sent again."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:197
+msgid "All its books go to the Library at once, with the folders they lie in. The Library then reads them, puts the files of one work together and suggests what to add."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:223
+msgid "Choose another folder"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:224
+msgid "Choose a folder"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:227
+msgid "or drop it on this page"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:232
+msgid "This browser cannot choose a folder. Open the Library on a computer."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:248
+msgid "Nothing in it is a book that the Library can use."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:264
+msgid "Uploaded"
+msgstr ""
+
+#. translators: 1: number of files that have arrived, 2: number of all files, 3: size of what has arrived, 4: size of everything.
+#: src/components/manage/sources/UploadFolder.tsx:269
+#, js-format
+msgid "%1$s of %2$s files, %3$s of %4$s"
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:278
+msgid "Keep this page open. If the upload breaks off, it can go on later where it was."
+msgstr ""
+
+#: src/components/manage/sources/UploadFolder.tsx:302
+msgid "Name in the list of sources"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/UploadFolder.tsx:333
+#, js-format
+msgid "Upload %s file"
+msgid_plural "Upload %s files"
+msgstr[0] ""
+
+#. translators: %s: names of files.
+#: src/components/manage/SourcesManager.tsx:418
+#, js-format
+msgid "The server did not take this file, because of its name: %s"
+msgid_plural "The server did not take these files, because of their names: %s"
+msgstr[0] ""
+
+#: src/components/manage/SourcesManager.tsx:475
+msgid "A source is a folder of books, uploaded from your computer, on this server, in a Nextcloud, in S3 storage or in Google Drive, or a list of books in a file. The Library groups the files into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
 #: src/components/manage/WhatIsOffered.tsx:143

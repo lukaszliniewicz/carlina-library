@@ -247,7 +247,7 @@ export function PlacesForFiles({
                         <Link to={filesIn(id)} className="font-bold fl-text-link">
                             {filesNumber(there.files)}
                         </Link>
-                        {`, ${size(there.bytes)}. `}
+                        {there.bytes > 0 ? `, ${size(there.bytes)}. ` : '. '}
                         {id === 'bucket'
                             ? __(
                                   'The bucket can be disconnected when no files are left in it.',

@@ -117,8 +117,8 @@ If Docker then says that the path "is not a shared or slave mount", which happen
 on systems without systemd, run `sudo mount --make-rshared /` before you start the
 library, and once after every restart of the server.
 
-Under Library Management > Sources, "Add a folder" then shows `nas` beside the
-other folders. While the share cannot be reached, its books stay in the catalogue
+Under Library Management > Sources, "Add a folder on the server" then shows
+`nas` beside the other folders. While the share cannot be reached, its books stay in the catalogue
 but do not open.
 
 ## A name and HTTPS

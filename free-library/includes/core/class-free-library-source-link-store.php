@@ -352,6 +352,21 @@ final class Free_Library_Source_Link_Store {
 	}
 
 	/**
+	 * Whether any version still reads its file where a source has it.
+	 *
+	 * @param int $object_id Row id of the file.
+	 * @return bool|null Null when it cannot be read.
+	 */
+	public function reads_in_place( int $object_id ): ?bool {
+		$tables = $this->tables();
+		if ( null === $tables || null !== $this->schema_ready() ) {
+			return null;
+		}
+		$rows = $this->rows( "SELECT id FROM {$tables['links']} WHERE source_object_id = %d AND link_mode = 'in_place' LIMIT 1", array( $object_id ) );
+		return null === $rows ? null : array() !== $rows;
+	}
+
+	/**
 	 * Read one link by its public UUID.
 	 *
 	 * @param array<array-key,mixed> $command Exactly link_uuid.

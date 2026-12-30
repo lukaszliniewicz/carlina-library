@@ -61,7 +61,8 @@ final class Free_Library_MCP_OAuth_Projection {
 		$result = array();
 		foreach ( $value as $key => $child ) {
 			$name = is_string( $key ) ? strtolower( $key ) : '';
-			if ( 'upload_url' === $name && ( ! class_exists( 'Free_Library_Delegated_Upload_Service' ) || ! Free_Library_Delegated_Upload_Service::is_local_url( $child ) ) ) {
+			if ( 'upload_url' === $name && ( ! class_exists( 'Free_Library_Delegated_Upload_Service' ) || ! Free_Library_Delegated_Upload_Service::is_local_url( $child ) )
+				&& ( ! class_exists( 'Free_Library_Sent_Files' ) || ! Free_Library_Sent_Files::is_own_address( $child ) ) ) {
 				throw new RuntimeException( 'Unmediated upload result refused.' );
 			}
 			if ( in_array( $name, array( 'profile_sharing_token', 'encrypted_upload_url', 'encryption_key', 'access_token', 'refresh_token', 'authorization' ), true )
