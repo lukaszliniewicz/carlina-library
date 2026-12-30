@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.201",
   "locale": "nl_NL",
-  "po_sha256": "aa6c4ce8eeffdd64a6e92c4fbb298e09c6c3457edbc8ec52d40fab8e3d8be8ec",
+  "po_sha256": "7630074079ee882465cdde548f36b3ef67d8162aaab7bd293611bccbff2061c1",
   "nplurals": 2,
   "entries": [
     {
@@ -1714,6 +1714,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "073718f1bb",
+      "msgctxt": null,
+      "msgid": "The server has too much to do just now. What you said is still here: try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De server heeft het nu te druk. Wat je zei, is er nog: probeer het zo opnieuw.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0738ee00b6",
       "msgctxt": null,
       "msgid": "Recommendations",
@@ -1817,6 +1830,23 @@
       ],
       "flags": [],
       "msgstr": "Wij hebben toestemming",
+      "msgstr_plural": null
+    },
+    {
+      "id": "078e7c0757",
+      "msgctxt": null,
+      "msgid": "Speak your note, and have %s write it down",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Je notitie inspreken en door %s laten opschrijven",
       "msgstr_plural": null
     },
     {
@@ -5036,6 +5066,19 @@
       ],
       "flags": [],
       "msgstr": "De opgegeven uitvoerder komt niet overeen met de huidige gebruiker.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "15f96839e7",
+      "msgctxt": null,
+      "msgid": "Nothing was understood. Is the microphone on?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Er is niets verstaan. Staat de microfoon aan?",
       "msgstr_plural": null
     },
     {
@@ -12001,6 +12044,36 @@
       "msgstr_plural": null
     },
     {
+      "id": "3486dccbcc",
+      "msgctxt": null,
+      "msgid": "Agree and send",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Akkoord en versturen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "34934311b9",
+      "msgctxt": null,
+      "msgid": "The server has changed since you opened this page, so what you said has not been sent. It would go to %s now. This library keeps no recording, but whoever runs that server may keep one.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "De server is veranderd sinds je deze pagina opende, dus wat je zei is niet verstuurd. Het zou nu naar %s gaan. Deze bibliotheek bewaart geen opname, maar wie die server beheert, kan dat wel doen.",
+      "msgstr_plural": null
+    },
+    {
       "id": "3495e75785",
       "msgctxt": null,
       "msgid": "White",
@@ -13666,6 +13739,23 @@
       ],
       "flags": [],
       "msgstr": "Redactionele notitie (optioneel)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3c00888a35",
+      "msgctxt": null,
+      "msgid": "Any language, by %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/speechOffer.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Elke taal, via %s",
       "msgstr_plural": null
     },
     {
@@ -22201,6 +22291,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6280a5fdd5",
+      "msgctxt": null,
+      "msgid": "What you say is sent to %s, which writes it down. This library keeps no recording, but whoever runs that server may keep one.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Wat je zegt, wordt naar %s gestuurd en daar opgeschreven. Deze bibliotheek bewaart geen opname, maar wie die server beheert, kan dat wel doen.",
+      "msgstr_plural": null
+    },
+    {
       "id": "62878e6f79",
       "msgctxt": null,
       "msgid": "Enter a valid HTTP or HTTPS recommendation link.",
@@ -23886,6 +23993,19 @@
       ],
       "flags": [],
       "msgstr": "De canonieke ondertitel kon niet worden gearchiveerd. Probeer het opnieuw.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6a34a98b5d",
+      "msgctxt": null,
+      "msgid": "Agree and speak",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Akkoord en spreken",
       "msgstr_plural": null
     },
     {
@@ -35003,6 +35123,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9a204d7163",
+      "msgctxt": null,
+      "msgid": "Send this note or throw it away first, then go on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Verstuur deze notitie eerst of gooi haar weg, en ga dan verder.",
+      "msgstr_plural": null
+    },
+    {
       "id": "9a406e2c6e",
       "msgctxt": null,
       "msgid": "The selected streaming provider is invalid.",
@@ -36577,6 +36710,19 @@
       ],
       "flags": [],
       "msgstr": "Wat ontbreekt",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a1a3323554",
+      "msgctxt": null,
+      "msgid": "The server writes down no more for you today. What you said is still here, until you leave the page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De server schrijft vandaag niets meer voor je op. Wat je zei, is er nog tot je de pagina verlaat.",
       "msgstr_plural": null
     },
     {
@@ -44413,6 +44559,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c5396f6e68",
+      "msgctxt": null,
+      "msgid": "Throw it away",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Weggooien",
+      "msgstr_plural": null
+    },
+    {
       "id": "c55c67951e",
       "msgctxt": null,
       "msgid": "The EPUB uses an unsupported ZIP compression method.",
@@ -47896,6 +48055,19 @@
       ],
       "flags": [],
       "msgstr": "De opdracht om iets uit te lichten mag alleen het veld highlighted bevatten.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d4c7bcb1a9",
+      "msgctxt": null,
+      "msgid": "The server could not write it down. What you said is still here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De server kon het niet opschrijven. Wat je zei, is er nog.",
       "msgstr_plural": null
     },
     {

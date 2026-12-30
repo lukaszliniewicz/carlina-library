@@ -2,7 +2,7 @@
 import { useId, useRef, type RefObject } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../components/Icon';
-import { speechLanguages, type SpeechOffer } from './speechOffer';
+import { BY_SERVER, speechLanguages, type SpeechWays } from './speechOffer';
 import type { SpokenProblem, SpokenStep } from './useSpokenNote';
 
 const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / 1000000));
@@ -44,6 +44,23 @@ const problemText = (problem: SpokenProblem): string => {
                 'Nothing was understood. Is the right language chosen, and the microphone on?',
                 'free-library',
             );
+        case 'nothing-heard':
+            return __('Nothing was understood. Is the microphone on?', 'free-library');
+        case 'server':
+            return __(
+                'The server could not write it down. What you said is still here.',
+                'free-library',
+            );
+        case 'server-busy':
+            return __(
+                'The server has too much to do just now. What you said is still here: try again in a moment.',
+                'free-library',
+            );
+        case 'server-spent':
+            return __(
+                'The server writes down no more for you today. What you said is still here, until you leave the page.',
+                'free-library',
+            );
         default:
             return __('That did not work. Please try again.', 'free-library');
     }
@@ -53,7 +70,7 @@ const small =
     'inline-flex min-h-8 items-center rounded-lg px-3 text-xs font-semibold pointer-coarse:min-h-11';
 
 export function VoiceNoteButton({
-    offer,
+    ways,
     step,
     language,
     disabled,
@@ -61,7 +78,7 @@ export function VoiceNoteButton({
     onLanguage,
     onPress,
 }: {
-    offer: SpeechOffer;
+    ways: SpeechWays;
     step: SpokenStep;
     language: string;
     disabled: boolean;
@@ -71,13 +88,18 @@ export function VoiceNoteButton({
 }) {
     const id = useId();
     const listening = step.is === 'listening';
-    const languages = speechLanguages(offer);
+    const languages = speechLanguages(ways);
     const languageRef = useRef<HTMLSelectElement>(null);
     // Not `disabled` while it waits: the focus would be lost, and with it the way to Stop.
-    const waits = !(step.is === 'quiet' || step.is === 'asking' || listening);
-    const label = listening
-        ? __('Stop, and write it down', 'free-library')
-        : __('Speak your note', 'free-library');
+    const waits = !['quiet', 'asking', 'agreeing', 'listening'].includes(step.is);
+    let label: string = __('Speak your note', 'free-library');
+    if (listening) label = __('Stop, and write it down', 'free-library');
+    else if (language === BY_SERVER && ways.server)
+        label = sprintf(
+            /* translators: %s: address of a server, such as speech.example.org. */
+            __('Speak your note, and have %s write it down', 'free-library'),
+            ways.server.host,
+        );
     return (
         <span className="ml-auto flex min-w-0 items-center gap-1">
             {languages.length > 1 && !listening && (
@@ -103,7 +125,7 @@ export function VoiceNoteButton({
             )}
             {listening && (
                 <span role="timer" className="px-1 text-xs tabular-nums fl-text-text">
-                    {clock(step.seconds)}
+                    {clock(step.seconds)} / {clock(step.most)}
                 </span>
             )}
             <button
@@ -140,10 +162,14 @@ export function VoiceNoteButton({
 export function VoiceNoteLine({
     step,
     onLoad,
+    onAgree,
+    onSendAgain,
     onCancel,
 }: {
     step: SpokenStep;
     onLoad: () => void;
+    onAgree: () => void;
+    onSendAgain: () => void;
     onCancel: () => void;
 }) {
     const plain = (text: string) => <p className="m-0 min-w-0 flex-1">{text}</p>;
@@ -152,6 +178,15 @@ export function VoiceNoteLine({
             type="button"
             onClick={onCancel}
             className={`${small} border fl-border-control-border fl-text-text hover:fl-bg-selection`}
+        >
+            {label}
+        </button>
+    );
+    const goOn = (label: string, onPress: () => void) => (
+        <button
+            type="button"
+            onClick={onPress}
+            className={`${small} fl-bg-action fl-text-on-action hover:fl-bg-action-hover`}
         >
             {label}
         </button>
@@ -172,13 +207,60 @@ export function VoiceNoteLine({
                 </p>
                 <span className="ml-auto flex gap-2">
                     {notNow(__('Not now', 'free-library'))}
-                    <button
-                        type="button"
-                        onClick={onLoad}
-                        className={`${small} fl-bg-action fl-text-on-action hover:fl-bg-action-hover`}
-                    >
-                        {__('Load', 'free-library')}
-                    </button>
+                    {goOn(__('Load', 'free-library'), onLoad)}
+                </span>
+            </>
+        );
+    else if (step.is === 'agreeing')
+        content = (
+            <>
+                <p className="m-0 w-full">
+                    {sprintf(
+                        /* translators: %s: address of a server, such as speech.example.org. */
+                        __(
+                            'What you say is sent to %s, which writes it down. This library keeps no recording, but whoever runs that server may keep one.',
+                            'free-library',
+                        ),
+                        step.host,
+                    )}
+                </p>
+                <span className="ml-auto flex gap-2">
+                    {notNow(__('Not now', 'free-library'))}
+                    {goOn(__('Agree and speak', 'free-library'), onAgree)}
+                </span>
+            </>
+        );
+    else if (step.is === 'unsent')
+        content = (
+            <>
+                <p className="m-0 w-full">
+                    {step.server
+                        ? sprintf(
+                              /* translators: %s: address of a server, such as speech.example.org. */
+                              __(
+                                  'The server has changed since you opened this page, so what you said has not been sent. It would go to %s now. This library keeps no recording, but whoever runs that server may keep one.',
+                                  'free-library',
+                              ),
+                              step.server.host,
+                          )
+                        : problemText(step.problem)}
+                    {step.reminded && (
+                        <strong className="mt-1 block fl-text-text">
+                            {__(
+                                'Send this note or throw it away first, then go on.',
+                                'free-library',
+                            )}
+                        </strong>
+                    )}
+                </p>
+                <span className="ml-auto flex gap-2">
+                    {notNow(__('Throw it away', 'free-library'))}
+                    {goOn(
+                        step.server
+                            ? __('Agree and send', 'free-library')
+                            : __('Try again', 'free-library'),
+                        onSendAgain,
+                    )}
                 </span>
             </>
         );

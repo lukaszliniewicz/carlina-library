@@ -26365,3 +26365,225 @@ msgstr ""
 #, js-format
 msgid "Getting %s"
 msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:445
+msgid "This address cannot be used. It should look like https://speech.example.org/v1."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:447
+msgid "This address is in a private network. To allow it, list its host in LIBRARY_PRIVATE_HOSTS or CARLINA_LIBRARY_ALLOWED_HOSTS."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:448
+msgid "Give the name of the model, as the service calls it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:449
+msgid "This is not a key that can be sent."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:451
+msgid "A key can be kept only when the Library has a secret of its own in the site’s configuration."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:452
+msgid "The key of the speech service cannot be read. Somebody who looks after the library has to enter it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:454
+msgid "The speech service answered, but does not know this address or this model."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:455
+msgid "The speech service did not take the recording."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:456
+msgid "The speech service answered with something else than a text."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:458
+msgid "The speech service has too much to do just now. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:459
+msgid "Another recording is being written down. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:460
+msgid "That is all the service writes down for one person in a day."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:461
+msgid "This is not a recording that can be written down."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:462
+msgid "No speech service is set."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:463
+msgid "This server’s PHP lacks what the Library needs to reach a service safely (cURL with TLS)."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:464
+msgid "The settings could not be saved."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:67
+msgid "The server answered, and is kept. People see it in their notes once they load the page again."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:108
+msgid "A server that writes notes down"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:111
+msgid "Instead of their own device, or beside it, people can have a server write down what they say: one of your own, or a service you have an account with. It has to know OpenAI’s way of asking (/v1/audio/transcriptions), as audio.cpp, Speaches and LocalAI do. The recording goes there through this library, which keeps none. People are asked before the first one, and each may send an hour a day."
+msgstr ""
+
+#. translators: 1: address of a server, 2: name of a speech model.
+#: src/components/manage/SpeechServer.tsx:120
+#, js-format
+msgid "%1$s with the model %2$s."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:144
+msgid "Model"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:145
+msgid "Its name, as the server calls it."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:149
+msgid "Key"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:152
+msgid "Leave it empty if the server wants none."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:168
+msgid "Trying the server…"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:169
+msgid "Try and keep"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:199
+msgid "Change the server"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:200
+msgid "Set a server"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:211
+msgid "The server and its key are gone."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:215
+msgid "Remove the server"
+msgstr ""
+
+#. translators: %s: address of a server, such as speech.example.org.
+#: src/speech/speechOffer.ts:85
+#, js-format
+msgid "Any language, by %s"
+msgstr "Elke taal, via %s"
+
+#: src/speech/VoiceNote.tsx:48
+msgid "Nothing was understood. Is the microphone on?"
+msgstr "Er is niets verstaan. Staat de microfoon aan?"
+
+#: src/speech/VoiceNote.tsx:50
+msgid "The server could not write it down. What you said is still here."
+msgstr "De server kon het niet opschrijven. Wat je zei, is er nog."
+
+#: src/speech/VoiceNote.tsx:55
+msgid "The server has too much to do just now. What you said is still here: try again in a moment."
+msgstr "De server heeft het nu te druk. Wat je zei, is er nog: probeer het zo opnieuw."
+
+#: src/speech/VoiceNote.tsx:60
+msgid "The server writes down no more for you today. What you said is still here, until you leave the page."
+msgstr "De server schrijft vandaag niets meer voor je op. Wat je zei, is er nog tot je de pagina verlaat."
+
+#. translators: %s: address of a server, such as speech.example.org.
+#: src/speech/VoiceNote.tsx:100
+#, js-format
+msgid "Speak your note, and have %s write it down"
+msgstr "Je notitie inspreken en door %s laten opschrijven"
+
+#. translators: %s: address of a server, such as speech.example.org.
+#: src/speech/VoiceNote.tsx:220
+#, js-format
+msgid "What you say is sent to %s, which writes it down. This library keeps no recording, but whoever runs that server may keep one."
+msgstr "Wat je zegt, wordt naar %s gestuurd en daar opgeschreven. Deze bibliotheek bewaart geen opname, maar wie die server beheert, kan dat wel doen."
+
+#: src/speech/VoiceNote.tsx:229
+msgid "Agree and speak"
+msgstr "Akkoord en spreken"
+
+#: src/speech/VoiceNote.tsx:238
+msgid "Throw it away"
+msgstr "Weggooien"
+
+#: free-library/includes/services/class-free-library-speech-service.php:448
+msgid "A server without encryption (http) has to be listed with its port, such as speech:8080, in LIBRARY_PRIVATE_HOSTS or CARLINA_LIBRARY_ALLOWED_HOSTS."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:127
+msgid "The way there is not encrypted: recordings can be read on the network between the two, and so can a key."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:138
+msgid "As far as the version, for example https://speech.example.org/v1"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:517
+msgid "Log in to have a note written down."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:518
+msgid "Somebody is changing the speech service just now. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:526
+msgid "The speech service refused the key, or wants one and got none."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:530
+msgid "The speech service did not answer in time."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:531
+msgid "The speech service could not be reached."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:532
+msgid "Another speech service writes down notes now."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:153
+msgid "Leave it empty to keep the present one. That works for the same server only."
+msgstr ""
+
+#. translators: %s: address of a server, such as speech.example.org.
+#: src/speech/VoiceNote.tsx:240
+#, js-format
+msgid "The server has changed since you opened this page, so what you said has not been sent. It would go to %s now. This library keeps no recording, but whoever runs that server may keep one."
+msgstr "De server is veranderd sinds je deze pagina opende, dus wat je zei is niet verstuurd. Het zou nu naar %s gaan. Deze bibliotheek bewaart geen opname, maar wie die server beheert, kan dat wel doen."
+
+#: src/speech/VoiceNote.tsx:249
+msgid "Send this note or throw it away first, then go on."
+msgstr "Verstuur deze notitie eerst of gooi haar weg, en ga dan verder."
+
+#: src/speech/VoiceNote.tsx:260
+msgid "Agree and send"
+msgstr "Akkoord en versturen"
+
+#: free-library/includes/services/class-free-library-speech-service.php:531
+msgid "The speech service had an error."
+msgstr ""

@@ -18,6 +18,9 @@ export default function SpokenNotes({ id }: { id: string }) {
     const [busy, setBusy] = useState<{ id: string; part: number | null } | null>(null);
     const [said, setSaid] = useState<{ text: string; wrong: boolean } | null>(null);
     const life = useRef<AbortController | null>(null);
+    const presses = useRef(0);
+    /** Whether the list may say something else than the server, after a change that went only half way. */
+    const behind = useRef(false);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -33,6 +36,7 @@ export default function SpokenNotes({ id }: { id: string }) {
     const change = async (model: SpeechModel, work: (signal: AbortSignal) => Promise<void>) => {
         const signal = life.current?.signal;
         if (!signal || busy) return;
+        presses.current += 1;
         const getting = sprintf(
             /* translators: %s: names of languages. */
             __('Getting %s. This takes a moment.', 'free-library'),
@@ -67,8 +71,17 @@ export default function SpokenNotes({ id }: { id: string }) {
             if (signal.aborted) return;
             setSaid({ text: error instanceof Error ? error.message : String(error), wrong: true });
             // A part of it may have happened all the same.
-            await readSpeechModels(signal)
-                .then(setModels)
+            behind.current = true;
+        }
+        if (behind.current) {
+            // Nobody waits for this answer. A later press outdates it, and asks again when it is through.
+            const mine = presses.current;
+            void readSpeechModels(signal)
+                .then((all) => {
+                    if (presses.current !== mine) return;
+                    behind.current = false;
+                    setModels(all);
+                })
                 .catch(() => undefined);
         }
         if (!signal.aborted) setBusy(null);

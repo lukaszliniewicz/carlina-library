@@ -4575,6 +4575,17 @@
         "anchor": "Free_Library_Bucket_Storage"
       }
     },
+    "free_library_speech_service": {
+      "domain": "secrets",
+      "type": "array",
+      "sensitivity": "server_only_secret",
+      "public_exposure": "none",
+      "legacy_default": "redacted",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-speech-service.php",
+        "anchor": "Free_Library_Speech_Service"
+      }
+    },
     "free_library_bp_bio_field_name": {
       "domain": "behavioral_configuration",
       "type": "string",
@@ -5895,6 +5906,11 @@
             "class": "Free_Library_REST_Speech_Models_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-speech-models-controller.php",
             "anchor": "Free_Library_REST_Speech_Models_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Speech_Service_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-speech-service-controller.php",
+            "anchor": "Free_Library_REST_Speech_Service_Controller::register_routes"
           }
         ],
         "deferred_route_owner_families": {
@@ -9005,6 +9021,50 @@
             "path": "free-library/includes/rest-api/class-free-library-rest-speech-models-controller.php",
             "anchor": "Free_Library_REST_Speech_Models_Controller::register_routes"
           }
+        },
+        {
+          "route_template": "/speech",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "write_down",
+          "permission_callback": "check_login_session",
+          "controller": "Free_Library_REST_Speech_Service_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-speech-service-controller.php",
+            "anchor": "Free_Library_REST_Speech_Service_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/speech-service",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "show",
+          "permission_callback": "check_admin_caps",
+          "controller": "Free_Library_REST_Speech_Service_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-speech-service-controller.php",
+            "anchor": "Free_Library_REST_Speech_Service_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/speech-service",
+          "method": "PUT",
+          "callback": "configure",
+          "permission_callback": "check_admin_caps",
+          "controller": "Free_Library_REST_Speech_Service_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-speech-service-controller.php",
+            "anchor": "Free_Library_REST_Speech_Service_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/speech-service",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "forget",
+          "permission_callback": "check_admin_caps",
+          "controller": "Free_Library_REST_Speech_Service_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-speech-service-controller.php",
+            "anchor": "Free_Library_REST_Speech_Service_Controller::register_routes"
+          }
         }
       ]
     },
@@ -9251,6 +9311,10 @@
       {
         "class": "Free_Library_REST_Speech_Models_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-speech-models-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Speech_Service_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-speech-service-controller.php"
       }
     ],
     "mcp": {

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.201",
   "locale": "pl_PL",
-  "po_sha256": "7a25cb02348bae52b65ca8b997ac769489d7bb731cfbed8cd2da505de39bde61",
+  "po_sha256": "b4f865994c4d9c487b36edea147642bbce8074553536b4d563056955444ed1de",
   "nplurals": 3,
   "entries": [
     {
@@ -1715,6 +1715,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "073718f1bb",
+      "msgctxt": null,
+      "msgid": "The server has too much to do just now. What you said is still here: try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Serwer ma teraz zbyt dużo pracy. To, co zostało powiedziane, wciąż tu jest: spróbuj ponownie za chwilę.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0738ee00b6",
       "msgctxt": null,
       "msgid": "Recommendations",
@@ -1818,6 +1831,23 @@
       ],
       "flags": [],
       "msgstr": "Mamy pozwolenie",
+      "msgstr_plural": null
+    },
+    {
+      "id": "078e7c0757",
+      "msgctxt": null,
+      "msgid": "Speak your note, and have %s write it down",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Podyktuj notatkę, a zapisze ją %s",
       "msgstr_plural": null
     },
     {
@@ -5041,6 +5071,19 @@
       ],
       "flags": [],
       "msgstr": "Podany podmiot nie odpowiada bieżącemu użytkownikowi.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "15f96839e7",
+      "msgctxt": null,
+      "msgid": "Nothing was understood. Is the microphone on?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nic nie udało się zrozumieć. Czy mikrofon jest włączony?",
       "msgstr_plural": null
     },
     {
@@ -12010,6 +12053,36 @@
       "msgstr_plural": null
     },
     {
+      "id": "3486dccbcc",
+      "msgctxt": null,
+      "msgid": "Agree and send",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zgadzam się, wyślij",
+      "msgstr_plural": null
+    },
+    {
+      "id": "34934311b9",
+      "msgctxt": null,
+      "msgid": "The server has changed since you opened this page, so what you said has not been sent. It would go to %s now. This library keeps no recording, but whoever runs that server may keep one.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Od otwarcia tej strony zmienił się serwer, więc to, co zostało powiedziane, nie zostało wysłane. Teraz trafiłoby do %s. Ta biblioteka nie przechowuje nagrań, ale może to robić ten, kto prowadzi ten serwer.",
+      "msgstr_plural": null
+    },
+    {
       "id": "3495e75785",
       "msgctxt": null,
       "msgid": "White",
@@ -13680,6 +13753,23 @@
       ],
       "flags": [],
       "msgstr": "Notatka redakcyjna (opcjonalnie)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3c00888a35",
+      "msgctxt": null,
+      "msgid": "Any language, by %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/speechOffer.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Dowolny język, przez %s",
       "msgstr_plural": null
     },
     {
@@ -22228,6 +22318,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6280a5fdd5",
+      "msgctxt": null,
+      "msgid": "What you say is sent to %s, which writes it down. This library keeps no recording, but whoever runs that server may keep one.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "To, co mówisz, jest wysyłane do %s i tam zapisywane jako tekst. Ta biblioteka nie przechowuje nagrań, ale może to robić ten, kto prowadzi ten serwer.",
+      "msgstr_plural": null
+    },
+    {
       "id": "62878e6f79",
       "msgctxt": null,
       "msgid": "Enter a valid HTTP or HTTPS recommendation link.",
@@ -23917,6 +24024,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można zarchiwizować kanonicznych napisów. Spróbuj ponownie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6a34a98b5d",
+      "msgctxt": null,
+      "msgid": "Agree and speak",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zgadzam się, chcę mówić",
       "msgstr_plural": null
     },
     {
@@ -35049,6 +35169,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9a204d7163",
+      "msgctxt": null,
+      "msgid": "Send this note or throw it away first, then go on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Najpierw wyślij tę notatkę albo ją odrzuć, potem przejdź dalej.",
+      "msgstr_plural": null
+    },
+    {
       "id": "9a406e2c6e",
       "msgctxt": null,
       "msgid": "The selected streaming provider is invalid.",
@@ -36626,6 +36759,19 @@
       ],
       "flags": [],
       "msgstr": "Czego brakuje",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a1a3323554",
+      "msgctxt": null,
+      "msgid": "The server writes down no more for you today. What you said is still here, until you leave the page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Serwer nie zapisze już dziś dla Ciebie nic więcej. To, co zostało powiedziane, pozostanie tu do opuszczenia strony.",
       "msgstr_plural": null
     },
     {
@@ -44473,6 +44619,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c5396f6e68",
+      "msgctxt": null,
+      "msgid": "Throw it away",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Odrzuć",
+      "msgstr_plural": null
+    },
+    {
       "id": "c55c67951e",
       "msgctxt": null,
       "msgid": "The EPUB uses an unsupported ZIP compression method.",
@@ -47966,6 +48125,19 @@
       ],
       "flags": [],
       "msgstr": "Polecenie wyróżnienia musi zawierać tylko pole highlighted.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d4c7bcb1a9",
+      "msgctxt": null,
+      "msgid": "The server could not write it down. What you said is still here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Serwer nie zdołał tego zapisać. To, co zostało powiedziane, wciąż tu jest.",
       "msgstr_plural": null
     },
     {

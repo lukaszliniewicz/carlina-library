@@ -24,7 +24,7 @@ msgstr ""
 msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
 msgstr ""
 
-#: free-library/free-library.php:694
+#: free-library/free-library.php:696
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:345
@@ -34,23 +34,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:794
+#: free-library/free-library.php:796
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:795
+#: free-library/free-library.php:797
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:807
+#: free-library/free-library.php:809
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:827
+#: free-library/free-library.php:829
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:843
+#: free-library/free-library.php:845
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -246,7 +246,8 @@ msgid "Continue the setup"
 msgstr ""
 
 #: free-library/includes/class-free-library-setup-notice.php:56
-#: src/speech/VoiceNote.tsx:174
+#: src/speech/VoiceNote.tsx:209
+#: src/speech/VoiceNote.tsx:228
 msgid "Not now"
 msgstr ""
 
@@ -2123,7 +2124,7 @@ msgstr ""
 #: src/components/details/details.ts:125
 #: src/components/filters/AuthorFilter.tsx:59
 #: src/components/Manage.tsx:123
-#: src/components/manage/WhatIsOffered.tsx:137
+#: src/components/manage/WhatIsOffered.tsx:139
 #: src/components/Navigation.tsx:79
 #: src/components/ScrollToTop.tsx:62
 msgid "Authors"
@@ -7901,6 +7902,7 @@ msgid "The folders could not be read. Please try again."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-models.php:462
+#: free-library/includes/services/class-free-library-speech-service.php:518
 msgid "Only an administrator can change this."
 msgstr ""
 
@@ -7934,6 +7936,102 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-models.php:470
 msgid "What came from GitHub is not the language pack this library expects, so it was thrown away. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:519
+msgid "Log in to have a note written down."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:520
+msgid "Somebody is changing the speech service just now. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:521
+msgid "This address cannot be used. It should look like https://speech.example.org/v1."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:522
+msgid "A server without encryption (http) has to be listed with its port, such as speech:8080, in LIBRARY_PRIVATE_HOSTS or CARLINA_LIBRARY_ALLOWED_HOSTS."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:523
+msgid "This address is in a private network. To allow it, list its host in LIBRARY_PRIVATE_HOSTS or CARLINA_LIBRARY_ALLOWED_HOSTS."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:524
+msgid "Give the name of the model, as the service calls it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:525
+msgid "This is not a key that can be sent."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:526
+msgid "A key can be kept only when the Library has a secret of its own in the site’s configuration."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:527
+msgid "The key of the speech service cannot be read. Somebody who looks after the library has to enter it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:528
+msgid "The speech service refused the key, or wants one and got none."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:529
+msgid "The speech service answered, but does not know this address or this model."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:530
+msgid "The speech service did not take the recording."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:531
+msgid "The speech service had an error."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:532
+msgid "The speech service answered with something else than a text."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:533
+msgid "The speech service did not answer in time."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:534
+msgid "The speech service could not be reached."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:535
+msgid "Another speech service writes down notes now."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:536
+msgid "The speech service has too much to do just now. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:537
+msgid "Another recording is being written down. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:538
+msgid "That is all the service writes down for one person in a day."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:539
+msgid "This is not a recording that can be written down."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:540
+msgid "No speech service is set."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:541
+msgid "This server’s PHP lacks what the Library needs to reach a service safely (cURL with TLS)."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:542
+msgid "The settings could not be saved."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-stored-file.php:151
@@ -8816,7 +8914,7 @@ msgstr ""
 
 #: src/components/AccountMenu.tsx:48
 #: src/components/Manage.tsx:160
-#: src/components/manage/WhatIsOffered.tsx:177
+#: src/components/manage/WhatIsOffered.tsx:179
 #: src/components/people/PeopleManager.tsx:29
 msgid "People"
 msgstr ""
@@ -9017,6 +9115,7 @@ msgstr ""
 #: src/setup/SetupAssistant.tsx:601
 #: src/setup/wizard/GuidedSetup.tsx:268
 #: src/setup/wizard/GuidedSetup.tsx:491
+#: src/speech/VoiceNote.tsx:261
 msgid "Try again"
 msgstr ""
 
@@ -9442,7 +9541,7 @@ msgstr ""
 
 #: src/components/CatalogueIntro.tsx:26
 #: src/components/editions/WaitingEditions.tsx:347
-#: src/components/reader/ReaderNote.tsx:553
+#: src/components/reader/ReaderNote.tsx:564
 msgid "Discard"
 msgstr ""
 
@@ -9450,7 +9549,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:205
 #: src/components/form/useEditorLeaveGuard.ts:41
 #: src/components/highlights/HighlightManager.tsx:344
-#: src/components/reader/ReaderNote.tsx:560
+#: src/components/reader/ReaderNote.tsx:571
 msgid "Keep editing"
 msgstr ""
 
@@ -9629,6 +9728,7 @@ msgstr ""
 #: src/components/manage/sources/ProposalEdit.tsx:254
 #: src/components/manage/sources/RemoveSource.tsx:365
 #: src/components/manage/sources/UploadFolder.tsx:360
+#: src/components/manage/SpeechServer.tsx:185
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
 #: src/components/modals/EditAuthorModal.tsx:738
@@ -9644,13 +9744,13 @@ msgstr ""
 #: src/components/MyLibrary.tsx:1958
 #: src/components/people/AccountsList.tsx:86
 #: src/components/people/AddPerson.tsx:153
-#: src/components/reader/ReaderNote.tsx:581
+#: src/components/reader/ReaderNote.tsx:592
 #: src/components/reader/ReaderNotesPanel.tsx:673
 #: src/components/sharing/ShareLinks.tsx:321
 #: src/components/sharing/WhoSeesDialog.tsx:187
 #: src/contexts/NotificationsContext.tsx:356
 #: src/contexts/NotificationsContext.tsx:382
-#: src/speech/VoiceNote.tsx:198
+#: src/speech/VoiceNote.tsx:280
 msgid "Cancel"
 msgstr ""
 
@@ -9970,7 +10070,7 @@ msgstr ""
 #: src/components/my-library/ReadingAppsTab.tsx:21
 #: src/components/people-lookup/PeopleLookupPanel.tsx:139
 #: src/components/people-lookup/PersonLookupDialog.tsx:26
-#: src/speech/VoiceNote.tsx:48
+#: src/speech/VoiceNote.tsx:65
 msgid "That did not work. Please try again."
 msgstr ""
 
@@ -10778,7 +10878,7 @@ msgstr ""
 #: src/components/manage/sources/ImportRow.tsx:120
 #: src/components/manage/sources/SourceRow.tsx:322
 #: src/components/manage/sources/SourceRow.tsx:326
-#: src/components/manage/SpokenNotes.tsx:161
+#: src/components/manage/SpokenNotes.tsx:174
 #: src/components/my-library/SavedBooksTab.tsx:296
 #: src/components/MyLibrary.tsx:1957
 #: src/components/translation/TranslationBibliographyPanel.tsx:775
@@ -11500,7 +11600,7 @@ msgstr ""
 #: src/components/manage/CategoryEditor.tsx:118
 #: src/components/manage/LibrarySettings.tsx:742
 #: src/components/manage/sources/ProposalEdit.tsx:246
-#: src/components/reader/ReaderNote.tsx:588
+#: src/components/reader/ReaderNote.tsx:599
 #: src/components/reader/ReaderNotesPanel.tsx:682
 #: src/components/sharing/WhoSeesDialog.tsx:196
 #: src/components/toc/contributions/EntryKinds.tsx:152
@@ -11827,12 +11927,12 @@ msgid "Add Auxiliary Material"
 msgstr ""
 
 #: src/components/form/RichTextEditor.tsx:36
-#: src/components/reader/ReaderNote.tsx:426
+#: src/components/reader/ReaderNote.tsx:442
 msgid "Bold"
 msgstr ""
 
 #: src/components/form/RichTextEditor.tsx:44
-#: src/components/reader/ReaderNote.tsx:431
+#: src/components/reader/ReaderNote.tsx:447
 msgid "Italic"
 msgstr ""
 
@@ -11889,7 +11989,7 @@ msgstr ""
 #. translators: %s: name of a person.
 #: src/components/form/StructureBuilder.tsx:117
 #: src/components/form/StructureBuilder.tsx:363
-#: src/components/manage/SpokenNotes.tsx:144
+#: src/components/manage/SpokenNotes.tsx:157
 #: src/components/sharing/AudienceChoice.tsx:121
 #, js-format
 msgid "Remove %s"
@@ -13933,6 +14033,7 @@ msgid "Program"
 msgstr ""
 
 #: src/components/manage/ConnectAssistant.tsx:252
+#: src/components/manage/SpeechServer.tsx:137
 #: src/components/my-library/ReadingAppsTab.tsx:219
 #: src/components/my-library/ReadingAppsTab.tsx:383
 #: src/components/my-library/ReadingAppsTab.tsx:417
@@ -19850,57 +19951,127 @@ msgstr ""
 msgid "See these items"
 msgstr ""
 
+#: src/components/manage/SpeechServer.tsx:67
+msgid "The server answered, and is kept. People see it in their notes once they load the page again."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:110
+msgid "A server that writes notes down"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:113
+msgid "Instead of their own device, or beside it, people can have a server write down what they say: one of your own, or a service you have an account with. It has to know OpenAI’s way of asking (/v1/audio/transcriptions), as audio.cpp, Speaches and LocalAI do. The recording goes there through this library, which keeps none. People are asked before the first one, and each may send an hour a day."
+msgstr ""
+
+#. translators: 1: address of a server, 2: name of a speech model.
+#: src/components/manage/SpeechServer.tsx:122
+#, js-format
+msgid "%1$s with the model %2$s."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:127
+msgid "The way there is not encrypted: recordings can be read on the network between the two, and so can a key."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:138
+msgid "As far as the version, for example https://speech.example.org/v1"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:146
+msgid "Model"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:147
+msgid "Its name, as the server calls it."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:151
+msgid "Key"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:153
+msgid "Leave it empty to keep the present one. That works for the same server only."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:157
+msgid "Leave it empty if the server wants none."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:173
+msgid "Trying the server…"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:174
+msgid "Try and keep"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:204
+msgid "Change the server"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:205
+msgid "Set a server"
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:216
+msgid "The server and its key are gone."
+msgstr ""
+
+#: src/components/manage/SpeechServer.tsx:220
+msgid "Remove the server"
+msgstr ""
+
 #. translators: %s: names of languages.
-#: src/components/manage/SpokenNotes.tsx:38
+#: src/components/manage/SpokenNotes.tsx:42
 #, js-format
 msgid "Getting %s. This takes a moment."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:55
+#: src/components/manage/SpokenNotes.tsx:59
 #, js-format
 msgid "Removed: %s."
 msgstr ""
 
 #. translators: %s: names of languages.
-#: src/components/manage/SpokenNotes.tsx:58
+#: src/components/manage/SpokenNotes.tsx:62
 #, js-format
 msgid "Here now: %s. People see a microphone in their notes once they load the page again."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:80
+#: src/components/manage/SpokenNotes.tsx:93
 msgid "Spoken notes"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:83
+#: src/components/manage/SpokenNotes.tsx:96
 msgid "People can speak their notes in the languages you get here. The server fetches each language once from GitHub (the TinyASR project), and everybody’s browser loads it from this library when they first use it. What they say is written down on their own device and goes nowhere."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:91
+#: src/components/manage/SpokenNotes.tsx:104
 msgid "This website forbids its pages to use the microphone (the header Permissions-Policy). Until that is changed, nobody sees the microphone."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:95
+#: src/components/manage/SpokenNotes.tsx:108
 msgid "This address has no HTTPS, and browsers give the microphone only to pages that do. Nobody sees it here."
 msgstr ""
 
 #. translators: %s: names of languages.
-#: src/components/manage/SpokenNotes.tsx:118
+#: src/components/manage/SpokenNotes.tsx:131
 #, js-format
 msgid "Getting %s"
 msgstr ""
 
 #. translators: %d: size in megabytes.
-#: src/components/manage/SpokenNotes.tsx:131
+#: src/components/manage/SpokenNotes.tsx:144
 #, js-format
 msgid "%d MB"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:146
+#: src/components/manage/SpokenNotes.tsx:159
 #, js-format
 msgid "Get %s"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:162
+#: src/components/manage/SpokenNotes.tsx:175
 msgid "Get"
 msgstr ""
 
@@ -20255,164 +20426,164 @@ msgstr ""
 msgid "Reject this submission?"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:22
+#: src/components/manage/WhatIsOffered.tsx:23
 msgid "Have recommendations in this library"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:25
+#: src/components/manage/WhatIsOffered.tsx:26
 msgid "People can recommend what is elsewhere, with a link and a word on why, on a page of its own. Switched off, nothing is lost: a work that was recommended stays in the catalogue."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:34
+#: src/components/manage/WhatIsOffered.tsx:35
 msgid "Allow editorial selections"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:37
+#: src/components/manage/WhatIsOffered.tsx:38
 msgid "Administrators and curators can then recommend in the name of the library."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:51
+#: src/components/manage/WhatIsOffered.tsx:52
 msgid "Label of a selection"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:52
+#: src/components/manage/WhatIsOffered.tsx:53
 msgid "Name of the curator"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:66
+#: src/components/manage/WhatIsOffered.tsx:67
 msgid "Display editorial notes"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:92
+#: src/components/manage/WhatIsOffered.tsx:93
 msgid "In the catalogue"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:93
+#: src/components/manage/WhatIsOffered.tsx:94
 msgid "Long lists in the catalogue"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:94
+#: src/components/manage/WhatIsOffered.tsx:95
 msgid "In pages"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:95
+#: src/components/manage/WhatIsOffered.tsx:96
 msgid "Go on while you scroll"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:100
+#: src/components/manage/WhatIsOffered.tsx:101
 msgid "Leave out the description above the catalogue"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:101
+#: src/components/manage/WhatIsOffered.tsx:102
 msgid "Leave out the heading and description above the catalogue"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:106
+#: src/components/manage/WhatIsOffered.tsx:107
 msgid "The page then starts with the search box. The name of the library stays in the bar above."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:110
+#: src/components/manage/WhatIsOffered.tsx:111
 msgid "The page then starts with the search box. The name of the library stays in the title of the browser tab."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:116
+#: src/components/manage/WhatIsOffered.tsx:117
 msgid "Reading"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:119
+#: src/components/manage/WhatIsOffered.tsx:120
 msgid "Let members connect reading apps"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:120
+#: src/components/manage/WhatIsOffered.tsx:121
 msgid "They can add this library to an app on their phone, tablet or e-reader. Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:127
+#: src/components/manage/WhatIsOffered.tsx:128
 msgid "Let people rate works for themselves"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:130
+#: src/components/manage/WhatIsOffered.tsx:131
 msgid "One to five stars, without a review. Nobody else sees them, and the catalogue can be sorted by them."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:145
+#: src/components/manage/WhatIsOffered.tsx:147
 msgid "Look authors up in Wikidata"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:148
+#: src/components/manage/WhatIsOffered.tsx:150
 msgid "For photographs and the first lines of a biography from Wikimedia Commons and Wikipedia, with credit and licence. It sends names of authors to the Wikimedia Foundation and ISBNs of their books to Open Library, from this server and never from a reader’s browser. You start it under \"Authors\"."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:154
+#: src/components/manage/WhatIsOffered.tsx:156
 msgid "Talking about works"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:157
+#: src/components/manage/WhatIsOffered.tsx:159
 msgid "Who can comment"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:159
+#: src/components/manage/WhatIsOffered.tsx:161
 msgid "Everybody who logs in"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:162
+#: src/components/manage/WhatIsOffered.tsx:164
 msgid "Everybody who logs in, once an editor has approved it"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:167
+#: src/components/manage/WhatIsOffered.tsx:169
 #: src/components/manage/WhoseWork.tsx:53
 msgid "Nobody"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:169
+#: src/components/manage/WhatIsOffered.tsx:171
 msgid "Below each item, people can say what they think of it. Switched off, comments that are already there stay readable."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:181
+#: src/components/manage/WhatIsOffered.tsx:183
 msgid "Let people keep books of their own"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:184
+#: src/components/manage/WhatIsOffered.tsx:186
 msgid "Contributors and librarians add books of their own and choose who sees them. A private work is found only by its owner and the people it is shared with, and not by librarians. Administrators see the titles under \"People\" and could let themselves in, with their name. Above the catalogue, everybody can choose between their own books, those shared with them and the books for all. Switched off, librarians and administrators find every private work again."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:192
+#: src/components/manage/WhatIsOffered.tsx:194
 msgid "Look after accounts in the library"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:195
+#: src/components/manage/WhatIsOffered.tsx:197
 msgid "You add people under \"People\" and give them a password, also without mail. Everybody has a page \"My account\" in My Library for their picture, name and password. Switched off, this is done in WordPress."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:203
+#: src/components/manage/WhatIsOffered.tsx:205
 msgid "Let administrators invite people"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:204
+#: src/components/manage/WhatIsOffered.tsx:206
 msgid "An invitation is a link with which one person makes one account. You invite somebody under \"People\", once the page is loaded again. Switched off, no invitation works."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:211
+#: src/components/manage/WhatIsOffered.tsx:213
 msgid "Other languages"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:214
+#: src/components/manage/WhatIsOffered.tsx:216
 msgid "Translation features need the localization migration to be applied and verified before they can be enabled."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:222
+#: src/components/manage/WhatIsOffered.tsx:224
 msgid "Translation workspace"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:223
+#: src/components/manage/WhatIsOffered.tsx:225
 msgid "Titles, descriptions and contents can be translated, and readers see them in their language."
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:231
+#: src/components/manage/WhatIsOffered.tsx:233
 msgid "Localized media variants"
 msgstr ""
 
-#: src/components/manage/WhatIsOffered.tsx:232
+#: src/components/manage/WhatIsOffered.tsx:234
 msgid "A video or recording can have a version for each language."
 msgstr ""
 
@@ -24132,23 +24303,23 @@ msgstr ""
 msgid "Write a note…"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:436
+#: src/components/reader/ReaderNote.tsx:452
 msgid "Bulleted list"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:441
+#: src/components/reader/ReaderNote.tsx:457
 msgid "Numbered list"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:544
+#: src/components/reader/ReaderNote.tsx:555
 msgid "Discard your changes?"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:571
+#: src/components/reader/ReaderNote.tsx:582
 msgid "⌘+Enter to save"
 msgstr ""
 
-#: src/components/reader/ReaderNote.tsx:572
+#: src/components/reader/ReaderNote.tsx:583
 msgid "Ctrl+Enter to save"
 msgstr ""
 
@@ -27846,6 +28017,12 @@ msgstr ""
 msgid "Whose work is it?"
 msgstr ""
 
+#. translators: %s: address of a server, such as speech.example.org.
+#: src/speech/speechOffer.ts:87
+#, js-format
+msgid "Any language, by %s"
+msgstr ""
+
 #: src/speech/VoiceNote.tsx:16
 msgid "This page may not use the microphone. You can allow it in the settings of your browser."
 msgstr ""
@@ -27874,49 +28051,99 @@ msgstr ""
 msgid "Nothing was understood. Is the right language chosen, and the microphone on?"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:79
-msgid "Stop, and write it down"
+#: src/speech/VoiceNote.tsx:48
+msgid "Nothing was understood. Is the microphone on?"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:80
+#: src/speech/VoiceNote.tsx:50
+msgid "The server could not write it down. What you said is still here."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:55
+msgid "The server has too much to do just now. What you said is still here: try again in a moment."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:60
+msgid "The server writes down no more for you today. What you said is still here, until you leave the page."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:95
 msgid "Speak your note"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:86
+#: src/speech/VoiceNote.tsx:96
+msgid "Stop, and write it down"
+msgstr ""
+
+#. translators: %s: address of a server, such as speech.example.org.
+#: src/speech/VoiceNote.tsx:100
+#, js-format
+msgid "Speak your note, and have %s write it down"
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:108
 msgid "Language you speak"
 msgstr ""
 
 #. translators: %d: size in megabytes.
-#: src/speech/VoiceNote.tsx:166
+#: src/speech/VoiceNote.tsx:201
 #, js-format
 msgid "To write down what you say, this device loads %d MB once and keeps them. What you say stays on your device."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:180
+#: src/speech/VoiceNote.tsx:210
 msgid "Load"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:192
+#. translators: %s: address of a server, such as speech.example.org.
+#: src/speech/VoiceNote.tsx:220
+#, js-format
+msgid "What you say is sent to %s, which writes it down. This library keeps no recording, but whoever runs that server may keep one."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:229
+msgid "Agree and speak"
+msgstr ""
+
+#. translators: %s: address of a server, such as speech.example.org.
+#: src/speech/VoiceNote.tsx:240
+#, js-format
+msgid "The server has changed since you opened this page, so what you said has not been sent. It would go to %s now. This library keeps no recording, but whoever runs that server may keep one."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:249
+msgid "Send this note or throw it away first, then go on."
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:257
+msgid "Throw it away"
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:260
+msgid "Agree and send"
+msgstr ""
+
+#: src/speech/VoiceNote.tsx:274
 msgid "Loading the language"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:203
+#: src/speech/VoiceNote.tsx:285
 msgid "Your browser may ask whether you allow the microphone."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:208
+#: src/speech/VoiceNote.tsx:290
 msgid "This note is still listening. Stop it first, then go on."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:209
+#: src/speech/VoiceNote.tsx:291
 msgid "Speak now. Press the button again when you are done."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:211
+#: src/speech/VoiceNote.tsx:293
 msgid "Writing it down…"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:214
+#: src/speech/VoiceNote.tsx:296
 msgid "Ready. Press the microphone and speak."
 msgstr ""
 

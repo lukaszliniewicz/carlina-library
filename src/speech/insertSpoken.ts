@@ -11,18 +11,42 @@ export interface SpokenEdit {
 const OPENS = /[\p{Ps}\p{Pi}¿¡]/u;
 
 /** The marks that look the same at both ends: straight quotes, and those for bold and italic. */
-const BOTH_ENDS = /["*_]/;
+const ENDS_WITH_MARK = /(?:"|\*+|_+)$/;
+const STARTS_WITH_MARK = /^(?:"|\*+|_+)/;
 
-/** Whether one of those marks is open at the end of this text: it stands there an odd number of times. */
-const isOpen = (before: string, mark: string): boolean => {
-    const line = before.slice(before.lastIndexOf('\n') + 1).replace(/^\s*\*\s/, '');
-    return (line.match(new RegExp(`\\${mark}+`, 'g'))?.length ?? 0) % 2 === 1;
+/** What such a mark stands for. One star is italic, two are bold, three are both, and four are nothing. */
+const partsOf = (mark: string): string[] => {
+    if (mark === '"') return ['quote'];
+    const parts: string[] = [];
+    if (mark.length % 2 === 1) parts.push(`italic ${mark[0]}`);
+    if (Math.floor(mark.length / 2) % 2 === 1) parts.push(`bold ${mark[0]}`);
+    return parts;
+};
+
+/** What is open at the end of this text. Each kind counts for itself, so an inch sign keeps nothing else open. */
+const openAt = (text: string): Set<string> => {
+    const line = text.slice(text.lastIndexOf('\n') + 1).replace(/^\s*\*\s/, '');
+    const open = new Set<string>();
+    for (const mark of line.match(/["„“]|\*+|_+/g) ?? []) {
+        // Many keyboards close a „ with a straight sign.
+        if (mark === '„') open.add('quote');
+        else if (mark === '“') open.delete('quote');
+        else for (const part of partsOf(mark)) if (!open.delete(part)) open.add(part);
+    }
+    return open;
+};
+
+/** Whether this mark, straight after this text, closes what is open there. */
+const closes = (mark: string, text: string): boolean => {
+    const open = openAt(text);
+    return partsOf(mark).every((part) => open.has(part));
 };
 
 /** Whether the last character opens something, so that what follows belongs to it. */
 const endsOpen = (before: string): boolean => {
     const last = before.slice(-1);
-    if (BOTH_ENDS.test(last)) return isOpen(before, last);
+    const mark = ENDS_WITH_MARK.exec(before)?.[0];
+    if (mark) return !closes(mark, before.slice(0, -mark.length));
     // This one opens in English, and closes in German.
     if (last === '“') return !/„[^“]*“$/.test(before);
     return OPENS.test(last);
@@ -31,7 +55,8 @@ const endsOpen = (before: string): boolean => {
 /** Whether the next character closes something or ends a sentence, and needs no space before it. */
 const startsClosed = (after: string, before: string): boolean => {
     const next = after.slice(0, 1);
-    if (BOTH_ENDS.test(next)) return isOpen(before, next);
+    const mark = STARTS_WITH_MARK.exec(after)?.[0];
+    if (mark) return closes(mark, before);
     if (next === '“') return /„[^“]*$/.test(before);
     return /\p{P}/u.test(next) && !OPENS.test(next);
 };

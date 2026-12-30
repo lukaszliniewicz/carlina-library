@@ -134,6 +134,25 @@ exception is `http://localhost`.
 A library for yourself has no reason to be on the internet. A name that only
 resolves at home, or over a VPN, is enough, and it is the safer choice.
 
+## Notes that are spoken
+
+Readers can speak a note instead of typing it. Under Settings, "What this library
+offers", you choose who writes it down: the reader's own device, with a language
+pack that you get there once, or a server, or both beside each other.
+
+A server is a speech model of your own that knows OpenAI's way of asking, or a
+service you have an account with. If yours has an address in your own network,
+name it in `.env` first and run `./library start` again:
+
+```bash
+LIBRARY_PRIVATE_HOSTS=speech.example.org
+```
+
+If it has no HTTPS, name it with its port, such as `speech:8080`. This holds for
+the speech server alone, and recordings then travel unencrypted, so keep such a
+server on the same computer or in a network you trust. It must be reachable from
+inside the container: `localhost` there means the container itself.
+
 ## Who sees what
 
 Unless the setup makes the catalogue public, visitors see a login page and

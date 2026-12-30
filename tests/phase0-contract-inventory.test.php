@@ -3755,6 +3755,11 @@ $expected_authorization_route_controllers = array(
 		'path'   => 'free-library/includes/rest-api/class-free-library-rest-speech-models-controller.php',
 		'anchor' => 'Free_Library_REST_Speech_Models_Controller::register_routes',
 	),
+	array(
+		'class'  => 'Free_Library_REST_Speech_Service_Controller',
+		'path'   => 'free-library/includes/rest-api/class-free-library-rest-speech-service-controller.php',
+		'anchor' => 'Free_Library_REST_Speech_Service_Controller::register_routes',
+	),
 );
 phase0_contract_inventory_assert( $expected_authorization_route_controllers === $authorization_route_ownership['scope']['controllers'], 'REST authorization-route ownership must match the current bounded controller set.' );
 $expected_deferred_rest_controller_classes = array();

@@ -45,5 +45,5 @@ private here, and what is said should be no less so than what is written.
 - A tablet that is turned so far that the notes move to another place on the screen loses what is being said, as does
   leaving the page. Typed text is kept there.
 - The library does not correct what was written down. It is in the note, where its author can.
-- A program on a server of one's own can come beside this later. It would not take over by itself, because then the sound
-  would leave the device.
+- A server can write notes down beside this (ADR-0235). It does not take over by itself, because then the sound leaves the
+  device.
