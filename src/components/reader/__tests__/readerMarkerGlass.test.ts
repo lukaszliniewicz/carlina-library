@@ -102,7 +102,9 @@ test('a tap goes on with the click that follows it, once', () => {
     pointer('click', 51, 40);
     pointer('click', 51, 40);
     expect(source.tap).toHaveBeenCalledTimes(1);
-    expect(source.tap).toHaveBeenCalledWith({ x: 51, y: 40, pointerType: 'touch' });
+    expect(source.tap).toHaveBeenCalledWith(
+        expect.objectContaining({ x: 51, y: 40, pointerType: 'touch', ctrlKey: false }),
+    );
 });
 
 test('neither a long press nor the end of a drag is a tap', () => {

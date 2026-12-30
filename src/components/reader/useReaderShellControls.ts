@@ -92,7 +92,7 @@ export function useReaderShellControls({
         const focused = root?.activeElement;
         return Boolean(
             shell?.querySelector(
-                '[role="toolbar"] details[open], header details[open], [role="search"], [data-reader-workspace-drawer], [data-reader-overlay-panel], .reader-selection-popover',
+                '[role="toolbar"] details[open], header details[open], [role="search"], [data-reader-workspace-drawer], [data-reader-overlay-panel], .reader-selection-popover, [data-reader-marker-strip]:focus-within',
             ) ||
             (focused?.matches('input[type="color"]') && shell?.contains(focused)),
         );

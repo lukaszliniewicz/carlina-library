@@ -1,5 +1,10 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from '@wordpress/element';
-import { createMarkerGlass, type MarkerGlass, type MarkerPage } from './readerMarkerGlass';
+import {
+    createMarkerGlass,
+    type MarkerGlass,
+    type MarkerPage,
+    type MarkerTap,
+} from './readerMarkerGlass';
 import type { ReaderTextSelectionState } from './readerSelection';
 
 /** What the reader does with what is marked. */
@@ -14,7 +19,7 @@ const CONTROLS = 'a[href],button,input,textarea,select,summary,[role="button"],a
 /** Gives a tap to what lies under the glass, inside the frame of a chapter too. */
 const passTap = (
     glass: HTMLElement,
-    { x, y, pointerType }: { x: number; y: number; pointerType: string },
+    { x, y, pointerType, ...keys }: MarkerTap,
     savedAt: (x: number, y: number) => Element | null,
 ) => {
     // The reader may stand in a shadow tree, which its document does not look into.
@@ -44,6 +49,7 @@ const passTap = (
     const view = under?.ownerDocument.defaultView as (Window & typeof globalThis) | null;
     if (!under || !view) return;
     const event = {
+        ...keys,
         bubbles: true,
         cancelable: true,
         composed: true,

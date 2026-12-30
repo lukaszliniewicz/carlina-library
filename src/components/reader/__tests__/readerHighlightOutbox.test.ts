@@ -127,6 +127,19 @@ test('without a connection it waits, and goes out when the connection is back', 
     expect(states.at(-1)).toEqual({ waiting: 0, refused: { count: 0, reason: '' } });
 });
 
+test('a connection that comes back while one is on its way in vain is not missed', async () => {
+    let fail: (reason: unknown) => void = () => undefined;
+    fetchMock.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)));
+    void open().add(words('/6/2'));
+    window.dispatchEvent(new Event('online'));
+    await settled();
+    expect(rows).toHaveLength(0);
+    fail(offline);
+    await settled();
+    expect(rows).toHaveLength(1);
+    expect(posts()).toHaveLength(2);
+});
+
 test('one that arrived without an answer is not saved twice', async () => {
     troubles = ['lost'];
     const outbox = open();

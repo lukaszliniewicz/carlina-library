@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from '@jest/globals';
 import type { Contents } from 'epubjs';
+import { wordsInBox } from '../readerBoxWords';
 import { readEpubMarkerPage } from '../readerEpubMarker';
 import type { ReaderTextSelectionState } from '../readerSelection';
 
@@ -170,7 +171,13 @@ test('a highlight lies in one chapter, also when two share the view', () => {
         chapter('<p>first chapter</p>'),
         chapter('<p data-at="0,100">second one</p>'),
     );
-    expect(all(page)).toMatchObject({ selected_text: 'first chapter', key: '0:first chapter' });
+    expect(page.words.map(({ chapter: nth }) => nth)).toEqual([0, 0, 1, 1]);
+    // A box over both lights only what will be saved.
+    const chosen = wordsInBox(page, { startX: 0, startY: 0, endX: 200, endY: 116 });
+    expect(page.select(chosen)).toMatchObject({
+        selected_text: 'first chapter',
+        key: '0:first chapter',
+    });
     expect(page.select([2, 3])?.key).toBe('1:second one');
     expect(page.select([])).toBeNull();
 });

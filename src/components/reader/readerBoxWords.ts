@@ -22,6 +22,8 @@ export interface BoxPiece {
 
 export interface BoxWord extends BoxPiece {
     sentence: number;
+    /** Its chapter, where two of them share a page. */
+    chapter?: number;
     /** The rest of a word that is divided at the end of a line. */
     rest?: readonly BoxPiece[];
 }
@@ -37,7 +39,7 @@ export interface BoxLine {
 export interface BoxPage {
     lines: readonly BoxLine[];
     words: readonly BoxWord[];
-    /** A highlight here runs from one place to another, with everything between them. */
+    /** A highlight here runs from one place to another in the same chapter, with everything between them. */
     isOneRange?: boolean;
 }
 
@@ -221,5 +223,7 @@ export const wordsInBox = (page: BoxPage, box: DrawnBox): number[] => {
     const [first] = meant;
     const last = meant.at(-1);
     if (!page.isOneRange || first === undefined || last === undefined) return meant;
-    return Array.from({ length: last - first + 1 }, (_, nth) => first + nth);
+    return Array.from({ length: last - first + 1 }, (_, nth) => first + nth).filter(
+        (index) => page.words[index]?.chapter === page.words[first]?.chapter,
+    );
 };

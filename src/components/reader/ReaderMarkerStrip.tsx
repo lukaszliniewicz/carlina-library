@@ -79,9 +79,10 @@ export const ReaderMarkerStrip = ({
     onLeave: () => void;
 }) => {
     const { isOn, news, quiet, turnOff } = marker;
-    const [held, setHeld] = useState(false);
+    const [isPointedAt, setIsPointedAt] = useState(false);
+    const [isFocused, setIsFocused] = useState(false);
+    const held = isPointedAt || isFocused;
     const id = news?.id;
-    useEffect(() => setHeld(false), [id]);
     useEffect(() => {
         if (id === undefined || held) return undefined;
         const timer = setTimeout(quiet, NEWS_MS);
@@ -94,11 +95,11 @@ export const ReaderMarkerStrip = ({
         <div
             data-reader-marker-strip=""
             data-reader-keep-active=""
-            onPointerEnter={() => setHeld(true)}
-            onPointerLeave={() => setHeld(false)}
-            onFocus={() => setHeld(true)}
+            onPointerEnter={() => setIsPointedAt(true)}
+            onPointerLeave={() => setIsPointedAt(false)}
+            onFocus={() => setIsFocused(true)}
             onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false);
+                if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
             }}
             className={`flex items-center gap-1 ps-3 text-sm fl-text-text ${
                 floating
@@ -117,6 +118,8 @@ export const ReaderMarkerStrip = ({
                     key={label}
                     type="button"
                     onClick={() => {
+                        // The browser says nothing when a focused button is taken away.
+                        setIsFocused(false);
                         onClick();
                         onLeave();
                     }}

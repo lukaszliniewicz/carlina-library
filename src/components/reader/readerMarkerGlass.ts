@@ -12,6 +12,13 @@ export interface MarkerPage extends BoxPage {
     select: (words: number[]) => ReaderTextSelectionState | null;
 }
 
+/** Keys that are held down go along: with them a click means something else. */
+export interface MarkerTap extends Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'> {
+    x: number;
+    y: number;
+    pointerType: string;
+}
+
 export interface MarkerSource {
     /** The page as it stands now, or why there is nothing to mark on it. */
     read: () => MarkerPage | 'loading' | 'no-text';
@@ -19,7 +26,7 @@ export interface MarkerSource {
     mark: (words: number[], page: MarkerPage) => Promise<unknown>;
     /** A box in which there is no text. */
     miss: (why: 'loading' | 'no-text' | 'beside') => void;
-    tap: (event: { x: number; y: number; pointerType: string }) => void;
+    tap: (event: MarkerTap) => void;
 }
 
 export interface MarkerGlass {
@@ -212,7 +219,8 @@ export const createMarkerGlass = (glass: HTMLElement, source: MarkerSource): Mar
     const click = (event: MouseEvent) => {
         const tap = tapped;
         tapped = null;
-        if (tap) source.tap({ x: event.clientX, y: event.clientY, ...tap });
+        const { clientX: x, clientY: y, ctrlKey, metaKey, shiftKey, altKey } = event;
+        if (tap) source.tap({ x, y, ctrlKey, metaKey, shiftKey, altKey, ...tap });
     };
 
     // The browser would take a fast box for the start of scrolling, and the next tap for the end of it, without a click.

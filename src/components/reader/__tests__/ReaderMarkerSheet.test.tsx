@@ -13,9 +13,9 @@ let saved: Element | null;
 const givePointerEvents = (view: Window & typeof globalThis) =>
     Reflect.set(view, 'PointerEvent', class extends view.MouseEvent {});
 
-const tap = (x: number, y: number, pointerType = 'touch') => {
+const tap = (x: number, y: number, pointerType = 'touch', keys: MouseEventInit = {}) => {
     for (const type of ['pointerdown', 'pointerup', 'click']) {
-        const event = new MouseEvent(type, { clientX: x, clientY: y, bubbles: true });
+        const event = new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, ...keys });
         Object.defineProperties(event, {
             pointerId: { value: 1 },
             pointerType: { value: pointerType },
@@ -68,6 +68,16 @@ test('a tap reaches what lies beneath, as a press and a click', () => {
         ['pointerdown', 30, 40],
         ['click', 30, 40],
     ]);
+});
+
+test('keys that are held down go along', () => {
+    const page = document.createElement('p');
+    host.append(page);
+    const heard: boolean[] = [];
+    page.addEventListener('click', ({ ctrlKey, shiftKey }) => heard.push(ctrlKey, shiftKey));
+    under(page);
+    tap(30, 40, 'mouse', { ctrlKey: true });
+    expect(heard).toEqual([true, false]);
 });
 
 test('inside a frame it has the places of the frame, and events of its window', () => {

@@ -674,6 +674,9 @@ const ReaderView = () => {
     );
     const focusStage = () => readerStageRef.current?.focus({ preventScroll: true });
     const toggleMarker = () => {
+        // The press has already asked what is to become of the note. Without an answer it stays.
+        if (isSelectionComposerOpen && getReaderNotePlainText(selectionAnnotationNote).trim())
+            return;
         if (pendingTextSelection) handleCancelPendingTextSelection();
         setShowCentreHint(false);
         marker.toggle();

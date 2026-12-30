@@ -182,6 +182,8 @@ const createOutbox = (first: OutboxContext, key: string, forget: () => void) => 
         return admitReaderAnnotation(row, { userId, itemId, versionId, format });
     };
 
+    /** How often the connection has come back. */
+    let returns = 0;
     const send = async (mark: string, entry: Entry): Promise<'saved' | 'waiting' | 'refused'> => {
         // Signed out, or somebody else: it waits for its own person.
         if (!isReaderProgressSessionCurrent(context.userId, context.nonce)) {
@@ -190,6 +192,7 @@ const createOutbox = (first: OutboxContext, key: string, forget: () => void) => 
             return entry.state;
         }
         entry.state = 'sending';
+        const returnsBefore = returns;
         tell();
         try {
             const saved = (entry.inDoubt && (await find(mark))) || (await post(entry));
@@ -206,7 +209,10 @@ const createOutbox = (first: OutboxContext, key: string, forget: () => void) => 
             entry.inDoubt ||= refusal === null;
             entry.reason = refusal ?? '';
             tell();
-            return entry.state;
+            const outcome = entry.state;
+            // The connection came back while this one was on its way in vain, and nobody would say so again.
+            if (outcome === 'waiting' && returns !== returnsBefore) void flush();
+            return outcome;
         }
     };
 
@@ -221,7 +227,10 @@ const createOutbox = (first: OutboxContext, key: string, forget: () => void) => 
         // One that is new and still empty waits for its reader.
         if (hasSent) leaveWhenEmpty();
     };
-    const online = () => void flush();
+    const online = () => {
+        returns += 1;
+        void flush();
+    };
     window.addEventListener('online', online);
     const leaveWhenEmpty = () => {
         if (entries.size || listeners.size) return;

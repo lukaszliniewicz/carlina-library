@@ -190,6 +190,13 @@ test('the message goes after a while, and waits for a finger that rests on it', 
     act(() => host.querySelector('button')?.focus());
     act(() => jest.advanceTimersByTime(20_000));
     expect(text()).toContain('There is no text in this box');
+    // The pointer passes by, and the keyboard is still there.
+    act(() => {
+        for (const name of ['pointerover', 'pointerout'])
+            host.querySelector('button')?.dispatchEvent(new MouseEvent(name, { bubbles: true }));
+    });
+    act(() => jest.advanceTimersByTime(20_000));
+    expect(text()).toContain('There is no text in this box');
     act(() => host.querySelector('button')?.blur());
     act(() => jest.advanceTimersByTime(8_000));
     expect(text()).toContain('Draw a box over a passage');

@@ -96,7 +96,7 @@ export const readEpubMarkerPage = (
     let isVertical = false;
     let sentences = 0;
 
-    for (const contents of chapters) {
+    for (const [chapter, contents] of chapters.entries()) {
         const doc = contents.document;
         const view = doc?.defaultView;
         const frame = view?.frameElement?.getBoundingClientRect();
@@ -189,6 +189,7 @@ export const readEpubMarkerPage = (
                     sentence: sentences + unit.sentence,
                     text: text.slice(unit.start, unit.end).replace(/\s+/g, ' '),
                     joinsPrevious: unit.start === previousEnd,
+                    chapter,
                     contents,
                     start,
                     end,
@@ -209,11 +210,7 @@ export const readEpubMarkerPage = (
         select: (chosen) => {
             const first = words[chosen[0] ?? -1];
             if (!first) return null;
-            // Two chapters may share a spread, and a place lies in one of them.
-            const meant = chosen.flatMap((index) => {
-                const word = words[index];
-                return word?.contents === first.contents ? [word] : [];
-            });
+            const meant = chosen.flatMap((index) => words[index] ?? []);
             const last = meant.at(-1) ?? first;
             const range = first.start[0].ownerDocument.createRange();
             range.setStart(...first.start);
