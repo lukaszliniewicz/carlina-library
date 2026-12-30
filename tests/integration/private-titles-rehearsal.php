@@ -972,7 +972,7 @@ foreach ( array( 'closed' => 'members_only', 'open' => 'public' ) as $mode => $v
 	$anna_item = static fn( array $fields ): array => $anna->ok( 'POST', '/items', $fields + array( 'type_term_id' => $type_id, 'access_level' => 'default' ), 201 );
 
 	// A file of her own, sent as the form sends it. Whoever only reads sends none, and nobody uses what another has sent.
-	$sent = wp_tempnam( 'own.pdf' );
+	$sent = (string) tempnam( sys_get_temp_dir(), 'own' );
 	file_put_contents( $sent, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n" );
 	$form = array( 'file' => new CURLFile( $sent, 'application/pdf', $markers['filename'] ) );
 	leak_assert( 403 === $browsers['cleo']->rest( 'POST', '/uploads/file', $form )[0], 'whoever only reads uploads nothing' );
