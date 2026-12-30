@@ -26010,3 +26010,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-upload-storage.php:411
 msgid "There are files here that this library does not know, perhaps those of another one. Give a folder of its own, so that neither can delete the files of the other."
 msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:131
+msgid "The Nextcloud"
+msgstr ""
