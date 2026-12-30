@@ -400,7 +400,12 @@ export const ReaderNoteComposer = ({
             ) : (
                 <div
                     ref={waitingRef}
+                    // Already a text field for the keys of the reader, so that an arrow turns no page.
+                    role="textbox"
                     tabIndex={-1}
+                    aria-multiline="true"
+                    aria-readonly="true"
+                    aria-label={ariaLabel}
                     aria-busy="true"
                     onFocus={() => setWentOn(false)}
                     onBlur={(event) => setWentOn(!!event.relatedTarget)}

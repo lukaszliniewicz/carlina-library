@@ -24,7 +24,12 @@ const ReaderNotePlainField = forwardRef<ReaderNoteFieldHandle, ReaderNoteFieldPr
                 const field = fieldRef.current;
                 if (!field) return;
                 const at = field.selectionEnd;
-                const piece = spokenPiece(value.slice(0, at), value.slice(at), spoken);
+                // The stars of bold and italic words are here, and are no part of the words.
+                const piece = spokenPiece(
+                    value.slice(0, at).replace(/\*+$/, ''),
+                    value.slice(at).replace(/^\*+/, ''),
+                    spoken,
+                );
                 onChange(`${value.slice(0, at)}${piece.text}${value.slice(at)}`);
                 window.requestAnimationFrame(() =>
                     field.setSelectionRange(at + piece.cursor, at + piece.cursor),

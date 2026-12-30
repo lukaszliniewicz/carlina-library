@@ -215,7 +215,7 @@ export const isSameReaderNote = (some: string, other: string): boolean =>
     some === other ||
     writeReaderNote(readReaderNote(some)) === writeReaderNote(readReaderNote(other));
 
-/** The words alone, for lists, searches and the clipboard. */
+/** The words alone, with every space that is there, for the clipboard. */
 export const readerNoteLinesToPlainText = (lines: ReaderNoteLine[]): string =>
     lines
         .map(({ kind, runs, number }) => {
@@ -223,11 +223,11 @@ export const readerNoteLinesToPlainText = (lines: ReaderNoteLine[]): string =>
             if (kind === 'bullet') return `• ${words}`;
             return kind === 'number' ? `${number ?? 1}. ${words}` : words;
         })
-        .join('\n')
-        .trim();
+        .join('\n');
 
+/** The words alone, for lists and searches. */
 export const getReaderNotePlainText = (value?: string | null): string =>
-    readerNoteLinesToPlainText(readReaderNote(value));
+    readerNoteLinesToPlainText(readReaderNote(value)).trim();
 
 /** How far a line of a list stands in, in characters. */
 export const readerNoteIndent = (indent?: string): number =>

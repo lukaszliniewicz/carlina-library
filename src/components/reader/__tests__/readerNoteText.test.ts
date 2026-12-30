@@ -9,6 +9,7 @@ import {
 import {
     getReaderNotePlainText,
     isSameReaderNote,
+    readerNoteLinesToPlainText,
     readReaderNote,
     writeReaderNote,
     type ReaderNoteLine,
@@ -66,6 +67,14 @@ describe('the text of a note', () => {
         ]);
         expect(looks(writeReaderNote(readReaderNote(wild)))).toEqual(looks(wild));
         expect(looks('**a\\**')).toEqual([[['a\\', 'b']]]);
+    });
+
+    test('copies a part of a line with the spaces at its ends', () => {
+        const part = [
+            { kind: 'text' as const, runs: [{ text: ' one ', bold: true, italic: false }] },
+        ];
+        expect(readerNoteLinesToPlainText(part)).toBe(' one ');
+        expect(getReaderNotePlainText(' **one** ')).toBe('one');
     });
 
     test('leaves stars that do not pair up as they are', () => {
