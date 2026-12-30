@@ -87,19 +87,23 @@ The next steps, roughly in order:
    proven on large libraries. Since 1.7.198 everything found can be added and
    published in one go, the library can be looked at by its folders, and a
    folder can be made a collection. Since 1.7.199 DjVu, MOBI and AZW3 files are
-   taken too, and since 1.7.200 they can be read in the browser.
+   taken too, and since 1.7.200 they can be read in the browser. Since 1.7.201 a
+   whole folder can be uploaded from a computer, a folder in Google Drive can be
+   a source, and assistants can send files.
 2. **Moving a catalogue.** Reading apps can use the Library, and lists of books
    exported by other programs can be imported; the import is experimental.
 3. **Storage.** Administrators can see every stored file and what uses it, keep
-   files in an S3 bucket or a Nextcloud, move them between the server, Google
-   Drive and that place, copy the files of a source into the Library, and delete
-   what nothing uses. This came with 1.7.192.
+   files in an S3 bucket, move them between the server, Google Drive and that
+   place, copy the files of a source into the Library, and delete what nothing
+   uses. This came with 1.7.192. Since 1.7.201 that place can be a Nextcloud or
+   another WebDAV server.
 4. **A deeper catalogue.** Papers and chapters in the search, with a page for
    everybody a table of contents names; a record of where each file came from;
    new issues of a periodical that start with what they share; and Library
    Doctor, which lists what is broken, odd or missing. This came with 1.7.193.
    Since 1.7.198 the page of an item shows where its details and its cover came
-   from, and can look them up again.
+   from, and can look them up again, and since 1.7.201 authors can get a
+   photograph and a few lines from Wikimedia.
 5. **Derived editions.** EPUBs made from scans, audiobooks and translated
    editions, produced by external tools and brought back with a record of how
    they were made. An EPUB made from a PDF and an audiobook made from a text
@@ -117,7 +121,8 @@ The next steps, roughly in order:
    invitations, and comments that can wait for approval or be off. This came
    with 1.7.195. Since 1.7.197 each person can be limited to chosen collections
    and categories, and since 1.7.200 the accounts of a small library are looked
-   after in the library.
+   after in the library. Since 1.7.201 the people of a family or a household can
+   each keep books of their own in one library.
 8. **Assistants on WordPress's own foundations.** Moving the MCP server onto
    the WordPress Abilities API, if a trial shows it works as well.
 

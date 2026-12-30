@@ -456,6 +456,9 @@ function filecmd_bootstrap(): array {
 		wp_install( 'Free Library File Command Rehearsal', 'filecmd_admin', 'filecmd-admin@example.invalid', true, '', 'fixture-admin-password' );
 	}
 	if ( ! class_exists( 'Free_Library_Database' ) ) require_once '/fixtures/free-library/free-library.php';
+	// As long as WordPress is being installed it asks the database for an option every time, and the cases count and
+	// break single questions. Books of one's own are switched off here, and have rehearsals of their own.
+	add_filter( 'pre_option_free_library_own_works', static fn(): string => 'off' );
 	global $wpdb;
 	if ( '1' !== (string) getenv( 'FILECMD_REHEARSAL_WORKER' ) ) {
 		$migration = Free_Library_Migration::run_result( Free_Library_Migration::SEED_MODE_PRESERVE_EXISTING );
