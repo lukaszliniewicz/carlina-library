@@ -264,7 +264,8 @@ function leak_without_echo( string $raw, array $query ): string {
 		$raw  = preg_replace( '/[?&]' . $key . '=' . $word . '(?![A-Za-z0-9_-])/i', '', $raw ) ?? $raw;
 		$raw  = preg_replace( '/name=["\']' . $key . '["\'][^>]{0,120}value=["\']' . $word . '["\']/i', '', $raw ) ?? $raw;
 		if ( in_array( $name, array( 's', 'search', 'q', 'query', 'term' ), true ) ) {
-			// WordPress repeats the search phrase in the page title and the feed title.
+			// WordPress repeats the search phrase in the address of its feed, the page title and the feed title.
+			$raw = preg_replace( '#/search/' . preg_quote( rawurlencode( $value ), '#' ) . '(?=[/"\'?])#i', '', $raw ) ?? $raw;
 			$raw = preg_replace( '/Search Results for (?:&#8220;|"|\')?' . $word . '(?:&#8221;|"|\')?/i', '', $raw ) ?? $raw;
 		}
 	}
