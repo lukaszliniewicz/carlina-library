@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 import { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import { openDjvu, type DjvuDocumentProxy, type DjvuWorkerLike } from '../djvuDocument';
+import { openDjvu, type DjvuDocumentProxy, type DjvuWorkerLike } from '../openDjvu';
 import type { DjvuWorkerRequest, DjvuWorkerResponse } from '../djvu.worker';
 
 if (typeof globalThis.ReadableStream === 'undefined') {

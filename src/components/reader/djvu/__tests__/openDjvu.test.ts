@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from '@jest/globals';
-import { openDjvu } from '../djvuDocument';
+import { openDjvu } from '../openDjvu';
 import { readReaderPayload, ReaderPayloadError } from '../../readerPayload';
 import { readerPayload } from '../../__fixtures__/readerState';
 import { bytes, canvasAndContext, FakeWorker, flush, openBook } from '../__fixtures__/fakeWorker';
