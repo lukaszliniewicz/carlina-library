@@ -164,6 +164,7 @@ export async function sendFolder({
     wait?: (milliseconds: number) => Promise<void>;
 }): Promise<string[]> {
     const { files: there, maximum_piece_bytes: most } = await client.uploaded(sourceId);
+    signal.throwIfAborted();
     const sizes = new Map(there.map(({ path, size }) => [path, size]));
     const isThere = ({ path, file }: PickedFile) => sizes.get(path) === file.size;
     const waiting = files.filter((each) => !isThere(each));

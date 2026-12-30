@@ -718,6 +718,16 @@ source_service_assert(array() === array_filter($copying->asked, static fn(string
 $sender->keep_uploaded();
 source_service_assert(array("start {$sent} 7 and clear") === array_values(array_filter($copying->asked, static fn(string $asked): bool => str_starts_with($asked, 'start'))), 'An uploaded one is, as whoever sent it.');
 source_service_assert('upload_in_use' === $code($sender->remove(7, $sent, 15)) && is_dir($temp . '/private/uploaded-folders/' . $registry->sources[$sent]['configuration']['folder']), 'While works read their files there, it cannot be removed.');
+$registry->down = $sent;
+$leaving->folder = $registry->sources[$sent]['configuration']['folder'];
+source_service_assert('upload_in_use' === $code($sender->remove(7, $sent, 15)) && array() === $leaving->marked, 'Nor when its settings cannot be read, for the files that works read lie in an uploaded folder.');
+$leaving->folder = null;
+source_service_assert('sources_unreadable' === $code($sender->remove(7, $sent, 15)) && array() === $leaving->marked, 'Nor when nobody can say where they lie.');
+$registry->down = $other;
+$leaving->folder = 'Music';
+source_service_assert('ok' === $sender->remove(7, $other, 15)['state'], 'A folder of the server is no uploaded one, and its source can go.');
+$registry->down = '';
+$other = $sender->add(7, 'library', 'Music', 'Music')['source_id'];
 $leaving->counts['published'] = $leaving->counts['others'] = 0;
 $left_over = $uploads->make(7, 1, 1)['id'];
 touch($temp . '/private/uploaded-folders/' . $left_over, 1);

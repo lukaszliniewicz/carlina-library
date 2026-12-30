@@ -256,7 +256,10 @@ describe('the screen', () => {
     let host: HTMLDivElement;
     let root: Root;
     const leaveGuard: { current: (() => Promise<boolean>) | null } = { current: null };
-    const settle = () => act(() => new Promise((done) => window.setTimeout(done, 20)));
+    const settle = () =>
+        act(async () => {
+            for (let turn = 0; turn < 40; turn += 1) await Promise.resolve();
+        });
     const show = async () => {
         await act(async () =>
             root.render(
@@ -416,6 +419,29 @@ describe('the screen', () => {
         await press('Stop');
         expect(host.querySelector('h2')).toBeNull();
         expect(leaveGuard.current).toBeNull();
+    });
+
+    test('whoever stops at the last file does not finish the upload', async () => {
+        const calls: string[] = [];
+        const answer = takes([]);
+        let arrive: ((answer: Answer) => void) | undefined;
+        mockAnswer = (call) => {
+            calls.push(`${call.method} ${call.path}`);
+            return call.method === 'PUT'
+                ? new Promise<Answer>((resolve) => {
+                      arrive = resolve;
+                  })
+                : answer(call);
+        };
+        await show();
+        await press('Upload a folder');
+        await choose([file('Sagas/one.epub')]);
+        await press('Upload 1 file');
+        await press('Stop');
+        const before = calls.length;
+        await act(async () => arrive?.({ data: { received: 4, complete: true } }));
+        await settle();
+        expect(calls.slice(before).filter((call) => call.startsWith('POST'))).toEqual([]);
     });
 
     test('a refusal is told, and trying again does not begin a second source', async () => {

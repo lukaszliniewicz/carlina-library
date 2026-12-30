@@ -709,9 +709,10 @@ class Free_Library {
 	/**
 	 * Remove the existing recurring triggers during deactivation.
 	 *
+	 * @param bool $everywhere Whether it is switched off for all sites of a network.
 	 * @return void
 	 */
-	public function deactivate(): void {
+	public function deactivate( $everywhere = false ): void {
 		Free_Library_Cover_Derivatives::clear_scheduled_jobs();
 		Free_Library_Periodical_Cover_Collage::clear_scheduled_jobs();
 		wp_clear_scheduled_hook( 'free_library_daily_gc' );
@@ -724,7 +725,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Look::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Deletion::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Moving::HOOK );
-		Free_Library_Sent_Files::switched_off();
+		Free_Library_Sent_Files::switched_off( (bool) $everywhere );
 		// The timed scans stay: each event is the setting of a source, and uninstall removes them.
 		flush_rewrite_rules();
 	}

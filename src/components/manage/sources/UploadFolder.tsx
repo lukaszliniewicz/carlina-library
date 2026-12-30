@@ -157,6 +157,7 @@ export function UploadFolder({
                 signal: stop.signal,
                 onProgress: setProgress,
             });
+            stop.signal.throwIfAborted();
             const source = await client.finishUpload(made.source_id);
             if (!stop.signal.aborted) onSent(source, refused);
         } catch (reason) {

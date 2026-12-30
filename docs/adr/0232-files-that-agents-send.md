@@ -21,13 +21,15 @@ The bytes do not belong into MCP JSON: they would pass through the model, and a 
    covers, encryption, privacy (ADR-0202) and the record of where a file came from are those of the form.
 3. **The address is the permission.** It has a key of 256 bits, of which only a hash is kept. It is good for one file of the
    announced size, for an hour at most, and never longer than the OAuth token that asked for it, which may be a matter of
-   minutes: the answer says until when (`expires_at`). With every request the account is looked at, and
-   the OAuth connection or the application password that asked for it: once that is withdrawn, nothing more is taken.
+   minutes: the answer says until when (`expires_at`). With every request the Library looks at the account, at whether it
+   may still upload, and at the OAuth connection or the application password that asked for the address: once one of them
+   is withdrawn, nothing more is taken.
 4. **Whole or in pieces.** A request holds at most 8 MB, or what the server takes if that is less, since WordPress holds it
    in memory. A larger file comes in pieces with `Content-Range`. After a break the library says how much it has.
 5. **Asking again is safe.** Storing in a bucket or a Nextcloud can take longer than somebody in between waits. The answer is
    kept as long as the address is good, and the same request gets it again. If the place did not answer, storing is tried
-   again without sending the file a second time.
+   again without sending the file a second time. Should the first try have stored it all the same, there are two copies, as
+   when somebody uploads twice with the form. The daily cleaning deletes the one of which no item is made.
 6. **What waits lies in the private folder,** one file and one note for each address, and is deleted a minute after the
    address is over, or when the Library is switched off. At most 20 files wait for one person. An address is given if the
    disk has room for the file twice and for all that others have announced, and 128 MB always stay free.

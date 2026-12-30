@@ -56,14 +56,24 @@ final class Free_Library_Sent_Files {
 	private $upload;
 
 	/**
+	 * Says whether the current user may upload files, as the form asks.
+	 *
+	 * @var callable():bool
+	 */
+	private $may_send;
+
+	/**
 	 * Capture the ports.
 	 *
 	 * @param object|null   $storage Storage with protected_folder(); null composes the local storage.
 	 * @param callable|null $upload  Takes the path, the name, the most bytes and whether to choose a cover; null is the ordinary upload.
+	 * @param callable|null $may     Says whether the current user may upload; null asks the ordinary upload.
 	 */
-	public function __construct( ?object $storage = null, ?callable $upload = null ) {
-		$this->storage = $storage;
-		$this->upload  = $upload ?? static fn( string $path, string $name, int $limit, bool $cover ) => ( new Free_Library_REST_Uploads_Controller() )->stage_sent_file( $path, $name, $limit, $cover );
+	public function __construct( ?object $storage = null, ?callable $upload = null, ?callable $may = null ) {
+		$this->storage  = $storage;
+		$this->may_send = $may ?? static fn(): bool => ( new Free_Library_REST_Uploads_Controller() )->may_send_files();
+
+		$this->upload = $upload ?? static fn( string $path, string $name, int $limit, bool $cover ) => ( new Free_Library_REST_Uploads_Controller() )->stage_sent_file( $path, $name, $limit, $cover );
 	}
 
 	/**
@@ -134,7 +144,8 @@ final class Free_Library_Sent_Files {
 	}
 
 	/**
-	 * Whether a request may go on: the address is good, and so is what the caller was known by when it was made.
+	 * Whether a request may go on: the address is good, so is what the caller was known by when it was made, and the person
+	 * may still upload.
 	 *
 	 * @param string $id  Id of the address.
 	 * @param string $key Its key.
@@ -146,7 +157,7 @@ final class Free_Library_Sent_Files {
 		if ( null === $note || ! hash_equals( $note['key'], hash( 'sha256', $key ) ) || $note['expires'] <= time() ) {
 			return self::error( 'gone' );
 		}
-		return self::still_known( $note['user'], $note['proof'] ) ? $note : self::error( 'refused' );
+		return self::still_known( $note['user'], $note['proof'] ) && self::as_person( $note['user'], $this->may_send ) ? $note : self::error( 'refused' );
 	}
 
 	/**
@@ -204,10 +215,44 @@ final class Free_Library_Sent_Files {
 		}
 	}
 
-	/** The Library is switched off: nothing that waits will be asked for, and nobody would clean up. */
-	public static function switched_off(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-		( new self() )->sweep( true );
+	/**
+	 * The Library is switched off: nothing that waits will be asked for, and nobody would clean up.
+	 *
+	 * @param bool $everywhere Whether that is so for all sites of a network.
+	 */
+	public static function switched_off( bool $everywhere = false ): void {
+		$sites = $everywhere && is_multisite() ? get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		) : array( null );
+		foreach ( $sites as $site ) {
+			if ( null !== $site ) {
+				switch_to_blog( $site );
+			}
+			wp_clear_scheduled_hook( self::HOOK );
+			( new self() )->sweep( true );
+			if ( null !== $site ) {
+				restore_current_blog();
+			}
+		}
+	}
+
+	/**
+	 * Do something as a person, and then be who one was.
+	 *
+	 * @param int      $user Person.
+	 * @param callable $work What to do.
+	 */
+	private static function as_person( int $user, callable $work ): mixed {
+		$before = get_current_user_id();
+		wp_set_current_user( $user );
+		try {
+			return $work();
+		} finally {
+			wp_set_current_user( $before );
+		}
 	}
 
 	/**
@@ -310,13 +355,7 @@ final class Free_Library_Sent_Files {
 			ftruncate( $handle, 0 );
 			return self::error( 'differs' );
 		}
-		$before = get_current_user_id();
-		wp_set_current_user( $note['user'] );
-		try {
-			$answer = Free_Library_Origins::by_agent( fn() => ( $this->upload )( $path . '.part', $note['name'], self::most(), $note['cover'] ) );
-		} finally {
-			wp_set_current_user( $before );
-		}
+		$answer = self::as_person( $note['user'], fn() => Free_Library_Origins::by_agent( fn() => ( $this->upload )( $path . '.part', $note['name'], self::most(), $note['cover'] ) ) );
 		if ( is_wp_error( $answer ) ) {
 			$data = $answer->get_error_data();
 			if ( (int) ( is_array( $data ) ? ( $data['status'] ?? 500 ) : 500 ) < 500 ) {

@@ -178,6 +178,23 @@ final class Free_Library_Source_Removal_Store {
 	}
 
 	/**
+	 * The first folder on the way to a file that an item reads where it lies in a source.
+	 *
+	 * An uploaded folder is known by it when the settings of its source are damaged.
+	 *
+	 * @param string $source_uuid Source uuid.
+	 * @return string|null Empty when no item reads a file there, null when it cannot be read.
+	 */
+	public function folder_that_is_read( string $source_uuid ): ?string {
+		$tables = $this->tables();
+		$row    = null === $tables ? false : $this->row( "SELECT o.locator_ref FROM {$tables['links']} l INNER JOIN {$tables['sources']} s ON s.id = l.source_id INNER JOIN {$tables['objects']} o ON o.id = l.source_object_id WHERE s.source_uuid = %s AND l.link_mode = 'in_place' LIMIT 1", array( $source_uuid ) );
+		if ( false === $row ) {
+			return null;
+		}
+		return null === $row ? '' : explode( '/', (string) $row['locator_ref'] )[0];
+	}
+
+	/**
 	 * The settings of a source, also while it is being removed.
 	 *
 	 * @param int $source_id Source.

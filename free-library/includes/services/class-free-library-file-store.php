@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Store a file, or take back what was stored just now.
  *
- * @phpstan-type StoredFile array{source_type:'local_file'|'google_drive',source_value:string,is_encrypted:bool,name:string,size:int}
+ * @phpstan-type StoredFile array{source_type:'local_file'|'google_drive',source_value:string,is_encrypted:bool,name:string,size:int,written_through?:bool}
  */
 final class Free_Library_File_Store {
 	/**
@@ -85,7 +85,8 @@ final class Free_Library_File_Store {
 	 * @param bool   $private     Whether only the Library may hand it out.
 	 * @param string $provider    `auto` for the setting for uploads, `google_drive`, `bucket` or `local`.
 	 * @param bool   $keep_failed Whether an encrypted temporary file stays when storing fails, for an upload to be looked into.
-	 * @param bool   $compare     Whether a copy elsewhere is read back, because the original may go for its sake.
+	 * @param bool   $compare     Whether the original may go for the sake of this copy: one elsewhere is read back, and one on
+	 *                            the server is written through to the disk. `written_through` says whether that was confirmed.
 	 * @return array<string,mixed>|WP_Error The stored file, or why it was not stored.
 	 * @phpstan-return StoredFile|WP_Error
 	 */
@@ -152,7 +153,7 @@ final class Free_Library_File_Store {
 			'is_encrypted' => null !== $temporary,
 			'name'         => $name,
 			'size'         => $size,
-		);
+		) + ( $drive || ! $compare ? array() : array( 'written_through' => ( new Free_Library_Local_Storage() )->write_through( $stored ) ) );
 	}
 
 	/**

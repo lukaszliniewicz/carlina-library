@@ -71,6 +71,15 @@ $GLOBALS['events']   = array();
 $GLOBALS['switched'] = true;
 function is_multisite(): bool { return $GLOBALS['site'] > 0; }
 function get_current_blog_id(): int { return $GLOBALS['site']; }
+function get_sites( array $asked ): array {
+	same( array( 'fields' => 'ids', 'number' => 0 ), $asked, 'All sites of the network.' );
+	return array( 1, 2 );
+}
+function switch_to_blog( int $site ): void {
+	$GLOBALS['before'] = $GLOBALS['site'];
+	$GLOBALS['site']   = $site;
+}
+function restore_current_blog(): void { $GLOBALS['site'] = $GLOBALS['before']; }
 function wp_is_application_passwords_available_for_user( int $user ): bool { return $GLOBALS['switched']; }
 function wp_next_scheduled( string $hook ): int|false { return array() === $GLOBALS['events'] ? false : min( $GLOBALS['events'] ); }
 function wp_schedule_single_event( int $time, string $hook ): bool {
@@ -114,11 +123,15 @@ $storage = new class( $root ) {
 Free_Library_Local_Storage::$folders = $storage;
 $uploads = array();
 $answer  = null;
+$may     = array( 7, 8 );
 $service = new Free_Library_Sent_Files(
 	$storage,
 	static function ( string $path, string $name, int $limit, bool $cover ) use ( &$uploads, &$answer ) {
 		$uploads[] = array( file_get_contents( $path ), $name, $limit, $cover, get_current_user_id(), Free_Library_Origins::$agent );
 		return $answer ?? array( 'file_id' => 40 + count( $uploads ), 'original_filename' => $name );
+	},
+	static function () use ( &$may ): bool {
+		return in_array( get_current_user_id(), $may, true );
 	}
 );
 $open    = static function ( string $bytes, string $name = 'On rivers.pdf', array $more = array() ) use ( $service ): array {
@@ -223,7 +236,11 @@ Free_Library_MCP_Connect_Adapter::$eligible = array( 8 );
 same( array( 403, 'free_library_sent_file_refused' ), $send( $place, '', $text ), 'Or the account.' );
 same( array( 'free_library_sent_file_refused', 403 ), $open( $text ), 'Such an account gets no address.' );
 Free_Library_MCP_Connect_Adapter::$eligible = array( 7, 8 );
-$GLOBALS['password']                      = null;
+$may                                      = array( 8 );
+same( array( 403, 'free_library_sent_file_refused' ), $send( $place, '', $text ), 'Or whoever may not upload any more.' );
+same( 0, $GLOBALS['user'], 'Nobody stays signed in after that either.' );
+$may                 = array( 7, 8 );
+$GLOBALS['password'] = null;
 same( array( 'free_library_sent_file_refused', 403 ), $open( $text ), 'Nor does a browser, which has a form.' );
 Free_Library_OAuth_Context::$current = array( 'id' => 'grant', 'exp' => time() + 600, 'binding' => str_repeat( 'b', 64 ) );
 $place                               = $open( $text );
@@ -284,5 +301,12 @@ same( 32, strlen( $open( $text, 'a.pdf', array( 'user' => 8 ) )[0] ), 'Somebody 
 // The Library is switched off.
 Free_Library_Sent_Files::switched_off();
 same( array( array( 'keep.txt' ), array() ), array( array_values( array_diff( $files(), array( '2' ) ) ), $GLOBALS['events'] ), 'Nothing is left behind.' );
+$GLOBALS['site'] = 2;
+same( 32, strlen( $open( $text )[0] ), 'Another site of the network has an address.' );
+$GLOBALS['site'] = 1;
+Free_Library_Sent_Files::switched_off();
+same( true, array() !== glob( $root . '/sent-files/2/*' ), 'One site switches the Library off for itself.' );
+Free_Library_Sent_Files::switched_off( true );
+same( array( array(), 1 ), array( glob( $root . '/sent-files/2/*' ), $GLOBALS['site'] ), 'The network does it for all.' );
 
 echo "Sent files: {$assertions} assertions passed.\n";

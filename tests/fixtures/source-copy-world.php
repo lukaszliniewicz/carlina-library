@@ -347,6 +347,8 @@ final class Copy_File_Store {
 	public int $discarded = 0;
 	public string $to     = 'server';
 	public ?WP_Error $refuse = null;
+	/** Whether the disk confirms what is written; null when it is not asked. */
+	public ?bool $written = null;
 	/** @var callable|null Runs once the file is stored, before anything names it. */
 	public $after_put = null;
 	private int $next    = 0;
@@ -379,7 +381,7 @@ final class Copy_File_Store {
 			'is_encrypted' => $encrypted,
 			'name'         => $name . ( $encrypted ? '.enc' : '' ),
 			'size'         => strlen( $content ),
-		);
+		) + ( null === $this->written ? array() : array( 'written_through' => $this->written ) );
 	}
 
 	public function discard( array $stored ): bool {

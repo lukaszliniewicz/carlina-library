@@ -155,13 +155,15 @@ export function RemoveSource({
             return false;
         }
     }, [client, id]);
+    useEffect(() => heading.current?.focus(), []);
+    /** Fewer works read the files here once they are copied, so the numbers are read again then. */
+    const copying = source.copying?.state;
     useEffect(() => {
-        heading.current?.focus();
         void read();
         return () => {
             latest.current += 1;
         };
-    }, [read]);
+    }, [read, copying]);
 
     const stay = removal ? removal.published + removal.others : 0;
     // An import takes no file with it, so there is nothing to be sure of.

@@ -1189,13 +1189,24 @@ final class Free_Library_Source_Service {
 		if ( $counts['published'] + $counts['others'] !== $stay ) {
 			return self::error( 'removal_changed' );
 		}
-		if ( $stay > 0 && null !== Free_Library_Uploaded_Folders::of( $read['configuration'] ) ) {
-			// The files go with the folder at the end of the removal job, and there may be no others.
-			return self::error( 'upload_in_use' );
-		}
 		$store = $this->removal_store();
 		if ( null === $store ) {
 			return self::error( 'sources_unreadable' );
+		}
+		if ( $stay > 0 && 'local_mount' === $source['source_type'] ) {
+			$folder = Free_Library_Uploaded_Folders::of( $read['configuration'] );
+			if ( null === $read['configuration'] ) {
+				// Damaged settings do not say whose folder it is, but the files that works read do.
+				$folder = $store->folder_that_is_read( $source_id );
+				if ( null === $folder ) {
+					return self::error( 'sources_unreadable' );
+				}
+				$folder = $this->uploaded_folders()->may_be_one( $folder ) ? $folder : null;
+			}
+			if ( null !== $folder ) {
+				// The files go with the folder at the end of the removal job, and there may be no others.
+				return self::error( 'upload_in_use' );
+			}
 		}
 		// Read before the mark forgets it.
 		$account = $this->app_password( $source_id, $source, $read['configuration'] );

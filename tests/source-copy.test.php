@@ -58,6 +58,14 @@ copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && 1 === count( $w->f
 
 copy_check( array( $w->link( 1 )['link_uuid'] ) === $w->files->let_go && is_file( $w->path( 1 ) ), 'the file at the source is never touched' );
 
+foreach ( array( true, false ) as $written ) {
+	$w                      = new Copy_World();
+	$w->files_kept->written = $written;
+	$w->source();
+	$w->file( 1 );
+	copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && $written === ( array() !== $w->files->let_go ), $written ? 'what is on the disk lets the original go' : 'what the disk does not confirm is copied, and the original stays' );
+}
+
 // Only the original of a folder that was uploaded goes, once nothing reads it there (ADR-0233).
 foreach ( array( 'uploaded' => false, 'read twice' => true, 'another folder' => true ) as $case => $stays ) {
 	$w       = new Copy_World();

@@ -260,6 +260,27 @@ test('numbers that cannot be read stop the removal and can be asked for again', 
     expect(removed()).toEqual([]);
 });
 
+test('numbers are read again when copying the files ends meanwhile', async () => {
+    jest.useFakeTimers();
+    const here = { open: false, files: 3, bytes: 9, here: null };
+    let shown = source({
+        upload: here,
+        copying: { state: 'copying', files: 3, reason: null },
+    });
+    let numbers = removal({ published: 3 });
+    mockAnswer = ({ path }) => ({ data: path.endsWith('/removal') ? numbers : list([shown]) });
+    await show();
+    await press('Remove: Fiction shelf');
+    expect(button('Remove this source')?.disabled).toBe(true);
+    shown = source({ upload: here });
+    numbers = removal();
+    await act(async () => {
+        jest.advanceTimersByTime(5000);
+    });
+    await settle();
+    expect(button('Remove this source')?.disabled).toBe(false);
+});
+
 test('a password that the Nextcloud did not take back is told', async () => {
     mockAnswer = answering(source(nextcloud), removal(), {
         data: { source: source({ ...nextcloud, ...leaving() }), app_password: 'left' },

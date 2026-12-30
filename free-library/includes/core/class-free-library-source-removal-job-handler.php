@@ -207,9 +207,9 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 				return $moved ? $this->enqueue_next_slice() : $this->retry_result( $failed );
 			}
 			$settings = $this->store->settings( $source['id'] );
-			$folder   = null === $settings ? null : self::uploaded_folder( $source, $settings );
+			$folder   = null === $settings ? null : $this->uploaded_folder( $source, $settings );
 			$reads    = null === $folder ? 0 : $this->store->reading_items( $source['id'] );
-			if ( null === $settings || null === $reads ) {
+			if ( null === $settings || false === $folder || null === $reads ) {
 				return $this->retry_result( 'read_failed' );
 			}
 			// Somebody began to work on a draft after the source was marked, or a work was added at that moment. The files of
@@ -265,19 +265,28 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 	/**
 	 * The uploaded folder that a source reads.
 	 *
-	 * One with damaged settings has none here. The daily sweep deletes the folder once the source is gone.
+	 * With damaged settings it is known by the files that items read. When none does, the daily sweep deletes the folder
+	 * once the source is gone.
 	 *
 	 * @param array{id:int,uuid:string,type:string,actor:int} $source   Source.
 	 * @param array<mixed>                                    $settings Its settings.
+	 * @return string|false|null False when it cannot be told now.
 	 */
-	private static function uploaded_folder( array $source, array $settings ): ?string {
+	private function uploaded_folder( array $source, array $settings ): string|false|null {
 		if ( 'local_mount' !== $source['type'] ) {
 			return null;
 		}
 		if ( ! class_exists( 'Free_Library_Uploaded_Folders', false ) ) {
 			require_once dirname( __DIR__ ) . '/services/class-free-library-uploaded-folders.php';
 		}
-		return Free_Library_Uploaded_Folders::of( $settings );
+		if ( array() !== $settings || null === $this->uploads ) {
+			return Free_Library_Uploaded_Folders::of( $settings );
+		}
+		$read = $this->store->folder_that_is_read( $source['uuid'] );
+		if ( null === $read ) {
+			return false;
+		}
+		return $this->uploads->may_be_one( $read ) ? $read : null;
 	}
 
 	/**

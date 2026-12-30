@@ -72,6 +72,10 @@ folder_check( $id === Free_Library_Uploaded_Folders::of( array( 'mount_alias' =>
 foreach ( array( null, array(), array( 'mount_alias' => 'library', 'folder' => $id ), array( 'mount_alias' => 'carlina-uploaded-folders' ), array( 'mount_alias' => 'carlina-uploaded-folders', 'folder' => '../x' ) ) as $other ) {
 	folder_check( null === Free_Library_Uploaded_Folders::of( $other ), 'and no other source is one of these', $other );
 }
+folder_check( $folders->may_be_one( $id ) && ! $folders->may_be_one( SECOND ) && ! $folders->may_be_one( 'Music' ) && ! $folders->may_be_one( '' ) && ! $folders->may_be_one( '..' ), 'its name is enough to know it' );
+Free_Library_Local_Storage::$refuses = true;
+folder_check( $folders->may_be_one( SECOND ) && ! $folders->may_be_one( 'Music' ), 'and without the private folder it may be one' );
+Free_Library_Local_Storage::$refuses = false;
 folder_check( ! $folders->close( $id ), 'an empty upload cannot be finished' );
 
 // Names: what a source can name, of formats that a scan makes something of.

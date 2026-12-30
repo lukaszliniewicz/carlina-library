@@ -153,6 +153,16 @@ final class Free_Library_Uploaded_Folders {
 	}
 
 	/**
+	 * Whether a name is that of an uploaded folder, for whoever knows no more than the name. In doubt it is.
+	 *
+	 * @param string $name First folder on the way to a file.
+	 */
+	public function may_be_one( string $name ): bool {
+		$root = $this->root();
+		return self::valid_id( $name ) && ( null === $root || is_dir( $root . '/' . $name ) );
+	}
+
+	/**
 	 * The files that are there, whole.
 	 *
 	 * @param string $id Folder.

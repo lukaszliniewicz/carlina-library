@@ -234,11 +234,7 @@ final class Free_Library_Copy_Into_Library {
 			return self::failed( $untouched ? 'not_whole' : 'changed' );
 		}
 
-		$kept = $this->keep( $version, $link, $partial, $provider, $actor );
-		if ( 'copied' === $kept['state'] ) {
-			$this->files()->let_go( $link );
-		}
-		return $kept;
+		return $this->keep( $version, $link, $partial, $provider, $actor );
 	}
 
 	/**
@@ -385,6 +381,10 @@ final class Free_Library_Copy_Into_Library {
 		if ( 'ok' === $outcome ) {
 			wp_delete_file( $partial );
 			free_library_bump_public_cache_version();
+			if ( $stored['written_through'] ?? true ) {
+				// Otherwise the original of an uploaded folder stays until its source is removed.
+				$this->files()->let_go( $link );
+			}
 			return self::outcome( 'copied' );
 		}
 		// The next call reads the version and its link anew.

@@ -27,11 +27,12 @@ Whoever runs a library without access to its server, or without a Nextcloud, had
    neither scanned nor given a timetable, and afterwards nothing more is taken. More books are another upload.
 6. **Then its files move to where uploads go.** Once works have been added, and once a day, the copying of ADR-0230 is
    started for such a source without anybody asking: to the server, a bucket, a Nextcloud or Google Drive. The original
-   is deleted when nothing reads it any more. A draft that nobody has edited stays where it is until somebody edits or
+   is deleted when nothing reads it any more and, for a copy on the server, once the disk has confirmed that it is written. A draft that nobody has edited stays where it is until somebody edits or
    publishes it, since until then it can be taken back.
 7. **Removing the source deletes what is left.** While works still read their files there it is refused, for there may be
    no other copy. The folder goes at the very end of the removal, and before that the Library looks once more: if
-   somebody has begun to work on a draft meanwhile, the source stays.
+   somebody has begun to work on a draft meanwhile, the source stays. If the settings of the source are damaged, its folder
+   is known by the files that works read.
 8. **Only administrators upload a folder,** as with every other source.
 
 ## Consequences

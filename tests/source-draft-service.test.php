@@ -1446,6 +1446,9 @@ final class Removal_World {
 				public function remove( string $folder ): void {
 					$this->removal->deleted[] = $folder;
 				}
+				public function may_be_one( string $name ): bool {
+					return str_repeat( 'a', 32 ) === $name;
+				}
 			}
 		);
 		return $handler->handle( array( 'command' => $command ) );
@@ -1585,6 +1588,30 @@ $world->db->exec( "UPDATE wp_free_library_source_links SET link_mode = 'copied'"
 $removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
 $removal->job();
 proposal_store_same( array( array( $uploaded['folder'] ), array( REMOVED_SOURCE ), 1, 0 ), array( $removal->deleted, $removal->removed, $removal->rows( 'items' ), $removal->rows( 'source_objects', 'source_id = 1' ) ), 'once its file is copied, both go and the draft stays' );
+
+// With damaged settings the files that items read say whose folder it is.
+foreach ( array( 'a' => true, 'b' => false ) as $letter => $stays ) {
+	$removal = new Removal_World( array( 'Begun' ) );
+	$removal->add( 'Begun' );
+	$db = $removal->world->db;
+	proposal_store_same( 'books', $removal->store->folder_that_is_read( REMOVED_SOURCE ), 'the folder that is read' );
+	$db->exec( "UPDATE wp_free_library_catalogue_sources SET source_type = 'local_mount' WHERE id = 1" );
+	$db->exec( "UPDATE wp_free_library_source_configurations SET payload = '{' WHERE configuration_ref = 'config_one'" );
+	$db->exec( "UPDATE wp_free_library_source_objects SET locator_ref = '" . str_repeat( $letter, 32 ) . "/1.epub' WHERE source_id = 1" );
+	$db->exec( 'UPDATE wp_free_library_items SET content_revision = content_revision + 1' );
+	$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+	$removal->job();
+	proposal_store_same( array( array(), $stays ? array() : array( REMOVED_SOURCE ), 1 ), array( $removal->deleted, $removal->removed, $removal->rows( 'items' ) ), $stays ? 'an uploaded folder stays, and the source with it' : 'a folder of the server does not hold it up' );
+	$db->exec( "UPDATE wp_free_library_source_links SET link_mode = 'copied'" );
+	proposal_store_same( '', $removal->store->folder_that_is_read( REMOVED_SOURCE ), 'nothing is read there any more' );
+	if ( $stays ) {
+		$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+		$removal->job();
+		proposal_store_same( array( REMOVED_SOURCE ), $removal->removed, 'once the file is copied, the source goes' );
+	}
+}
+$removal->world->db->fail_read = 'o.locator_ref';
+proposal_store_same( null, $removal->store->folder_that_is_read( REMOVED_SOURCE ), 'without an answer nobody knows' );
 
 // Any other folder is not the Library's to delete, and items lose their files there as they are told.
 $removal = new Removal_World( array( 'Elsewhere' ) );
