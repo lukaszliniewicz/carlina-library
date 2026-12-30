@@ -118,7 +118,7 @@ final class Leak_Browser {
 	/** Ask a Library REST route. Answers status and decoded data. */
 	public function rest( string $method, string $route, $body = null ): array {
 		$headers = $this->headers();
-		if ( is_array( $body ) && ! isset( $body['photo'] ) ) {
+		if ( is_array( $body ) && ! array_filter( $body, static fn( $value ): bool => $value instanceof CURLFile ) ) {
 			$body      = wp_json_encode( (object) $body );
 			$headers[] = 'Content-Type: application/json';
 		}
@@ -971,8 +971,17 @@ foreach ( array( 'closed' => 'members_only', 'open' => 'public' ) as $mode => $v
 	leak_assert( $type_id > 0, 'there is a type shown in the catalogue' );
 	$anna_item = static fn( array $fields ): array => $anna->ok( 'POST', '/items', $fields + array( 'type_term_id' => $type_id, 'access_level' => 'default' ), 201 );
 
+	// A file of her own, sent as the form sends it. Whoever only reads sends none, and nobody uses what another has sent.
+	$sent = wp_tempnam( 'own.pdf' );
+	file_put_contents( $sent, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n" );
+	$form = array( 'file' => new CURLFile( $sent, 'application/pdf', $markers['filename'] ) );
+	leak_assert( 403 === $browsers['cleo']->rest( 'POST', '/uploads/file', $form )[0], 'whoever only reads uploads nothing' );
+	$own_file = (int) $anna->ok( 'POST', '/uploads/file', $form )['file_id'];
+	$taken    = $browsers['ben']->rest( 'POST', '/items', array( 'title' => 'zqxtaken', 'type_term_id' => $type_id, 'visibility' => 'private', 'versions' => array( array( 'id' => $own_file ) ) ) );
+	leak_assert( 403 === $taken[0], 'Ben cannot use what Anna has uploaded', $taken );
 	$private = $anna_item(
 		array(
+			'versions'        => array( array( 'id' => $own_file ) ),
 			'title'           => $markers['title'] . ' ' . LEAK_ASKED,
 			'description'     => $markers['description'],
 			'publisher'       => $markers['publisher'],
@@ -992,6 +1001,10 @@ foreach ( array( 'closed' => 'members_only', 'open' => 'public' ) as $mode => $v
 	leak_assert( is_array( $private_row ) && 'private' === $private_row['visibility'] && (int) $private_row['author_id'] === $users['anna'] && $markers['title'] . ' ' . LEAK_ASKED === $private_row['title'], 'Anna owns a private work', $private_row );
 	$own_read = $anna->rest( 'GET', "/items/{$private_id}" );
 	leak_assert( 200 === $own_read[0] && str_contains( (string) wp_json_encode( $own_read[1] ), $markers['title'] ), 'Anna reads her own private work', array_merge( array( 'single' => $own_read ), array( 'list' => $anna->rest( 'GET', '/items?per_page=100' )[0] ) ) );
+	foreach ( array( 'anna' => 200, 'ben' => 403, 'cleo' => 403, 'lib' => 403, 'admin' => 403 ) as $who => $expected ) {
+		$fetched = $browsers[ $who ]->rest( 'GET', "/downloads/version/{$own_file}/link" );
+		leak_assert( $expected === $fetched[0], "{$who} gets {$expected} for Anna's own file", $fetched );
+	}
 	$found = $anna->ok( 'GET', '/searches/items?term=' . LEAK_ASKED );
 	leak_assert( str_contains( (string) wp_json_encode( $found ), $markers['title'] ), 'Anna finds it by the word that the pages are asked for', $found );
 	// The same marker in the plain item_author column as well as the canonical relation.

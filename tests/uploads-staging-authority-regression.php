@@ -298,6 +298,14 @@ final class Free_Library_Upload_Version_Persistence
 }
 
 final class Free_Library_Item_File_Service {}
+/** Person 13 may add books of their own (ADR-0226). */
+final class Free_Library_Own_Works
+{
+    public static function may_add(?int $user = null): bool
+    {
+        return 13 === $user;
+    }
+}
 final class Free_Library_Download_Read_Context {}
 final class Free_Library_LMS_Subtitle_Upload_Service {}
 
@@ -417,6 +425,7 @@ function staging_authority_set_person(string $person): void
         'editor'            => array(true, 7, true, array(), 7),
         'lms_writer'        => array(true, 8, true, array(), 0),
         'unapproved_lms_writer' => array(true, 9, false, array(), 0),
+        'adds_own_books'    => array(true, 13, true, array(), 0),
     );
     [$loggedIn, $actor, $approved, $groups, $editor] = $people[$person];
     $GLOBALS['staging_logged_in']   = $loggedIn;
@@ -515,7 +524,7 @@ foreach ($staging_methods as $label => $call) {
         }
     }
 
-    foreach (array('group_member', 'editor', 'lms_writer') as $person) {
+    foreach (array('group_member', 'editor', 'lms_writer', 'adds_own_books') as $person) {
         staging_authority_set_person($person);
         $params = 'lms_writer' === $person ? staging_authority_lms_params() : array();
         $GLOBALS['wpdb']->staged_count = 0;
