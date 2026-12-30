@@ -18,6 +18,8 @@ require '/var/www/html/wp-load.php';
 const LEAK_SITE = 'http://wordpress/';
 const LEAK_BASE = '/free-library/v1';
 const LEAK_GONE = 999999999;
+// A word of the private title that may be repeated, where the title's other word may not appear.
+const LEAK_ASKED = 'wqyasked';
 
 /** Stop with one message when the fixture itself cannot be set up. */
 function leak_assert( $condition, string $message, $said = null ): void {
@@ -263,11 +265,6 @@ function leak_without_echo( string $raw, array $query ): string {
 		$raw  = preg_replace( '/(?<![\w.])' . $key . '["\']?\s*[:=]\s*["\']?' . $word . '(?![\w.-])/i', '', $raw ) ?? $raw;
 		$raw  = preg_replace( '/[?&]' . $key . '=' . $word . '(?![A-Za-z0-9_-])/i', '', $raw ) ?? $raw;
 		$raw  = preg_replace( '/name=["\']' . $key . '["\'][^>]{0,120}value=["\']' . $word . '["\']/i', '', $raw ) ?? $raw;
-		if ( in_array( $name, array( 's', 'search', 'q', 'query', 'term' ), true ) ) {
-			// WordPress repeats the search phrase in the address of its feed, the page title and the feed title.
-			$raw = preg_replace( '#/search/' . preg_quote( rawurlencode( $value ), '#' ) . '(?=[/"\'?])#i', '', $raw ) ?? $raw;
-			$raw = preg_replace( '/Search Results for (?:&#8220;|"|\')?' . $word . '(?:&#8221;|"|\')?/i', '', $raw ) ?? $raw;
-		}
 	}
 	return $raw;
 }
@@ -553,7 +550,8 @@ function leak_route_jobs( array $browsers, array $markers, array $ids, array &$u
 function leak_manual_jobs( array $browsers, array $markers, array $ids, string $mode ): array {
 	$jobs  = array();
 	$site  = LEAK_SITE . 'index.php';
-	$qmark = $markers['title'];
+	// Pages repeat what is looked for in headings, titles and addresses, so they are asked for the other word of the title.
+	$qmark = LEAK_ASKED;
 	$pages = array(
 		'/library/',
 		'/library/?q=' . rawurlencode( $qmark ),
@@ -975,7 +973,7 @@ foreach ( array( 'closed' => 'members_only', 'open' => 'public' ) as $mode => $v
 
 	$private = $anna_item(
 		array(
-			'title'           => $markers['title'],
+			'title'           => $markers['title'] . ' ' . LEAK_ASKED,
 			'description'     => $markers['description'],
 			'publisher'       => $markers['publisher'],
 			'identifier_1'    => $markers['isbn'],
@@ -991,9 +989,11 @@ foreach ( array( 'closed' => 'members_only', 'open' => 'public' ) as $mode => $v
 	);
 	$private_id = (int) $private['id'];
 	$private_row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $db->get_table_name( 'items' ), $private_id ), ARRAY_A );
-	leak_assert( is_array( $private_row ) && 'private' === $private_row['visibility'] && (int) $private_row['author_id'] === $users['anna'] && $markers['title'] === $private_row['title'], 'Anna owns a private work', $private_row );
+	leak_assert( is_array( $private_row ) && 'private' === $private_row['visibility'] && (int) $private_row['author_id'] === $users['anna'] && $markers['title'] . ' ' . LEAK_ASKED === $private_row['title'], 'Anna owns a private work', $private_row );
 	$own_read = $anna->rest( 'GET', "/items/{$private_id}" );
 	leak_assert( 200 === $own_read[0] && str_contains( (string) wp_json_encode( $own_read[1] ), $markers['title'] ), 'Anna reads her own private work', array_merge( array( 'single' => $own_read ), array( 'list' => $anna->rest( 'GET', '/items?per_page=100' )[0] ) ) );
+	$found = $anna->ok( 'GET', '/searches/items?term=' . LEAK_ASKED );
+	leak_assert( str_contains( (string) wp_json_encode( $found ), $markers['title'] ), 'Anna finds it by the word that the pages are asked for', $found );
 	// The same marker in the plain item_author column as well as the canonical relation.
 	$wpdb->update( $db->get_table_name( 'items' ), array( 'item_author' => $markers['author'] ), array( 'id' => $private_id ) );
 
