@@ -186,9 +186,20 @@ without writing anything:
     --type=personal_vault --name="My books" --user=ADMINISTRATOR --dry-run
 ```
 
-## Inviting people
+## People
 
-An administrator can invite somebody with a link that works once, within seven
+You can let somebody in with an account that you make, or with an invitation.
+
+**An account that you make.** Under Library Management > People, "Add somebody"
+asks for a name, a user name and a password, which the page can make up. You pass
+these on. At the first login the person chooses a password that you do not know.
+There you also change what somebody can do, give a new password to somebody who
+forgot theirs, and close an account. What a person added stays in the library and
+becomes yours. Everybody has a page "My account" in My Library for their name,
+picture and password. This is on in a closed library of one person, and otherwise
+a switch in the settings, under "What this library offers".
+
+**An invitation.** An administrator can invite somebody with a link that works once, within seven
 days, and makes a Reader, a Contributor or a Librarian. The setup switches this
 on for "For me and people I let in"; otherwise it is a switch in the settings.
 The page of an invitation is open to somebody without an account, also in a

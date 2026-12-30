@@ -7377,7 +7377,7 @@ msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:334 src/components/manage/useLibrarySettings.ts:209
 msgid "Disconnect"
-msgstr ""
+msgstr "接続を解除"
 
 #: src/components/manage/LibrarySettings.tsx:350
 #: src/components/modals/EditCollectionModal.tsx:175
@@ -18160,7 +18160,7 @@ msgstr ""
 
 #: src/setup/wizard/failures.ts:44
 msgid "That did not work. Try again in a moment."
-msgstr ""
+msgstr "うまくいきませんでした。少ししてからもう一度お試しください。"
 
 #: src/setup/wizard/GuidedSetup.tsx:65
 msgid "What kind of library is this?"
@@ -22819,7 +22819,8 @@ msgstr "この招待を開くにはJavaScriptを有効にしてください。"
 msgid "Free Library invitations"
 msgstr "ライブラリの招待"
 
-#: free-library/includes/core/class-free-library-privacy-service.php:816
+#: free-library/includes/core/class-free-library-privacy-service.php:901
+#: src/components/people/AccountPanel.tsx:33
 msgid "Role"
 msgstr "役割"
 
@@ -23575,7 +23576,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-accounts-controller.php:187
 msgid "This account is no longer there."
-msgstr ""
+msgstr "このアカウントはもうありません。"
 
 #: free-library/includes/rest-api/class-free-library-rest-accounts-controller.php:190
 msgid "Librarians and administrators always see everything."
@@ -24477,4 +24478,355 @@ msgstr ""
 
 #: src/components/reader/kindle/kindleToc.ts:51
 msgid "Section"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:309
+#: src/components/my-library/AccountTab.tsx:144
+#: src/components/my-library/AccountTab.tsx:486
+msgid "Picture"
+msgstr "画像"
+
+#: free-library/includes/services/class-free-library-account-photo.php:213
+msgid "Choose a JPEG, PNG, WebP or GIF picture of up to 10 MB and 25 megapixels."
+msgstr "10 MB、2,500万画素までのJPEG、PNG、WebP、GIF画像を選んでください。"
+
+#: free-library/includes/services/class-free-library-account-photo.php:214
+msgid "The picture could not be stored on the server."
+msgstr "画像をサーバーに保存できませんでした。"
+
+#: free-library/includes/services/class-free-library-accounts.php:282
+msgid "Log in on the page of the library first, and choose a password of your own."
+msgstr "まずライブラリのページでログインし、自分のパスワードを決めてください。"
+
+#: free-library/includes/services/class-free-library-accounts.php:302
+msgid "Choose another password than the one you were given."
+msgstr "渡されたものとは別のパスワードを決めてください。"
+
+#: free-library/includes/services/class-free-library-accounts.php:333
+msgid "Somebody else chose the password you came in with. Choose one that only you know, then log in with it."
+msgstr "このパスワードはほかの人が決めたものです。自分だけが知っているパスワードを決めて、それでログインしてください。"
+
+#: free-library/includes/services/class-free-library-accounts.php:437
+msgid "Only administrators can look after accounts."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-accounts.php:438
+msgid "Accounts and passwords are changed in a browser in which you are logged in."
+msgstr "アカウントとパスワードは、ログインしているブラウザーで変更します。"
+
+#: free-library/includes/services/class-free-library-accounts.php:439
+msgid "Accounts are not looked after in this library."
+msgstr "このライブラリではアカウントを管理していません。"
+
+#: free-library/includes/services/class-free-library-accounts.php:441
+msgid "An account can be a Reader, a Contributor or a Librarian."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-accounts.php:443
+msgid "You change your own account under \"My account\", and those of administrators in WordPress."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-accounts.php:444
+msgid "The password is new, but not all reading apps and assistants could be disconnected. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-own-account.php:81
+msgid "Use between 1 and 100 characters."
+msgstr "1文字以上100文字以内で入力してください。"
+
+#: free-library/includes/services/class-free-library-own-account.php:189
+msgid "That was wrong ten times. Try again in a quarter of an hour."
+msgstr "10回間違えました。15分後にもう一度お試しください。"
+
+#: free-library/includes/services/class-free-library-own-account.php:196
+msgid "This is not your present password."
+msgstr "現在のパスワードと違います。"
+
+#: src/components/manage/WhatIsOffered.tsx:161
+msgid "Look after accounts in the library"
+msgstr ""
+
+#: src/components/manage/WhatIsOffered.tsx:164
+msgid "You add people under \"People\" and give them a password, also without mail. Everybody has a page \"My account\" in My Library for their picture, name and password. Switched off, this is done in WordPress."
+msgstr ""
+
+#: src/components/my-library/AccountTab.tsx:119
+msgid "Choose another picture"
+msgstr "別の画像を選ぶ"
+
+#: src/components/my-library/AccountTab.tsx:120
+msgid "Choose a picture"
+msgstr "画像を選ぶ"
+
+#: src/components/my-library/AccountTab.tsx:131
+msgid "The picture is gone."
+msgstr "画像を削除しました。"
+
+#: src/components/my-library/AccountTab.tsx:135
+msgid "Remove it"
+msgstr "削除する"
+
+#: src/components/my-library/AccountTab.tsx:152
+msgid "Your picture is saved."
+msgstr "画像を保存しました。"
+
+#: src/components/my-library/AccountTab.tsx:157
+msgid "The middle of the picture is kept, as a square, without the place and time that a camera writes into it. Whoever knows its address can open it."
+msgstr "画像の中央を正方形にして保存します。カメラが書き込んだ場所と日時は残りません。アドレスを知っている人は開くことができます。"
+
+#: src/components/my-library/AccountTab.tsx:193
+msgid "Your name"
+msgstr "お名前"
+
+#. translators: %s: user name.
+#: src/components/my-library/AccountTab.tsx:196
+#, js-format
+msgid "As others see it here. You log in as %s."
+msgstr "ここでほかの人に表示される名前です。ログインには %s を使います。"
+
+#: src/components/my-library/AccountTab.tsx:218
+#: src/components/my-library/AccountTab.tsx:266
+msgid "Your present password"
+msgstr "現在のパスワード"
+
+#: src/components/my-library/AccountTab.tsx:219
+msgid "Needed for another mail address."
+msgstr "メールアドレスを変えるときに必要です。"
+
+#: src/components/my-library/AccountTab.tsx:243
+msgid "Your password is new."
+msgstr "パスワードを変更しました。"
+
+#: src/components/my-library/AccountTab.tsx:275
+#: src/components/people/AccountPanel.tsx:36
+msgid "New password"
+msgstr "新しいパスワード"
+
+#: src/components/my-library/AccountTab.tsx:276
+#: src/components/people/PasswordFields.tsx:88
+msgid "At least 12 characters."
+msgstr "12文字以上。"
+
+#: src/components/my-library/AccountTab.tsx:286
+msgid "Show what I type"
+msgstr "入力した文字を表示する"
+
+#: src/components/my-library/AccountTab.tsx:291
+msgid "Change the password"
+msgstr "パスワードを変更する"
+
+#. translators: %s: date.
+#: src/components/my-library/AccountTab.tsx:315
+#, js-format
+msgid "last used on %s"
+msgstr "最後に使った日：%s"
+
+#: src/components/my-library/AccountTab.tsx:318
+msgid "not used yet"
+msgstr "まだ使われていません"
+
+#. translators: %s: name of a reading app or an assistant.
+#: src/components/my-library/AccountTab.tsx:327
+#, js-format
+msgid "Disconnect %s"
+msgstr "%s の接続を解除"
+
+#. translators: %s: name of a reading app or an assistant.
+#: src/components/my-library/AccountTab.tsx:336
+#, js-format
+msgid "%s is disconnected."
+msgstr "%s の接続を解除しました。"
+
+#: src/components/my-library/AccountTab.tsx:349
+msgid "No reading app or assistant is connected."
+msgstr "つながっている読書アプリやアシスタントはありません。"
+
+#: src/components/my-library/AccountTab.tsx:354
+msgid "Each has a password of its own, so a new password for you does not disconnect it."
+msgstr "それぞれに専用のパスワードがあるため、ご自分のパスワードを変えても接続は解除されません。"
+
+#. translators: %d: number of browsers.
+#: src/components/my-library/AccountTab.tsx:365
+#, js-format
+msgid "You are also logged in in %d other browser."
+msgid_plural "You are also logged in in %d other browsers."
+msgstr[0] "ほかに%d個のブラウザーでログインしています。"
+
+#: src/components/my-library/AccountTab.tsx:382
+msgid "You are logged out everywhere else."
+msgstr "ほかのブラウザーではログアウトしました。"
+
+#: src/components/my-library/AccountTab.tsx:386
+msgid "Log out there"
+msgstr "そちらでログアウトする"
+
+#: src/components/my-library/AccountTab.tsx:418
+msgid "Your password is new. Wherever else you were logged in, you are not any more."
+msgstr "パスワードを変更しました。ほかのブラウザーではログアウトされました。"
+
+#: src/components/my-library/AccountTab.tsx:452
+msgid "Your account could not be read just now."
+msgstr "アカウントを読み込めませんでした。"
+
+#: src/components/my-library/AccountTab.tsx:458
+msgid "Loading your account…"
+msgstr "アカウントを読み込んでいます…"
+
+#: src/components/my-library/AccountTab.tsx:487
+msgid "Name and mail address"
+msgstr "名前とメールアドレス"
+
+#: src/components/my-library/AccountTab.tsx:489
+msgid "Connected to your account"
+msgstr "アカウントにつながっているもの"
+
+#: src/components/MyLibrary.tsx:1127
+msgid "My account"
+msgstr "マイアカウント"
+
+#: src/components/MyLibrary.tsx:2787
+msgid "Accounts are looked after in WordPress on this site."
+msgstr "このサイトではアカウントをWordPressで管理しています。"
+
+#: src/components/people/AccountChange.tsx:92
+msgid "Save the role"
+msgstr ""
+
+#: src/components/people/AccountChange.tsx:121
+msgid "For somebody who has forgotten theirs. Wherever they are logged in now, they have to log in again."
+msgstr ""
+
+#: src/components/people/AccountChange.tsx:134
+msgid "Also disconnect their reading apps and assistants"
+msgstr ""
+
+#: src/components/people/AccountChange.tsx:135
+msgid "These have passwords of their own and go on working otherwise. Tick this when a device was lost."
+msgstr ""
+
+#: src/components/people/AccountChange.tsx:145
+msgid "Set this password"
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/people/AccountChange.tsx:171
+#, js-format
+msgid "What %s read, noted and saved is deleted with the account, and links they gave to others stop working. Works and collections they added stay and become yours. This cannot be undone."
+msgstr ""
+
+#: src/components/people/AccountChange.tsx:179
+msgid "Yes, close this account"
+msgstr ""
+
+#: src/components/people/AccountChange.tsx:185
+#: src/components/people/AccountPanel.tsx:39
+msgid "Close the account"
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/people/AccountChange.tsx:195
+#, js-format
+msgid "The account of %s is closed."
+msgstr ""
+
+#. translators: %d: number of collections.
+#: src/components/people/AccountChange.tsx:208
+#, js-format
+msgid "%d collection"
+msgid_plural "%d collections"
+msgstr[0] ""
+
+#. translators: %s: such as "12 works, 1 collection".
+#: src/components/people/AccountChange.tsx:215
+#, js-format
+msgid "Now yours: %s."
+msgstr ""
+
+#: src/components/people/AccountPanel.tsx:29
+msgid "What they see"
+msgstr ""
+
+#: src/components/people/AccountPanel.tsx:43
+msgid "Back to the list"
+msgstr ""
+
+#: src/components/people/AccountsList.tsx:208
+#: src/components/people/AddPerson.tsx:100
+msgid "Add somebody"
+msgstr ""
+
+#: src/components/people/AccountsList.tsx:300
+msgid "has not chosen a password yet"
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/people/AccountsList.tsx:316
+#, js-format
+msgid "Change the account of %s"
+msgstr ""
+
+#. translators: 1: name of a person, 2: role, such as "Reader".
+#: src/components/people/AccountsList.tsx:350
+#, js-format
+msgid "Saved: %1$s, %2$s."
+msgstr ""
+
+#: src/components/people/AddPerson.tsx:106
+msgid "As others see it here."
+msgstr ""
+
+#: src/components/people/AddPerson.tsx:112
+msgid "They log in with it, and it stays the same. Plain letters, digits, hyphens, underscores or full stops."
+msgstr ""
+
+#: src/components/people/AddPerson.tsx:130
+msgid "Mail address, if they have one"
+msgstr ""
+
+#: src/components/people/AddPerson.tsx:131
+msgid "With one they can ask for a new password themselves, where this library sends mail."
+msgstr ""
+
+#: src/components/people/AddPerson.tsx:145
+msgid "Make the account"
+msgstr ""
+
+#: src/components/people/HandOver.tsx:33
+msgid "Could not copy. The text is selected, so you can copy it yourself."
+msgstr ""
+
+#. translators: %s: name of a person.
+#: src/components/people/HandOver.tsx:45
+#, js-format
+msgid "Pass this on to %s. The password is not shown again."
+msgstr ""
+
+#: src/components/people/PasswordFields.tsx:84
+msgid "Make one up"
+msgstr ""
+
+#: src/components/people/PasswordFields.tsx:92
+msgid "They choose their own when they first log in"
+msgstr ""
+
+#: src/components/people/PasswordFields.tsx:93
+msgid "Until then this one opens nothing else, and afterwards you do not know their password."
+msgstr ""
+
+#. translators: %s: web address.
+#: src/components/people/passwords.ts:24
+#, js-format
+msgid "The library: %s"
+msgstr ""
+
+#. translators: %s: user name.
+#: src/components/people/passwords.ts:26
+#, js-format
+msgid "User name: %s"
+msgstr ""
+
+#. translators: %s: password.
+#: src/components/people/passwords.ts:28
+#, js-format
+msgid "Password: %s"
 msgstr ""

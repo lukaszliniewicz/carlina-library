@@ -341,7 +341,8 @@ proposal_store_same( array( null ), array_values( array_unique( array_column( $u
 $registry->sources[ $books ]['configuration'] = array( 'mount_alias' => 'library' );
 $json = (string) json_encode( $answers );
 foreach ( array( 'Secret Diary', '8801', 'secret-diary-slug', 'object_uuid', '00000000-0000-4000-8000', 'full_hash', 'twin', 'payload' ) as $never ) {
-	proposal_store_same( false, strpos( $json, $never ), "no answer carries {$never}" );
+	// A number may stand within a random name.
+	proposal_store_same( 0, preg_match( '/(?<![0-9a-f])' . preg_quote( $never, '/' ) . '(?![0-9a-f])/', $json ), "no answer carries {$never}" );
 }
 
 // An edit answers with the row, matched again as it now reads.
@@ -479,7 +480,8 @@ proposal_store_same( array( array( 'id' => $row['id'] ) ), $decide( 'administrat
 proposal_store_same( array( 200, 1 ), array( $decide( 'administrator', 'take_back', $row )->status, count( $jobs->enqueued ) - 1 ), 'taking back queues the job' );
 $json = (string) json_encode( $answers );
 foreach ( array( 'object_uuid', '00000000-0000-4000-8000', 'creation_key', 'version_ids' ) as $never ) {
-	proposal_store_same( false, strpos( $json, $never ), "no answer carries {$never}" );
+	// A number may stand within a random name.
+	proposal_store_same( 0, preg_match( '/(?<![0-9a-f])' . preg_quote( $never, '/' ) . '(?![0-9a-f])/', $json ), "no answer carries {$never}" );
 }
 
 // The links of items whose file is gone or changed (ADR-0183), over scripted stores.

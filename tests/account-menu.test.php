@@ -98,6 +98,38 @@ account_menu_same( false, Free_Library_Account_Menu::carries_name(), 'The menu a
 $features[] = 'carlina-library-name';
 account_menu_same( true, Free_Library_Account_Menu::carries_name(), 'A theme without a header asks for the name.' );
 
+$looked_after = false;
+$may_invite   = true;
+// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound, Squiz.Commenting -- Plain stand-ins, which come in only here.
+if ( ! class_exists( 'Free_Library_Accounts', false ) ) {
+	final class Free_Library_Accounts {
+		public static function are_looked_after(): bool {
+			return $GLOBALS['looked_after'];
+		}
+	}
+	final class Free_Library_Invitations {
+		public static function may_invite( int $user ): bool {
+			return 7 === $user && $GLOBALS['may_invite'];
+		}
+	}
+	function get_option(): int {
+		return 12;
+	}
+	function get_permalink( int $page ): string {
+		return 12 === $page ? 'https://library.test/library' : '';
+	}
+	function trailingslashit( string $url ): string {
+		return rtrim( $url, '/' ) . '/';
+	}
+}
+// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound, Squiz.Commenting
+account_menu_same( $reader, Free_Library_Account_Menu::settings( $catalogue ), 'While accounts are looked after in WordPress, both links lead there.' );
+$looked_after = true;
+$inside       = Free_Library_Account_Menu::settings( $catalogue );
+account_menu_same( array( 'https://library.test/library/my-library?view=account', 'https://library.test/library/manage?tab=people' ), array( $inside['profile_url'], $inside['people_url'] ), 'Where the Library looks after them, both lead to its own pages.' );
+$may_invite = false;
+account_menu_same( '', Free_Library_Account_Menu::settings( $catalogue )['people_url'], 'The page of the people is for those who may add some.' );
+
 $user = new WP_User( 0, '' );
 account_menu_same( '', implode( '', Free_Library_Account_Menu::settings( $catalogue ) ), 'A visitor gets a menu without links; the application offers to log in.' );
 

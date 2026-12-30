@@ -21,6 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! defined( 'WPINC' ) ) {
 	define( 'WPINC', 'wp-includes' );
 }
+if ( ! defined( 'COOKIEHASH' ) ) {
+	define( 'COOKIEHASH', md5( 'https://library.invalid' ) );
+}
 
 if ( ! class_exists( 'Free_Library_LMS_Projection_Classifier' ) ) {
 	require_once __DIR__ . '/../../free-library/includes/core/class-free-library-lms-projection-classifier.php';

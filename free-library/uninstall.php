@@ -283,7 +283,9 @@ function free_library_uninstall_remove_directory( string $path ): bool {
 function free_library_uninstall_remove_media(): void {
 	$uploads = wp_upload_dir( null, false );
 	if ( ! empty( $uploads['basedir'] ) ) {
-		free_library_uninstall_remove_directory( trailingslashit( wp_normalize_path( (string) $uploads['basedir'] ) ) . 'free-library' );
+		foreach ( array( 'free-library', 'free-library-people' ) as $folder ) {
+			free_library_uninstall_remove_directory( trailingslashit( wp_normalize_path( (string) $uploads['basedir'] ) ) . $folder );
+		}
 	}
 }
 

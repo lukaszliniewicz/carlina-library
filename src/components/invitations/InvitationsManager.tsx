@@ -7,8 +7,9 @@ import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../u
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { peopleClient, type PeopleClient, type ReachNumbers } from '../people/peopleClient';
 import ReachChoice from '../people/ReachChoice';
+import RoleChoice from '../people/RoleChoice';
 import { failure, reachSentence } from '../people/reachWords';
-import { mailSentence, roleName, roles, stateSentence } from './invitationWords';
+import { mailSentence, roleName, stateSentence } from './invitationWords';
 import {
     invitationsClient,
     type Invitation,
@@ -180,35 +181,7 @@ export default function InvitationsManager({
                             className={`${inputClass} mt-1 font-normal`}
                         />
                     </label>
-                    <fieldset className="mx-0 min-w-0 border-0 p-0">
-                        <legend className="p-0 text-sm font-semibold fl-text-text">
-                            {__('What can they do?', 'free-library')}
-                        </legend>
-                        {roles().map((each) => (
-                            <div key={each.role} className="mt-2 flex items-start gap-2 text-sm">
-                                <input
-                                    id={`${id}-${each.role}`}
-                                    type="radio"
-                                    name={`${id}-role`}
-                                    className="mt-0.5 shrink-0"
-                                    aria-describedby={`${id}-${each.role}-can`}
-                                    checked={role === each.role}
-                                    onChange={() => setRole(each.role)}
-                                />
-                                <div>
-                                    <label
-                                        htmlFor={`${id}-${each.role}`}
-                                        className="font-semibold fl-text-text"
-                                    >
-                                        {each.label}
-                                    </label>
-                                    <p id={`${id}-${each.role}-can`} className="m-0 fl-text-muted">
-                                        {each.can}
-                                    </p>
-                                </div>
-                            </div>
-                        ))}
-                    </fieldset>
+                    <RoleChoice value={role} onChange={setRole} />
                     {role !== 'editor' && (
                         <fieldset disabled={busy} className="mx-0 min-w-0 border-0 p-0">
                             <ReachChoice value={reach} onChange={setReach} client={people} />

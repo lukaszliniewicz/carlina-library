@@ -406,7 +406,10 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-sha
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-share-links-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-invitations.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-invitations-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-accounts.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-account-photo.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-accounts-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-own-account-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-stored-files-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-item-details-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-doctor-controller.php';
@@ -468,6 +471,8 @@ class Free_Library {
 		Free_Library_OPDS::register_hooks();
 		Free_Library_Shared_Page::register_hooks();
 		Free_Library_Invited_Page::register_hooks();
+		Free_Library_Accounts::register_hooks();
+		Free_Library_Account_Photo::register_hooks();
 		Free_Library_Reading_Sync::register_hooks();
 		Free_Library_Document_Fingerprints::register_hooks();
 		Free_Library_Contents_Index::register_hooks();

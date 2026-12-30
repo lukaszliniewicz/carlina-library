@@ -15,6 +15,12 @@ if ( ! class_exists( 'Free_Library_Invitations', false ) ) {
 if ( ! class_exists( 'Free_Library_Account_Reach', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-account-reach.php';
 }
+if ( ! class_exists( 'Free_Library_Accounts', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-accounts.php';
+}
+if ( ! class_exists( 'Free_Library_Account_Photo', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-account-photo.php';
+}
 
 /** Thin transport over the accounts and their reach, which decide. */
 class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
@@ -54,6 +60,44 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'list_accounts' ),
 					'permission_callback' => array( $this, 'administrator_permissions_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'create_account' ),
+					'permission_callback' => array( $this, 'look_after_permissions_check' ),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[1-9][0-9]*)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'close_account' ),
+					'permission_callback' => array( $this, 'look_after_permissions_check' ),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[1-9][0-9]*)/role',
+			array(
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this, 'set_role' ),
+					'permission_callback' => array( $this, 'look_after_permissions_check' ),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[1-9][0-9]*)/password',
+			array(
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this, 'set_password' ),
+					'permission_callback' => array( $this, 'look_after_permissions_check' ),
 				),
 			)
 		);
@@ -110,6 +154,30 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 			return Free_Library_Invitations::error( 'forbidden' );
 		}
 		return true;
+	}
+
+	/**
+	 * An administrator who is logged in in this browser, where accounts are looked after here. No agent or other
+	 * program makes accounts, sets passwords, changes roles or closes an account (ADR-0225). Where the address names
+	 * an account, it is one that this administrator may look after.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return true|WP_Error
+	 */
+	public function look_after_permissions_check( $request ) {
+		$allowed = $this->administrator_permissions_check();
+		if ( true !== $allowed ) {
+			return $allowed;
+		}
+		if ( ! Free_Library_Accounts::are_looked_after() ) {
+			return Free_Library_Accounts::error( 'off' );
+		}
+		if ( ! Free_Library_Accounts::is_login_session() ) {
+			return Free_Library_Accounts::error( 'session' );
+		}
+		$user    = self::account_of( $request );
+		$account = $user > 0 ? Free_Library_Accounts::looked_after( get_current_user_id(), $user ) : null;
+		return is_wp_error( $account ) ? $account : true;
 	}
 
 	/**
@@ -198,6 +266,101 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * The fields of a request, when they are exactly these and of these kinds.
+	 *
+	 * @param WP_REST_Request     $request Current request.
+	 * @param array<string,mixed> $kinds   Each field with a value of its kind; null for what is checked later.
+	 * @return array<string,mixed>|null
+	 */
+	private static function fields( $request, array $kinds ): ?array {
+		/** @var mixed $json WordPress hands over whatever the JSON says, a single word too. */
+		$json = $request->get_json_params();
+		if ( ! is_array( $json ) || array_diff_key( $json, $kinds ) || array_diff_key( $kinds, $json ) ) {
+			return null;
+		}
+		foreach ( $kinds as $name => $kind ) {
+			if ( null !== $kind && gettype( $json[ $name ] ) !== gettype( $kind ) ) {
+				return null;
+			}
+		}
+		return $json;
+	}
+
+	/**
+	 * The account after a change, or why there was none.
+	 *
+	 * @param WP_User|WP_Error $user   Account.
+	 * @param int              $status Status of the answer.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private static function changed( $user, int $status = 200 ) {
+		$account = is_wp_error( $user ) ? $user : self::present( $user, true );
+		return is_wp_error( $account ) ? $account : new WP_REST_Response( $account, $status );
+	}
+
+	/**
+	 * Make an account.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function create_account( $request ) {
+		$fields = self::fields(
+			$request,
+			array(
+				'login'        => '',
+				'display_name' => '',
+				'email'        => '',
+				'password'     => '',
+				'role'         => '',
+				'reach'        => null,
+				'choose'       => true,
+			)
+		);
+		return null === $fields ? Free_Library_Accounts::error( 'invalid' ) : self::changed( Free_Library_Accounts::create( get_current_user_id(), $fields ), 201 );
+	}
+
+	/**
+	 * Give an account another role.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function set_role( $request ) {
+		$fields = self::fields( $request, array( 'role' => '' ) );
+		return null === $fields ? Free_Library_Accounts::error( 'invalid' ) : self::changed( Free_Library_Accounts::set_role( get_current_user_id(), self::account_of( $request ), $fields['role'] ) );
+	}
+
+	/**
+	 * Give an account a new password.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function set_password( $request ) {
+		$fields = self::fields(
+			$request,
+			array(
+				'password'   => '',
+				'choose'     => true,
+				'disconnect' => true,
+			)
+		);
+		return null === $fields ? Free_Library_Accounts::error( 'invalid' ) : self::changed( Free_Library_Accounts::set_password( get_current_user_id(), self::account_of( $request ), $fields['password'], $fields['choose'], $fields['disconnect'] ) );
+	}
+
+	/**
+	 * Close an account.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function close_account( $request ) {
+		$handed = Free_Library_Accounts::close( get_current_user_id(), self::account_of( $request ) );
+		return is_wp_error( $handed ) ? $handed : new WP_REST_Response( $handed, 200 );
+	}
+
+	/**
 	 * One account as the routes answer it.
 	 *
 	 * @param object $user    Account.
@@ -220,6 +383,9 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 			'role_label'       => self::role_label( $role ),
 			'sees_all_by_role' => user_can( $id, 'edit_others_posts' ) || user_can( $id, 'manage_options' ),
 			'reach'            => $reach,
+			'photo'            => Free_Library_Account_Photo::url( $id ),
+			'chooses_password' => (bool) get_user_meta( $id, Free_Library_Accounts::CHOOSE_META, true ),
+			'can_be_changed'   => ! is_wp_error( Free_Library_Accounts::looked_after( get_current_user_id(), $id ) ),
 		);
 	}
 

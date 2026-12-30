@@ -53,6 +53,7 @@ final class Free_Library_Settings_Service {
 		'catalogue_paging'        => 'free_library_catalogue_paging',
 		'comments'                => 'free_library_comments',
 		'personal_ratings'        => 'free_library_personal_ratings',
+		'accounts_here'           => 'free_library_accounts_here',
 		'invitations_enabled'     => 'free_library_invitations_enabled',
 		'video_stream_provider'   => 'free_library_video_stream_provider',
 		'video_archive_provider'  => 'free_library_video_archive_provider',
@@ -449,7 +450,7 @@ final class Free_Library_Settings_Service {
 		$state        = self::internal_state();
 		$values       = $state['values'];
 		if ( ! self::has_invitations() ) {
-			unset( $values['invitations_enabled'] );
+			unset( $values['invitations_enabled'], $values['accounts_here'] );
 		}
 		$raw_secrets  = $state['raw_secrets'];
 		$secret_flags = array();
@@ -560,6 +561,7 @@ final class Free_Library_Settings_Service {
 			'catalogue_paging'        => self::catalogue_paging(),
 			'comments'                => Free_Library_Comment_Policy::mode(),
 			'personal_ratings'        => Free_Library_Ratings::are_used() ? 'on' : 'off',
+			'accounts_here'           => class_exists( 'Free_Library_Accounts', false ) && Free_Library_Accounts::are_looked_after() ? 'on' : 'off',
 			'invitations_enabled'     => self::truth( get_option( 'free_library_invitations_enabled', false ) ),
 			'video_stream_provider'   => (string) get_option( 'free_library_video_stream_provider', 'youtube' ),
 			'video_archive_provider'  => (string) get_option( 'free_library_video_archive_provider', 'google_drive' ),
@@ -763,7 +765,7 @@ final class Free_Library_Settings_Service {
 		$changes         = $payload['changes'];
 		$allowed_changes = array_merge( array_keys( self::$value_options ), self::$editable_secrets );
 		if ( ! self::has_invitations() ) {
-			$allowed_changes = array_diff( $allowed_changes, array( 'invitations_enabled' ) );
+			$allowed_changes = array_diff( $allowed_changes, array( 'invitations_enabled', 'accounts_here' ) );
 		}
 		foreach ( $changes as $key => $value ) {
 			if ( ! is_string( $key ) || ! in_array( $key, $allowed_changes, true ) ) {
@@ -840,7 +842,7 @@ final class Free_Library_Settings_Service {
 		if ( 'catalogue_paging' === $key ) {
 			return in_array( $value, array( 'pages', 'scroll' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid value.', 'free-library' ), 400 );
 		}
-		if ( 'personal_ratings' === $key ) {
+		if ( in_array( $key, array( 'personal_ratings', 'accounts_here' ), true ) ) {
 			return in_array( $value, array( 'on', 'off' ), true ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid value.', 'free-library' ), 400 );
 		}
 		if ( 'video_stream_provider' === $key ) {
@@ -946,7 +948,7 @@ final class Free_Library_Settings_Service {
 			$desired = $prepared['desired'][ $key ];
 			$old     = $current['values'][ $key ];
 			// Until somebody chooses, these follow the kind of library, which the same request may change.
-			if ( isset( $prepared['changes'][ $key ] ) && in_array( $key, array( 'catalogue_paging', 'personal_ratings' ), true ) ) {
+			if ( isset( $prepared['changes'][ $key ] ) && in_array( $key, array( 'catalogue_paging', 'personal_ratings', 'accounts_here' ), true ) ) {
 				$old = get_option( $option, '' );
 			}
 			if ( $desired === $old ) {

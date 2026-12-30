@@ -364,7 +364,13 @@ const Manage = () => {
                         <Suspense
                             fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}
                         >
-                            <PeopleManager invitations={settings.invitations === true} />
+                            <PeopleManager
+                                invitations={settings.invitations === true}
+                                accountsHere={settings.accounts_here === true}
+                                address={String(
+                                    settings.library_page_url || window.location.origin,
+                                )}
+                            />
                         </Suspense>
                     )}
 

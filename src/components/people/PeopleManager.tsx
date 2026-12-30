@@ -3,7 +3,17 @@ import { __ } from '@wordpress/i18n';
 import InvitationsManager from '../invitations/InvitationsManager';
 import AccountsList from './AccountsList';
 
-export default function PeopleManager({ invitations }: { invitations: boolean }) {
+export default function PeopleManager({
+    invitations,
+    accountsHere,
+    address,
+}: {
+    invitations: boolean;
+    /** Accounts are made and changed here, without WordPress. */
+    accountsHere: boolean;
+    /** Where people find the library. */
+    address: string;
+}) {
     return (
         <div className="space-y-10">
             <div>
@@ -17,7 +27,7 @@ export default function PeopleManager({ invitations }: { invitations: boolean })
                     )}
                 </p>
             </div>
-            <AccountsList />
+            <AccountsList adding={accountsHere} address={address} />
             {invitations ? (
                 <InvitationsManager />
             ) : (

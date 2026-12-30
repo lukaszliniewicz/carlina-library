@@ -535,15 +535,35 @@ $switched = Free_Library_Settings_Service::update(
 settings_test_assert( is_array( $switched ) && true === $switched['values']['hide_catalogue_intro'] && true === (bool) get_option( 'free_library_hide_catalogue_intro' ), 'an administrator can leave out the heading and description' );
 $snapshot = Free_Library_Settings_Service::read();
 
-$as_it_is = $snapshot['values']['catalogue_paging'];
-$chosen   = Free_Library_Settings_Service::update(
-	array(
-		'expected_revision' => $snapshot['revision'],
-		'changes'           => array( 'catalogue_paging' => $as_it_is ),
-	)
-);
-settings_test_assert( is_array( $chosen ) && get_option( 'free_library_catalogue_paging' ) === $as_it_is, 'a choice that is the same as the default is kept, because the default can change' );
-unset( $GLOBALS['settings_test_options']['free_library_catalogue_paging'] );
+// Accounts can be looked after here, for what follows; the real rules have their own test.
+if ( ! class_exists( 'Free_Library_Invitations', false ) ) {
+	/** Invitations that there can be. */
+	class Free_Library_Invitations {
+		public static function available(): bool {
+			return true; }
+		public static function is_enabled(): bool {
+			return false; }
+	}
+}
+if ( ! class_exists( 'Free_Library_Accounts', false ) ) {
+	/** Accounts that are looked after as the option says. */
+	class Free_Library_Accounts {
+		public static function are_looked_after(): bool {
+			return 'on' === get_option( 'free_library_accounts_here', '' ); }
+	}
+}
+foreach ( array( 'catalogue_paging', 'personal_ratings', 'accounts_here' ) as $key ) {
+	$snapshot = Free_Library_Settings_Service::read();
+	$as_it_is = $snapshot['values'][ $key ];
+	$chosen   = Free_Library_Settings_Service::update(
+		array(
+			'expected_revision' => $snapshot['revision'],
+			'changes'           => array( $key => $as_it_is ),
+		)
+	);
+	settings_test_assert( is_array( $chosen ) && '' !== $as_it_is && get_option( 'free_library_' . $key ) === $as_it_is, "a choice that is the same as the default is kept, because the default can change ({$key})" );
+	unset( $GLOBALS['settings_test_options'][ 'free_library_' . $key ] );
+}
 $snapshot = Free_Library_Settings_Service::read();
 
 $revision = $snapshot['revision'];

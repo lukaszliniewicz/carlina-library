@@ -6,6 +6,7 @@ export type MyLibraryTab =
     | 'shared'
     | 'drafts'
     | 'reading-apps'
+    | 'account'
     | 'settings';
 export type ReadingAnnotationFilter = 'all' | 'bookmark' | 'highlight' | 'note' | 'citation';
 export type ReadingDateFilter = 'all' | 'today' | 'week' | 'month';
@@ -23,6 +24,7 @@ const MY_LIBRARY_TAB_IDS: MyLibraryTab[] = [
     'shared',
     'drafts',
     'reading-apps',
+    'account',
     'settings',
 ];
 const READING_DATE_FILTER_IDS: ReadingDateFilter[] = ['all', 'today', 'week', 'month'];

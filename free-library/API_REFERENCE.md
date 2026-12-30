@@ -1093,15 +1093,38 @@ Used and ended invitations are deleted 90 days later, as are those that ran out.
 
 Administrators who may invite people (`manage_options`, `create_users`) and edit users (`edit_users`) can list accounts and limit an account to chosen collections and categories. These routes exist where invitations can exist, whatever the invitation switch says, and do not need invitations to be switched on.
 
-| Methods            | Path                   | Who may call it                                                       |
-| ------------------ | ---------------------- | --------------------------------------------------------------------- |
-| `GET`              | `/accounts`            | Administrators with `manage_options`, `create_users` and `edit_users` |
-| `POST, PUT, PATCH` | `/accounts/{id}/reach` | The same, and `edit_user` for that account                            |
+| Methods            | Path                      | Who may call it                                                       |
+| ------------------ | ------------------------- | --------------------------------------------------------------------- |
+| `GET, POST`        | `/accounts`               | Administrators with `manage_options`, `create_users` and `edit_users` |
+| `POST, PUT, PATCH` | `/accounts/{id}/reach`    | The same, and `edit_user` for that account                            |
+| `POST, PUT, PATCH` | `/accounts/{id}/role`     | The same                                                              |
+| `POST, PUT, PATCH` | `/accounts/{id}/password` | The same                                                              |
+| `DELETE`           | `/accounts/{id}`          | The same                                                              |
 
 All answers are `private, no-store`.
 
-- `GET /accounts?page=&per_page=&search=` (page from 1, 50 a page, at most 100) answers `{ accounts, total, page, per_page }`, ordered by display name. `search` looks in login, display name and email. An account is `{ id, name, login, role, role_label, sees_all_by_role, reach }`: `role` is the first role or empty, `role_label` is Reader, Contributor or Librarian for those roles, Administrator for administrators and the translated role name otherwise, and `sees_all_by_role` is true for librarians and administrators. `reach` is `null` when the account sees everything, otherwise `{ collections: [{ id, name }], categories: [{ id, name }] }`, sorted by name, leaving out what is gone. When the names cannot be read the whole request answers `503` `free_library_reach_unavailable`.
+- `GET /accounts?page=&per_page=&search=` (page from 1, 50 a page, at most 100) answers `{ accounts, total, page, per_page }`, ordered by display name. `search` looks in login, display name and email. An account is `{ id, name, login, role, role_label, sees_all_by_role, reach, photo, chooses_password, can_be_changed }`: `role` is the first role or empty, `role_label` is Reader, Contributor or Librarian for those roles, Administrator for administrators and the translated role name otherwise, and `sees_all_by_role` is true for librarians and administrators. `reach` is `null` when the account sees everything, otherwise `{ collections: [{ id, name }], categories: [{ id, name }] }`, sorted by name, leaving out what is gone. `photo` is the address of their picture or `null`, `chooses_password` is true while they have a password that somebody else chose, and `can_be_changed` says whether the caller may use the routes below. When the names cannot be read the whole request answers `503` `free_library_reach_unavailable`.
 - `PUT /accounts/{id}/reach` takes exactly a JSON object `{ reach: null }` or `{ reach: { collections: [ids], categories: [ids] } }`; anything else answers `400` `invitation_invalid`. An unknown account answers `404` `free_library_account_not_found`. An account that sees everything by its role cannot be limited: a non-null reach answers `409` `free_library_reach_role`, while `null` is allowed. Invalid or gone choices answer `400` `free_library_reach_invalid` or `400` `free_library_reach_gone`; when the choice cannot be read or stored, the answer is `503` `free_library_reach_unavailable`. It answers `200` with the account.
+
+The other routes answer `404` `account_off` unless accounts are looked after in the library: the setting `accounts_here` is `on` or `off`, and until somebody chooses it is on in a closed library of one person. They need a login cookie: with an application password they answer `403` `account_session`. They change accounts with one of the three roles or none and no capability of their own; an administrator's and one's own answer `409` `account_not_ordinary`. The JSON body has exactly the fields named here, or the answer is `400` `account_invalid`.
+
+- `POST /accounts` takes `{ login, display_name, email, password, role, reach, choose }`, where `email` can be empty, and answers `201` with the account. With `choose` the password opens only the page on which its owner chooses another. A `400` `invitation_fields` names every failed rule in `data.fields`.
+- `PUT /accounts/{id}/role` takes `{ role }`.
+- `PUT /accounts/{id}/password` takes `{ password, choose, disconnect }`, ends all logins of the account and, with `disconnect`, withdraws the passwords of its reading apps and other programs.
+- `DELETE /accounts/{id}` deletes the account and answers `{ works, collections }`, how many went to the caller.
+
+### One's own account
+
+For somebody who is logged in with a cookie, under the same setting. All answers are `private, no-store`, and all but refusals are the account as it is then: `{ login, name, email, photo, elsewhere, connections }`, with `elsewhere` the number of other logins and a connection `{ kind, id, name, created, last_used }`, `kind` being `app` for a reading app or `password` for an application password.
+
+| Methods                 | Path                               | What it does                                                              |
+| ----------------------- | ---------------------------------- | ------------------------------------------------------------------------- |
+| `GET, POST, PUT, PATCH` | `/account`                         | Answers the account, or changes `display_name`, `email` or `new_password` |
+| `POST, DELETE`          | `/account/photo`                   | Takes a picture (the file `photo`, up to 10 MB) or none                   |
+| `DELETE`                | `/account/logins`                  | Ends every other login                                                    |
+| `DELETE`                | `/account/connections/{kind}/{id}` | Withdraws the password of a program                                       |
+
+A new `email` or `new_password` needs the present one in `password`, which is looked at before anything else. After ten wrong ones, or addresses that are refused, the answer is `429` `account_tries` for a quarter of an hour. A new password ends every other login and renews this one, so the nonce of the page is out of date afterwards.
 
 ### Stored files
 

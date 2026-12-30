@@ -44,6 +44,8 @@ final class Invite_World {
 	/** @var array<string,mixed> */
 	public static array $options = array(
 		'free_library_invitations_enabled' => true,
+		// Changing accounts has a rehearsal of its own, on WordPress.
+		'free_library_accounts_here'       => 'off',
 		'blogname'                         => 'Site',
 	);
 	public static bool $multisite  = false;
@@ -808,7 +810,7 @@ Invite_World::$route_definitions = array();
 Invite_World::$filters            = array();
 $accounts_controller              = new Free_Library_REST_Accounts_Controller();
 $accounts_controller->register_routes();
-invite_same( 2, count( Invite_World::$routes ), 'the accounts routes are there' );
+invite_same( 5, count( Invite_World::$routes ), 'the accounts routes are there' );
 Invite_World::$multisite          = true;
 Invite_World::$routes             = array();
 Invite_World::$route_definitions = array();
@@ -896,6 +898,9 @@ invite_same(
 				array( 'id' => 10, 'name' => 'Law' ),
 			),
 		),
+		'photo'            => null,
+		'chooses_password' => false,
+		'can_be_changed'   => false,
 	),
 	$bea,
 	'a limited account shows its chosen names in order'

@@ -43,15 +43,12 @@ final class Free_Library_Invitation_Acceptance {
 		}
 
 		$quiet = $wpdb->suppress_errors( true );
-		// WordPress looks for a taken name before it writes, and nothing in its tables forbids a second one. So one comes after the other.
-		$lock = 'free_library_accept_' . substr( hash( 'sha256', ( defined( 'DB_NAME' ) ? (string) DB_NAME : '' ) . '|' . $wpdb->prefix ), 0, 32 );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock of this connection.
-		$locked = '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::PATIENCE ) );
+		$locked = self::take_turn();
 		// The newest account so far. Without it nothing could tell the new one from others, so nothing begins.
 		$last = $locked ? $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(ID) FROM %i', $wpdb->users ) ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read under the lock.
 		if ( null === $last ) {
 			if ( $locked ) {
-				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock of this connection.
+				self::end_turn();
 			}
 			$wpdb->suppress_errors( $quiet );
 			return Free_Library_Invitations::error( 'unavailable' );
@@ -110,10 +107,35 @@ final class Free_Library_Invitation_Acceptance {
 				self::take_back( $user, (int) $invitation->id );
 			}
 		}
-		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		self::end_turn();
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->suppress_errors( $quiet );
 		return $done;
+	}
+
+	/**
+	 * Wait until no other request makes an account. WordPress looks for a taken name before it writes, and nothing in
+	 * its tables forbids a second one, so one comes after the other.
+	 *
+	 * @return bool Whether it is this request's turn.
+	 */
+	public static function take_turn(): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock of this connection.
+		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::turn(), self::PATIENCE ) );
+	}
+
+	/** Let the next request make its account. */
+	public static function end_turn(): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock of this connection.
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::turn() ) );
+	}
+
+	/** Name of the lock, which other sites on the same database server do not share. */
+	private static function turn(): string {
+		global $wpdb;
+		return 'free_library_accept_' . substr( hash( 'sha256', ( defined( 'DB_NAME' ) ? (string) DB_NAME : '' ) . '|' . $wpdb->prefix ), 0, 32 );
 	}
 
 	/**
@@ -203,25 +225,23 @@ final class Free_Library_Invitation_Acceptance {
 	 * @param string $email    Email address.
 	 * @param string $password Password.
 	 * @param string $display  Name to show.
+	 * @param bool   $mailed   Whether an email address is needed.
 	 * @return array<string,string> Message by field.
 	 */
-	private static function wrong_fields( string $login, string $email, string $password, string $display ): array {
+	public static function wrong_fields( string $login, string $email, string $password, string $display, bool $mailed = true ): array {
 		$wrong = array();
 		if ( 1 !== preg_match( '/^[A-Za-z0-9._-]{1,60}$/D', $login ) ) {
 			$wrong['login'] = __( 'Use up to 60 plain letters, digits, hyphens, underscores or full stops.', 'free-library' );
 		} elseif ( username_exists( $login ) ) {
 			$wrong['login'] = __( 'This user name is taken.', 'free-library' );
 		}
-		if ( strlen( $email ) > 100 || ! is_email( $email ) ) {
-			$wrong['email'] = __( 'This is not an email address.', 'free-library' );
-		} elseif ( email_exists( $email ) ) {
-			$wrong['email'] = __( 'There is an account with this address already.', 'free-library' );
+		$refused = '' === $email && ! $mailed ? null : self::wrong_email( $email );
+		if ( null !== $refused ) {
+			$wrong['email'] = $refused;
 		}
-		// WordPress ignores spaces at both ends of a password, so they do not count.
-		if ( mb_strlen( trim( $password ) ) < Free_Library_Invitations::PASSWORD_LEAST ) {
-			$wrong['password'] = __( 'Use at least 12 characters.', 'free-library' );
-		} elseif ( strlen( $password ) > 4000 ) {
-			$wrong['password'] = __( 'This password is too long.', 'free-library' );
+		$refused = self::wrong_password( $password );
+		if ( null !== $refused ) {
+			$wrong['password'] = $refused;
 		}
 		if ( mb_strlen( $display ) > Free_Library_Invitations::NAME_LIMIT ) {
 			$wrong['display_name'] = __( 'Use up to 100 characters.', 'free-library' );
@@ -230,11 +250,37 @@ final class Free_Library_Invitation_Acceptance {
 	}
 
 	/**
+	 * What is wrong with an email address, or null.
+	 *
+	 * @param string $email Address.
+	 * @param int    $owner Account that may have it already.
+	 */
+	public static function wrong_email( string $email, int $owner = 0 ): ?string {
+		if ( strlen( $email ) > 100 || ! is_email( $email ) ) {
+			return __( 'This is not an email address.', 'free-library' );
+		}
+		return in_array( (int) email_exists( $email ), array( 0, $owner ), true ) ? null : __( 'There is an account with this address already.', 'free-library' );
+	}
+
+	/**
+	 * What is wrong with a new password, or null.
+	 *
+	 * @param string $password As it was typed.
+	 */
+	public static function wrong_password( string $password ): ?string {
+		// WordPress ignores spaces at both ends of a password, so they do not count.
+		if ( mb_strlen( trim( $password ) ) < Free_Library_Invitations::PASSWORD_LEAST ) {
+			return __( 'Use at least 12 characters.', 'free-library' );
+		}
+		return strlen( $password ) > 4000 ? __( 'This password is too long.', 'free-library' ) : null;
+	}
+
+	/**
 	 * The refusal that names every field.
 	 *
 	 * @param array<string,string> $fields Message by field.
 	 */
-	private static function refused_fields( array $fields ): WP_Error {
+	public static function refused_fields( array $fields ): WP_Error {
 		return new WP_Error(
 			'invitation_fields',
 			Free_Library_Invitations::error( 'fields' )->get_error_message(),
@@ -250,7 +296,7 @@ final class Free_Library_Invitation_Acceptance {
 	 *
 	 * @param WP_Error $refused From wp_insert_user().
 	 */
-	private static function refusal_of( WP_Error $refused ): WP_Error {
+	public static function refusal_of( WP_Error $refused ): WP_Error {
 		$fields = array(
 			'existing_user_login' => array( 'login', __( 'This user name is taken.', 'free-library' ) ),
 			'invalid_username'    => array( 'login', __( 'This user name cannot be used.', 'free-library' ) ),

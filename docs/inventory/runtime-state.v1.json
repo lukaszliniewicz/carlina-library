@@ -1166,6 +1166,45 @@
       },
       {
         "type": "action",
+        "hook": "set_logged_in_cookie",
+        "target": null,
+        "callback": "dynamic:$note",
+        "priority": 10,
+        "accepted_args": 6,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-own-account.php",
+          "anchor": "Free_Library_Own_Account::write"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "allow_password_reset",
+        "target": null,
+        "callback": "__return_true",
+        "priority": 9999,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-accounts.php",
+          "anchor": "Free_Library_Accounts::let_choose_first"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "image_editor_output_format",
+        "target": null,
+        "callback": "__return_empty_array",
+        "priority": 9999,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-account-photo.php",
+          "anchor": "Free_Library_Account_Photo::set"
+        }
+      },
+      {
+        "type": "action",
         "hook": "add_user_role",
         "target": null,
         "callback": "dynamic:$note",
@@ -1929,6 +1968,97 @@
         "source": {
           "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
           "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
+        "callback": "Free_Library_REST_Own_Account_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php",
+          "anchor": "Free_Library_REST_Own_Account_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "authenticate",
+        "target": null,
+        "callback": "Free_Library_Accounts::let_choose_first",
+        "priority": 90,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-accounts.php",
+          "anchor": "Free_Library_Accounts::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "validate_password_reset",
+        "target": null,
+        "callback": "Free_Library_Accounts::check_chosen",
+        "priority": 10,
+        "accepted_args": 2,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-accounts.php",
+          "anchor": "Free_Library_Accounts::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "after_password_reset",
+        "target": null,
+        "callback": "Free_Library_Accounts::has_chosen",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-accounts.php",
+          "anchor": "Free_Library_Accounts::register_hooks"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "login_message",
+        "target": null,
+        "callback": "Free_Library_Accounts::say_why",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-accounts.php",
+          "anchor": "Free_Library_Accounts::register_hooks"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "pre_get_avatar_data",
+        "target": null,
+        "callback": "Free_Library_Account_Photo::show",
+        "priority": 10,
+        "accepted_args": 2,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-account-photo.php",
+          "anchor": "Free_Library_Account_Photo::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "delete_user",
+        "target": null,
+        "callback": "Free_Library_Account_Photo::go_with",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-account-photo.php",
+          "anchor": "Free_Library_Account_Photo::register_hooks"
         }
       },
       {
@@ -4714,6 +4844,17 @@
         "anchor": "Free_Library_Settings_Service::values"
       }
     },
+    "free_library_accounts_here": {
+      "domain": "behavioral_configuration",
+      "type": "string",
+      "sensitivity": "behavioral",
+      "public_exposure": "public_runtime",
+      "legacy_default": "",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-accounts.php",
+        "anchor": "Free_Library_Accounts::are_looked_after"
+      }
+    },
     "free_library_invitations_enabled": {
       "domain": "behavioral_configuration",
       "type": "boolean",
@@ -5147,6 +5288,25 @@
       }
     },
     {
+      "key": "_free_library_choose_password",
+      "classification": "account_login_state",
+      "public_exposure": "none",
+      "protected_transport": "administrator_accounts_rest",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-accounts.php",
+        "anchor": "Free_Library_Accounts"
+      }
+    },
+    {
+      "key": "_free_library_photo",
+      "classification": "personal_profile_picture",
+      "public_exposure": "avatar_url",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-account-photo.php",
+        "anchor": "Free_Library_Account_Photo"
+      }
+    },
+    {
       "key": "_free_library_setup_later",
       "classification": "administrator_notice_preference",
       "public_exposure": "none",
@@ -5552,6 +5712,11 @@
             "class": "Free_Library_REST_Accounts_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
             "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Own_Account_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php",
+            "anchor": "Free_Library_REST_Own_Account_Controller::register_routes"
           },
           {
             "class": "Free_Library_REST_Source_Links_Controller",
@@ -8128,6 +8293,50 @@
           }
         },
         {
+          "route_template": "/accounts",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "create_account",
+          "permission_callback": "look_after_permissions_check",
+          "controller": "Free_Library_REST_Accounts_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
+            "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/accounts/(?P<id>[1-9][0-9]*)",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "close_account",
+          "permission_callback": "look_after_permissions_check",
+          "controller": "Free_Library_REST_Accounts_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
+            "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/accounts/(?P<id>[1-9][0-9]*)/role",
+          "method": "WP_REST_Server::EDITABLE",
+          "callback": "set_role",
+          "permission_callback": "look_after_permissions_check",
+          "controller": "Free_Library_REST_Accounts_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
+            "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/accounts/(?P<id>[1-9][0-9]*)/password",
+          "method": "WP_REST_Server::EDITABLE",
+          "callback": "set_password",
+          "permission_callback": "look_after_permissions_check",
+          "controller": "Free_Library_REST_Accounts_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
+            "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/accounts/(?P<id>[1-9][0-9]*)/reach",
           "method": "WP_REST_Server::EDITABLE",
           "callback": "set_reach",
@@ -8136,6 +8345,72 @@
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php",
             "anchor": "Free_Library_REST_Accounts_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/account",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "read_account",
+          "permission_callback": "own_account_permissions_check",
+          "controller": "Free_Library_REST_Own_Account_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php",
+            "anchor": "Free_Library_REST_Own_Account_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/account",
+          "method": "WP_REST_Server::EDITABLE",
+          "callback": "change_account",
+          "permission_callback": "own_account_permissions_check",
+          "controller": "Free_Library_REST_Own_Account_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php",
+            "anchor": "Free_Library_REST_Own_Account_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/account/photo",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "set_photo",
+          "permission_callback": "own_account_permissions_check",
+          "controller": "Free_Library_REST_Own_Account_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php",
+            "anchor": "Free_Library_REST_Own_Account_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/account/photo",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "remove_photo",
+          "permission_callback": "own_account_permissions_check",
+          "controller": "Free_Library_REST_Own_Account_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php",
+            "anchor": "Free_Library_REST_Own_Account_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/account/logins",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "log_out_elsewhere",
+          "permission_callback": "own_account_permissions_check",
+          "controller": "Free_Library_REST_Own_Account_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php",
+            "anchor": "Free_Library_REST_Own_Account_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/account/connections/(?P<kind>app|password)/(?P<id>[a-f0-9-]{1,36})",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "disconnect",
+          "permission_callback": "own_account_permissions_check",
+          "controller": "Free_Library_REST_Own_Account_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php",
+            "anchor": "Free_Library_REST_Own_Account_Controller::register_routes"
           }
         },
         {
@@ -8521,6 +8796,10 @@
       {
         "class": "Free_Library_REST_Accounts_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Own_Account_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-own-account-controller.php"
       },
       {
         "class": "Free_Library_REST_Source_Links_Controller",
@@ -13040,7 +13319,9 @@
       "activate_plugins",
       "list_users",
       "free_library_manage_sources",
-      "create_users"
+      "create_users",
+      "promote_user",
+      "delete_user"
     ],
     "source": {
       "path": "free-library/includes/free-library-permissions.php",
