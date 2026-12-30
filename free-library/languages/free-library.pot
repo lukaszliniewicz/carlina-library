@@ -2258,7 +2258,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:435
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:503
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:511
-#: free-library/includes/services/class-free-library-people-lookup.php:1244
+#: free-library/includes/services/class-free-library-people-lookup.php:1248
 #: src/components/AuthorProfile.tsx:216
 msgid "Author not found."
 msgstr ""
@@ -3317,7 +3317,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:183
 #: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:206
-#: free-library/includes/services/class-free-library-people-lookup.php:1249
+#: free-library/includes/services/class-free-library-people-lookup.php:1253
 msgid "The lookup could not be completed."
 msgstr ""
 
@@ -7283,32 +7283,32 @@ msgstr ""
 msgid "Biography based on %1$s (%2$s), %3$s."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:773
+#: free-library/includes/services/class-free-library-people-lookup.php:777
 msgid "Somebody has changed this author meanwhile. Look at the author again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:927
+#: free-library/includes/services/class-free-library-people-lookup.php:931
 msgid "There is no text to take for this person."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:989
-#: free-library/includes/services/class-free-library-people-lookup.php:997
+#: free-library/includes/services/class-free-library-people-lookup.php:993
+#: free-library/includes/services/class-free-library-people-lookup.php:1001
 msgid "There is no photograph to take for this person."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:1001
 #: free-library/includes/services/class-free-library-people-lookup.php:1005
-#: free-library/includes/services/class-free-library-people-lookup.php:1012
+#: free-library/includes/services/class-free-library-people-lookup.php:1009
+#: free-library/includes/services/class-free-library-people-lookup.php:1016
 #: free-library/includes/services/class-free-library-people-photo-fetcher.php:131
 msgid "The photograph could not be copied."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:1044
 #: free-library/includes/services/class-free-library-people-lookup.php:1048
+#: free-library/includes/services/class-free-library-people-lookup.php:1052
 msgid "The photograph could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:1234
+#: free-library/includes/services/class-free-library-people-lookup.php:1238
 msgid "The lookup service is busy. Try again shortly."
 msgstr ""
 
@@ -9703,7 +9703,7 @@ msgstr ""
 #: src/components/manage/ConnectAssistant.tsx:22
 #: src/components/manage/translations/reviewWords.tsx:86
 #: src/components/my-library/ReadingAppsTab.tsx:21
-#: src/components/people-lookup/PeopleLookupPanel.tsx:130
+#: src/components/people-lookup/PeopleLookupPanel.tsx:139
 #: src/components/people-lookup/PersonLookupDialog.tsx:26
 msgid "That did not work. Please try again."
 msgstr ""
@@ -10380,7 +10380,7 @@ msgid "Open the collection"
 msgstr ""
 
 #: src/components/folders/CollectFolder.tsx:370
-#: src/components/people-lookup/PeopleLookupPanel.tsx:153
+#: src/components/people-lookup/PeopleLookupPanel.tsx:162
 msgid "Go on"
 msgstr ""
 
@@ -14858,7 +14858,7 @@ msgstr ""
 
 #: src/components/manage/files/RunProgress.tsx:36
 #: src/components/manage/sources/SourceRow.tsx:237
-#: src/components/people-lookup/PeopleLookupPanel.tsx:142
+#: src/components/people-lookup/PeopleLookupPanel.tsx:151
 msgid "Stop"
 msgstr ""
 
@@ -22405,24 +22405,24 @@ msgstr ""
 msgid "It stopped because the services did not answer."
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:108
+#: src/components/people-lookup/PeopleLookupPanel.tsx:117
 msgid "The lookup of authors could not be read."
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:120
+#: src/components/people-lookup/PeopleLookupPanel.tsx:129
 msgid "Photographs and biographies"
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:123
+#: src/components/people-lookup/PeopleLookupPanel.tsx:132
 msgid "Looks in Wikidata for authors without a photograph or a biography. Where the name and a book lead to the same person, the empty places are filled. Everybody else waits here for you."
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:154
+#: src/components/people-lookup/PeopleLookupPanel.tsx:163
 msgid "Look everybody up"
 msgstr ""
 
 #. translators: %s: number of authors.
-#: src/components/people-lookup/PeopleLookupPanel.tsx:164
+#: src/components/people-lookup/PeopleLookupPanel.tsx:173
 #, js-format
 msgid "%s person to pick"
 msgid_plural "%s people to pick"
@@ -22430,13 +22430,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: name of a person.
-#: src/components/people-lookup/PeopleLookupPanel.tsx:199
+#: src/components/people-lookup/PeopleLookupPanel.tsx:208
 #: src/components/people-lookup/PersonLookupDialog.tsx:318
 #, js-format
 msgid "Who is %s?"
 msgstr ""
 
-#: src/components/people-lookup/PeopleLookupPanel.tsx:204
+#: src/components/people-lookup/PeopleLookupPanel.tsx:213
 msgid "Pick"
 msgstr ""
 
