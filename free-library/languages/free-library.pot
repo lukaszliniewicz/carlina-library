@@ -351,7 +351,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-collection-deletion-service.php:328
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1853
-#: src/components/MyLibrary.tsx:2052
+#: src/components/MyLibrary.tsx:2060
 msgid "The collection could not be deleted."
 msgstr ""
 
@@ -839,14 +839,14 @@ msgstr ""
 #: src/components/my-library/readingLabels.ts:12
 #: src/components/my-library/SavedReadingCard.tsx:294
 #: src/components/reader/EpubNotePopover.tsx:36
-#: src/components/reader/ReaderAnnotationPopover.tsx:50
-#: src/components/reader/ReaderAnnotationPopover.tsx:98
+#: src/components/reader/ReaderAnnotationPopover.tsx:54
+#: src/components/reader/ReaderAnnotationPopover.tsx:102
 #: src/components/reader/readerAnnotationPresentation.ts:70
 #: src/components/reader/ReaderNote.tsx:168
 #: src/components/reader/ReaderNotesPanel.tsx:630
 #: src/components/reader/ReaderSelectionToolbar.tsx:285
-#: src/components/reader/ReaderView.tsx:1445
-#: src/components/reader/ReaderView.tsx:1701
+#: src/components/reader/ReaderView.tsx:1447
+#: src/components/reader/ReaderView.tsx:1704
 msgid "Note"
 msgstr ""
 
@@ -1932,14 +1932,14 @@ msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:297
 #: src/components/manage/sources/importWords.ts:11
-#: src/components/reader/ReaderView.tsx:105
+#: src/components/reader/ReaderView.tsx:106
 #: src/components/toc/VersionTocEditor.tsx:36
 #: src/utils/contributorRoles.ts:6
 msgid "Translator"
 msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:298
-#: src/components/reader/ReaderView.tsx:107
+#: src/components/reader/ReaderView.tsx:108
 #: src/components/toc/VersionTocEditor.tsx:37
 #: src/utils/contributorRoles.ts:8
 msgid "Compiler"
@@ -1949,7 +1949,7 @@ msgstr ""
 #: free-library/includes/free-library-first-paint.php:299
 #: free-library/includes/services/class-free-library-invitations.php:73
 #: src/components/invitations/invitationWords.ts:16
-#: src/components/reader/ReaderView.tsx:111
+#: src/components/reader/ReaderView.tsx:112
 #: src/components/toc/VersionTocEditor.tsx:38
 #: src/utils/citation.ts:311
 #: src/utils/contributorRoles.ts:9
@@ -1957,7 +1957,7 @@ msgid "Contributor"
 msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:300
-#: src/components/reader/ReaderView.tsx:109
+#: src/components/reader/ReaderView.tsx:110
 #: src/components/toc/VersionTocEditor.tsx:39
 #: src/utils/contributorRoles.ts:10
 msgid "Corporate author"
@@ -2159,7 +2159,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:251
 #: src/components/reader/ReaderEngineControls.tsx:57
 #: src/components/reader/ReaderEngineControls.tsx:222
-#: src/components/reader/ReaderView.tsx:1119
+#: src/components/reader/ReaderView.tsx:1121
 msgid "Previous page"
 msgstr ""
 
@@ -2167,7 +2167,7 @@ msgstr ""
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
 #: src/components/reader/ReaderEngineControls.tsx:230
-#: src/components/reader/ReaderView.tsx:1118
+#: src/components/reader/ReaderView.tsx:1120
 msgid "Next page"
 msgstr ""
 
@@ -2577,7 +2577,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1608
 #: src/components/form/CollectionSelector.tsx:68
 #: src/components/manage/CollectionManager.tsx:220
-#: src/components/MyLibrary.tsx:1842
+#: src/components/MyLibrary.tsx:1850
 msgid "The collection was created, but the catalogue refresh is incomplete."
 msgstr ""
 
@@ -2588,7 +2588,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1639
 #: src/components/form/CollectionSelector.tsx:72
 #: src/components/manage/CollectionManager.tsx:224
-#: src/components/MyLibrary.tsx:1846
+#: src/components/MyLibrary.tsx:1854
 msgid "The collection was created, but its details could not be refreshed."
 msgstr ""
 
@@ -2616,7 +2616,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1831
 #: src/components/manage/CollectionManager.tsx:326
-#: src/components/MyLibrary.tsx:2038
+#: src/components/MyLibrary.tsx:2046
 msgid "The collection was deleted, but the catalogue refresh is incomplete."
 msgstr ""
 
@@ -9020,8 +9020,8 @@ msgstr ""
 #: src/components/manage/CategoryManager.tsx:391
 #: src/components/manage/CollectionManager.tsx:553
 #: src/components/manage/TypeManager.tsx:337
-#: src/components/MyLibrary.tsx:2320
-#: src/components/MyLibrary.tsx:2465
+#: src/components/MyLibrary.tsx:2328
+#: src/components/MyLibrary.tsx:2473
 msgid "Loading..."
 msgstr ""
 
@@ -9097,16 +9097,16 @@ msgstr ""
 #: src/components/my-library/AccountTab.tsx:476
 #: src/components/my-library/ReadingAppsTab.tsx:173
 #: src/components/my-library/SavedReadingTab.tsx:149
-#: src/components/MyLibrary.tsx:2513
-#: src/components/MyLibrary.tsx:2581
+#: src/components/MyLibrary.tsx:2521
+#: src/components/MyLibrary.tsx:2589
 #: src/components/people/AccountsList.tsx:276
 #: src/components/people/PrivateWorks.tsx:226
 #: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:227
 #: src/components/reader/ReaderPdfEngine.tsx:1603
 #: src/components/reader/ReaderUnavailable.tsx:57
-#: src/components/reader/useReaderAnnotationActions.ts:393
-#: src/components/reader/useReaderAnnotationActions.ts:428
+#: src/components/reader/useReaderAnnotationActions.ts:398
+#: src/components/reader/useReaderAnnotationActions.ts:433
 #: src/components/sharing/SharedPage.tsx:77
 #: src/components/sharing/SharedWork.tsx:57
 #: src/components/toc/ItemTableOfContents.tsx:174
@@ -9343,7 +9343,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:110
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:160
-#: src/components/reader/ReaderView.tsx:1543
+#: src/components/reader/ReaderView.tsx:1545
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
@@ -9455,7 +9455,7 @@ msgstr ""
 #: src/components/manage/sources/importWords.ts:9
 #: src/components/modals/ArticleSearchModal.tsx:82
 #: src/components/modals/BookSearchModal.tsx:103
-#: src/components/reader/ReaderView.tsx:101
+#: src/components/reader/ReaderView.tsx:102
 #: src/components/ScrollToTop.tsx:70
 #: src/components/toc/VersionTocEditor.tsx:34
 #: src/utils/contributorRoles.ts:4
@@ -9471,7 +9471,7 @@ msgstr ""
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/people/AccountsList.tsx:268
 #: src/components/people/PrivateWorks.tsx:291
-#: src/components/reader/ReaderView.tsx:1180
+#: src/components/reader/ReaderView.tsx:1182
 msgid "Search"
 msgstr ""
 
@@ -9569,7 +9569,7 @@ msgstr ""
 #: src/components/collections/NewCollection.tsx:55
 #: src/components/form/CollectionSelector.tsx:82
 #: src/components/manage/CollectionManager.tsx:233
-#: src/components/MyLibrary.tsx:1855
+#: src/components/MyLibrary.tsx:1863
 msgid "The collection could not be created. Check the details and your permissions before trying again."
 msgstr ""
 
@@ -9577,7 +9577,7 @@ msgstr ""
 #: src/components/form/CollectionSelector.tsx:92
 #: src/components/form/CollectionSelector.tsx:193
 #: src/components/manage/CollectionManager.tsx:241
-#: src/components/MyLibrary.tsx:1863
+#: src/components/MyLibrary.tsx:1871
 msgid "Creation could not be confirmed. Review the collection list before starting another."
 msgstr ""
 
@@ -9628,7 +9628,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:171
 #: src/components/reader/ReaderNotesPanel.tsx:581
 #: src/components/reader/ReaderSelectionToolbar.tsx:256
-#: src/components/reader/ReaderView.tsx:1455
+#: src/components/reader/ReaderView.tsx:1457
 msgid "Share"
 msgstr ""
 
@@ -9741,7 +9741,7 @@ msgstr ""
 #: src/components/my-library/SavedReadingCard.tsx:264
 #: src/components/my-library/SavedReadingCard.tsx:378
 #: src/components/MyLibrary.tsx:940
-#: src/components/MyLibrary.tsx:1965
+#: src/components/MyLibrary.tsx:1973
 #: src/components/people/AccountsList.tsx:86
 #: src/components/people/AddPerson.tsx:153
 #: src/components/reader/ReaderNote.tsx:455
@@ -9955,7 +9955,7 @@ msgstr ""
 #. translators: %s: PDF page number.
 #. translators: %s: page number in an in-text citation, such as "p. 12".
 #: src/components/contents-entries/EntryParts.tsx:42
-#: src/components/reader/ReaderView.tsx:162
+#: src/components/reader/ReaderView.tsx:163
 #: src/components/toc/ItemTableOfContents.tsx:52
 #: src/utils/citation.ts:747
 #, js-format
@@ -10880,7 +10880,7 @@ msgstr ""
 #: src/components/manage/sources/SourceRow.tsx:326
 #: src/components/manage/SpokenNotes.tsx:174
 #: src/components/my-library/SavedBooksTab.tsx:296
-#: src/components/MyLibrary.tsx:1964
+#: src/components/MyLibrary.tsx:1972
 #: src/components/translation/TranslationBibliographyPanel.tsx:775
 msgid "Remove"
 msgstr ""
@@ -10977,7 +10977,7 @@ msgstr ""
 
 #: src/components/form/CollectionSelector.tsx:101
 #: src/components/manage/CollectionManager.tsx:248
-#: src/components/MyLibrary.tsx:1870
+#: src/components/MyLibrary.tsx:1878
 msgid "The collection list could not be refreshed."
 msgstr ""
 
@@ -12994,7 +12994,7 @@ msgid "Continue listening"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:225
-#: src/components/reader/ReaderView.tsx:1033
+#: src/components/reader/ReaderView.tsx:1035
 msgid "Listen instead"
 msgstr ""
 
@@ -13237,7 +13237,7 @@ msgid "Deleted"
 msgstr ""
 
 #: src/components/ItemCardActions.tsx:181
-#: src/components/MyLibrary.tsx:2420
+#: src/components/MyLibrary.tsx:2428
 msgid "Deleting..."
 msgstr ""
 
@@ -13280,7 +13280,7 @@ msgid "Classify"
 msgstr ""
 
 #: src/components/ItemForm.tsx:540
-#: src/components/MyLibrary.tsx:2486
+#: src/components/MyLibrary.tsx:2494
 msgid "Please log in."
 msgstr ""
 
@@ -13383,7 +13383,7 @@ msgstr ""
 
 #: src/components/ItemView.tsx:278
 #: src/components/reader/ReaderShortcutsDialog.tsx:78
-#: src/components/reader/ReaderView.tsx:1679
+#: src/components/reader/ReaderView.tsx:1682
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:56
 #: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
@@ -15416,7 +15416,7 @@ msgstr ""
 #: src/components/manage/sources/ReviewList.tsx:437
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
-#: src/components/MyLibrary.tsx:2086
+#: src/components/MyLibrary.tsx:2094
 #: src/components/reader/ReaderNotesPanel.tsx:792
 msgid "Show"
 msgstr ""
@@ -18360,7 +18360,7 @@ msgid "Subtitle"
 msgstr ""
 
 #: src/components/manage/sources/importWords.ts:10
-#: src/components/reader/ReaderView.tsx:103
+#: src/components/reader/ReaderView.tsx:104
 #: src/components/toc/VersionTocEditor.tsx:35
 #: src/utils/contributorRoles.ts:5
 msgid "Editor"
@@ -21209,8 +21209,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1468
-#: src/components/reader/ReaderView.tsx:1712
+#: src/components/reader/ReaderView.tsx:1470
+#: src/components/reader/ReaderView.tsx:1715
 msgid "Display"
 msgstr ""
 
@@ -21222,7 +21222,7 @@ msgstr ""
 #: src/components/my-library/ReadingExportMenu.tsx:48
 #: src/components/my-library/SavedReadingActions.tsx:66
 #: src/components/my-library/SavedReadingCard.tsx:103
-#: src/components/MyLibrary.tsx:2358
+#: src/components/MyLibrary.tsx:2366
 #: src/components/reader/ReaderNotesPanel.tsx:734
 #: src/components/reader/ReaderSelectionToolbar.tsx:244
 msgid "Copied"
@@ -21262,7 +21262,7 @@ msgstr ""
 #: src/components/MyLibrary.tsx:629
 #: src/components/MyLibrary.tsx:651
 #: src/components/MyLibrary.tsx:666
-#: src/components/MyLibrary.tsx:1709
+#: src/components/MyLibrary.tsx:1717
 msgid "Untitled resource"
 msgstr ""
 
@@ -21426,7 +21426,7 @@ msgstr ""
 
 #: src/components/modals/EmbedCollectionModal.tsx:133
 #: src/components/my-library/SavedReadingResourceContext.tsx:133
-#: src/components/MyLibrary.tsx:2116
+#: src/components/MyLibrary.tsx:2124
 msgid "All resources"
 msgstr ""
 
@@ -22083,7 +22083,7 @@ msgid "Collection actions"
 msgstr ""
 
 #: src/components/my-library/CollectionCard.tsx:207
-#: src/components/MyLibrary.tsx:2026
+#: src/components/MyLibrary.tsx:2034
 msgid "Delete collection"
 msgstr ""
 
@@ -22375,7 +22375,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1195
+#: src/components/reader/ReaderView.tsx:1197
 msgid "Bookmark"
 msgstr ""
 
@@ -22539,7 +22539,7 @@ msgid "Hide details"
 msgstr ""
 
 #: src/components/my-library/SavedReadingActions.tsx:67
-#: src/components/reader/ReaderAnnotationPopover.tsx:118
+#: src/components/reader/ReaderAnnotationPopover.tsx:122
 #: src/components/reader/ReaderNotesPanel.tsx:540
 msgid "Edit note"
 msgstr ""
@@ -22587,7 +22587,7 @@ msgid "Saved reading note"
 msgstr ""
 
 #: src/components/my-library/SavedReadingCard.tsx:325
-#: src/components/reader/ReaderAnnotationPopover.tsx:99
+#: src/components/reader/ReaderAnnotationPopover.tsx:103
 #: src/components/reader/ReaderNote.tsx:169
 #: src/components/reader/ReaderNotesPanel.tsx:631
 #: src/components/reader/ReaderNotesPanel.tsx:889
@@ -22720,7 +22720,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceSidebar.tsx:154
 #: src/components/my-library/WorkspaceSidebar.tsx:192
 #: src/components/Navigation.tsx:39
-#: src/components/reader/ReaderView.tsx:953
+#: src/components/reader/ReaderView.tsx:955
 #: src/components/ScrollToTop.tsx:78
 msgid "My Library"
 msgstr ""
@@ -22735,7 +22735,7 @@ msgstr ""
 
 #: src/components/my-library/WorkspaceToolbar.tsx:80
 #: src/components/my-library/WorkspaceToolbar.tsx:156
-#: src/components/MyLibrary.tsx:2205
+#: src/components/MyLibrary.tsx:2213
 #: src/components/reader/ReaderNotesPanel.tsx:788
 msgid "Filter"
 msgstr ""
@@ -22784,8 +22784,8 @@ msgid "Could not delete the saved reading items."
 msgstr ""
 
 #: src/components/MyLibrary.tsx:995
-#: src/components/reader/useReaderAnnotationActions.ts:500
-#: src/components/reader/useReaderAnnotationActions.ts:573
+#: src/components/reader/useReaderAnnotationActions.ts:505
+#: src/components/reader/useReaderAnnotationActions.ts:578
 msgid "Undo"
 msgstr ""
 
@@ -22794,22 +22794,22 @@ msgid "Could not delete. It is back in Notes & highlights."
 msgstr ""
 
 #: src/components/MyLibrary.tsx:1054
-#: src/components/reader/useReaderAnnotationActions.ts:503
+#: src/components/reader/useReaderAnnotationActions.ts:508
 msgid "Bookmark removed"
 msgstr ""
 
 #: src/components/MyLibrary.tsx:1056
-#: src/components/reader/useReaderAnnotationActions.ts:505
+#: src/components/reader/useReaderAnnotationActions.ts:510
 msgid "Highlight deleted"
 msgstr ""
 
 #: src/components/MyLibrary.tsx:1058
-#: src/components/reader/useReaderAnnotationActions.ts:507
+#: src/components/reader/useReaderAnnotationActions.ts:512
 msgid "Citation deleted"
 msgstr ""
 
 #: src/components/MyLibrary.tsx:1059
-#: src/components/reader/useReaderAnnotationActions.ts:508
+#: src/components/reader/useReaderAnnotationActions.ts:513
 msgid "Note deleted"
 msgstr ""
 
@@ -22874,7 +22874,7 @@ msgid "Collection changes could not be confirmed. The library is being refreshed
 msgstr ""
 
 #: src/components/MyLibrary.tsx:1505
-#: src/components/MyLibrary.tsx:1682
+#: src/components/MyLibrary.tsx:1690
 msgid "Could not copy the saved reading items. Please try again."
 msgstr ""
 
@@ -22882,49 +22882,49 @@ msgstr ""
 msgid "Could not download the selected reading items. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1717
+#: src/components/MyLibrary.tsx:1725
 msgid "Export limit reached. Narrow the filters and try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1718
+#: src/components/MyLibrary.tsx:1726
 msgid "Could not prepare the reading export. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1725
-#: src/components/MyLibrary.tsx:2310
+#: src/components/MyLibrary.tsx:1733
+#: src/components/MyLibrary.tsx:2318
 msgid "No saved reading items match these filters."
 msgstr ""
 
 #. translators: %d: number of books added to the new collection.
-#: src/components/MyLibrary.tsx:1902
+#: src/components/MyLibrary.tsx:1910
 #, js-format
 msgid "The collection was created with %d book."
 msgid_plural "The collection was created with %d books."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:1916
+#: src/components/MyLibrary.tsx:1924
 msgid "The books were added, but the catalogue refresh is incomplete."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1920
+#: src/components/MyLibrary.tsx:1928
 msgid "The collection was created, but the books could not be added. Add them from My Books."
 msgstr ""
 
 #. translators: %d: number of books to remove from My Books.
-#: src/components/MyLibrary.tsx:1955
+#: src/components/MyLibrary.tsx:1963
 #, js-format
 msgid "Remove %d book from My Books?"
 msgid_plural "Remove %d books from My Books?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:1963
+#: src/components/MyLibrary.tsx:1971
 msgid "Your notes and reading places are kept."
 msgstr ""
 
 #. translators: %d: number of books that could not be removed.
-#: src/components/MyLibrary.tsx:1987
+#: src/components/MyLibrary.tsx:1995
 #, js-format
 msgid "%d book could not be removed. The list has been refreshed."
 msgid_plural "%d books could not be removed. The list has been refreshed."
@@ -22932,7 +22932,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of books removed from My Books.
-#: src/components/MyLibrary.tsx:1997
+#: src/components/MyLibrary.tsx:2005
 #, js-format
 msgid "%d book removed from My Books."
 msgid_plural "%d books removed from My Books."
@@ -22940,148 +22940,148 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: collection title.
-#: src/components/MyLibrary.tsx:2019
+#: src/components/MyLibrary.tsx:2027
 #, js-format
 msgid "Delete “%s”?"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2022
+#: src/components/MyLibrary.tsx:2030
 msgid "The books in it and your notes are kept. Only the collection goes, and this cannot be undone."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2027
+#: src/components/MyLibrary.tsx:2035
 msgid "Keep it"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2037
+#: src/components/MyLibrary.tsx:2045
 msgid "Collection deleted."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2047
+#: src/components/MyLibrary.tsx:2055
 msgid "This collection holds other collections. Move or delete them first."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2053
+#: src/components/MyLibrary.tsx:2061
 msgid "Deletion could not be confirmed. The list has been refreshed."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2112
+#: src/components/MyLibrary.tsx:2120
 msgid "Filter by resource"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2132
+#: src/components/MyLibrary.tsx:2140
 msgid "Filter by collection"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2136
+#: src/components/MyLibrary.tsx:2144
 msgid "All collections"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2145
+#: src/components/MyLibrary.tsx:2153
 msgid "Filter by date"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2163
+#: src/components/MyLibrary.tsx:2171
 msgid "Filter by tag"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2170
+#: src/components/MyLibrary.tsx:2178
 msgid "All tags"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2186
+#: src/components/MyLibrary.tsx:2194
 msgid "Sort saved reading items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2218
+#: src/components/MyLibrary.tsx:2226
 msgid "Clear all"
 msgstr ""
 
 #. translators: %d: number of saved items the filters show.
-#: src/components/MyLibrary.tsx:2227
+#: src/components/MyLibrary.tsx:2235
 #, js-format
 msgid "Show %d item"
 msgid_plural "Show %d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:2303
+#: src/components/MyLibrary.tsx:2311
 msgid "Loading saved items…"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2321
-#: src/components/MyLibrary.tsx:2466
+#: src/components/MyLibrary.tsx:2329
+#: src/components/MyLibrary.tsx:2474
 msgid "Load more saved items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2338
+#: src/components/MyLibrary.tsx:2346
 msgid "Selected items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2356
+#: src/components/MyLibrary.tsx:2364
 msgid "Copying..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2359
+#: src/components/MyLibrary.tsx:2367
 msgid "Copy selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2372
+#: src/components/MyLibrary.tsx:2380
 msgid "Preparing..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2373
+#: src/components/MyLibrary.tsx:2381
 msgid "Download selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2379
+#: src/components/MyLibrary.tsx:2387
 msgid "Tags to add"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2385
+#: src/components/MyLibrary.tsx:2393
 msgid "Add tags..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2404
+#: src/components/MyLibrary.tsx:2412
 msgid "Tagging..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2405
+#: src/components/MyLibrary.tsx:2413
 #: src/components/reader/ReaderNotesPanel.tsx:548
 msgid "Add tags"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2418
+#: src/components/MyLibrary.tsx:2426
 msgid "Confirming..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2421
+#: src/components/MyLibrary.tsx:2429
 msgid "Delete selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2470
+#: src/components/MyLibrary.tsx:2478
 msgid "More loaded items may appear only if they match the current filters."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2498
+#: src/components/MyLibrary.tsx:2506
 msgid "Loading library..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2532
+#: src/components/MyLibrary.tsx:2540
 msgid "User Library"
 msgstr ""
 
 #. translators: %s: comma-separated names of the library sections that could not be loaded.
-#: src/components/MyLibrary.tsx:2567
+#: src/components/MyLibrary.tsx:2575
 #, js-format
 msgid "Some of My Library could not be loaded: %s."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2792
+#: src/components/MyLibrary.tsx:2800
 msgid "Reading apps are switched off on this site."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2805
+#: src/components/MyLibrary.tsx:2813
 msgid "Accounts are looked after in WordPress on this site."
 msgstr ""
 
@@ -23984,17 +23984,17 @@ msgstr ""
 msgid "Darkens faint print on this screen. The file is unchanged."
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:50
+#: src/components/reader/ReaderAnnotationPopover.tsx:54
 msgid "Highlight"
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:97
+#: src/components/reader/ReaderAnnotationPopover.tsx:101
 #: src/components/reader/ReaderNotesPanel.tsx:629
 #: src/components/reader/ReaderSelectionToolbar.tsx:225
 msgid "Write a note"
 msgstr ""
 
-#: src/components/reader/ReaderAnnotationPopover.tsx:125
+#: src/components/reader/ReaderAnnotationPopover.tsx:129
 msgid "Show in My notes"
 msgstr ""
 
@@ -24108,8 +24108,8 @@ msgstr ""
 
 #: src/components/reader/ReaderDisplayPanel.tsx:467
 #: src/components/reader/ReaderShortcutsDialog.tsx:77
-#: src/components/reader/ReaderView.tsx:1478
-#: src/components/reader/ReaderView.tsx:1483
+#: src/components/reader/ReaderView.tsx:1480
+#: src/components/reader/ReaderView.tsx:1485
 msgid "Full screen"
 msgstr ""
 
@@ -24259,15 +24259,15 @@ msgid "Languages and editions"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:274
-#: src/components/reader/ReaderView.tsx:1333
-#: src/components/reader/ReaderView.tsx:1334
-#: src/components/reader/ReaderView.tsx:1498
-#: src/components/reader/ReaderView.tsx:1499
+#: src/components/reader/ReaderView.tsx:1335
+#: src/components/reader/ReaderView.tsx:1336
+#: src/components/reader/ReaderView.tsx:1500
+#: src/components/reader/ReaderView.tsx:1501
 msgid "More"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:285
-#: src/components/reader/ReaderView.tsx:1451
+#: src/components/reader/ReaderView.tsx:1453
 msgid "Share this place"
 msgstr ""
 
@@ -24326,7 +24326,7 @@ msgid "Ctrl+Enter to save"
 msgstr ""
 
 #: src/components/reader/ReaderNotesPanel.tsx:541
-#: src/components/reader/useReaderAnnotationActions.ts:569
+#: src/components/reader/useReaderAnnotationActions.ts:574
 msgid "Add a note"
 msgstr ""
 
@@ -24607,143 +24607,143 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:683
+#: src/components/reader/ReaderView.tsx:685
 msgid "Could not save reading progress. It will retry when you reconnect or continue reading."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:772
+#: src/components/reader/ReaderView.tsx:774
 msgid "Could not copy the citation."
 msgstr ""
 
 #. translators: %s: page number.
-#: src/components/reader/ReaderView.tsx:779
+#: src/components/reader/ReaderView.tsx:781
 #, js-format
 msgid "Citation copied with page %s and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:783
+#: src/components/reader/ReaderView.tsx:785
 msgid "Citation copied with the chapter and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:788
+#: src/components/reader/ReaderView.tsx:790
 msgid "Citation copied with the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:789
+#: src/components/reader/ReaderView.tsx:791
 msgid "Citation copied"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:860
+#: src/components/reader/ReaderView.tsx:862
 #: src/index.tsx:209
 msgid "Loading reader..."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:865
+#: src/components/reader/ReaderView.tsx:867
 msgid "Reader data was not available."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:950
+#: src/components/reader/ReaderView.tsx:952
 msgid "Back to My Library"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:951
+#: src/components/reader/ReaderView.tsx:953
 msgid "Back to the book page"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:954
+#: src/components/reader/ReaderView.tsx:956
 msgid "Book page"
 msgstr ""
 
 #. translators: %s: another reading copy, such as "PDF · Deutsch".
-#: src/components/reader/ReaderView.tsx:1024
+#: src/components/reader/ReaderView.tsx:1026
 #, js-format
 msgid "Switch to %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1052
+#: src/components/reader/ReaderView.tsx:1054
 msgid "Bookmarks are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1054
+#: src/components/reader/ReaderView.tsx:1056
 msgid "Log in to save bookmarks"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1056
+#: src/components/reader/ReaderView.tsx:1058
 msgid "Remove this bookmark (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1057
+#: src/components/reader/ReaderView.tsx:1059
 msgid "Bookmark this place (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1059
+#: src/components/reader/ReaderView.tsx:1061
 msgid "Saved notes are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1061
+#: src/components/reader/ReaderView.tsx:1063
 msgid "Log in to save notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1062
+#: src/components/reader/ReaderView.tsx:1064
 msgid "Add a note here (N)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1140
-#: src/components/reader/ReaderView.tsx:1141
-#: src/components/reader/ReaderView.tsx:1154
+#: src/components/reader/ReaderView.tsx:1142
+#: src/components/reader/ReaderView.tsx:1143
+#: src/components/reader/ReaderView.tsx:1156
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1194
+#: src/components/reader/ReaderView.tsx:1196
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1243
+#: src/components/reader/ReaderView.tsx:1245
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1256
+#: src/components/reader/ReaderView.tsx:1258
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1267
+#: src/components/reader/ReaderView.tsx:1269
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1372
+#: src/components/reader/ReaderView.tsx:1374
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:67
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:168
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:246
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1373
+#: src/components/reader/ReaderView.tsx:1375
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1386
+#: src/components/reader/ReaderView.tsx:1388
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1389
-#: src/components/reader/ReaderView.tsx:1399
+#: src/components/reader/ReaderView.tsx:1391
+#: src/components/reader/ReaderView.tsx:1401
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1464
+#: src/components/reader/ReaderView.tsx:1466
 msgid "Display: theme, page and text (D)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1477
-#: src/components/reader/ReaderView.tsx:1482
+#: src/components/reader/ReaderView.tsx:1479
+#: src/components/reader/ReaderView.tsx:1484
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1538
+#: src/components/reader/ReaderView.tsx:1540
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1623
+#: src/components/reader/ReaderView.tsx:1626
 msgid "Reader controls"
 msgstr ""
 
@@ -24755,59 +24755,59 @@ msgstr ""
 msgid "Resize reader sidebar"
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:385
+#: src/components/reader/useReaderAnnotationActions.ts:390
 msgid "Couldn't save your bookmark."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:387
+#: src/components/reader/useReaderAnnotationActions.ts:392
 msgid "Couldn't save your highlight."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:389
-#: src/components/reader/useReaderAnnotationActions.ts:424
+#: src/components/reader/useReaderAnnotationActions.ts:394
+#: src/components/reader/useReaderAnnotationActions.ts:429
 msgid "Couldn't save your citation."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:390
-#: src/components/reader/useReaderAnnotationActions.ts:425
+#: src/components/reader/useReaderAnnotationActions.ts:395
+#: src/components/reader/useReaderAnnotationActions.ts:430
 msgid "Couldn't save your note."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:481
+#: src/components/reader/useReaderAnnotationActions.ts:486
 msgid "Could not delete. It is back in My notes."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:567
+#: src/components/reader/useReaderAnnotationActions.ts:572
 msgid "Bookmark added"
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:581
+#: src/components/reader/useReaderAnnotationActions.ts:586
 msgid "Could not remove the bookmark."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:587
+#: src/components/reader/useReaderAnnotationActions.ts:592
 msgid "Could not save bookmark."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:689
-#: src/components/reader/useReaderAnnotationActions.ts:702
+#: src/components/reader/useReaderAnnotationActions.ts:694
+#: src/components/reader/useReaderAnnotationActions.ts:707
 msgid "Could not save location note."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:753
+#: src/components/reader/useReaderAnnotationActions.ts:758
 msgid "Could not save bookmark note."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:763
+#: src/components/reader/useReaderAnnotationActions.ts:768
 msgid "Could not save citation."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:773
+#: src/components/reader/useReaderAnnotationActions.ts:778
 msgid "Could not save tags."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:806
-#: src/components/reader/useReaderAnnotationActions.ts:821
+#: src/components/reader/useReaderAnnotationActions.ts:811
+#: src/components/reader/useReaderAnnotationActions.ts:826
 msgid "Could not save selected text."
 msgstr ""
 
