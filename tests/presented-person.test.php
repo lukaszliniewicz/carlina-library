@@ -43,11 +43,16 @@ final class Free_Library_Policy_Service {
 			public function credit_source(): string { return '(SELECT author_id, item_id FROM wp_free_library_item_author_relationships UNION ALL SELECT author_id, item_id FROM chapters)'; }
 		};
 	}
+	/** What a reader finds of a person; that rule has tests of its own. */
+	public static function author_works_sql( array $authors ): array {
+		$open = free_library_current_user_has_member_access() ? '1' : "i.access_level <> 'members_only'";
+		return array(
+			'sql'          => "SELECT c.author_id, COUNT(DISTINCT i.id) AS works FROM (SELECT author_id, item_id FROM wp_free_library_item_author_relationships UNION ALL SELECT author_id, item_id FROM chapters) c INNER JOIN wp_free_library_items i ON i.id = c.item_id WHERE c.author_id IN (%d) AND i.status = 'publish' AND i.visibility <> 'private' AND i.is_unlisted = 0 AND {$open} GROUP BY c.author_id",
+			'query_params' => $authors,
+		);
+	}
 }
 function sanitize_text_field( $value ) { return trim( strip_tags( (string) $value ) ); }
-final class Free_Library_Contents_Search {
-	public function has_entries_by( int $id ): bool { return 5 === $id; }
-}
 final class Free_Library_People_Lookup {
 	public function credits( int $id ): array {
 		return array(
@@ -75,9 +80,10 @@ $GLOBALS['wpdb'] = new class() {
 	public PDO $pdo;
 	public function __construct() { $this->pdo = new PDO( 'sqlite::memory:', null, null, array( PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION ) ); }
 	public function prepare( $query, ...$args ) {
+		$args = 1 === count( $args ) && is_array( $args[0] ) ? $args[0] : $args;
 		return preg_replace_callback( '/%[dis]/', function ( $found ) use ( &$args ) { $value = array_shift( $args ); return match ( $found[0] ) { '%d' => (string) (int) $value, '%s' => $this->pdo->quote( $value ), default => "`$value`" }; }, $query );
 	}
-	public function get_row( $sql ) { ++$this->asked; $row = $this->pdo->query( $sql )->fetch( PDO::FETCH_OBJ ); return false === $row ? null : $row; }
+	public function get_row( $sql ) { ++$this->asked; if ( $this->broken && str_contains( $sql, 'works' ) ) { $this->last_error = 'gone away'; return null; } $row = $this->pdo->query( $sql )->fetch( PDO::FETCH_OBJ ); return false === $row ? null : $row; }
 	public function get_var( $sql ) {
 		++$this->asked;
 		if ( $this->broken ) { $this->last_error = 'gone away'; return null; }
@@ -152,7 +158,7 @@ $as( 0 );
 $check( 'with a second person in the catalogue she is not alone', false, Free_Library_Presented_Person::shown()['alone'] );
 $wpdb->broken = true;
 $as( 0 );
-$check( 'when that cannot be read, the menu keeps its usual word', false, Free_Library_Presented_Person::shown()['alone'] );
+$check( 'when that cannot be read, the menu keeps its usual word, and no link leads to a page that may not be there', array( false, false ), array( Free_Library_Presented_Person::shown()['alone'], Free_Library_Presented_Person::shown()['page'] ) );
 $wpdb->broken = false;
 
 $GLOBALS['options']['free_library_catalogue_visibility'] = 'members_only';
@@ -170,7 +176,10 @@ $check( 'a long text is cut', 'word word…', substr( Free_Library_Presented_Per
 
 $choose( array( 'id' => 5, 'name' => '' ) );
 $as( 0 );
-$check( 'a chapter is enough for a page', true, Free_Library_Presented_Person::shown()['page'] );
+$check( 'without a work there is no page', false, Free_Library_Presented_Person::shown()['page'] );
+$wpdb->pdo->exec( 'INSERT INTO chapters VALUES (10, 5)' );
+$as( 0 );
+$check( 'a chapter is enough for one', true, Free_Library_Presented_Person::shown()['page'] );
 $choose( array( 'id' => 3, 'name' => '' ) );
 $as( 0 );
 $check( 'what an account says is left to its page', array( '', '' ), array( Free_Library_Presented_Person::shown()['lines'], Free_Library_Presented_Person::shown()['photo'] ) );

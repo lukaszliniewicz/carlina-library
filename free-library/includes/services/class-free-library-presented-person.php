@@ -11,12 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 foreach ( array(
-	'Free_Library_Author_Page_Rule' => dirname( __DIR__ ) . '/core/class-free-library-author-page-rule.php',
-	'Free_Library_Person_Name'      => dirname( __DIR__ ) . '/core/class-free-library-person-name.php',
-	'Free_Library_Policy_Service'   => dirname( __DIR__ ) . '/core/class-free-library-policy-service.php',
-	'Free_Library_Stored_Text'      => dirname( __DIR__ ) . '/core/class-free-library-stored-text.php',
-	'Free_Library_Author_Service'   => __DIR__ . '/class-free-library-author-service.php',
-	'Free_Library_People_Lookup'    => __DIR__ . '/class-free-library-people-lookup.php',
+	'Free_Library_Person_Name'    => dirname( __DIR__ ) . '/core/class-free-library-person-name.php',
+	'Free_Library_Policy_Service' => dirname( __DIR__ ) . '/core/class-free-library-policy-service.php',
+	'Free_Library_Stored_Text'    => dirname( __DIR__ ) . '/core/class-free-library-stored-text.php',
+	'Free_Library_Author_Service' => __DIR__ . '/class-free-library-author-service.php',
+	'Free_Library_People_Lookup'  => __DIR__ . '/class-free-library-people-lookup.php',
 ) as $needed => $file ) {
 	if ( ! class_exists( $needed, false ) ) {
 		require_once $file;
@@ -221,13 +220,21 @@ final class Free_Library_Presented_Person {
 	}
 
 	/**
-	 * Whether a work or a chapter of theirs can be found by the current reader.
+	 * Whether the current reader finds a work or a chapter of theirs, by the rule for the page itself.
 	 *
 	 * @param int $id Number of an author.
-	 * @return bool
+	 * @return bool False also when the read fails: a link that leads nowhere is worse than none.
 	 */
 	private static function has_page( int $id ): bool {
-		return self::is_named( 'r.author_id = %d', $id ) || true === Free_Library_Author_Page_Rule::has_contents_entries( $id );
+		global $wpdb;
+		$works = Free_Library_Policy_Service::author_works_sql( array( $id ) );
+		if ( null === $works ) {
+			return false;
+		}
+		$wpdb->last_error = '';
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The policy owns the statement and hands over a value for each of its placeholders.
+		$found = $wpdb->get_row( $wpdb->prepare( $works['sql'], $works['query_params'] ) );
+		return is_object( $found ) && empty( $wpdb->last_error ) && (int) $found->works > 0;
 	}
 
 	/**
@@ -238,18 +245,17 @@ final class Free_Library_Presented_Person {
 	 */
 	private static function is_alone( int $id ): bool {
 		// Whoever wrote only a chapter is in the list of authors as well.
-		return ! self::is_named( 'r.author_id <> %d', $id ) && ! self::is_named( 'r.author_id <> %d', $id, true );
+		return ! self::names_others( $id, false ) && ! self::names_others( $id, true );
 	}
 
 	/**
-	 * Whether a published work that is not private, and that the current reader may see, names somebody.
+	 * Whether a published work that is not private, and that the current reader may see, names anybody else.
 	 *
-	 * @param string $who      Fixed condition with one place for a number.
-	 * @param int    $id       Number of an author.
-	 * @param bool   $chapters Whether the names in tables of contents count too.
+	 * @param int  $id       Number of an author.
+	 * @param bool $chapters Whether the names in tables of contents count too.
 	 * @return bool Also true when the read fails: the menu then keeps its usual word.
 	 */
-	private static function is_named( string $who, int $id, bool $chapters = false ): bool {
+	private static function names_others( int $id, bool $chapters ): bool {
 		global $wpdb;
 		$database = Free_Library_Database::instance();
 		$credits  = $database->get_table_name( 'item_author_relationships' );
@@ -262,12 +268,12 @@ final class Free_Library_Presented_Person {
 		}
 		$open = '';
 		if ( ! free_library_current_user_has_member_access() ) {
-			// Works for members only are not there for a visitor, and whoever wrote nothing else has no page.
+			// Works for members only are not there for a visitor.
 			$open = " AND COALESCE( i.access_level, '' ) IN ( 'public', 'public_view_private_access'" . ( 'public' === get_option( 'free_library_catalogue_visibility', 'public' ) ? ", 'default', ''" : '' ) . ' )';
 		}
 		$wpdb->last_error = '';
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Fixed conditions of this class and the list of credits of the catalogue's own rule.
-		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$credits} r INNER JOIN %i i ON i.id = r.item_id WHERE {$who} AND i.status = 'publish' AND i.visibility <> 'private' AND COALESCE( i.is_unlisted, 0 ) = 0{$open} LIMIT 1", $database->get_table_name( 'items' ), $id ) );
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$credits} r INNER JOIN %i i ON i.id = r.item_id WHERE r.author_id <> %d AND i.status = 'publish' AND i.visibility <> 'private' AND COALESCE( i.is_unlisted, 0 ) = 0{$open} LIMIT 1", $database->get_table_name( 'items' ), $id ) );
 		return null !== $found || ! empty( $wpdb->last_error );
 	}
 }

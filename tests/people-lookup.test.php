@@ -91,6 +91,7 @@ final class Free_Library_Local_Storage {
 /** SQLite wpdb double supporting the prepared placeholder subset used here. */
 final class People_WPDB {
 	public $last_error = '';
+	public $prefix     = 'wp_';
 	public PDO $pdo;
 	public function __construct() {
 		$this->pdo = new PDO( 'sqlite::memory:', null, null, array( PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_STRINGIFY_FETCHES => true ) );
@@ -489,9 +490,15 @@ people_check( array( array(), 'none' ) === array_values( $service->take_alone( 1
 // An article that did not answer is not an article without text.
 $summary_url    = 'https://en.wikipedia.org/api/rest_v1/page/summary/Ursula_K._Le_Guin';
 $summary_answer = $http->answers[ $summary_url ];
-$http->answers[ $summary_url ] = array( 'state' => 'failed', 'reason' => 'unreachable' );
-$unread = $service->look( 12 );
-people_check( is_wp_error( $unread ) && 'people_lookup_unavailable' === $unread->get_error_code(), 'without an answer from Wikipedia the look has failed' );
+$answered = array( 'state' => 'answered', 'status' => 502, 'headers' => array(), 'body' => '' );
+foreach ( array( array( 'state' => 'failed', 'reason' => 'unreachable' ), $answered ) as $trouble ) {
+	$http->answers[ $summary_url ] = $trouble;
+	$unread                        = $service->look( 12 );
+	people_check( is_wp_error( $unread ) && 'people_lookup_unavailable' === $unread->get_error_code(), 'without an answer from Wikipedia the look has failed' );
+}
+$http->answers[ $summary_url ] = array( 'status' => 404 ) + $answered;
+$unwritten                     = $service->look( 12 );
+people_check( ! is_wp_error( $unwritten ) && null === $unwritten['candidates'][0]['bio'], 'an article that is not there is no failure' );
 $http->answers[ $summary_url ] = $summary_answer;
 // Whoever wrote only a part of something that is not told of is not asked about.
 $wpdb->query( "INSERT INTO wp_items (id, identifier_1, status, visibility, is_unlisted, parent_id) VALUES (30, '', 'draft', 'public', 0, 0), (31, '', 'publish', 'public', 0, 30)" );
@@ -552,6 +559,25 @@ people_check( 'complete' === $run()['outcome'] && array( 22 ) === $failing->aske
 delete_option( 'free_library_people_lookup_stop' );
 $failing->stopped_at = null;
 people_check( Free_Library_People_Lookup_Job_Handler::build_command()['idempotency_fingerprint'] !== Free_Library_People_Lookup_Job_Handler::build_command()['idempotency_fingerprint'], 'a second run is another job' );
+
+// Whoever may no longer be told of the author by the time the photograph is there writes nothing.
+$again             = $service->look( 12 );
+$before            = $wpdb->get_row( 'SELECT * FROM wp_authors WHERE id = 12', ARRAY_A );
+$photos->meanwhile = static function (): void { Free_Library_Policy_Service::$told = array( 13 ); };
+$late              = $service->take( 12, 'Q25161', array( 'photo', 'dates' ), $again['seen'] );
+$photos->meanwhile                  = null;
+Free_Library_Policy_Service::$told = null;
+people_check( is_wp_error( $late ) && $before === $wpdb->get_row( 'SELECT * FROM wp_authors WHERE id = 12', ARRAY_A ), 'an author whom one may not be told of any more is not written to' );
+
+// A run that is stopping is not one to go on with.
+$wpdb->query( 'CREATE TABLE wp_free_library_durable_jobs (id INTEGER PRIMARY KEY, job_uuid TEXT, job_kind TEXT, revision INTEGER, state TEXT, cancel_requested_at TEXT)' );
+$wpdb->prefix = 'wp_';
+$wpdb->query( "INSERT INTO wp_free_library_durable_jobs (job_uuid, job_kind, revision, state, cancel_requested_at) VALUES ('a', 'people_lookup', 2, 'leased', '2026-12-30 07:00:00')" );
+$begin = static fn(): array => ( new ReflectionMethod( Free_Library_People_Lookup_Job_Handler::class, 'start_locked' ) )->invoke( null );
+update_option( 'free_library_people_lookup_stop', '1' );
+people_check( 'stopping' === $begin()['state'] && '1' === get_option( 'free_library_people_lookup_stop' ), 'Start waits until the last run has stopped, and does not undo Stop' );
+$wpdb->query( "UPDATE wp_free_library_durable_jobs SET cancel_requested_at = NULL" );
+people_check( 'running' === $begin()['state'] && false === get_option( 'free_library_people_lookup_stop' ), 'a run that goes on is what was asked for' );
 
 // Job envelope and switch off.
 $command = Free_Library_People_Lookup_Job_Handler::build_command( 5 );

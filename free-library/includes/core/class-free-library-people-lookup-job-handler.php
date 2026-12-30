@@ -259,7 +259,6 @@ final class Free_Library_People_Lookup_Job_Handler implements Free_Library_Durab
 	 * @return array<string,mixed>
 	 */
 	private static function start_locked(): array {
-		delete_option( 'free_library_people_lookup_stop' );
 		$active = self::active_job();
 		if ( null === $active ) {
 			return array(
@@ -267,6 +266,14 @@ final class Free_Library_People_Lookup_Job_Handler implements Free_Library_Durab
 				'reason' => 'job_store_unavailable',
 			);
 		}
+		if ( $active['stopping'] ) {
+			// Its present author is the last one, so there is nothing yet to go on with.
+			return array(
+				'state'  => 'stopping',
+				'reason' => 'people_lookup_stopping',
+			);
+		}
+		delete_option( 'free_library_people_lookup_stop' );
 		if ( 'running' === $active['state'] ) {
 			return array(
 				'state' => 'running',
@@ -412,11 +419,11 @@ final class Free_Library_People_Lookup_Job_Handler implements Free_Library_Durab
 	/**
 	 * The newest slice, which says how the run stands: each one queues the next.
 	 *
-	 * @return array{state:string,failed:bool,waits:bool,job_id:string,revision:int}|null
+	 * @return array{state:string,stopping:bool,failed:bool,waits:bool,job_id:string,revision:int}|null
 	 */
 	private static function active_job(): ?array {
 		global $wpdb;
-		$sql = $wpdb->prepare( 'SELECT job_uuid, revision, state FROM %i WHERE job_kind = %s ORDER BY id DESC LIMIT 1', $wpdb->prefix . 'free_library_durable_jobs', self::JOB_KIND );
+		$sql = $wpdb->prepare( 'SELECT job_uuid, revision, state, cancel_requested_at FROM %i WHERE job_kind = %s ORDER BY id DESC LIMIT 1', $wpdb->prefix . 'free_library_durable_jobs', self::JOB_KIND );
 		if ( ! is_string( $sql ) ) {
 			return null;
 		}
@@ -429,6 +436,7 @@ final class Free_Library_People_Lookup_Job_Handler implements Free_Library_Durab
 		$state = (string) ( $rows[0]['state'] ?? '' );
 		return array(
 			'state'    => in_array( $state, array( 'queued', 'retry_wait', 'leased' ), true ) ? 'running' : 'idle',
+			'stopping' => 'leased' === $state && ! empty( $rows[0]['cancel_requested_at'] ),
 			'failed'   => 'failed' === $state,
 			'waits'    => 'retry_wait' === $state,
 			'job_id'   => (string) ( $rows[0]['job_uuid'] ?? '' ),

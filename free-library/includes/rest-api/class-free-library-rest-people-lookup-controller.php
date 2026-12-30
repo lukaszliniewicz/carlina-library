@@ -202,6 +202,9 @@ class Free_Library_REST_People_Lookup_Controller {
 			return new WP_Error( 'people_invalid_action', __( 'Choose start or stop.', 'free-library' ), array( 'status' => 400 ) );
 		}
 		$result = 'start' === $action ? Free_Library_People_Lookup_Job_Handler::start() : Free_Library_People_Lookup_Job_Handler::stop();
+		if ( 'stopping' === $result['state'] ) {
+			return new WP_Error( 'people_lookup_stopping', __( 'The lookup is still stopping. Try again in a moment.', 'free-library' ), array( 'status' => 409 ) );
+		}
 		return 'unavailable' === $result['state']
 			? new WP_Error( 'people_lookup_unavailable', __( 'The lookup could not be completed.', 'free-library' ), array( 'status' => 503 ) )
 			: $this->status();

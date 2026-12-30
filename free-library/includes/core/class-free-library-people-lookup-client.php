@@ -373,6 +373,9 @@ final class Free_Library_People_Lookup_Client {
 		if ( 'answered' !== $answer['state'] ) {
 			return self::from_failure( $answer, 'wikipedia', 'bio' );
 		}
+		if ( $answer['status'] >= 500 ) {
+			return self::answer( 'failed', 'bio', null, 'wikipedia' );
+		}
 		$data = 200 === $answer['status'] ? json_decode( (string) $answer['body'], true ) : null;
 		if ( ! is_array( $data ) || 'standard' !== ( $data['type'] ?? null ) ) {
 			return self::answer( 'not_found', 'bio', null, 'wikipedia' );

@@ -444,7 +444,7 @@ final class Free_Library_People_Lookup {
 				'state' => 'none',
 			);
 		}
-		$result = $this->commit( $author_id, self::mark_of_row( $row, $number ), (string) $chosen['wikidata'], $what, $chosen, (string) ( $kept['files'][ $chosen['wikidata'] ] ?? '' ), (string) ( $kept['titles'][ $chosen['wikidata'] ] ?? '' ), true );
+		$result = $this->commit( $author_id, (string) ( $kept['seen'] ?? '' ), (string) $chosen['wikidata'], $what, $chosen, (string) ( $kept['files'][ $chosen['wikidata'] ] ?? '' ), (string) ( $kept['titles'][ $chosen['wikidata'] ] ?? '' ), true );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -871,6 +871,10 @@ final class Free_Library_People_Lookup {
 						'taken' => array(),
 						'state' => 'dismissed',
 					);
+				}
+				// Loading the photograph takes a while, in which somebody may have made the works private.
+				if ( ! $alone && ! Free_Library_Policy_Service::tells_of_author( $author_id ) ) {
+					return self::missing();
 				}
 				$changed = $this->changed_since( $author_id, $locked, $seen );
 				if ( null !== $changed ) {
