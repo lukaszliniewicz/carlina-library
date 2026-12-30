@@ -692,7 +692,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:309
 #: src/components/my-library/AccountTab.tsx:144
-#: src/components/my-library/AccountTab.tsx:486
+#: src/components/my-library/AccountTab.tsx:488
 msgid "Picture"
 msgstr ""
 
@@ -8546,7 +8546,7 @@ msgstr ""
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
 #: src/components/modals/MergeAuthorsModal.tsx:375
-#: src/components/my-library/AccountTab.tsx:454
+#: src/components/my-library/AccountTab.tsx:456
 #: src/components/my-library/ReadingAppsTab.tsx:173
 #: src/components/my-library/SavedReadingTab.tsx:149
 #: src/components/MyLibrary.tsx:2495
@@ -12045,7 +12045,7 @@ msgid "Mail address"
 msgstr ""
 
 #: src/components/invitations/InvitedPage.tsx:242
-#: src/components/my-library/AccountTab.tsx:488
+#: src/components/my-library/AccountTab.tsx:490
 #: src/components/my-library/ReadingAppsTab.tsx:224
 #: src/components/people/PasswordFields.tsx:62
 msgid "Password"
@@ -20848,19 +20848,19 @@ msgstr ""
 msgid "Your password is new. Wherever else you were logged in, you are not any more."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:452
+#: src/components/my-library/AccountTab.tsx:454
 msgid "Your account could not be read just now."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:458
+#: src/components/my-library/AccountTab.tsx:460
 msgid "Loading your account…"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:487
+#: src/components/my-library/AccountTab.tsx:489
 msgid "Name and mail address"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:489
+#: src/components/my-library/AccountTab.tsx:491
 msgid "Connected to your account"
 msgstr ""
 

@@ -425,7 +425,9 @@ export default function AccountTab({ client }: { client?: AccountClient }) {
     const takesFocus = useRef<HTMLParagraphElement>(null);
     useEffect(() => {
         // The button that was pressed may have gone with what it removed. Who came with the keyboard goes on from here.
-        if (said.text && document.activeElement === document.body) takesFocus.current?.focus();
+        const line = takesFocus.current;
+        const page = line?.ownerDocument;
+        if (said.text && page && page.activeElement === page.body) line.focus();
     }, [said]);
 
     const run: Run = async (part, change, done) => {
