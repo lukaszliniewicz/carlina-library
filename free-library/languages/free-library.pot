@@ -9704,7 +9704,7 @@ msgstr ""
 #: src/components/editions/WaitingEditions.tsx:260
 #: src/components/form/StructureBuilder.tsx:354
 #: src/components/manage/doctor/FindingRow.tsx:37
-#: src/components/reader/kindle/kindleToc.ts:96
+#: src/components/reader/kindle/kindleToEpub.ts:42
 #: src/utils/citation.ts:256
 msgid "Untitled"
 msgstr ""
