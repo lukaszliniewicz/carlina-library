@@ -305,7 +305,7 @@ lifecycle_test_assert( false !== strpos( $lifecycle_source, 'BINARY option_value
 lifecycle_test_assert( false !== strpos( $lifecycle_source, 'public static function has_valid_marker()' ), 'The lifecycle must expose a read-only boolean marker proof for runtime projection.' );
 lifecycle_test_assert( false !== strpos( $lifecycle_source, 'catch ( Throwable $exception )' ), 'Raw marker reads must fail closed when the database throws.' );
 $activation_start = strpos( $plugin_source, 'public function activate()' );
-$deactivation_start = strpos( $plugin_source, 'public function deactivate()' );
+$deactivation_start = strpos( $plugin_source, 'public function deactivate(' );
 $upgrade_start = strpos( $plugin_source, 'public function upgrade_check()' );
 lifecycle_test_assert( false !== $activation_start && false !== $deactivation_start && false !== $upgrade_start, 'Activation, deactivation, and upgrade methods must remain source-visible.' );
 $activation       = substr( $plugin_source, $activation_start, $deactivation_start - $activation_start );

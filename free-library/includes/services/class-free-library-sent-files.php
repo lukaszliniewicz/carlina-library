@@ -72,8 +72,7 @@ final class Free_Library_Sent_Files {
 	public function __construct( ?object $storage = null, ?callable $upload = null, ?callable $may = null ) {
 		$this->storage  = $storage;
 		$this->may_send = $may ?? static fn(): bool => ( new Free_Library_REST_Uploads_Controller() )->may_send_files();
-
-		$this->upload = $upload ?? static fn( string $path, string $name, int $limit, bool $cover ) => ( new Free_Library_REST_Uploads_Controller() )->stage_sent_file( $path, $name, $limit, $cover );
+		$this->upload   = $upload ?? static fn( string $path, string $name, int $limit, bool $cover ) => ( new Free_Library_REST_Uploads_Controller() )->stage_sent_file( $path, $name, $limit, $cover );
 	}
 
 	/**
