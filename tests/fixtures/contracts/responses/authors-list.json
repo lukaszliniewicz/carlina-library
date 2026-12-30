@@ -28,6 +28,8 @@
         "network_user_avatar": "",
         "network_user_link": "",
         "photo_url": "",
+        "photo_credit": null,
+        "bio_credit": null,
         "permalink": "",
         "toc_contributions": [],
         "_links": {
