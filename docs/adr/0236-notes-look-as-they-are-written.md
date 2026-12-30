@@ -20,7 +20,8 @@ field was two to four lines high and did not grow, which spoken notes made plain
    the first change writes its signs in the usual way (`+` becomes `-`, and `1)` becomes `1.`). Numbers stay the ones that
    were written, also `24.` followed by `31.`, and so does the space in front of a line of a list.
 3. **What only looks like a sign gets a backslash,** and only where it would be misread: `2 \* 3 \* 4`, `\- 5 degrees`.
-   A backslash that stood before a star in an older note is still a backslash.
+   A backslash that stood before a star in an older note is still a backslash, except where somebody had written
+   `\*word\*` as in Markdown: that now shows its stars alone, which is what it meant.
 4. **Pasted text comes without its looks,** and signs in it count. What was copied from a note keeps its looks.
 5. **The reader loads the field a moment after the book,** for those who may keep notes, because a phone opens its keyboard only
    in answer to a touch. Where the field has not come within three seconds, or cannot be had, a plain field takes its place

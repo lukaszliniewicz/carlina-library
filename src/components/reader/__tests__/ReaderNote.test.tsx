@@ -297,6 +297,18 @@ describe('Reader notes', () => {
         expect(kept.value).toBe('24. Dezember\n31. Dezember\n007. James\none\n  - under it\nend!');
     });
 
+    test('words that are marked stay marked when their line leaves a list', () => {
+        const { host, field, kept } = mountNote('- zero\n- one two');
+        goTo(field, 'one two', true);
+        act(() => {
+            const { to } = field.editor.state.selection;
+            field.editor.commands.setTextSelection({ from: to - 3, to });
+        });
+        act(() => button(host, 'Bulleted list').click());
+        act(() => button(host, 'Bold').click());
+        expect(kept.value).toBe('- zero\none **two**');
+    });
+
     test('Ctrl+Enter saves the letter that was typed just before it', () => {
         const saved: string[] = [];
         const Harness = () => {

@@ -26,6 +26,10 @@ describe('spokenPiece', () => {
         expect(insertSpoken('She said “”', 10, 'yes').value).toBe('She said “yes”');
         expect(insertSpoken('Er sagte „“', 10, 'ja').value).toBe('Er sagte „ja“');
         expect(insertSpoken('„Ja“', 4, 'sagte er').value).toBe('„Ja“ sagte er');
+        expect(insertSpoken('"He said “hello”"', 16, 'again').value).toBe(
+            '"He said “hello” again"',
+        );
+        expect(insertSpoken('"Er sagte „ja“"', 14, 'dazu').value).toBe('"Er sagte „ja“ dazu"');
         expect(insertSpoken('He said ""', 9, 'no').value).toBe('He said "no"');
         expect(insertSpoken('"No"', 4, 'he said').value).toBe('"No" he said');
         expect(insertSpoken('"No"', 0, 'He said').value).toBe('He said "No"');

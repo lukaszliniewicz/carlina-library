@@ -13,7 +13,7 @@ const listHere = ({ state: { selection } }: Editor) => {
     const { $from, $to } = selection;
     const list = $from.depth === 3 ? $from.node(1) : null;
     return list && isList(list) && $from.sameParent($to)
-        ? { list, at: $from.before(1), index: $from.index(1), paragraph: $from.parent, $from }
+        ? { list, at: $from.before(1), index: $from.index(1), paragraph: $from.parent, $from, $to }
         : null;
 };
 
@@ -21,12 +21,13 @@ const listHere = ({ state: { selection } }: Editor) => {
 export const leaveReaderNoteList = (editor: Editor): boolean => {
     const here = listHere(editor);
     if (!here) return false;
-    const { list, at, index, paragraph, $from } = here;
+    const { list, at, index, paragraph, $from, $to } = here;
     const before = list.children.slice(0, index);
     const after = list.children.slice(index + 1);
     const first = before.length ? list.type.create(list.attrs, before) : null;
     const start = Number(list.attrs.start ?? 1) + index + 1;
     const last = after.length ? list.type.create({ ...list.attrs, start }, after) : null;
+    const text = at + (first?.nodeSize ?? 0) + 1;
     return editor
         .chain()
         .command(({ tr }) => {
@@ -37,7 +38,7 @@ export const leaveReaderNoteList = (editor: Editor): boolean => {
             ]);
             return true;
         })
-        .setTextSelection(at + (first?.nodeSize ?? 0) + 1 + $from.parentOffset)
+        .setTextSelection({ from: text + $from.parentOffset, to: text + $to.parentOffset })
         .scrollIntoView()
         .run();
 };

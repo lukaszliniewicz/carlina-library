@@ -174,6 +174,8 @@ export const ReaderNoteComposer = ({
     const formRef = useRef<HTMLFormElement>(null);
     const fieldRef = useRef<ReaderNoteFieldHandle>(null);
     const waitingRef = useRef<HTMLDivElement>(null);
+    /** Whoever went on to a button while the field was on its way stays there. */
+    const [wentOn, setWentOn] = useState(false);
     const Field = useNoteField();
     const [formats, setFormats] = useState<ReaderNoteFormat[]>([]);
     const discardButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -390,13 +392,20 @@ export const ReaderNoteComposer = ({
                     onSubmit={submit}
                     onEscape={requestCancel}
                     onFormats={showFormats}
-                    focusOnMount={focusOnMount}
+                    focusOnMount={focusOnMount && !wentOn}
                     placeholder={placeholder}
                     ariaLabel={ariaLabel}
                     className={fieldClass}
                 />
             ) : (
-                <div ref={waitingRef} tabIndex={-1} aria-busy="true" className={fieldClass}>
+                <div
+                    ref={waitingRef}
+                    tabIndex={-1}
+                    aria-busy="true"
+                    onFocus={() => setWentOn(false)}
+                    onBlur={(event) => setWentOn(!!event.relatedTarget)}
+                    className={fieldClass}
+                >
                     <ReaderNoteContent value={value} />
                 </div>
             )}

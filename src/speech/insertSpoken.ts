@@ -13,14 +13,15 @@ const OPENS = /[\p{Ps}\p{Pi}¿¡]/u;
 
 /** Whether a quotation is open at the end of this text. A straight sign looks the same at both ends. */
 const isQuoting = (text: string): boolean => {
-    let open = false;
+    let straight = false;
+    let low = false;
     for (const mark of text.slice(text.lastIndexOf('\n') + 1).match(/["„“]/g) ?? []) {
-        // Many keyboards close a „ with a straight sign.
-        if (mark === '„') open = true;
-        else if (mark === '“') open = false;
-        else open = !open;
+        // “ closes a „, and opens a quotation of its own in English. Many keyboards close a „ with a straight sign.
+        if (mark !== '"') low = mark === '„';
+        else if (low) low = false;
+        else straight = !straight;
     }
-    return open;
+    return straight || low;
 };
 
 /** Whether the last character opens something, so that what follows belongs to it. */

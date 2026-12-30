@@ -11,7 +11,8 @@ export const createSentValues = () => {
         },
         /** Whether the form only repeats this. What was sent before it is answered as well. */
         isAnswer: (value: string): boolean => {
-            const at = sent.lastIndexOf(value);
+            // The first one: somebody types a letter and takes it away again, and both answers are still to come.
+            const at = sent.indexOf(value);
             if (at < 0) return false;
             sent = sent.slice(at + 1);
             return true;
