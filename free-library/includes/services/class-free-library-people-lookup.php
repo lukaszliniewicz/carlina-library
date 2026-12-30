@@ -572,7 +572,11 @@ final class Free_Library_People_Lookup {
 		// Under the lock, so that a photograph taken at the same moment keeps its credit.
 		$done = $this->with_author_locked(
 			$author_id,
-			function () use ( $author_id, $emptied ): array|WP_Error {
+			function ( array $row ) use ( $author_id, $emptied ): array|WP_Error {
+				if ( $emptied && '' !== trim( (string) ( $row['bio'] ?? '' ) ) ) {
+					// Somebody has filled it again meanwhile, and that text keeps its credit.
+					return array();
+				}
 				$borrowed = $this->store()->borrowed( $author_id );
 				if ( null === $borrowed ) {
 					return self::unavailable();

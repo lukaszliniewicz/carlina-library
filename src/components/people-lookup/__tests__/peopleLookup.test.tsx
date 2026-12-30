@@ -265,6 +265,37 @@ test('an answer that was asked for before Stop does not bring the run back', asy
     expect(text()).toContain('30 looked at');
 });
 
+test('a slow answer is waited for, and shown', async () => {
+    jest.useFakeTimers();
+    mockRequest.mockResolvedValueOnce(state({ state: 'running' }));
+    await show(<PeopleLookupPanel mayStart onChanged={() => undefined} />);
+    const slow = later();
+    mockRequest.mockReturnValueOnce(slow.request);
+    await act(async () => {
+        await jest.advanceTimersByTimeAsync(35000);
+    });
+    expect(mockRequest.mock.calls).toHaveLength(2);
+    await slow.answer(state({ state: 'running', looked_at: 40 }));
+    expect(text()).toContain('40 looked at');
+});
+
+test('what somebody decides beside Stop is read once Stop has answered', async () => {
+    const one = { id: 5, name: 'R. Dahl', slug: 'r-dahl', candidates: [dahl, namesake] };
+    const before = { state: 'stopped', looked_at: 30, total: 1, waiting: 1, suggestions: [one] };
+    mockRequest.mockResolvedValueOnce(state({ ...before, state: 'running' }));
+    await show(<PeopleLookupPanel mayStart onChanged={() => undefined} />);
+    const stop = later();
+    mockRequest.mockReturnValueOnce(stop.request);
+    await press('Stop');
+    mockRequest.mockResolvedValueOnce(look()).mockResolvedValueOnce(null);
+    await press('Who is R. Dahl?');
+    await press('None of them');
+    expect(text()).toContain('1 person to pick');
+    mockRequest.mockResolvedValueOnce(state({ state: 'stopped', looked_at: 30 }));
+    await stop.answer(state(before));
+    expect(text()).not.toContain('to pick');
+});
+
 test('who may not start it still picks among the suggestions', async () => {
     const changed = jest.fn();
     const one = { id: 5, name: 'R. Dahl', slug: 'r-dahl', candidates: [dahl, namesake] };

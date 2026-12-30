@@ -56,15 +56,19 @@ export default function PeopleLookupPanel({
     const [busy, setBusy] = useState(false);
     const [open, setOpen] = useState<Suggestion | null>(null);
     const mounted = useRef(true);
-    /** Number of the newest request, and whether that is Start or Stop. */
+    /** Number of the newest request, what it is, and whether somebody wanted to read beside Start or Stop. */
     const newest = useRef(0);
-    const pressed = useRef(false);
+    const underWay = useRef<'read' | 'press' | null>(null);
+    const missed = useRef(false);
 
     const ask = useCallback(async (action?: 'start' | 'stop') => {
-        // The answer to Start or Stop says how things stand. One asked for before or beside it does not.
-        if (!action && pressed.current) return;
+        // The answer to Start or Stop says how things stand, so a read beside it waits.
+        if (!action && underWay.current === 'press') {
+            missed.current = true;
+            return;
+        }
         const mine = ++newest.current;
-        pressed.current = Boolean(action);
+        underWay.current = action ? 'press' : 'read';
         try {
             const answer = readPeopleLookup(
                 await apiFetch<unknown>({
@@ -78,7 +82,7 @@ export default function PeopleLookupPanel({
         } catch {
             if (mounted.current && mine === newest.current) setFailed(true);
         } finally {
-            if (mine === newest.current) pressed.current = false;
+            if (mine === newest.current) underWay.current = null;
         }
     }, []);
     useEffect(() => {
@@ -92,7 +96,8 @@ export default function PeopleLookupPanel({
     useEffect(() => {
         if (!goesOn) return;
         const timer = window.setInterval(() => {
-            if (!document.hidden) void ask();
+            // One read at a time, or a slow server would never be heard.
+            if (!document.hidden && !underWay.current) void ask();
         }, AGAIN);
         return () => window.clearInterval(timer);
     }, [goesOn, ask]);
@@ -100,6 +105,10 @@ export default function PeopleLookupPanel({
     const press = async (action: 'start' | 'stop') => {
         setBusy(true);
         await ask(action);
+        if (missed.current && mounted.current) {
+            missed.current = false;
+            await ask();
+        }
         if (mounted.current) setBusy(false);
     };
     if (!lookup)

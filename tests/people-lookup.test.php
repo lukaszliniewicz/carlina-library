@@ -386,9 +386,13 @@ people_check( is_wp_error( $expired ) && 'people_lookup_expired' === $expired->g
 $own = $service->own_bio( 12 );
 people_check( true === $own && null === $service->credits( 12 )['bio_credit'], 'bio_is_own removes the biography credit' );
 $wpdb->query( "UPDATE wp_authors SET bio = '', override_bio = 0, borrowed = '" . json_encode( array( 'bio' => $borrowed['bio'], 'photo' => $borrowed['photo'] ) ) . "' WHERE id = 12" );
+$wpdb->query( "UPDATE wp_authors SET bio = 'Taken over again.' WHERE id = 12" );
+$noted = static fn(): array => array_keys( json_decode( (string) $wpdb->get_var( 'SELECT borrowed FROM wp_authors WHERE id = 12' ), true ) );
+people_check( true === $service->own_bio( 12, true ) && array( 'bio', 'photo' ) === $noted(), 'a text that somebody took over meanwhile keeps its credit' );
+$wpdb->query( "UPDATE wp_authors SET bio = '' WHERE id = 12" );
 $emptied = $service->own_bio( 12, true );
 $wpdb->query( "UPDATE wp_authors SET bio = 'Another text.' WHERE id = 12" );
-people_check( true === $emptied && null === $service->credits( 12 )['bio_credit'] && 'Marion & Fred' === $service->credits( 12 )['photo_credit']['by'] && 0 === (int) $wpdb->get_var( 'SELECT override_bio FROM wp_authors WHERE id = 12' ), 'an emptied field takes its credit along, and no other' );
+people_check( true === $emptied && array( 'photo' ) === $noted() && 'Marion & Fred' === $service->credits( 12 )['photo_credit']['by'] && 0 === (int) $wpdb->get_var( 'SELECT override_bio FROM wp_authors WHERE id = 12' ), 'an emptied field takes its credit along, and no other' );
 
 // What somebody writes while the photograph is on its way stays, and so does another number that they gave the person.
 $again                       = $service->look( 12 );
