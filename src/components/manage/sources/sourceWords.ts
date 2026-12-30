@@ -59,6 +59,9 @@ export const isLeaving = ({ activity }: Source): boolean =>
 const placeName = (alias: string, folder: string | null): string =>
     folder ? `${alias}/${folder}` : alias;
 
+/** How Google Drive is named as a server. */
+const DRIVE = 'drive.google.com';
+
 /** Where the files of a source are. */
 export function placeSentence({ place, import: list }: Source): string {
     if (list)
@@ -89,6 +92,13 @@ export function placeSentence({ place, import: list }: Source): string {
                   place.bucket,
                   place.server,
               );
+    if (place.server === DRIVE)
+        return sprintf(
+            /* translators: 1: folder, 2: email address of a Google account. */
+            __('%1$s in the Google Drive of %2$s', 'free-library'),
+            place.folder ?? '',
+            place.account,
+        );
     return place.folder
         ? sprintf(
               /* translators: 1: folder, 2: address of a server, 3: name of an account there. */
@@ -132,6 +142,15 @@ export function addressOf(source: Source): string {
 /** Why the files of a source cannot be reached. */
 function awaySentence(source: Source): string {
     const server = serverOf(source);
+    if (source.service === 'gdrive' && source.answer === 'refused')
+        return sprintf(
+            /* translators: %s: email address of a Google account. */
+            __(
+                'The Library cannot look into the Google Drive of %s. Connect that account again in the settings, then scan again.',
+                'free-library',
+            ),
+            accountOf(source) ?? '',
+        );
     if (server && source.answer === 'refused')
         return sprintf(
             /* translators: %s: address of a server. */
@@ -502,6 +521,7 @@ export function trouble({ state, doubt }: LinkedFile): string {
 export function blockedSentence({ reason, label }: Blocked): string {
     if (reason === 'nextcloud_data')
         return __('Belongs to Nextcloud, which has to be asked for its files.', 'free-library');
+    if (reason === 'uploads') return __('The Library keeps its own uploads here.', 'free-library');
     if (!label) return __('Already part of another source.', 'free-library');
     if (reason === 'is_source')
         return sprintf(

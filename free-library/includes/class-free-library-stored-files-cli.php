@@ -133,7 +133,7 @@ final class Free_Library_Stored_Files_CLI {
 				$place = 'server, ' . $row['visibility'];
 				$place = array(
 					'google_drive' => 'Google Drive (into its bin)',
-					'bucket'       => 'the bucket (which has no bin)',
+					'bucket'       => 'nextcloud' === Free_Library_Bucket_Storage::told( 'bucket' ) ? 'the Nextcloud (into its bin)' : 'the bucket (which has no bin)',
 				)[ $row['storage'] ] ?? 'the ' . $place;
 				$places[ $place ] = ( $places[ $place ] ?? 0 ) + 1;
 			}
@@ -183,12 +183,12 @@ final class Free_Library_Stored_Files_CLI {
 		$place = $assoc_args['place'] ?? null;
 		$to    = $assoc_args['to'] ?? '';
 		$named = null === $place ? (bool) $ids : array() === $args && in_array( $place, Free_Library_Stored_Files::PLACES, true );
-		if ( ! $named || ! in_array( $to, Free_Library_Stored_Files_Moving::TARGETS, true ) || array() !== array_diff( array_keys( $assoc_args ), array( 'to', 'place' ) ) ) {
+		if ( ! $named || ! in_array( $to, array( ...Free_Library_Stored_Files_Moving::TARGETS, 'nextcloud' ), true ) || array() !== array_diff( array_keys( $assoc_args ), array( 'to', 'place' ) ) ) {
 			WP_CLI::error( 'Usage: wp free-library files move <id>... --to=<destination>, or --place=<place> in place of the ids.' );
 			return;
 		}
 		try {
-			$answer = ( new Free_Library_Stored_Files_Moving() )->request( null === $place ? $ids : Free_Library_Stored_Files_Moving::in_place( (string) $place ), (string) $to, get_current_user_id() );
+			$answer = ( new Free_Library_Stored_Files_Moving() )->request( null === $place ? $ids : Free_Library_Stored_Files_Moving::in_place( (string) $place ), Free_Library_Bucket_Storage::meant( (string) $to ), get_current_user_id() );
 		} catch ( RuntimeException $error ) {
 			WP_CLI::error( $error->getMessage() );
 			return;

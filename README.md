@@ -91,9 +91,9 @@ The next steps, roughly in order:
 2. **Moving a catalogue.** Reading apps can use the Library, and lists of books
    exported by other programs can be imported; the import is experimental.
 3. **Storage.** Administrators can see every stored file and what uses it, keep
-   files in an S3 bucket, move them between the server, Google Drive and the
-   bucket, copy the files of a source into the Library, and delete what nothing
-   uses. This came with 1.7.192.
+   files in an S3 bucket or a Nextcloud, move them between the server, Google
+   Drive and that place, copy the files of a source into the Library, and delete
+   what nothing uses. This came with 1.7.192.
 4. **A deeper catalogue.** Papers and chapters in the search, with a page for
    everybody a table of contents names; a record of where each file came from;
    new issues of a periodical that start with what they share; and Library
@@ -475,6 +475,25 @@ wp --user=<administrator> free-library sources add-bucket --address=<address> --
 The storage has to send parts of files (byte ranges) and honour `If-Match`.
 Everything said above about scans, reviews and later changes holds here too.
 
+### Folders in Google Drive (experimental)
+
+Once the library is connected to Google Drive (Settings, "Google account"), a
+folder in "My Drive" can be a source: choose "Use Google Drive" on the Sources
+tab. There is nothing to log in to, since the connection for uploads is used, and
+the Library only reads there. Shared drives, shortcuts and documents written in
+Google Docs are left out. Two files of one name in a folder are told apart by
+their number in Drive, in brackets behind the name. On the command line:
+
+```sh
+wp --user=<administrator> free-library sources add-drive --folder=<path> --label=<label>
+```
+
+A Google project whose consent screen is "in testing" ends every connection after
+seven days, and with it the reading of these books. Publish it before you rely on
+a source there; for your own use Google need not verify it.
+
+Everything said above about scans, reviews and later changes holds here too.
+
 ### Where uploaded files are kept
 
 An uploaded file is private, on the server and in Google Drive, and readers get
@@ -488,21 +507,25 @@ upload. You can let people into that folder by name, but do not share it by its
 link or with a domain: the plugin then refuses further uploads. The folder chosen
 in the settings holds the files that anyone may open.
 
-### Keeping files in a bucket
+### Keeping files in a bucket or a Nextcloud
 
-New files can also be stored in a bucket, in place of the server or Google Drive.
-On the Files tab choose "Change" beside the line that says where new files are
-stored, connect a bucket, then select it and press "Save". It needs the same key
-in `wp-config.php` and an access key that may list, read, write and delete. The
-bucket has to be private: the Library tries that, and readers get every file
-through the site.
+New files can also be stored in a bucket or a Nextcloud, in place of the server
+or Google Drive. On the Files tab choose "Change" beside the line that says where
+new files are stored, connect one of them, then press "Put new files here". Both
+need the same key in `wp-config.php`, and there is one such place at a time.
 
-The files that items offer to read can be moved to the bucket and back, on the
-same tab or on the command line. Covers, subtitles, course documents and files of
-the media library stay where they are.
+A bucket needs an access key that may list, read, write and delete. In a
+Nextcloud, or on another WebDAV server, the Library makes a folder of its own,
+"Carlina Library", in the one that you choose. An account that is only for the
+Library is safest. Neither place may be one that a source reads. Both have to be
+private: the Library tries that, and readers get every file through the site.
+
+The files that items offer to read can be moved there and back, on the same tab
+or on the command line. Covers, subtitles, course documents and files of the
+media library stay where they are.
 
 ```sh
-wp --user=<administrator> free-library files move <id>... --to=<server|google_drive|bucket>
+wp --user=<administrator> free-library files move <id>... --to=<server|google_drive|bucket|nextcloud>
 ```
 
 The originals stay, listed as not used, until somebody deletes them.

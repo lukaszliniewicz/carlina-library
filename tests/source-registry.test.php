@@ -759,6 +759,14 @@ $kept = array(
 			'plaintext'   => 'made-up:made-up',
 		),
 	),
+	'gdrive'         => array(
+		array(
+			'account' => 'reader@example.org',
+			'root'    => 'root-of-the-drive',
+			'folder'  => 'Books',
+		),
+		null,
+	),
 	'catalogue_file' => array(
 		array(
 			'file'       => str_repeat( 'a', 32 ),

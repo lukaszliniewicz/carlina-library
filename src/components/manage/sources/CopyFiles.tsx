@@ -33,6 +33,8 @@ function destinationSentence({ to, free }: Copying): string {
         return __('The copies go to Google Drive, as uploads do.', 'free-library');
     if (to === 'bucket')
         return __('The copies go to the S3 bucket, as uploads do.', 'free-library');
+    if (to === 'nextcloud')
+        return __('The copies go to the Nextcloud, as uploads do.', 'free-library');
     return free === null
         ? __('The copies go to the server of this site.', 'free-library')
         : sprintf(

@@ -7,6 +7,7 @@ export const placeOf = (destination: Destination): string =>
         server: __('On this server', 'free-library'),
         google_drive: __('In Google Drive', 'free-library'),
         bucket: __('In an S3 bucket', 'free-library'),
+        nextcloud: __('In a Nextcloud', 'free-library'),
     })[destination];
 
 export const whatItMeans = (destination: Destination): string =>
@@ -21,6 +22,10 @@ export const whatItMeans = (destination: Destination): string =>
         ),
         bucket: __(
             'With Amazon, Backblaze, Cloudflare or another provider, or on your own MinIO. The bucket stays private, and readers get every file through this site. The Library does not encrypt files there.',
+            'free-library',
+        ),
+        nextcloud: __(
+            'In a folder that the Library makes there, on a Nextcloud or another WebDAV server. Readers get every file through this site. The Library does not encrypt files there.',
             'free-library',
         ),
     })[destination];

@@ -107,6 +107,8 @@ final class Free_Library_WebDAV_Configuration_Handler implements Free_Library_So
 	 * @return string|null `same`, `inside`, `contains`, or null when they are apart.
 	 */
 	public static function folder_relation( array $one, array $other ): ?string {
+		$one    = array( 'root' => self::by_account( $one, $other ) ) + $one;
+		$other  = array( 'root' => self::by_account( $other, $one ) ) + $other;
 		$mine   = self::full_path( $one );
 		$theirs = self::full_path( $other );
 		$common = min( count( $mine ), count( $theirs ) );
@@ -117,6 +119,31 @@ final class Free_Library_WebDAV_Configuration_Handler implements Free_Library_So
 			return 'same';
 		}
 		return count( $mine ) > $common ? 'inside' : 'contains';
+	}
+
+	/**
+	 * The root with the account in it, where it is the older address of a Nextcloud: `/remote.php/webdav/` shows each
+	 * login its own files, which are those of `/remote.php/dav/files/` and the name of the account.
+	 *
+	 * @param array<string,mixed> $configuration Valid configuration.
+	 * @param array<string,mixed> $other         The one it is compared with.
+	 */
+	private static function by_account( array $configuration, array $other ): string {
+		$parts = explode( '/remote.php/webdav/', (string) $configuration['root'], 2 );
+		if ( 2 !== count( $parts ) ) {
+			return (string) $configuration['root'];
+		}
+		$files   = $parts[0] . '/remote.php/dav/files/';
+		$login   = (string) $configuration['login'];
+		$account = rawurlencode( $login );
+		if ( str_starts_with( (string) $other['root'], $files ) ) {
+			$name = explode( '/', substr( (string) $other['root'], strlen( $files ) ), 2 )[0];
+			// Capitals make no difference there. Whose files a mail address shows cannot be told, so they are taken for the other's.
+			if ( 0 === strcasecmp( rawurldecode( $name ), $login ) || $login === $other['login'] || str_contains( $login, '@' ) ) {
+				$account = $name;
+			}
+		}
+		return $files . $account . '/' . $parts[1];
 	}
 
 	/**

@@ -195,7 +195,7 @@ final class Free_Library_Linked_File_Service {
 			return $unavailable;
 		}
 		$type = $source['source']['source_type'] ?? null;
-		if ( 'webdav' === $type || 's3' === $type ) {
+		if ( in_array( $type, array( 'webdav', 's3', 'gdrive' ), true ) ) {
 			return $this->locate_remote( $version, $link, $source, $read['source_uuid'], $locator );
 		}
 		$alias = $source['configuration']['mount_alias'] ?? null;

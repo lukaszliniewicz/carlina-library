@@ -30,7 +30,7 @@ export default function StorageSettings({
         >
             <PlacesForFiles
                 client={client}
-                bucketFiles="?tab=files&place=bucket"
+                filesIn={(place) => `?tab=files&place=${place}`}
                 onConnectDrive={onConnectDrive}
                 onChanged={onChanged}
             >

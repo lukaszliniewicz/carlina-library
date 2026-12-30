@@ -9,6 +9,31 @@ require dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-loc
 require dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-bucket-storage.php';
 
 $GLOBALS['options'] = array();
+/** Gives every lock but the next ones that another request holds. */
+define( 'ARRAY_A', 'ARRAY_A' );
+/** Names of the tables. */
+final class Free_Library_Database {
+	public static function instance(): self { return new self(); }
+	public function get_table_name( string $name ): string { return 'wp_free_library_' . $name; }
+}
+$GLOBALS['wpdb'] = new class() {
+	public string $last_error = '';
+	/** References that a version has. */
+	public array $named = array();
+	public string $prefix = 'wp_';
+	public int $held      = 0;
+	public array $asked   = array();
+	public function prepare( $sql, ...$args ) { return vsprintf( str_replace( array( '%s', '%i' ), array( "'%s'", '%s' ), $sql ), $args ); }
+	public bool $broken = false;
+	public function get_results( $sql ) {
+		$this->last_error = $this->broken ? 'gone away' : '';
+		return array_filter( $this->named, static fn( string $name ): bool => str_ends_with( $sql, "source_value = '{$name}' LIMIT 1" ) );
+	}
+	public function get_var( $sql ) {
+		$this->asked[] = $sql;
+		return str_starts_with( $sql, 'SELECT GET_LOCK' ) && $this->held-- > 0 ? '0' : '1';
+	}
+};
 function get_option( $name, $default = false ) {
 	return array_key_exists( $name, $GLOBALS['options'] ) ? $GLOBALS['options'][ $name ] : $default;
 }
@@ -322,9 +347,24 @@ $reference = "bucket://items/12/A book \u{e9}.pdf";
 $first     = $answer( $storage->put( $small, $reference, 'application/pdf' ) );
 connector_same( array( 'ok', $reference, 5000 ), array( $first['state'], $first['reference'], $first['size'] ), 'Stored.' );
 $second = $storage->put( $exact, $reference, 'application/pdf' );
+$wpdb        = $GLOBALS['wpdb'];
+$wpdb->asked = array();
+$wpdb->held  = 1;
+$beside      = $storage->put( $small, 'bucket://beside.pdf', 'application/pdf' );
+connector_same( 'bucket://beside-2.pdf', $beside['reference'], 'A name that another request is writing is left to it.' );
+connector_same( array( 'GET', 'GET', 'RELEASE' ), array_map( static fn( string $sql ): string => explode( '_', substr( $sql, 7 ) )[0], $wpdb->asked ), 'What was not held is not given back.' );
+connector_same( 'ok', $storage->delete( 'bucket://beside-2.pdf' )['state'] ?? 'ok', 'Gone again.' );
 $third  = $storage->put( $two, $reference, 'application/pdf' );
 connector_same( array( "bucket://items/12/A book \u{e9}-2.pdf", "bucket://items/12/A book \u{e9}-3.pdf" ), array( $second['reference'], $third['reference'] ), 'Names that are taken get a number.' );
 connector_same( 5000, $storage->stat( $reference )['size'], 'The first is as before.' );
+$wpdb->named = array( 'bucket://lost.pdf' );
+$later       = $storage->put( $small, 'bucket://lost.pdf', 'application/pdf' );
+connector_same( 'bucket://lost-2.pdf', $later['reference'], 'A name that a version still has is not given to another file, though nothing lies there.' );
+$wpdb->broken = true;
+connector_same( 'bucket_write_failed', $code( $storage->put( $small, 'bucket://unsure.pdf', 'application/pdf' ) ), 'Nor when nobody can say.' );
+$wpdb->broken = false;
+$wpdb->named  = array();
+connector_same( 'ok', $storage->delete( 'bucket://lost-2.pdf' )['state'] ?? 'ok', 'Gone again.' );
 connector_same( file_get_contents( $small ), $bytes( $folder . "/items/12/A book \u{e9}.pdf", 5000 ), 'Below the folder.' );
 $long = $storage->put( $small, 'bucket://' . str_repeat( "\u{e9}", 125 ) . '.pdf', 'application/pdf' );
 $more = $storage->put( $small, 'bucket://' . str_repeat( "\u{e9}", 125 ) . '.pdf', 'application/pdf' );

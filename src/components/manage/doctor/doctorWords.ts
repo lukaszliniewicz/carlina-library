@@ -161,6 +161,7 @@ const places: Record<string, () => string> = {
     server: () => __('on the server', 'free-library'),
     google_drive: () => __('in Google Drive', 'free-library'),
     bucket: () => __('in the bucket', 'free-library'),
+    nextcloud: () => __('in the Nextcloud', 'free-library'),
     source: () => __('in its source', 'free-library'),
 };
 

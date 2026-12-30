@@ -146,6 +146,30 @@ with `<bucket>.<host>` as well where the storage wants the bucket in front of th
 host, and storing a key needs `CARLINA_LIBRARY_SECRETS_KEY`, both in
 `wp-config.php`.
 
+## Where uploads are kept, if you choose a place elsewhere
+
+New files can be kept in a bucket or in a Nextcloud instead of on the server.
+**Nothing is sent until an administrator connects one** under "Where new files are
+stored". It then gets the files themselves, under names that say when they were
+uploaded and what they are called, besides what the two sections above list. Every
+file that somebody opens is fetched from there by the server, so readers never
+speak to that place. Disconnecting a Nextcloud withdraws the app password that was
+made for the Library.
+
+## Folders in Google Drive
+
+A folder of the Google Drive that the library is connected to can be a source.
+**Nothing is asked of Google for it until an administrator chooses one**, on the
+Sources tab or with `wp free-library sources add-drive`.
+
+| Sent to              | What starts it                                               | What is sent                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `www.googleapis.com` | Choosing a folder, scanning it, reading a book that is there | The access token of the connection, numbers and names of files and folders, byte ranges, the server's IP address, and `Carlina-Library/<version>` as the user agent |
+
+The Library only reads there. It uses the one connection that uploads use, whose
+permission covers the whole Drive, and leaves out the folders that it made for
+uploads.
+
 ## Host services, not third parties
 
 - **Mail** goes through `wp_mail`, so it uses whatever mail transport the

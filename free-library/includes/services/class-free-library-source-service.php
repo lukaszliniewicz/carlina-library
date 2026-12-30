@@ -34,7 +34,9 @@ final class Free_Library_Source_Service {
 	/** The recurring event of one source; its only argument is the source UUID. */
 	const SCAN_HOOK = 'free_library_scan_source';
 	/** The kinds of source these rules know. */
-	const TYPES = array( 'local_mount', 'webdav', 's3' );
+	const TYPES = array( 'local_mount', 'webdav', 's3', 'gdrive' );
+	/** Kinds that are read over the network. */
+	const REMOTE = array( 'webdav', 's3', 'gdrive' );
 	/** An imported catalogue file: a source that is listed, but that has nothing to scan. */
 	const CATALOGUE = 'catalogue_file';
 	/** Why a folder is blocked, by how it lies to a source. */
@@ -55,7 +57,7 @@ final class Free_Library_Source_Service {
 	 * Capture optional precomposed ports.
 	 *
 	 * Keys: roots_reader, source_registry, scan_store, job_store,
-	 * analysis_store, proposal_store, reconciliation_store, removal_store, copying, uploads, connections, source_opener (objects); clock, sleeper, wake, lock, schema_verify,
+	 * analysis_store, proposal_store, reconciliation_store, removal_store, copying, uploads, storage, connections, source_opener (objects); clock, sleeper, wake, lock, schema_verify,
 	 * schema_preflight, schema_apply, arm_worker, may (callables). The lock
 	 * returns the callable that releases it, or null when it is not obtained;
 	 * `may` receives the account and whether an administrator is needed.
@@ -247,18 +249,40 @@ final class Free_Library_Source_Service {
 			$folders[] = array(
 				'name'    => $name,
 				'folder'  => $child,
-				'blocked' => self::taken( $type, self::remote_configuration( $held['account'], $child ), $registered['sources'] ),
+				'blocked' => $this->with_uploads( $type, self::remote_configuration( $held['account'], $child ) ) ?? self::taken( $type, self::remote_configuration( $held['account'], $child ), $registered['sources'] ),
 			);
 		}
 		return self::ok(
 			array(
 				'folder'  => $folder,
-				'blocked' => self::taken( $type, self::remote_configuration( $held['account'], $folder ), $registered['sources'] ),
+				// Of a Drive a folder has to be chosen (ADR-0229).
+				'blocked' => null === $folder && 'gdrive' === $type ? array(
+					'reason' => 'whole_drive',
+					'label'  => '',
+				) : $this->with_uploads( $type, self::remote_configuration( $held['account'], $folder ) ) ?? self::taken( $type, self::remote_configuration( $held['account'], $folder ), $registered['sources'] ),
 				'parent'  => self::parent_folder( $folder ),
 				'folders' => $folders,
 				'more'    => $listed['more'],
 			)
 		);
+	}
+
+	/**
+	 * The source that a folder on another server lies in, or that lies in the folder.
+	 *
+	 * For the place where the Library keeps its uploads: a source there would catalogue them a second time.
+	 *
+	 * @param string              $type          `webdav` or `s3`.
+	 * @param array<string,mixed> $configuration Configuration that a source on the folder would have.
+	 * @return array<string,mixed> `label`, null when no source is there.
+	 */
+	public function source_at( string $type, array $configuration ): array {
+		$registered = $this->registered_folders( $type );
+		if ( ! $registered['complete'] ) {
+			return self::error( 'sources_unreadable' );
+		}
+		$taken = self::taken( $type, $configuration, $registered['sources'] );
+		return self::ok( array( 'label' => $taken['label'] ?? null ) );
 	}
 
 	/**
@@ -285,6 +309,9 @@ final class Free_Library_Source_Service {
 		if ( 'ok' !== $held['state'] ) {
 			return $held;
 		}
+		if ( null === $folder && 'gdrive' === $held['account']['service'] ) {
+			return self::error( 'whole_drive' );
+		}
 		// Asked before the lock is taken: a slow server must not hold up the other sources.
 		$there = $this->connections()->folder( $held['account'], $folder );
 		if ( 'ok' !== $there['state'] ) {
@@ -304,6 +331,9 @@ final class Free_Library_Source_Service {
 				if ( ! $registered['complete'] ) {
 					return self::error( 'sources_unreadable' );
 				}
+				if ( null !== $this->with_uploads( $type, $configuration ) ) {
+					return self::error( 'holds_uploads' );
+				}
 				$taken = $this->connections()->take( $actor, $connection );
 				if ( 'ok' !== $taken['state'] ) {
 					return $taken;
@@ -313,10 +343,7 @@ final class Free_Library_Source_Service {
 					$type,
 					$label,
 					$configuration,
-					array(
-						'secret_kind' => $handler::SECRET_KIND,
-						'plaintext'   => self::account_secret( $taken['account'] ),
-					),
+					self::credential( $type, $taken['account'] ),
 					$owner
 				);
 				if ( 'ok' !== $added['state'] ) {
@@ -586,7 +613,7 @@ final class Free_Library_Source_Service {
 				);
 			} elseif ( 'local_mount' === ( $source['source_type'] ?? null ) ) {
 				$readiness = self::live_readiness( $registry, $allowlist, $source );
-			} elseif ( in_array( $source['source_type'] ?? null, array( 'webdav', 's3' ), true ) ) {
+			} elseif ( in_array( $source['source_type'] ?? null, self::REMOTE, true ) ) {
 				$read      = $this->read_source( (string) $source['source_id'] );
 				$place     = array( 'place' => 'ok' === $read['state'] ? self::place( (string) $source['source_type'], $read['configuration'] ) : null );
 				$answer    = Free_Library_Source_Composition::last_answer( (string) $source['source_id'] );
@@ -1046,7 +1073,7 @@ final class Free_Library_Source_Service {
 		if ( 'webdav' !== $source['source_type'] || 'nextcloud' !== ( $configuration['service'] ?? null ) ) {
 			return array();
 		}
-		$kind = self::handler( 'webdav' )::SECRET_KIND;
+		$kind = Free_Library_WebDAV_Configuration_Handler::SECRET_KIND;
 		$held = $this->source_registry()->read_credential( $source_id, $kind );
 		if ( 'ok' !== $held['state'] ) {
 			return 'credential_missing' === ( $held['reason_code'] ?? null ) ? array() : array( 'password' => 'left' );
@@ -1318,7 +1345,11 @@ final class Free_Library_Source_Service {
 		if ( ! $handler::same_account( $old, $new ) ) {
 			return self::error( $other );
 		}
-		$kind     = $handler::SECRET_KIND;
+		$fresh    = self::credential( $type, $held['account'] );
+		if ( null === $fresh ) {
+			return self::error( 'unsupported_type' );
+		}
+		$kind     = $fresh['secret_kind'];
 		$previous = $this->source_registry()->read_credential( $source_id, $kind );
 		$held     = $this->connections()->take( $actor, $connection );
 		if ( 'ok' !== $held['state'] ) {
@@ -1341,7 +1372,7 @@ final class Free_Library_Source_Service {
 						'action'              => 'replace',
 						'current_secret_kind' => $kind,
 						'secret_kind'         => $kind,
-						'plaintext'           => self::account_secret( $held['account'] ),
+						'plaintext'           => $fresh['plaintext'],
 					),
 				)
 			);
@@ -1708,11 +1739,11 @@ final class Free_Library_Source_Service {
 			}
 			$links['unseen'] = $looking ? 0 : $links['unseen'];
 		}
-		if ( 'webdav' === $type || 's3' === $type ) {
+		if ( in_array( $type, self::REMOTE, true ) ) {
 			// As the last job found it: a listing asks no server anything.
 			$answer    = null === $place ? null : Free_Library_Source_Composition::last_answer( $source_id );
 			$reachable = null !== $place && ! in_array( $answer, array( 'missing', 'refused', 'locked', 'unreachable' ), true );
-			$service   = null === $place ? null : ( $configuration['service'] ?? 's3' );
+			$service   = null === $place ? null : ( $configuration['service'] ?? $type );
 		} else {
 			$allowlist = Free_Library_Source_Composition::allowlist( $this->roots_reader() );
 			$reachable = null !== $place && 'ok' === ( $allowlist->resolve_directory( $place['alias'], $place['folder'] )['state'] ?? null );
@@ -2408,6 +2439,13 @@ final class Free_Library_Source_Service {
 				'folder' => $configuration['folder'] ?? null,
 			) : null;
 		}
+		if ( 'gdrive' === $type ) {
+			return Free_Library_Drive_Configuration_Handler::valid( $configuration ) ? array(
+				'server'  => Free_Library_Drive_Configuration_Handler::SERVER,
+				'account' => $configuration['account'],
+				'folder'  => $configuration['folder'],
+			) : null;
+		}
 		if ( 'webdav' === $type ) {
 			return Free_Library_WebDAV_Configuration_Handler::valid( $configuration ) ? array(
 				'server'  => Free_Library_WebDAV_Configuration_Handler::server( $configuration ),
@@ -2804,6 +2842,26 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
+	 * Whether the Library keeps its own uploads in a folder, below it or above it.
+	 *
+	 * @param string              $type          Type of the source.
+	 * @param array<string,mixed> $configuration Configuration the folder would have.
+	 * @return array{reason:string,label:string}|null
+	 */
+	private function with_uploads( string $type, array $configuration ): ?array {
+		if ( ! isset( $this->ports['storage'] ) ) {
+			require_once __DIR__ . '/class-free-library-bucket-storage.php';
+			$this->ports['storage'] = new Free_Library_Bucket_Storage();
+		}
+		$settings = $this->ports['storage']->public_settings();
+		$place    = null === $settings ? null : Free_Library_Bucket_Storage::as_source( $settings );
+		return null === $place || $type !== $place['type'] || null === self::handler( $type )::folder_relation( $configuration, $place['configuration'] ) ? null : array(
+			'reason' => 'uploads',
+			'label'  => '',
+		);
+	}
+
+	/**
 	 * The refusal that names the source in the way.
 	 *
 	 * @param array<string,mixed> $source Registered source.
@@ -2825,26 +2883,40 @@ final class Free_Library_Source_Service {
 	 * @param array<string,mixed> $account Account of a connection.
 	 */
 	private static function account_type( array $account ): string {
-		return 's3' === $account['service'] ? 's3' : 'webdav';
+		return in_array( $account['service'], array( 's3', 'gdrive' ), true ) ? $account['service'] : 'webdav';
 	}
 
 	/**
 	 * The configuration rules of a type of source on another server.
 	 *
-	 * @param string $type `webdav` or `s3`.
-	 * @return class-string<Free_Library_WebDAV_Configuration_Handler>|class-string<Free_Library_S3_Configuration_Handler>
+	 * @param string $type `webdav`, `s3` or `gdrive`.
+	 * @return class-string<Free_Library_WebDAV_Configuration_Handler>|class-string<Free_Library_S3_Configuration_Handler>|class-string<Free_Library_Drive_Configuration_Handler>
 	 */
 	private static function handler( string $type ): string {
+		if ( 'gdrive' === $type ) {
+			return Free_Library_Drive_Configuration_Handler::class;
+		}
 		return 's3' === $type ? Free_Library_S3_Configuration_Handler::class : Free_Library_WebDAV_Configuration_Handler::class;
 	}
 
 	/**
-	 * What a source keeps as its credential.
+	 * What a source keeps as its credential. One in Google Drive has none: it uses the library's connection.
 	 *
+	 * @param string              $type    `webdav`, `s3` or `gdrive`.
 	 * @param array<string,mixed> $account Account of a connection.
+	 * @return array{secret_kind:string,plaintext:string}|null
 	 */
-	private static function account_secret( array $account ): string {
-		return 's3' === $account['service'] ? $account['access_key'] . ':' . $account['secret'] : $account['password'];
+	private static function credential( string $type, array $account ): ?array {
+		if ( 'gdrive' === $type ) {
+			return null;
+		}
+		return 's3' === $type ? array(
+			'secret_kind' => Free_Library_S3_Configuration_Handler::SECRET_KIND,
+			'plaintext'   => $account['access_key'] . ':' . $account['secret'],
+		) : array(
+			'secret_kind' => Free_Library_WebDAV_Configuration_Handler::SECRET_KIND,
+			'plaintext'   => $account['password'],
+		);
 	}
 
 	/**
@@ -2855,8 +2927,11 @@ final class Free_Library_Source_Service {
 	 * @return array<string,mixed>
 	 */
 	private static function remote_configuration( array $account, ?string $folder ): array {
-		$keys          = 's3' === $account['service'] ? array( 'endpoint', 'region', 'bucket', 'addressing' ) : array( 'root', 'login', 'service' );
-		$configuration = array_intersect_key( $account, array_flip( $keys ) );
+		$keys          = array(
+			's3'     => array( 'endpoint', 'region', 'bucket', 'addressing' ),
+			'gdrive' => array( 'account', 'root' ),
+		);
+		$configuration = array_intersect_key( $account, array_flip( $keys[ $account['service'] ] ?? array( 'root', 'login', 'service' ) ) );
 		return null === $folder ? $configuration : $configuration + array( 'folder' => $folder );
 	}
 

@@ -9,6 +9,7 @@ export const placeLabel = (place: Place): string =>
         server_private: __('On the server, private folder', 'free-library'),
         google_drive: __('Google Drive', 'free-library'),
         bucket: __('S3 bucket', 'free-library'),
+        nextcloud: __('Nextcloud', 'free-library'),
         media_library: __('Media library of the site', 'free-library'),
     })[place];
 
@@ -225,6 +226,8 @@ export function movingSentence({ state, to, files, moved }: FilesSummary['moving
             google_drive: __('Moving files to Google Drive, %s to go.', 'free-library'),
             /* translators: %s: number of files. */
             bucket: __('Moving files to the S3 bucket, %s to go.', 'free-library'),
+            /* translators: %s: number of files. */
+            nextcloud: __('Moving files to the Nextcloud, %s to go.', 'free-library'),
         }[to ?? 'server'];
         return sprintf(sentence, count(files));
     }

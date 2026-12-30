@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
+if ( ! class_exists( 'Free_Library_Bucket_Storage', false ) ) {
+	require_once __DIR__ . '/class-free-library-bucket-storage.php';
+}
 
 /**
  * One pass over the items that the person looks after. It only reads: nothing is
@@ -475,7 +478,7 @@ final class Free_Library_Doctor {
 					$name      = '' !== $name ? $name : (string) $version['original_filename'];
 					$missing[] = array(
 						'name'  => '' !== $name ? $name : wp_basename( (string) $file['file_key'] ),
-						'where' => in_array( $file['storage'], array( 'google_drive', 'bucket' ), true ) ? (string) $file['storage'] : 'server',
+						'where' => in_array( $file['storage'], array( 'google_drive', 'bucket' ), true ) ? Free_Library_Bucket_Storage::told( (string) $file['storage'] ) : 'server',
 					);
 				}
 			}
@@ -1085,7 +1088,7 @@ final class Free_Library_Doctor {
 		if ( 'source_object' === $version['source_type'] ) {
 			return 'source';
 		}
-		return str_starts_with( (string) $version['source_value'], 'bucket://' ) ? 'bucket' : 'server';
+		return str_starts_with( (string) $version['source_value'], 'bucket://' ) ? Free_Library_Bucket_Storage::told( 'bucket' ) : 'server';
 	}
 
 	/**

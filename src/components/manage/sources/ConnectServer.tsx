@@ -17,18 +17,35 @@ const ASK_MS = 3000;
 /** Answers after which the Library asks again. */
 const PASSING = ['offline', 'source_connection_no_answer', 'source_connection_busy'];
 
-type Kind = NonNullable<Source['service']>;
+type Kind = Exclude<Source['service'], 'gdrive' | null>;
 
-interface Props {
+interface Common {
     client: SourcesClient;
     /** What is connected to begin with. */
     first: Kind;
+    onCancel: () => void;
+}
+
+interface ForSource extends Common {
     /** The source whose server is connected again. Without one, a new source is made. */
     again?: Source;
     /** Who can own the source, if anybody. */
     owners: Owner[];
     onDone: (source: Source) => void;
-    onCancel: () => void;
+    uploads?: undefined;
+}
+
+/** The server is where the Library keeps its uploads, and not a source. */
+interface ForUploads extends Common {
+    uploads: {
+        /** The account that gets a new password. Without one, a folder is chosen. */
+        present: { address: string; login: string } | null;
+        /** Take the connection for the storage. The root of the account has no folder. */
+        keep: (connection: string, folder: string | null) => Promise<void>;
+    };
+    again?: undefined;
+    owners?: undefined;
+    onDone?: undefined;
 }
 
 const kindTitle = (kind: Kind): string =>
@@ -38,11 +55,23 @@ const kindTitle = (kind: Kind): string =>
         s3: __('Connect S3 storage', 'free-library'),
     })[kind];
 
-export function ConnectServer({ client, first, again, owners, onDone, onCancel }: Props) {
+export function ConnectServer({
+    client,
+    first,
+    again,
+    owners,
+    uploads,
+    onDone,
+    onCancel,
+}: ForSource | ForUploads) {
     const [kind, setKind] = useState(first);
     const nextcloud = kind === 'nextcloud';
-    const [address, setAddress] = useState(again ? addressOf(again) : '');
-    const [login, setLogin] = useState((again && accountOf(again)) ?? '');
+    const [address, setAddress] = useState(
+        again ? addressOf(again) : (uploads?.present?.address ?? ''),
+    );
+    const [login, setLogin] = useState(
+        (again && accountOf(again)) ?? uploads?.present?.login ?? '',
+    );
     const [bucket, setBucket] = useState((again && bucketOf(again)) ?? '');
     const [accessKey, setAccessKey] = useState('');
     const [region, setRegion] = useState('');
@@ -73,7 +102,7 @@ export function ConnectServer({ client, first, again, owners, onDone, onCancel }
     }, [giveUp]);
 
     /** While the site takes a connection into use, leaving must not withdraw its password. */
-    const takeUp = async (id: string, request: () => Promise<Source>) => {
+    const takeUp = async <Taken,>(id: string, request: () => Promise<Taken>) => {
         open.current = null;
         try {
             return await request();
@@ -94,6 +123,10 @@ export function ConnectServer({ client, first, again, owners, onDone, onCancel }
         open.current = id;
         if (next.state === 'connected' && again) {
             onDone(await takeUp(next.id, () => client.reconnect(again.source_id, next.id)));
+            return;
+        }
+        if (next.state === 'connected' && uploads?.present) {
+            await takeUp(next.id, () => uploads.keep(next.id, null));
             return;
         }
         setConnection(next);
@@ -161,6 +194,30 @@ export function ConnectServer({ client, first, again, owners, onDone, onCancel }
     if (connection?.state === 'connected') {
         const { bucket: inBucket } = connection;
         const place = inBucket ?? connection.server ?? address.trim();
+        if (uploads)
+            return (
+                <ChooseFolder
+                    title={sprintf(
+                        /* translators: %s: address of a server, such as cloud.example.org. */
+                        __('Choose a folder on %s', 'free-library'),
+                        place,
+                    )}
+                    words={{
+                        intro: __(
+                            'The Library makes a folder of its own, “Carlina Library”, in the one that you choose. It writes and deletes nothing outside that.',
+                            'free-library',
+                        ),
+                        action: __('Use this folder', 'free-library'),
+                        doing: __('Trying the folder…', 'free-library'),
+                    }}
+                    roots={[{ id: connection.id, label: place, ready: true }]}
+                    folders={client.connectedFolders}
+                    owners={[]}
+                    add={(id, folder) => takeUp(id, () => uploads.keep(id, folder))}
+                    onAdded={() => undefined}
+                    onCancel={onCancel}
+                />
+            );
         return (
             <ChooseFolder
                 title={
@@ -199,7 +256,9 @@ export function ConnectServer({ client, first, again, owners, onDone, onCancel }
               __('Connect %s again', 'free-library'),
               again.label,
           )
-        : kindTitle(kind);
+        : uploads?.present
+          ? __('Connect the Nextcloud again', 'free-library')
+          : kindTitle(kind);
 
     return (
         <section aria-labelledby="fl-connect" className="max-w-2xl">
@@ -240,15 +299,20 @@ export function ConnectServer({ client, first, again, owners, onDone, onCancel }
             ) : (
                 <>
                     <p className="m-0 mt-2 text-sm fl-text-muted">
-                        {kind === 's3'
+                        {uploads
                             ? __(
-                                  'The Library reads the books where they are and changes nothing there. A key that may only list the bucket and read its files is enough.',
+                                  'The Library keeps new files there, in a folder of its own. An account that is only for the Library is safest: the site then has access to nothing else of yours.',
                                   'free-library',
                               )
-                            : __(
-                                  'The Library reads the books where they are and changes nothing there. It can open whatever the account can open that allows the access.',
-                                  'free-library',
-                              )}
+                            : kind === 's3'
+                              ? __(
+                                    'The Library reads the books where they are and changes nothing there. A key that may only list the bucket and read its files is enough.',
+                                    'free-library',
+                                )
+                              : __(
+                                    'The Library reads the books where they are and changes nothing there. It can open whatever the account can open that allows the access.',
+                                    'free-library',
+                                )}
                     </p>
                     {connection?.state === 'expired' && (
                         <p role="status" className="mt-4 text-sm fl-text-text">

@@ -1109,6 +1109,7 @@ final class Free_Library_Source_Boundary_Contract {
 					'local_mount',
 					'webdav',
 					's3',
+					'gdrive',
 					'catalogue_file',
 				),
 				'identity_kinds'          => array(

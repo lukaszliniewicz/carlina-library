@@ -212,6 +212,13 @@ $pdo->exec( "UPDATE wp_free_library_stored_files SET origin = 'adopted' WHERE na
 same( 'not_ours', $may( 'forgotten' ), 'An adopted file is never deleted.' );
 $pdo->exec( "UPDATE wp_free_library_stored_files SET state = 'binned' WHERE name = 'orphan.pdf'" );
 same( 'not_there', $may( 'orphan.pdf' ), 'What is not there cannot go.' );
+$pdo->exec( "UPDATE wp_free_library_stored_files SET state = 'present' WHERE name = 'orphan.pdf'" );
+$size = (int) record( 'orphan.pdf' )['size_bytes'];
+$pdo->exec( "UPDATE wp_free_library_stored_files SET state = 'missing', size_bytes = {$size} WHERE name = 'book.pdf'" );
+same( 'maybe_moved', $may( 'orphan.pdf' ), 'It may be the file that a work misses, which somebody moved.' );
+$pdo->exec( "UPDATE wp_free_library_stored_files SET size_bytes = {$size} + 1 WHERE name = 'book.pdf'" );
+same( '', $may( 'orphan.pdf' ), 'Not when the size is another.' );
+$pdo->exec( "UPDATE wp_free_library_stored_files SET state = 'present' WHERE name = 'book.pdf'" );
 $GLOBALS['multisite'] = true;
 same( 'shared_folder', $may( 'old.srt' ), 'Sites of a network share the private folder.' );
 $GLOBALS['multisite'] = false;
@@ -236,6 +243,15 @@ $rows = array_column( ( new Free_Library_Stored_Files() )->page( array( 'list' =
 same( array( true, null, '' ), array( $rows['leaving.pdf']['can_delete'], $rows['leaving.pdf']['why_not'], $rows['leaving.pdf']['origin'] ), 'A row that may go.' );
 same( array( false, 'Something uses it.' ), array( $rows['book.pdf']['can_delete'], $rows['book.pdf']['why_not'] ), 'A row that may not.' );
 check( $rows['trashed.pdf']['can_delete'], 'The list offers an expired trash file.' );
+
+// Somebody moves a file in the storage itself between the asking and the deleting.
+$drive = site();
+same( 1, ask( 'orphan.pdf' )['accepted'], 'Asked for.' );
+$size = (int) record( 'orphan.pdf' )['size_bytes'];
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_stored_files SET state = 'missing', size_bytes = {$size} WHERE name = 'book.pdf'" );
+run( $drive );
+same( 'present maybe_moved', after( 'orphan.pdf' ), 'It stays, with the reason.' );
+check( there( $drive, 'orphan.pdf' ) && str_contains( Free_Library_Stored_Files_Deletion::sentence( 'maybe_moved' ), 'exactly this size' ), 'In words.' );
 
 // ------------------------------------------------------------ Asking, and a plain run.
 
@@ -922,6 +938,17 @@ WP_CLI::$said = array();
 $cli->aside( array( $id( 'document' ) ), array() );
 $cli->aside( array( $id( 'document' ) ), array( 'back' => true ) );
 same( array( 'success 1 file changed.', 'success 1 file changed.' ), WP_CLI::$said, 'Aside and back.' );
+$answers = array();
+foreach ( array( 'bucket', 'nextcloud' ) as $place ) {
+	WP_CLI::$said = array();
+	try {
+		$cli->move( array( $id( 'document' ) ), array( 'to' => $place ) );
+	} catch ( DomainException $error ) {
+		WP_CLI::$said[] = $error->getMessage();
+	}
+	$answers[] = WP_CLI::$said;
+}
+check( array() !== $answers[0] && $answers[0] === $answers[1], 'A Nextcloud is moved to as a bucket is: ' . json_encode( $answers ) );
 foreach ( array( array(), array( 'x' ), array( '0' ) ) as $args ) {
 	try {
 		$cli->delete( $args, array() );

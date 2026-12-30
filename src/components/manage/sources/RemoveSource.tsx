@@ -21,6 +21,8 @@ function accessSentence(source: Source): string {
             ),
             server,
         );
+    // The connection to Google serves uploads and other sources too, and stays.
+    if (source.service === 'gdrive') return '';
     if (source.service === 's3')
         return sprintf(
             /* translators: %s: address of S3 storage. */

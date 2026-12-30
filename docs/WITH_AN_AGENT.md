@@ -19,8 +19,8 @@ does it by hand.
 Ask the person, in one go, for what you cannot find out:
 
 - which port or name the library should have;
-- where the books are: a folder on that computer, a Nextcloud (its address), or
-  S3 storage;
+- where the books are: a folder on that computer, a Nextcloud (its address), S3
+  storage, or Google Drive;
 - whether the library is only for them, for a group, or public. A closed library
   is what you get when nobody says otherwise.
 
@@ -106,7 +106,8 @@ Everything here is `library_sources`.
    the person signs in to their own Nextcloud and approves. Give it to them, and
    ask `connection` every few seconds until it says that it is connected.
    S3 storage is connected by the person under Library Management > Sources,
-   where its keys are typed.
+   where its keys are typed. So is a folder in Google Drive, after the person
+   has connected their Google account under Library Management > Settings.
 3. `folders` shows what is there, one level at a time. `add` the folder with the
    books, or several, each with a name people will recognise.
 4. `scan`. Then ask `overview` now and then until nothing is running. A few

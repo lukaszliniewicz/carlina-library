@@ -473,12 +473,15 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 
 	/**
 	 * Start connecting a server: its login page for a Nextcloud, or at once with a login and an app password,
-	 * or with a bucket and its access key.
+	 * or with a bucket and its access key. For `service: gdrive` the Google Drive that the library is connected to is used.
 	 *
 	 * @param WP_REST_Request $request Current request.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_connection( $request ) {
+		if ( 'gdrive' === $request->get_param( 'service' ) ) {
+			return $this->not_ready() ?? $this->connection( $this->connections->connect_drive( (int) get_current_user_id() ) );
+		}
 		$url      = $request->get_param( 'url' );
 		$login    = $request->get_param( 'login' ) ?? '';
 		$password = $request->get_param( 'password' ) ?? '';
@@ -1216,6 +1219,14 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 				$status = 409;
 				/* translators: %s: name of the source that is in the way. */
 				$message = sprintf( __( 'This folder overlaps the source “%s”. Choose a folder outside it.', 'free-library' ), (string) ( $result['label'] ?? '' ) );
+				break;
+			case 'holds_uploads':
+				$status  = 409;
+				$message = __( 'The library keeps its own uploads in this folder, and would find them a second time. Choose a folder outside it.', 'free-library' );
+				break;
+			case 'whole_drive':
+				$status  = 400;
+				$message = __( 'Choose a folder of the Drive. The whole of it cannot be a source.', 'free-library' );
 				break;
 			case 'disabled':
 				$status  = 409;

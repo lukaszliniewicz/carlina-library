@@ -191,11 +191,13 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-egress.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-http-port.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-remote-source-client.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-storage-client.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-http.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-remote-source-answers.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-webdav-client.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-s3-signer.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-s3-client.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-webdav-storage-client.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-s3-configuration-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-scan-enumerator.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-files.php';

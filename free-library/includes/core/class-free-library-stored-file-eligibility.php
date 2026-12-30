@@ -37,12 +37,14 @@ final class Free_Library_Stored_File_Eligibility {
 			}
 		}
 		$versions = self::versions( array_values( $trashed ) );
+		$missed   = self::missed( $rows );
 
 		$judged = array();
 		foreach ( $rows as $row ) {
 			$id    = (int) $row['id'];
 			$purge = array();
 			$why   = self::row( $row );
+			$why   = '' === $why && isset( $missed[ $id ] ) ? 'maybe_moved' : $why;
 			foreach ( '' === $why ? ( $uses[ $id ] ?? array() ) : array() as $use ) {
 				if ( in_array( $use['role'], self::DEAD, true ) ) {
 					continue;
@@ -69,6 +71,33 @@ final class Free_Library_Stored_File_Eligibility {
 			);
 		}
 		return $judged;
+	}
+
+	/**
+	 * Files that may be ones that a work misses, moved or renamed by somebody in the storage itself: nothing names them
+	 * there, and yet they are the only copy. The same size to the byte is what tells.
+	 *
+	 * @param list<array<string,mixed>> $rows Stored file rows.
+	 * @return array<int,true> By file.
+	 * @throws RuntimeException When the database could not be read.
+	 */
+	public static function missed( array $rows ): array {
+		$sizes = array();
+		foreach ( $rows as $row ) {
+			if ( in_array( $row['storage'], array( 'server', 'bucket' ), true ) && (int) $row['size_bytes'] > 0 ) {
+				$sizes[ (string) $row['storage'] ][ (int) $row['size_bytes'] ][] = (int) $row['id'];
+			}
+		}
+		$missed = array();
+		foreach ( $sizes as $storage => $files ) {
+			foreach ( array_chunk( array_keys( $files ), Free_Library_Stored_Files_Table::CHUNK ) as $chunk ) {
+				$marks = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+				foreach ( Free_Library_Stored_Files_Table::rows( "SELECT DISTINCT size_bytes FROM %i WHERE storage = %s AND state = 'missing' AND standing = 'used' AND is_folder = 0 AND size_bytes IN ({$marks})", Free_Library_Stored_Files_Table::name( 'stored_files' ), $storage, ...$chunk ) as $found ) {
+					$missed += array_fill_keys( $files[ (int) $found['size_bytes'] ], true );
+				}
+			}
+		}
+		return $missed;
 	}
 
 	/**
@@ -156,7 +185,7 @@ final class Free_Library_Stored_File_Eligibility {
 			'going'          => __( 'It is being deleted.', 'free-library' ),
 			'not_there'      => __( 'It is not where it was, so there is nothing to delete.', 'free-library' ),
 			'shared_folder'  => __( 'The sites of this network share the private folder, so nothing in it is deleted here.', 'free-library' ),
-			'shared_bucket'  => __( 'The sites of this network may share the bucket, so nothing in it is deleted here.', 'free-library' ),
+			'shared_bucket'  => Free_Library_Bucket_Storage::explain( 'shared_bucket' ),
 			'media_library'  => __( 'It is in the Media Library, from which the Library never deletes.', 'free-library' ),
 			'not_ours'       => __( 'Nothing records that the Library made this file in Google Drive, so it is never deleted there.', 'free-library' ),
 			'aside'          => __( 'It has been set aside. Bring it back first.', 'free-library' ),
@@ -164,6 +193,7 @@ final class Free_Library_Stored_File_Eligibility {
 			'in_use'         => __( 'Something uses it.', 'free-library' ),
 			'unsaved_upload' => __( 'An upload that nobody has saved yet still names it.', 'free-library' ),
 			'trash_kept'     => __( 'The file trash is still keeping it.', 'free-library' ),
+			'maybe_moved'    => __( 'A work misses a file of exactly this size. Perhaps somebody moved or renamed it. Put it back, or give the work its file again, and look for stored files once more.', 'free-library' ),
 			'unknown'        => __( 'It is no longer in the list.', 'free-library' ),
 			'changed_since'  => __( 'It changed while you were choosing it.', 'free-library' ),
 			'moving'              => __( 'It is being moved.', 'free-library' ),
@@ -185,7 +215,7 @@ final class Free_Library_Stored_File_Eligibility {
 			'move_unknown'        => __( 'The database did not say whether the change was made. Look for stored files again to see where the file is.', 'free-library' ),
 			'move_private_drive'  => __( 'A private item cannot keep a plain file in Google Drive.', 'free-library' ),
 			'move_no_drive'       => __( 'Google Drive is not connected.', 'free-library' ),
-			'move_no_bucket'      => __( 'The bucket cannot be used. Check the storage settings.', 'free-library' ),
+			'move_no_bucket'      => Free_Library_Bucket_Storage::explain( 'move_no_bucket' ),
 		);
 		return $reasons[ $code ] ?? $code;
 	}

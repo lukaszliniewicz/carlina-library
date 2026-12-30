@@ -83,6 +83,23 @@ final class Free_Library_REST_Storage_Controller extends WP_REST_Controller {
 			)
 		);
 
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/nextcloud',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'connect_nextcloud' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'disconnect_bucket' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
 		// Refusals too must stay out of every cache, and they pass no callback.
 		add_filter( 'rest_post_dispatch', array( $this, 'keep_private' ), 10, 3 );
 	}
@@ -157,7 +174,20 @@ final class Free_Library_REST_Storage_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Take the bucket out of the settings.
+	 * Try a folder in a Nextcloud and keep it.
+	 *
+	 * @param WP_REST_Request $request `connection`, as the routes of the sources make one, and `folder`; without a
+	 *                                 folder the present one gets a new password.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function connect_nextcloud( $request ) {
+		$connection = $request->get_param( 'connection' );
+		$folder     = $request->get_param( 'folder' );
+		return $this->answer( $this->storage()->connect_nextcloud( get_current_user_id(), is_string( $connection ) ? $connection : '', is_string( $folder ) ? $folder : null ) );
+	}
+
+	/**
+	 * Take the bucket or the Nextcloud out of the settings.
 	 *
 	 * @return WP_REST_Response|WP_Error
 	 */

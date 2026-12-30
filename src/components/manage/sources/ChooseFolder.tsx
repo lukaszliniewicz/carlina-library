@@ -1,4 +1,4 @@
-/** Choosing the folder of a new source, one level at a time, the way a file dialog does it. */
+/** Choosing a folder, for a new source as a rule, one level at a time, the way a file dialog does it. */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../Icon';
@@ -20,14 +20,18 @@ interface Place {
     folder: string | null;
 }
 
-interface Props {
+interface Props<Added> {
     title: string;
+    /** What a person should know of the files there. */
+    note?: string;
+    /** The words where the folder is chosen for something other than a source. It then gets no name. */
+    words?: { intro: string; action: string; doing: string };
     roots: Root[];
     folders: (root: string, folder: string | null) => Promise<FolderAnswer>;
     /** Who can own the source, if anybody. */
     owners: Owner[];
-    add: (root: string, folder: string | null, label: string, owner: number) => Promise<Source>;
-    onAdded: (source: Source) => void;
+    add: (root: string, folder: string | null, label: string, owner: number) => Promise<Added>;
+    onAdded: (added: Added) => void;
     onCancel: () => void;
 }
 
@@ -46,7 +50,17 @@ function trail({ root, folder }: Place): Place[] {
 const rowClass =
     'flex min-h-[44px] w-full items-center gap-3 px-2 py-2 text-start text-sm fl-text-text';
 
-export function ChooseFolder({ title, roots, folders, owners, add, onAdded, onCancel }: Props) {
+export function ChooseFolder<Added = Source>({
+    title,
+    note,
+    words,
+    roots,
+    folders,
+    owners,
+    add,
+    onAdded,
+    onCancel,
+}: Props<Added>) {
     const ready = roots.filter((root) => root.ready);
     const only = ready.length === 1 ? ready[0] : undefined;
     const [place, setPlace] = useState<Place | null>(only ? { root: only, folder: null } : null);
@@ -88,10 +102,14 @@ export function ChooseFolder({ title, roots, folders, owners, add, onAdded, onCa
         if (!named) setName(next ? lastPart(next) : '');
     };
     const shownName = named || !place ? name : name || lastPart(place);
-    const usable = place !== null && answer !== null && answer.blocked === null;
+    const usable =
+        place !== null &&
+        answer !== null &&
+        answer.blocked === null &&
+        Boolean(words || shownName.trim());
 
     const submit = async () => {
-        if (!place || !usable || !shownName.trim()) return;
+        if (!place || !usable) return;
         setSaving(true);
         setError('');
         try {
@@ -113,10 +131,12 @@ export function ChooseFolder({ title, roots, folders, owners, add, onAdded, onCa
                 {title}
             </h2>
             <p className="m-0 mt-2 text-sm fl-text-muted">
-                {__(
-                    'Open the folder that holds your books, with everything below it. The Library reads the files where they are and changes nothing in the folder.',
-                    'free-library',
-                )}
+                {words?.intro ??
+                    __(
+                        'Open the folder that holds your books, with everything below it. The Library reads the files where they are and changes nothing in the folder.',
+                        'free-library',
+                    )}
+                {note && ` ${note}`}
             </p>
 
             {place && (
@@ -247,7 +267,7 @@ export function ChooseFolder({ title, roots, folders, owners, add, onAdded, onCa
                     )}
                 </p>
             )}
-            {answer?.blocked && (
+            {answer?.blocked && answer.blocked.reason !== 'whole_drive' && (
                 <p role="status" className="mt-4 text-sm fl-text-text">
                     {sprintf(
                         /* translators: 1: folder name, 2: a sentence with the reason. */
@@ -265,21 +285,28 @@ export function ChooseFolder({ title, roots, folders, owners, add, onAdded, onCa
                     void submit();
                 }}
             >
-                <label htmlFor="fl-source-name" className="block text-sm font-bold fl-text-text">
-                    {__('Name', 'free-library')}
-                </label>
-                <input
-                    id="fl-source-name"
-                    type="text"
-                    maxLength={191}
-                    value={shownName}
-                    disabled={!place}
-                    onChange={(event) => {
-                        setNamed(true);
-                        setName(event.target.value);
-                    }}
-                    className="mt-1 block w-full max-w-md rounded-md border px-3 py-2 fl-border-control-border fl-bg-surface fl-text-text"
-                />
+                {!words && (
+                    <>
+                        <label
+                            htmlFor="fl-source-name"
+                            className="block text-sm font-bold fl-text-text"
+                        >
+                            {__('Name', 'free-library')}
+                        </label>
+                        <input
+                            id="fl-source-name"
+                            type="text"
+                            maxLength={191}
+                            value={shownName}
+                            disabled={!place}
+                            onChange={(event) => {
+                                setNamed(true);
+                                setName(event.target.value);
+                            }}
+                            className="mt-1 block w-full max-w-md rounded-md border px-3 py-2 fl-border-control-border fl-bg-surface fl-text-text"
+                        />
+                    </>
+                )}
                 <WhoseBooks
                     id="fl-source-owner"
                     owners={owners}
@@ -291,11 +318,11 @@ export function ChooseFolder({ title, roots, folders, owners, add, onAdded, onCa
                     <button
                         type="submit"
                         className={primaryButtonClass}
-                        disabled={!usable || !shownName.trim() || saving}
+                        disabled={!usable || saving}
                     >
                         {saving
-                            ? __('Adding…', 'free-library')
-                            : __('Add this folder and scan it', 'free-library')}
+                            ? (words?.doing ?? __('Adding…', 'free-library'))
+                            : (words?.action ?? __('Add this folder and scan it', 'free-library'))}
                     </button>
                     <button
                         type="button"

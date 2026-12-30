@@ -61,6 +61,8 @@ can be sources at the same time.
   name the certificate of that authority in `LIBRARY_AUTHORITY`. The library
   then trusts it for every server it talks to, as a computer does where such a
   certificate is installed.
+- **A folder in Google Drive.** Connect the Google account under Settings first,
+  then choose "Use Google Drive" under Sources.
 - **Uploads**, one at a time or many.
 
 ### Network shares

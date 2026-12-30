@@ -10,7 +10,7 @@ require __DIR__ . '/../fixtures/source-connector-bootstrap.php';
 require __DIR__ . '/../fixtures/source-reconciliation-world.php';
 require __DIR__ . '/../fixtures/source-scan-chain.php';
 $includes = dirname( __DIR__, 2 ) . '/free-library/includes/core/';
-foreach ( array( 'source-http', 'webdav-client', 's3-client', 'remote-source-files' ) as $name ) {
+foreach ( array( 'source-http', 'webdav-client', 's3-client', 'webdav-storage-client', 'remote-source-files' ) as $name ) {
 	require_once $includes . "class-free-library-{$name}.php";
 }
 define( 'CARLINA_LIBRARY_ALLOWED_HOSTS', array( '127.0.0.1' ) );
@@ -304,3 +304,68 @@ connector_same( $before[3], $after[3], 'Nextcloud: the folder beside keeps its E
 $asked = $listings( $nextcloud );
 connector_same( array( 'PROPFIND infinity' => 1 ), $asked, 'Nextcloud: a scan takes one request.' );
 echo "Nextcloud: folder ETags follow a deep change; one request listed the tree.\n";
+
+// ---- Uploads (ADR-0200, ADR-0230): what the Library writes, against each server. ----
+
+$small = (string) tempnam( sys_get_temp_dir(), 'small' );
+$large = (string) tempnam( sys_get_temp_dir(), 'large' );
+register_shutdown_function( static fn() => array_map( 'unlink', array( $small, $large ) ) );
+file_put_contents( $small, str_repeat( 'A page about rivers. ', 400 ) );
+$handle = fopen( $large, 'wb' );
+for ( $piece = 0; $piece < 41; ++$piece ) {
+	fwrite( $handle, str_repeat( hash( 'sha256', (string) $piece, true ), 32768 ) );
+}
+fwrite( $handle, 'the end' );
+fclose( $handle );
+$stores = array(
+	'WebDAV (rclone)' => static fn( bool $wrong = false ) => new Free_Library_WebDAV_Storage_Client( 'http://127.0.0.1:8080/', 'reader', getenv( 'WEBDAV_PASSWORD' ) . ( $wrong ? 'x' : '' ), $http ),
+	'S3 (versitygw)'  => $s3['client'],
+	'Nextcloud'       => static fn( bool $wrong = false ) => new Free_Library_WebDAV_Storage_Client( $root, 'reader', getenv( 'NEXTCLOUD_PASSWORD' ) . ( $wrong ? 'x' : '' ), $http ),
+);
+foreach ( $stores as $server => $store ) {
+	$client = $store();
+	$new    = array(
+		'content_type' => 'application/pdf',
+		'if_absent'    => true,
+	);
+	$put    = $client->put_file( 'Uploads/Carlina Library/2026/12/ä b.pdf', $small, $new );
+	connector_same( array( 'ok', filesize( $small ) ), array( $put['state'], $put['size'] ?? null ), "{$server}: a small file, and the folders above it." );
+	$again = $client->put_file( 'Uploads/Carlina Library/2026/12/ä b.pdf', $large, $new );
+	connector_same( 'exists', $again['state'], "{$server}: nothing is written over." );
+	$http->asked = array();
+	$put         = $client->put_file( 'Uploads/Carlina Library/2027/01/large.djvu', $large, array( 'if_absent' => true ) );
+	connector_same( array( 'ok', filesize( $large ) ), array( $put['state'], $put['size'] ?? null ), "{$server}: a file of 41 MB." );
+	if ( 'Nextcloud' === $server ) {
+		connector_same( 3, count( preg_grep( '/^PUT/', $http->asked ) ), 'Nextcloud: it went there in three parts.' );
+	}
+	$found = $client->stat_file( 'Uploads/Carlina Library/2027/01/large.djvu' );
+	connector_same( filesize( $large ), $found['entry']['size'], "{$server}: all of it is there." );
+	$context = hash_init( 'sha256' );
+	for ( $offset = 0; $offset < filesize( $large ); $offset += 8388608 ) {
+		$read = $client->read_range( 'Uploads/Carlina Library/2027/01/large.djvu', $offset, min( 8388608, filesize( $large ) - $offset ), $found['entry']['etag'], static fn( string $bytes ) => hash_update( $context, $bytes ) );
+		connector_same( 'ok', $read['state'], "{$server}: it is read piece by piece." );
+	}
+	connector_same( hash_file( 'sha256', $large ), hash_final( $context ), "{$server}: as it was sent." );
+	$listed = array();
+	$next   = null;
+	do {
+		$page = $client->list_page(
+			'Uploads/Carlina Library',
+			static function ( array $entry ) use ( &$listed ): void {
+				$listed[] = $entry['path'];
+			},
+			$next
+		);
+		connector_same( 'ok', $page['state'], "{$server}: the files are listed." );
+		$next = $page['next'];
+	} while ( null !== $next );
+	sort( $listed );
+	connector_same( array( 'Uploads/Carlina Library/2026/12/ä b.pdf', 'Uploads/Carlina Library/2027/01/large.djvu' ), $listed, "{$server}: those two." );
+	connector_same( false, $client->open_to_strangers( 'Uploads/Carlina Library/2026/12/ä b.pdf' ), "{$server}: strangers get nothing." );
+	connector_same( 'refused', $store( true )->put_file( 'Uploads/Carlina Library/no.pdf', $small, $new )['state'], "{$server}: nor does a wrong password." );
+	foreach ( array( ...$listed, 'Uploads/Carlina Library/never.pdf' ) as $path ) {
+		connector_same( array( 'state' => 'ok' ), $client->delete_file( $path ), "{$server}: {$path} is gone." );
+	}
+	connector_same( 'not_found', $client->stat_file( $listed[1] )['state'], "{$server}: and stays so." );
+	echo "{$server}: uploads written, read back, listed and deleted.\n";
+}

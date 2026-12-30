@@ -269,6 +269,7 @@ class Free_Library_REST_Stored_Files_Controller extends WP_REST_Controller {
 		$given = $request->get_param( 'ids' );
 		$place = $request->get_param( 'place' );
 		$to    = $request->get_param( 'to' );
+		$to    = is_string( $to ) ? Free_Library_Bucket_Storage::meant( $to ) : '';
 		$ids   = self::ids( $given );
 		// The files one by one or a whole place, never both.
 		$named = null === $place ? (bool) $ids : null === $given && in_array( $place, Free_Library_Stored_Files::PLACES, true );

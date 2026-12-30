@@ -38,7 +38,7 @@ export interface Source {
     /** Whether the folder could be opened just now, or by the last scan where it is on another server. */
     reachable: boolean;
     /** What runs on the other server, or null for a folder on this one. */
-    service: 'nextcloud' | 'webdav' | 's3' | null;
+    service: 'nextcloud' | 'webdav' | 's3' | 'gdrive' | null;
     /** How it answered. */
     answer: 'ready' | 'missing' | 'refused' | 'locked' | 'unreachable' | null;
     activity: { state: ActivityState; found: number | null; reason: string | null };
@@ -210,7 +210,7 @@ export interface Copying {
     left_out: number;
     /** Changed files that wait until somebody accepts them. */
     waiting: number;
-    to: 'server' | 'google_drive' | 'bucket';
+    to: 'server' | 'google_drive' | 'bucket' | 'nextcloud';
     /** Room where the copies go; null when nobody can say. */
     free: number | null;
     /** Files that the last run could not copy, by a sentence that says why. */
@@ -233,6 +233,8 @@ export interface Connection {
     server?: string;
     /** Once connected to S3 storage. */
     bucket?: string;
+    /** Whose Google Drive it is. */
+    account?: string;
 }
 
 export interface Bucket {
@@ -249,7 +251,14 @@ export interface Login {
 }
 
 export interface Blocked {
-    reason: 'is_source' | 'contains_source' | 'inside_source' | 'nextcloud_data';
+    /** `whole_drive`: in Google Drive, a folder has to be chosen. `uploads`: the Library keeps its own files there. */
+    reason:
+        | 'is_source'
+        | 'contains_source'
+        | 'inside_source'
+        | 'nextcloud_data'
+        | 'uploads'
+        | 'whole_drive';
     label: string | null;
 }
 
@@ -354,6 +363,9 @@ export function createSourcesClient(settings: SessionSettings) {
                 access_key: accessKey,
                 ...(region ? { region } : {}),
             }),
+        /** Use the Google Drive that the Library is connected to. */
+        connectDrive: () =>
+            send('POST', 'sources/connections', isConnection, { service: 'gdrive' }),
         connection: (id: string) => send('GET', `sources/connections/${id}`, isConnection),
         connectedFolders: (id: string, folder: string | null) =>
             send('GET', `sources/connections/${id}/folders${inside(folder)}`, isFolder),

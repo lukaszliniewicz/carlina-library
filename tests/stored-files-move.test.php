@@ -192,7 +192,11 @@ $world = static function ( array $with = array() ) use ( $port, $log ): array {
 	$pdo->exec( "CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, status TEXT DEFAULT 'publish', visibility TEXT DEFAULT 'public', access_level TEXT DEFAULT 'default')" );
 	$pdo->exec( "CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER, source_type TEXT, source_value TEXT, readiness_status TEXT DEFAULT 'ready', source_metadata TEXT, version_role TEXT DEFAULT 'main', file_type TEXT DEFAULT 'pdf', original_filename TEXT DEFAULT 'river.pdf', is_encrypted INTEGER DEFAULT 0, source_hash TEXT DEFAULT '', provider_managed INTEGER DEFAULT 0)" );
 	$drive   = new Kept_Drive();
-	$storage = new Free_Library_Upload_Storage( array( 'drive' => $drive ) );
+	// No source reads the bucket. That one may is tested in nextcloud-storage.test.php.
+	$no_source = new class() {
+		public function source_at( string $type, array $configuration ): array { return array( 'state' => 'ok', 'label' => null ); }
+	};
+	$storage = new Free_Library_Upload_Storage( array( 'drive' => $drive, 'sources' => $no_source ) );
 	check( true === $storage->connect( array( 'address' => 'http://127.0.0.1:' . $port, 'region' => 'eu-test-1', 'bucket' => 'store', 'folder' => 'books', 'access_key' => 'AKIDTEST' ), 'test+secret/key' ), 'The bucket is set.' );
 	row( 'items', array( 'id' => 1, 'title' => 'Rivers', 'visibility' => $with['visibility'] ?? 'public' ) );
 	row( 'items', array( 'id' => 2, 'title' => 'Rivers again' ) );

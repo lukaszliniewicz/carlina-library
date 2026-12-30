@@ -1,6 +1,6 @@
 <?php
 /**
- * The Library's own files in a bucket of S3-compatible storage (ADR-0200).
+ * The Library's own files in a place elsewhere: a bucket of S3-compatible storage, or a folder in a Nextcloud (ADR-0200, ADR-0230).
  *
  * @package FreeLibrary
  */
@@ -14,11 +14,18 @@ require_once dirname( __DIR__ ) . '/core/class-free-library-source-egress.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-source-canonical-json.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-source-secret-key.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-s3-client.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-webdav-storage-client.php';
 require_once __DIR__ . '/class-free-library-open-remote-file.php';
+if ( ! class_exists( 'Free_Library_External_Media_Cleanup', false ) ) {
+	require_once __DIR__ . '/class-free-library-external-media-cleanup.php';
+}
 require_once __DIR__ . '/class-free-library-linked-file-service.php';
 
 /**
  * Stores, reads and deletes files under `bucket://`.
+ *
+ * There is one such place at a time, and references do not say which. Where a
+ * Nextcloud is set, "the bucket" in the code is the Library's folder in it.
  *
  * A reference is a path below the folder chosen in the bucket, under the rules of
  * protected references. The bucket is private: files are read through the Library.
@@ -38,12 +45,21 @@ final class Free_Library_Bucket_Storage {
 	const MAXIMUM_KEY_BYTES = 1024;
 	/** Largest name between two slashes, in bytes. */
 	const MAXIMUM_NAME_BYTES = 255;
+	/** Files of a new place that are looked up before it is taken. */
+	const LOOKED_AT = 20;
 	/** Most numbers tried for a free name. */
 	const MAXIMUM_NAMES = 1000;
 	/** Start of the name of the object that configure() writes and takes away again. */
 	const CHECK_PREFIX = '.carlina-check-';
 	/** Name under which the crypto binds the secret, so that it opens nowhere else. */
 	const SECRET_CONTEXT = 'bucket_storage';
+	/** Folder that the Library makes for itself in a Nextcloud, since whatever lies in its place counts as its own. */
+	const OWN_FOLDER = 'Carlina Library';
+	/** The settings of each kind of place, without the secret. A bucket has no `kind`, as in settings from before there were two. */
+	const SETTINGS = array(
+		'bucket'    => array( 'address', 'region', 'bucket', 'folder', 'addressing', 'access_key' ),
+		'nextcloud' => array( 'kind', 'service', 'address', 'login', 'folder' ),
+	);
 
 	/**
 	 * Precomposed ports by name: http, egress, key, crypto, clock, pause.
@@ -83,7 +99,7 @@ final class Free_Library_Bucket_Storage {
 	/**
 	 * The settings without the secret.
 	 *
-	 * @return array{address:string,region:string,bucket:string,folder:string,addressing:string,access_key:string}|null Null when no bucket is set.
+	 * @return array<string,string>|null As SETTINGS says; null when no place is set.
 	 */
 	public function public_settings(): ?array {
 		$stored = get_option( 'free_library_bucket_storage' );
@@ -91,13 +107,182 @@ final class Free_Library_Bucket_Storage {
 			return null;
 		}
 		$settings = array();
-		foreach ( array( 'address', 'region', 'bucket', 'folder', 'addressing', 'access_key' ) as $name ) {
+		foreach ( self::SETTINGS[ self::kind_of( $stored ) ] as $name ) {
 			if ( ! is_string( $stored[ $name ] ?? null ) ) {
 				return null;
 			}
 			$settings[ $name ] = $stored[ $name ];
 		}
 		return $settings;
+	}
+
+	/**
+	 * What kind of place is set.
+	 *
+	 * @return 'bucket'|'nextcloud'|''
+	 */
+	public function kind(): string {
+		$settings = $this->public_settings();
+		return null === $settings ? '' : self::kind_of( $settings );
+	}
+
+	/**
+	 * The name that a screen is told for a place of files: `bucket` is stored for the Nextcloud too.
+	 *
+	 * @param string $storage Place as it is stored.
+	 */
+	public static function told( string $storage ): string {
+		return 'bucket' === $storage && 'nextcloud' === ( new self() )->kind() ? 'nextcloud' : $storage;
+	}
+
+	/**
+	 * The place that is stored for a name that a screen was told.
+	 *
+	 * @param string $place Name.
+	 */
+	public static function meant( string $place ): string {
+		return 'nextcloud' === $place ? 'bucket' : $place;
+	}
+
+	/**
+	 * A sentence about a file in this place, in the words for the kind that is set.
+	 *
+	 * @param string $code Reason code of the look, of deleting or of moving.
+	 */
+	public static function explain( string $code ): string {
+		$nextcloud = 'nextcloud' === self::told( 'bucket' );
+		switch ( $code ) {
+			case 'bucket_failed':
+				return $nextcloud
+					? __( 'The Nextcloud could not be reached. Its files are shown as they were before.', 'free-library' )
+					: __( 'The bucket could not be reached. Its files are shown as they were before.', 'free-library' );
+			case 'bucket_name':
+				return $nextcloud
+					? __( 'A file in the Nextcloud was left out, because its name cannot be used.', 'free-library' )
+					: __( 'A file in the bucket was left out, because its name cannot be used.', 'free-library' );
+			case 'shared_bucket':
+				return $nextcloud
+					? __( 'The sites of this network may share the folder in the Nextcloud, so nothing in it is deleted here.', 'free-library' )
+					: __( 'The sites of this network may share the bucket, so nothing in it is deleted here.', 'free-library' );
+			case 'bucket_unavailable':
+				return $nextcloud
+					? __( 'The Nextcloud could not be reached, or did not let it be deleted.', 'free-library' )
+					: __( 'The bucket could not be reached, or did not let it be deleted.', 'free-library' );
+			case 'bucket_changed':
+				return $nextcloud
+					? __( 'The file in the Nextcloud is not the one that was recorded.', 'free-library' )
+					: __( 'The file in the bucket is not the one that was recorded.', 'free-library' );
+			case 'move_no_bucket':
+				return $nextcloud
+					? __( 'The Nextcloud cannot be used. Check the storage settings.', 'free-library' )
+					: __( 'The bucket cannot be used. Check the storage settings.', 'free-library' );
+			case 'bucket_folder_gone':
+				return __( 'The folder of the library is no longer in the Nextcloud. Put it back there, or connect the Nextcloud again in the storage settings.', 'free-library' );
+			case 'upload_failed':
+				return $nextcloud
+					? __( 'The file could not be stored in the Nextcloud. Try again in a moment.', 'free-library' )
+					: __( 'The file could not be stored in the bucket. Try again in a moment.', 'free-library' );
+		}
+		return $code;
+	}
+
+	/**
+	 * The place as the configuration of a source would name it, to tell how a source lies to it.
+	 *
+	 * @param array<string,string> $settings Settings.
+	 * @return array{type:string,configuration:array<string,string>}
+	 */
+	public static function as_source( array $settings ): array {
+		$nextcloud     = 'nextcloud' === self::kind_of( $settings );
+		$configuration = $nextcloud
+			? array(
+				'root'    => $settings['address'],
+				'login'   => $settings['login'],
+				'service' => $settings['service'],
+			)
+			: array(
+				'endpoint'   => $settings['address'],
+				'region'     => $settings['region'],
+				'bucket'     => $settings['bucket'],
+				'addressing' => $settings['addressing'],
+			);
+		return array(
+			'type'          => $nextcloud ? 'webdav' : 's3',
+			'configuration' => $configuration + ( '' === $settings['folder'] ? array() : array( 'folder' => $settings['folder'] ) ),
+		);
+	}
+
+	/**
+	 * What kind of place settings are for.
+	 *
+	 * @param array<string,mixed> $settings Settings.
+	 * @return 'bucket'|'nextcloud'
+	 */
+	private static function kind_of( array $settings ): string {
+		return 'nextcloud' === ( $settings['kind'] ?? '' ) ? 'nextcloud' : 'bucket';
+	}
+
+	/**
+	 * The login to the Nextcloud that is set, so that its app password can be withdrawn there. For nothing else.
+	 * A password that somebody typed was not made for the Library, and may be in use elsewhere.
+	 *
+	 * @return array{root:string,login:string,password:string}|null
+	 */
+	public function login(): ?array {
+		$settings = $this->public_settings();
+		$secret   = null === $settings || 'nextcloud' !== ( $settings['service'] ?? '' ) || ! $this->has_key() ? null : $this->secret_of( $settings );
+		return null === $secret ? null : array(
+			'root'     => $settings['address'],
+			'login'    => $settings['login'],
+			'password' => $secret,
+		);
+	}
+
+	/**
+	 * Try a folder in a Nextcloud and keep it.
+	 *
+	 * As configure() does for a bucket. The Library takes a folder of its own in the one that was chosen: what lies in
+	 * its place is listed among its files, and may be deleted there, so nobody else's files can be in it. Without a
+	 * folder the present one is kept, for a new password.
+	 *
+	 * @param array<string,string> $account     `root`, `login`, `password` and `service` (`nextcloud`, or `webdav` for
+	 *                                          another server or a password that somebody typed).
+	 * @param string|null          $folder      Folder that was chosen, empty for the root of the account; null for the present one.
+	 * @param callable             $files_there Says whether files lie in the place that is set.
+	 * @param callable|null        $refuse      Is given the settings of a new place, and says why it cannot be used.
+	 * @return array<string,mixed> `{state: ok, settings}`.
+	 */
+	public function configure_nextcloud( #[\SensitiveParameter] array $account, ?string $folder, callable $files_there, ?callable $refuse = null ): array {
+		if ( ! $this->has_key() ) {
+			return self::error( 'bucket_no_key' );
+		}
+		$present = $this->public_settings();
+		if ( null === $folder ) {
+			if ( null === $present || 'nextcloud' !== self::kind_of( $present ) ) {
+				return self::error( 'bucket_folder_invalid' );
+			}
+			$folder = $present['folder'];
+		} else {
+			$folder = trim( $folder, '/' );
+			if ( self::OWN_FOLDER !== $folder && ! str_ends_with( $folder, '/' . self::OWN_FOLDER ) ) {
+				$folder = self::key( $folder, self::OWN_FOLDER );
+			}
+		}
+		if ( ! self::valid_path( $folder ) || strlen( $folder ) > 512 ) {
+			return self::error( 'bucket_folder_invalid' );
+		}
+		$refused = $this->refused_address( rtrim( $account['root'], '/' ) );
+		if ( null !== $refused ) {
+			return self::error( $refused );
+		}
+		$given = array(
+			'kind'    => 'nextcloud',
+			'service' => 'nextcloud' === $account['service'] ? 'nextcloud' : 'webdav',
+			'address' => $account['root'],
+			'login'   => $account['login'],
+			'folder'  => $folder,
+		);
+		return $this->try_and_keep( $given, $account['password'], $files_there, $refuse );
 	}
 
 	/**
@@ -111,14 +296,15 @@ final class Free_Library_Bucket_Storage {
 	 * @param array<string,mixed> $settings    `address`, `region`, `bucket`, `folder`, `addressing` and `access_key`.
 	 * @param string              $secret      Secret access key.
 	 * @param callable            $files_there Says whether files lie in the bucket that is set.
+	 * @param callable|null       $refuse      Is given the settings of a new place, and says why it cannot be used.
 	 * @return array<string,mixed> `{state: ok, settings}`; with `bucket_wrong_region` also `region` where the server names it.
 	 */
-	public function configure( array $settings, #[\SensitiveParameter] string $secret, callable $files_there ): array {
+	public function configure( array $settings, #[\SensitiveParameter] string $secret, callable $files_there, ?callable $refuse = null ): array {
 		if ( ! $this->has_key() ) {
 			return self::error( 'bucket_no_key' );
 		}
 		$given = array();
-		foreach ( array( 'address', 'region', 'bucket', 'folder', 'addressing', 'access_key' ) as $name ) {
+		foreach ( self::SETTINGS['bucket'] as $name ) {
 			$value          = $settings[ $name ] ?? '';
 			$given[ $name ] = is_string( $value ) ? $value : '';
 		}
@@ -141,8 +327,28 @@ final class Free_Library_Bucket_Storage {
 		if ( null !== $refused ) {
 			return self::error( $refused );
 		}
-		if ( self::another_is_set( $given ) && $files_there() ) {
-			return self::error( 'bucket_in_use' );
+		return $this->try_and_keep( $given, $secret, $files_there, $refuse );
+	}
+
+	/**
+	 * Try a place with all that the Library will ask of it, and keep it.
+	 *
+	 * @param array<string,string> $given       Settings as SETTINGS says.
+	 * @param string               $secret      Secret access key or app password.
+	 * @param callable             $files_there Says whether files lie in the place that is set.
+	 * @param callable|null        $refuse      Is given the settings of a new place, and says why it cannot be used.
+	 * @return array<string,mixed> `{state: ok, settings}`.
+	 */
+	private function try_and_keep( array $given, #[\SensitiveParameter] string $secret, callable $files_there, ?callable $refuse ): array {
+		$present = $this->public_settings();
+		$new     = null === $present || self::names_of( $present ) !== self::names_of( $given );
+		$in_way  = static function () use ( $given, $files_there, $refuse, $new ): ?string {
+			$refused = $new && null !== $refuse ? $refuse( $given ) : null;
+			return null === $refused && self::another_is_set( $given ) && $files_there() ? 'bucket_in_use' : $refused;
+		};
+		$refused = $in_way();
+		if ( null !== $refused ) {
+			return self::error( $refused );
 		}
 		try {
 			$client = $this->new_client( $given, $secret );
@@ -150,14 +356,15 @@ final class Free_Library_Bucket_Storage {
 			return self::error( self::setting_code( $exception->getMessage() ) );
 		}
 
-		$failed = $this->attempt( $client, $given['folder'] );
+		$failed = $this->attempt( $client, $given['folder'] ) ?? ( $new ? self::anothers_files( $client, $given['folder'] ) : null );
 		if ( null !== $failed ) {
 			return $failed;
 		}
 
-		// Asked again: the trial takes a while, and meanwhile a bucket may have been set or a file saved.
-		if ( self::another_is_set( $given ) && $files_there() ) {
-			return self::error( 'bucket_in_use' );
+		// Asked again: the trial takes a while, and meanwhile a bucket or a source may have been set or a file saved.
+		$refused = $in_way();
+		if ( null !== $refused ) {
+			return self::error( $refused );
 		}
 
 		$sealed = $this->crypto()->encrypt( $secret, ...self::binding( $given ) );
@@ -175,6 +382,63 @@ final class Free_Library_Bucket_Storage {
 	}
 
 	/**
+	 * Whether files lie in a new place that this library knows nothing of.
+	 *
+	 * They would be listed as files that nobody uses, and could be deleted here while another library still reads them.
+	 * Files that versions name are welcome: a catalogue may have come here before its files were connected.
+	 *
+	 * @param Free_Library_Storage_Client $client Client of the place.
+	 * @param string                      $folder Folder in it.
+	 * @return array<string,mixed>|null Error, or null when nothing is in the way.
+	 */
+	private static function anothers_files( Free_Library_Storage_Client $client, string $folder ): ?array {
+		$skip = '' === $folder ? 0 : strlen( $folder ) + 1;
+		$from = null;
+		do {
+			$seen   = array();
+			$listed = $client->list_page(
+				$folder,
+				static function ( array $entry ) use ( &$seen, $skip ): void {
+					$seen[] = substr( $entry['path'], $skip );
+				},
+				$from
+			);
+			if ( 'ok' !== $listed['state'] ) {
+				return self::failure( $listed, 'bucket_list_failed' );
+			}
+			// A trial that was cut off may have left its file.
+			$seen = array_filter( $seen, static fn( string $path ): bool => ! str_starts_with( $path, self::CHECK_PREFIX ) );
+			// Some of them tell whose they are.
+			foreach ( array_slice( $seen, 0, self::LOOKED_AT ) as $path ) {
+				try {
+					$known = self::is_named( self::SCHEME . $path );
+				} catch ( RuntimeException $error ) {
+					return self::error( 'bucket_not_kept' );
+				}
+				if ( ! $known ) {
+					return self::error( 'bucket_not_empty' );
+				}
+			}
+			$from = $listed['next'];
+		} while ( array() === $seen && null !== $from );
+		return null;
+	}
+
+	/**
+	 * Whether a version or the list of files has a reference, unless the list says that its file was deleted.
+	 *
+	 * @param string $reference Reference.
+	 * @throws RuntimeException When the database could not be read.
+	 */
+	private static function is_named( string $reference ): bool {
+		if ( ! class_exists( 'Free_Library_Stored_Files_Table' ) ) {
+			require_once dirname( __DIR__ ) . '/core/class-free-library-stored-files-table.php';
+		}
+		return array() !== Free_Library_Stored_Files_Table::rows( 'SELECT id FROM %i WHERE source_value = %s LIMIT 1', Free_Library_Stored_Files_Table::name( 'item_versions' ), $reference )
+			|| array() !== Free_Library_Stored_Files_Table::rows( "SELECT id FROM %i WHERE storage = 'bucket' AND key_hash = %s AND state <> 'gone' LIMIT 1", Free_Library_Stored_Files_Table::name( 'stored_files' ), hash( 'sha256', $reference ) );
+	}
+
+	/**
 	 * Whether another place than this is set now, whatever this request has read of it before.
 	 *
 	 * @param array<string,mixed> $given Settings.
@@ -183,7 +447,18 @@ final class Free_Library_Bucket_Storage {
 		wp_cache_delete( 'free_library_bucket_storage', 'options' );
 		wp_cache_delete( 'notoptions', 'options' );
 		$present = get_option( 'free_library_bucket_storage' );
-		return is_array( $present ) && array( $present['address'] ?? null, $present['bucket'] ?? null, $present['folder'] ?? null ) !== array( $given['address'], $given['bucket'], $given['folder'] );
+		return is_array( $present ) && self::names_of( $present ) !== self::names_of( $given );
+	}
+
+	/**
+	 * What says which place settings are for. A new secret, key or region is for the same one.
+	 *
+	 * @param array<string,mixed> $settings Settings.
+	 * @return list<string>
+	 */
+	private static function names_of( array $settings ): array {
+		$kind = self::kind_of( $settings );
+		return array_map( 'strval', array( $settings['address'] ?? '', $settings[ 'bucket' === $kind ? 'bucket' : 'login' ] ?? '', $settings['folder'] ?? '', $kind ) );
 	}
 
 	/**
@@ -206,14 +481,53 @@ final class Free_Library_Bucket_Storage {
 	}
 
 	/**
+	 * Write a new file while no other request writes one of this name.
+	 *
+	 * Not every server keeps to "only if it is not there", and a large file is on its way for minutes.
+	 *
+	 * @param Free_Library_Storage_Client $client     Client of the place.
+	 * @param string                      $key        Name of the file there.
+	 * @param string                      $file       File to send.
+	 * @param string                      $media_type Media type.
+	 * @param string                      $folder     Folder of the library in it.
+	 * @return array<string,mixed> As put_file(); `exists` also while somebody else writes it.
+	 */
+	private static function put_alone( Free_Library_Storage_Client $client, string $key, string $file, string $media_type, string $folder ): array {
+		global $wpdb;
+		$lock = 'free_library_new_' . substr( hash( 'sha256', Free_Library_External_Media_Cleanup::scoped_lock_name( $key ) ), 0, 40 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock is never cached.
+		if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 0 ) ) ) {
+			return array( 'state' => 'exists' );
+		}
+		try {
+			return $client->put_file(
+				$key,
+				$file,
+				array(
+					'content_type' => $media_type,
+					'if_absent'    => true,
+					'within'       => $folder,
+				)
+			);
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock is never cached.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+	}
+
+	/**
 	 * Store a file under the wanted name, or with `-2`, `-3` and so on where it is taken.
+	 *
+	 * A name is taken, too, while something here still has it: a file that somebody removed in the place itself is
+	 * missing, and its version must not open another one that came later.
 	 *
 	 * @param string $file             Readable file. It is copied, not moved.
 	 * @param string $wanted_reference Reference to aim for.
 	 * @param string $media_type       Media type of the content.
+	 * @param bool   $compare          Whether to read the copy back, because the original may go for its sake.
 	 * @return array<string,mixed> `{state: ok, reference, size}`.
 	 */
-	public function put( string $file, string $wanted_reference, string $media_type ): array {
+	public function put( string $file, string $wanted_reference, string $media_type, bool $compare = false ): array {
 		$wanted = self::relative( $wanted_reference );
 		if ( null === $wanted ) {
 			return self::error( 'bucket_reference_invalid' );
@@ -232,6 +546,7 @@ final class Free_Library_Bucket_Storage {
 		$slash  = strrpos( $wanted, '/' );
 		$folder = false === $slash ? '' : substr( $wanted, 0, $slash + 1 );
 		$name   = substr( $wanted, strlen( $folder ) );
+		$name   = 'nextcloud' === $this->kind() ? self::steady( $name, class_exists( 'Normalizer' ) ) : $name;
 		$dot    = strrpos( $name, '.' );
 		$stem   = false === $dot || 0 === $dot ? $name : substr( $name, 0, $dot );
 		$ending = substr( $name, strlen( $stem ) );
@@ -242,14 +557,14 @@ final class Free_Library_Bucket_Storage {
 			if ( '' === $key || strlen( $key ) > self::MAXIMUM_KEY_BYTES ) {
 				return self::error( 'bucket_reference_invalid' );
 			}
-			$written = $client->put_file(
-				$key,
-				$file,
-				array(
-					'content_type' => $media_type,
-					'if_absent'    => true,
-				)
-			);
+			try {
+				if ( self::is_named( self::SCHEME . $relative ) ) {
+					continue;
+				}
+			} catch ( RuntimeException $error ) {
+				return self::error( 'bucket_write_failed' );
+			}
+			$written = self::put_alone( $client, $key, $file, $media_type, $open['folder'] );
 			if ( 'exists' === $written['state'] ) {
 				continue;
 			}
@@ -263,6 +578,11 @@ final class Free_Library_Bucket_Storage {
 					$client->delete_file( $key );
 					return self::error( 'bucket_changed' );
 				}
+				// A bucket checks the signed hash of what it gets. Nothing says that a WebDAV server kept what was sent.
+				if ( $compare && 'nextcloud' === $this->kind() && ! $this->is_copy( self::SCHEME . $relative, $file ) ) {
+					$client->delete_file( $key );
+					return self::error( 'bucket_size_wrong' );
+				}
 				return array(
 					'state'     => 'ok',
 					'reference' => self::SCHEME . $relative,
@@ -274,6 +594,56 @@ final class Free_Library_Bucket_Storage {
 			return 'ok' === $found['state'] ? self::error( 'bucket_size_wrong' ) : self::failure( $found, 'bucket_read_failed' );
 		}
 		return self::error( 'bucket_no_free_name' );
+	}
+
+	/**
+	 * A name that no server writes in another way.
+	 *
+	 * A Nextcloud keeps accents in their composed form and lists the file so, whatever was sent. Where PHP cannot compose
+	 * them, letters outside ASCII are left out of the name in the storage.
+	 *
+	 * @param string $name     File name.
+	 * @param bool   $composes Whether PHP can.
+	 */
+	private static function steady( string $name, bool $composes ): string {
+		if ( $composes || 1 !== preg_match( '/[^\x00-\x7f]/', $name ) ) {
+			$composed = $composes ? Normalizer::normalize( $name ) : $name;
+			return is_string( $composed ) ? $composed : $name;
+		}
+		$ending = strrchr( $name, '.' );
+		$ending = false === $ending ? '' : $ending;
+		$stem   = trim( (string) preg_replace( '/[^\x00-\x7f]+/', '', substr( $name, 0, strlen( $name ) - strlen( $ending ) ) ), '-_. ' );
+		return ( '' === $stem ? 'file' : $stem ) . (string) preg_replace( '/[^\x00-\x7f]+/', '', $ending );
+	}
+
+	/**
+	 * Whether a stored file has the content of one on the server.
+	 *
+	 * @param string $reference Reference.
+	 * @param string $path      File on the server.
+	 */
+	private function is_copy( string $reference, string $path ): bool {
+		$file = $this->open( $reference );
+		if ( is_wp_error( $file ) ) {
+			return false;
+		}
+		try {
+			$size = $file->size();
+			if ( filesize( $path ) !== $size || 0 === $size || null !== $file->ready( 0, $size ) ) {
+				return 0 === $size && 0 === filesize( $path );
+			}
+			$hash = hash_init( 'sha256' );
+			for ( $read = 0; $read < $size; $read += strlen( $piece ) ) {
+				$piece = $file->piece();
+				if ( '' === $piece ) {
+					return false;
+				}
+				hash_update( $hash, $piece );
+			}
+			return hash_equals( (string) hash_file( 'sha256', $path ), hash_final( $hash ) );
+		} finally {
+			$file->close();
+		}
 	}
 
 	/**
@@ -397,7 +767,7 @@ final class Free_Library_Bucket_Storage {
 			wp_cache_delete( 'free_library_bucket_storage', 'options' );
 		}
 		$settings = $this->public_settings();
-		return null === $settings ? '' : implode( "\n", array( $settings['address'], $settings['bucket'], $settings['folder'] ) );
+		return null === $settings ? '' : implode( "\n", self::names_of( $settings ) );
 	}
 
 	/**
@@ -494,11 +864,11 @@ final class Free_Library_Bucket_Storage {
 	/**
 	 * Write, read, ask as a stranger and delete one object.
 	 *
-	 * @param Free_Library_S3_Client $client Client of the bucket.
-	 * @param string                 $folder Folder in it.
+	 * @param Free_Library_Storage_Client $client Client of the bucket.
+	 * @param string                      $folder Folder in it.
 	 * @return array<string,mixed>|null Error, or null when the bucket serves.
 	 */
-	private function attempt( Free_Library_S3_Client $client, string $folder ): ?array {
+	private function attempt( Free_Library_Storage_Client $client, string $folder ): ?array {
 		$key   = self::key( $folder, self::CHECK_PREFIX . bin2hex( random_bytes( 16 ) ) );
 		$bytes = random_bytes( 64 );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_tempnam -- wp_tempnam() is only loaded in wp-admin.
@@ -509,16 +879,16 @@ final class Free_Library_Bucket_Storage {
 		}
 		$ours = false;
 		try {
-			// Free names and the daily look both need the listing.
-			$listed = $client->list_page( $folder, static function (): void {} );
-			if ( 'ok' !== $listed['state'] ) {
-				return self::failure( $listed, 'bucket_list_failed' );
-			}
 			$written = $client->put_file( $key, $file, array( 'if_absent' => true ) );
 			// The name is new and random, so whatever now has it came from here, even after a lost answer.
 			$ours = 'exists' !== $written['state'];
 			if ( 'ok' !== $written['state'] ) {
 				return self::failure( $written, 'bucket_write_failed' );
+			}
+			// Free names and the daily look both need the listing. A folder in a Nextcloud is there only now.
+			$listed = $client->list_page( $folder, static function (): void {} );
+			if ( 'ok' !== $listed['state'] ) {
+				return self::failure( $listed, 'bucket_list_failed' );
 			}
 			$read  = '';
 			$take  = static function ( string $piece ) use ( &$read ): void {
@@ -562,16 +932,15 @@ final class Free_Library_Bucket_Storage {
 			return self::error( 'bucket_no_key' );
 		}
 		$settings = $this->public_settings();
-		$stored   = get_option( 'free_library_bucket_storage' );
-		if ( null === $settings || ! is_array( $stored ) ) {
+		if ( null === $settings ) {
 			return self::error( 'bucket_not_set' );
 		}
-		$opened = is_array( $stored['secret'] ?? null ) ? $this->crypto()->decrypt( $stored['secret'], ...self::binding( $settings ) ) : array( 'status' => 'error' );
-		if ( 'ok' !== $opened['status'] ) {
+		$secret = $this->secret_of( $settings );
+		if ( null === $secret ) {
 			return self::error( 'bucket_secret_unreadable' );
 		}
 		try {
-			$client = $this->new_client( $settings, $opened['plaintext'] );
+			$client = $this->new_client( $settings, $secret );
 		} catch ( InvalidArgumentException $exception ) {
 			return self::error( self::setting_code( $exception->getMessage() ) );
 		}
@@ -583,13 +952,28 @@ final class Free_Library_Bucket_Storage {
 	}
 
 	/**
+	 * The secret that is stored for settings.
+	 *
+	 * @param array<string,string> $settings Settings.
+	 * @return string|null Null when it does not open.
+	 */
+	private function secret_of( array $settings ): ?string {
+		$stored = get_option( 'free_library_bucket_storage' );
+		$opened = is_array( $stored ) && is_array( $stored['secret'] ?? null ) ? $this->crypto()->decrypt( $stored['secret'], ...self::binding( $settings ) ) : array( 'status' => 'error' );
+		return 'ok' === $opened['status'] ? $opened['plaintext'] : null;
+	}
+
+	/**
 	 * A client for settings and their secret.
 	 *
 	 * @param array<string,string> $settings Settings with a normalised address.
-	 * @param string               $secret   Secret access key.
+	 * @param string               $secret   Secret access key or app password.
 	 * @throws InvalidArgumentException With the name of the first setting that is not valid.
 	 */
-	private function new_client( array $settings, #[\SensitiveParameter] string $secret ): Free_Library_S3_Client {
+	private function new_client( array $settings, #[\SensitiveParameter] string $secret ): Free_Library_Storage_Client {
+		if ( 'nextcloud' === self::kind_of( $settings ) ) {
+			return new Free_Library_WebDAV_Storage_Client( $settings['address'], $settings['login'], $secret, $this->ports['http'] ?? Free_Library_Source_Composition::http(), $this->ports['pause'] ?? null );
+		}
 		return new Free_Library_S3_Client(
 			$settings['address'],
 			$settings['region'],
@@ -625,8 +1009,9 @@ final class Free_Library_Bucket_Storage {
 	 * @return array{0:string,1:string,2:string,3:string} Scope, UUID, reference and kind, in the shapes the crypto takes.
 	 */
 	private static function binding( array $settings ): array {
-		$hex  = substr( hash( 'sha256', implode( "\n", array( $settings['address'], $settings['bucket'], $settings['addressing'], $settings['access_key'] ) ) ), 0, 32 );
-		$uuid = substr_replace( substr_replace( $hex, '4', 12, 1 ), '8', 16, 1 );
+		$names = 'nextcloud' === self::kind_of( $settings ) ? array( 'kind', 'address', 'login' ) : array( 'address', 'bucket', 'addressing', 'access_key' );
+		$hex   = substr( hash( 'sha256', implode( "\n", array_map( static fn( string $name ): string => $settings[ $name ], $names ) ) ), 0, 32 );
+		$uuid  = substr_replace( substr_replace( $hex, '4', 12, 1 ), '8', 16, 1 );
 		return array(
 			self::SECRET_CONTEXT,
 			(string) preg_replace( '/\A(.{8})(.{4})(.{4})(.{4})(.{12})\z/', '$1-$2-$3-$4-$5', $uuid ),
@@ -740,6 +1125,8 @@ final class Free_Library_Bucket_Storage {
 			$code = 'bucket_key_unknown';
 		} elseif ( 'refused' === $result['state'] && 'signature' === $reason ) {
 			$code = 'bucket_secret_wrong';
+		} elseif ( 'refused' === $result['state'] && in_array( $reason, array( 'login', 'full', 'too_large', 'folder_gone' ), true ) ) {
+			$code = 'bucket_' . $reason;
 		} elseif ( 'no_pinning' === $reason ) {
 			$code = 'bucket_no_pinning';
 		}

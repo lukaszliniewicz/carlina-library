@@ -193,7 +193,7 @@ final class Free_Library_Stored_Files_Moving {
 		$rows                   = Free_Library_Stored_Files_Table::rows(
 			"SELECT f.id FROM %i f WHERE f.storage = %s AND (%s = '' OR f.visibility = %s) AND {$movable} ORDER BY f.id",
 			Free_Library_Stored_Files_Table::name( 'stored_files' ),
-			$server ? 'server' : $place,
+			$server ? 'server' : Free_Library_Bucket_Storage::meant( $place ),
 			$visibility,
 			$visibility,
 			...$args
@@ -237,7 +237,7 @@ final class Free_Library_Stored_Files_Moving {
 		$state = self::state();
 		return array(
 			'state' => $next ? 'moving' : 'idle',
-			'to'    => $next ? (string) $next[0]['moving_to'] : null,
+			'to'    => $next ? Free_Library_Bucket_Storage::told( (string) $next[0]['moving_to'] ) : null,
 			'files' => $next ? self::waiting() : 0,
 			'moved' => $state['moved'],
 			'kept'  => self::sentences( $state['kept'] ),
@@ -435,7 +435,7 @@ final class Free_Library_Stored_Files_Moving {
 		}
 		$state['storing'] = array( $id => $times );
 		$this->save( $state );
-		$stored           = $this->file_store()->put( $whole, $name, $type, $closed, 'server' === $to ? 'local' : $to );
+		$stored           = $this->file_store()->put( $whole, $name, $type, $closed, 'server' === $to ? 'local' : $to, false, true );
 		$state['storing'] = array();
 		$this->save( $state );
 		if ( is_wp_error( $stored ) ) {
@@ -688,7 +688,7 @@ final class Free_Library_Stored_Files_Moving {
 			$time    = strtotime( (string) $file->getModifiedTime() );
 			$storage = 'google_drive';
 		} elseif ( Free_Library_Local_Storage::is_bucket_reference( $key ) ) {
-			// The upload signs the hash of its content, so the bucket takes no other.
+			// The storage has seen to the content.
 			$found = $this->bucket()->stat( $key );
 			if ( 'ok' !== $found['state'] || (int) $found['size'] !== $size ) {
 				return null;

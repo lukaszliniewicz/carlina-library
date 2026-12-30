@@ -44,7 +44,7 @@ foreach ( array( '..', 'a/../b', '/a', 'a/', 'a//b', '.', "a\n" ) as $path ) {
 connector_same( $before, strlen( $logged() ), 'A refused path sends nothing.' );
 
 foreach ( array(
-	'status-401' => array( 'state' => 'refused' ),
+	'status-401' => array( 'state' => 'refused', 'reason' => 'login' ),
 	'status-403' => array( 'state' => 'refused' ),
 	'status-404' => array( 'state' => 'not_found' ),
 	'status-500' => array( 'state' => 'unreachable', 'reason' => 'status_500' ),

@@ -41,6 +41,7 @@ export const useSmartUpload = () => {
                 storageProvider === 'google_drive' ||
                 (storageProvider === 'auto' &&
                     settings.upload_storage !== 'bucket' &&
+                    settings.upload_storage !== 'nextcloud' &&
                     file.size > threshold &&
                     settings.gdrive_enabled);
             if (directDrive) {
