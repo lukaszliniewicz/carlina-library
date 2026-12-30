@@ -1989,6 +1989,11 @@ class Free_Library_Router {
 		} elseif ( 'author' === $type ) {
 			$title       = stripslashes( $data['name'] );
 			$description = wp_trim_words( strip_tags( stripslashes( $data['bio'] ) ), 55, '...' );
+			$credit      = class_exists( 'Free_Library_People_Lookup' ) ? ( new Free_Library_People_Lookup() )->credits( (int) ( $data['id'] ?? 0 ) ) : array();
+			$credit_line = class_exists( 'Free_Library_People_Lookup' ) ? Free_Library_People_Lookup::credit_line( $credit['bio_credit'] ?? null ) : '';
+			if ( '' !== $credit_line ) {
+				$description .= ' ' . $credit_line;
+			}
 			$page_url    = free_library_get_author_permalink( $data['slug'] );
 
 			$image_url = $this->get_entity_image_url( $type, $data );
@@ -2315,6 +2320,11 @@ class Free_Library_Router {
 		} elseif ( 'author' === $type ) {
 			$title               = stripslashes( $data['name'] );
 			$description         = stripslashes( $data['bio'] ?? '' );
+			$credit              = class_exists( 'Free_Library_People_Lookup' ) ? ( new Free_Library_People_Lookup() )->credits( (int) ( $data['id'] ?? 0 ) ) : array();
+			$credit_line         = class_exists( 'Free_Library_People_Lookup' ) ? Free_Library_People_Lookup::credit_line( $credit['bio_credit'] ?? null ) : '';
+			if ( '' !== $credit_line ) {
+				$description .= ' ' . $credit_line;
+			}
 			$canonical           = free_library_get_author_permalink( $data['slug'] );
 			$image               = $this->prepare_seo_image( $this->get_entity_image_url( $type, $data ), $title );
 			$public_items_result = free_library_get_public_catalogue_items_for_seo_result(

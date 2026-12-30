@@ -466,3 +466,11 @@ parameters:
 		- ../../free-library/includes/rest-api/class-free-library-rest-searches-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-digest-controller.php
 		- ../../free-library/includes/services/class-free-library-book-metadata-service.php
+		- ../../free-library/includes/core/class-free-library-people-lookup-client.php
+		- ../../free-library/includes/core/class-free-library-people-lookup-store.php
+		- ../../free-library/includes/core/class-free-library-people-lookup-job-handler.php
+		- ../../free-library/includes/services/class-free-library-people-photo-fetcher.php
+		- ../../free-library/includes/services/class-free-library-people-lookup.php
+		- ../../free-library/includes/services/class-free-library-presented-person.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php
+		- ../../free-library/includes/class-free-library-people-lookup-cli.php

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.200",
   "locale": "ja",
-  "po_sha256": "a9c4821f9545b0e1996d04991cc23d6997bd36feef5c040a2b728518349bf790",
+  "po_sha256": "cc589625374c4fc0a1db04bff68706b1f5314bbcbc6553b87f63a80bf8052e22",
   "nplurals": 1,
   "entries": [
     {
@@ -2363,6 +2363,23 @@
       ],
       "flags": [],
       "msgstr": "非公開アイテム",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0a915fde17",
+      "msgctxt": null,
+      "msgid": "Biography from %1$s (%2$s), %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-people-lookup.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "略歴の出典：%1$s（%2$s）、%3$s。",
       "msgstr_plural": null
     },
     {
@@ -10579,6 +10596,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "2f7beb7b90",
+      "msgctxt": null,
+      "msgid": "Biography based on %1$s (%2$s), %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-people-lookup.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "略歴の典拠（改変あり）：%1$s（%2$s）、%3$s。",
+      "msgstr_plural": null
+    },
+    {
       "id": "2f812a95ce",
       "msgctxt": null,
       "msgid": "Uploading & Securing...",
@@ -12439,6 +12473,23 @@
       ],
       "flags": [],
       "msgstr": "返却しました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "36d04adbe4",
+      "msgctxt": null,
+      "msgid": "Photograph: <page>%1$s</page>, <licence>%2$s</licence>",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: who made the photograph, 2: name of a licence, such as \"CC BY-SA 4.0\". Keep the tags."
+      ],
+      "files": [
+        "src/components/people-lookup/Credits.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "写真：<page>%1$s</page>、<licence>%2$s</licence>",
       "msgstr_plural": null
     },
     {
@@ -17719,6 +17770,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "4efca0d10c",
+      "msgctxt": null,
+      "msgid": "About",
+      "msgid_plural": null,
+      "comments": [
+        "translators: Menu entry in a library with the work of one person: leads to the page about them."
+      ],
+      "files": [
+        "src/components/Navigation.tsx"
+      ],
+      "flags": [],
+      "msgstr": "プロフィール",
+      "msgstr_plural": null
+    },
+    {
       "id": "4effe44735",
       "msgctxt": null,
       "msgid": "Interview",
@@ -18029,6 +18095,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "5023dc75b1",
+      "msgctxt": null,
+      "msgid": "More about %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the person whose work the library presents."
+      ],
+      "files": [
+        "src/components/PresentedPerson.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s について詳しく",
+      "msgstr_plural": null
+    },
+    {
       "id": "50269b1311",
       "msgctxt": "translation review",
       "msgid": "People",
@@ -18041,6 +18124,19 @@
       ],
       "flags": [],
       "msgstr": "メンバー",
+      "msgstr_plural": null
+    },
+    {
+      "id": "504101bcda",
+      "msgctxt": null,
+      "msgid": "Look up",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorProfile.tsx"
+      ],
+      "flags": [],
+      "msgstr": "情報を調べる",
       "msgstr_plural": null
     },
     {
@@ -42207,6 +42303,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "bc253b7970",
+      "msgctxt": null,
+      "msgid": "Based on the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: title of an article, 2: name of a licence. Keep the tags."
+      ],
+      "files": [
+        "src/components/people-lookup/Credits.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "ウィキペディアの記事<page>%1$s</page>に基づく、<licence>%2$s</licence>",
+      "msgstr_plural": null
+    },
+    {
       "id": "bc2e1b804b",
       "msgctxt": null,
       "msgid": "Log in to Watch",
@@ -46896,6 +47009,23 @@
       ],
       "flags": [],
       "msgstr": "10 MB、2,500万画素までのJPEG、PNG、WebP、GIF画像を選んでください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d2644458cf",
+      "msgctxt": null,
+      "msgid": "From the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: title of an article, 2: name of a licence. Keep the tags."
+      ],
+      "files": [
+        "src/components/people-lookup/Credits.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "ウィキペディアの記事<page>%1$s</page>より、<licence>%2$s</licence>",
       "msgstr_plural": null
     },
     {

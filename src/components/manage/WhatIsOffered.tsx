@@ -1,6 +1,7 @@
 /** "What this library offers": every switch in one place, each with what it does. */
 import { __ } from '@wordpress/i18n';
 import { SettingsCard, type SettingsFields, type SettingsForm, fieldClass } from './settingsFields';
+import WhoseWork from './WhoseWork';
 
 /** Recommendations, and what belongs to them while the library has any. */
 function Recommendations({
@@ -127,6 +128,23 @@ export default function WhatIsOffered({
                     (on) => change('personal_ratings', on ? 'on' : 'off'),
                     __(
                         'One to five stars, without a review. Nobody else sees them, and the catalogue can be sorted by them.',
+                        'free-library',
+                    ),
+                )}
+            </SettingsCard>
+            <SettingsCard title={__('Authors', 'free-library')}>
+                <WhoseWork
+                    id={`${form.id}-presented-person`}
+                    value={draft.presented_person}
+                    onChange={(person) => change('presented_person', person)}
+                />
+                {checkbox(
+                    'people-lookup',
+                    __('Look authors up in Wikidata', 'free-library'),
+                    draft.people_lookup === 'on',
+                    (on) => change('people_lookup', on ? 'on' : 'off'),
+                    __(
+                        'For photographs and the first lines of a biography from Wikimedia Commons and Wikipedia, with credit and licence. It sends names of authors to the Wikimedia Foundation and ISBNs of their books to Open Library, from this server and never from a reader’s browser. You start it under "Authors".',
                         'free-library',
                     ),
                 )}

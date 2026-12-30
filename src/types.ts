@@ -1,4 +1,5 @@
 import type { LocaleContext } from './utils/appearanceBoundary';
+import type { BioCredit, PhotoCredit } from './components/people-lookup/people';
 type FreeLibraryInstallationSetupStatus = 'legacy' | 'unconfigured' | 'configured';
 type FreeLibraryCompatibilityProfile = 'legacy' | 'neutral' | 'iarf';
 
@@ -64,6 +65,22 @@ export interface FreeLibraryAccountMenu {
     logout_url: string;
 }
 
+/** The person whose work a library presents, as every page shows them. */
+interface PresentedPerson {
+    id: number;
+    name: string;
+    slug: string;
+    photo: string;
+    /** The beginning of the biography, in plain text. */
+    lines: string;
+    /** Whether they have a page: a work of theirs can be found. */
+    page: boolean;
+    /** The catalogue names nobody else. */
+    alone: boolean;
+    photo_credit: PhotoCredit | null;
+    bio_credit: BioCredit | null;
+}
+
 export interface FreeLibrarySettings {
     rest_url: string;
     rest_nonce: string;
@@ -79,6 +96,10 @@ export interface FreeLibrarySettings {
     own_works?: boolean;
     /** Who may see a work that this account is about to add; empty for those who add none of their own. */
     own_work_choices?: string[];
+    /** Authors can be looked up in Wikidata; told only to those who look after authors. */
+    people_lookup?: boolean;
+    /** Whose work this library presents. */
+    presented_person?: PresentedPerson | null;
     /** Who may comment: at once, after approval, or nobody. */
     comments?: 'open' | 'approval' | 'off';
     pdfjs_wasm_url: string;

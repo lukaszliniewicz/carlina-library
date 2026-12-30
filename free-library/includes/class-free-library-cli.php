@@ -1164,4 +1164,6 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command( 'free-library files', 'Free_Library_Stored_Files_CLI' );
 	require_once __DIR__ . '/class-free-library-move-cli.php';
 	WP_CLI::add_command( 'free-library move', 'Free_Library_Move_CLI' );
+	require_once __DIR__ . '/class-free-library-people-lookup-cli.php';
+	WP_CLI::add_command( 'free-library people', 'Free_Library_People_Lookup_CLI' );
 }

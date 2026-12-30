@@ -13,6 +13,8 @@ test.each([undefined, null, false])(
             slug: 'printed-author',
             photo_url: '',
             bio: '',
+            photo_credit: null,
+            bio_credit: null,
             network_user_link: '',
             network_profile_url: '',
             identifiers: [],
@@ -39,11 +41,13 @@ test('projects only consumed fields and preserves formatted bio and admitted lin
     expect(Object.keys(result).sort()).toEqual([
         'author_type',
         'bio',
+        'bio_credit',
         'id',
         'identifiers',
         'name',
         'network_profile_url',
         'network_user_link',
+        'photo_credit',
         'photo_url',
         'slug',
     ]);

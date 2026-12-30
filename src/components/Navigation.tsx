@@ -18,6 +18,7 @@ import { useOverflowEdges } from '../hooks/useOverflowEdges';
 const Navigation = () => {
     const settings = useSettings();
     const named = settings.name_in_bar === true;
+    const person = settings.presented_person;
     const drag = useCarouselDrag<HTMLElement>();
     const location = useLocation();
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
@@ -68,8 +69,14 @@ const Navigation = () => {
               ]
             : []),
         {
-            to: '/authors',
-            label: __('Authors', 'free-library'),
+            // Where nobody else is in the catalogue, a list of authors would have one line.
+            ...(person?.alone && person.page
+                ? {
+                      to: `/author/${person.slug}`,
+                      /* translators: Menu entry in a library with the work of one person: leads to the page about them. */
+                      label: __('About', 'free-library'),
+                  }
+                : { to: '/authors', label: __('Authors', 'free-library') }),
             icon: 'admin-users',
             active: pathname === '/authors' || pathname.startsWith('/author/'),
         },

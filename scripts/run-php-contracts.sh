@@ -431,6 +431,10 @@ php_tests=(
   tests/permissions-explicit-principal.test.php
   tests/activity-card-comment-reads.test.php
   tests/catalogue-discovery-author-attribution.test.php
+  tests/page-settings-contract.test.php
+  tests/people-lookup.test.php
+  tests/people-photo-fetcher.test.php
+  tests/presented-person.test.php
 )
 
 for test_file in "${php_tests[@]}"; do

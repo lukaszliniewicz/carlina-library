@@ -3,6 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import Modal from '../Modal';
 import ImageUploader from '../form/ImageUploader';
 import UserAutocomplete from '../form/UserAutocomplete';
+import { BioCreditLine } from '../people-lookup/Credits';
 import RichTextEditor from '../form/RichTextEditor';
 import {
     formatDisplayName,
@@ -679,11 +680,36 @@ const AuthorProfileEditor = ({
                                     {__('Biography', 'free-library')}
                                 </span>
                                 {type === 'custom' || overrideBio ? (
-                                    <RichTextEditor
-                                        value={bio}
-                                        onChange={setBio}
-                                        ariaLabel={__('Biography', 'free-library')}
-                                    />
+                                    <>
+                                        <RichTextEditor
+                                            value={bio}
+                                            onChange={setBio}
+                                            ariaLabel={__('Biography', 'free-library')}
+                                        />
+                                        {draft.bioCredit && (
+                                            <>
+                                                <BioCreditLine credit={draft.bioCredit} />
+                                                <label
+                                                    htmlFor="edit-author-bio-is-own"
+                                                    className="mt-1 flex items-center text-sm"
+                                                >
+                                                    <input
+                                                        id="edit-author-bio-is-own"
+                                                        type="checkbox"
+                                                        checked={draft.bioIsOwn}
+                                                        onChange={(e) =>
+                                                            update({ bioIsOwn: e.target.checked })
+                                                        }
+                                                        className="me-2"
+                                                    />
+                                                    {__(
+                                                        'I wrote this text anew. Leave the line about Wikipedia out.',
+                                                        'free-library',
+                                                    )}
+                                                </label>
+                                            </>
+                                        )}
+                                    </>
                                 ) : (
                                     <div className="p-3 fl-bg-sunken border border-dashed fl-border-control-border rounded fl-text-muted text-sm italic">
                                         {buddypress

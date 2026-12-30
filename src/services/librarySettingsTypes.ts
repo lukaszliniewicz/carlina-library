@@ -8,6 +8,10 @@ export interface LibrarySettingsValues {
     catalogue_paging: string;
     /** `on` or `off`. */
     personal_ratings: string;
+    /** `on` or `off`. */
+    people_lookup: string;
+    /** Whose work the library presents; the number is 0 for nobody. A name without a number makes an entry. */
+    presented_person: { id: number; name: string };
     /** `on` or `off`. This and the next two are absent where the site has its own way to take in members. */
     accounts_here?: string;
     /** `on` or `off`. */

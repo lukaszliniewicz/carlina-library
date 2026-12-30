@@ -1,5 +1,6 @@
 import type { AuthorAlias, StructuredAuthorData } from '../../utils/authorUtils';
 import { readAuthorSearchResult } from '../../utils/authorRecords';
+import { readBioCredit, type BioCredit } from '../people-lookup/people';
 import { readCertainty, SCHEMES, type Certainty, type Scheme } from '../../utils/authorCertainty';
 
 export interface AuthorProfileDraft {
@@ -13,6 +14,9 @@ export interface AuthorProfileDraft {
     networkUserId: number | undefined;
     networkUserName: string;
     bio: string;
+    /** The article that the text was taken from, and whether somebody says that it is their own now. */
+    bioCredit: BioCredit | null;
+    bioIsOwn: boolean;
     overrideBio: boolean;
     photoId: number | string | undefined;
     photoUrl: string | undefined;
@@ -87,6 +91,8 @@ export const createAuthorProfileDraft = (name: string): AuthorProfileDraft => ({
     networkUserId: undefined,
     networkUserName: '',
     bio: '',
+    bioCredit: null,
+    bioIsOwn: false,
     overrideBio: false,
     photoId: undefined,
     photoUrl: undefined,
@@ -146,6 +152,8 @@ export const readAuthorProfileDraft = (
         networkUserId: row.network_user_id || undefined,
         networkUserName: text(row.network_user_name),
         bio: text(row.bio),
+        bioCredit: readBioCredit(row.bio_credit),
+        bioIsOwn: false,
         overrideBio: boolean(row.override_bio),
         photoId: path || undefined,
         photoUrl: image(row.photo_url) || undefined,
@@ -174,6 +182,7 @@ export const authorProfilePayload = (draft: AuthorProfileDraft) => ({
     name: draft.simpleName,
     aliases: draft.aliases,
     bio: draft.bio,
+    ...(draft.bioIsOwn ? { bio_is_own: true } : {}),
     override_bio: draft.overrideBio,
     override_photo: draft.overridePhoto,
     photo_id: typeof draft.photoId === 'number' ? draft.photoId : 0,

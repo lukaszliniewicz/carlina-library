@@ -724,7 +724,7 @@ foreach ($payloadSchemas as $jobKind => $versions) {
             );
         }
     }
-    if ('source_discovery' === $jobKind || 'source_analysis' === $jobKind || 'source_matching' === $jobKind || 'source_enrichment' === $jobKind || 'source_apply' === $jobKind || 'source_import' === $jobKind || 'source_reconciliation' === $jobKind || 'source_removal' === $jobKind || 'source_copy' === $jobKind) {
+    if ('source_discovery' === $jobKind || 'source_analysis' === $jobKind || 'source_matching' === $jobKind || 'source_enrichment' === $jobKind || 'source_apply' === $jobKind || 'source_import' === $jobKind || 'source_reconciliation' === $jobKind || 'source_removal' === $jobKind || 'source_copy' === $jobKind || 'people_lookup' === $jobKind) {
         $oversizedPayload = $validPayload;
         $oversizedPayload['batch_limit'] = 101;
         source_boundary_contract_assert(
@@ -781,7 +781,7 @@ source_boundary_contract_assert(
         'source_id_type' => 'lowercase_rfc4122_uuid',
         'source_configuration_generation_type' => 'positive_int',
         'required_for' => array('source_discovery', 'source_analysis', 'source_matching', 'source_enrichment', 'source_apply', 'source_import', 'source_reconciliation', 'source_observation', 'blob_import'),
-        'forbidden_for' => array('blob_cleanup', 'source_removal', 'source_copy'),
+        'forbidden_for' => array('blob_cleanup', 'source_removal', 'source_copy', 'people_lookup'),
         'persistence' => 'resolve_uuid_to_numeric_relation_and_reproject_uuid',
         'enqueue_guard' => 'exact_current_source_configuration_generation',
         'inspect_posture' => 'present_source_reprojects_uuid_and_preserves_stored_generation_despite_drift',

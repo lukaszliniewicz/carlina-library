@@ -756,6 +756,14 @@ final class Free_Library_Source_Boundary_Contract {
 							'expected_blob_revision' => 'positive_int',
 						),
 					),
+					'people_lookup'         => array(
+						1 => array(
+							'schema_version' => 'literal:1',
+							'run_id'         => 'opaque_id',
+							'cursor_id'      => 'nullable_opaque_id',
+							'batch_limit'    => 'bounded_positive_int:100',
+						),
+					),
 				),
 				'payload_field_types'    => array(
 					'literal:1',
@@ -805,6 +813,7 @@ final class Free_Library_Source_Boundary_Contract {
 						'blob_cleanup',
 						'source_removal',
 						'source_copy',
+						'people_lookup',
 					),
 					'persistence'                          => 'resolve_uuid_to_numeric_relation_and_reproject_uuid',
 					'enqueue_guard'                        => 'exact_current_source_configuration_generation',
@@ -1171,6 +1180,7 @@ final class Free_Library_Source_Boundary_Contract {
 					'source_observation',
 					'blob_import',
 					'blob_cleanup',
+					'people_lookup',
 				),
 				'job_states'              => array(
 					'queued',

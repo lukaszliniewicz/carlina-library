@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.200",
   "locale": "nl_NL",
-  "po_sha256": "66bf2e3f693d3458b555117634154652c548b2f527118ea6c0062e84feee875b",
+  "po_sha256": "66c686fe37614913784cb14572915b263de72e9092d8c293fe86c9d2c3749b91",
   "nplurals": 2,
   "entries": [
     {
@@ -2365,6 +2365,23 @@
       ],
       "flags": [],
       "msgstr": "Privé-item",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0a915fde17",
+      "msgctxt": null,
+      "msgid": "Biography from %1$s (%2$s), %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-people-lookup.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "Biografie uit %1$s (%2$s), %3$s.",
       "msgstr_plural": null
     },
     {
@@ -10588,6 +10605,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "2f7beb7b90",
+      "msgctxt": null,
+      "msgid": "Biography based on %1$s (%2$s), %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: title of an article in Wikipedia, 2: its address, 3: name of a licence."
+      ],
+      "files": [
+        "free-library/includes/services/class-free-library-people-lookup.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "Biografie op basis van %1$s (%2$s), %3$s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "2f812a95ce",
       "msgctxt": null,
       "msgid": "Uploading & Securing...",
@@ -12449,6 +12483,23 @@
       ],
       "flags": [],
       "msgstr": "Teruggegeven.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "36d04adbe4",
+      "msgctxt": null,
+      "msgid": "Photograph: <page>%1$s</page>, <licence>%2$s</licence>",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: who made the photograph, 2: name of a licence, such as \"CC BY-SA 4.0\". Keep the tags."
+      ],
+      "files": [
+        "src/components/people-lookup/Credits.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Foto: <page>%1$s</page>, <licence>%2$s</licence>",
       "msgstr_plural": null
     },
     {
@@ -17740,6 +17791,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "4efca0d10c",
+      "msgctxt": null,
+      "msgid": "About",
+      "msgid_plural": null,
+      "comments": [
+        "translators: Menu entry in a library with the work of one person: leads to the page about them."
+      ],
+      "files": [
+        "src/components/Navigation.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Over de auteur",
+      "msgstr_plural": null
+    },
+    {
       "id": "4effe44735",
       "msgctxt": null,
       "msgid": "Interview",
@@ -18052,6 +18118,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "5023dc75b1",
+      "msgctxt": null,
+      "msgid": "More about %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the person whose work the library presents."
+      ],
+      "files": [
+        "src/components/PresentedPerson.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Meer over %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "50269b1311",
       "msgctxt": "translation review",
       "msgid": "People",
@@ -18064,6 +18147,19 @@
       ],
       "flags": [],
       "msgstr": "Mensen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "504101bcda",
+      "msgctxt": null,
+      "msgid": "Look up",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/AuthorProfile.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Opzoeken",
       "msgstr_plural": null
     },
     {
@@ -42263,6 +42359,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "bc253b7970",
+      "msgctxt": null,
+      "msgid": "Based on the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: title of an article, 2: name of a licence. Keep the tags."
+      ],
+      "files": [
+        "src/components/people-lookup/Credits.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Gebaseerd op het artikel <page>%1$s</page> op Wikipedia, <licence>%2$s</licence>",
+      "msgstr_plural": null
+    },
+    {
       "id": "bc2e1b804b",
       "msgctxt": null,
       "msgid": "Log in to Watch",
@@ -46964,6 +47077,23 @@
       ],
       "flags": [],
       "msgstr": "Kies een JPEG-, PNG-, WebP- of GIF-afbeelding van hoogstens 10 MB en 25 megapixels.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d2644458cf",
+      "msgctxt": null,
+      "msgid": "From the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: title of an article, 2: name of a licence. Keep the tags."
+      ],
+      "files": [
+        "src/components/people-lookup/Credits.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Uit het artikel <page>%1$s</page> op Wikipedia, <licence>%2$s</licence>",
       "msgstr_plural": null
     },
     {

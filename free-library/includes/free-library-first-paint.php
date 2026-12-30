@@ -32,6 +32,39 @@ function free_library_first_paint_catalogue(): array {
 }
 
 /**
+ * Whose work the library presents, as every page shows them.
+ *
+ * @return array<string,mixed>|null
+ */
+function free_library_first_paint_person(): ?array {
+	try {
+		return class_exists( 'Free_Library_Presented_Person' ) ? Free_Library_Presented_Person::shown() : null;
+	} catch ( Throwable $error ) {
+		unset( $error );
+		return null;
+	}
+}
+
+/**
+ * The person whose work the library presents, above the works (PresentedPerson).
+ *
+ * @return string Escaped markup, or nothing.
+ */
+function free_library_render_first_paint_person(): string {
+	$person = free_library_first_paint_person();
+	if ( null === $person || ( '' === $person['photo'] && '' === $person['lines'] ) ) {
+		return '';
+	}
+	return '<section class="free-library-boot__person">'
+		. ( '' !== $person['photo'] ? '<img src="' . esc_url( $person['photo'] ) . '" alt="" width="112" height="112" class="free-library-boot__person-photo">' : '' )
+		. '<div><h2>' . esc_html( $person['name'] ) . '</h2>'
+		. ( '' !== $person['lines'] ? '<p>' . esc_html( $person['lines'] ) . '</p>' : '' )
+		// The link to the person's page comes with the application; its line is kept free.
+		. ( $person['page'] ? '<span class="free-library-boot__person-more" aria-hidden="true"></span>' : '' )
+		. '</div></section>';
+}
+
+/**
  * Whether the bar above the page carries the library's name.
  *
  * @return bool
@@ -80,11 +113,13 @@ function free_library_render_first_paint_bar( string $tabs ): string {
 	if ( ! free_library_first_paint_name_in_bar() ) {
 		return '<div class="free-library-boot__bar" aria-hidden="true"><div class="free-library-boot__tabs">' . $tabs . '</div></div>';
 	}
-	$text = free_library_first_paint_presentation();
-	$page = (int) get_option( 'free_library_page_id' );
-	$home = $page ? (string) get_permalink( $page ) : '';
-	$name = 'class="free-library-boot__name"' . free_library_first_paint_lang_attribute( $text['lang'] ) . '>' . esc_html( $text['name'] );
-	return '<div class="free-library-boot__bar free-library-boot__bar--site"><div class="free-library-boot__bar-row">'
+	$text   = free_library_first_paint_presentation();
+	$page   = (int) get_option( 'free_library_page_id' );
+	$home   = $page ? (string) get_permalink( $page ) : '';
+	$person = free_library_first_paint_person();
+	$photo  = null !== $person && '' !== $person['photo'] ? '<img src="' . esc_url( $person['photo'] ) . '" alt="" width="32" height="32" class="free-library-boot__site-photo">' : '';
+	$name   = 'class="free-library-boot__name"' . free_library_first_paint_lang_attribute( $text['lang'] ) . '>' . esc_html( $text['name'] );
+	return '<div class="free-library-boot__bar free-library-boot__bar--site"><div class="free-library-boot__bar-row">' . $photo
 		. ( '' === $home ? "<span {$name}</span>" : '<a href="' . esc_url( $home ) . '" ' . "{$name}</a>" )
 		. ( '' === $tabs ? '' : '<div class="free-library-boot__tabs" aria-hidden="true">' . $tabs . '</div>' ) . '</div></div>';
 }

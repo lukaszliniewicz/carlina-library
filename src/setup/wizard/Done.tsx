@@ -7,6 +7,7 @@ import { primaryButtonClass, secondaryButtonClass } from '../../components/ui/bu
 import { LoadingStatus } from '../../components/ui/LoadingStatus';
 import { useSettings } from '../../contexts/SettingsContext';
 import type { Answers, SourceKind } from './answers';
+import { WhoseWorkQuestion } from './WhoseWorkQuestion';
 
 const ConnectAssistant = lazy(() => import('../../components/manage/ConnectAssistant'));
 
@@ -104,6 +105,7 @@ export function Done({
                     'free-library',
                 )}
             </p>
+            {answers.kind === 'personal_publisher' && <WhoseWorkQuestion />}
             <div className="mt-10 border-t fl-border-border pt-6">
                 <h3 className="m-0 mb-2 text-lg font-bold fl-text-text">
                     {__('Do you work with an AI assistant?', 'free-library')}

@@ -18,6 +18,12 @@ if ( ! class_exists( 'Free_Library_Author_Identifiers' ) ) {
 if ( ! class_exists( 'Free_Library_Author_Addresses' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-author-addresses.php';
 }
+if ( ! class_exists( 'Free_Library_People_Lookup' ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-people-lookup.php';
+}
+if ( ! class_exists( 'Free_Library_People_Lookup_Store' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-people-lookup-store.php';
+}
 
 if ( ! class_exists( 'Free_Library_Directory_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-directory-adapter.php';
@@ -433,6 +439,10 @@ class Free_Library_REST_Authors_Controller {
 		$params['author_id'] = $identity['id'];
 		$params['slug']      = $identity['slug'];
 
+		if ( array_key_exists( 'bio_is_own', $params ) && true !== $params['bio_is_own'] ) {
+			return new WP_Error( 'invalid_params', __( 'bio_is_own must be true.', 'free-library' ), array( 'status' => 400 ) );
+		}
+
 		$authors_service = new Free_Library_Author_Service();
 		$result          = $authors_service->save_author_details( $params );
 
@@ -454,7 +464,10 @@ class Free_Library_REST_Authors_Controller {
 			}
 		}
 
-		return $this->complete_author_save( $wpdb, $result, false );
+		// Last, since what was saved is completed also when this fails.
+		$owned = empty( $params['bio_is_own'] ) ? true : ( new Free_Library_People_Lookup() )->own_bio( $identity['id'] );
+		$saved = $this->complete_author_save( $wpdb, $result, false );
+		return is_wp_error( $owned ) ? $owned : $saved;
 	}
 
 	/**
@@ -719,7 +732,8 @@ class Free_Library_REST_Authors_Controller {
 
 			$identifiers_cleared = Free_Library_Author_Identifiers::write( (int) $author->id, array() );
 			$addresses_cleared   = Free_Library_Author_Addresses::forget( (int) $author->id );
-			if ( is_wp_error( $identifiers_cleared ) || is_wp_error( $addresses_cleared ) || ! $this->author_profile_driver_is_current( $wpdb ) ) {
+			$lookup_cleared      = ( new Free_Library_People_Lookup_Store() )->forget( (int) $author->id );
+			if ( is_wp_error( $identifiers_cleared ) || is_wp_error( $addresses_cleared ) || ! $lookup_cleared || ! $this->author_profile_driver_is_current( $wpdb ) ) {
 				return $this->abort_author_transaction( new WP_Error( 'rest_author_delete_failed', __( 'The author could not be deleted.', 'free-library' ), array( 'status' => 500 ) ), true, $wpdb );
 			}
 
@@ -1978,6 +1992,13 @@ class Free_Library_REST_Authors_Controller {
 		}
 		$data['bio'] = $bio;
 
+		if ( 'directory' !== $context ) {
+			$borrowed = json_decode( (string) ( $data['borrowed'] ?? '' ), true );
+			$credits  = Free_Library_People_Lookup::credits_from( (array) $author, is_array( $borrowed ) ? $borrowed : array() );
+			$data['photo_credit'] = $credits['photo_credit'];
+			$data['bio_credit']   = $credits['bio_credit'];
+		}
+
 		$data['permalink'] = free_library_get_author_permalink( $fields['slug'] );
 		if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 			return $this->author_profile_read_error();
@@ -3042,6 +3063,9 @@ class Free_Library_REST_Authors_Controller {
 			'toc_contributions',
 			'lms_courses',
 			'identifiers',
+			// The licences of Wikimedia ask that every reader sees them.
+			'photo_credit',
+			'bio_credit',
 		);
 		return array_intersect_key( $data, array_fill_keys( $public_fields, true ) );
 	}

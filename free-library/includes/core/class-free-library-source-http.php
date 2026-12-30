@@ -124,7 +124,7 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 					'decompress'          => false,
 					'cookies'             => array(),
 					'limit_response_size' => $max_bytes + 1,
-					'user-agent'          => 'Carlina-Library/' . ( defined( 'FREE_LIBRARY_VERSION' ) ? FREE_LIBRARY_VERSION : '0' ),
+					'user-agent'          => self::user_agent( $options['user_agent'] ?? null ),
 					self::MARKER          => $token,
 				)
 			);
@@ -367,6 +367,19 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 			'headers' => $headers,
 		);
 		return $answer + ( null === $to_file ? array( 'body' => $stopped ? '' : $body ) : array( 'file' => $to_file ) );
+	}
+
+	/**
+	 * Admit one explicit user agent, keeping the default for ordinary callers.
+	 *
+	 * @param mixed $value Caller-supplied user agent, if any.
+	 * @return string Bounded ASCII user agent.
+	 */
+	private static function user_agent( $value ): string {
+		if ( ! is_string( $value ) || '' === $value || strlen( $value ) > 200 || 1 === preg_match( '/[\x00-\x1f\x7f]/', $value ) ) {
+			return 'Carlina-Library/' . ( defined( 'FREE_LIBRARY_VERSION' ) ? FREE_LIBRARY_VERSION : '0' );
+		}
+		return $value;
 	}
 
 	/**

@@ -27,6 +27,8 @@ export const librarySettingsFixture = (): LibrarySettingsSnapshot => ({
         comments: 'open',
         catalogue_paging: 'pages',
         personal_ratings: 'off',
+        people_lookup: 'off',
+        presented_person: { id: 0, name: '' },
         reading_apps_enabled: false,
         hide_catalogue_intro: false,
         localization_enabled: false,

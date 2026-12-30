@@ -561,6 +561,27 @@ final class Free_Library_Source_Composition {
 	}
 
 	/**
+	 * Compose the people lookup job handler with the supplied enqueue port.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the source registry is unavailable.
+	 */
+	public static function people_lookup_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		if ( ! class_exists( 'Free_Library_People_Lookup_Job_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-people-lookup-job-handler.php';
+		}
+		return new Free_Library_People_Lookup_Job_Handler(
+			self::source_registry(),
+			$enqueue,
+			null,
+			null,
+			$memory_budget_bytes
+		);
+	}
+
+	/**
 	 * Compose the store of reconciliation when the database port is present.
 	 *
 	 * @return Free_Library_Source_Reconciliation_Store|null
