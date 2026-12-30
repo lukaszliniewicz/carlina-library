@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.200",
   "locale": "ja",
-  "po_sha256": "bc8b28c9c3f91c54fd3dfecd1687da906de5b899c82ec702d141bc5f178cdf19",
+  "po_sha256": "dbc1f8657256549f1a1cf4f26af3fc744b4214b0e0ccb08c1ae9a85a7d8ad4d5",
   "nplurals": 1,
   "entries": [
     {
@@ -9968,6 +9968,19 @@
       ],
       "flags": [],
       "msgstr": "生成された表紙の出所を安全に結び付けられませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2cd4432d9d",
+      "msgctxt": null,
+      "msgid": "The file could not be stored in the Nextcloud. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-bucket-storage.php"
+      ],
+      "flags": [],
+      "msgstr": "ファイルを Nextcloud に保存できませんでした。しばらくしてからもう一度お試しください。",
       "msgstr_plural": null
     },
     {

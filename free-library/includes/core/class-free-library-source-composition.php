@@ -85,7 +85,10 @@ final class Free_Library_Source_Composition {
 		if ( ! class_exists( 'Free_Library_S3_Configuration_Handler', false ) ) {
 			require_once __DIR__ . '/class-free-library-s3-configuration-handler.php';
 		}
-		$handlers = new Free_Library_Source_Configuration_Handler_Registry( array( new Free_Library_Local_Mount_Configuration_Handler(), new Free_Library_WebDAV_Configuration_Handler(), new Free_Library_S3_Configuration_Handler(), new Free_Library_Catalogue_Configuration_Handler() ) );
+		if ( ! class_exists( 'Free_Library_Drive_Configuration_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-drive-configuration-handler.php';
+		}
+		$handlers = new Free_Library_Source_Configuration_Handler_Registry( array( new Free_Library_Local_Mount_Configuration_Handler(), new Free_Library_WebDAV_Configuration_Handler(), new Free_Library_S3_Configuration_Handler(), new Free_Library_Drive_Configuration_Handler(), new Free_Library_Catalogue_Configuration_Handler() ) );
 		return new Free_Library_Source_Configuration_Store( $handlers );
 	}
 
@@ -192,7 +195,7 @@ final class Free_Library_Source_Composition {
 	/**
 	 * Compose the client of a source on another server or in a bucket.
 	 *
-	 * @param string                       $type          `webdav` or `s3`.
+	 * @param string                       $type          `webdav`, `s3` or `gdrive`.
 	 * @param string                       $source_uuid   Source UUID.
 	 * @param array<string,mixed>          $configuration Its decoded configuration.
 	 * @param Free_Library_Source_Registry $registry      Registry that holds its credential.
@@ -205,10 +208,18 @@ final class Free_Library_Source_Composition {
 			'Free_Library_WebDAV_Client'                => 'class-free-library-webdav-client.php',
 			'Free_Library_S3_Configuration_Handler'     => 'class-free-library-s3-configuration-handler.php',
 			'Free_Library_S3_Client'                    => 'class-free-library-s3-client.php',
+			'Free_Library_Drive_Configuration_Handler'  => 'class-free-library-drive-configuration-handler.php',
 		) as $name => $file ) {
 			if ( ! class_exists( $name, false ) ) {
 				require_once __DIR__ . '/' . $file;
 			}
+		}
+		if ( 'gdrive' === $type ) {
+			if ( ! Free_Library_Drive_Configuration_Handler::valid( $configuration ) ) {
+				return array( 'refusal' => 'invalid_configuration' );
+			}
+			// Without the connection every question is refused, as by a server that no longer takes the password.
+			return array( 'client' => self::drive_client( (string) $configuration['root'] ) );
 		}
 		$bucket = 's3' === $type;
 		if ( ! ( $bucket ? Free_Library_S3_Configuration_Handler::valid( $configuration ) : Free_Library_WebDAV_Configuration_Handler::valid( $configuration ) ) ) {
@@ -223,6 +234,27 @@ final class Free_Library_Source_Composition {
 		}
 		$client = self::bucket_client( $configuration, $credential['plaintext'] );
 		return null === $client ? array( 'refusal' => 'credential_missing' ) : array( 'client' => $client );
+	}
+
+	/**
+	 * The client for a Drive, through the connection that uploads use.
+	 *
+	 * @param string                             $root Number of the folder at the top, or `root` while it is not known.
+	 * @param Free_Library_Source_HTTP_Port|null $http Transport to use instead of the library's.
+	 */
+	public static function drive_client( string $root, ?Free_Library_Source_HTTP_Port $http = null ): Free_Library_Drive_Client {
+		if ( ! class_exists( 'Free_Library_Drive_Client', false ) ) {
+			require_once __DIR__ . '/class-free-library-drive-client.php';
+		}
+		return new Free_Library_Drive_Client(
+			$root,
+			static function (): ?string {
+				$token = Free_Library_Google_Drive_API::instance()->get_access_token();
+				return is_string( $token ) ? $token : null;
+			},
+			$http ?? self::http(),
+			Free_Library_Google_Drive_API::own_folders()
+		);
 	}
 
 	/**

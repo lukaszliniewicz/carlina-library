@@ -18,6 +18,7 @@ const PLACES: Place[] = [
     'server_private',
     'google_drive',
     'bucket',
+    'nextcloud',
     'media_library',
 ];
 export const SORTS: Sort[] = ['size', 'date', 'name'];

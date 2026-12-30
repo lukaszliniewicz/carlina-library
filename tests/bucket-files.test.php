@@ -107,12 +107,16 @@ $pdo->exec( 'CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_content LONGTEX
 
 // ------------------------------------------------------------ Where uploads go.
 
-$storage = new Free_Library_Upload_Storage( array( 'drive' => $drive ) );
+// No source reads the bucket. That one may is tested in nextcloud-storage.test.php.
+$no_source = new class() {
+	public function source_at( string $type, array $configuration ): array { return array( 'state' => 'ok', 'label' => null ); }
+};
+$storage = new Free_Library_Upload_Storage( array( 'drive' => $drive, 'sources' => $no_source ) );
 $view    = $storage->view();
-same( array( 'destination', 'choices', 'bucket', 'connect' ), array_keys( $view ), 'What the screen reads.' );
+same( array( 'destination', 'choices', 'bucket', 'nextcloud', 'connect' ), array_keys( $view ), 'What the screen reads.' );
 same( array( 'server', null, array( 'ready' => true, 'reason' => null ) ), array( $view['destination'], $view['bucket'], $view['connect'] ), 'No bucket yet.' );
-same( array( 'server', 'google_drive', 'bucket' ), array_column( $view['choices'], 'id' ), 'Three places.' );
-same( array( true, true, false ), array_column( $view['choices'], 'usable' ), 'A bucket that is not set cannot be chosen.' );
+same( array( 'server', 'google_drive', 'bucket', 'nextcloud' ), array_column( $view['choices'], 'id' ), 'Four places.' );
+same( array( true, true, false, false ), array_column( $view['choices'], 'usable' ), 'A bucket that is not set cannot be chosen.' );
 same( 'bucket_not_set', $storage->choose( 'bucket' )->get_error_code(), 'Nor saved.' );
 same( 'server', ( new Free_Library_File_Store( $drive ) )->destination(), 'As before.' );
 $GLOBALS['options']['free_library_gdrive_only_uploads'] = '1';

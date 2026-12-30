@@ -68,8 +68,10 @@ const storage = (changes: Partial<StorageAnswer> = {}): StorageAnswer => ({
         { id: 'server', usable: true, why_not: null },
         { id: 'google_drive', usable: true, why_not: null },
         { id: 'bucket', usable: false, why_not: 'Connect a bucket first.' },
+        { id: 'nextcloud', usable: false, why_not: 'No Nextcloud is connected.' },
     ],
     bucket: null,
+    nextcloud: null,
     connect: { ready: true, reason: null },
     ...changes,
 });
@@ -77,6 +79,25 @@ const connected = (changes: Partial<StorageAnswer> = {}) =>
     storage({
         choices: storage().choices.map((choice) => ({ ...choice, usable: true, why_not: null })),
         bucket,
+        ...changes,
+    });
+
+const nextcloud = {
+    service: 'nextcloud' as const,
+    address: 'https://cloud.example.org/remote.php/dav/files/ann/',
+    login: 'ann',
+    folder: 'Books/Carlina Library',
+    files: 0,
+    bytes: 0,
+};
+const inNextcloud = (changes: Partial<StorageAnswer> = {}) =>
+    storage({
+        choices: storage().choices.map((choice) =>
+            choice.id === 'bucket'
+                ? { ...choice, why_not: 'One place at a time.' }
+                : { ...choice, usable: true, why_not: null },
+        ),
+        nextcloud,
         ...changes,
     });
 
@@ -319,6 +340,120 @@ test('an empty bucket is disconnected', async () => {
     await press('Disconnect');
     expect(sent()).toEqual([{ method: 'DELETE', path: 'storage/bucket' }]);
     expect(button('Connect a bucket')).toBeDefined();
+});
+
+test('a Nextcloud is connected on its own page, and the Library gets a folder there', async () => {
+    jest.useFakeTimers();
+    let refuse = true;
+    const waiting = { id: 'c1', state: 'waiting', login_url: 'https://cloud.example.org/login' };
+    const granted = { id: 'c1', state: 'connected', server: 'cloud.example.org' };
+    mockAnswer = ({ method, path }) => {
+        if (path === 'stored-files/summary') return { data: summary };
+        if (path === 'sources/connections') return { data: waiting };
+        if (path === 'sources/connections/c1') return { data: granted };
+        if (path.startsWith('sources/connections/c1/folders'))
+            return {
+                data: {
+                    folder: null,
+                    // The Library's folder lies beside that source, so the root can be chosen.
+                    blocked: { reason: 'contains_source', label: 'My scans' },
+                    folders: [
+                        { name: 'Books', folder: 'Books', blocked: null },
+                        {
+                            name: 'Scans',
+                            folder: 'Scans',
+                            blocked: { reason: 'is_source', label: 'My scans' },
+                        },
+                    ],
+                    more: false,
+                },
+            };
+        if (method === 'GET') return { data: storage() };
+        if (!refuse) return { data: inNextcloud() };
+        refuse = false;
+        return { status: 409, data: { code: 'bucket_full', message: 'There is no room left.' } };
+    };
+    await show();
+    await press('Connect a Nextcloud');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Connect a Nextcloud');
+    await fill({ address: 'cloud.example.org' });
+    await press('Connect');
+    expect(host.querySelector('a[target="_blank"]')?.getAttribute('href')).toBe(
+        'https://cloud.example.org/login',
+    );
+    await act(async () => jest.advanceTimersByTime(3000));
+    await settle();
+    expect(said()).toContain('Choose a folder on cloud.example.org');
+    // It is not a source: it gets no name, and is not scanned.
+    expect(input('fl-source-name')).toBeNull();
+    expect(said()).not.toContain('scan it');
+    expect(said()).not.toContain('Contains My scans');
+    expect(said()).toContain('Already added as My scans.');
+    await press('Use this folder');
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('There is no room left.');
+    await press('Use this folder');
+    expect(sent().at(-1)).toEqual({
+        method: 'POST',
+        path: 'storage/nextcloud',
+        data: { connection: 'c1', folder: '' },
+    });
+    expect(said()).toContain('Books/Carlina Library on cloud.example.org, as ann');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('In a Nextcloud');
+    // The connection is used up: nothing gives it up, which would withdraw its password.
+    expect(sent().filter(({ method }) => method === 'DELETE')).toEqual([]);
+    // One place outside this server at a time.
+    expect(button('Connect a bucket')).toBeUndefined();
+    expect(said()).toContain('One place at a time.');
+    jest.useRealTimers();
+});
+
+test('a connected Nextcloud gets a new password and keeps its folder', async () => {
+    answers(inNextcloud({ destination: 'nextcloud' }), ({ path }) =>
+        path === 'sources/connections'
+            ? { data: { id: 'c2', state: 'connected', server: 'cloud.example.org' } }
+            : { data: inNextcloud({ destination: 'nextcloud' }) },
+    );
+    await show();
+    expect(current()).toBe('In a Nextcloud');
+    await press('Connect again');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Connect the Nextcloud again');
+    expect(input('fl-connect-address')?.value).toBe('https://cloud.example.org/');
+    await press('Connect');
+    expect(sent()[1]).toEqual({
+        method: 'POST',
+        path: 'storage/nextcloud',
+        data: { connection: 'c2' },
+    });
+    expect(mockNotify).toHaveBeenCalledWith('The Nextcloud is connected.', 'success');
+});
+
+test('a Nextcloud with files leads to them, and an empty one is let go', async () => {
+    answers(inNextcloud({ nextcloud: { ...nextcloud, files: 3, bytes: 9_000_000 } }));
+    await show();
+    expect(button('Disconnect')).toBeUndefined();
+    const link = [...host.querySelectorAll('a')].find(
+        ({ textContent }) => textContent === '3 files',
+    );
+    expect(link?.getAttribute('href')).toBe('/manage?tab=files&place=nextcloud');
+    answers(inNextcloud(), () => ({ data: storage() }));
+    await act(async () => root.unmount());
+    root = createRoot(host);
+    await show();
+    await press('Disconnect');
+    expect(sent()).toEqual([{ method: 'DELETE', path: 'storage/nextcloud' }]);
+    expect(button('Connect a Nextcloud')).toBeDefined();
+    expect(mockNotify).toHaveBeenCalledTimes(1);
+});
+
+test('somebody is told when the Nextcloud did not take back the app password', async () => {
+    answers(inNextcloud(), () => ({ data: storage({ app_password: 'left' }) }));
+    await show();
+    await press('Disconnect');
+    expect(mockNotify).toHaveBeenCalledWith(
+        expect.stringMatching(/^cloud\.example\.org did not confirm .* Delete it there/),
+        'error',
+    );
+    expect(mockNotify).toHaveBeenCalledWith('The Nextcloud is disconnected.', 'success');
 });
 
 test('without a key in wp-config.php the page says what to add', async () => {

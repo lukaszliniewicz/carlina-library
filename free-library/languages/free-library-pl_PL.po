@@ -19319,10 +19319,6 @@ msgstr ""
 msgid "Edition: %s"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:558
-msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
-msgstr ""
-
 #: src/components/manage/sources/sourceWords.ts:175
 msgid "Stopped before all works had been taken back."
 msgstr ""
@@ -20483,28 +20479,8 @@ msgstr ""
 msgid "This key may not list the files of the bucket. Allow it to list the bucket and to read, write and delete its files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:263
-msgid "The Library could not write a trial file into the bucket. Check that the key may write there."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:264
-msgid "The Library could not read back its trial file. Check that the key may read the files of the bucket."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:265
-msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the Library cannot use it."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:266
-msgid "The Library could not delete its trial file. Check that the key may delete files."
-msgstr ""
-
 #: free-library/includes/services/class-free-library-upload-storage.php:267
 msgid "This bucket hands its files to anyone who asks. Make it private, then connect it again."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:268
-msgid "The Library could not find out whether the bucket is private. Try again; if it goes on, check the bucket’s settings."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-upload-storage.php:269
@@ -20513,10 +20489,6 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-upload-storage.php:270
 msgid "The settings could not be saved. Try again; if it goes on, check the server’s error log."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:271
-msgid "Files lie in the present bucket, so its address, name and folder cannot be changed."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-upload-storage.php:273
@@ -25630,6 +25602,42 @@ msgstr ""
 msgid "Choose start or stop."
 msgstr ""
 
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1225
+msgid "The library keeps its own uploads in this folder, and would find them a second time. Choose a folder outside it."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1229
+msgid "Choose a folder of the Drive. The whole of it cannot be a source."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:155
+msgid "The Nextcloud could not be reached. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:159
+msgid "A file in the Nextcloud was left out, because its name cannot be used."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:163
+msgid "The sites of this network may share the folder in the Nextcloud, so nothing in it is deleted here."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:167
+msgid "The Nextcloud could not be reached, or did not let it be deleted."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:171
+msgid "The file in the Nextcloud is not the one that was recorded."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:175
+msgid "The Nextcloud cannot be used. Check the storage settings."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:179
+msgid "The file could not be stored in the Nextcloud. Try again in a moment."
+msgstr "Nie udało się zapisać pliku w Nextcloudzie. Spróbuj ponownie za chwilę."
+
 #: free-library/includes/services/class-free-library-people-lookup.php:68
 msgid "Looking people up is switched off."
 msgstr ""
@@ -25696,9 +25704,261 @@ msgstr ""
 msgid "This person is not in the catalogue any more."
 msgstr ""
 
+#: free-library/includes/services/class-free-library-source-connections.php:512
+msgid "The library is not connected to Google Drive. Connect it in the settings, under “Google account”, and come back."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:513
+msgid "Google does not let the library look into this Drive. Connect it again in the settings, under “Google account”."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:88
+msgid "The library uses either a bucket or a Nextcloud, and a bucket is connected."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:89
+msgid "The library uses either a bucket or a Nextcloud, and a Nextcloud is connected."
+msgstr ""
+
+#. translators: %d: number of files.
+#: free-library/includes/services/class-free-library-upload-storage.php:218
+#, php-format
+msgid "%d file lies in the Nextcloud, so it stays connected. Move or delete it first."
+msgid_plural "%d files lie in the Nextcloud, so it stays connected. Move or delete them first."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:334
+msgid "A Nextcloud needs a key to encrypt its password. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:335
+msgid "No Nextcloud is connected."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:336
+msgid "The stored password for the Nextcloud can no longer be read. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:338
+msgid "The password would travel unprotected. Give an address that begins with https://."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:341
+msgid "The server did not accept the login. Connect it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:342
+msgid "There is no room left in this account. Make room, or have its limit raised."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:343
+msgid "The server does not take a file of this size. Ask its administrator to raise the limit for uploads."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:345
+msgid "The server did not answer. Check that it is up, then try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:348
+msgid "The library may not see what is in this folder. Choose another, or change its permissions."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:349
+msgid "The library could not write a trial file into this folder. Choose one in which the account may make files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:350
+msgid "The server did not keep the whole file. Try again; if it goes on, ask its administrator."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:351
+msgid "The library could not read back its trial file. Try again; if it goes on, ask the server’s administrator."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:352
+msgid "This server cannot send parts of a file, or does not check whether a file has changed, so the library cannot use it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:353
+msgid "The library could not delete its trial file. Choose a folder in which the account may delete files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:354
+msgid "This server hands the file to anyone who asks. Choose a folder that is not open to everybody."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:355
+msgid "The library could not find out whether the folder is private. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:358
+#: free-library/includes/services/class-free-library-upload-storage.php:409
+msgid "Files of the library lie in the present place, so another cannot be set. Move them to this server first."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:359
+#: free-library/includes/services/class-free-library-upload-storage.php:410
+msgid "A source reads this folder, and would find the library’s own files there a second time. Choose a folder outside that source."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:360
+#: free-library/includes/services/class-free-library-upload-storage.php:411
+msgid "The sources could not be read, so it is not certain that none of them reads this folder. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:362
+msgid "The Nextcloud could not be used. Try again; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:401
+msgid "The library could not write a trial file into the bucket. Check that the key may write there."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:402
+msgid "The library could not read back its trial file. Check that the key may read the files of the bucket."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:403
+msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the library cannot use it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:404
+msgid "The library could not delete its trial file. Check that the key may delete files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:406
+msgid "The library could not find out whether the bucket is private. Try again; if it goes on, check the bucket’s settings."
+msgstr ""
+
 #: src/components/AuthorProfile.tsx:245
 msgid "Look up"
 msgstr "Wyszukaj dane"
+
+#: src/components/manage/doctor/doctorWords.ts:164
+msgid "in the Nextcloud"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:10
+msgid "In a Nextcloud"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:27
+msgid "In a folder that the Library makes there, on a Nextcloud or another WebDAV server. Readers get every file through this site. The Library does not encrypt files there."
+msgstr ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/DeleteFiles.tsx:53
+#, js-format
+msgid "%1$s file in the Nextcloud, %2$s, is deleted there. A Nextcloud keeps it among its deleted files for a while; another WebDAV server may not."
+msgid_plural "%1$s files in the Nextcloud, %2$s, are deleted there. A Nextcloud keeps them among its deleted files for a while; another WebDAV server may not."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/files/fileWords.ts:12
+msgid "Nextcloud"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:230
+#, js-format
+msgid "Moving files to the Nextcloud, %s to go."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:28
+msgid "New files are stored in the Nextcloud."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:202
+msgid "The Nextcloud is connected."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:247
+msgid "The Nextcloud can be disconnected when no files are left in it."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:284
+msgid "The Nextcloud is disconnected."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:28
+msgid "New files should go to the Nextcloud, which cannot be used at the moment. They are stored on this server instead."
+msgstr ""
+
+#. translators: %s: email address of a Google account.
+#: src/components/manage/sources/ConnectDrive.tsx:82
+#, js-format
+msgid "Choose a folder in the Google Drive of %s"
+msgstr ""
+
+#: src/components/manage/sources/ConnectDrive.tsx:85
+msgid "Books that lie there as files are read. Documents that were written in Google Docs, and shortcuts to files elsewhere, are left out."
+msgstr ""
+
+#: src/components/manage/sources/ConnectDrive.tsx:89
+msgid "My Drive"
+msgstr ""
+
+#: src/components/manage/sources/ConnectDrive.tsx:108
+#: src/components/manage/SourcesManager.tsx:429
+#: src/components/manage/SourcesManager.tsx:491
+msgid "Use Google Drive"
+msgstr ""
+
+#: src/components/manage/sources/ConnectDrive.tsx:115
+msgid "Asking Google…"
+msgstr ""
+
+#: src/components/manage/sources/ConnectDrive.tsx:120
+#: src/components/manage/sources/SourceRow.tsx:222
+msgid "Open the settings for Google"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:206
+msgid "The Library makes a folder of its own, “Carlina Library”, in the one that you choose. It writes and deletes nothing outside that."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:210
+msgid "Use this folder"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:211
+msgid "Trying the folder…"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:260
+msgid "Connect the Nextcloud again"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:303
+msgid "The Library keeps new files there, in a folder of its own. An account that is only for the Library is safest: the site then has access to nothing else of yours."
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:37
+msgid "The copies go to the Nextcloud, as uploads do."
+msgstr ""
+
+#. translators: 1: folder, 2: email address of a Google account.
+#: src/components/manage/sources/sourceWords.ts:98
+#, js-format
+msgid "%1$s in the Google Drive of %2$s"
+msgstr ""
+
+#. translators: %s: email address of a Google account.
+#: src/components/manage/sources/sourceWords.ts:148
+#, js-format
+msgid "The Library cannot look into the Google Drive of %s. Connect that account again in the settings, then scan again."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:524
+msgid "The Library keeps its own uploads here."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:441
+msgid "A source is a folder of books, on this server, in a Nextcloud, in S3 storage or in Google Drive, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
+msgstr ""
 
 #: src/components/manage/WhatIsOffered.tsx:143
 msgid "Look authors up in Wikidata"
@@ -25904,4 +26164,24 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:206
 msgid "The lookup is still stopping. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:196
+msgid "A work misses a file of exactly this size. Perhaps somebody moved or renamed it. Put it back, or give the work its file again, and look for stored files once more."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:180
+msgid "The folder of the library is no longer in the Nextcloud. Put it back there, or connect the Nextcloud again in the storage settings."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:359
+msgid "There are files in the folder “Carlina Library” here that this library does not know, perhaps those of another one. Choose another folder, so that neither can delete the files of the other."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:411
+msgid "There are files here that this library does not know, perhaps those of another one. Give a folder of its own, so that neither can delete the files of the other."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:131
+msgid "The Nextcloud"
 msgstr ""

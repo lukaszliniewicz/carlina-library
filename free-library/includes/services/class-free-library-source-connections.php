@@ -1,6 +1,6 @@
 <?php
 /**
- * Connections to a Nextcloud, another WebDAV server or a bucket that are being made.
+ * Connections to a Nextcloud, another WebDAV server, a bucket or Google Drive that are being made.
  *
  * @package FreeLibrary
  */
@@ -14,6 +14,7 @@ require_once dirname( __DIR__ ) . '/core/class-free-library-webdav-configuration
 require_once dirname( __DIR__ ) . '/core/class-free-library-webdav-client.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-s3-configuration-handler.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-s3-client.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-drive-configuration-handler.php';
 require_once __DIR__ . '/class-free-library-nextcloud-login.php';
 
 /**
@@ -258,6 +259,32 @@ final class Free_Library_Source_Connections {
 	}
 
 	/**
+	 * Use the Google Drive that the library is connected to. Nothing is asked of the person: that connection is made in the settings.
+	 *
+	 * @param int $user Acting user.
+	 * @return array<string,mixed> `connection`: `{id, state: connected, server, service: gdrive, account}`.
+	 */
+	public function connect_drive( int $user ): array {
+		$ready = $this->readiness();
+		if ( ! $ready['ready'] ) {
+			return self::error( 'connection_' . $ready['reason'] );
+		}
+		$found = Free_Library_Source_Composition::drive_client( 'root', $this->http() )->account();
+		if ( 'ok' !== $found['state'] ) {
+			return self::drive_failure( $found );
+		}
+		$id   = bin2hex( random_bytes( 16 ) );
+		$data = array(
+			'state'      => 'connected',
+			'expires_at' => $this->now() + self::LIFETIME,
+			'service'    => 'gdrive',
+			'account'    => $found['account'],
+			'root'       => $found['root'],
+		);
+		return $this->keep( $user, $id, $data ) ? self::view( $id, $data ) : self::error( 'connection_not_kept' );
+	}
+
+	/**
 	 * How far a connection is. A waiting one asks its Nextcloud, at most every two seconds.
 	 *
 	 * @param int    $user Acting user.
@@ -315,7 +342,8 @@ final class Free_Library_Source_Connections {
 	 * @param int    $user Acting user.
 	 * @param string $id   Connection id.
 	 * @return array<string,mixed> `account`: `{root, login, password, service}`, or for a bucket
-	 *                             `{service: s3, endpoint, region, bucket, addressing, access_key, secret}`.
+	 *                             `{service: s3, endpoint, region, bucket, addressing, access_key, secret}`,
+	 *                             or for Google Drive `{service: gdrive, account, root}`.
 	 */
 	public function account( int $user, string $id ): array {
 		$data = $this->load( $user, $id );
@@ -481,6 +509,8 @@ final class Free_Library_Source_Connections {
 			'connection_folder_missing'      => array( 404, __( 'This folder is not on the server. Choose another.', 'free-library' ) ),
 			'connection_folder_unreadable'   => array( 409, __( 'The server cannot show this folder. Check that the account may open it, or choose another.', 'free-library' ) ),
 			'connection_other_account'       => array( 409, __( 'This is another server or account. Connect with the same one as before, or add it as a new source.', 'free-library' ) ),
+			'connection_drive_off'           => array( 409, __( 'The library is not connected to Google Drive. Connect it in the settings, under “Google account”, and come back.', 'free-library' ) ),
+			'connection_drive_refused'       => array( 409, __( 'Google does not let the library look into this Drive. Connect it again in the settings, under “Google account”.', 'free-library' ) ),
 			'connection_bucket_incomplete'      => array( 400, __( 'Give the address of the storage, the name of the bucket, the access key and the secret.', 'free-library' ) ),
 			'connection_bucket_address_invalid' => array( 400, __( 'This address is not understood. Give the address of the storage as your provider names it, such as https://s3.eu-central-1.amazonaws.com, with nothing after it but the bucket.', 'free-library' ) ),
 			'connection_bucket_name_invalid'    => array( 400, __( 'This is not the name of a bucket. Give it as your provider shows it: small letters, digits, dots and hyphens.', 'free-library' ) ),
@@ -638,10 +668,26 @@ final class Free_Library_Source_Connections {
 	 * @return array{state:'error',code:string}
 	 */
 	private static function folder_failure( array $account, array $result ): array {
+		if ( 'gdrive' === $account['service'] ) {
+			return self::drive_failure( $result );
+		}
 		if ( 's3' !== $account['service'] ) {
 			return self::failure( $result, 'connection_folder_missing', 'connection_folder_unreadable' );
 		}
 		return self::error( 'not_found' === $result['state'] ? 'connection_folder_missing' : self::bucket_code( $result ) );
+	}
+
+	/**
+	 * The error of an answer of Google Drive that was not ok.
+	 *
+	 * @param array<string,mixed> $result Answer.
+	 * @return array{state:'error',code:string}
+	 */
+	private static function drive_failure( array $result ): array {
+		if ( 'refused' === $result['state'] ) {
+			return self::error( 'not_connected' === ( $result['reason'] ?? null ) ? 'connection_drive_off' : 'connection_drive_refused' );
+		}
+		return self::failure( $result, 'connection_folder_missing', 'connection_no_answer' );
 	}
 
 	/**
@@ -776,6 +822,17 @@ final class Free_Library_Source_Connections {
 	 * @return array<string,mixed>
 	 */
 	private static function view( string $id, array $data ): array {
+		if ( 'gdrive' === $data['service'] ) {
+			return self::connection(
+				$id,
+				'connected',
+				array(
+					'server'  => Free_Library_Drive_Configuration_Handler::SERVER,
+					'service' => 'gdrive',
+					'account' => $data['account'],
+				)
+			);
+		}
 		$bucket = 's3' === $data['service'];
 		return self::connection(
 			$id,
@@ -839,11 +896,14 @@ final class Free_Library_Source_Connections {
 	/**
 	 * The client of an account.
 	 *
-	 * @param array<string,mixed> $account Account of either kind.
+	 * @param array<string,mixed> $account Account of any kind.
 	 */
 	private function client( array $account ): Free_Library_Remote_Source_Client {
 		if ( 's3' === ( $account['service'] ?? null ) ) {
 			return $this->bucket( $account );
+		}
+		if ( 'gdrive' === ( $account['service'] ?? null ) ) {
+			return Free_Library_Source_Composition::drive_client( $account['root'], $this->http() );
 		}
 		return new Free_Library_WebDAV_Client( $account['root'], $account['login'], $account['password'], $this->http() );
 	}

@@ -3,10 +3,10 @@ import { errorSentence } from '../sources/sourceWords';
 import { createSend, isRecord, type SessionSettings } from '../sources/sourcesTransport';
 
 export type Place =
-    'server_public' | 'server_private' | 'google_drive' | 'bucket' | 'media_library';
-type Storage = 'server' | 'google_drive' | 'bucket' | 'media_library';
+    'server_public' | 'server_private' | 'google_drive' | 'bucket' | 'nextcloud' | 'media_library';
+type Storage = 'server' | 'google_drive' | 'bucket' | 'nextcloud' | 'media_library';
 /** Where a file can be stored, as a person chooses it. */
-export type Destination = 'server' | 'google_drive' | 'bucket';
+export type Destination = 'server' | 'google_drive' | 'bucket' | 'nextcloud';
 export type FileList =
     'all' | 'used' | 'unused' | 'trash' | 'missing' | 'working' | 'aside' | 'deleted';
 export type Sort = 'size' | 'name' | 'date';

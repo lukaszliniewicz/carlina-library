@@ -2,7 +2,7 @@
 /**
  * WP-CLI commands for sources and their scans.
  *
- * `wp free-library sources add-folder|add-webdav|add-bucket|list|scan|status|cancel|confirm-absent|lookups|owner|schedule|remove` composes protected
+ * `wp free-library sources add-folder|add-webdav|add-bucket|add-drive|list|scan|status|cancel|confirm-absent|lookups|owner|schedule|remove` composes protected
  * source services lazily and refuses every operation until schema 14 is
  * installed and verified.
  *
@@ -19,7 +19,7 @@ if ( ! class_exists( 'Free_Library_Source_Service', false ) ) {
 require_once __DIR__ . '/services/class-free-library-source-connections.php';
 
 /**
- * Sources: register a folder, of this server, of a Nextcloud or WebDAV server or of a bucket,
+ * Sources: register a folder, of this server, of a Nextcloud or WebDAV server, of a bucket or of Google Drive,
  * scan it and watch the scan and the analysis of its files that follows.
  */
 final class Free_Library_Sources_CLI {
@@ -230,6 +230,46 @@ final class Free_Library_Sources_CLI {
 		$owner     = array_key_exists( 'owner', $assoc_args ) ? self::owner_id( $assoc_args['owner'] ) : 0;
 		$connected = $this->connections->connect_bucket( $actor, $assoc_args['address'], $assoc_args['bucket'], $assoc_args['access-key'], $secret, $assoc_args['region'] ?? '' );
 		$this->add_connection( $actor, $connected, $assoc_args, $owner );
+	}
+
+	/**
+	 * Add a folder of the Google Drive that the library is connected to as a source.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --folder=<path>
+	 * : Folder in "My Drive".
+	 *
+	 * --label=<label>
+	 * : Display label for the source.
+	 *
+	 * [--owner=<user>]
+	 * : Account whose books the folder holds, by id, login or email; omit for everybody's.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources add-drive --folder="Books/To read" --label="Drive"
+	 *
+	 * @param array<int,string>   $args       Positional arguments, which must be empty.
+	 * @param array<string,mixed> $assoc_args Named arguments.
+	 * @return void
+	 * @subcommand add-drive
+	 */
+	public function add_drive( $args, $assoc_args ): void {
+		$required = array( 'folder', 'label' );
+		if ( array() !== $args || array() !== array_diff( $required, array_keys( $assoc_args ) ) || array() !== array_diff( array_keys( $assoc_args ), $required, array( 'owner' ) ) || array() !== array_filter( $assoc_args, static fn( $value ): bool => ! is_string( $value ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources add-drive --folder=<path> --label=<label> [--owner=<user>].' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( true );
+		if ( null === $actor ) {
+			return;
+		}
+		$owner = array_key_exists( 'owner', $assoc_args ) ? self::owner_id( $assoc_args['owner'] ) : 0;
+		$this->add_connection( $actor, $this->connections->connect_drive( $actor ), $assoc_args, $owner );
 	}
 
 	/**
@@ -803,6 +843,8 @@ final class Free_Library_Sources_CLI {
 			'nextcloud_data'             => 'The folder is inside a Nextcloud data directory (nextcloud_data_directory). Its files can only be read through Nextcloud.',
 			'sources_unreadable'         => 'The registered sources could not all be read, so an overlap cannot be ruled out.',
 			'overlap'                    => 'The folder overlaps the source ' . (string) ( $result['source_id'] ?? '' ) . '. A file can belong to one source only.',
+			'holds_uploads'              => 'The library keeps its own uploads in this folder, and would find them a second time.',
+			'whole_drive'                => 'Name a folder of the Drive.',
 			'create_failed'              => 'The source could not be created (' . $reason . ').',
 			'list_unreadable'            => 'The source list could not be read (' . $reason . ').',
 			'not_found'                  => 'The source could not be read (' . $reason . ').',

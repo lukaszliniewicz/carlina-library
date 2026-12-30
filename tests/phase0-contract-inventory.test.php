@@ -6526,7 +6526,7 @@ phase0_contract_inventory_assert(
 		'protected_registry_services' => array(
 			'schema_version'                           => 1,
 			'posture'                                  => 'server_only_transport_free_declarations',
-			'source_types'                             => array( 'local_mount', 'webdav', 's3' ),
+			'source_types'                             => array( 'local_mount', 'webdav', 's3', 'gdrive' ),
 			'canonical_json'                           => array(
 				'path'   => 'free-library/includes/core/class-free-library-source-canonical-json.php',
 				'anchor' => 'Free_Library_Source_Canonical_JSON',

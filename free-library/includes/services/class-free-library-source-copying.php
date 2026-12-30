@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_Source_Copy_Runs', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-source-copy-runs.php';
 }
+if ( ! class_exists( 'Free_Library_Bucket_Storage', false ) ) {
+	require_once __DIR__ . '/class-free-library-bucket-storage.php';
+}
 if ( ! class_exists( 'Free_Library_Copy_Into_Library', false ) ) {
 	require_once __DIR__ . '/class-free-library-copy-into-library.php';
 }
@@ -103,7 +106,7 @@ final class Free_Library_Source_Copying {
 			'copied'   => $totals['copied'],
 			'left_out' => $totals['left_out'],
 			'waiting'  => $totals['waiting'],
-			'to'       => $to,
+			'to'       => Free_Library_Bucket_Storage::told( $to ),
 			'free'     => 'server' === $to ? $this->copier()->free() : null,
 			'failed'   => array_map(
 				static fn( string $reason, int $files ): array => array(

@@ -107,6 +107,8 @@ final class Free_Library_WebDAV_Configuration_Handler implements Free_Library_So
 	 * @return string|null `same`, `inside`, `contains`, or null when they are apart.
 	 */
 	public static function folder_relation( array $one, array $other ): ?string {
+		list( $one, $other ) = self::by_account( $one, $other );
+
 		$mine   = self::full_path( $one );
 		$theirs = self::full_path( $other );
 		$common = min( count( $mine ), count( $theirs ) );
@@ -117,6 +119,63 @@ final class Free_Library_WebDAV_Configuration_Handler implements Free_Library_So
 			return 'same';
 		}
 		return count( $mine ) > $common ? 'inside' : 'contains';
+	}
+
+	/**
+	 * Both configurations with the account in their root, where that is the older address of a Nextcloud:
+	 * `/remote.php/webdav/` shows each login its own files, which are those of `/remote.php/dav/files/` and the name of
+	 * the account.
+	 *
+	 * @param array<string,mixed> $one   Valid configuration.
+	 * @param array<string,mixed> $other Valid configuration.
+	 * @return array{0:array<string,mixed>,1:array<string,mixed>}
+	 */
+	private static function by_account( array $one, array $other ): array {
+		$mine   = self::account( $one );
+		$theirs = self::account( $other );
+		if ( null !== $mine && null !== $theirs && $mine['files'] === $theirs['files'] && ( $mine['old'] || $theirs['old'] ) ) {
+			// Capitals make no difference there. Whose files a mail address shows cannot be told, so they are taken for the other's.
+			if ( 0 === strcasecmp( $mine['name'], $theirs['name'] ) || $one['login'] === $other['login']
+				|| ( $mine['old'] && str_contains( $mine['name'], '@' ) ) || ( $theirs['old'] && str_contains( $theirs['name'], '@' ) ) ) {
+				$mine['name'] = $theirs['name'];
+			}
+		}
+		foreach ( array( $mine, $theirs ) as $which => $account ) {
+			if ( null !== $account ) {
+				$root = array( 'root' => $account['files'] . rawurlencode( $account['name'] ) . '/' . $account['below'] );
+				0 === $which ? $one = $root + $one : $other = $root + $other;
+			}
+		}
+		return array( $one, $other );
+	}
+
+	/**
+	 * Whose files an address of a Nextcloud shows.
+	 *
+	 * @param array<string,mixed> $configuration Valid configuration.
+	 * @return array{files:string,name:string,below:string,old:bool}|null Null for another server.
+	 */
+	private static function account( array $configuration ): ?array {
+		$parts = explode( '/remote.php/webdav/', (string) $configuration['root'], 2 );
+		if ( 2 === count( $parts ) ) {
+			return array(
+				'files' => $parts[0] . '/remote.php/dav/files/',
+				'name'  => (string) $configuration['login'],
+				'below' => $parts[1],
+				'old'   => true,
+			);
+		}
+		$parts = explode( '/remote.php/dav/files/', (string) $configuration['root'], 2 );
+		if ( 2 !== count( $parts ) ) {
+			return null;
+		}
+		$path = explode( '/', $parts[1], 2 );
+		return array(
+			'files' => $parts[0] . '/remote.php/dav/files/',
+			'name'  => rawurldecode( $path[0] ),
+			'below' => $path[1] ?? '',
+			'old'   => false,
+		);
 	}
 
 	/**

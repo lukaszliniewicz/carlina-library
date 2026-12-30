@@ -24,7 +24,7 @@ msgstr ""
 msgid "%s stays inactive because PHP on this server lacks the mbstring extension. Your web host can switch it on."
 msgstr ""
 
-#: free-library/free-library.php:689
+#: free-library/free-library.php:691
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:345
@@ -34,23 +34,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:787
+#: free-library/free-library.php:789
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:788
+#: free-library/free-library.php:790
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:800
+#: free-library/free-library.php:802
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:820
+#: free-library/free-library.php:822
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:836
+#: free-library/free-library.php:838
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -139,7 +139,7 @@ msgid "The file could not be downloaded."
 msgstr ""
 
 #: free-library/includes/class-free-library-google-drive-api.php:567
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:193
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:194
 msgid "Google Drive could not move it to its bin."
 msgstr ""
 
@@ -717,7 +717,7 @@ msgstr ""
 #: src/components/folders/CollectFolder.tsx:177
 #: src/components/manage/AuthorManager.tsx:291
 #: src/components/manage/EditTypeModal.tsx:304
-#: src/components/manage/sources/ChooseFolder.tsx:269
+#: src/components/manage/sources/ChooseFolder.tsx:294
 #: src/components/manage/TypeManager.tsx:311
 #: src/components/modals/merge/MergeChanges.tsx:20
 #: src/components/my-library/CreateCollectionDialog.tsx:76
@@ -1514,7 +1514,7 @@ msgstr ""
 #: src/components/Manage.tsx:400
 #: src/components/Manage.tsx:408
 #: src/components/manage/CataloguePresentation.tsx:113
-#: src/components/manage/files/PlacesForFiles.tsx:143
+#: src/components/manage/files/PlacesForFiles.tsx:170
 #: src/components/manage/LibrarySettings.tsx:341
 #: src/components/manage/LibrarySettings.tsx:750
 #: src/components/manage/LibrarySettings.tsx:774
@@ -1621,154 +1621,149 @@ msgstr ""
 msgid "Only editors can create a secret link for an item in a group collection."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:154
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:183
 msgid "It is in a folder that the Library clears itself."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:155
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:184
 msgid "It has been deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:156
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:185
 msgid "It is being deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:157
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:186
 msgid "It is not where it was, so there is nothing to delete."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:158
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:194
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:187
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:195
 msgid "The sites of this network share the private folder, so nothing in it is deleted here."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:159
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:195
-msgid "The sites of this network may share the bucket, so nothing in it is deleted here."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:160
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:189
 msgid "It is in the Media Library, from which the Library never deletes."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:161
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:198
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:190
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:199
 msgid "Nothing records that the Library made this file in Google Drive, so it is never deleted there."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:162
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:191
 msgid "It has been set aside. Bring it back first."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:163
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:192
 msgid "It arrived within the last day."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:164
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:193
 #: free-library/includes/core/class-free-library-stored-files-deletion.php:188
 msgid "Something uses it."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:165
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:194
 msgid "An upload that nobody has saved yet still names it."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:166
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:195
 msgid "The file trash is still keeping it."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:167
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:196
+msgid "A work misses a file of exactly this size. Perhaps somebody moved or renamed it. Put it back, or give the work its file again, and look for stored files once more."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:197
 msgid "It is no longer in the list."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:168
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:198
 msgid "It changed while you were choosing it."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:169
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:199
 msgid "It is being moved."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:170
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:200
 msgid "It is in the Media Library, which WordPress looks after."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:171
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:201
 msgid "Nothing uses it, so there is nothing to move it for."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:172
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:202
 msgid "Something other than the file of a version uses it, such as a cover, a subtitle or a course."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:173
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:203
 msgid "It is already there."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:174
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:204
 msgid "It is not where it was, so there is nothing to move."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:175
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:205
 msgid "The file is no longer where it was."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:176
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:206
 msgid "Its storage did not give the file. Try again when it answers."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:177
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:207
 msgid "It changed while it was being moved. Try again."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:178
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:208
 msgid "The copy did not match the file."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:179
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:209
 #: free-library/includes/services/class-free-library-copy-into-library.php:95
 msgid "There is not enough free space on the disk."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:180
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:210
 #: free-library/includes/services/class-free-library-copy-into-library.php:97
 msgid "The file is too large to encrypt with the memory this server allows."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:181
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:211
 msgid "The encrypted file could not be decrypted with the memory and the key this server has."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:182
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:212
 #: free-library/includes/services/class-free-library-copy-into-library.php:96
 msgid "The Library does not store files of this type."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:183
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:213
 #: free-library/includes/services/class-free-library-copy-into-library.php:99
 msgid "The copy could not be stored. Check the storage settings and the server’s error log."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:184
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:214
 msgid "Storing the copy stopped unexpectedly each time. It may be too large for the time this server allows."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:185
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:215
 msgid "The database did not say whether the change was made. Look for stored files again to see where the file is."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:186
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:216
 msgid "A private item cannot keep a plain file in Google Drive."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:187
-#: free-library/includes/services/class-free-library-upload-storage.php:47
-#: free-library/includes/services/class-free-library-upload-storage.php:90
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:217
+#: free-library/includes/services/class-free-library-upload-storage.php:81
+#: free-library/includes/services/class-free-library-upload-storage.php:144
 msgid "Google Drive is not connected."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:188
-msgid "The bucket cannot be used. Check the storage settings."
 msgstr ""
 
 #. translators: %s: name of a database table.
@@ -1783,28 +1778,20 @@ msgstr ""
 msgid "The database table %s could not be read, so nothing was deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:189
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:190
 msgid "The database could not be searched in full, so nothing was deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:190
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:191
 msgid "Its name cannot be searched for."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:191
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:192
 msgid "The file on the server is not the one that was recorded."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:192
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:193
 msgid "The server did not let it be deleted."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:196
-msgid "The bucket could not be reached, or did not let it be deleted."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:197
-msgid "The file in the bucket is not the one that was recorded."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-term-input-contract.php:28
@@ -1889,8 +1876,8 @@ msgstr ""
 #: src/components/ItemForm.tsx:92
 #: src/components/manage/sources/ImportRow.tsx:96
 #: src/components/manage/sources/ImportRow.tsx:109
-#: src/components/manage/sources/SourceRow.tsx:222
-#: src/components/manage/sources/SourceRow.tsx:230
+#: src/components/manage/sources/SourceRow.tsx:233
+#: src/components/manage/sources/SourceRow.tsx:241
 msgid "Review"
 msgstr ""
 
@@ -2208,8 +2195,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-share-links-controller.php:106
 #: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:32
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:134
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:747
-#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:97
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:750
+#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:114
 #: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:147
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:296
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:32
@@ -2381,7 +2368,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1078
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:263
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:827
-#: free-library/includes/services/class-free-library-doctor.php:214
+#: free-library/includes/services/class-free-library-doctor.php:217
 msgid "You do not have permission to perform this action."
 msgstr ""
 
@@ -2821,10 +2808,10 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-item-details-controller.php:146
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:531
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:858
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
-#: free-library/includes/services/class-free-library-doctor.php:171
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:369
+#: free-library/includes/services/class-free-library-doctor.php:174
 #: free-library/includes/services/class-free-library-edition-service.php:1160
-#: free-library/includes/services/class-free-library-upload-storage.php:80
+#: free-library/includes/services/class-free-library-upload-storage.php:133
 msgid "The request is incomplete or a value in it is not valid. Check what you typed."
 msgstr ""
 
@@ -3658,7 +3645,7 @@ msgid "The article lookup could not be completed."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:93
-#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:100
+#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:117
 #: free-library/includes/services/class-free-library-settings-service.php:448
 msgid "You are not allowed to manage Library settings."
 msgstr ""
@@ -3682,8 +3669,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:306
 #: free-library/includes/rest-api/class-free-library-rest-source-folders-controller.php:35
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:874
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:750
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1181
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:753
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1184
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:35
 #: free-library/includes/services/class-free-library-source-folders.php:136
 msgid "You do not have permission to manage sources."
@@ -3716,7 +3703,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:313
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:542
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:909
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1254
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1265
 msgid "The source tables are not ready. Set up sources first."
 msgstr ""
 
@@ -3727,7 +3714,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:316
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:528
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:854
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1113
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1116
 msgid "The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -3754,7 +3741,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:540
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:903
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1177
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1180
 msgid "This source is being removed."
 msgstr ""
 
@@ -3806,142 +3793,150 @@ msgstr ""
 msgid "This is saved, but the list could not be read again. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:767
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:770
 msgid "Only an administrator may add or connect sources."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1118
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1121
 msgid "The import could not be started as sent. Give it a name, and if that does not help, upload the file again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1119
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1122
 msgid "The request is incomplete or malformed. Choose a folder and give it a name."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1123
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1126
 msgid "Confirm that the source tables should be created."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1128
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1131
 msgid "The name cannot be used. Give a shorter, plain one."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1133
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1136
 #: free-library/includes/services/class-free-library-media-service.php:2692
 msgid "No file arrived. Choose it again; if that does not help, it may be larger than this server accepts."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1137
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1140
 msgid "The file is larger than 10 MB, or than this server accepts. Split it into smaller files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1141
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1144
 msgid "The file could not be stored or read on the server. Try again; if it goes on, check the server’s error log."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1145
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1148
 msgid "The Library has no private folder to keep the file in while it reads it. Set FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php to a folder outside the website that PHP can write to."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1149
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1152
 msgid "This is a spreadsheet file. Save it as CSV and upload that."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1153
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1156
 msgid "The file could not be read as a list of books. Upload a CSV file that has at least one row."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1157
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1160
 msgid "No record has a title. Choose the column with the titles."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1161
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1164
 msgid "The file has more than 20,000 works. Split it into smaller files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1165
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1168
 msgid "The file is no longer on the server. Upload it again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1169
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1172
 msgid "What this source holds has changed. Look at the numbers again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1173
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1176
 msgid "There is not enough free space on the disk for these files. Make room, then try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1185
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1188
 msgid "Only an account that may keep books of its own can own a source."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1189
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1192
 msgid "This source already has works, so its owner cannot be changed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1193
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1196
 msgid "This source no longer exists. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1197
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1200
 msgid "This root is not configured. Reload the page and choose another."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1201
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1204
 msgid "No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1205
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1208
 msgid "The library may not use this root. Correct it in wp-config.php."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1209
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1212
 msgid "The folder is not reachable. Check that it exists, that the disk is mounted and that the server may read it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1213
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1216
 msgid "This folder holds Nextcloud’s own data, which can only be read through Nextcloud. Choose another folder."
 msgstr ""
 
 #. translators: %s: name of the source that is in the way.
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1218
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1221
 #, php-format
 msgid "This folder overlaps the source “%s”. Choose a folder outside it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1222
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1225
+msgid "The library keeps its own uploads in this folder, and would find them a second time. Choose a folder outside it."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1229
+msgid "Choose a folder of the Drive. The whole of it cannot be a source."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1233
 msgid "This source is paused. Resume it first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1227
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1238
 msgid "This source is not set up in a way that allows this. Reload the page; if it stays, add the folder again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1231
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1242
 msgid "Another change to the sources is under way. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1235
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1246
 msgid "This source is being scanned. Wait for the scan to finish."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1239
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1250
 msgid "The source has been scanned since. Reload the page and look again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1243
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1254
 msgid "The scan is still running. Cancel it again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1250
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1261
 msgid "The source changed in the meantime. Reload the page and try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1257
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1268
 msgid "The source tables could not be set up. Run “wp free-library source-schema preflight” on the server to see why."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:181
+#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:211
 msgid "The storage settings could not be read just now. Try again in a moment."
 msgstr ""
 
@@ -3949,7 +3944,7 @@ msgstr ""
 msgid "You do not have permission to see the stored files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:373
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:374
 msgid "The list of stored files could not be read just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -4120,7 +4115,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:427
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:432
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:443
-#: free-library/includes/services/class-free-library-doctor.php:234
+#: free-library/includes/services/class-free-library-doctor.php:237
 #: free-library/includes/services/class-free-library-edition-service.php:1176
 #: free-library/includes/services/class-free-library-item-file-service.php:4802
 msgid "The item was not found."
@@ -4805,7 +4800,67 @@ msgstr ""
 msgid "No book found for this ISBN with Open Library."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-bucket-storage.php:362
+#: free-library/includes/services/class-free-library-bucket-storage.php:155
+msgid "The Nextcloud could not be reached. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:156
+msgid "The bucket could not be reached. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:159
+msgid "A file in the Nextcloud was left out, because its name cannot be used."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:160
+msgid "A file in the bucket was left out, because its name cannot be used."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:163
+msgid "The sites of this network may share the folder in the Nextcloud, so nothing in it is deleted here."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:164
+msgid "The sites of this network may share the bucket, so nothing in it is deleted here."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:167
+msgid "The Nextcloud could not be reached, or did not let it be deleted."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:168
+msgid "The bucket could not be reached, or did not let it be deleted."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:171
+msgid "The file in the Nextcloud is not the one that was recorded."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:172
+msgid "The file in the bucket is not the one that was recorded."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:175
+msgid "The Nextcloud cannot be used. Check the storage settings."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:176
+msgid "The bucket cannot be used. Check the storage settings."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:178
+msgid "The folder of the library is no longer in the Nextcloud. Put it back there, or connect the Nextcloud again in the storage settings."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:181
+msgid "The file could not be stored in the Nextcloud. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:182
+msgid "The file could not be stored in the bucket. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:752
 #: free-library/includes/services/class-free-library-edition-service.php:1179
 msgid "This file is too large."
 msgstr ""
@@ -4925,7 +4980,7 @@ msgstr ""
 msgid "The copying stopped unexpectedly. Start it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-doctor.php:1151
+#: free-library/includes/services/class-free-library-doctor.php:1154
 msgid "The Library could not be looked through just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -5184,23 +5239,19 @@ msgstr ""
 msgid "The deferred provider cleanup queue is busy. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:197
-msgid "The file could not be stored in the bucket. Try again in a moment."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-file-store.php:223
+#: free-library/includes/services/class-free-library-file-store.php:225
 msgid "The uploaded file could not be encrypted safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:235
+#: free-library/includes/services/class-free-library-file-store.php:237
 msgid "The local storage driver does not accept this file type."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:243
+#: free-library/includes/services/class-free-library-file-store.php:245
 msgid "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:269
+#: free-library/includes/services/class-free-library-file-store.php:271
 msgid "The file is too large to encrypt within the available memory."
 msgstr ""
 
@@ -7592,7 +7643,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-settings-service.php:1072
 #: free-library/includes/services/class-free-library-settings-service.php:1098
-#: free-library/includes/services/class-free-library-upload-storage.php:96
+#: free-library/includes/services/class-free-library-upload-storage.php:150
 msgid "Settings could not be saved completely. Reload and try again."
 msgstr ""
 
@@ -7628,169 +7679,183 @@ msgstr ""
 msgid "The links could not be read or changed just now. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:463
+#: free-library/includes/services/class-free-library-source-connections.php:491
 msgid "Give the address of the server. For a server other than a Nextcloud, give the login name and an app password as well."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:464
+#: free-library/includes/services/class-free-library-source-connections.php:492
 msgid "Connecting needs a key to encrypt the stored password or key. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php: 32 random bytes in base64, as “openssl rand -base64 32” prints them."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:465
+#: free-library/includes/services/class-free-library-source-connections.php:493
 msgid "CARLINA_LIBRARY_SECRETS_KEY in wp-config.php is not a usable key. Replace it with 32 random bytes in base64, as “openssl rand -base64 32” prints them."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:466
-#: free-library/includes/services/class-free-library-upload-storage.php:264
+#: free-library/includes/services/class-free-library-source-connections.php:494
+#: free-library/includes/services/class-free-library-upload-storage.php:381
+#: free-library/includes/services/class-free-library-upload-storage.php:435
 msgid "Connecting needs the cURL extension of PHP with TLS support. Ask whoever runs the server to enable it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:467
+#: free-library/includes/services/class-free-library-source-connections.php:495
+#: free-library/includes/services/class-free-library-upload-storage.php:372
 msgid "This address is not understood. Give it as it appears in the browser, such as https://cloud.example.org."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:468
+#: free-library/includes/services/class-free-library-source-connections.php:496
 msgid "The password or key would travel unprotected. Give an address that begins with https://."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:469
-#: free-library/includes/services/class-free-library-upload-storage.php:251
+#: free-library/includes/services/class-free-library-source-connections.php:497
+#: free-library/includes/services/class-free-library-upload-storage.php:374
+#: free-library/includes/services/class-free-library-upload-storage.php:422
 msgid "This address is on a private network. To allow it, add its host name to CARLINA_LIBRARY_ALLOWED_HOSTS in wp-config.php."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:470
+#: free-library/includes/services/class-free-library-source-connections.php:498
 msgid "The server did not answer. Check the address and that the server is up, then try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:471
+#: free-library/includes/services/class-free-library-source-connections.php:499
+#: free-library/includes/services/class-free-library-upload-storage.php:379
 msgid "The server is busy or under maintenance. Try again in a few minutes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:472
+#: free-library/includes/services/class-free-library-source-connections.php:500
 msgid "No Nextcloud answers at this address. For another server, give its WebDAV address with a login name and an app password."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:473
+#: free-library/includes/services/class-free-library-source-connections.php:501
 msgid "The server sends the login to another address. Type the address it uses itself, as shown in the browser after you sign in."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:474
+#: free-library/includes/services/class-free-library-source-connections.php:502
 msgid "No WebDAV folder answers at this address. Copy the WebDAV address from the server’s settings or its documentation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:475
+#: free-library/includes/services/class-free-library-source-connections.php:503
 msgid "The login name or password cannot be used. A login name has no colon; copy both as the server shows them."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:476
+#: free-library/includes/services/class-free-library-source-connections.php:504
 msgid "The server did not accept the login. Check the login name, make a new app password and connect again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:477
+#: free-library/includes/services/class-free-library-source-connections.php:505
 msgid "This server cannot send parts of a file, or cannot say whether a file has changed, so the library cannot read from it. Ask its administrator to allow byte ranges and ETags."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:478
+#: free-library/includes/services/class-free-library-source-connections.php:506
+#: free-library/includes/services/class-free-library-upload-storage.php:225
 msgid "The connection has expired. Connect again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:479
+#: free-library/includes/services/class-free-library-source-connections.php:507
 msgid "Access has not been granted yet. Finish signing in on the server’s page first."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:480
+#: free-library/includes/services/class-free-library-source-connections.php:508
 msgid "The connection could not be kept. Connect again; if it goes on, check the server’s error log."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:481
+#: free-library/includes/services/class-free-library-source-connections.php:509
+#: free-library/includes/services/class-free-library-upload-storage.php:382
 msgid "This folder is not on the server. Choose another."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:482
+#: free-library/includes/services/class-free-library-source-connections.php:510
 msgid "The server cannot show this folder. Check that the account may open it, or choose another."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:483
+#: free-library/includes/services/class-free-library-source-connections.php:511
 msgid "This is another server or account. Connect with the same one as before, or add it as a new source."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:484
+#: free-library/includes/services/class-free-library-source-connections.php:512
+msgid "The library is not connected to Google Drive. Connect it in the settings, under “Google account”, and come back."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:513
+msgid "Google does not let the library look into this Drive. Connect it again in the settings, under “Google account”."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:514
 msgid "Give the address of the storage, the name of the bucket, the access key and the secret."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:485
+#: free-library/includes/services/class-free-library-source-connections.php:515
 msgid "This address is not understood. Give the address of the storage as your provider names it, such as https://s3.eu-central-1.amazonaws.com, with nothing after it but the bucket."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:486
-#: free-library/includes/services/class-free-library-upload-storage.php:253
+#: free-library/includes/services/class-free-library-source-connections.php:516
+#: free-library/includes/services/class-free-library-upload-storage.php:424
 msgid "This is not the name of a bucket. Give it as your provider shows it: small letters, digits, dots and hyphens."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:487
-#: free-library/includes/services/class-free-library-upload-storage.php:256
+#: free-library/includes/services/class-free-library-source-connections.php:517
+#: free-library/includes/services/class-free-library-upload-storage.php:427
 msgid "The access key or the secret cannot be used. Copy both as your provider shows them, without spaces."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:488
-#: free-library/includes/services/class-free-library-upload-storage.php:252
+#: free-library/includes/services/class-free-library-source-connections.php:518
+#: free-library/includes/services/class-free-library-upload-storage.php:423
 msgid "This is not the name of a region. Give it as your provider names it, such as eu-central-1, or leave it out."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:489
-#: free-library/includes/services/class-free-library-upload-storage.php:257
+#: free-library/includes/services/class-free-library-source-connections.php:519
+#: free-library/includes/services/class-free-library-upload-storage.php:428
 msgid "The storage does not know this access key. Check it, or make a new key."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:490
-#: free-library/includes/services/class-free-library-upload-storage.php:258
+#: free-library/includes/services/class-free-library-source-connections.php:520
+#: free-library/includes/services/class-free-library-upload-storage.php:429
 msgid "The secret does not belong to this access key. Copy it again, or make a new key."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:491
+#: free-library/includes/services/class-free-library-source-connections.php:521
 msgid "This key may not list the files of the bucket. Allow it to list the bucket and to read its files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:492
+#: free-library/includes/services/class-free-library-source-connections.php:522
 msgid "This key may list the files of the bucket but not read them. Allow it to read them as well."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:493
+#: free-library/includes/services/class-free-library-source-connections.php:523
 msgid "The storage refused this key. Check that it is active and may list the bucket and read its files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:494
-#: free-library/includes/services/class-free-library-upload-storage.php:260
+#: free-library/includes/services/class-free-library-source-connections.php:524
+#: free-library/includes/services/class-free-library-upload-storage.php:431
 msgid "There is no bucket of this name at this address. Check the name and the address."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:495
-#: free-library/includes/services/class-free-library-upload-storage.php:259
+#: free-library/includes/services/class-free-library-source-connections.php:525
+#: free-library/includes/services/class-free-library-upload-storage.php:430
 msgid "The bucket is in another region than the one asked. Give its region as your provider names it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:496
-#: free-library/includes/services/class-free-library-upload-storage.php:261
+#: free-library/includes/services/class-free-library-source-connections.php:526
+#: free-library/includes/services/class-free-library-upload-storage.php:432
 msgid "The storage refuses requests because the clock of this server is wrong. Ask whoever runs the server to set it, then try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:497
+#: free-library/includes/services/class-free-library-source-connections.php:527
 msgid "This address does not answer as S3 storage does. Give the address of the S3 service, which your provider’s documentation names."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:498
+#: free-library/includes/services/class-free-library-source-connections.php:528
 msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the library cannot read from it. Use storage that supports byte ranges and If-Match."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:499
+#: free-library/includes/services/class-free-library-source-connections.php:529
 msgid "This is another storage or bucket. Give a key for the same one as before, or add it as a new source."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:500
+#: free-library/includes/services/class-free-library-source-connections.php:530
 msgid "The password or key of this source can no longer be used. Connect the source again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:501
+#: free-library/includes/services/class-free-library-source-connections.php:531
 msgid "The key that protects the stored password or key is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
 msgstr ""
 
@@ -7823,45 +7888,37 @@ msgid "This protected file is too large for the in-app reader."
 msgstr ""
 
 #. translators: %s: why the version could not be removed.
-#: free-library/includes/services/class-free-library-stored-files.php:354
+#: free-library/includes/services/class-free-library-stored-files.php:358
 #, php-format
 msgid "Its version in the file trash could not be removed: %s"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:589
+#: free-library/includes/services/class-free-library-stored-files.php:593
 msgid "A folder on the server could not be read. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:590
+#: free-library/includes/services/class-free-library-stored-files.php:594
 msgid "A folder of the Media Library could not be read. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:591
+#: free-library/includes/services/class-free-library-stored-files.php:595
 msgid "A folder where the Library keeps files on the server is missing or cannot be used. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:592
+#: free-library/includes/services/class-free-library-stored-files.php:596
 msgid "A file on the server was left out, because its name is not valid text."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:593
+#: free-library/includes/services/class-free-library-stored-files.php:597
 msgid "Google Drive did not answer. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:594
+#: free-library/includes/services/class-free-library-stored-files.php:598
 msgid "A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:595
+#: free-library/includes/services/class-free-library-stored-files.php:599
 msgid "Google Drive is not connected, so the files kept there could not be checked."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-stored-files.php:596
-msgid "The bucket could not be reached. Its files are shown as they were before."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-stored-files.php:597
-msgid "A file in the bucket was left out, because its name cannot be used."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-structure-service.php:57
@@ -8345,97 +8402,203 @@ msgstr ""
 msgid "Passive translation runs are not ready."
 msgstr ""
 
+#: free-library/includes/services/class-free-library-upload-storage.php:118
+msgid "The library uses either a bucket or a Nextcloud, and a bucket is connected."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:119
+msgid "The library uses either a bucket or a Nextcloud, and a Nextcloud is connected."
+msgstr ""
+
 #. translators: %d: number of files.
-#: free-library/includes/services/class-free-library-upload-storage.php:146
+#: free-library/includes/services/class-free-library-upload-storage.php:255
+#, php-format
+msgid "%d file lies in the Nextcloud, so it stays connected. Move or delete it first."
+msgid_plural "%d files lie in the Nextcloud, so it stays connected. Move or delete them first."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of files.
+#: free-library/includes/services/class-free-library-upload-storage.php:257
 #, php-format
 msgid "%d file lies in the bucket, so it stays connected. Move or delete it first."
 msgid_plural "%d files lie in the bucket, so it stays connected. Move or delete them first."
 msgstr[0] ""
 msgstr[1] ""
 
+#: free-library/includes/services/class-free-library-upload-storage.php:369
+msgid "A Nextcloud needs a key to encrypt its password. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:370
+msgid "No Nextcloud is connected."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:371
+msgid "The stored password for the Nextcloud can no longer be read. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:373
+msgid "The password would travel unprotected. Give an address that begins with https://."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:375
+#: free-library/includes/services/class-free-library-upload-storage.php:426
+msgid "This folder name cannot be used."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:376
+msgid "The server did not accept the login. Connect it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:377
+msgid "There is no room left in this account. Make room, or have its limit raised."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:378
+msgid "The server does not take a file of this size. Ask its administrator to raise the limit for uploads."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:380
+msgid "The server did not answer. Check that it is up, then try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:383
+msgid "The library may not see what is in this folder. Choose another, or change its permissions."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:384
+msgid "The library could not write a trial file into this folder. Choose one in which the account may make files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:385
+msgid "The server did not keep the whole file. Try again; if it goes on, ask its administrator."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:386
+msgid "The library could not read back its trial file. Try again; if it goes on, ask the server’s administrator."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:387
+msgid "This server cannot send parts of a file, or does not check whether a file has changed, so the library cannot use it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:388
+msgid "The library could not delete its trial file. Choose a folder in which the account may delete files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:389
+msgid "This server hands the file to anyone who asks. Choose a folder that is not open to everybody."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:390
+msgid "The library could not find out whether the folder is private. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:391
+#: free-library/includes/services/class-free-library-upload-storage.php:443
+msgid "This server could not make a temporary file for the trial."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:392
+#: free-library/includes/services/class-free-library-upload-storage.php:444
+msgid "The settings could not be saved. Try again; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:393
+#: free-library/includes/services/class-free-library-upload-storage.php:445
+msgid "Files of the library lie in the present place, so another cannot be set. Move them to this server first."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:394
+msgid "There are files in the folder “Carlina Library” here that this library does not know, perhaps those of another one. Choose another folder, so that neither can delete the files of the other."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:395
+#: free-library/includes/services/class-free-library-upload-storage.php:447
+msgid "A source reads this folder, and would find the library’s own files there a second time. Choose a folder outside that source."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:396
+#: free-library/includes/services/class-free-library-upload-storage.php:448
+msgid "The sources could not be read, so it is not certain that none of them reads this folder. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:398
+msgid "The Nextcloud could not be used. Try again; if it goes on, check the server’s error log."
+msgstr ""
+
 #. translators: %s: name of a region.
-#: free-library/includes/services/class-free-library-upload-storage.php:243
+#: free-library/includes/services/class-free-library-upload-storage.php:414
 #, php-format
 msgid "The bucket is in the region %s. Give that region."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:246
+#: free-library/includes/services/class-free-library-upload-storage.php:417
 msgid "A bucket needs a key to encrypt its secret. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:247
+#: free-library/includes/services/class-free-library-upload-storage.php:418
 msgid "No bucket is connected."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:248
+#: free-library/includes/services/class-free-library-upload-storage.php:419
 msgid "The stored secret of the bucket can no longer be read. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the bucket again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:249
+#: free-library/includes/services/class-free-library-upload-storage.php:420
 msgid "This address is not understood. Give the address of the storage as your provider names it, such as https://s3.eu-central-1.amazonaws.com."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:250
+#: free-library/includes/services/class-free-library-upload-storage.php:421
 msgid "The key would travel unprotected. Give an address that begins with https://."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:254
+#: free-library/includes/services/class-free-library-upload-storage.php:425
 msgid "The bucket cannot be addressed at this address. Check the address and the name."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:255
-msgid "This folder name cannot be used."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:262
+#: free-library/includes/services/class-free-library-upload-storage.php:433
 msgid "The storage is busy. Try again in a few minutes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:263
+#: free-library/includes/services/class-free-library-upload-storage.php:434
 msgid "The storage did not answer. Check the address and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:265
+#: free-library/includes/services/class-free-library-upload-storage.php:436
 msgid "This key may not list the files of the bucket. Allow it to list the bucket and to read, write and delete its files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:266
-msgid "The Library could not write a trial file into the bucket. Check that the key may write there."
+#: free-library/includes/services/class-free-library-upload-storage.php:437
+msgid "The library could not write a trial file into the bucket. Check that the key may write there."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:267
-msgid "The Library could not read back its trial file. Check that the key may read the files of the bucket."
+#: free-library/includes/services/class-free-library-upload-storage.php:438
+msgid "The library could not read back its trial file. Check that the key may read the files of the bucket."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:268
-msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the Library cannot use it."
+#: free-library/includes/services/class-free-library-upload-storage.php:439
+msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the library cannot use it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:269
-msgid "The Library could not delete its trial file. Check that the key may delete files."
+#: free-library/includes/services/class-free-library-upload-storage.php:440
+msgid "The library could not delete its trial file. Check that the key may delete files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:270
+#: free-library/includes/services/class-free-library-upload-storage.php:441
 msgid "This bucket hands its files to anyone who asks. Make it private, then connect it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:271
-msgid "The Library could not find out whether the bucket is private. Try again; if it goes on, check the bucket’s settings."
+#: free-library/includes/services/class-free-library-upload-storage.php:442
+msgid "The library could not find out whether the bucket is private. Try again; if it goes on, check the bucket’s settings."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:272
-msgid "This server could not make a temporary file for the trial."
+#: free-library/includes/services/class-free-library-upload-storage.php:446
+msgid "There are files here that this library does not know, perhaps those of another one. Give a folder of its own, so that neither can delete the files of the other."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:273
-msgid "The settings could not be saved. Try again; if it goes on, check the server’s error log."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:274
-msgid "Files lie in the present bucket, so its address, name and folder cannot be changed."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-upload-storage.php:276
+#: free-library/includes/services/class-free-library-upload-storage.php:450
 msgid "The bucket could not be used. Try again; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -8743,18 +8906,19 @@ msgstr ""
 #: src/components/listen/ListenView.tsx:239
 #: src/components/manage/AuthorManager.tsx:271
 #: src/components/manage/ConnectAssistant.tsx:207
-#: src/components/manage/files/PlacesForFiles.tsx:139
+#: src/components/manage/files/PlacesForFiles.tsx:166
 #: src/components/manage/FilesManager.tsx:308
 #: src/components/manage/LibraryDoctor.tsx:133
 #: src/components/manage/LibrarySettings.tsx:335
 #: src/components/manage/LinksManager.tsx:141
 #: src/components/manage/PendingComments.tsx:146
-#: src/components/manage/sources/ChooseFolder.tsx:245
-#: src/components/manage/sources/CopyFiles.tsx:216
+#: src/components/manage/sources/ChooseFolder.tsx:265
+#: src/components/manage/sources/ConnectDrive.tsx:129
+#: src/components/manage/sources/CopyFiles.tsx:218
 #: src/components/manage/sources/LinkedFiles.tsx:252
-#: src/components/manage/sources/RemoveSource.tsx:324
+#: src/components/manage/sources/RemoveSource.tsx:316
 #: src/components/manage/sources/ReviewList.tsx:513
-#: src/components/manage/SourcesManager.tsx:301
+#: src/components/manage/SourcesManager.tsx:306
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
@@ -8808,7 +8972,7 @@ msgstr[1] ""
 #. translators: %d: number of papers and chapters.
 #: src/components/AuthorProfile.tsx:312
 #: src/components/Browse.tsx:668
-#: src/components/manage/doctor/doctorWords.ts:223
+#: src/components/manage/doctor/doctorWords.ts:224
 #: src/components/modals/merge/MergeChanges.tsx:103
 #, js-format
 msgid "%d paper or chapter"
@@ -8860,7 +9024,7 @@ msgid "Sort"
 msgstr ""
 
 #: src/components/AuthorsList.tsx:86
-#: src/components/manage/files/fileWords.ts:81
+#: src/components/manage/files/fileWords.ts:82
 msgid "By name"
 msgstr ""
 
@@ -9129,7 +9293,7 @@ msgstr ""
 #: src/components/browse/CatalogueBar.tsx:189
 #: src/components/details/DetailsDialog.tsx:146
 #: src/components/item-view/ItemNotFound.tsx:57
-#: src/components/manage/FilesManager.tsx:489
+#: src/components/manage/FilesManager.tsx:491
 #: src/components/manage/sources/ReviewList.tsx:478
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
@@ -9255,7 +9419,7 @@ msgstr ""
 #. translators: %s: number of items that credit a person.
 #: src/components/CollectionView.tsx:182
 #: src/components/EmbedCollection.tsx:312
-#: src/components/manage/doctor/doctorWords.ts:217
+#: src/components/manage/doctor/doctorWords.ts:218
 #: src/components/my-library/CollectionCard.tsx:58
 #: src/components/PublicCollectionsList.tsx:179
 #, js-format
@@ -9321,7 +9485,7 @@ msgid "Collection order"
 msgstr ""
 
 #: src/components/CollectionView.tsx:320
-#: src/components/manage/files/fileWords.ts:80
+#: src/components/manage/files/fileWords.ts:81
 msgid "Newest first"
 msgstr ""
 
@@ -9380,16 +9544,17 @@ msgstr ""
 #: src/components/manage/CollectionManager.tsx:294
 #: src/components/manage/EditTypeModal.tsx:979
 #: src/components/manage/files/ConnectBucket.tsx:164
-#: src/components/manage/files/DeleteFiles.tsx:159
+#: src/components/manage/files/DeleteFiles.tsx:176
 #: src/components/manage/files/MoveFiles.tsx:149
-#: src/components/manage/sources/ChooseFolder.tsx:306
-#: src/components/manage/sources/ConnectServer.tsx:232
-#: src/components/manage/sources/ConnectServer.tsx:361
-#: src/components/manage/sources/CopyFiles.tsx:238
+#: src/components/manage/sources/ChooseFolder.tsx:333
+#: src/components/manage/sources/ConnectDrive.tsx:133
+#: src/components/manage/sources/ConnectServer.tsx:300
+#: src/components/manage/sources/ConnectServer.tsx:434
+#: src/components/manage/sources/CopyFiles.tsx:240
 #: src/components/manage/sources/ImportFile.tsx:199
 #: src/components/manage/sources/ImportFile.tsx:431
 #: src/components/manage/sources/ProposalEdit.tsx:254
-#: src/components/manage/sources/RemoveSource.tsx:345
+#: src/components/manage/sources/RemoveSource.tsx:337
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
 #: src/components/modals/EditAuthorModal.tsx:738
@@ -9832,7 +9997,7 @@ msgstr ""
 
 #: src/components/details/DetailsDialog.tsx:568
 #: src/components/ItemForm.tsx:1135
-#: src/components/manage/sources/CopyFiles.tsx:238
+#: src/components/manage/sources/CopyFiles.tsx:240
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
 #: src/components/people-lookup/PersonLookupDialog.tsx:389
@@ -10477,7 +10642,7 @@ msgid "No work of the library comes from a folder yet."
 msgstr ""
 
 #: src/components/FoldersPage.tsx:231
-#: src/components/manage/sources/ChooseFolder.tsx:133
+#: src/components/manage/sources/ChooseFolder.tsx:153
 msgid "All folders"
 msgstr ""
 
@@ -10533,8 +10698,8 @@ msgstr ""
 #: src/components/manage/QuickFiltersManager.tsx:115
 #: src/components/manage/sources/ImportRow.tsx:116
 #: src/components/manage/sources/ImportRow.tsx:120
-#: src/components/manage/sources/SourceRow.tsx:278
-#: src/components/manage/sources/SourceRow.tsx:282
+#: src/components/manage/sources/SourceRow.tsx:289
+#: src/components/manage/sources/SourceRow.tsx:293
 #: src/components/my-library/SavedBooksTab.tsx:296
 #: src/components/MyLibrary.tsx:1953
 #: src/components/translation/TranslationBibliographyPanel.tsx:775
@@ -10840,7 +11005,7 @@ msgstr ""
 #: src/components/form/FileFormats.tsx:239
 #: src/components/Manage.tsx:86
 #: src/components/manage/files/Totals.tsx:21
-#: src/components/manage/FilesManager.tsx:386
+#: src/components/manage/FilesManager.tsx:388
 msgid "Files"
 msgstr ""
 
@@ -11929,8 +12094,8 @@ msgstr ""
 #: src/components/item-view/ItemReadPanel.tsx:276
 #: src/components/manage/sources/ImportRow.tsx:34
 #: src/components/manage/sources/ProposalRow.tsx:44
-#: src/components/manage/sources/RemoveSource.tsx:390
-#: src/components/manage/sources/SourceRow.tsx:83
+#: src/components/manage/sources/RemoveSource.tsx:382
+#: src/components/manage/sources/SourceRow.tsx:87
 #: src/components/manage/sources/WhoseBooks.tsx:130
 #: src/setup/wizard/Apply.tsx:85
 #, js-format
@@ -13250,7 +13415,7 @@ msgid "Play"
 msgstr ""
 
 #: src/components/listen/PlayerControls.tsx:98
-#: src/components/manage/sources/SourceRow.tsx:246
+#: src/components/manage/sources/SourceRow.tsx:257
 msgid "Pause"
 msgstr ""
 
@@ -13267,8 +13432,8 @@ msgid "%1$s of %2$s"
 msgstr ""
 
 #: src/components/Manage.tsx:76
-#: src/components/manage/SourcesManager.tsx:440
-#: src/components/manage/SourcesManager.tsx:471
+#: src/components/manage/SourcesManager.tsx:450
+#: src/components/manage/SourcesManager.tsx:481
 msgid "Sources"
 msgstr ""
 
@@ -13643,7 +13808,7 @@ msgstr ""
 
 #: src/components/manage/ConnectAssistant.tsx:149
 #: src/components/manage/ConnectAssistant.tsx:377
-#: src/components/manage/files/PlacesForFiles.tsx:213
+#: src/components/manage/files/PlacesForFiles.tsx:297
 #: src/components/manage/LibrarySettings.tsx:263
 #: src/components/manage/useLibrarySettings.ts:275
 #: src/components/my-library/AccountTab.tsx:356
@@ -13953,42 +14118,46 @@ msgid "in the bucket"
 msgstr ""
 
 #: src/components/manage/doctor/doctorWords.ts:164
+msgid "in the Nextcloud"
+msgstr ""
+
+#: src/components/manage/doctor/doctorWords.ts:165
 msgid "in its source"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:172
+#: src/components/manage/doctor/doctorWords.ts:173
 msgid "a file without a name"
 msgstr ""
 
 #. translators: 1: name of a file, 2: years in that name, 3: years given at the item.
-#: src/components/manage/doctor/doctorWords.ts:181
+#: src/components/manage/doctor/doctorWords.ts:182
 #, js-format
 msgid "%1$s says %2$s, the item says %3$s"
 msgstr ""
 
 #. translators: 1: number of an issue, as "Vol. 2, No. 3", 2: titles of other issues.
-#: src/components/manage/doctor/doctorWords.ts:192
+#: src/components/manage/doctor/doctorWords.ts:193
 #, js-format
 msgid "%1$s, as %2$s"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:203
+#: src/components/manage/doctor/doctorWords.ts:204
 msgid "They have the same identifier"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:204
+#: src/components/manage/doctor/doctorWords.ts:205
 msgid "The same name"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:206
+#: src/components/manage/doctor/doctorWords.ts:207
 msgid "One is given as another name of the other"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:207
+#: src/components/manage/doctor/doctorWords.ts:208
 msgid "The initials fit the longer name"
 msgstr ""
 
-#: src/components/manage/doctor/doctorWords.ts:226
+#: src/components/manage/doctor/doctorWords.ts:227
 #: src/components/modals/merge/MergeChanges.tsx:108
 msgid "has an account here"
 msgstr ""
@@ -14276,7 +14445,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/files/ChooseFiles.tsx:112
-#: src/components/manage/files/WhereFilesGo.tsx:77
+#: src/components/manage/files/WhereFilesGo.tsx:81
 msgid "Move…"
 msgstr ""
 
@@ -14302,16 +14471,24 @@ msgstr ""
 msgid "In an S3 bucket"
 msgstr ""
 
-#: src/components/manage/files/ChoosePlace.tsx:14
+#: src/components/manage/files/ChoosePlace.tsx:10
+msgid "In a Nextcloud"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:15
 msgid "Files that everybody may read lie in an open folder, all others in a private one."
 msgstr ""
 
-#: src/components/manage/files/ChoosePlace.tsx:18
+#: src/components/manage/files/ChoosePlace.tsx:19
 msgid "In the account that is connected. Files that everybody may read can be opened there by anyone who has the link."
 msgstr ""
 
-#: src/components/manage/files/ChoosePlace.tsx:22
+#: src/components/manage/files/ChoosePlace.tsx:23
 msgid "With Amazon, Backblaze, Cloudflare or another provider, or on your own MinIO. The bucket stays private, and readers get every file through this site. The Library does not encrypt files there."
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:27
+msgid "In a folder that the Library makes there, on a Nextcloud or another WebDAV server. Readers get every file through this site. The Library does not encrypt files there."
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:70
@@ -14319,8 +14496,8 @@ msgid "Change the key of the bucket"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:71
-#: src/components/manage/files/PlacesForFiles.tsx:166
-#: src/components/manage/files/PlacesForFiles.tsx:224
+#: src/components/manage/files/PlacesForFiles.tsx:180
+#: src/components/manage/files/PlacesForFiles.tsx:312
 msgid "Connect a bucket"
 msgstr ""
 
@@ -14329,17 +14506,17 @@ msgid "Make a key with your provider that may list, read, write and delete in th
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:88
-#: src/components/manage/sources/ConnectServer.tsx:272
+#: src/components/manage/sources/ConnectServer.tsx:345
 msgid "Address of the storage"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:89
-#: src/components/manage/sources/ConnectServer.tsx:282
+#: src/components/manage/sources/ConnectServer.tsx:355
 msgid "As your provider gives it, for example s3.eu-central-1.amazonaws.com"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:99
-#: src/components/manage/sources/ConnectServer.tsx:320
+#: src/components/manage/sources/ConnectServer.tsx:393
 msgid "Bucket"
 msgstr ""
 
@@ -14356,22 +14533,22 @@ msgid "For a bucket that holds other things too. The Library touches nothing out
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:122
-#: src/components/manage/sources/ConnectServer.tsx:327
+#: src/components/manage/sources/ConnectServer.tsx:400
 msgid "Access key"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:131
-#: src/components/manage/sources/ConnectServer.tsx:336
+#: src/components/manage/sources/ConnectServer.tsx:409
 msgid "Secret key"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:138
-#: src/components/manage/sources/ConnectServer.tsx:342
+#: src/components/manage/sources/ConnectServer.tsx:415
 msgid "Region (optional)"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:139
-#: src/components/manage/sources/ConnectServer.tsx:343
+#: src/components/manage/sources/ConnectServer.tsx:416
 msgid "The Library finds it out by itself. Give it only if that fails."
 msgstr ""
 
@@ -14380,19 +14557,19 @@ msgid "Trying the bucket…"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:155
-#: src/components/manage/files/PlacesForFiles.tsx:199
+#: src/components/manage/files/PlacesForFiles.tsx:277
 msgid "Change the key"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:156
 #: src/components/manage/LibrarySettings.tsx:254
-#: src/components/manage/sources/ConnectServer.tsx:354
+#: src/components/manage/sources/ConnectServer.tsx:427
 #: src/components/my-library/ReadingAppsTab.tsx:288
 msgid "Connect"
 msgstr ""
 
 #. translators: 1: number of files, 2: their size, as in "3 MB".
-#: src/components/manage/files/DeleteFiles.tsx:22
+#: src/components/manage/files/DeleteFiles.tsx:25
 #, js-format
 msgid "%1$s file on the server, %2$s, is deleted at once and cannot be brought back."
 msgid_plural "%1$s files on the server, %2$s, are deleted at once and cannot be brought back."
@@ -14400,7 +14577,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: their size, as in "3 MB".
-#: src/components/manage/files/DeleteFiles.tsx:36
+#: src/components/manage/files/DeleteFiles.tsx:39
 #, js-format
 msgid "%1$s file in the S3 bucket, %2$s, is deleted at once and cannot be brought back."
 msgid_plural "%1$s files in the S3 bucket, %2$s, are deleted at once and cannot be brought back."
@@ -14408,7 +14585,15 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: their size, as in "3 MB".
-#: src/components/manage/files/DeleteFiles.tsx:50
+#: src/components/manage/files/DeleteFiles.tsx:53
+#, js-format
+msgid "%1$s file in the Nextcloud, %2$s, is deleted there. A Nextcloud keeps it among its deleted files for a while; another WebDAV server may not."
+msgid_plural "%1$s files in the Nextcloud, %2$s, are deleted there. A Nextcloud keeps them among its deleted files for a while; another WebDAV server may not."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/DeleteFiles.tsx:67
 #, js-format
 msgid "%1$s file in Google Drive, %2$s, goes to the bin there. Google empties the bin after 30 days, and until then you can bring the file back in Google Drive."
 msgid_plural "%1$s files in Google Drive, %2$s, go to the bin there. Google empties the bin after 30 days, and until then you can bring the files back in Google Drive."
@@ -14416,7 +14601,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/DeleteFiles.tsx:64
+#: src/components/manage/files/DeleteFiles.tsx:81
 #, js-format
 msgid "%s of them was removed from an item. It can no longer be put back there."
 msgid_plural "%s of them were removed from items. They can no longer be put back there."
@@ -14424,23 +14609,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/DeleteFiles.tsx:114
+#: src/components/manage/files/DeleteFiles.tsx:131
 #, js-format
 msgid "Delete %s file for good?"
 msgid_plural "Delete %s files for good?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/files/DeleteFiles.tsx:129
+#: src/components/manage/files/DeleteFiles.tsx:146
 msgid "Before a file goes, the Library looks once more whether anything uses it. A file that is used stays."
 msgstr ""
 
-#: src/components/manage/files/DeleteFiles.tsx:134
+#: src/components/manage/files/DeleteFiles.tsx:151
 msgid "Files to delete"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/DeleteFiles.tsx:149
+#: src/components/manage/files/DeleteFiles.tsx:166
 #, js-format
 msgid "Delete %s file"
 msgid_plural "Delete %s files"
@@ -14499,112 +14684,116 @@ msgid "S3 bucket"
 msgstr ""
 
 #: src/components/manage/files/fileWords.ts:12
+msgid "Nextcloud"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:13
 msgid "Media library of the site"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:17
+#: src/components/manage/files/fileWords.ts:18
 msgid "All files"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:18
+#: src/components/manage/files/fileWords.ts:19
 msgctxt "files that something in the Library uses"
 msgid "Used"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:19
+#: src/components/manage/files/fileWords.ts:20
 msgctxt "files that nothing in the Library uses"
 msgid "Not used"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:20
+#: src/components/manage/files/fileWords.ts:21
 msgid "In the trash"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:21
+#: src/components/manage/files/fileWords.ts:22
 msgctxt "files that are no longer where they should be"
 msgid "Missing"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:22
+#: src/components/manage/files/fileWords.ts:23
 msgid "Working files"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:23
+#: src/components/manage/files/fileWords.ts:24
 msgctxt "files that were taken off the list of unused files"
 msgid "Off the list"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:28
+#: src/components/manage/files/fileWords.ts:29
 msgctxt "files"
 msgid "Deleted"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:35
+#: src/components/manage/files/fileWords.ts:36
 msgid "An item, an author or a course needs these files, or they are kept to go back to."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:39
+#: src/components/manage/files/fileWords.ts:40
 msgid "Nothing in the Library uses these files. They stay until somebody deletes them."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:43
+#: src/components/manage/files/fileWords.ts:44
 msgid "These files were removed from an item. When their time in the trash is over, they can be deleted here."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:47
+#: src/components/manage/files/fileWords.ts:48
 msgid "Something in the Library uses these files, and they are no longer where they were."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:51
+#: src/components/manage/files/fileWords.ts:52
 msgid "The Library makes these files for its own use and clears them up by itself."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:55
+#: src/components/manage/files/fileWords.ts:56
 msgid "Nothing in the Library uses these files in Google Drive, and somebody took them off the list. They stay where they are."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:59
+#: src/components/manage/files/fileWords.ts:60
 msgid "Files that were deleted here in the last 90 days. Those from Google Drive stay in the bin there for 30 days."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:67
+#: src/components/manage/files/fileWords.ts:68
 msgid "No files."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:68
+#: src/components/manage/files/fileWords.ts:69
 msgid "No file is used."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:69
+#: src/components/manage/files/fileWords.ts:70
 msgid "Every file is used."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:70
+#: src/components/manage/files/fileWords.ts:71
 msgid "The trash is empty."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:71
+#: src/components/manage/files/fileWords.ts:72
 msgid "No file is missing."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:72
+#: src/components/manage/files/fileWords.ts:73
 msgid "No working files."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:73
+#: src/components/manage/files/fileWords.ts:74
 msgid "No file was taken off the list."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:74
+#: src/components/manage/files/fileWords.ts:75
 msgid "No file was deleted in the last 90 days."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:79
+#: src/components/manage/files/fileWords.ts:80
 msgid "Largest first"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:87
+#: src/components/manage/files/fileWords.ts:88
 #, js-format
 msgid "%s file"
 msgid_plural "%s files"
@@ -14612,124 +14801,124 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:107
+#: src/components/manage/files/fileWords.ts:108
 #, js-format
 msgid "Looking through the files: %s so far."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:110
+#: src/components/manage/files/fileWords.ts:111
 msgid "Looking through the files…"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:112
+#: src/components/manage/files/fileWords.ts:113
 msgid "The files have not been looked through yet."
 msgstr ""
 
 #. translators: %s: date and time.
-#: src/components/manage/files/fileWords.ts:115
+#: src/components/manage/files/fileWords.ts:116
 #, js-format
 msgid "Looked through on %s. This happens every day."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:124
+#: src/components/manage/files/fileWords.ts:125
 msgctxt "what a file is for"
 msgid "cover"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:126
+#: src/components/manage/files/fileWords.ts:127
 msgctxt "what a file is for"
 msgid "photo"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:128
+#: src/components/manage/files/fileWords.ts:129
 msgctxt "what a file is for"
 msgid "subtitles kept"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:130
+#: src/components/manage/files/fileWords.ts:131
 msgctxt "what a file is for"
 msgid "earlier cover"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:132
+#: src/components/manage/files/fileWords.ts:133
 msgctxt "what a file is for"
 msgid "replaced by a converted file"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:134
+#: src/components/manage/files/fileWords.ts:135
 msgctxt "what a file is for"
 msgid "in the trash"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:136
+#: src/components/manage/files/fileWords.ts:137
 msgctxt "what a file is for"
 msgid "removed"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:138
+#: src/components/manage/files/fileWords.ts:139
 msgctxt "what a file is for"
 msgid "uploaded and never saved"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:140
+#: src/components/manage/files/fileWords.ts:141
 msgctxt "what a file is for"
 msgid "mentioned"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:149
+#: src/components/manage/files/fileWords.ts:150
 msgid "An item without a title"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:150
+#: src/components/manage/files/fileWords.ts:151
 msgid "An author"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:151
+#: src/components/manage/files/fileWords.ts:152
 msgid "A course"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:152
+#: src/components/manage/files/fileWords.ts:153
 msgid "The Library"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:157
+#: src/components/manage/files/fileWords.ts:158
 msgid "This file is being moved."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:159
+#: src/components/manage/files/fileWords.ts:160
 msgid "This file is being deleted."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:160
+#: src/components/manage/files/fileWords.ts:161
 msgid "This file is gone."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:162
+#: src/components/manage/files/fileWords.ts:163
 msgid "This file is in the bin of Google Drive, which empties itself."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:169
+#: src/components/manage/files/fileWords.ts:170
 msgid "Too new to say whether it is used."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:170
+#: src/components/manage/files/fileWords.ts:171
 msgid "Nothing uses it."
 msgstr ""
 
 #. translators: 1: date, 2: name of a person.
-#: src/components/manage/files/fileWords.ts:179
+#: src/components/manage/files/fileWords.ts:180
 #, js-format
 msgid "Deleted on %1$s by %2$s."
 msgstr ""
 
 #. translators: %s: date.
-#: src/components/manage/files/fileWords.ts:185
+#: src/components/manage/files/fileWords.ts:186
 #, js-format
 msgid "Deleted on %s."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:195
+#: src/components/manage/files/fileWords.ts:196
 #, js-format
 msgid "Looking whether anything uses the file: %s to delete."
 msgid_plural "Looking whether anything uses the files: %s to delete."
@@ -14737,13 +14926,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:206
+#: src/components/manage/files/fileWords.ts:207
 #, js-format
 msgid "Deleting files, %s to go."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:212
+#: src/components/manage/files/fileWords.ts:213
 #, js-format
 msgid "%s file was deleted."
 msgid_plural "%s files were deleted."
@@ -14751,25 +14940,31 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:223
+#: src/components/manage/files/fileWords.ts:224
 #, js-format
 msgid "Moving files to this server, %s to go."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:225
+#: src/components/manage/files/fileWords.ts:226
 #, js-format
 msgid "Moving files to Google Drive, %s to go."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:227
+#: src/components/manage/files/fileWords.ts:228
 #, js-format
 msgid "Moving files to the S3 bucket, %s to go."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:234
+#: src/components/manage/files/fileWords.ts:230
+#, js-format
+msgid "Moving files to the Nextcloud, %s to go."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:237
 #, js-format
 msgid "%s file was moved. The original is under “Not used”."
 msgid_plural "%s files were moved. The originals are under “Not used”."
@@ -14777,7 +14972,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: a sentence that says why they were not deleted or moved.
-#: src/components/manage/files/fileWords.ts:250
+#: src/components/manage/files/fileWords.ts:253
 #, js-format
 msgid "%1$s file stayed. %2$s"
 msgid_plural "%1$s files stayed. %2$s"
@@ -14817,78 +15012,120 @@ msgstr ""
 msgid "Files to move"
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:21
+#: src/components/manage/files/PlacesForFiles.tsx:25
 msgid "New files are stored on this server."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:22
+#: src/components/manage/files/PlacesForFiles.tsx:26
 msgid "New files are stored in Google Drive."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:23
+#: src/components/manage/files/PlacesForFiles.tsx:27
 msgid "New files are stored in the S3 bucket."
 msgstr ""
 
+#: src/components/manage/files/PlacesForFiles.tsx:28
+msgid "New files are stored in the Nextcloud."
+msgstr ""
+
 #. translators: 1: folder, 2: name of an S3 bucket, 3: address of the storage.
-#: src/components/manage/files/PlacesForFiles.tsx:31
-#: src/components/manage/sources/sourceWords.ts:81
+#: src/components/manage/files/PlacesForFiles.tsx:36
+#: src/components/manage/sources/sourceWords.ts:84
 #, js-format
 msgid "%1$s in the bucket %2$s on %3$s"
 msgstr ""
 
 #. translators: 1: name of an S3 bucket, 2: address of the storage.
-#: src/components/manage/files/PlacesForFiles.tsx:38
-#: src/components/manage/sources/sourceWords.ts:88
+#: src/components/manage/files/PlacesForFiles.tsx:43
+#: src/components/manage/sources/sourceWords.ts:91
 #, js-format
 msgid "The whole bucket %1$s on %2$s"
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:158
+#. translators: 1: folder, 2: address of a Nextcloud, 3: user name there.
+#. translators: 1: folder, 2: address of a server, 3: name of an account there.
+#: src/components/manage/files/PlacesForFiles.tsx:56
+#: src/components/manage/sources/sourceWords.ts:105
+#, js-format
+msgid "%1$s on %2$s, as %3$s"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:131
+msgid "The Nextcloud"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:181
+#: src/components/manage/files/PlacesForFiles.tsx:313
+#: src/components/manage/sources/ConnectServer.tsx:60
+#: src/components/manage/SourcesManager.tsx:430
+#: src/components/manage/SourcesManager.tsx:489
+msgid "Connect a Nextcloud"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:211
+msgid "The Nextcloud is connected."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:228
 msgid "The key is changed."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:159
+#: src/components/manage/files/PlacesForFiles.tsx:229
 msgid "The bucket is connected."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:183
+#: src/components/manage/files/PlacesForFiles.tsx:252
 msgid "The bucket can be disconnected when no files are left in it."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:209
+#: src/components/manage/files/PlacesForFiles.tsx:256
+msgid "The Nextcloud can be disconnected when no files are left in it."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:278
+#: src/components/manage/sources/SourceRow.tsx:213
+#: src/components/manage/sources/SourceRow.tsx:217
+msgid "Connect again"
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:289
 msgid "The bucket is disconnected."
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:256
+#: src/components/manage/files/PlacesForFiles.tsx:293
+msgid "The Nextcloud is disconnected."
+msgstr ""
+
+#: src/components/manage/files/PlacesForFiles.tsx:347
 msgid "New files go here"
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:272
+#: src/components/manage/files/PlacesForFiles.tsx:363
 msgid "Put new files here"
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:284
+#: src/components/manage/files/PlacesForFiles.tsx:375
 msgid "Connect Google Drive"
 msgstr ""
 
-#: src/components/manage/files/PlacesForFiles.tsx:298
+#: src/components/manage/files/PlacesForFiles.tsx:389
 msgid "Covers, photographs and subtitles are always kept on this server."
 msgstr ""
 
 #. translators: %d: size of a file in megabytes.
-#: src/components/manage/files/PlacesForFiles.tsx:307
+#: src/components/manage/files/PlacesForFiles.tsx:398
 #, js-format
 msgid "Files over %d MB go from the browser straight to Google Drive."
 msgstr ""
 
 #: src/components/manage/files/RunProgress.tsx:36
-#: src/components/manage/sources/SourceRow.tsx:237
+#: src/components/manage/sources/SourceRow.tsx:248
 #: src/components/people-lookup/PeopleLookupPanel.tsx:151
 msgid "Stop"
 msgstr ""
 
 #: src/components/manage/files/StorageSettings.tsx:25
-#: src/components/manage/files/WhereFilesGo.tsx:116
+#: src/components/manage/files/WhereFilesGo.tsx:120
 msgid "Where new files are stored"
 msgstr ""
 
@@ -14909,7 +15146,7 @@ msgid "Stored files and their size, by place"
 msgstr ""
 
 #: src/components/manage/files/Totals.tsx:20
-#: src/components/manage/FilesManager.tsx:498
+#: src/components/manage/FilesManager.tsx:500
 msgid "Place"
 msgstr ""
 
@@ -14946,15 +15183,19 @@ msgstr ""
 msgid "New files should go to the S3 bucket, which cannot be used at the moment. They are stored on this server instead."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:51
+#: src/components/manage/files/WhereFilesGo.tsx:28
+msgid "New files should go to the Nextcloud, which cannot be used at the moment. They are stored on this server instead."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:55
 msgid "Files that are already stored"
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:54
+#: src/components/manage/files/WhereFilesGo.tsx:58
 msgid "They stay where they are until you move them. To move only some, choose them in the list under “Used”."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:108
+#: src/components/manage/files/WhereFilesGo.tsx:112
 msgid "Back to the files"
 msgstr ""
 
@@ -14966,30 +15207,30 @@ msgstr ""
 msgid "The file is on the list again."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:356
-#: src/components/manage/FilesManager.tsx:534
+#: src/components/manage/FilesManager.tsx:358
+#: src/components/manage/FilesManager.tsx:536
 #: src/components/manage/sources/LinkedFiles.tsx:256
 msgid "Loading files…"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:388
+#: src/components/manage/FilesManager.tsx:390
 msgid "Every file that the Library keeps, where it is stored and what uses it. Nothing is deleted unless you delete it here."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:401
+#: src/components/manage/FilesManager.tsx:403
 msgid "Look through the files"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:402
+#: src/components/manage/FilesManager.tsx:404
 msgid "Look again"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:427
+#: src/components/manage/FilesManager.tsx:429
 msgctxt "where new files are stored"
 msgid "Change"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:456
+#: src/components/manage/FilesManager.tsx:458
 #: src/components/manage/sources/ReviewList.tsx:437
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
@@ -14998,23 +15239,23 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:482
+#: src/components/manage/FilesManager.tsx:484
 msgid "Search files and titles"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:483
+#: src/components/manage/FilesManager.tsx:485
 msgid "File or title"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:504
+#: src/components/manage/FilesManager.tsx:506
 msgid "Every place"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:515
+#: src/components/manage/FilesManager.tsx:517
 msgid "Order"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:547
+#: src/components/manage/FilesManager.tsx:549
 msgid "Nothing here matches."
 msgstr ""
 
@@ -17496,43 +17737,43 @@ msgstr ""
 msgid "%1$s, for %2$s:"
 msgstr ""
 
-#: src/components/manage/sources/ChooseFolder.tsx:116
+#: src/components/manage/sources/ChooseFolder.tsx:135
 msgid "Open the folder that holds your books, with everything below it. The Library reads the files where they are and changes nothing in the folder."
 msgstr ""
 
-#: src/components/manage/sources/ChooseFolder.tsx:124
+#: src/components/manage/sources/ChooseFolder.tsx:144
 msgid "Folders above"
 msgstr ""
 
-#: src/components/manage/sources/ChooseFolder.tsx:179
+#: src/components/manage/sources/ChooseFolder.tsx:199
 msgid "Cannot be opened now"
 msgstr ""
 
-#: src/components/manage/sources/ChooseFolder.tsx:190
+#: src/components/manage/sources/ChooseFolder.tsx:210
 msgid "Opening the folder…"
 msgstr ""
 
-#: src/components/manage/sources/ChooseFolder.tsx:195
+#: src/components/manage/sources/ChooseFolder.tsx:215
 msgid "No folders inside this one."
 msgstr ""
 
 #. translators: %s: number of folders.
-#: src/components/manage/sources/ChooseFolder.tsx:230
+#: src/components/manage/sources/ChooseFolder.tsx:250
 #, js-format
 msgid "Only the first %s folders are shown."
 msgstr ""
 
 #. translators: 1: folder name, 2: a sentence with the reason.
-#: src/components/manage/sources/ChooseFolder.tsx:254
+#: src/components/manage/sources/ChooseFolder.tsx:274
 #, js-format
 msgid "%1$s cannot be added. %2$s"
 msgstr ""
 
-#: src/components/manage/sources/ChooseFolder.tsx:297
+#: src/components/manage/sources/ChooseFolder.tsx:324
 msgid "Adding…"
 msgstr ""
 
-#: src/components/manage/sources/ChooseFolder.tsx:298
+#: src/components/manage/sources/ChooseFolder.tsx:325
 msgid "Add this folder and scan it"
 msgstr ""
 
@@ -17550,104 +17791,149 @@ msgstr ""
 msgid "Copy the line"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:36
-#: src/components/manage/SourcesManager.tsx:422
-#: src/components/manage/SourcesManager.tsx:479
-msgid "Connect a Nextcloud"
+#. translators: %s: email address of a Google account.
+#: src/components/manage/sources/ConnectDrive.tsx:82
+#, js-format
+msgid "Choose a folder in the Google Drive of %s"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:37
+#: src/components/manage/sources/ConnectDrive.tsx:85
+msgid "Books that lie there as files are read. Documents that were written in Google Docs, and shortcuts to files elsewhere, are left out."
+msgstr ""
+
+#: src/components/manage/sources/ConnectDrive.tsx:89
+msgid "My Drive"
+msgstr ""
+
+#: src/components/manage/sources/ConnectDrive.tsx:108
+#: src/components/manage/SourcesManager.tsx:429
+#: src/components/manage/SourcesManager.tsx:491
+msgid "Use Google Drive"
+msgstr ""
+
+#: src/components/manage/sources/ConnectDrive.tsx:115
+msgid "Asking Google…"
+msgstr ""
+
+#: src/components/manage/sources/ConnectDrive.tsx:120
+#: src/components/manage/sources/SourceRow.tsx:222
+msgid "Open the settings for Google"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:61
+#: src/components/manage/SourcesManager.tsx:431
 msgid "Connect a WebDAV server"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:38
-#: src/components/manage/SourcesManager.tsx:421
-#: src/components/manage/SourcesManager.tsx:480
+#: src/components/manage/sources/ConnectServer.tsx:62
+#: src/components/manage/SourcesManager.tsx:428
+#: src/components/manage/SourcesManager.tsx:490
 #: src/setup/wizard/Done.tsx:37
 msgid "Connect S3 storage"
 msgstr ""
 
-#. translators: %s: name of a bucket in S3 storage.
-#: src/components/manage/sources/ConnectServer.tsx:170
-#, js-format
-msgid "Choose a folder in the bucket %s"
-msgstr ""
-
 #. translators: %s: address of a server, such as cloud.example.org.
-#: src/components/manage/sources/ConnectServer.tsx:175
+#: src/components/manage/sources/ConnectServer.tsx:209
+#: src/components/manage/sources/ConnectServer.tsx:241
 #, js-format
 msgid "Choose a folder on %s"
 msgstr ""
 
+#: src/components/manage/sources/ConnectServer.tsx:213
+msgid "The Library makes a folder of its own, “Carlina Library”, in the one that you choose. It writes and deletes nothing outside that."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:217
+msgid "Use this folder"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:218
+msgid "Trying the folder…"
+msgstr ""
+
+#. translators: %s: name of a bucket in S3 storage.
+#: src/components/manage/sources/ConnectServer.tsx:236
+#, js-format
+msgid "Choose a folder in the bucket %s"
+msgstr ""
+
 #. translators: %s: name of a source.
-#: src/components/manage/sources/ConnectServer.tsx:199
+#: src/components/manage/sources/ConnectServer.tsx:265
 #, js-format
 msgid "Connect %s again"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:217
+#: src/components/manage/sources/ConnectServer.tsx:269
+msgid "Connect the Nextcloud again"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:285
 msgid "Open your Nextcloud, log in and allow access. Then come back: this page goes on by itself."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:229
+#: src/components/manage/sources/ConnectServer.tsx:297
 msgid "Open the Nextcloud"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:236
+#: src/components/manage/sources/ConnectServer.tsx:304
 msgid "Waiting for access to be allowed…"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:244
+#: src/components/manage/sources/ConnectServer.tsx:312
+msgid "The Library keeps new files there, in a folder of its own. An account that is only for the Library is safest: the site then has access to nothing else of yours."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:317
 msgid "The Library reads the books where they are and changes nothing there. A key that may only list the bucket and read its files is enough."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:248
+#: src/components/manage/sources/ConnectServer.tsx:321
 msgid "The Library reads the books where they are and changes nothing there. It can open whatever the account can open that allows the access."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:255
+#: src/components/manage/sources/ConnectServer.tsx:328
 msgid "Access was not allowed in time. Connect once more."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:270
+#: src/components/manage/sources/ConnectServer.tsx:343
 msgid "Address of the Nextcloud"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:271
+#: src/components/manage/sources/ConnectServer.tsx:344
 msgid "WebDAV address"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:277
+#: src/components/manage/sources/ConnectServer.tsx:350
 msgid "For example cloud.example.org"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:278
+#: src/components/manage/sources/ConnectServer.tsx:351
 msgid "The full address of the folder that the server gives you for WebDAV"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:296
+#: src/components/manage/sources/ConnectServer.tsx:369
 #: src/components/my-library/ReadingAppsTab.tsx:222
 #: src/components/people/AddPerson.tsx:111
 msgid "User name"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:305
+#: src/components/manage/sources/ConnectServer.tsx:378
 msgid "Password or app password"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:306
+#: src/components/manage/sources/ConnectServer.tsx:379
 msgid "If the server can make app passwords, make one for the Library."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:353
+#: src/components/manage/sources/ConnectServer.tsx:426
 msgid "Connecting…"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:378
+#: src/components/manage/sources/ConnectServer.tsx:451
 msgid "Connect another WebDAV server instead"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:379
+#: src/components/manage/sources/ConnectServer.tsx:452
 msgid "Connect a Nextcloud instead"
 msgstr ""
 
@@ -17676,17 +17962,21 @@ msgid "The copies go to the S3 bucket, as uploads do."
 msgstr ""
 
 #: src/components/manage/sources/CopyFiles.tsx:37
+msgid "The copies go to the Nextcloud, as uploads do."
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:39
 msgid "The copies go to the server of this site."
 msgstr ""
 
 #. translators: %s: room on a disk, such as 75 GB.
-#: src/components/manage/sources/CopyFiles.tsx:40
+#: src/components/manage/sources/CopyFiles.tsx:42
 #, js-format
 msgid "The copies go to the server of this site, where %s are free."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/CopyFiles.tsx:54
+#: src/components/manage/sources/CopyFiles.tsx:56
 #, js-format
 msgid "The size of %s of them is not known."
 msgid_plural "The sizes of %s of them are not known."
@@ -17694,7 +17984,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/CopyFiles.tsx:68
+#: src/components/manage/sources/CopyFiles.tsx:70
 #, js-format
 msgid "%s file from here is in the Library already."
 msgid_plural "%s files from here are in the Library already."
@@ -17702,7 +17992,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of drafts.
-#: src/components/manage/sources/CopyFiles.tsx:81
+#: src/components/manage/sources/CopyFiles.tsx:83
 #, js-format
 msgid "%s draft that nobody has edited is left out, and so can still be taken back."
 msgid_plural "%s drafts that nobody has edited are left out, and so can still be taken back."
@@ -17710,7 +18000,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/CopyFiles.tsx:94
+#: src/components/manage/sources/CopyFiles.tsx:96
 #, js-format
 msgid "%s file has changed and is left out until somebody accepts it."
 msgid_plural "%s files have changed and are left out until somebody accepts them."
@@ -17718,7 +18008,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: a sentence that says why they were not copied.
-#: src/components/manage/sources/CopyFiles.tsx:107
+#: src/components/manage/sources/CopyFiles.tsx:109
 #, js-format
 msgid "%1$s file could not be copied last time. %2$s"
 msgid_plural "%1$s files could not be copied last time. %2$s"
@@ -17726,26 +18016,26 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/CopyFiles.tsx:180
+#: src/components/manage/sources/CopyFiles.tsx:182
 #, js-format
 msgid "Copy the files of %s into the Library?"
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:186
+#: src/components/manage/sources/CopyFiles.tsx:188
 msgid "The items then keep their files when this source is removed or cannot be reached. The files here stay where they are."
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:192
+#: src/components/manage/sources/CopyFiles.tsx:194
 msgid "Looking at the files…"
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:197
+#: src/components/manage/sources/CopyFiles.tsx:199
 msgid "There is nothing to copy now."
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:229
-#: src/components/manage/sources/SourceRow.tsx:267
-#: src/components/manage/sources/SourceRow.tsx:271
+#: src/components/manage/sources/CopyFiles.tsx:231
+#: src/components/manage/sources/SourceRow.tsx:278
+#: src/components/manage/sources/SourceRow.tsx:282
 msgid "Copy the files"
 msgstr ""
 
@@ -17764,7 +18054,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/sources/ImportFile.tsx:160
-#: src/components/manage/SourcesManager.tsx:481
+#: src/components/manage/SourcesManager.tsx:492
 msgid "Import a list of books"
 msgstr ""
 
@@ -17864,14 +18154,14 @@ msgstr[1] ""
 
 #: src/components/manage/sources/ImportRow.tsx:81
 #: src/components/manage/sources/ImportRow.tsx:85
-#: src/components/manage/sources/RemoveSource.tsx:391
-#: src/components/manage/sources/RemoveSource.tsx:397
+#: src/components/manage/sources/RemoveSource.tsx:383
+#: src/components/manage/sources/RemoveSource.tsx:389
 msgid "Carry on"
 msgstr ""
 
 #. translators: %s: number of works.
 #: src/components/manage/sources/ImportRow.tsx:101
-#: src/components/manage/sources/SourceRow.tsx:227
+#: src/components/manage/sources/SourceRow.tsx:238
 #, js-format
 msgid "Review %s work"
 msgid_plural "Review %s works"
@@ -18043,8 +18333,8 @@ msgid "No file is gone or changed."
 msgstr ""
 
 #: src/components/manage/sources/PrepareSite.tsx:49
-#: src/components/manage/SourcesManager.tsx:397
-#: src/components/manage/SourcesManager.tsx:478
+#: src/components/manage/SourcesManager.tsx:402
+#: src/components/manage/SourcesManager.tsx:488
 msgid "Add a folder"
 msgstr ""
 
@@ -18495,19 +18785,19 @@ msgid "The app password that %s gave the Library is withdrawn, unless another so
 msgstr ""
 
 #. translators: %s: address of S3 storage.
-#: src/components/manage/sources/RemoveSource.tsx:27
+#: src/components/manage/sources/RemoveSource.tsx:29
 #, js-format
 msgid "The Library forgets its key for %s."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/RemoveSource.tsx:32
+#: src/components/manage/sources/RemoveSource.tsx:34
 #, js-format
 msgid "The Library forgets its password for %s."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/RemoveSource.tsx:44
+#: src/components/manage/sources/RemoveSource.tsx:46
 #, js-format
 msgid "%s work that has not been added leaves the review."
 msgid_plural "%s works that have not been added leave the review."
@@ -18515,7 +18805,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/RemoveSource.tsx:59
+#: src/components/manage/sources/RemoveSource.tsx:61
 #, js-format
 msgid "%s work that was added stays as it is. It can no longer be taken back from the review."
 msgid_plural "%s works that were added stay as they are. They can no longer be taken back from the review."
@@ -18523,7 +18813,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of drafts.
-#: src/components/manage/sources/RemoveSource.tsx:74
+#: src/components/manage/sources/RemoveSource.tsx:76
 #, js-format
 msgid "%s draft from here that nobody has edited is deleted."
 msgid_plural "%s drafts from here that nobody has edited are deleted."
@@ -18531,7 +18821,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of items.
-#: src/components/manage/sources/RemoveSource.tsx:87
+#: src/components/manage/sources/RemoveSource.tsx:89
 #, js-format
 msgid "%s published item reads its file from here. It stays in the Library, without the file."
 msgid_plural "%s published items read their files from here. They stay in the Library, without their files."
@@ -18539,76 +18829,70 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of items that are private, or drafts somebody has edited.
-#: src/components/manage/sources/RemoveSource.tsx:100
+#: src/components/manage/sources/RemoveSource.tsx:102
 #, js-format
 msgid "%s private item or edited draft reads its file from here. It stays, without the file."
 msgid_plural "%s private items or edited drafts read their files from here. They stay, without their files."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/RemoveSource.tsx:172
+#: src/components/manage/sources/RemoveSource.tsx:174
 msgid "This is not the name of the source."
 msgstr ""
 
-#. translators: %s: address of a Nextcloud.
-#: src/components/manage/sources/RemoveSource.tsx:185
-#, js-format
-msgid "%s did not confirm that the app password is withdrawn. Delete it there, in the security settings of the account."
-msgstr ""
-
 #. translators: %s: name of a source.
-#: src/components/manage/sources/RemoveSource.tsx:221
+#: src/components/manage/sources/RemoveSource.tsx:213
 #, js-format
 msgid "Remove %s?"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:228
+#: src/components/manage/sources/RemoveSource.tsx:220
 msgid "The list leaves the sources. Nothing in the catalogue changes."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:232
+#: src/components/manage/sources/RemoveSource.tsx:224
 msgid "The Library stops reading this source and forgets what it found there. The files stay where they are."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:238
+#: src/components/manage/sources/RemoveSource.tsx:230
 msgid "Looking at what came from here…"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:250
+#: src/components/manage/sources/RemoveSource.tsx:242
 msgid "If you add the same folder again later, the review offers its files for the items that stayed."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:257
+#: src/components/manage/sources/RemoveSource.tsx:249
 msgid "The files are being copied into the Library now. Removing the source ends that."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:261
+#: src/components/manage/sources/RemoveSource.tsx:253
 msgid "To keep the files, copy them into the Library first and remove the source afterwards."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:273
+#: src/components/manage/sources/RemoveSource.tsx:265
 msgid "Copy the files first"
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/RemoveSource.tsx:293
+#: src/components/manage/sources/RemoveSource.tsx:285
 #, js-format
 msgid "To confirm, type the name of the source: %s"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:336
+#: src/components/manage/sources/RemoveSource.tsx:328
 msgid "Remove this list"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:337
+#: src/components/manage/sources/RemoveSource.tsx:329
 msgid "Remove this source"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:377
+#: src/components/manage/sources/RemoveSource.tsx:369
 msgid "Stopped before everything was removed."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:378
+#: src/components/manage/sources/RemoveSource.tsx:370
 msgid "Being removed. This goes on when you leave the page."
 msgstr ""
 
@@ -18798,149 +19082,150 @@ msgstr ""
 msgid "Put together"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:87
+#: src/components/manage/sources/SourceRow.tsx:91
 msgid "Look up missing details online"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:88
+#: src/components/manage/sources/SourceRow.tsx:92
 msgid "Scan automatically"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:130
 #: src/components/manage/sources/SourceRow.tsx:134
-#: src/components/manage/SourcesManager.tsx:250
+#: src/components/manage/sources/SourceRow.tsx:138
+#: src/components/manage/SourcesManager.tsx:255
 msgid "They are gone"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:142
-#: src/components/manage/sources/SourceRow.tsx:144
+#: src/components/manage/sources/SourceRow.tsx:146
+#: src/components/manage/sources/SourceRow.tsx:148
 msgid "See these files"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:160
+#: src/components/manage/sources/SourceRow.tsx:164
 msgid "Never"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:161
+#: src/components/manage/sources/SourceRow.tsx:165
 msgid "Every day"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:162
+#: src/components/manage/sources/SourceRow.tsx:166
 msgid "Every week"
 msgstr ""
 
 #. translators: %s: date and time.
-#: src/components/manage/sources/SourceRow.tsx:168
+#: src/components/manage/sources/SourceRow.tsx:172
 #, js-format
 msgid "Next on %s"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:196
+#: src/components/manage/sources/SourceRow.tsx:200
 msgid "Only the DOI or ISBN of a work is sent: to doi.org, Open Library and, if this site uses it, Google Books."
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:209
-#: src/components/manage/sources/SourceRow.tsx:213
-msgid "Connect again"
-msgstr ""
-
-#: src/components/manage/sources/SourceRow.tsx:241
+#: src/components/manage/sources/SourceRow.tsx:252
 msgid "Scan now"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:249
+#: src/components/manage/sources/SourceRow.tsx:260
 msgid "Resume"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:255
-#: src/components/manage/sources/SourceRow.tsx:259
+#: src/components/manage/sources/SourceRow.tsx:266
+#: src/components/manage/sources/SourceRow.tsx:270
 msgid "Stop copying"
 msgstr ""
 
 #. translators: %s: name of a file.
-#: src/components/manage/sources/sourceWords.ts:67
+#: src/components/manage/sources/sourceWords.ts:70
 #, js-format
 msgid "A list of books: %s"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:70
+#: src/components/manage/sources/sourceWords.ts:73
 msgid "Its settings cannot be read."
 msgstr ""
 
 #. translators: %s: folder on the server, such as books/fiction.
-#: src/components/manage/sources/sourceWords.ts:74
+#: src/components/manage/sources/sourceWords.ts:77
 #, js-format
 msgid "%s on this server"
 msgstr ""
 
-#. translators: 1: folder, 2: address of a server, 3: name of an account there.
-#: src/components/manage/sources/sourceWords.ts:95
+#. translators: 1: folder, 2: email address of a Google account.
+#: src/components/manage/sources/sourceWords.ts:98
 #, js-format
-msgid "%1$s on %2$s, as %3$s"
+msgid "%1$s in the Google Drive of %2$s"
 msgstr ""
 
 #. translators: 1: address of a server, 2: name of an account there.
-#: src/components/manage/sources/sourceWords.ts:102
+#: src/components/manage/sources/sourceWords.ts:112
 #, js-format
 msgid "All files on %1$s, as %2$s"
 msgstr ""
 
+#. translators: %s: email address of a Google account.
+#: src/components/manage/sources/sourceWords.ts:148
+#, js-format
+msgid "The Library cannot look into the Google Drive of %s. Connect that account again in the settings, then scan again."
+msgstr ""
+
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:138
+#: src/components/manage/sources/sourceWords.ts:157
 #, js-format
 msgid "%s no longer lets the Library in. Connect it again."
 msgstr ""
 
 #. translators: %s: address of S3 storage.
-#: src/components/manage/sources/sourceWords.ts:144
+#: src/components/manage/sources/sourceWords.ts:163
 #, js-format
 msgid "The Library can no longer read its key for %s. Connect it again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:150
+#: src/components/manage/sources/sourceWords.ts:169
 #, js-format
 msgid "The Library can no longer read its password for %s. Connect it again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:159
+#: src/components/manage/sources/sourceWords.ts:178
 #, js-format
 msgid "The folder is no longer on %s. If it was moved back or shared again, scan again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:168
+#: src/components/manage/sources/sourceWords.ts:187
 #, js-format
 msgid "%s did not answer. Scan again when it can be reached."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:171
+#: src/components/manage/sources/sourceWords.ts:190
 msgid "The folder cannot be opened. Check that the disk is connected and that the web server may read it."
 msgstr ""
 
 #. translators: 1: number of works read, 2: number of all works.
-#: src/components/manage/sources/sourceWords.ts:185
+#: src/components/manage/sources/sourceWords.ts:204
 #, js-format
 msgid "Reading the list: %1$s of %2$s works."
 msgstr ""
 
 #. translators: 1: number of works read, 2: number of all works.
-#: src/components/manage/sources/sourceWords.ts:192
+#: src/components/manage/sources/sourceWords.ts:211
 #, js-format
 msgid "Stopped after %1$s of %2$s works."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:198
+#: src/components/manage/sources/sourceWords.ts:217
 msgid "Stopped before all works had been taken back."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:199
+#: src/components/manage/sources/sourceWords.ts:218
 msgid "Stopped before all chosen works had arrived."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:202
+#: src/components/manage/sources/sourceWords.ts:221
 #, js-format
 msgid "%s work was read."
 msgid_plural "%s works were read."
@@ -18948,7 +19233,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of entries in a list of books.
-#: src/components/manage/sources/sourceWords.ts:211
+#: src/components/manage/sources/sourceWords.ts:230
 #, js-format
 msgid "%s entry has no title and is left out."
 msgid_plural "%s entries have no title and are left out."
@@ -18956,47 +19241,47 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:227
+#: src/components/manage/sources/sourceWords.ts:246
 #, js-format
 msgid "Adding works: %s left."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:233
+#: src/components/manage/sources/sourceWords.ts:252
 #, js-format
 msgid "Taking works back: %s left."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:239
+#: src/components/manage/sources/sourceWords.ts:258
 msgid "Paused, with works still on their way. Resume to carry on with them."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:243
+#: src/components/manage/sources/sourceWords.ts:262
 msgid "Paused. New files are not looked for."
 msgstr ""
 
 #. translators: %s: number of files found so far.
-#: src/components/manage/sources/sourceWords.ts:248
+#: src/components/manage/sources/sourceWords.ts:267
 #, js-format
 msgid "Looking for files: %s so far."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:251
+#: src/components/manage/sources/sourceWords.ts:270
 msgid "Looking for files…"
 msgstr ""
 
 #. translators: 1: number of files read, 2: number of all files.
-#: src/components/manage/sources/sourceWords.ts:256
+#: src/components/manage/sources/sourceWords.ts:275
 #, js-format
 msgid "Reading files: %1$s of %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:262
+#: src/components/manage/sources/sourceWords.ts:281
 msgid "All files are read. Sorting them into works…"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:266
+#: src/components/manage/sources/sourceWords.ts:285
 #, js-format
 msgid "Stopped with %s work still to add. Scan again to carry on."
 msgid_plural "Stopped with %s works still to add. Scan again to carry on."
@@ -19004,7 +19289,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:277
+#: src/components/manage/sources/sourceWords.ts:296
 #, js-format
 msgid "Stopped with %s work still to take back. Scan again to carry on."
 msgid_plural "Stopped with %s works still to take back. Scan again to carry on."
@@ -19012,23 +19297,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files still to be read.
-#: src/components/manage/sources/sourceWords.ts:289
+#: src/components/manage/sources/sourceWords.ts:308
 #, js-format
 msgid "Stopped with %s file still to read. Scan again to carry on."
 msgid_plural "Stopped with %s files still to read. Scan again to carry on."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:297
+#: src/components/manage/sources/sourceWords.ts:316
 msgid "The last scan ended before it had finished. If nobody stopped it, look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:301
+#: src/components/manage/sources/sourceWords.ts:320
 msgid "Not scanned yet."
 msgstr ""
 
 #. translators: 1: date and time, 2: number of files.
-#: src/components/manage/sources/sourceWords.ts:304
+#: src/components/manage/sources/sourceWords.ts:323
 #, js-format
 msgid "Last scanned on %1$s: %2$s file."
 msgid_plural "Last scanned on %1$s: %2$s files."
@@ -19036,7 +19321,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:317
+#: src/components/manage/sources/sourceWords.ts:336
 #, js-format
 msgid "%s could not be read."
 msgid_plural "%s could not be read."
@@ -19044,7 +19329,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:337
+#: src/components/manage/sources/sourceWords.ts:356
 #, js-format
 msgid "%s work to add"
 msgid_plural "%s works to add"
@@ -19052,7 +19337,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:345
+#: src/components/manage/sources/sourceWords.ts:364
 #, js-format
 msgid "%s that the Library may already have"
 msgid_plural "%s that the Library may already have"
@@ -19060,7 +19345,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:358
+#: src/components/manage/sources/sourceWords.ts:377
 #, js-format
 msgid "%s in a format that the Library does not take"
 msgid_plural "%s in formats that the Library does not take"
@@ -19068,7 +19353,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:371
+#: src/components/manage/sources/sourceWords.ts:390
 #, js-format
 msgid "%s copy of another file"
 msgid_plural "%s copies of other files"
@@ -19076,13 +19361,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a list such as "1,288 works to add and 9 copies of other files".
-#: src/components/manage/sources/sourceWords.ts:380
+#: src/components/manage/sources/sourceWords.ts:399
 #, js-format
 msgid "Found: %s."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:390
+#: src/components/manage/sources/sourceWords.ts:409
 #, js-format
 msgid "%s file that the Library uses is gone."
 msgid_plural "%s files that the Library uses are gone."
@@ -19090,7 +19375,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:403
+#: src/components/manage/sources/sourceWords.ts:422
 #, js-format
 msgid "%s file that the Library uses has changed and waits to be accepted."
 msgid_plural "%s files that the Library uses have changed and wait to be accepted."
@@ -19098,7 +19383,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of items.
-#: src/components/manage/sources/sourceWords.ts:420
+#: src/components/manage/sources/sourceWords.ts:439
 #, js-format
 msgid "%s item in the Library lost a file when its source was removed."
 msgid_plural "%s items in the Library lost a file when their source was removed."
@@ -19106,19 +19391,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:439
+#: src/components/manage/sources/sourceWords.ts:458
 #, js-format
 msgid "Copying files into the Library, %s to go."
 msgid_plural "Copying files into the Library, %s to go."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:447
+#: src/components/manage/sources/sourceWords.ts:466
 msgid "Copying files into the Library…"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:450
+#: src/components/manage/sources/sourceWords.ts:469
 #, js-format
 msgid "%s file was not copied into the Library."
 msgid_plural "%s files were not copied into the Library."
@@ -19126,94 +19411,104 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:464
+#: src/components/manage/sources/sourceWords.ts:483
 #, js-format
 msgid "The last scan did not find %s file that was there before. If it was moved or a disk is not connected, put it back and scan again."
 msgid_plural "The last scan did not find %s files that were there before. If they were moved or a disk is not connected, put them back and scan again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:476
+#: src/components/manage/sources/sourceWords.ts:495
 msgid "The file is gone. Put it back and scan again, or remove the file from the item."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:481
+#: src/components/manage/sources/sourceWords.ts:500
 msgid "The file has changed and cannot be opened. If it was still being copied, scan again once the copy is complete."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:486
+#: src/components/manage/sources/sourceWords.ts:505
 msgid "The file has changed and is of another kind now. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:491
+#: src/components/manage/sources/sourceWords.ts:510
 msgid "The file has changed and names another ISBN or DOI than the item. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:495
+#: src/components/manage/sources/sourceWords.ts:514
 msgid "The file has changed since it was added. Nobody can read it here until the new one is accepted."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:504
+#. translators: %s: address of a Nextcloud.
+#: src/components/manage/sources/sourceWords.ts:524
+#, js-format
+msgid "%s did not confirm that the app password is withdrawn. Delete it there, in the security settings of the account."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:534
 msgid "Belongs to Nextcloud, which has to be asked for its files."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:505
+#: src/components/manage/sources/sourceWords.ts:535
+msgid "The Library keeps its own uploads here."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:536
 msgid "Already part of another source."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:509
+#: src/components/manage/sources/sourceWords.ts:540
 #, js-format
 msgid "Already added as %s."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:515
+#: src/components/manage/sources/sourceWords.ts:546
 #, js-format
 msgid "Contains %s, which is a source already."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:520
+#: src/components/manage/sources/sourceWords.ts:551
 #, js-format
 msgid "Already read as part of %s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:528
+#: src/components/manage/sources/sourceWords.ts:559
 msgid "CARLINA_LIBRARY_SOURCE_ROOTS has to be a list of folders."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:530
+#: src/components/manage/sources/sourceWords.ts:561
 msgid "its name may hold only small letters, digits, hyphens and underscores"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:534
+#: src/components/manage/sources/sourceWords.ts:565
 msgid "its path is not a full path"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:535
+#: src/components/manage/sources/sourceWords.ts:566
 msgid "it does not exist or cannot be opened"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:536
+#: src/components/manage/sources/sourceWords.ts:567
 msgid "it belongs to Nextcloud"
 msgstr ""
 
 #. translators: 1: name of a folder in wp-config.php, 2: the reason.
-#: src/components/manage/sources/sourceWords.ts:540
+#: src/components/manage/sources/sourceWords.ts:571
 #, js-format
 msgid "%1$s is left out: %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:542
+#: src/components/manage/sources/sourceWords.ts:573
 msgid "it overlaps another folder or a folder of the site"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:549
+#: src/components/manage/sources/sourceWords.ts:580
 msgid "The site did not answer. Check the connection and try again."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:550
+#: src/components/manage/sources/sourceWords.ts:581
 msgid "Something went wrong. Try again."
 msgstr ""
 
@@ -19276,55 +19571,55 @@ msgid "Tags: %s"
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/SourcesManager.tsx:157
+#: src/components/manage/SourcesManager.tsx:162
 #, js-format
 msgid "%s was removed."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/SourcesManager.tsx:176
+#: src/components/manage/SourcesManager.tsx:181
 #, js-format
 msgid "The files of %s are in the Library."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/SourcesManager.tsx:242
+#: src/components/manage/SourcesManager.tsx:247
 #, js-format
 msgid "Is %s file gone for good? The Library looks for it once more. A work that uses it stays, but cannot be read until the file is back. A work that you have not added yet leaves the review."
 msgid_plural "Are %s files gone for good? The Library looks for them once more. Works that use them stay, but cannot be read until the files are back. Works that you have not added yet leave the review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/SourcesManager.tsx:258
+#: src/components/manage/SourcesManager.tsx:263
 msgid "This adds the tables that sources need to the database of the site. Nothing that is there now changes."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:262
-#: src/components/manage/SourcesManager.tsx:460
+#: src/components/manage/SourcesManager.tsx:267
+#: src/components/manage/SourcesManager.tsx:470
 msgid "Set up sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:305
+#: src/components/manage/SourcesManager.tsx:310
 msgid "Loading sources…"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:431
-msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
+#: src/components/manage/SourcesManager.tsx:441
+msgid "A source is a folder of books, on this server, in a Nextcloud, in S3 storage or in Google Drive, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:444
+#: src/components/manage/SourcesManager.tsx:454
 msgid "The tables for sources cannot be read. Look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:459
+#: src/components/manage/SourcesManager.tsx:469
 msgid "Update sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:464
+#: src/components/manage/SourcesManager.tsx:474
 msgid "An administrator has to set up sources first."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:578
+#: src/components/manage/SourcesManager.tsx:589
 msgid "See these items"
 msgstr ""
 

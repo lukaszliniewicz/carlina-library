@@ -9,13 +9,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Bucket_Storage' ) ) {
+	require_once __DIR__ . '/class-free-library-bucket-storage.php';
+}
+
 /**
  * The answers name private items and files, so the callers are for
  * administrators. Folders are never counted or listed.
  */
 final class Free_Library_Stored_Files {
 	const LISTS  = array( 'all', 'used', 'unused', 'trash', 'missing', 'working', 'aside', 'deleted' );
-	const PLACES = array( 'server_public', 'server_private', 'google_drive', 'media_library', 'bucket' );
+	const PLACES = array( 'server_public', 'server_private', 'google_drive', 'media_library', 'bucket', 'nextcloud' );
 	const SORTS  = array(
 		'size' => 'size_bytes',
 		'name' => 'name',
@@ -145,7 +149,7 @@ final class Free_Library_Stored_Files {
 		// Said only when a chosen place cannot be used, and new files go to the server instead.
 		$chosen = class_exists( 'Free_Library_File_Store' ) ? Free_Library_File_Store::chosen() : '';
 		if ( '' !== $chosen && ( new Free_Library_File_Store() )->destination() !== $chosen ) {
-			$summary['upload_fallback'] = $chosen;
+			$summary['upload_fallback'] = Free_Library_Bucket_Storage::told( $chosen );
 		}
 		return $summary;
 	}
@@ -175,7 +179,7 @@ final class Free_Library_Stored_Files {
 		if ( '' !== $query['place'] ) {
 			$server  = 0 === strpos( $query['place'], 'server_' );
 			$where[] = 'f.storage = %s';
-			$args[]  = $server ? 'server' : $query['place'];
+			$args[]  = $server ? 'server' : Free_Library_Bucket_Storage::meant( $query['place'] );
 			if ( $server ) {
 				$where[] = 'f.visibility = %s';
 				$args[]  = substr( $query['place'], strlen( 'server_' ) );
@@ -559,13 +563,13 @@ final class Free_Library_Stored_Files {
 	}
 
 	/**
-	 * The place of a row.
+	 * The place of a row, as a screen is told it.
 	 *
 	 * @param array<string,mixed> $row Row with storage and visibility.
 	 */
 	private static function place( array $row ): string {
 		if ( 'server' !== $row['storage'] ) {
-			return (string) $row['storage'];
+			return Free_Library_Bucket_Storage::told( (string) $row['storage'] );
 		}
 		return 'private' === $row['visibility'] ? 'server_private' : 'server_public';
 	}
@@ -593,8 +597,8 @@ final class Free_Library_Stored_Files {
 			'drive_failed'        => __( 'Google Drive did not answer. Its files are shown as they were before.', 'free-library' ),
 			'drive_folder'        => __( 'A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before.', 'free-library' ),
 			'drive_not_connected' => __( 'Google Drive is not connected, so the files kept there could not be checked.', 'free-library' ),
-			'bucket_failed'       => __( 'The bucket could not be reached. Its files are shown as they were before.', 'free-library' ),
-			'bucket_name'         => __( 'A file in the bucket was left out, because its name cannot be used.', 'free-library' ),
+			'bucket_failed'       => Free_Library_Bucket_Storage::explain( 'bucket_failed' ),
+			'bucket_name'         => Free_Library_Bucket_Storage::explain( 'bucket_name' ),
 		);
 		return $reasons[ $code ] ?? $code;
 	}

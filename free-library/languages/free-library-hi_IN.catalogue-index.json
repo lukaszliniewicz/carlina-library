@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.200",
   "locale": "hi_IN",
-  "po_sha256": "deb87d50a9b514bd21c20513c431c8b53d365d2e7215f9357951fba6811727d3",
+  "po_sha256": "651433d8c3efdd432c6fff20988f4b91ff6ae265ed15ec301e307fa991f01bf0",
   "nplurals": 2,
   "entries": [
     {
@@ -9976,6 +9976,19 @@
       ],
       "flags": [],
       "msgstr": "बनाए गए कवर का उद्गम सुरक्षित रूप से नहीं जोड़ा जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2cd4432d9d",
+      "msgctxt": null,
+      "msgid": "The file could not be stored in the Nextcloud. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-bucket-storage.php"
+      ],
+      "flags": [],
+      "msgstr": "फ़ाइल को Nextcloud में सहेजा नहीं जा सका। थोड़ी देर बाद फिर से कोशिश करें।",
       "msgstr_plural": null
     },
     {

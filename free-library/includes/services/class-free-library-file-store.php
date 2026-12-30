@@ -85,15 +85,16 @@ final class Free_Library_File_Store {
 	 * @param bool   $private     Whether only the Library may hand it out.
 	 * @param string $provider    `auto` for the setting for uploads, `google_drive`, `bucket` or `local`.
 	 * @param bool   $keep_failed Whether an encrypted temporary file stays when storing fails, for an upload to be looked into.
+	 * @param bool   $compare     Whether a copy elsewhere is read back, because the original may go for its sake.
 	 * @return array<string,mixed>|WP_Error The stored file, or why it was not stored.
 	 * @phpstan-return StoredFile|WP_Error
 	 */
-	public function put( string $path, string $name, string $media_type, bool $private, string $provider = 'auto', bool $keep_failed = false ) {
+	public function put( string $path, string $name, string $media_type, bool $private, string $provider = 'auto', bool $keep_failed = false, bool $compare = false ) {
 		$target = 'auto' === $provider ? $this->destination() : $provider;
 		if ( 'bucket' === $target ) {
 			// Subtitles stay on the server, where they are read whole in many places.
 			if ( 'text/vtt' !== $media_type && 1 !== preg_match( '/\.(vtt|srt)$/i', $name ) ) {
-				return $this->put_in_bucket( $path, $name, $media_type );
+				return $this->put_in_bucket( $path, $name, $media_type, $compare );
 			}
 			$target  = 'local';
 			$private = true;
@@ -181,10 +182,11 @@ final class Free_Library_File_Store {
 	 * @param string $path       Readable file.
 	 * @param string $name       File name.
 	 * @param string $media_type Media type.
+	 * @param bool   $compare    Whether the copy is read back.
 	 * @return array<string,mixed>|WP_Error
 	 * @phpstan-return StoredFile|WP_Error
 	 */
-	private function put_in_bucket( string $path, string $name, string $media_type ) {
+	private function put_in_bucket( string $path, string $name, string $media_type, bool $compare ) {
 		if ( ! class_exists( 'Free_Library_Local_Storage' ) ) {
 			require_once __DIR__ . '/class-free-library-local-storage.php';
 		}
@@ -192,9 +194,9 @@ final class Free_Library_File_Store {
 			return self::local_failure( new WP_Error( 'security_error' ) );
 		}
 		// phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- The same date folders as on the server; a path component, not a displayed date.
-		$stored = $this->bucket()->put( $path, Free_Library_Bucket_Storage::SCHEME . date( 'Y/m' ) . '/' . sanitize_file_name( $name ), $media_type );
+		$stored = $this->bucket()->put( $path, Free_Library_Bucket_Storage::SCHEME . date( 'Y/m' ) . '/' . sanitize_file_name( $name ), $media_type, $compare );
 		if ( 'ok' !== $stored['state'] ) {
-			return new WP_Error( 'upload_failed', __( 'The file could not be stored in the bucket. Try again in a moment.', 'free-library' ), array( 'status' => 503 ) );
+			return new WP_Error( 'upload_failed', Free_Library_Bucket_Storage::explain( 'bucket_folder_gone' === $stored['code'] ? $stored['code'] : 'upload_failed' ), array( 'status' => 503 ) );
 		}
 		return array(
 			'source_type'  => 'local_file',

@@ -87,7 +87,9 @@ const budgets = {
     // account, in lazy chunks; measured 6,028,000 raw / 1,676,000 gzip.
     // Books of one's own: who sees a work, what others keep private, whose a source is; measured
     // 6,135,000 raw / 1,705,000 gzip.
-    total: { raw: 6_230_000, gzip: 1_740_000 },
+    // Photographs from Wikimedia, a folder of Google Drive as a source and uploads in a Nextcloud, in lazy chunks;
+    // measured 6,236,000 raw / 1,733,000 gzip.
+    total: { raw: 6_330_000, gzip: 1_770_000 },
 };
 
 const measured = (path) => {

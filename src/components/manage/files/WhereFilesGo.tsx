@@ -25,6 +25,10 @@ export const fallbackSentence = (chosen: Exclude<Destination, 'server'>): string
             'New files should go to the S3 bucket, which cannot be used at the moment. They are stored on this server instead.',
             'free-library',
         ),
+        nextcloud: __(
+            'New files should go to the Nextcloud, which cannot be used at the moment. They are stored on this server instead.',
+            'free-library',
+        ),
     })[chosen];
 
 /** The files of each place that could be stored somewhere else. */
@@ -87,15 +91,15 @@ function StoredFiles({
 export function WhereFilesGo({
     client,
     places,
-    bucketFiles,
+    filesIn,
     onMove,
     onClose,
 }: {
     client: StorageClient;
     /** What is stored in each place, as far as it is known. */
     places: FilesSummary['places'];
-    /** Address of the list of files in the bucket. */
-    bucketFiles: string;
+    /** Address of the list of files in a place. */
+    filesIn: (place: 'bucket' | 'nextcloud') => string;
     onMove: (what: ToMove, choices: StorageAnswer['choices']) => void;
     onClose: () => void;
 }) {
@@ -118,7 +122,7 @@ export function WhereFilesGo({
             <PlacesForFiles
                 heading="h3"
                 client={client}
-                bucketFiles={bucketFiles}
+                filesIn={filesIn}
                 onConnectDrive={() => navigate('?tab=settings&section=google')}
             >
                 {(storage, working) => (

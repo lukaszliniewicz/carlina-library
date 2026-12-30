@@ -1117,7 +1117,7 @@ final class Free_Library_Source_Registry {
 	 * @return bool Whether the value is `local_mount`, `webdav`, `s3` or `catalogue_file`.
 	 */
 	private static function valid_source_type( $value ): bool {
-		return is_string( $value ) && in_array( $value, array( 'local_mount', 'webdav', 's3', 'catalogue_file' ), true );
+		return is_string( $value ) && in_array( $value, array( 'local_mount', 'webdav', 's3', 'gdrive', 'catalogue_file' ), true );
 	}
 
 	/** Checks the lowercase UUID format used by source records.

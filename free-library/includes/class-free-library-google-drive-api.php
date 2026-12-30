@@ -788,6 +788,26 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	}
 
 	/**
+	 * Numbers of the folders that the library made for itself, or was given for uploads.
+	 *
+	 * @return list<string>
+	 */
+	public static function own_folders(): array {
+		$own = array();
+		foreach ( array(
+			get_option( 'free_library_google_drive_folder_id', '' ),
+			get_option( self::SUBTITLE_ARCHIVE_FOLDER_OPTION, '' ),
+			get_option( self::RESOURCE_ARCHIVE_FOLDER_OPTION, '' ),
+			get_option( self::UPLOAD_FOLDER_OPTION, '' ),
+		) as $folder ) {
+			if ( is_string( $folder ) && '' !== $folder ) {
+				$own[] = $folder;
+			}
+		}
+		return $own;
+	}
+
+	/**
 	 * One page of what lies directly in these folders. Reads only.
 	 *
 	 * @param list<string> $folder_ids Folders to list.

@@ -116,6 +116,7 @@ const storage = (drive = false): StorageAnswer => ({
         { id: 'bucket', usable: true, why_not: null },
     ],
     bucket: null,
+    nextcloud: null,
     connect: { ready: true, reason: null },
 });
 /** Answers for a page that only reads. */

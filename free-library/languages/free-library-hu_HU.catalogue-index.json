@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.200",
   "locale": "hu_HU",
-  "po_sha256": "b0f6e8a1293ef851adeac5e444d1c763cbbd7d330ddf4a3f352306b328300883",
+  "po_sha256": "665a87f0a9b36aea3094ed3b6b2d601a134b7cdfba2400ee43f55f6b4d8615a3",
   "nplurals": 2,
   "entries": [
     {
@@ -9976,6 +9976,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült biztonságosan hozzákötni a létrehozott borító eredetét.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2cd4432d9d",
+      "msgctxt": null,
+      "msgid": "The file could not be stored in the Nextcloud. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-bucket-storage.php"
+      ],
+      "flags": [],
+      "msgstr": "A fájlt nem sikerült a Nextcloudba menteni. Próbálja újra egy pillanat múlva.",
       "msgstr_plural": null
     },
     {

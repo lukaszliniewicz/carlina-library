@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.200",
   "locale": "pl_PL",
-  "po_sha256": "17e6bde10793c44327562916a3c670c6dc797bf4b92801c4bf60645289bee0f3",
+  "po_sha256": "59998ae569cb8374b6f921de8dfde3e4d6e23cc6b9a519cac5ef6302f0a65212",
   "nplurals": 3,
   "entries": [
     {
@@ -9984,6 +9984,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można bezpiecznie powiązać proweniencji wygenerowanej okładki.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2cd4432d9d",
+      "msgctxt": null,
+      "msgid": "The file could not be stored in the Nextcloud. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-bucket-storage.php"
+      ],
+      "flags": [],
+      "msgstr": "Nie udało się zapisać pliku w Nextcloudzie. Spróbuj ponownie za chwilę.",
       "msgstr_plural": null
     },
     {

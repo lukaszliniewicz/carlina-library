@@ -156,7 +156,7 @@ export interface FreeLibrarySettings {
     account_menu?: FreeLibraryAccountMenu | null;
     gdrive_only_uploads: string; // '1' or ''
     /** Where the files of new uploads are stored. */
-    upload_storage?: 'server' | 'google_drive' | 'bucket';
+    upload_storage?: 'server' | 'google_drive' | 'bucket' | 'nextcloud';
     gdrive_enabled: boolean; // Server snapshot of local Drive authorization state
     youtube_enabled: boolean;
     video_stream_provider: 'youtube' | 'original_file';

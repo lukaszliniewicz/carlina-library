@@ -1,4 +1,4 @@
-/** The places where new files can go, side by side: what each one means, and what it needs (ADR-0200). */
+/** The places where new files can go, side by side: what each one means, and what it needs (ADR-0200, ADR-0230). */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import type { ReactNode } from 'react';
@@ -8,12 +8,16 @@ import { useChangeSettings, useSettings } from '../../../contexts/SettingsContex
 import Icon from '../../Icon';
 import { LoadingStatus } from '../../ui/LoadingStatus';
 import { quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
+import { ConnectServer } from '../sources/ConnectServer';
 import { AllowServers } from '../sources/PrepareSite';
-import { errorSentence, size } from '../sources/sourceWords';
+import { errorSentence, passwordLeft, size } from '../sources/sourceWords';
 import { placeOf, whatItMeans } from './ChoosePlace';
 import { ConnectBucket } from './ConnectBucket';
 import { filesNumber } from './fileWords';
-import type { Bucket, Destination, StorageAnswer, StorageClient } from './storageClient';
+import type { Bucket, Destination, Nextcloud, StorageAnswer, StorageClient } from './storageClient';
+
+/** The places that are connected and let go here. */
+type Elsewhere = 'bucket' | 'nextcloud';
 
 /** Says where new files go. */
 export const destinationSentence = (destination: Destination): string =>
@@ -21,6 +25,7 @@ export const destinationSentence = (destination: Destination): string =>
         server: __('New files are stored on this server.', 'free-library'),
         google_drive: __('New files are stored in Google Drive.', 'free-library'),
         bucket: __('New files are stored in the S3 bucket.', 'free-library'),
+        nextcloud: __('New files are stored in the Nextcloud.', 'free-library'),
     })[destination];
 
 function bucketSentence({ address, bucket, folder }: Bucket): string {
@@ -41,20 +46,33 @@ function bucketSentence({ address, bucket, folder }: Bucket): string {
           );
 }
 
+/** The server of an address: for a Nextcloud what stands in front of its WebDAV path. */
+const serverOf = ({ address }: Nextcloud): string =>
+    address.replace(/^https?:\/\//, '').replace(/\/(remote\.php\/dav\/files\/[^/]+\/)?$/, '');
+
+const nextcloudSentence = (nextcloud: Nextcloud): string =>
+    sprintf(
+        /* translators: 1: folder, 2: address of a Nextcloud, 3: user name there. */
+        __('%1$s on %2$s, as %3$s', 'free-library'),
+        nextcloud.folder,
+        serverOf(nextcloud),
+        nextcloud.login,
+    );
+
 export function PlacesForFiles({
     client,
-    bucketFiles,
+    filesIn,
     onConnectDrive,
     onChanged,
     heading: Heading = 'h4',
     children,
 }: {
     client: StorageClient;
-    /** Address of the list of files in the bucket. */
-    bucketFiles: string;
+    /** Address of the list of files in a place. */
+    filesIn: (place: Elsewhere) => string;
     /** Shows where Google Drive is connected. */
     onConnectDrive: () => void;
-    /** Another place was chosen, or a bucket connected or let go. */
+    /** Another place was chosen, or one connected or let go. */
     onChanged?: () => void;
     /** Level of the names of the places on this page. */
     heading?: 'h3' | 'h4';
@@ -65,13 +83,13 @@ export function PlacesForFiles({
     const { gdrive_enabled: hasDrive, direct_upload_threshold_bytes: direct } = useSettings();
     const change = useChangeSettings();
     const [storage, setStorage] = useState<StorageAnswer | null>(null);
-    const [connecting, setConnecting] = useState(false);
+    const [connecting, setConnecting] = useState<Elsewhere | null>(null);
     const [working, setWorking] = useState(false);
     const [error, setError] = useState('');
     const [attempt, setAttempt] = useState(0);
-    const bucketCard = useRef<HTMLHeadingElement | null>(null);
-    /** Whether somebody comes back from the form, and to its card. */
-    const back = useRef(false);
+    const cards = useRef<Partial<Record<Destination, HTMLHeadingElement | null>>>({});
+    /** The card whose form somebody comes back from. */
+    const back = useRef<Elsewhere | null>(null);
     const chosenCard = useRef<HTMLHeadingElement | null>(null);
     /** Whether a place has just been chosen here. */
     const chosen = useRef(false);
@@ -88,10 +106,10 @@ export function PlacesForFiles({
         };
     }, [client, attempt]);
     useEffect(() => {
-        if (connecting) back.current = true;
+        if (connecting) back.current = connecting;
         else if (back.current) {
-            back.current = false;
-            bucketCard.current?.focus();
+            cards.current[back.current]?.focus();
+            back.current = null;
         }
     }, [connecting]);
 
@@ -105,6 +123,15 @@ export function PlacesForFiles({
     }, [storage, working]);
 
     const take = (answer: StorageAnswer) => {
+        if (answer.app_password === 'left')
+            notify(
+                passwordLeft(
+                    storage?.nextcloud
+                        ? serverOf(storage.nextcloud)
+                        : __('The Nextcloud', 'free-library'),
+                ),
+                'error',
+            );
         setStorage(answer);
         // The forms that upload go by this too.
         change({
@@ -143,16 +170,59 @@ export function PlacesForFiles({
             <LoadingStatus label={__('Loading…', 'free-library')} />
         );
 
-    const { bucket, destination } = storage;
-    if (connecting)
-        return storage.connect.ready ? (
+    const { bucket, nextcloud, destination } = storage;
+    const stop = () => setConnecting(null);
+    if (connecting && !storage.connect.ready)
+        return (
+            <AllowServers
+                title={
+                    connecting === 'bucket'
+                        ? __('Connect a bucket', 'free-library')
+                        : __('Connect a Nextcloud', 'free-library')
+                }
+                reason={storage.connect.reason}
+                onCancel={stop}
+            />
+        );
+    if (connecting === 'nextcloud')
+        return (
+            <ConnectServer
+                client={client.servers}
+                first={nextcloud?.service ?? 'nextcloud'}
+                uploads={{
+                    present: nextcloud && {
+                        address:
+                            nextcloud.service === 'webdav'
+                                ? nextcloud.address
+                                : nextcloud.address.replace(
+                                      /remote\.php\/dav\/files\/[^/]+\/$/,
+                                      '',
+                                  ),
+                        login: nextcloud.login,
+                    },
+                    keep: async (connection, folder) => {
+                        take(
+                            await client.keepNextcloud(
+                                connection,
+                                nextcloud ? null : (folder ?? ''),
+                            ),
+                        );
+                        stop();
+                        notify(__('The Nextcloud is connected.', 'free-library'), 'success');
+                    },
+                }}
+                onCancel={stop}
+            />
+        );
+    if (connecting === 'bucket')
+        return (
             <ConnectBucket
                 client={client}
                 connected={bucket}
-                onCancel={() => setConnecting(false)}
+                onCancel={stop}
                 onDone={(answer) => {
                     take(answer);
-                    setConnecting(false);
+                    stop();
                     notify(
                         bucket
                             ? __('The key is changed.', 'free-library')
@@ -161,75 +231,96 @@ export function PlacesForFiles({
                     );
                 }}
             />
-        ) : (
-            <AllowServers
-                title={__('Connect a bucket', 'free-library')}
-                reason={storage.connect.reason}
-                onCancel={() => setConnecting(false)}
-            />
         );
 
-    const bucketState = bucket && (
-        <>
-            <p className="m-0 mt-3 break-words [overflow-wrap:anywhere]">
-                {bucketSentence(bucket)}
-            </p>
-            {bucket.files > 0 && (
-                <p className="m-0 mt-1">
-                    <Link to={bucketFiles} className="font-bold fl-text-link">
-                        {filesNumber(bucket.files)}
-                    </Link>
-                    {`, ${size(bucket.bytes)}. `}
-                    {__(
-                        'The bucket can be disconnected when no files are left in it.',
-                        'free-library',
-                    )}
+    /** What is connected there, and how much lies in it. */
+    const stateOf = (id: Elsewhere) => {
+        const there = id === 'bucket' ? bucket : nextcloud;
+        if (!there) return null;
+        return (
+            <>
+                <p className="m-0 mt-3 break-words [overflow-wrap:anywhere]">
+                    {'bucket' in there ? bucketSentence(there) : nextcloudSentence(there)}
                 </p>
-            )}
-        </>
-    );
-    const bucketActions = bucket ? (
-        <>
+                {there.files > 0 && (
+                    <p className="m-0 mt-1">
+                        <Link to={filesIn(id)} className="font-bold fl-text-link">
+                            {filesNumber(there.files)}
+                        </Link>
+                        {`, ${size(there.bytes)}. `}
+                        {id === 'bucket'
+                            ? __(
+                                  'The bucket can be disconnected when no files are left in it.',
+                                  'free-library',
+                              )
+                            : __(
+                                  'The Nextcloud can be disconnected when no files are left in it.',
+                                  'free-library',
+                              )}
+                    </p>
+                )}
+            </>
+        );
+    };
+    const actionsOf = (id: Elsewhere) => {
+        const there = id === 'bucket' ? bucket : nextcloud;
+        if (there)
+            return (
+                <>
+                    <button
+                        type="button"
+                        className={quietButtonClass}
+                        disabled={working}
+                        onClick={() => setConnecting(id)}
+                    >
+                        {id === 'bucket'
+                            ? __('Change the key', 'free-library')
+                            : __('Connect again', 'free-library')}
+                    </button>
+                    {there.files === 0 && (
+                        <button
+                            type="button"
+                            className={quietButtonClass}
+                            disabled={working}
+                            onClick={() =>
+                                void (id === 'bucket'
+                                    ? run(
+                                          () => client.disconnect(),
+                                          __('The bucket is disconnected.', 'free-library'),
+                                      )
+                                    : run(
+                                          () => client.disconnectNextcloud(),
+                                          __('The Nextcloud is disconnected.', 'free-library'),
+                                      ))
+                            }
+                        >
+                            {__('Disconnect', 'free-library')}
+                        </button>
+                    )}
+                </>
+            );
+        // One of the two at a time. The other card says so.
+        if (bucket || nextcloud) return null;
+        return (
             <button
                 type="button"
-                className={quietButtonClass}
+                className={secondaryButtonClass}
                 disabled={working}
-                onClick={() => setConnecting(true)}
+                onClick={() => setConnecting(id)}
             >
-                {__('Change the key', 'free-library')}
+                {id === 'bucket'
+                    ? __('Connect a bucket', 'free-library')
+                    : __('Connect a Nextcloud', 'free-library')}
             </button>
-            {bucket.files === 0 && (
-                <button
-                    type="button"
-                    className={quietButtonClass}
-                    disabled={working}
-                    onClick={() =>
-                        void run(
-                            () => client.disconnect(),
-                            __('The bucket is disconnected.', 'free-library'),
-                        )
-                    }
-                >
-                    {__('Disconnect', 'free-library')}
-                </button>
-            )}
-        </>
-    ) : (
-        <button
-            type="button"
-            className={secondaryButtonClass}
-            disabled={working}
-            onClick={() => setConnecting(true)}
-        >
-            {__('Connect a bucket', 'free-library')}
-        </button>
-    );
+        );
+    };
 
     return (
         <div className="text-sm fl-text-text">
-            <ul className="m-0 grid list-none gap-4 p-0 [grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
+            <ul className="m-0 grid max-w-4xl list-none gap-4 p-0 sm:grid-cols-2">
                 {storage.choices.map(({ id, usable, why_not: whyNot }) => {
                     const current = id === destination;
+                    const elsewhere = id === 'bucket' || id === 'nextcloud' ? id : null;
                     return (
                         <li
                             key={id}
@@ -238,7 +329,7 @@ export function PlacesForFiles({
                         >
                             <Heading
                                 ref={(element: HTMLHeadingElement | null) => {
-                                    if (id === 'bucket') bucketCard.current = element;
+                                    cards.current[id] = element;
                                     if (current && element) chosenCard.current = element;
                                 }}
                                 tabIndex={-1}
@@ -247,7 +338,7 @@ export function PlacesForFiles({
                                 {placeOf(id)}
                             </Heading>
                             <p className="m-0 mt-1 fl-text-muted">{whatItMeans(id)}</p>
-                            {id === 'bucket' && bucketState}
+                            {elsewhere && stateOf(elsewhere)}
                             {whyNot && <p className="m-0 mt-3">{whyNot}</p>}
                             <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-2 pt-4">
                                 {current ? (
@@ -274,7 +365,7 @@ export function PlacesForFiles({
                                         </button>
                                     )
                                 )}
-                                {id === 'bucket' && bucketActions}
+                                {elsewhere && actionsOf(elsewhere)}
                                 {id === 'google_drive' && !hasDrive && (
                                     <button
                                         type="button"

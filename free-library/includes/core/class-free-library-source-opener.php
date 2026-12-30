@@ -78,6 +78,7 @@ final class Free_Library_Source_Opener {
 				return $this->server_folder( $uuid, $generation, $configuration );
 			case 'webdav':
 			case 's3':
+			case 'gdrive':
 				return $this->remote_folder( $source['source_type'], $uuid, $generation, $configuration );
 			default:
 				return array( 'refusal' => 'unsupported_source_type' );
@@ -130,9 +131,9 @@ final class Free_Library_Source_Opener {
 	}
 
 	/**
-	 * A folder on another server or in a bucket, reached with the source's credential.
+	 * A folder on another server, in a bucket or in Google Drive.
 	 *
-	 * @param string                 $type          `webdav` or `s3`.
+	 * @param string                 $type          `webdav`, `s3` or `gdrive`.
 	 * @param string                 $uuid          Source UUID.
 	 * @param int                    $generation    Source generation.
 	 * @param array<array-key,mixed> $configuration Configuration.

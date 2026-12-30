@@ -181,6 +181,8 @@ php_tests=(
   tests/s3-client.test.php
   tests/bucket-storage.test.php
   tests/bucket-files.test.php
+  tests/webdav-storage-client.test.php
+  tests/nextcloud-storage.test.php
   tests/source-webdav-scan.test.php
   tests/source-s3-scan.test.php
   tests/webdav-configuration.test.php
@@ -188,6 +190,9 @@ php_tests=(
   tests/source-file-reader.test.php
   tests/linked-file-service.test.php
   tests/linked-file-webdav.test.php
+  tests/drive-client.test.php
+  tests/source-drive-scan.test.php
+  tests/source-drive.test.php
   tests/source-file-metadata.test.php
   tests/catalogue-text.test.php
   tests/catalogue-csv-reader.test.php

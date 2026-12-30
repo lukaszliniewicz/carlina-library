@@ -186,15 +186,16 @@ class Free_Library_Stored_Files_Deletion {
 		}
 		$reasons = array(
 			'in_use'             => __( 'Something uses it.', 'free-library' ),
+			'maybe_moved'        => Free_Library_Stored_File_Eligibility::sentence( 'maybe_moved' ),
 			'search_failed'      => __( 'The database could not be searched in full, so nothing was deleted.', 'free-library' ),
 			'unsearchable'       => __( 'Its name cannot be searched for.', 'free-library' ),
 			'changed'            => __( 'The file on the server is not the one that was recorded.', 'free-library' ),
 			'server_refused'     => __( 'The server did not let it be deleted.', 'free-library' ),
 			'drive_failed'       => __( 'Google Drive could not move it to its bin.', 'free-library' ),
 			'shared_folder'      => __( 'The sites of this network share the private folder, so nothing in it is deleted here.', 'free-library' ),
-			'shared_bucket'      => __( 'The sites of this network may share the bucket, so nothing in it is deleted here.', 'free-library' ),
-			'bucket_unavailable' => __( 'The bucket could not be reached, or did not let it be deleted.', 'free-library' ),
-			'bucket_changed'     => __( 'The file in the bucket is not the one that was recorded.', 'free-library' ),
+			'shared_bucket'      => Free_Library_Bucket_Storage::explain( 'shared_bucket' ),
+			'bucket_unavailable' => Free_Library_Bucket_Storage::explain( 'bucket_unavailable' ),
+			'bucket_changed'     => Free_Library_Bucket_Storage::explain( 'bucket_changed' ),
 			'not_ours'           => __( 'Nothing records that the Library made this file in Google Drive, so it is never deleted there.', 'free-library' ),
 		);
 		return $reasons[ $reason ] ?? $reason;
@@ -529,6 +530,10 @@ class Free_Library_Stored_Files_Deletion {
 				// Asked again of the record itself, whoever set the state.
 				if ( ! in_array( $now[0]['storage'], array( 'server', 'bucket' ), true ) && ( 'google_drive' !== $now[0]['storage'] || 'library' !== $now[0]['origin'] ) ) {
 					$this->keep( array( (int) $row['id'] ), $from, 'not_ours' );
+					return;
+				}
+				if ( array() !== Free_Library_Stored_File_Eligibility::missed( $now ) ) {
+					$this->keep( array( (int) $row['id'] ), $from, 'maybe_moved' );
 					return;
 				}
 				$used = $this->used( $now[0], $columns );

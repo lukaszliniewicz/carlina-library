@@ -352,7 +352,7 @@ final class Free_Library_Copy_Into_Library {
 			$name .= '.' . strtolower( (string) $version->file_type );
 		}
 		$type   = Free_Library_Document_Files::detected_type( $partial );
-		$stored = $this->file_store()->put( $partial, sanitize_file_name( $name ), '' === $type ? self::type_by_name( $version ) : $type, true, $provider );
+		$stored = $this->file_store()->put( $partial, sanitize_file_name( $name ), '' === $type ? self::type_by_name( $version ) : $type, true, $provider, false, true );
 		if ( is_wp_error( $stored ) ) {
 			$reason = array(
 				'unsupported_file_type'       => 'type_not_allowed',

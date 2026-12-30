@@ -8802,6 +8802,28 @@
           }
         },
         {
+          "route_template": "/storage/nextcloud",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "connect_nextcloud",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Storage_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
+            "anchor": "Free_Library_REST_Storage_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/storage/nextcloud",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "disconnect_bucket",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Storage_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
+            "anchor": "Free_Library_REST_Storage_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/authors/(?P<id>\\d+)/lookup",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "look",
@@ -14355,7 +14377,8 @@
         "source_types": [
           "local_mount",
           "webdav",
-          "s3"
+          "s3",
+          "gdrive"
         ],
         "canonical_json": {
           "path": "free-library/includes/core/class-free-library-source-canonical-json.php",

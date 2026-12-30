@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! interface_exists( 'Free_Library_Source_HTTP_Port' ) ) {
 	require_once __DIR__ . '/interface-free-library-source-http-port.php';
 }
-if ( ! interface_exists( 'Free_Library_Remote_Source_Client' ) ) {
-	require_once __DIR__ . '/interface-free-library-remote-source-client.php';
+if ( ! interface_exists( 'Free_Library_Storage_Client' ) ) {
+	require_once __DIR__ . '/interface-free-library-storage-client.php';
 }
 if ( ! trait_exists( 'Free_Library_Remote_Source_Answers' ) ) {
 	require_once __DIR__ . '/trait-free-library-remote-source-answers.php';
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
  * virtual-hosted addressing. Only a listing that came whole says `not_found`
  * of a key that HEAD did not find.
  */
-final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client {
+final class Free_Library_S3_Client implements Free_Library_Storage_Client {
 	use Free_Library_Remote_Source_Answers;
 
 	/** Most entries asked for in one page, which is also S3's own limit. */

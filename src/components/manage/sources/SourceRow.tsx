@@ -70,9 +70,13 @@ export function SourceRow({
     const underway = source.copying?.state === 'copying';
     const unseen = isBusy(source) || !source.reachable ? 0 : source.links.unseen;
     const reconnect =
-        ['refused', 'locked'].includes(source.answer ?? '') && serverOf(source)
+        ['refused', 'locked'].includes(source.answer ?? '') &&
+        serverOf(source) &&
+        source.service !== 'gdrive'
             ? onReconnect
             : undefined;
+    /** One account serves every source in Google Drive, and the uploads. */
+    const inSettings = onReconnect && source.service === 'gdrive' && source.answer === 'refused';
     const waiting = source.proposals.new_work + source.proposals.new_version;
     const anything = Object.entries(source.proposals).some(
         ([kind, number]) => kind !== 'folders_waiting' && number > 0,
@@ -213,11 +217,18 @@ export function SourceRow({
                         {__('Connect again', 'free-library')}
                     </button>
                 )}
+                {inSettings && (
+                    <Link to="?tab=settings&section=google" className={primaryButtonClass}>
+                        {__('Open the settings for Google', 'free-library')}
+                    </Link>
+                )}
                 {anything && (
                     <Link
                         to={reviewAddress}
                         className={
-                            waiting && !reconnect ? primaryButtonClass : secondaryButtonClass
+                            waiting && !reconnect && !inSettings
+                                ? primaryButtonClass
+                                : secondaryButtonClass
                         }
                         aria-label={named(__('Review', 'free-library'))}
                     >

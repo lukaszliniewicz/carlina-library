@@ -12,6 +12,7 @@ import { useSettings } from '../../contexts/SettingsContext';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { ChooseFolder } from './sources/ChooseFolder';
+import { ConnectDrive } from './sources/ConnectDrive';
 import { ConnectServer } from './sources/ConnectServer';
 import { CopyFiles } from './sources/CopyFiles';
 import { ImportFile } from './sources/ImportFile';
@@ -44,6 +45,10 @@ import {
 
 /** How often a running scan is asked how far it is. */
 const REFRESH_MS = 5000;
+
+/** What a source is connected again as. Google Drive is connected in the settings. */
+const serverKind = ({ service }: Source) =>
+    service && service !== 'gdrive' ? service : 'nextcloud';
 
 interface Props {
     /** Set while the tab is open: whether it may be left, asking first about unsaved corrections. */
@@ -79,9 +84,9 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const reviewing = reviewed !== undefined || place?.source === REMOVED;
     const [error, setError] = useState('');
     /** What is being added, or the source whose server is being connected again. */
-    const [adding, setAdding] = useState<'list' | 'folder' | 'nextcloud' | 's3' | Source | null>(
-        null,
-    );
+    const [adding, setAdding] = useState<
+        'list' | 'folder' | 'nextcloud' | 's3' | 'gdrive' | Source | null
+    >(null);
     const [removing, setRemoving] = useState<Source | null>(null);
     /** The source whose files are to be copied into the Library. */
     const [copying, setCopying] = useState<Source | null>(null);
@@ -403,23 +408,28 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 onAdded={begin}
             />
         );
+    if (adding === 'gdrive' && answer.connect.ready)
+        return <ConnectDrive client={client} owners={owners} onCancel={close} onDone={begin} />;
     if (adding)
-        return answer.connect.ready ? (
+        return answer.connect.ready && adding !== 'gdrive' ? (
             <ConnectServer
                 client={client}
                 owners={owners}
                 {...(typeof adding === 'string'
                     ? { first: adding }
-                    : { again: adding, first: adding.service ?? 'nextcloud' })}
+                    : { again: adding, first: serverKind(adding) })}
                 onCancel={close}
                 onDone={begin}
             />
         ) : (
             <AllowServers
                 title={
-                    adding === 's3' || (typeof adding !== 'string' && adding.service === 's3')
-                        ? __('Connect S3 storage', 'free-library')
-                        : __('Connect a Nextcloud', 'free-library')
+                    {
+                        s3: __('Connect S3 storage', 'free-library'),
+                        gdrive: __('Use Google Drive', 'free-library'),
+                        nextcloud: __('Connect a Nextcloud', 'free-library'),
+                        webdav: __('Connect a WebDAV server', 'free-library'),
+                    }[typeof adding === 'string' ? adding : serverKind(adding)]
                 }
                 reason={answer.connect.reason}
                 onCancel={close}
@@ -429,7 +439,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const intro = (
         <p className="m-0 max-w-2xl text-sm fl-text-muted">
             {__(
-                'A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
+                'A source is a folder of books, on this server, in a Nextcloud, in S3 storage or in Google Drive, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
                 'free-library',
             )}
         </p>
@@ -478,6 +488,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                                 ['folder', __('Add a folder', 'free-library')],
                                 ['nextcloud', __('Connect a Nextcloud', 'free-library')],
                                 ['s3', __('Connect S3 storage', 'free-library')],
+                                ['gdrive', __('Use Google Drive', 'free-library')],
                                 ['list', __('Import a list of books', 'free-library')],
                             ] as const
                         ).map(([what, label]) => (

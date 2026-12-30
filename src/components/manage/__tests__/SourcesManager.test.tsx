@@ -955,6 +955,128 @@ const storage = (changes: Partial<Source> = {}): Source =>
         ...changes,
     });
 
+const inDrive = (changes: Partial<Source> = {}): Source =>
+    source({
+        source_id: 'drive',
+        label: 'Old books',
+        kind: 'gdrive',
+        service: 'gdrive',
+        place: { server: 'drive.google.com', account: 'reader@example.org', folder: 'Books' },
+        ...changes,
+    });
+
+test('a folder in the connected Google Drive is chosen without logging in anywhere', async () => {
+    mockAnswer = ({ method, path }) => {
+        if (method === 'POST' && path === 'sources/connections')
+            return {
+                data: {
+                    id: 'd1',
+                    state: 'connected',
+                    server: 'drive.google.com',
+                    service: 'gdrive',
+                    account: 'reader@example.org',
+                },
+            };
+        if (path === 'sources/connections/d1/folders?folder=Books')
+            return { data: folder({ folder: 'Books', folders: [] }) };
+        if (path.startsWith('sources/connections/d1/folders'))
+            return {
+                data: folder({
+                    blocked: { reason: 'whole_drive', label: '' },
+                    folders: [{ name: 'Books', folder: 'Books', blocked: null }],
+                }),
+            };
+        if (method === 'POST') return { data: inDrive() };
+        return { data: list() };
+    };
+    await show();
+    await press('Use Google Drive');
+    expect(mockCalls.at(-2)).toEqual({
+        method: 'POST',
+        path: 'sources/connections',
+        data: { service: 'gdrive' },
+    });
+    expect(host.querySelector('h2')?.textContent).toBe(
+        'Choose a folder in the Google Drive of reader@example.org',
+    );
+    // Of a Drive a folder has to be chosen, which is no fault that has to be pointed out.
+    expect(host.textContent).not.toContain('cannot be added');
+    const add = () =>
+        [...host.querySelectorAll('button')].find(
+            ({ textContent }) => textContent === 'Add this folder and scan it',
+        );
+    expect(add()?.disabled).toBe(true);
+    await press('Books');
+    expect(add()?.disabled).toBe(false);
+    await press('Add this folder and scan it');
+    expect(
+        mockCalls.find(({ method, path }) => method === 'POST' && path === 'sources')?.data,
+    ).toEqual({ connection: 'd1', folder: 'Books', label: 'Books' });
+    expect(host.textContent).toContain('Books in the Google Drive of reader@example.org');
+});
+
+test('the connection to Google stays while the source is made from it, and goes when nobody uses it', async () => {
+    let arrive: (answer: Answer) => void = () => undefined;
+    mockAnswer = ({ method, path }) => {
+        if (method === 'POST' && path === 'sources/connections')
+            return {
+                data: {
+                    id: 'd1',
+                    state: 'connected',
+                    service: 'gdrive',
+                    account: 'ann@example.org',
+                },
+            };
+        if (path.startsWith('sources/connections/d1/folders'))
+            return { data: folder({ folder: 'Books', folders: [] }) };
+        return { data: list() };
+    };
+    const given = () => mockCalls.filter(({ method }) => method === 'DELETE').length;
+    await show();
+    await press('Use Google Drive');
+    await press('Cancel');
+    expect(given()).toBe(1);
+
+    await press('Use Google Drive');
+    mockSlow = () => new Promise((resolve) => (arrive = resolve));
+    await press('Add this folder and scan it');
+    expect(mockCalls.at(-1)).toMatchObject({ method: 'POST', path: 'sources' });
+    await act(async () => root.unmount());
+    expect(given()).toBe(1);
+    mockSlow = null;
+    await act(async () =>
+        arrive({ status: 409, data: { code: 'source_folder_known', message: 'Known.' } }),
+    );
+    expect(given()).toBe(2);
+});
+
+test('without the connection to Google the screen leads to the settings', async () => {
+    const refusal = {
+        code: 'source_connection_drive_off',
+        message: 'The library is not connected to Google Drive.',
+    };
+    mockAnswer = ({ path }) =>
+        path === 'sources/connections'
+            ? { status: 409, ok: false, data: refusal }
+            : {
+                  data: list({
+                      sources: [inDrive({ reachable: false, answer: 'refused' })],
+                  }),
+              };
+    await show();
+    const leads = () => host.querySelector('a[href*="section=google"]')?.textContent;
+    expect(host.textContent).toContain(
+        'The Library cannot look into the Google Drive of reader@example.org.',
+    );
+    expect(host.textContent).not.toContain('Connect again');
+    expect(leads()).toBe('Open the settings for Google');
+    await press('Use Google Drive');
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(refusal.message);
+    expect(leads()).toBe('Open the settings for Google');
+    await press('Cancel');
+    expect(host.querySelector('h2')).toBeNull();
+});
+
 test('a bucket is connected with its key, and then its folder is chosen', async () => {
     let refused = true;
     mockAnswer = ({ method, path }) => {

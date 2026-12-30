@@ -63,7 +63,7 @@ final class Source_Configuration_Test_Webdav_Handler implements Free_Library_Sou
 }
 
 final class Source_Configuration_Test_Unsupported_Handler implements Free_Library_Source_Configuration_Handler {
-	public function source_type(): string { return 'gdrive'; }
+	public function source_type(): string { return 'floppy_disk'; }
 	public function schema_version(): int { return 1; }
 	public function normalize( array $candidate ): array { return array( 'state' => 'rejected', 'reason' => 'nope' ); }
 }

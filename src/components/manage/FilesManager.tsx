@@ -342,7 +342,9 @@ export default function FilesManager() {
             <WhereFilesGo
                 client={places}
                 places={summary?.places ?? []}
-                bucketFiles={`?${filesParams(params, { list: 'all', place: 'bucket', q: '', sort: 'size', page: 1 }).toString()}`}
+                filesIn={(where) =>
+                    `?${filesParams(params, { list: 'all', place: where, q: '', sort: 'size', page: 1 }).toString()}`
+                }
                 onMove={(what, offered) => {
                     setChoices(offered);
                     setQuestion(what);

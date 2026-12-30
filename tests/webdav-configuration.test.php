@@ -40,4 +40,27 @@ foreach ( array(
 	connector_same( array( 'state' => 'rejected', 'reason' => 'invalid_configuration' ), $handler->normalize( $candidate ), 'Refused: ' . $case . '.' );
 }
 
+// The older address of a Nextcloud shows a login its own files.
+$new = static fn( string $folder, string $account = 'anna%20b' ): array => array( 'folder' => $folder, 'root' => 'https://cloud.example.org/remote.php/dav/files/' . $account . '/' ) + $whole;
+$old = static fn( string $folder, string $login, string $below = '' ): array => array( 'folder' => $folder, 'login' => $login, 'root' => 'https://cloud.example.org/remote.php/webdav/' . $below ) + $whole;
+foreach ( array(
+	'the account by its name'          => array( 'contains', $old( 'Books', 'Anna B' ), $new( 'Books/Carlina Library' ) ),
+	'the other way round'              => array( 'inside', $new( 'Books/Carlina Library' ), $old( 'Books', 'anna b' ) ),
+	'a folder in the address'          => array( 'same', $old( 'Rivers', 'anna b', 'Books/' ), $new( 'Books/Rivers' ) ),
+	'the same mail address'            => array( 'same', $old( 'Books', 'anna@example.org' ), $new( 'Books' ) ),
+	'a mail address nobody can place'  => array( 'same', $old( 'Books', 'ann@example.org' ), $new( 'Books' ) ),
+	'somebody else'                    => array( null, $old( 'Books', 'ben' ), $new( 'Books' ) ),
+	'both old, one login'              => array( 'contains', $old( 'Books', 'ben' ), $old( 'Books/Rivers', 'ben' ) ),
+	'both old, two logins'             => array( null, $old( 'Books', 'ben' ), $old( 'Books', 'cleo' ) ),
+	'both old, one by mail address'    => array( 'inside', $old( 'Books/Carlina Library', 'anna@example.org' ), $old( 'Books', 'anna b' ) ),
+	'both old, both by mail address'   => array( 'same', $old( 'Books', 'anna@example.org' ), $old( 'Books', 'ann@example.org' ) ),
+	'both new, another name'           => array( null, $new( 'Books', 'anna' ), array( 'login' => 'anna@example.org' ) + $new( 'Books' ) ),
+	'another server'                   => array( null, $old( 'Books', 'anna b' ), array( 'root' => 'https://other.example.org/remote.php/dav/files/anna%20b/' ) + $new( 'Books' ) ),
+	'other folders'                    => array( null, $old( 'Music', 'anna b' ), $new( 'Books' ) ),
+) as $case => list( $expected, $one, $other ) ) {
+	connector_same( $expected, $handler::folder_relation( $one, $other ), 'How they lie: ' . $case . '.' );
+	$turned = array( 'inside' => 'contains', 'contains' => 'inside' )[ $expected ?? '' ] ?? $expected;
+	connector_same( $turned, $handler::folder_relation( $other, $one ), 'And the other way round: ' . $case . '.' );
+}
+
 echo "WebDAV configuration contract passed.\n";

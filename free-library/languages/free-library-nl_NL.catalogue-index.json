@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.200",
   "locale": "nl_NL",
-  "po_sha256": "8ef0076a66a7e3a3538f0b6c70782981067f96f35b0e47d98a9b1714b6c6138e",
+  "po_sha256": "e9a5b0851e1ac63a1e8a0421166ea7cebf2e6f3e32fef6ad4215563db8f69297",
   "nplurals": 2,
   "entries": [
     {
@@ -9976,6 +9976,19 @@
       ],
       "flags": [],
       "msgstr": "De herkomst van de gemaakte omslag kon niet veilig worden vastgelegd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2cd4432d9d",
+      "msgctxt": null,
+      "msgid": "The file could not be stored in the Nextcloud. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-bucket-storage.php"
+      ],
+      "flags": [],
+      "msgstr": "Het bestand kon niet in de Nextcloud worden opgeslagen. Probeer het zo meteen opnieuw.",
       "msgstr_plural": null
     },
     {

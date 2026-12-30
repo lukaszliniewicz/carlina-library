@@ -655,7 +655,7 @@ final class Free_Library_WebDAV_Client implements Free_Library_Remote_Source_Cli
 	private function status_result( array $answer ): array {
 		$status = $answer['status'];
 		if ( 401 === $status || 403 === $status ) {
-			return $this->result( 'refused' );
+			return $this->result( 'refused', 401 === $status ? 'login' : null );
 		}
 		if ( 404 === $status || 410 === $status ) {
 			return $this->result( 'not_found' );
