@@ -26341,3 +26341,27 @@ msgstr "Het opschrijven brak af. Wat tot dan toe is verstaan, staat in je notiti
 #: src/speech/VoiceNote.tsx:203
 msgid "This note is still listening. Stop it first, then go on."
 msgstr "Deze notitie luistert nog. Stop haar eerst, en ga dan verder."
+
+#: free-library/includes/services/class-free-library-speech-models.php:462
+msgid "Only an administrator can change this."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:465
+msgid "The choice could not be saved. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:466
+msgid "Nobody can use it any more, but its files could not be deleted from the upload folder."
+msgstr ""
+
+#. translators: %s: names of languages.
+#: src/components/manage/SpokenNotes.tsx:38
+#, js-format
+msgid "Getting %s. This takes a moment."
+msgstr ""
+
+#. translators: %s: names of languages.
+#: src/components/manage/SpokenNotes.tsx:118
+#, js-format
+msgid "Getting %s"
+msgstr ""

@@ -246,7 +246,7 @@ msgid "Continue the setup"
 msgstr ""
 
 #: free-library/includes/class-free-library-setup-notice.php:56
-#: src/speech/VoiceNote.tsx:169
+#: src/speech/VoiceNote.tsx:174
 msgid "Not now"
 msgstr ""
 
@@ -844,8 +844,8 @@ msgstr ""
 #: src/components/reader/ReaderNote.tsx:310
 #: src/components/reader/ReaderNotesPanel.tsx:629
 #: src/components/reader/ReaderSelectionToolbar.tsx:275
-#: src/components/reader/ReaderView.tsx:1441
-#: src/components/reader/ReaderView.tsx:1697
+#: src/components/reader/ReaderView.tsx:1444
+#: src/components/reader/ReaderView.tsx:1700
 msgid "Note"
 msgstr ""
 
@@ -2158,7 +2158,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:251
 #: src/components/reader/ReaderEngineControls.tsx:57
 #: src/components/reader/ReaderEngineControls.tsx:222
-#: src/components/reader/ReaderView.tsx:1115
+#: src/components/reader/ReaderView.tsx:1118
 msgid "Previous page"
 msgstr ""
 
@@ -2166,7 +2166,7 @@ msgstr ""
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
 #: src/components/reader/ReaderEngineControls.tsx:230
-#: src/components/reader/ReaderView.tsx:1114
+#: src/components/reader/ReaderView.tsx:1117
 msgid "Next page"
 msgstr ""
 
@@ -7900,27 +7900,39 @@ msgstr ""
 msgid "The folders could not be read. Please try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-speech-models.php:401
+#: free-library/includes/services/class-free-library-speech-models.php:462
+msgid "Only an administrator can change this."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:463
 msgid "There is no such language pack."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-speech-models.php:402
+#: free-library/includes/services/class-free-library-speech-models.php:464
 msgid "Another language pack is being fetched. Try again when it is there."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-speech-models.php:403
+#: free-library/includes/services/class-free-library-speech-models.php:465
+msgid "The choice could not be saved. Try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:466
+msgid "Nobody can use it any more, but its files could not be deleted from the upload folder."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-models.php:467
 msgid "The language pack could not be written to the upload folder."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-speech-models.php:404
+#: free-library/includes/services/class-free-library-speech-models.php:468
 msgid "There is not enough room on the server for this language pack."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-speech-models.php:405
+#: free-library/includes/services/class-free-library-speech-models.php:469
 msgid "The language pack could not be fetched from GitHub. Try again later; what is here already is kept."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-speech-models.php:406
+#: free-library/includes/services/class-free-library-speech-models.php:470
 msgid "What came from GitHub is not the language pack this library expects, so it was thrown away. Try again."
 msgstr ""
 
@@ -8910,8 +8922,8 @@ msgstr ""
 #: src/components/manage/CategoryManager.tsx:391
 #: src/components/manage/CollectionManager.tsx:553
 #: src/components/manage/TypeManager.tsx:337
-#: src/components/MyLibrary.tsx:2306
-#: src/components/MyLibrary.tsx:2451
+#: src/components/MyLibrary.tsx:2310
+#: src/components/MyLibrary.tsx:2455
 msgid "Loading..."
 msgstr ""
 
@@ -8987,8 +8999,8 @@ msgstr ""
 #: src/components/my-library/AccountTab.tsx:476
 #: src/components/my-library/ReadingAppsTab.tsx:173
 #: src/components/my-library/SavedReadingTab.tsx:149
-#: src/components/MyLibrary.tsx:2499
-#: src/components/MyLibrary.tsx:2567
+#: src/components/MyLibrary.tsx:2503
+#: src/components/MyLibrary.tsx:2571
 #: src/components/people/AccountsList.tsx:276
 #: src/components/people/PrivateWorks.tsx:226
 #: src/components/people/ReachChoice.tsx:262
@@ -9232,7 +9244,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:110
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:160
-#: src/components/reader/ReaderView.tsx:1539
+#: src/components/reader/ReaderView.tsx:1542
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
@@ -9360,7 +9372,7 @@ msgstr ""
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/people/AccountsList.tsx:268
 #: src/components/people/PrivateWorks.tsx:291
-#: src/components/reader/ReaderView.tsx:1176
+#: src/components/reader/ReaderView.tsx:1179
 msgid "Search"
 msgstr ""
 
@@ -9517,7 +9529,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:171
 #: src/components/reader/ReaderNotesPanel.tsx:580
 #: src/components/reader/ReaderSelectionToolbar.tsx:246
-#: src/components/reader/ReaderView.tsx:1451
+#: src/components/reader/ReaderView.tsx:1454
 msgid "Share"
 msgstr ""
 
@@ -9638,7 +9650,7 @@ msgstr ""
 #: src/components/sharing/WhoSeesDialog.tsx:187
 #: src/contexts/NotificationsContext.tsx:356
 #: src/contexts/NotificationsContext.tsx:382
-#: src/speech/VoiceNote.tsx:193
+#: src/speech/VoiceNote.tsx:198
 msgid "Cancel"
 msgstr ""
 
@@ -10766,7 +10778,7 @@ msgstr ""
 #: src/components/manage/sources/ImportRow.tsx:120
 #: src/components/manage/sources/SourceRow.tsx:322
 #: src/components/manage/sources/SourceRow.tsx:326
-#: src/components/manage/SpokenNotes.tsx:140
+#: src/components/manage/SpokenNotes.tsx:161
 #: src/components/my-library/SavedBooksTab.tsx:296
 #: src/components/MyLibrary.tsx:1957
 #: src/components/translation/TranslationBibliographyPanel.tsx:775
@@ -11877,7 +11889,7 @@ msgstr ""
 #. translators: %s: name of a person.
 #: src/components/form/StructureBuilder.tsx:117
 #: src/components/form/StructureBuilder.tsx:363
-#: src/components/manage/SpokenNotes.tsx:123
+#: src/components/manage/SpokenNotes.tsx:144
 #: src/components/sharing/AudienceChoice.tsx:121
 #, js-format
 msgid "Remove %s"
@@ -12882,7 +12894,7 @@ msgid "Continue listening"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:225
-#: src/components/reader/ReaderView.tsx:1031
+#: src/components/reader/ReaderView.tsx:1032
 msgid "Listen instead"
 msgstr ""
 
@@ -13125,7 +13137,7 @@ msgid "Deleted"
 msgstr ""
 
 #: src/components/ItemCardActions.tsx:181
-#: src/components/MyLibrary.tsx:2406
+#: src/components/MyLibrary.tsx:2410
 msgid "Deleting..."
 msgstr ""
 
@@ -13168,7 +13180,7 @@ msgid "Classify"
 msgstr ""
 
 #: src/components/ItemForm.tsx:540
-#: src/components/MyLibrary.tsx:2472
+#: src/components/MyLibrary.tsx:2476
 msgid "Please log in."
 msgstr ""
 
@@ -13271,7 +13283,7 @@ msgstr ""
 
 #: src/components/ItemView.tsx:278
 #: src/components/reader/ReaderShortcutsDialog.tsx:78
-#: src/components/reader/ReaderView.tsx:1675
+#: src/components/reader/ReaderView.tsx:1678
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:56
 #: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
@@ -15303,7 +15315,7 @@ msgstr ""
 #: src/components/manage/sources/ReviewList.tsx:437
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
-#: src/components/MyLibrary.tsx:2074
+#: src/components/MyLibrary.tsx:2079
 #: src/components/reader/ReaderNotesPanel.tsx:791
 msgid "Show"
 msgstr ""
@@ -19838,45 +19850,57 @@ msgstr ""
 msgid "See these items"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:50
+#. translators: %s: names of languages.
+#: src/components/manage/SpokenNotes.tsx:38
+#, js-format
+msgid "Getting %s. This takes a moment."
+msgstr ""
+
+#: src/components/manage/SpokenNotes.tsx:55
 #, js-format
 msgid "Removed: %s."
 msgstr ""
 
 #. translators: %s: names of languages.
-#: src/components/manage/SpokenNotes.tsx:53
+#: src/components/manage/SpokenNotes.tsx:58
 #, js-format
 msgid "Here now: %s. People see a microphone in their notes once they load the page again."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:74
+#: src/components/manage/SpokenNotes.tsx:80
 msgid "Spoken notes"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:77
+#: src/components/manage/SpokenNotes.tsx:83
 msgid "People can speak their notes in the languages you get here. The server fetches each language once from GitHub (the TinyASR project), and everybody’s browser loads it from this library when they first use it. What they say is written down on their own device and goes nowhere."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:85
+#: src/components/manage/SpokenNotes.tsx:91
 msgid "This website forbids its pages to use the microphone (the header Permissions-Policy). Until that is changed, nobody sees the microphone."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:89
+#: src/components/manage/SpokenNotes.tsx:95
 msgid "This address has no HTTPS, and browsers give the microphone only to pages that do. Nobody sees it here."
 msgstr ""
 
+#. translators: %s: names of languages.
+#: src/components/manage/SpokenNotes.tsx:118
+#, js-format
+msgid "Getting %s"
+msgstr ""
+
 #. translators: %d: size in megabytes.
-#: src/components/manage/SpokenNotes.tsx:112
+#: src/components/manage/SpokenNotes.tsx:131
 #, js-format
 msgid "%d MB"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:125
+#: src/components/manage/SpokenNotes.tsx:146
 #, js-format
 msgid "Get %s"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:141
+#: src/components/manage/SpokenNotes.tsx:162
 msgid "Get"
 msgstr ""
 
@@ -21014,8 +21038,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1464
-#: src/components/reader/ReaderView.tsx:1708
+#: src/components/reader/ReaderView.tsx:1467
+#: src/components/reader/ReaderView.tsx:1711
 msgid "Display"
 msgstr ""
 
@@ -21027,7 +21051,7 @@ msgstr ""
 #: src/components/my-library/ReadingExportMenu.tsx:48
 #: src/components/my-library/SavedReadingActions.tsx:66
 #: src/components/my-library/SavedReadingCard.tsx:104
-#: src/components/MyLibrary.tsx:2344
+#: src/components/MyLibrary.tsx:2348
 #: src/components/reader/ReaderNotesPanel.tsx:733
 #: src/components/reader/ReaderSelectionToolbar.tsx:234
 msgid "Copied"
@@ -21231,7 +21255,7 @@ msgstr ""
 
 #: src/components/modals/EmbedCollectionModal.tsx:133
 #: src/components/my-library/SavedReadingResourceContext.tsx:133
-#: src/components/MyLibrary.tsx:2104
+#: src/components/MyLibrary.tsx:2109
 msgid "All resources"
 msgstr ""
 
@@ -22180,7 +22204,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1191
+#: src/components/reader/ReaderView.tsx:1194
 msgid "Bookmark"
 msgstr ""
 
@@ -22539,7 +22563,7 @@ msgstr ""
 
 #: src/components/my-library/WorkspaceToolbar.tsx:80
 #: src/components/my-library/WorkspaceToolbar.tsx:156
-#: src/components/MyLibrary.tsx:2194
+#: src/components/MyLibrary.tsx:2198
 #: src/components/reader/ReaderNotesPanel.tsx:787
 msgid "Filter"
 msgstr ""
@@ -22695,7 +22719,7 @@ msgid "Could not prepare the reading export. Please try again."
 msgstr ""
 
 #: src/components/MyLibrary.tsx:1718
-#: src/components/MyLibrary.tsx:2296
+#: src/components/MyLibrary.tsx:2300
 msgid "No saved reading items match these filters."
 msgstr ""
 
@@ -22769,123 +22793,123 @@ msgstr ""
 msgid "Deletion could not be confirmed. The list has been refreshed."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2100
+#: src/components/MyLibrary.tsx:2105
 msgid "Filter by resource"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2120
+#: src/components/MyLibrary.tsx:2125
 msgid "Filter by collection"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2124
+#: src/components/MyLibrary.tsx:2129
 msgid "All collections"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2133
+#: src/components/MyLibrary.tsx:2138
 msgid "Filter by date"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2150
+#: src/components/MyLibrary.tsx:2156
 msgid "Filter by tag"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2159
+#: src/components/MyLibrary.tsx:2163
 msgid "All tags"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2175
+#: src/components/MyLibrary.tsx:2179
 msgid "Sort saved reading items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2207
+#: src/components/MyLibrary.tsx:2211
 msgid "Clear all"
 msgstr ""
 
 #. translators: %d: number of saved items the filters show.
-#: src/components/MyLibrary.tsx:2216
+#: src/components/MyLibrary.tsx:2220
 #, js-format
 msgid "Show %d item"
 msgid_plural "Show %d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:2289
+#: src/components/MyLibrary.tsx:2293
 msgid "Loading saved items…"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2307
-#: src/components/MyLibrary.tsx:2452
+#: src/components/MyLibrary.tsx:2311
+#: src/components/MyLibrary.tsx:2456
 msgid "Load more saved items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2324
+#: src/components/MyLibrary.tsx:2328
 msgid "Selected items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2342
+#: src/components/MyLibrary.tsx:2346
 msgid "Copying..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2345
+#: src/components/MyLibrary.tsx:2349
 msgid "Copy selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2358
+#: src/components/MyLibrary.tsx:2362
 msgid "Preparing..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2359
+#: src/components/MyLibrary.tsx:2363
 msgid "Download selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2365
+#: src/components/MyLibrary.tsx:2369
 msgid "Tags to add"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2371
+#: src/components/MyLibrary.tsx:2375
 msgid "Add tags..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2390
+#: src/components/MyLibrary.tsx:2394
 msgid "Tagging..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2391
+#: src/components/MyLibrary.tsx:2395
 #: src/components/reader/ReaderNotesPanel.tsx:547
 msgid "Add tags"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2404
+#: src/components/MyLibrary.tsx:2408
 msgid "Confirming..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2407
+#: src/components/MyLibrary.tsx:2411
 msgid "Delete selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2456
+#: src/components/MyLibrary.tsx:2460
 msgid "More loaded items may appear only if they match the current filters."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2484
+#: src/components/MyLibrary.tsx:2488
 msgid "Loading library..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2518
+#: src/components/MyLibrary.tsx:2522
 msgid "User Library"
 msgstr ""
 
 #. translators: %s: comma-separated names of the library sections that could not be loaded.
-#: src/components/MyLibrary.tsx:2553
+#: src/components/MyLibrary.tsx:2557
 #, js-format
 msgid "Some of My Library could not be loaded: %s."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2778
+#: src/components/MyLibrary.tsx:2782
 msgid "Reading apps are switched off on this site."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2791
+#: src/components/MyLibrary.tsx:2795
 msgid "Accounts are looked after in WordPress on this site."
 msgstr ""
 
@@ -23911,8 +23935,8 @@ msgstr ""
 
 #: src/components/reader/ReaderDisplayPanel.tsx:467
 #: src/components/reader/ReaderShortcutsDialog.tsx:77
-#: src/components/reader/ReaderView.tsx:1474
-#: src/components/reader/ReaderView.tsx:1479
+#: src/components/reader/ReaderView.tsx:1477
+#: src/components/reader/ReaderView.tsx:1482
 msgid "Full screen"
 msgstr ""
 
@@ -24062,15 +24086,15 @@ msgid "Languages and editions"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:274
-#: src/components/reader/ReaderView.tsx:1329
-#: src/components/reader/ReaderView.tsx:1330
-#: src/components/reader/ReaderView.tsx:1494
-#: src/components/reader/ReaderView.tsx:1495
+#: src/components/reader/ReaderView.tsx:1332
+#: src/components/reader/ReaderView.tsx:1333
+#: src/components/reader/ReaderView.tsx:1497
+#: src/components/reader/ReaderView.tsx:1498
 msgid "More"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:285
-#: src/components/reader/ReaderView.tsx:1447
+#: src/components/reader/ReaderView.tsx:1450
 msgid "Share this place"
 msgstr ""
 
@@ -24467,95 +24491,95 @@ msgid "Book page"
 msgstr ""
 
 #. translators: %s: another reading copy, such as "PDF · Deutsch".
-#: src/components/reader/ReaderView.tsx:1022
+#: src/components/reader/ReaderView.tsx:1023
 #, js-format
 msgid "Switch to %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1048
+#: src/components/reader/ReaderView.tsx:1051
 msgid "Bookmarks are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1050
+#: src/components/reader/ReaderView.tsx:1053
 msgid "Log in to save bookmarks"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1052
+#: src/components/reader/ReaderView.tsx:1055
 msgid "Remove this bookmark (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1053
+#: src/components/reader/ReaderView.tsx:1056
 msgid "Bookmark this place (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1055
+#: src/components/reader/ReaderView.tsx:1058
 msgid "Saved notes are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1057
+#: src/components/reader/ReaderView.tsx:1060
 msgid "Log in to save notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1058
+#: src/components/reader/ReaderView.tsx:1061
 msgid "Add a note here (N)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1136
-#: src/components/reader/ReaderView.tsx:1137
-#: src/components/reader/ReaderView.tsx:1150
+#: src/components/reader/ReaderView.tsx:1139
+#: src/components/reader/ReaderView.tsx:1140
+#: src/components/reader/ReaderView.tsx:1153
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1190
+#: src/components/reader/ReaderView.tsx:1193
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1239
+#: src/components/reader/ReaderView.tsx:1242
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1252
+#: src/components/reader/ReaderView.tsx:1255
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1263
+#: src/components/reader/ReaderView.tsx:1266
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1368
+#: src/components/reader/ReaderView.tsx:1371
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:67
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:168
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:246
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1369
+#: src/components/reader/ReaderView.tsx:1372
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1382
+#: src/components/reader/ReaderView.tsx:1385
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1385
-#: src/components/reader/ReaderView.tsx:1395
+#: src/components/reader/ReaderView.tsx:1388
+#: src/components/reader/ReaderView.tsx:1398
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1460
+#: src/components/reader/ReaderView.tsx:1463
 msgid "Display: theme, page and text (D)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1473
-#: src/components/reader/ReaderView.tsx:1478
+#: src/components/reader/ReaderView.tsx:1476
+#: src/components/reader/ReaderView.tsx:1481
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1534
+#: src/components/reader/ReaderView.tsx:1537
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1619
+#: src/components/reader/ReaderView.tsx:1622
 msgid "Reader controls"
 msgstr ""
 
@@ -27850,49 +27874,49 @@ msgstr ""
 msgid "Nothing was understood. Is the right language chosen, and the microphone on?"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:78
+#: src/speech/VoiceNote.tsx:79
 msgid "Stop, and write it down"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:79
+#: src/speech/VoiceNote.tsx:80
 msgid "Speak your note"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:85
+#: src/speech/VoiceNote.tsx:86
 msgid "Language you speak"
 msgstr ""
 
 #. translators: %d: size in megabytes.
-#: src/speech/VoiceNote.tsx:161
+#: src/speech/VoiceNote.tsx:166
 #, js-format
 msgid "To write down what you say, this device loads %d MB once and keeps them. What you say stays on your device."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:175
+#: src/speech/VoiceNote.tsx:180
 msgid "Load"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:187
+#: src/speech/VoiceNote.tsx:192
 msgid "Loading the language"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:198
+#: src/speech/VoiceNote.tsx:203
 msgid "Your browser may ask whether you allow the microphone."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:203
+#: src/speech/VoiceNote.tsx:208
 msgid "This note is still listening. Stop it first, then go on."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:204
+#: src/speech/VoiceNote.tsx:209
 msgid "Speak now. Press the button again when you are done."
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:206
+#: src/speech/VoiceNote.tsx:211
 msgid "Writing it down…"
 msgstr ""
 
-#: src/speech/VoiceNote.tsx:209
+#: src/speech/VoiceNote.tsx:214
 msgid "Ready. Press the microphone and speak."
 msgstr ""
 
