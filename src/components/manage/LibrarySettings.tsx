@@ -111,6 +111,9 @@ export default function LibrarySettings({
                 personal_ratings: values.personal_ratings === 'on',
                 recommendation_settings: values.recommendation_settings,
                 hide_catalogue_intro: values.hide_catalogue_intro,
+                ...(values.accounts_here === undefined
+                    ? {}
+                    : { accounts_here: values.accounts_here === 'on' }),
             });
     }, [values, changeSettings]);
     const forgetKey = useRef(hideKey);

@@ -2,7 +2,8 @@
 
 **Status:** Accepted.\
 **Date:** 2026-12-27\
-**Depends on:** ADR-0211, ADR-0213
+**Depends on:** ADR-0211, ADR-0213\
+**Amended by:** ADR-0225, which lets an administrator make an account with a password as well
 
 ## Context
 

@@ -12,6 +12,10 @@ import {
     type PeopleClient,
     type ReachNumbers,
 } from './peopleClient';
+import { closedSentence } from './AccountChange';
+import AccountPanel from './AccountPanel';
+import AddPerson from './AddPerson';
+import HandOver from './HandOver';
 import ReachChoice from './ReachChoice';
 import { failure, reachNumbers, reachSentence } from './reachWords';
 
@@ -86,7 +90,17 @@ function AccountReach({
     );
 }
 
-export default function AccountsList({ client = peopleClient }: { client?: PeopleClient }) {
+export default function AccountsList({
+    client = peopleClient,
+    adding = false,
+    address = '',
+}: {
+    client?: PeopleClient;
+    /** Accounts are looked after here, so that somebody can be added. */
+    adding?: boolean;
+    /** Where people find the library. */
+    address?: string;
+}) {
     const id = useId();
     const [answer, setAnswer] = useState<Accounts | null>(null);
     const [page, setPage] = useState(1);
@@ -96,6 +110,17 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
     // Each opening has a number of its own, also when it is for the same account again.
     const [open, setOpen] = useState({ account: 0, nth: 0 });
     const [said, setSaid] = useState('');
+    const [isAdding, setAdding] = useState(false);
+    // The newest first. Each stays until somebody says that they have passed it on.
+    const [toGive, setToGive] = useState<{ account: Account; password: string }[]>([]);
+    const given = toGive[0];
+    const give = (account: Account, password: string) =>
+        setToGive((now) => [
+            { account, password },
+            // An older password of the same account opens nothing any more.
+            ...now.filter((each) => each.account.id !== account.id),
+        ]);
+    const add = useRef<HTMLButtonElement>(null);
     const reads = useRef(0);
     const list = useRef<HTMLUListElement>(null);
     // The one that is open by now, for a save that ends later.
@@ -114,6 +139,12 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
         if (mine !== reads.current) return;
         setUnread(!answered);
         if (!answered) return;
+        // The last account of the last page may have been closed.
+        const last = Math.max(1, Math.ceil(answered.total / answered.per_page));
+        if (page > last) {
+            setPage(last);
+            return;
+        }
         setAnswer({
             ...answered,
             accounts: answered.accounts.map((each) => {
@@ -124,10 +155,11 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
     }, [client, page, search]);
     useEffect(() => void read(), [read]);
 
-    const close = (account: Account, nth: number) => {
+    const close = (account: Account, nth: number, focus = true) => {
         // Another one may have been opened while this one was saved.
         if (opened.current !== nth) return;
         show(0);
+        if (!focus) return;
         // The button is there again once this is drawn.
         window.requestAnimationFrame(() =>
             list.current
@@ -135,8 +167,8 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                 ?.focus(),
         );
     };
-    const saved = (account: Account, nth: number) => {
-        close(account, nth);
+    const keep = (account: Account, nth: number, focus = true) => {
+        close(account, nth, focus);
         kept.current.set(account.id, { account, read: reads.current });
         setAnswer(
             (now) =>
@@ -145,6 +177,9 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                     accounts: now.accounts.map((each) => (each.id === account.id ? account : each)),
                 },
         );
+    };
+    const saved = (account: Account, nth: number) => {
+        keep(account, nth);
         setSaid(
             sprintf(
                 /* translators: 1: name of a person, 2: what they see, such as "sees everything". */
@@ -154,12 +189,63 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
             ),
         );
     };
+    const endAdding = () => {
+        setAdding(false);
+        window.requestAnimationFrame(() => add.current?.focus());
+    };
+    const reachForm = (account: Account) => (
+        <AccountReach
+            key={open.nth}
+            account={account}
+            client={client}
+            onSaved={(now) => saved(now, open.nth)}
+            onCancel={() => close(account, open.nth)}
+        />
+    );
     const pages = answer ? Math.ceil(answer.total / answer.per_page) : 1;
     return (
         <section aria-labelledby={`${id}-title`}>
             <h3 id={`${id}-title`} className="m-0 text-lg font-bold fl-text-text">
                 {__('Accounts', 'free-library')}
             </h3>
+            {adding && !isAdding && !given && (
+                <button
+                    ref={add}
+                    type="button"
+                    className={`${primaryButtonClass} mt-3`}
+                    onClick={() => {
+                        setSaid('');
+                        show(0);
+                        setAdding(true);
+                    }}
+                >
+                    {__('Add somebody', 'free-library')}
+                </button>
+            )}
+            {isAdding && (
+                <AddPerson
+                    client={client}
+                    onCancel={endAdding}
+                    onMade={(account, password) => {
+                        setAdding(false);
+                        give(account, password);
+                        void read();
+                    }}
+                />
+            )}
+            {given && (
+                <HandOver
+                    key={given.password}
+                    name={given.account.name}
+                    login={given.account.login}
+                    password={given.password}
+                    address={address}
+                    onDone={() => {
+                        setToGive(toGive.slice(1));
+                        if (toGive.length < 2) endAdding();
+                    }}
+                />
+            )}
             {answer && (answer.total > MANY || search) && (
                 <form
                     className="mt-3 flex max-w-xl items-center gap-2"
@@ -206,7 +292,14 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                             key={account.id}
                             className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3"
                         >
-                            <span className="min-w-0 flex-1 basis-64 break-words">
+                            {account.photo && (
+                                <img
+                                    src={account.photo}
+                                    alt=""
+                                    className="h-10 w-10 shrink-0 rounded-full object-cover"
+                                />
+                            )}
+                            <span className="min-w-0 flex-1 basis-48 break-words">
                                 <span className="block font-semibold fl-text-text">
                                     {account.name}
                                 </span>
@@ -217,39 +310,79 @@ export default function AccountsList({ client = peopleClient }: { client?: Peopl
                                         reachSentence(
                                             account.sees_all_by_role ? null : account.reach,
                                         ),
+                                        account.chooses_password &&
+                                            __('has not chosen a password yet', 'free-library'),
                                     ]
                                         .filter(Boolean)
                                         .join(', ')}
                                 </span>
                             </span>
-                            {!account.sees_all_by_role && open.account !== account.id && (
-                                <button
-                                    data-change={account.id}
-                                    type="button"
-                                    className={quietButtonClass}
-                                    aria-label={sprintf(
-                                        /* translators: %s: name of a person. */
-                                        __('Change what %s sees', 'free-library'),
-                                        account.name,
-                                    )}
-                                    onClick={() => {
-                                        setSaid('');
-                                        show(account.id);
-                                    }}
-                                >
-                                    {__('Change', 'free-library')}
-                                </button>
-                            )}
+                            {(account.can_be_changed || !account.sees_all_by_role) &&
+                                open.account !== account.id && (
+                                    <button
+                                        data-change={account.id}
+                                        type="button"
+                                        className={quietButtonClass}
+                                        aria-label={
+                                            account.can_be_changed
+                                                ? sprintf(
+                                                      /* translators: %s: name of a person. */
+                                                      __(
+                                                          'Change the account of %s',
+                                                          'free-library',
+                                                      ),
+                                                      account.name,
+                                                  )
+                                                : sprintf(
+                                                      /* translators: %s: name of a person. */
+                                                      __('Change what %s sees', 'free-library'),
+                                                      account.name,
+                                                  )
+                                        }
+                                        onClick={() => {
+                                            setSaid('');
+                                            show(account.id);
+                                        }}
+                                    >
+                                        {__('Change', 'free-library')}
+                                    </button>
+                                )}
                             {open.account === account.id && (
                                 // A row of its own: the limit of the form's width is inside it.
                                 <div className="basis-full">
-                                    <AccountReach
-                                        key={open.nth}
-                                        account={account}
-                                        client={client}
-                                        onSaved={(now) => saved(now, open.nth)}
-                                        onCancel={() => close(account, open.nth)}
-                                    />
+                                    {account.can_be_changed ? (
+                                        <AccountPanel
+                                            key={open.nth}
+                                            account={account}
+                                            client={client}
+                                            reach={!account.sees_all_by_role && reachForm(account)}
+                                            onRole={(now) => {
+                                                keep(now, open.nth);
+                                                setSaid(
+                                                    sprintf(
+                                                        /* translators: 1: name of a person, 2: role, such as "Reader". */
+                                                        __('Saved: %1$s, %2$s.', 'free-library'),
+                                                        now.name,
+                                                        now.role_label,
+                                                    ),
+                                                );
+                                            }}
+                                            onPassword={(now, password) => {
+                                                // What to pass on takes the focus.
+                                                keep(now, open.nth, false);
+                                                give(now, password);
+                                            }}
+                                            onClosed={(handed) => {
+                                                close(account, open.nth, false);
+                                                setSaid(closedSentence(account.name, handed));
+                                                add.current?.focus();
+                                                void read();
+                                            }}
+                                            onBack={() => close(account, open.nth)}
+                                        />
+                                    ) : (
+                                        reachForm(account)
+                                    )}
                                 </div>
                             )}
                         </li>

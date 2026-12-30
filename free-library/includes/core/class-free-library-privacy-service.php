@@ -298,6 +298,21 @@ class Free_Library_Privacy_Service {
 			);
 		}
 
+		$photo = class_exists( 'Free_Library_Account_Photo', false ) ? Free_Library_Account_Photo::url( $user_id ) : null;
+		if ( null !== $photo ) {
+			$data[] = self::export_item(
+				'free-library-profile',
+				__( 'Free Library profile and bookmarks', 'free-library' ),
+				'profile-photo',
+				array(
+					array(
+						'name'  => __( 'Picture', 'free-library' ),
+						'value' => $photo,
+					),
+				)
+			);
+		}
+
 		$bookmarks = $meta['_free_library_bookmarks'];
 		if ( $bookmarks['exists'] ) {
 			$bookmark_ids = self::normalize_bookmarks( $bookmarks['value'] );
@@ -1093,6 +1108,12 @@ class Free_Library_Privacy_Service {
 				return self::privacy_error();
 			}
 			$removed += $before[ $meta_key ]['exists'] ? 1 : 0;
+		}
+		if ( class_exists( 'Free_Library_Account_Photo', false ) && Free_Library_Account_Photo::is_there( $user_id ) ) {
+			if ( ! Free_Library_Account_Photo::remove( $user_id ) ) {
+				return self::privacy_error();
+			}
+			++$removed;
 		}
 
 		return array(

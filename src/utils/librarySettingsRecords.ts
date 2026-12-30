@@ -45,6 +45,7 @@ function values(value: unknown): LibrarySettingsValues {
         comments: text(row.comments),
         catalogue_paging: text(row.catalogue_paging),
         personal_ratings: text(row.personal_ratings),
+        ...(row.accounts_here === undefined ? {} : { accounts_here: text(row.accounts_here) }),
         ...(row.invitations_enabled === undefined
             ? {}
             : { invitations_enabled: flag(row.invitations_enabled) }),

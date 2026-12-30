@@ -134,6 +134,7 @@ import AuthoredTab from './my-library/AuthoredTab';
 import CollectionsTab from './my-library/CollectionsTab';
 import SharedTab from './my-library/SharedTab';
 import DraftsTab from './my-library/DraftsTab';
+import AccountTab from './my-library/AccountTab';
 import ReadingAppsTab from './my-library/ReadingAppsTab';
 import SettingsTab from './my-library/SettingsTab';
 import {
@@ -200,6 +201,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     // Determine target user (prop overrides logged in user for viewing others' profiles)
     const targetUserId = userId || (isLoggedIn ? currentUserId : 0);
     const hasReadingApps = settings.reading_apps === true;
+    const hasAccount = settings.accounts_here === true;
     const isOwner =
         isLoggedIn &&
         Number.isSafeInteger(currentUserId) &&
@@ -1121,6 +1123,11 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 icon: 'smartphone',
             },
             {
+                id: 'account',
+                label: __('My account', 'free-library'),
+                icon: 'businessman',
+            },
+            {
                 id: 'settings',
                 label: __('Settings', 'free-library'),
                 icon: 'admin-generic',
@@ -1140,8 +1147,8 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
         libraryWorkspaceTabs.find((tab) => tab.id === activeTab) || libraryWorkspaceTabs[0];
     // Sections that hold nothing stay out of the way, and so does one the site has switched off.
     const sidebarTabs = libraryWorkspaceTabs.filter((tab) =>
-        tab.id === 'reading-apps'
-            ? hasReadingApps
+        tab.id === 'reading-apps' || tab.id === 'account'
+            ? { 'reading-apps': hasReadingApps, account: hasAccount }[tab.id]
             : !['authored', 'shared', 'drafts'].includes(tab.id) ||
               Boolean(tab.count) ||
               tab.id === activeTab,
@@ -2766,6 +2773,19 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                                 <p className="fl-text-muted">
                                     {__(
                                         'Reading apps are switched off on this site.',
+                                        'free-library',
+                                    )}
+                                </p>
+                            ))}
+
+                        {activeTab === 'account' &&
+                            isOwner &&
+                            (hasAccount ? (
+                                <AccountTab key={settings.user_id} />
+                            ) : (
+                                <p className="fl-text-muted">
+                                    {__(
+                                        'Accounts are looked after in WordPress on this site.',
                                         'free-library',
                                     )}
                                 </p>

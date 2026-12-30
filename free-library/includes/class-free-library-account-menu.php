@@ -59,10 +59,13 @@ final class Free_Library_Account_Menu {
 				'logout_url'    => '',
 			);
 		}
+		// Where the Library looks after accounts, both lead to its own pages (ADR-0225).
+		$library = class_exists( 'Free_Library_Accounts', false ) && Free_Library_Accounts::are_looked_after() ? (string) get_permalink( (int) get_option( 'free_library_page_id', 0 ) ) : '';
+		$people  = current_user_can( 'list_users' ) ? admin_url( 'users.php' ) : '';
 		return array(
 			'name'          => $user->display_name,
-			'profile_url'   => get_edit_profile_url( $user->ID ),
-			'people_url'    => current_user_can( 'list_users' ) ? admin_url( 'users.php' ) : '',
+			'profile_url'   => '' === $library ? get_edit_profile_url( $user->ID ) : trailingslashit( $library ) . 'my-library?view=account',
+			'people_url'    => '' === $library || ! Free_Library_Invitations::may_invite( $user->ID ) ? $people : trailingslashit( $library ) . 'manage?tab=people',
 			'wordpress_url' => current_user_can( 'manage_options' ) ? admin_url() : '',
 			// WordPress returns this address ready for HTML; the application needs it plain.
 			'logout_url'    => wp_specialchars_decode( wp_logout_url( $after_logout ), ENT_QUOTES ),

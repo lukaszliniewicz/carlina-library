@@ -73,6 +73,8 @@ export interface FreeLibrarySettings {
     catalogue_paging?: string;
     /** People can rate items for themselves. */
     personal_ratings?: boolean;
+    /** Accounts are looked after in the Library: "My account", and adding people. */
+    accounts_here?: boolean;
     /** Who may comment: at once, after approval, or nobody. */
     comments?: 'open' | 'approval' | 'off';
     pdfjs_wasm_url: string;

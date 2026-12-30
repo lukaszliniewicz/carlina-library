@@ -3711,6 +3711,11 @@ $expected_authorization_route_controllers = array(
 		'anchor' => 'Free_Library_REST_Accounts_Controller::register_routes',
 	),
 	array(
+		'class'  => 'Free_Library_REST_Own_Account_Controller',
+		'path'   => 'free-library/includes/rest-api/class-free-library-rest-own-account-controller.php',
+		'anchor' => 'Free_Library_REST_Own_Account_Controller::register_routes',
+	),
+	array(
 		'class'  => 'Free_Library_REST_Source_Links_Controller',
 		'path'   => 'free-library/includes/rest-api/class-free-library-rest-source-links-controller.php',
 		'anchor' => 'Free_Library_REST_Source_Links_Controller::register_routes',
@@ -3873,7 +3878,7 @@ $editable_records = array_filter(
 		return 'WP_REST_Server::EDITABLE' === $record['method'];
 	}
 );
-phase0_contract_inventory_assert( 12 === count( $editable_records ), 'The retained EDITABLE routes must use WordPress tokens; item PATCH is separated from its POST/PUT form contract.' );
+phase0_contract_inventory_assert( 15 === count( $editable_records ), 'The retained EDITABLE routes must use WordPress tokens; item PATCH is separated from its POST/PUT form contract.' );
 $setup_route_records = array_values(
 	array_filter(
 		$authorization_route_ownership['records'],
@@ -3943,7 +3948,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 173 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 173.' );
+phase0_contract_inventory_assert( 184 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 184.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3955,12 +3960,12 @@ $runtime_hook_counts = array_count_values(
 ksort( $runtime_hook_counts );
 phase0_contract_inventory_assert(
 	array(
-		'action'       => 100,
+		'action'       => 105,
 		'activation'   => 2,
 		'deactivation' => 1,
-		'filter'       => 70,
+		'filter'       => 76,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 100 actions, 70 filters, two activation hooks (one refuses where PHP or WordPress lack something), and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 105 actions, 76 filters, two activation hooks (one refuses where PHP or WordPress lack something), and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(

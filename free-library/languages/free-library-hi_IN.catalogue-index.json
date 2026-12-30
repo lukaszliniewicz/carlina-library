@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "hi_IN",
-  "po_sha256": "525903e908cac23952768a60fa3f81c9948ebc14269d84cf99a9c2bde2247709",
+  "po_sha256": "2587f800d7aa4ffac090555dcc51397b76ba89fc3fffba53153e235e036ca283",
   "nplurals": 2,
   "entries": [
     {
@@ -1970,6 +1970,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0876521ddf",
+      "msgctxt": null,
+      "msgid": "Change the password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पासवर्ड बदलें",
+      "msgstr_plural": null
+    },
+    {
       "id": "089754d965",
       "msgctxt": null,
       "msgid": "Some files are unavailable.",
@@ -2114,6 +2127,19 @@
       ],
       "flags": [],
       "msgstr": "आपका सत्र उपलब्ध नहीं है। यह नाम संपादित करने से पहले फिर से लोड करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0974c5a40a",
+      "msgctxt": null,
+      "msgid": "The picture could not be stored on the server.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-account-photo.php"
+      ],
+      "flags": [],
+      "msgstr": "तस्वीर सर्वर पर सहेजी नहीं जा सकी।",
       "msgstr_plural": null
     },
     {
@@ -2432,6 +2458,23 @@
       ],
       "flags": [],
       "msgstr": "मान्य लेखक पहचान आवश्यक है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0b08b07122",
+      "msgctxt": null,
+      "msgid": "last used on %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "आखिरी बार %s को इस्तेमाल हुआ",
       "msgstr_plural": null
     },
     {
@@ -4631,7 +4674,8 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/core/class-free-library-privacy-service.php"
+        "free-library/includes/core/class-free-library-privacy-service.php",
+        "src/components/people/AccountPanel.tsx"
       ],
       "flags": [],
       "msgstr": "भूमिका",
@@ -4891,6 +4935,19 @@
       ],
       "flags": [],
       "msgstr": "उपयोगकर्ता का विशिष्ट पहचानकर्ता।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "16379dffd1",
+      "msgctxt": null,
+      "msgid": "No reading app or assistant is connected.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कोई रीडिंग ऐप या सहायक जुड़ा नहीं है।",
       "msgstr_plural": null
     },
     {
@@ -7262,6 +7319,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2132f60460",
+      "msgctxt": null,
+      "msgid": "Choose a picture",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "तस्वीर चुनें",
+      "msgstr_plural": null
+    },
+    {
       "id": "21336c2107",
       "msgctxt": null,
       "msgid": "The requested page exceeds the export size limit.",
@@ -7665,6 +7735,19 @@
       ],
       "flags": [],
       "msgstr": "निर्भर लाइब्रेरी पंक्ति हटाई नहीं जा सकी।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2382e05241",
+      "msgctxt": null,
+      "msgid": "Show what I type",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "जो लिखूँ, वह दिखाएँ",
       "msgstr_plural": null
     },
     {
@@ -9700,6 +9783,19 @@
       ],
       "flags": [],
       "msgstr": "आपका संपादन सत्र बदल गया है। इस विषय-सूची को संपादित करने से पहले पेज फिर से लोड करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2c6b2e253c",
+      "msgctxt": null,
+      "msgid": "Your name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपका नाम",
       "msgstr_plural": null
     },
     {
@@ -12365,6 +12461,23 @@
       ]
     },
     {
+      "id": "3761cfab00",
+      "msgctxt": null,
+      "msgid": "Disconnect %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a reading app or an assistant."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s को डिस्कनेक्ट करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "3775d396b8",
       "msgctxt": null,
       "msgid": "Translate the listing into",
@@ -13616,6 +13729,20 @@
       ],
       "flags": [],
       "msgstr": "हाइलाइट करने के लिए आइटम खोजें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3dd9df4441",
+      "msgctxt": null,
+      "msgid": "New password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx",
+        "src/components/people/AccountPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "नया पासवर्ड",
       "msgstr_plural": null
     },
     {
@@ -16361,6 +16488,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "49d064a9db",
+      "msgctxt": null,
+      "msgid": "That was wrong ten times. Try again in a quarter of an hour.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-own-account.php"
+      ],
+      "flags": [],
+      "msgstr": "दस बार गलत हुआ। पंद्रह मिनट बाद फिर कोशिश करें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "49e82e1881",
       "msgctxt": null,
       "msgid": "Optional LMS course context. Zero denotes new-course/global authority.",
@@ -17418,6 +17558,19 @@
       ],
       "flags": [],
       "msgstr": "साझाकरण अपडेट नहीं किया जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4ef62b4208",
+      "msgctxt": null,
+      "msgid": "That did not work. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/failures.ts"
+      ],
+      "flags": [],
+      "msgstr": "यह नहीं हुआ। थोड़ी देर में फिर कोशिश करें।",
       "msgstr_plural": null
     },
     {
@@ -18806,6 +18959,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "558d8a4cb6",
+      "msgctxt": null,
+      "msgid": "%s is disconnected.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a reading app or an assistant."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s डिस्कनेक्ट हो गया।",
+      "msgstr_plural": null
+    },
+    {
       "id": "5598632c07",
       "msgctxt": null,
       "msgid": "For this visit only",
@@ -18816,6 +18986,19 @@
       ],
       "flags": [],
       "msgstr": "केवल इस विज़िट के लिए",
+      "msgstr_plural": null
+    },
+    {
+      "id": "55b1553030",
+      "msgctxt": null,
+      "msgid": "You are logged out everywhere else.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "बाकी सभी जगहों से आप लॉग आउट हो गए हैं।",
       "msgstr_plural": null
     },
     {
@@ -21769,6 +21952,19 @@
       ],
       "flags": [],
       "msgstr": "फ़ाइल / URL",
+      "msgstr_plural": null
+    },
+    {
+      "id": "62d3ed7954",
+      "msgctxt": null,
+      "msgid": "Your account could not be read just now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपका खाता अभी पढ़ा नहीं जा सका।",
       "msgstr_plural": null
     },
     {
@@ -28208,6 +28404,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7f67de939a",
+      "msgctxt": null,
+      "msgid": "Your password is new.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपका पासवर्ड बदल गया।",
+      "msgstr_plural": null
+    },
+    {
       "id": "7f79f3bb48",
       "msgctxt": null,
       "msgid": "Remove alias %s",
@@ -30101,6 +30310,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "88a58629f9",
+      "msgctxt": null,
+      "msgid": "Your picture is saved.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपकी तस्वीर सहेज ली गई।",
+      "msgstr_plural": null
+    },
+    {
       "id": "88b3e0e19f",
       "msgctxt": null,
       "msgid": "The author save could not be confirmed.",
@@ -30694,6 +30916,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8b22857a03",
+      "msgctxt": null,
+      "msgid": "not used yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अभी तक इस्तेमाल नहीं हुआ",
+      "msgstr_plural": null
+    },
+    {
       "id": "8b2c0cbc40",
       "msgctxt": null,
       "msgid": "This library profile is private.",
@@ -30976,6 +31211,19 @@
       ],
       "flags": [],
       "msgstr": "भाषा:",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c189c994b",
+      "msgctxt": null,
+      "msgid": "Remove it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "हटाएँ",
       "msgstr_plural": null
     },
     {
@@ -31619,6 +31867,19 @@
       ]
     },
     {
+      "id": "8f95c1ac5a",
+      "msgctxt": null,
+      "msgid": "Accounts are looked after in WordPress on this site.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इस साइट पर खातों की देखभाल WordPress में होती है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "8f9b885159",
       "msgctxt": null,
       "msgid": "Saved names could not be loaded.",
@@ -31629,6 +31890,19 @@
       ],
       "flags": [],
       "msgstr": "सहेजे गए नाम लोड नहीं हो सके।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8fa5b7ff15",
+      "msgctxt": null,
+      "msgid": "Loading your account…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपका खाता लोड हो रहा है…",
       "msgstr_plural": null
     },
     {
@@ -32045,6 +32319,26 @@
       "flags": [],
       "msgstr": "Google Drive",
       "msgstr_plural": null
+    },
+    {
+      "id": "91662b9753",
+      "msgctxt": null,
+      "msgid": "You are also logged in in %d other browser.",
+      "msgid_plural": "You are also logged in in %d other browsers.",
+      "comments": [
+        "translators: %d: number of browsers."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "आप %d और ब्राउज़र में भी लॉग इन हैं।",
+        "आप %d और ब्राउज़रों में भी लॉग इन हैं।"
+      ]
     },
     {
       "id": "91664a0385",
@@ -33584,6 +33878,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "98029851a6",
+      "msgctxt": null,
+      "msgid": "Name and mail address",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "नाम और ईमेल पता",
+      "msgstr_plural": null
+    },
+    {
       "id": "9826121191",
       "msgctxt": null,
       "msgid": "Create translated edition",
@@ -33887,6 +34194,19 @@
       ]
     },
     {
+      "id": "99937f9ca1",
+      "msgctxt": null,
+      "msgid": "Needed for another mail address.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "दूसरे ईमेल पते के लिए ज़रूरी है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "999ccdb2b9",
       "msgctxt": null,
       "msgid": "Your invitation",
@@ -34032,6 +34352,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "9a1c54f55e",
+      "msgctxt": null,
+      "msgid": "Picture",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php",
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "तस्वीर",
+      "msgstr_plural": null
+    },
+    {
       "id": "9a406e2c6e",
       "msgctxt": null,
       "msgid": "The selected streaming provider is invalid.",
@@ -34068,6 +34402,23 @@
       ],
       "flags": [],
       "msgstr": "पिन करने के लिए स्पष्ट संस्करण ID; खाली छोड़ने पर वर्तमान तैयार मुख्य संस्करण खोजे जाएँगे।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9a4dbc34d9",
+      "msgctxt": null,
+      "msgid": "As others see it here. You log in as %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: user name."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "यहाँ दूसरों को यही दिखता है। आप %s नाम से लॉग इन करते हैं।",
       "msgstr_plural": null
     },
     {
@@ -34733,6 +35084,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9de0ed64d6",
+      "msgctxt": null,
+      "msgid": "Use between 1 and 100 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-own-account.php"
+      ],
+      "flags": [],
+      "msgstr": "1 से 100 वर्ण इस्तेमाल करें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "9df9a40899",
       "msgctxt": null,
       "msgid": "The contents could not be loaded safely. Editing is unavailable until they can be reloaded.",
@@ -35292,6 +35656,19 @@
       ],
       "flags": [],
       "msgstr": "लेखक श्रेय अपडेट नहीं किया जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a02c9b0000",
+      "msgctxt": null,
+      "msgid": "This is not your present password.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-own-account.php"
+      ],
+      "flags": [],
+      "msgstr": "यह आपका मौजूदा पासवर्ड नहीं है।",
       "msgstr_plural": null
     },
     {
@@ -35961,6 +36338,19 @@
       ],
       "flags": [],
       "msgstr": "नेटिव वर्कस्पेस",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a32a5f4c58",
+      "msgctxt": null,
+      "msgid": "The middle of the picture is kept, as a square, without the place and time that a camera writes into it. Whoever knows its address can open it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "तस्वीर का बीच का हिस्सा चौकोर रूप में रखा जाता है, कैमरे के लिखे स्थान और समय के बिना। जिसे इसका पता मालूम है, वह इसे खोल सकता है।",
       "msgstr_plural": null
     },
     {
@@ -38240,6 +38630,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "acfc5be785",
+      "msgctxt": null,
+      "msgid": "Disconnect",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx",
+        "src/components/manage/useLibrarySettings.ts"
+      ],
+      "flags": [],
+      "msgstr": "डिस्कनेक्ट करें",
+      "msgstr_plural": null
+    },
+    {
       "id": "acffa1f1b8",
       "msgctxt": "translation review",
       "msgid": "Offered. Anyone who reviews %s can take it.",
@@ -38950,6 +39354,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b0870e9e86",
+      "msgctxt": null,
+      "msgid": "The picture is gone.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "तस्वीर हटा दी गई।",
+      "msgstr_plural": null
+    },
+    {
       "id": "b0876724fb",
       "msgctxt": null,
       "msgid": "The slug for the item.",
@@ -39595,6 +40012,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b39ac9525a",
+      "msgctxt": null,
+      "msgid": "Accounts are not looked after in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "इस लाइब्रेरी में खातों की देखभाल नहीं होती।",
+      "msgstr_plural": null
+    },
+    {
       "id": "b39c1908be",
       "msgctxt": null,
       "msgid": "Where this file came from",
@@ -39760,6 +40190,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "b46e3217f4",
+      "msgctxt": null,
+      "msgid": "At least 12 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx",
+        "src/components/people/PasswordFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कम से कम 12 वर्ण।",
+      "msgstr_plural": null
+    },
+    {
       "id": "b46eca899b",
       "msgctxt": null,
       "msgid": "Save these details",
@@ -39835,6 +40279,19 @@
       ],
       "flags": [],
       "msgstr": "संरचित फ़ील्ड उपयोग करें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b495655616",
+      "msgctxt": null,
+      "msgid": "Choose another password than the one you were given.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "जो पासवर्ड आपको दिया गया था, उससे अलग पासवर्ड चुनें।",
       "msgstr_plural": null
     },
     {
@@ -39955,6 +40412,19 @@
       ],
       "flags": [],
       "msgstr": "आमंत्रण से पाठक, योगदानकर्ता या लाइब्रेरियन का खाता बन सकता है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b53181a4d8",
+      "msgctxt": null,
+      "msgid": "My account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मेरा खाता",
       "msgstr_plural": null
     },
     {
@@ -40658,6 +41128,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b931f18de0",
+      "msgctxt": null,
+      "msgid": "This account is no longer there.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "यह खाता अब नहीं है।",
+      "msgstr_plural": null
+    },
+    {
       "id": "b9406c3468",
       "msgctxt": null,
       "msgid": "Sort: %s",
@@ -40993,6 +41476,19 @@
       ],
       "flags": [],
       "msgstr": "संग्रहों में",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba93f5ad57",
+      "msgctxt": null,
+      "msgid": "Connected to your account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपके खाते से जुड़े",
       "msgstr_plural": null
     },
     {
@@ -43151,6 +43647,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c55d2bd1d6",
+      "msgctxt": null,
+      "msgid": "Your present password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपका मौजूदा पासवर्ड",
+      "msgstr_plural": null
+    },
+    {
       "id": "c5608510d9",
       "msgctxt": null,
       "msgid": "# My notes: %s",
@@ -43652,6 +44161,19 @@
       ],
       "flags": [],
       "msgstr": "इसे खोलने के लिए अपने खाते से साइन इन करें। पहुँच संसाधन की वर्तमान सेटिंग्स के अनुसार होती है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c78d19bb3c",
+      "msgctxt": null,
+      "msgid": "Log in on the page of the library first, and choose a password of your own.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "पहले लाइब्रेरी के पेज पर लॉग इन करें और अपना पासवर्ड चुनें।",
       "msgstr_plural": null
     },
     {
@@ -45927,6 +46449,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d25afc9e0b",
+      "msgctxt": null,
+      "msgid": "Choose a JPEG, PNG, WebP or GIF picture of up to 10 MB and 25 megapixels.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-account-photo.php"
+      ],
+      "flags": [],
+      "msgstr": "10 MB और 25 मेगापिक्सेल तक की JPEG, PNG, WebP या GIF तस्वीर चुनें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "d26528ffa4",
       "msgctxt": null,
       "msgid": "A referenced media version cannot be cancelled as a staged upload.",
@@ -47533,6 +48068,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d8ea634935",
+      "msgctxt": null,
+      "msgid": "Your password is new. Wherever else you were logged in, you are not any more.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आपका पासवर्ड बदल गया। बाकी सभी जगहों से आप लॉग आउट हो गए हैं।",
+      "msgstr_plural": null
+    },
+    {
       "id": "d8fcdb9625",
       "msgctxt": null,
       "msgid": "The visibility choices for this preset are recorded privately. Reload the exposure preview with the same choices to see them again, or use the status refresh after reviewing this stage.",
@@ -48213,6 +48761,19 @@
       ],
       "flags": [],
       "msgstr": "आपका सत्र सत्यापित नहीं किया जा सका। अपना ड्राफ़्ट कॉपी करें और दोबारा प्रयास से पहले लाइब्रेरी फिर से लोड करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dc67e28504",
+      "msgctxt": null,
+      "msgid": "Choose another picture",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "दूसरी तस्वीर चुनें",
       "msgstr_plural": null
     },
     {
@@ -48960,6 +49521,19 @@
       ],
       "flags": [],
       "msgstr": "शब्द का नाम और विवरण स्ट्रिंग होने चाहिए।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e08ea8ba50",
+      "msgctxt": null,
+      "msgid": "Accounts and passwords are changed in a browser in which you are logged in.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "खाते और पासवर्ड उस ब्राउज़र में बदले जाते हैं जिसमें आप लॉग इन हैं।",
       "msgstr_plural": null
     },
     {
@@ -50620,6 +51194,19 @@
       ]
     },
     {
+      "id": "e81fa3f2df",
+      "msgctxt": null,
+      "msgid": "Each has a password of its own, so a new password for you does not disconnect it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "हर एक का अपना पासवर्ड होता है, इसलिए आपका नया पासवर्ड उसे डिस्कनेक्ट नहीं करता।",
+      "msgstr_plural": null
+    },
+    {
       "id": "e83554252e",
       "msgctxt": null,
       "msgid": "There may be more. Add a word to narrow the search.",
@@ -51196,6 +51783,19 @@
       ],
       "flags": [],
       "msgstr": "टिप्पणी लोड नहीं हो सकी।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ea973f77be",
+      "msgctxt": null,
+      "msgid": "Log out there",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "वहाँ लॉग आउट करें",
       "msgstr_plural": null
     },
     {
@@ -54574,6 +55174,19 @@
       ],
       "flags": [],
       "msgstr": "पेज का कोई और रंग चुनें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fa84bd1c80",
+      "msgctxt": null,
+      "msgid": "Somebody else chose the password you came in with. Choose one that only you know, then log in with it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "यह पासवर्ड किसी और ने चुना था। ऐसा पासवर्ड चुनें जो केवल आप जानते हों, फिर उसी से लॉग इन करें।",
       "msgstr_plural": null
     },
     {

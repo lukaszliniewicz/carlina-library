@@ -155,6 +155,17 @@ export default function WhatIsOffered({
             </SettingsCard>
             {draft.invitations_enabled !== undefined && (
                 <SettingsCard title={__('People', 'free-library')}>
+                    {draft.accounts_here !== undefined &&
+                        checkbox(
+                            'accounts-here',
+                            __('Look after accounts in the library', 'free-library'),
+                            draft.accounts_here === 'on',
+                            (on) => change('accounts_here', on ? 'on' : 'off'),
+                            __(
+                                'You add people under "People" and give them a password, also without mail. Everybody has a page "My account" in My Library for their picture, name and password. Switched off, this is done in WordPress.',
+                                'free-library',
+                            ),
+                        )}
                     {toggle(
                         'invitations_enabled',
                         __('Let administrators invite people', 'free-library'),

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "de_DE_formal",
-  "po_sha256": "e6e0930ba8bc071ba83ab6251cb26f8a35bfb37178a35862cb55db76da5c54c4",
+  "po_sha256": "da613dbd8068c49a8e21770482d609099288c1c3a2ee58ad0188e169478d0539",
   "nplurals": 2,
   "entries": [
     {
@@ -1970,6 +1970,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0876521ddf",
+      "msgctxt": null,
+      "msgid": "Change the password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Passwort ändern",
+      "msgstr_plural": null
+    },
+    {
       "id": "089754d965",
       "msgctxt": null,
       "msgid": "Some files are unavailable.",
@@ -2114,6 +2127,19 @@
       ],
       "flags": [],
       "msgstr": "Ihre Sitzung ist nicht verfügbar. Laden Sie die Seite neu, bevor Sie diesen Namen bearbeiten.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0974c5a40a",
+      "msgctxt": null,
+      "msgid": "The picture could not be stored on the server.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-account-photo.php"
+      ],
+      "flags": [],
+      "msgstr": "Das Bild konnte nicht auf dem Server gespeichert werden.",
       "msgstr_plural": null
     },
     {
@@ -2432,6 +2458,23 @@
       ],
       "flags": [],
       "msgstr": "Eine gültige Autorenidentität ist erforderlich.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0b08b07122",
+      "msgctxt": null,
+      "msgid": "last used on %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "zuletzt benutzt am %s",
       "msgstr_plural": null
     },
     {
@@ -4631,7 +4674,8 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/core/class-free-library-privacy-service.php"
+        "free-library/includes/core/class-free-library-privacy-service.php",
+        "src/components/people/AccountPanel.tsx"
       ],
       "flags": [],
       "msgstr": "Rolle",
@@ -4891,6 +4935,19 @@
       ],
       "flags": [],
       "msgstr": "Eindeutige Kennung des Benutzers.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "16379dffd1",
+      "msgctxt": null,
+      "msgid": "No reading app or assistant is connected.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Keine Lese-App und kein Assistent ist verbunden.",
       "msgstr_plural": null
     },
     {
@@ -7262,6 +7319,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2132f60460",
+      "msgctxt": null,
+      "msgid": "Choose a picture",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bild wählen",
+      "msgstr_plural": null
+    },
+    {
       "id": "21336c2107",
       "msgctxt": null,
       "msgid": "The requested page exceeds the export size limit.",
@@ -7665,6 +7735,19 @@
       ],
       "flags": [],
       "msgstr": "Eine abhängige Zeile der Bibliothek konnte nicht gelöscht werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2382e05241",
+      "msgctxt": null,
+      "msgid": "Show what I type",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Eingabe anzeigen",
       "msgstr_plural": null
     },
     {
@@ -9700,6 +9783,19 @@
       ],
       "flags": [],
       "msgstr": "Ihre Bearbeitungssitzung hat sich geändert. Laden Sie die Seite neu, bevor Sie dieses Inhaltsverzeichnis bearbeiten.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2c6b2e253c",
+      "msgctxt": null,
+      "msgid": "Your name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ihr Name",
       "msgstr_plural": null
     },
     {
@@ -12365,6 +12461,23 @@
       ]
     },
     {
+      "id": "3761cfab00",
+      "msgctxt": null,
+      "msgid": "Disconnect %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a reading app or an assistant."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s trennen",
+      "msgstr_plural": null
+    },
+    {
       "id": "3775d396b8",
       "msgctxt": null,
       "msgid": "Translate the listing into",
@@ -13616,6 +13729,20 @@
       ],
       "flags": [],
       "msgstr": "Einträge für Highlights suchen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3dd9df4441",
+      "msgctxt": null,
+      "msgid": "New password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx",
+        "src/components/people/AccountPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Neues Passwort",
       "msgstr_plural": null
     },
     {
@@ -16361,6 +16488,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "49d064a9db",
+      "msgctxt": null,
+      "msgid": "That was wrong ten times. Try again in a quarter of an hour.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-own-account.php"
+      ],
+      "flags": [],
+      "msgstr": "Das war zehnmal falsch. Versuchen Sie es in einer Viertelstunde noch einmal.",
+      "msgstr_plural": null
+    },
+    {
       "id": "49e82e1881",
       "msgctxt": null,
       "msgid": "Optional LMS course context. Zero denotes new-course/global authority.",
@@ -17418,6 +17558,19 @@
       ],
       "flags": [],
       "msgstr": "Die Freigabe konnte nicht aktualisiert werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4ef62b4208",
+      "msgctxt": null,
+      "msgid": "That did not work. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/failures.ts"
+      ],
+      "flags": [],
+      "msgstr": "Das hat nicht geklappt. Versuchen Sie es gleich noch einmal.",
       "msgstr_plural": null
     },
     {
@@ -18806,6 +18959,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "558d8a4cb6",
+      "msgctxt": null,
+      "msgid": "%s is disconnected.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a reading app or an assistant."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s ist getrennt.",
+      "msgstr_plural": null
+    },
+    {
       "id": "5598632c07",
       "msgctxt": null,
       "msgid": "For this visit only",
@@ -18816,6 +18986,19 @@
       ],
       "flags": [],
       "msgstr": "Nur für diesen Besuch",
+      "msgstr_plural": null
+    },
+    {
+      "id": "55b1553030",
+      "msgctxt": null,
+      "msgid": "You are logged out everywhere else.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sie sind überall sonst abgemeldet.",
       "msgstr_plural": null
     },
     {
@@ -21769,6 +21952,19 @@
       ],
       "flags": [],
       "msgstr": "Datei / URL",
+      "msgstr_plural": null
+    },
+    {
+      "id": "62d3ed7954",
+      "msgctxt": null,
+      "msgid": "Your account could not be read just now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ihr Konto konnte gerade nicht gelesen werden.",
       "msgstr_plural": null
     },
     {
@@ -28208,6 +28404,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7f67de939a",
+      "msgctxt": null,
+      "msgid": "Your password is new.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ihr Passwort ist geändert.",
+      "msgstr_plural": null
+    },
+    {
       "id": "7f79f3bb48",
       "msgctxt": null,
       "msgid": "Remove alias %s",
@@ -30101,6 +30310,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "88a58629f9",
+      "msgctxt": null,
+      "msgid": "Your picture is saved.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ihr Bild ist gespeichert.",
+      "msgstr_plural": null
+    },
+    {
       "id": "88b3e0e19f",
       "msgctxt": null,
       "msgid": "The author save could not be confirmed.",
@@ -30694,6 +30916,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8b22857a03",
+      "msgctxt": null,
+      "msgid": "not used yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "noch nicht benutzt",
+      "msgstr_plural": null
+    },
+    {
       "id": "8b2c0cbc40",
       "msgctxt": null,
       "msgid": "This library profile is private.",
@@ -30976,6 +31211,19 @@
       ],
       "flags": [],
       "msgstr": "Sprache:",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c189c994b",
+      "msgctxt": null,
+      "msgid": "Remove it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Entfernen",
       "msgstr_plural": null
     },
     {
@@ -31619,6 +31867,19 @@
       ]
     },
     {
+      "id": "8f95c1ac5a",
+      "msgctxt": null,
+      "msgid": "Accounts are looked after in WordPress on this site.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Auf dieser Website werden Konten in WordPress verwaltet.",
+      "msgstr_plural": null
+    },
+    {
       "id": "8f9b885159",
       "msgctxt": null,
       "msgid": "Saved names could not be loaded.",
@@ -31629,6 +31890,19 @@
       ],
       "flags": [],
       "msgstr": "Gespeicherte Namen konnten nicht geladen werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8fa5b7ff15",
+      "msgctxt": null,
+      "msgid": "Loading your account…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ihr Konto wird geladen …",
       "msgstr_plural": null
     },
     {
@@ -32045,6 +32319,26 @@
       "flags": [],
       "msgstr": "Google Drive",
       "msgstr_plural": null
+    },
+    {
+      "id": "91662b9753",
+      "msgctxt": null,
+      "msgid": "You are also logged in in %d other browser.",
+      "msgid_plural": "You are also logged in in %d other browsers.",
+      "comments": [
+        "translators: %d: number of browsers."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "Sie sind noch in %d anderen Browser angemeldet.",
+        "Sie sind noch in %d anderen Browsern angemeldet."
+      ]
     },
     {
       "id": "91664a0385",
@@ -33584,6 +33878,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "98029851a6",
+      "msgctxt": null,
+      "msgid": "Name and mail address",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Name und E-Mail-Adresse",
+      "msgstr_plural": null
+    },
+    {
       "id": "9826121191",
       "msgctxt": null,
       "msgid": "Create translated edition",
@@ -33887,6 +34194,19 @@
       ]
     },
     {
+      "id": "99937f9ca1",
+      "msgctxt": null,
+      "msgid": "Needed for another mail address.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nötig für eine andere E-Mail-Adresse.",
+      "msgstr_plural": null
+    },
+    {
       "id": "999ccdb2b9",
       "msgctxt": null,
       "msgid": "Your invitation",
@@ -34032,6 +34352,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "9a1c54f55e",
+      "msgctxt": null,
+      "msgid": "Picture",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php",
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bild",
+      "msgstr_plural": null
+    },
+    {
       "id": "9a406e2c6e",
       "msgctxt": null,
       "msgid": "The selected streaming provider is invalid.",
@@ -34068,6 +34402,23 @@
       ],
       "flags": [],
       "msgstr": "Explizit festzulegende Versions-IDs; wenn leer, werden die aktuellen bereiten Hauptversionen ermittelt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9a4dbc34d9",
+      "msgctxt": null,
+      "msgid": "As others see it here. You log in as %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: user name."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "So sehen ihn andere hier. Sie melden sich als %s an.",
       "msgstr_plural": null
     },
     {
@@ -34733,6 +35084,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9de0ed64d6",
+      "msgctxt": null,
+      "msgid": "Use between 1 and 100 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-own-account.php"
+      ],
+      "flags": [],
+      "msgstr": "Verwenden Sie 1 bis 100 Zeichen.",
+      "msgstr_plural": null
+    },
+    {
       "id": "9df9a40899",
       "msgctxt": null,
       "msgid": "The contents could not be loaded safely. Editing is unavailable until they can be reloaded.",
@@ -35292,6 +35656,19 @@
       ],
       "flags": [],
       "msgstr": "Eine Namensnennung des Autors konnte nicht aktualisiert werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a02c9b0000",
+      "msgctxt": null,
+      "msgid": "This is not your present password.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-own-account.php"
+      ],
+      "flags": [],
+      "msgstr": "Das ist nicht Ihr jetziges Passwort.",
       "msgstr_plural": null
     },
     {
@@ -35961,6 +36338,19 @@
       ],
       "flags": [],
       "msgstr": "Native Arbeitsbereiche",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a32a5f4c58",
+      "msgctxt": null,
+      "msgid": "The middle of the picture is kept, as a square, without the place and time that a camera writes into it. Whoever knows its address can open it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Aufbewahrt wird die Mitte des Bildes als Quadrat, ohne Ort und Zeit, die eine Kamera hineinschreibt. Wer die Adresse kennt, kann es öffnen.",
       "msgstr_plural": null
     },
     {
@@ -38240,6 +38630,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "acfc5be785",
+      "msgctxt": null,
+      "msgid": "Disconnect",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx",
+        "src/components/manage/useLibrarySettings.ts"
+      ],
+      "flags": [],
+      "msgstr": "Trennen",
+      "msgstr_plural": null
+    },
+    {
       "id": "acffa1f1b8",
       "msgctxt": "translation review",
       "msgid": "Offered. Anyone who reviews %s can take it.",
@@ -38950,6 +39354,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b0870e9e86",
+      "msgctxt": null,
+      "msgid": "The picture is gone.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Das Bild ist entfernt.",
+      "msgstr_plural": null
+    },
+    {
       "id": "b0876724fb",
       "msgctxt": null,
       "msgid": "The slug for the item.",
@@ -39595,6 +40012,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b39ac9525a",
+      "msgctxt": null,
+      "msgid": "Accounts are not looked after in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "Konten werden nicht in dieser Bibliothek verwaltet.",
+      "msgstr_plural": null
+    },
+    {
       "id": "b39c1908be",
       "msgctxt": null,
       "msgid": "Where this file came from",
@@ -39760,6 +40190,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "b46e3217f4",
+      "msgctxt": null,
+      "msgid": "At least 12 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx",
+        "src/components/people/PasswordFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mindestens 12 Zeichen.",
+      "msgstr_plural": null
+    },
+    {
       "id": "b46eca899b",
       "msgctxt": null,
       "msgid": "Save these details",
@@ -39835,6 +40279,19 @@
       ],
       "flags": [],
       "msgstr": "Strukturierte Felder verwenden",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b495655616",
+      "msgctxt": null,
+      "msgid": "Choose another password than the one you were given.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "Wählen Sie ein anderes Passwort als das, das Sie bekommen haben.",
       "msgstr_plural": null
     },
     {
@@ -39955,6 +40412,19 @@
       ],
       "flags": [],
       "msgstr": "Eine Einladung kann einen Leser, einen Mitwirkenden oder einen Bibliothekar anlegen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b53181a4d8",
+      "msgctxt": null,
+      "msgid": "My account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mein Konto",
       "msgstr_plural": null
     },
     {
@@ -40658,6 +41128,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b931f18de0",
+      "msgctxt": null,
+      "msgid": "This account is no longer there.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Dieses Konto gibt es nicht mehr.",
+      "msgstr_plural": null
+    },
+    {
       "id": "b9406c3468",
       "msgctxt": null,
       "msgid": "Sort: %s",
@@ -40993,6 +41476,19 @@
       ],
       "flags": [],
       "msgstr": "In Sammlungen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba93f5ad57",
+      "msgctxt": null,
+      "msgid": "Connected to your account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mit Ihrem Konto verbunden",
       "msgstr_plural": null
     },
     {
@@ -43151,6 +43647,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c55d2bd1d6",
+      "msgctxt": null,
+      "msgid": "Your present password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ihr jetziges Passwort",
+      "msgstr_plural": null
+    },
+    {
       "id": "c5608510d9",
       "msgctxt": null,
       "msgid": "# My notes: %s",
@@ -43652,6 +44161,19 @@
       ],
       "flags": [],
       "msgstr": "Melden Sie sich mit Ihrem Konto an, um die Ressource zu öffnen. Der Zugriff richtet sich nach den aktuellen Einstellungen der Ressource.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c78d19bb3c",
+      "msgctxt": null,
+      "msgid": "Log in on the page of the library first, and choose a password of your own.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "Melden Sie sich zuerst auf der Seite der Bibliothek an und wählen Sie ein eigenes Passwort.",
       "msgstr_plural": null
     },
     {
@@ -45927,6 +46449,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d25afc9e0b",
+      "msgctxt": null,
+      "msgid": "Choose a JPEG, PNG, WebP or GIF picture of up to 10 MB and 25 megapixels.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-account-photo.php"
+      ],
+      "flags": [],
+      "msgstr": "Wählen Sie ein Bild im Format JPEG, PNG, WebP oder GIF mit höchstens 10 MB und 25 Megapixeln.",
+      "msgstr_plural": null
+    },
+    {
       "id": "d26528ffa4",
       "msgctxt": null,
       "msgid": "A referenced media version cannot be cancelled as a staged upload.",
@@ -47533,6 +48068,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d8ea634935",
+      "msgctxt": null,
+      "msgid": "Your password is new. Wherever else you were logged in, you are not any more.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ihr Passwort ist geändert. Überall sonst, wo Sie angemeldet waren, sind Sie es nicht mehr.",
+      "msgstr_plural": null
+    },
+    {
       "id": "d8fcdb9625",
       "msgctxt": null,
       "msgid": "The visibility choices for this preset are recorded privately. Reload the exposure preview with the same choices to see them again, or use the status refresh after reviewing this stage.",
@@ -48213,6 +48761,19 @@
       ],
       "flags": [],
       "msgstr": "Ihre Sitzung konnte nicht bestätigt werden. Kopieren Sie Ihren Entwurf und laden Sie die Bibliothek neu, bevor Sie es erneut versuchen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dc67e28504",
+      "msgctxt": null,
+      "msgid": "Choose another picture",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Anderes Bild wählen",
       "msgstr_plural": null
     },
     {
@@ -48960,6 +49521,19 @@
       ],
       "flags": [],
       "msgstr": "Name und Beschreibung des Begriffs müssen Zeichenfolgen sein.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e08ea8ba50",
+      "msgctxt": null,
+      "msgid": "Accounts and passwords are changed in a browser in which you are logged in.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "Konten und Passwörter werden in einem Browser geändert, in dem Sie angemeldet sind.",
       "msgstr_plural": null
     },
     {
@@ -50620,6 +51194,19 @@
       ]
     },
     {
+      "id": "e81fa3f2df",
+      "msgctxt": null,
+      "msgid": "Each has a password of its own, so a new password for you does not disconnect it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Jede Verbindung hat ein eigenes Passwort. Ein neues Passwort für Sie trennt sie deshalb nicht.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e83554252e",
       "msgctxt": null,
       "msgid": "There may be more. Add a word to narrow the search.",
@@ -51196,6 +51783,19 @@
       ],
       "flags": [],
       "msgstr": "Der Kommentar konnte nicht geladen werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ea973f77be",
+      "msgctxt": null,
+      "msgid": "Log out there",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dort abmelden",
       "msgstr_plural": null
     },
     {
@@ -54574,6 +55174,19 @@
       ],
       "flags": [],
       "msgstr": "Andere Seitenfarbe wählen",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fa84bd1c80",
+      "msgctxt": null,
+      "msgid": "Somebody else chose the password you came in with. Choose one that only you know, then log in with it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "Dieses Passwort hat jemand anderes gewählt. Wählen Sie eines, das nur Sie kennen, und melden Sie sich dann damit an.",
       "msgstr_plural": null
     },
     {

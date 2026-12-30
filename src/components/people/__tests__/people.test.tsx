@@ -31,6 +31,9 @@ const account = (more: Partial<Account> = {}): Account => ({
     role_label: 'Reader',
     sees_all_by_role: false,
     reach: null,
+    photo: null,
+    chooses_password: false,
+    can_be_changed: false,
     ...more,
 });
 const choice = (id: number, name: string, more: Partial<Choice> = {}): Choice => ({
@@ -54,6 +57,10 @@ const people = (accounts: Account[], total = accounts.length) => ({
         .fn<PeopleClient['accounts']>()
         .mockResolvedValue({ accounts, total, page: 1, per_page: 50 }),
     limit: jest.fn<PeopleClient['limit']>(),
+    create: jest.fn<PeopleClient['create']>(),
+    setRole: jest.fn<PeopleClient['setRole']>(),
+    setPassword: jest.fn<PeopleClient['setPassword']>(),
+    close: jest.fn<PeopleClient['close']>(),
     choices: jest.fn<PeopleClient['choices']>().mockResolvedValue(choices),
 });
 

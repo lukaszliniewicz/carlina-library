@@ -135,8 +135,9 @@ another for `LIBRARY_ADDRESS` and `LIBRARY_LISTEN`, and use it in the command.
 
 ## Before you let others in
 
-- Everybody gets an account of their own, by an invitation. Nobody needs yours.
-  You can choose which collections and categories an account sees.
+- Everybody gets an account of their own, by an invitation or because you [add
+  them](CONTAINER.md#people). Nobody needs yours. You can choose which collections
+  and categories an account sees.
 - To lend one book, a link under "Share" is enough. It needs no account and ends
   when you say.
 - Use a long password for the owner's account.

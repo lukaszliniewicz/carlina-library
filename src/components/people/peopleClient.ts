@@ -1,5 +1,6 @@
 /** The accounts of the library and what each of them sees. */
 import apiFetch from '@wordpress/api-fetch';
+import type { Role } from '../invitations/invitationsClient';
 
 interface Named {
     id: number;
@@ -23,6 +24,28 @@ export interface Account extends Named {
     sees_all_by_role: boolean;
     /** Null for everything. */
     reach: Reach | null;
+    /** Address of their picture, if they have one. */
+    photo: string | null;
+    /** They have a password that somebody else chose, and have not logged in with it yet. */
+    chooses_password: boolean;
+    /** Role and password can be changed here, and the account closed. */
+    can_be_changed: boolean;
+}
+/** Somebody who gets an account from an administrator. */
+export interface NewAccount {
+    login: string;
+    display_name: string;
+    email: string;
+    password: string;
+    role: Role;
+    reach: ReachNumbers | null;
+    /** They choose a password of their own before anything else. */
+    choose: boolean;
+}
+/** What was handed over when an account was closed. */
+export interface Handed {
+    works: number;
+    collections: number;
 }
 export interface Accounts {
     accounts: Account[];
@@ -63,7 +86,12 @@ const isAccount = (value: unknown): value is Account =>
     typeof value.id === 'number' &&
     typeof value.name === 'string' &&
     typeof value.sees_all_by_role === 'boolean' &&
-    isReach(value.reach);
+    isReach(value.reach) &&
+    (value.photo === null || typeof value.photo === 'string') &&
+    typeof value.chooses_password === 'boolean' &&
+    typeof value.can_be_changed === 'boolean';
+const isHanded = (value: unknown): value is Handed =>
+    isRecord(value) && typeof value.works === 'number' && typeof value.collections === 'number';
 
 /** Each one after what holds it. Those whose holder is gone, or that hold each other, stand by themselves. */
 export function inOrder(rows: readonly Omit<Choice, 'depth'>[]): Choice[] {
@@ -114,6 +142,16 @@ async function allCollections(): Promise<unknown[]> {
     }
 }
 
+const send = async <T>(
+    path: string,
+    method: 'POST' | 'PUT' | 'DELETE',
+    admit: (value: unknown) => value is T,
+    data?: object,
+): Promise<T> => {
+    const answer = await apiFetch<unknown>({ path, method, ...(data ? { data } : {}) });
+    return admit(answer) ? answer : unexpected();
+};
+
 export const peopleClient = {
     accounts: async (page: number, search: string): Promise<Accounts> => {
         const query = search ? `&search=${encodeURIComponent(search)}` : '';
@@ -124,14 +162,13 @@ export const peopleClient = {
             ? (answer as unknown as Accounts)
             : unexpected();
     },
-    limit: async (id: number, reach: ReachNumbers | null): Promise<Account> => {
-        const answer = await apiFetch<unknown>({
-            path: `accounts/${id}/reach`,
-            method: 'PUT',
-            data: { reach },
-        });
-        return isAccount(answer) ? answer : unexpected();
-    },
+    limit: (id: number, reach: ReachNumbers | null) =>
+        send(`accounts/${id}/reach`, 'PUT', isAccount, { reach }),
+    create: (account: NewAccount) => send('accounts', 'POST', isAccount, account),
+    setRole: (id: number, role: Role) => send(`accounts/${id}/role`, 'PUT', isAccount, { role }),
+    setPassword: (id: number, password: string, choose: boolean, disconnect: boolean) =>
+        send(`accounts/${id}/password`, 'PUT', isAccount, { password, choose, disconnect }),
+    close: (id: number) => send(`accounts/${id}`, 'DELETE', isHanded),
     choices: async (): Promise<Choices> => {
         const [collections, categories] = await Promise.all([
             allCollections(),

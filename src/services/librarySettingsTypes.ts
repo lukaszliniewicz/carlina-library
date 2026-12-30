@@ -9,6 +9,8 @@ export interface LibrarySettingsValues {
     /** `on` or `off`. */
     personal_ratings: string;
     /** Missing where the site has its own way to take in members. */
+    /** `on` or `off`; absent where the site itself takes people in. */
+    accounts_here?: string;
     invitations_enabled?: boolean;
     reading_apps_enabled: boolean;
     hide_catalogue_intro: boolean;

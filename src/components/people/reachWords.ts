@@ -39,3 +39,15 @@ export const failure = (reason: unknown): string => {
         ? message
         : __('That did not work. Try again in a moment.', 'free-library');
 };
+
+/** What is wrong with single fields, by their names. */
+export const fieldRefusals = (reason: unknown): Record<string, string> => {
+    const fields = (reason as { data?: { fields?: unknown } } | null)?.data?.fields;
+    return typeof fields === 'object' && fields !== null
+        ? Object.fromEntries(
+              Object.entries(fields).filter(
+                  (each): each is [string, string] => typeof each[1] === 'string',
+              ),
+          )
+        : {};
+};

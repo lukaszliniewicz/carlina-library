@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.199",
   "locale": "ja",
-  "po_sha256": "663cd1ada699d773cfde122194cb4d1d20f507b2ff174f99417a0b224051336d",
+  "po_sha256": "1167043b2534767d7bdf7e4f0901c20bfe94a5713ddb551771cd7bacd259fbda",
   "nplurals": 1,
   "entries": [
     {
@@ -1968,6 +1968,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0876521ddf",
+      "msgctxt": null,
+      "msgid": "Change the password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "パスワードを変更する",
+      "msgstr_plural": null
+    },
+    {
       "id": "089754d965",
       "msgctxt": null,
       "msgid": "Some files are unavailable.",
@@ -2112,6 +2125,19 @@
       ],
       "flags": [],
       "msgstr": "セッションを利用できません。この名前を編集する前に再読み込みしてください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0974c5a40a",
+      "msgctxt": null,
+      "msgid": "The picture could not be stored on the server.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-account-photo.php"
+      ],
+      "flags": [],
+      "msgstr": "画像をサーバーに保存できませんでした。",
       "msgstr_plural": null
     },
     {
@@ -2430,6 +2456,23 @@
       ],
       "flags": [],
       "msgstr": "有効な著者識別子が必要です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0b08b07122",
+      "msgctxt": null,
+      "msgid": "last used on %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "最後に使った日：%s",
       "msgstr_plural": null
     },
     {
@@ -4626,7 +4669,8 @@
       "msgid_plural": null,
       "comments": [],
       "files": [
-        "free-library/includes/core/class-free-library-privacy-service.php"
+        "free-library/includes/core/class-free-library-privacy-service.php",
+        "src/components/people/AccountPanel.tsx"
       ],
       "flags": [],
       "msgstr": "役割",
@@ -4886,6 +4930,19 @@
       ],
       "flags": [],
       "msgstr": "ユーザーの一意の識別子。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "16379dffd1",
+      "msgctxt": null,
+      "msgid": "No reading app or assistant is connected.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "つながっている読書アプリやアシスタントはありません。",
       "msgstr_plural": null
     },
     {
@@ -7256,6 +7313,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2132f60460",
+      "msgctxt": null,
+      "msgid": "Choose a picture",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "画像を選ぶ",
+      "msgstr_plural": null
+    },
+    {
       "id": "21336c2107",
       "msgctxt": null,
       "msgid": "The requested page exceeds the export size limit.",
@@ -7659,6 +7729,19 @@
       ],
       "flags": [],
       "msgstr": "依存するライブラリの行を削除できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2382e05241",
+      "msgctxt": null,
+      "msgid": "Show what I type",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "入力した文字を表示する",
       "msgstr_plural": null
     },
     {
@@ -9692,6 +9775,19 @@
       ],
       "flags": [],
       "msgstr": "編集セッションが変更されました。この目次を編集する前に、ページを再読み込みしてください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2c6b2e253c",
+      "msgctxt": null,
+      "msgid": "Your name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "お名前",
       "msgstr_plural": null
     },
     {
@@ -12354,6 +12450,23 @@
       ]
     },
     {
+      "id": "3761cfab00",
+      "msgctxt": null,
+      "msgid": "Disconnect %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a reading app or an assistant."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s の接続を解除",
+      "msgstr_plural": null
+    },
+    {
       "id": "3775d396b8",
       "msgctxt": null,
       "msgid": "Translate the listing into",
@@ -13602,6 +13715,20 @@
       ],
       "flags": [],
       "msgstr": "ハイライトするアイテムを検索",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3dd9df4441",
+      "msgctxt": null,
+      "msgid": "New password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx",
+        "src/components/people/AccountPanel.tsx"
+      ],
+      "flags": [],
+      "msgstr": "新しいパスワード",
       "msgstr_plural": null
     },
     {
@@ -16343,6 +16470,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "49d064a9db",
+      "msgctxt": null,
+      "msgid": "That was wrong ten times. Try again in a quarter of an hour.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-own-account.php"
+      ],
+      "flags": [],
+      "msgstr": "10回間違えました。15分後にもう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "49e82e1881",
       "msgctxt": null,
       "msgid": "Optional LMS course context. Zero denotes new-course/global authority.",
@@ -17397,6 +17537,19 @@
       ],
       "flags": [],
       "msgstr": "共有を更新できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4ef62b4208",
+      "msgctxt": null,
+      "msgid": "That did not work. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/setup/wizard/failures.ts"
+      ],
+      "flags": [],
+      "msgstr": "うまくいきませんでした。少ししてからもう一度お試しください。",
       "msgstr_plural": null
     },
     {
@@ -18783,6 +18936,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "558d8a4cb6",
+      "msgctxt": null,
+      "msgid": "%s is disconnected.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of a reading app or an assistant."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s の接続を解除しました。",
+      "msgstr_plural": null
+    },
+    {
       "id": "5598632c07",
       "msgctxt": null,
       "msgid": "For this visit only",
@@ -18793,6 +18963,19 @@
       ],
       "flags": [],
       "msgstr": "今回の閲覧のみ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "55b1553030",
+      "msgctxt": null,
+      "msgid": "You are logged out everywhere else.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ほかのブラウザーではログアウトしました。",
       "msgstr_plural": null
     },
     {
@@ -21741,6 +21924,19 @@
       ],
       "flags": [],
       "msgstr": "ファイル/URL",
+      "msgstr_plural": null
+    },
+    {
+      "id": "62d3ed7954",
+      "msgctxt": null,
+      "msgid": "Your account could not be read just now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "アカウントを読み込めませんでした。",
       "msgstr_plural": null
     },
     {
@@ -28170,6 +28366,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7f67de939a",
+      "msgctxt": null,
+      "msgid": "Your password is new.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "パスワードを変更しました。",
+      "msgstr_plural": null
+    },
+    {
       "id": "7f79f3bb48",
       "msgctxt": null,
       "msgid": "Remove alias %s",
@@ -30062,6 +30271,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "88a58629f9",
+      "msgctxt": null,
+      "msgid": "Your picture is saved.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "画像を保存しました。",
+      "msgstr_plural": null
+    },
+    {
       "id": "88b3e0e19f",
       "msgctxt": null,
       "msgid": "The author save could not be confirmed.",
@@ -30655,6 +30877,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8b22857a03",
+      "msgctxt": null,
+      "msgid": "not used yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "まだ使われていません",
+      "msgstr_plural": null
+    },
+    {
       "id": "8b2c0cbc40",
       "msgctxt": null,
       "msgid": "This library profile is private.",
@@ -30936,6 +31171,19 @@
       ],
       "flags": [],
       "msgstr": "言語：",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c189c994b",
+      "msgctxt": null,
+      "msgid": "Remove it",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "削除する",
       "msgstr_plural": null
     },
     {
@@ -31577,6 +31825,19 @@
       ]
     },
     {
+      "id": "8f95c1ac5a",
+      "msgctxt": null,
+      "msgid": "Accounts are looked after in WordPress on this site.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このサイトではアカウントをWordPressで管理しています。",
+      "msgstr_plural": null
+    },
+    {
       "id": "8f9b885159",
       "msgctxt": null,
       "msgid": "Saved names could not be loaded.",
@@ -31587,6 +31848,19 @@
       ],
       "flags": [],
       "msgstr": "保存された名前を読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8fa5b7ff15",
+      "msgctxt": null,
+      "msgid": "Loading your account…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "アカウントを読み込んでいます…",
       "msgstr_plural": null
     },
     {
@@ -32003,6 +32277,25 @@
       "flags": [],
       "msgstr": "Google Drive",
       "msgstr_plural": null
+    },
+    {
+      "id": "91662b9753",
+      "msgctxt": null,
+      "msgid": "You are also logged in in %d other browser.",
+      "msgid_plural": "You are also logged in in %d other browsers.",
+      "comments": [
+        "translators: %d: number of browsers."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "ほかに%d個のブラウザーでログインしています。"
+      ]
     },
     {
       "id": "91664a0385",
@@ -33542,6 +33835,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "98029851a6",
+      "msgctxt": null,
+      "msgid": "Name and mail address",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "名前とメールアドレス",
+      "msgstr_plural": null
+    },
+    {
       "id": "9826121191",
       "msgctxt": null,
       "msgid": "Create translated edition",
@@ -33844,6 +34150,19 @@
       ]
     },
     {
+      "id": "99937f9ca1",
+      "msgctxt": null,
+      "msgid": "Needed for another mail address.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "メールアドレスを変えるときに必要です。",
+      "msgstr_plural": null
+    },
+    {
       "id": "999ccdb2b9",
       "msgctxt": null,
       "msgid": "Your invitation",
@@ -33989,6 +34308,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "9a1c54f55e",
+      "msgctxt": null,
+      "msgid": "Picture",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php",
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "画像",
+      "msgstr_plural": null
+    },
+    {
       "id": "9a406e2c6e",
       "msgctxt": null,
       "msgid": "The selected streaming provider is invalid.",
@@ -34025,6 +34358,23 @@
       ],
       "flags": [],
       "msgstr": "固定するバージョンIDを明示します。空の場合は現在利用可能なメインバージョンを自動で検出します。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9a4dbc34d9",
+      "msgctxt": null,
+      "msgid": "As others see it here. You log in as %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: user name."
+      ],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "ここでほかの人に表示される名前です。ログインには %s を使います。",
       "msgstr_plural": null
     },
     {
@@ -34689,6 +35039,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9de0ed64d6",
+      "msgctxt": null,
+      "msgid": "Use between 1 and 100 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-own-account.php"
+      ],
+      "flags": [],
+      "msgstr": "1文字以上100文字以内で入力してください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "9df9a40899",
       "msgctxt": null,
       "msgid": "The contents could not be loaded safely. Editing is unavailable until they can be reloaded.",
@@ -35247,6 +35610,19 @@
       ],
       "flags": [],
       "msgstr": "著者のクレジットを更新できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a02c9b0000",
+      "msgctxt": null,
+      "msgid": "This is not your present password.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-own-account.php"
+      ],
+      "flags": [],
+      "msgstr": "現在のパスワードと違います。",
       "msgstr_plural": null
     },
     {
@@ -35914,6 +36290,19 @@
       ],
       "flags": [],
       "msgstr": "ネイティブワークスペース",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a32a5f4c58",
+      "msgctxt": null,
+      "msgid": "The middle of the picture is kept, as a square, without the place and time that a camera writes into it. Whoever knows its address can open it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "画像の中央を正方形にして保存します。カメラが書き込んだ場所と日時は残りません。アドレスを知っている人は開くことができます。",
       "msgstr_plural": null
     },
     {
@@ -38190,6 +38579,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "acfc5be785",
+      "msgctxt": null,
+      "msgid": "Disconnect",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx",
+        "src/components/manage/useLibrarySettings.ts"
+      ],
+      "flags": [],
+      "msgstr": "接続を解除",
+      "msgstr_plural": null
+    },
+    {
       "id": "acffa1f1b8",
       "msgctxt": "translation review",
       "msgid": "Offered. Anyone who reviews %s can take it.",
@@ -38899,6 +39302,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b0870e9e86",
+      "msgctxt": null,
+      "msgid": "The picture is gone.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "画像を削除しました。",
+      "msgstr_plural": null
+    },
+    {
       "id": "b0876724fb",
       "msgctxt": null,
       "msgid": "The slug for the item.",
@@ -39544,6 +39960,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b39ac9525a",
+      "msgctxt": null,
+      "msgid": "Accounts are not looked after in this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "このライブラリではアカウントを管理していません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "b39c1908be",
       "msgctxt": null,
       "msgid": "Where this file came from",
@@ -39709,6 +40138,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "b46e3217f4",
+      "msgctxt": null,
+      "msgid": "At least 12 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx",
+        "src/components/people/PasswordFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "12文字以上。",
+      "msgstr_plural": null
+    },
+    {
       "id": "b46eca899b",
       "msgctxt": null,
       "msgid": "Save these details",
@@ -39784,6 +40227,19 @@
       ],
       "flags": [],
       "msgstr": "構造化フィールドを使用",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b495655616",
+      "msgctxt": null,
+      "msgid": "Choose another password than the one you were given.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "渡されたものとは別のパスワードを決めてください。",
       "msgstr_plural": null
     },
     {
@@ -39903,6 +40359,19 @@
       ],
       "flags": [],
       "msgstr": "招待で作れるのは、読者、協力者、司書のいずれかです。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b53181a4d8",
+      "msgctxt": null,
+      "msgid": "My account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "マイアカウント",
       "msgstr_plural": null
     },
     {
@@ -40605,6 +41074,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b931f18de0",
+      "msgctxt": null,
+      "msgid": "This account is no longer there.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-accounts-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "このアカウントはもうありません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "b9406c3468",
       "msgctxt": null,
       "msgid": "Sort: %s",
@@ -40940,6 +41422,19 @@
       ],
       "flags": [],
       "msgstr": "コレクション内",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba93f5ad57",
+      "msgctxt": null,
+      "msgid": "Connected to your account",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "アカウントにつながっているもの",
       "msgstr_plural": null
     },
     {
@@ -43094,6 +43589,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c55d2bd1d6",
+      "msgctxt": null,
+      "msgid": "Your present password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "現在のパスワード",
+      "msgstr_plural": null
+    },
+    {
       "id": "c5608510d9",
       "msgctxt": null,
       "msgid": "# My notes: %s",
@@ -43595,6 +44103,19 @@
       ],
       "flags": [],
       "msgstr": "アカウントでサインインして開いてください。アクセスはリソースの現在の設定に従います。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c78d19bb3c",
+      "msgctxt": null,
+      "msgid": "Log in on the page of the library first, and choose a password of your own.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "まずライブラリのページでログインし、自分のパスワードを決めてください。",
       "msgstr_plural": null
     },
     {
@@ -45862,6 +46383,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d25afc9e0b",
+      "msgctxt": null,
+      "msgid": "Choose a JPEG, PNG, WebP or GIF picture of up to 10 MB and 25 megapixels.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-account-photo.php"
+      ],
+      "flags": [],
+      "msgstr": "10 MB、2,500万画素までのJPEG、PNG、WebP、GIF画像を選んでください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "d26528ffa4",
       "msgctxt": null,
       "msgid": "A referenced media version cannot be cancelled as a staged upload.",
@@ -47466,6 +48000,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d8ea634935",
+      "msgctxt": null,
+      "msgid": "Your password is new. Wherever else you were logged in, you are not any more.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "パスワードを変更しました。ほかのブラウザーではログアウトされました。",
+      "msgstr_plural": null
+    },
+    {
       "id": "d8fcdb9625",
       "msgctxt": null,
       "msgid": "The visibility choices for this preset are recorded privately. Reload the exposure preview with the same choices to see them again, or use the status refresh after reviewing this stage.",
@@ -48146,6 +48693,19 @@
       ],
       "flags": [],
       "msgstr": "セッションを確認できませんでした。下書きをコピーし、ライブラリを再読み込みしてから、もう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dc67e28504",
+      "msgctxt": null,
+      "msgid": "Choose another picture",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "別の画像を選ぶ",
       "msgstr_plural": null
     },
     {
@@ -48893,6 +49453,19 @@
       ],
       "flags": [],
       "msgstr": "用語の名前と説明は文字列である必要があります。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e08ea8ba50",
+      "msgctxt": null,
+      "msgid": "Accounts and passwords are changed in a browser in which you are logged in.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "アカウントとパスワードは、ログインしているブラウザーで変更します。",
       "msgstr_plural": null
     },
     {
@@ -50551,6 +51124,19 @@
       ]
     },
     {
+      "id": "e81fa3f2df",
+      "msgctxt": null,
+      "msgid": "Each has a password of its own, so a new password for you does not disconnect it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "それぞれに専用のパスワードがあるため、ご自分のパスワードを変えても接続は解除されません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "e83554252e",
       "msgctxt": null,
       "msgid": "There may be more. Add a word to narrow the search.",
@@ -51126,6 +51712,19 @@
       ],
       "flags": [],
       "msgstr": "コメントを読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ea973f77be",
+      "msgctxt": null,
+      "msgid": "Log out there",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/AccountTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "そちらでログアウトする",
       "msgstr_plural": null
     },
     {
@@ -54500,6 +55099,19 @@
       ],
       "flags": [],
       "msgstr": "別のページの色を選択",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fa84bd1c80",
+      "msgctxt": null,
+      "msgid": "Somebody else chose the password you came in with. Choose one that only you know, then log in with it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-accounts.php"
+      ],
+      "flags": [],
+      "msgstr": "このパスワードはほかの人が決めたものです。自分だけが知っているパスワードを決めて、それでログインしてください。",
       "msgstr_plural": null
     },
     {

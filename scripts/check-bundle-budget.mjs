@@ -83,7 +83,9 @@ const budgets = {
     // settings in order with their texts; measured 5,898,799 raw / 1,635,835 gzip.
     // Kindle and DjVu books in the reader: their parsers, in lazy chunks that only such a book asks for; measured
     // 5,999,000 raw / 1,668,000 gzip.
-    total: { raw: 6_090_000, gzip: 1_700_000 },
+    // Accounts that are looked after here: adding somebody, their role and password, and the page of one's own
+    // account, in lazy chunks; measured 6,028,000 raw / 1,676,000 gzip.
+    total: { raw: 6_120_000, gzip: 1_710_000 },
 };
 
 const measured = (path) => {
