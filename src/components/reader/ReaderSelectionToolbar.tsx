@@ -6,6 +6,7 @@ import type { ReaderTextSelectionState } from './readerSelection';
 import { useReaderDismissal } from './useReaderDismissal';
 import { ReaderNoteDismissContext, useReaderNoteDismissGuard } from './ReaderNoteDismiss';
 import { ReaderNoteComposer } from './ReaderNote';
+import { useReaderNoteFieldEarly } from './readerNoteField';
 import Icon from '../Icon';
 
 export default function ReaderSelectionToolbar({
@@ -44,6 +45,7 @@ export default function ReaderSelectionToolbar({
     onClose: () => void;
 }) {
     const toolbarRef = useRef<HTMLDivElement | null>(null);
+    useReaderNoteFieldEarly(canSave);
     const [isDockedSelection, setIsDockedSelection] = useState(
         () => window.matchMedia(`${READER_COMPACT_QUERY}, (pointer: coarse)`).matches,
     );
@@ -83,6 +85,8 @@ export default function ReaderSelectionToolbar({
         const toolbar = toolbarRef.current;
         const shell = shellRef.current;
         if (!toolbar || !shell || !selection || !isVisible) return;
+        /** Which side of the passage the note is on. It stays there while it grows. */
+        let side: 'above' | 'below' | undefined;
         const position = () => {
             const shellRect = shell.getBoundingClientRect();
             const viewport = window.visualViewport;
@@ -136,8 +140,13 @@ export default function ReaderSelectionToolbar({
             const centred = bounds
                 ? bounds.left + bounds.width / 2 - rect.width / 2
                 : (left + right - rect.width) / 2;
-            let y = bounds ? bounds.top - rect.height - 12 : top;
-            if (y < top && bounds) y = bounds.bottom + 12;
+            let y = top;
+            if (bounds) {
+                const above = bounds.top - rect.height - 12;
+                if (!isAnnotating) side = above < top ? 'below' : 'above';
+                else side ??= bounds.top - top > bottom - bounds.bottom ? 'above' : 'below';
+                y = side === 'above' ? above : bounds.bottom + 12;
+            }
             toolbar.style.left = `${clampNumber(centred, left, Math.max(left, right - rect.width)) - shellRect.left}px`;
             toolbar.style.top = `${clampNumber(y, top, Math.max(top, bottom - rect.height)) - shellRect.top}px`;
         };
@@ -182,7 +191,7 @@ export default function ReaderSelectionToolbar({
                     if (event.key !== 'Tab' || !isAnnotating || !isDockedSelection) return;
                     const controls = Array.from(
                         event.currentTarget.querySelectorAll<HTMLElement>(
-                            'button:not(:disabled), textarea',
+                            'button:not(:disabled), select:not(:disabled), textarea, [contenteditable="true"]',
                         ),
                     );
                     const first = controls[0];
@@ -197,13 +206,14 @@ export default function ReaderSelectionToolbar({
                 }}
             >
                 {isAnnotating ? (
-                    <div className="reader-selection-editor-content overflow-hidden rounded-lg border fl-border-border fl-bg-surface shadow-xl">
-                        <h2 className="reader-selection-editor-title hidden border-b fl-border-border px-4 py-3 text-base font-semibold fl-text-text">
-                            {__('Note for selected passage', 'free-library')}
-                        </h2>
-                        <p className="line-clamp-2 border-b fl-border-border fl-bg-sunken px-3 py-1.5 text-xs leading-4 fl-text-muted">
-                            {selection.selected_text}
-                        </p>
+                    <div
+                        className={`reader-selection-editor-content overflow-hidden fl-bg-surface ${isDockedSelection ? 'mx-auto flex h-full w-full max-w-3xl flex-col' : 'rounded-lg border fl-border-border shadow-xl'}`}
+                    >
+                        <blockquote className="m-0 shrink-0 border-b fl-border-border px-3 py-2">
+                            <p className="m-0 line-clamp-2 border-l-2 fl-border-border pl-3 text-xs italic leading-5 fl-text-muted pointer-coarse:text-sm">
+                                {selection.selected_text}
+                            </p>
+                        </blockquote>
                         <ReaderNoteComposer
                             value={annotationNote}
                             onChange={onAnnotationNoteChange}
@@ -211,10 +221,10 @@ export default function ReaderSelectionToolbar({
                             onCancel={onCancelAnnotation}
                             isSaving={isSaving}
                             focusOnMount
-                            compact
-                            placeholder={__('Add context to this highlight…', 'free-library')}
+                            fill={isDockedSelection}
+                            placeholder={__('Write a note', 'free-library')}
                             ariaLabel={__('Annotation for selected text', 'free-library')}
-                            submitLabel={__('Save annotated highlight', 'free-library')}
+                            submitLabel={__('Save note', 'free-library')}
                             className="rounded-none border-0 shadow-none"
                         />
                     </div>

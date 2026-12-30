@@ -2,11 +2,9 @@ import { memo } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../Icon';
 import SavedReadingActions from './SavedReadingActions';
-import {
-    ReaderNoteComposer,
-    ReaderNoteContent,
-    getReaderNotePlainText,
-} from '../reader/ReaderNote';
+import { ReaderNoteComposer, ReaderNoteContent } from '../reader/ReaderNote';
+import { useReaderNoteFieldEarly } from '../reader/readerNoteField';
+import { getReaderNotePlainText } from '../reader/readerNoteText';
 import { itemPath as itemPagePath } from '../../utils/itemPath';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import {
@@ -101,6 +99,7 @@ function SavedReadingCard({
     const readerPath = getReadingAnnotationReaderPath(annotation);
     const itemPath = itemPagePath(annotation.item?.slug);
     const isExpanded = selected || isEditingNote || isEditingCitation || isEditingTags;
+    useReaderNoteFieldEarly(isExpanded);
     const copiedLabel = copied ? __('Copied', 'free-library') : __('Copy', 'free-library');
     const saving = savingAnnotationId === annotation.id;
     const busy = savingAnnotationId !== null || deletePending || bulkWorking;
@@ -204,7 +203,7 @@ function SavedReadingCard({
                 </div>
                 {isExpanded && (
                     <div className="rounded-lg border fl-border-border fl-bg-surface p-4 shadow-sm">
-                        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
+                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
                             <div className="space-y-4">
                                 <section className="border-t fl-border-border pt-4">
                                     <div className="mb-2 flex items-center justify-between gap-3">
@@ -308,25 +307,23 @@ function SavedReadingCard({
                                         )}
                                     </div>
                                     {isEditingNote ? (
-                                        <div className="rounded border fl-border-border fl-bg-selection p-3">
-                                            <ReaderNoteComposer
-                                                value={values.note}
-                                                savedValue={annotation.note || ''}
-                                                onChange={onNoteChange}
-                                                onSubmit={onSaveNote}
-                                                onCancel={onCancelNote}
-                                                isSaving={saving}
-                                                isSubmitDisabled={busy}
-                                                focusOnMount
-                                                allowEmpty
-                                                placeholder={__(
-                                                    'Add a note (optional)',
-                                                    'free-library',
-                                                )}
-                                                ariaLabel={__('Saved reading note', 'free-library')}
-                                                submitLabel={__('Save note', 'free-library')}
-                                            />
-                                        </div>
+                                        <ReaderNoteComposer
+                                            value={values.note}
+                                            savedValue={annotation.note || ''}
+                                            onChange={onNoteChange}
+                                            onSubmit={onSaveNote}
+                                            onCancel={onCancelNote}
+                                            isSaving={saving}
+                                            isSubmitDisabled={busy}
+                                            focusOnMount
+                                            allowEmpty
+                                            placeholder={__(
+                                                'Add a note (optional)',
+                                                'free-library',
+                                            )}
+                                            ariaLabel={__('Saved reading note', 'free-library')}
+                                            submitLabel={__('Save note', 'free-library')}
+                                        />
                                     ) : note ? (
                                         <ReaderNoteContent
                                             value={note}

@@ -3,6 +3,8 @@ import { act, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import ReaderSelectionToolbar from '../ReaderSelectionToolbar';
 
+jest.mock('../readerNoteField');
+
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
 const mediaDescriptor = Object.getOwnPropertyDescriptor(window, 'matchMedia');

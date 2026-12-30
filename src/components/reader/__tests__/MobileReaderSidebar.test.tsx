@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { MobileReaderSidebar, type ReaderSidebarProps } from '../ReaderWorkspaceSidebar';
 import { readerAnnotation, readerPayload } from '../__fixtures__/readerState';
 
+jest.mock('../readerNoteField');
+
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
 

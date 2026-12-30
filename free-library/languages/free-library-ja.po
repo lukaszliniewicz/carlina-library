@@ -9767,17 +9767,9 @@ msgstr "保存したハイライト"
 msgid "Note for selected passage"
 msgstr "選択した箇所のノート"
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:231
-msgid "Add context to this highlight…"
-msgstr "このハイライトに補足を追加…"
-
 #: src/components/reader/ReaderSelectionToolbar.tsx:232
 msgid "Annotation for selected text"
 msgstr "選択したテキストの注釈"
-
-#: src/components/reader/ReaderSelectionToolbar.tsx:233
-msgid "Save annotated highlight"
-msgstr "注釈付きハイライトを保存"
 
 #: src/components/reader/ReaderSelectionToolbar.tsx:241
 msgid "Selected text actions"

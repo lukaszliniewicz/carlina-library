@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "pl_PL",
-  "po_sha256": "b4f865994c4d9c487b36edea147642bbce8074553536b4d563056955444ed1de",
+  "po_sha256": "5cddbdf4e2b84ae62c748cd642233ebb20a5778522f23199a56bff44b08ea68b",
   "nplurals": 3,
   "entries": [
     {
@@ -3022,19 +3022,6 @@
       ],
       "flags": [],
       "msgstr": "Zmieniony oryginał",
-      "msgstr_plural": null
-    },
-    {
-      "id": "0cccd48fc1",
-      "msgctxt": null,
-      "msgid": "Add context to this highlight…",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderSelectionToolbar.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Dodaj kontekst do tego zakreślenia…",
       "msgstr_plural": null
     },
     {
@@ -40227,19 +40214,6 @@
       ],
       "flags": [],
       "msgstr": "Pokaż też zakończone linki",
-      "msgstr_plural": null
-    },
-    {
-      "id": "b05d92a8ba",
-      "msgctxt": null,
-      "msgid": "Save annotated highlight",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderSelectionToolbar.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Zapisz zakreślenie z notatką",
       "msgstr_plural": null
     },
     {

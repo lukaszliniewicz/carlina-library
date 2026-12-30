@@ -67,7 +67,7 @@ const problemText = (problem: SpokenProblem): string => {
 };
 
 const small =
-    'inline-flex min-h-8 items-center rounded-lg px-3 text-xs font-semibold pointer-coarse:min-h-11';
+    'inline-flex min-h-8 items-center justify-center rounded-lg px-3 text-xs font-semibold pointer-coarse:min-h-11';
 
 export function VoiceNoteButton({
     ways,
@@ -107,20 +107,26 @@ export function VoiceNoteButton({
                     <label htmlFor={`${id}-language`} className="sr-only">
                         {__('Language you speak', 'free-library')}
                     </label>
-                    <select
-                        ref={languageRef}
-                        id={`${id}-language`}
-                        value={language}
-                        disabled={disabled || step.is !== 'quiet'}
-                        onChange={(event) => onLanguage(event.target.value)}
-                        className="h-7 min-w-0 max-w-28 truncate rounded border-0 bg-transparent py-0 pl-1.5 pr-6 text-xs fl-text-muted hover:fl-bg-surface hover:fl-text-text pointer-coarse:h-11 pointer-coarse:text-base"
-                    >
-                        {languages.map(({ code, name }) => (
-                            <option key={code} value={code}>
-                                {name}
-                            </option>
-                        ))}
-                    </select>
+                    <span className="relative min-w-0 max-w-28 pointer-coarse:max-w-[6.25rem]">
+                        <select
+                            ref={languageRef}
+                            id={`${id}-language`}
+                            value={language}
+                            disabled={disabled || step.is !== 'quiet'}
+                            onChange={(event) => onLanguage(event.target.value)}
+                            className="h-7 w-full min-w-0 truncate rounded border-0 bg-transparent py-0 pl-1.5 pr-6 text-xs fl-text-muted hover:fl-bg-surface hover:fl-text-text pointer-coarse:h-11 pointer-coarse:text-base"
+                        >
+                            {languages.map(({ code, name }) => (
+                                <option key={code} value={code}>
+                                    {name}
+                                </option>
+                            ))}
+                        </select>
+                        <Icon
+                            name="arrow-down-alt2"
+                            className="pointer-events-none absolute right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 fl-text-muted"
+                        />
+                    </span>
                 </>
             )}
             {listening && (
@@ -149,9 +155,15 @@ export function VoiceNoteButton({
                 }`}
             >
                 {listening ? (
-                    <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-current" />
+                    <span
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5 rounded-[2px] bg-current pointer-coarse:h-3.5 pointer-coarse:w-3.5"
+                    />
                 ) : (
-                    <Icon name="microphone" className="h-3.5 w-3.5" />
+                    <Icon
+                        name="microphone"
+                        className="h-3.5 w-3.5 pointer-coarse:h-5 pointer-coarse:w-5"
+                    />
                 )}
             </button>
         </span>

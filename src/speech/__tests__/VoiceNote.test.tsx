@@ -5,6 +5,8 @@ import { ReaderNoteComposer } from '../../components/reader/ReaderNote';
 import { isSpeaking } from '../speaking';
 import type { SpeechWays } from '../speechOffer';
 
+jest.mock('../../components/reader/readerNoteField');
+
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
 
 const mockText = jest.fn<() => Promise<string>>();

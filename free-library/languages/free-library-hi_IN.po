@@ -9785,17 +9785,9 @@ msgstr "सहेजा गया हाइलाइट"
 msgid "Note for selected passage"
 msgstr "चयनित अंश के लिए नोट"
 
-#: src/components/reader/ReaderSelectionToolbar.tsx:231
-msgid "Add context to this highlight…"
-msgstr "इस हाइलाइट में संदर्भ जोड़ें…"
-
 #: src/components/reader/ReaderSelectionToolbar.tsx:232
 msgid "Annotation for selected text"
 msgstr "चयनित टेक्स्ट के लिए एनोटेशन"
-
-#: src/components/reader/ReaderSelectionToolbar.tsx:233
-msgid "Save annotated highlight"
-msgstr "एनोटेट हाइलाइट सहेजें"
 
 #: src/components/reader/ReaderSelectionToolbar.tsx:241
 msgid "Selected text actions"

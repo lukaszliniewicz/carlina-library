@@ -5,6 +5,8 @@ import { ReaderAnnotationPopover } from '../ReaderAnnotationPopover';
 import { readerAnnotation } from '../__fixtures__/readerState';
 import type { ReaderAnnotation } from '../readerAnnotations';
 
+jest.mock('../readerNoteField');
+
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
 

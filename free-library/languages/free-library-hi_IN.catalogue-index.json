@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "hi_IN",
-  "po_sha256": "7f464ea92b3143708d6d29c5aca396077cce3659e7920900b5cb066f0f8256ab",
+  "po_sha256": "46cde17da2ff3420d9515c918aab16f52250f270ab0786bdc5c610a23f60c840",
   "nplurals": 2,
   "entries": [
     {
@@ -3019,19 +3019,6 @@
       ],
       "flags": [],
       "msgstr": "अंग्रेज़ी पाठ बदला",
-      "msgstr_plural": null
-    },
-    {
-      "id": "0cccd48fc1",
-      "msgctxt": null,
-      "msgid": "Add context to this highlight…",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderSelectionToolbar.tsx"
-      ],
-      "flags": [],
-      "msgstr": "इस हाइलाइट में संदर्भ जोड़ें…",
       "msgstr_plural": null
     },
     {
@@ -40173,19 +40160,6 @@
       ],
       "flags": [],
       "msgstr": "बंद हो चुके लिंक भी दिखाएँ",
-      "msgstr_plural": null
-    },
-    {
-      "id": "b05d92a8ba",
-      "msgctxt": null,
-      "msgid": "Save annotated highlight",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderSelectionToolbar.tsx"
-      ],
-      "flags": [],
-      "msgstr": "एनोटेट हाइलाइट सहेजें",
       "msgstr_plural": null
     },
     {

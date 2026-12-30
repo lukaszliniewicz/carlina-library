@@ -1,7 +1,8 @@
 import { useEffect, useState, type RefObject } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import type { ReaderAnnotation } from './readerAnnotations';
-import { ReaderNoteComposer, ReaderNoteContent, getReaderNotePlainText } from './ReaderNote';
+import { ReaderNoteComposer, ReaderNoteContent } from './ReaderNote';
+import { getReaderNotePlainText } from './readerNoteText';
 import { ReaderNoteDismissContext, useReaderNoteDismissGuard } from './ReaderNoteDismiss';
 import { ReaderPopover } from './ReaderPopover';
 import { useReaderAnnotationDraft, type ReaderDraftIsCurrent } from './useReaderAnnotationDraft';

@@ -6,6 +6,8 @@ import ReaderView from '../ReaderView';
 import type { ReaderAnnotation } from '../readerAnnotations';
 import type { ReaderLocationState } from '../readerNavigationTypes';
 
+jest.mock('../readerNoteField');
+
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
 

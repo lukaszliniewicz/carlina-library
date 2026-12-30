@@ -286,6 +286,10 @@
     outline-offset: -1px;
     box-shadow: none;
 }
+/* The whole sheet is the note there: the cursor shows where one writes, and a frame would only crowd it. */
+.fl-appearance .fl-reader-note-fill:focus-visible {
+    outline: none;
+}
 
 .fl-appearance .free-library-modal .button {
     background: var(--iarf-appearance-surface);
