@@ -2184,7 +2184,8 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		} catch ( Throwable $error ) {
 			return false;
 		}
-		return $this->upload_actor_has_group_collection_authority( $user_id );
+		// Whoever may add books of their own needs their files as well.
+		return Free_Library_Own_Works::may_add( $user_id ) || $this->upload_actor_has_group_collection_authority( $user_id );
 	}
 
 	/**
