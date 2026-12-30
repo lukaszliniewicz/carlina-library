@@ -202,4 +202,8 @@ test('what is saved is saved, also when the server cannot say what is connected'
     await press('Save');
     expect(section(NAME).textContent).toContain('Saved.');
     expect(host.textContent).toContain('Reader on the tablet');
+    client.disconnect.mockResolvedValueOnce({ ...account(), connections: null });
+    await press('Disconnect Reader on the tablet');
+    expect(host.textContent).toContain('Reader on the tablet is disconnected.');
+    expect(host.textContent).toContain('No reading app or assistant is connected.');
 });

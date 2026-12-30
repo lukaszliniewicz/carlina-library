@@ -147,8 +147,10 @@ final class Free_Library_Accounts {
 		}
 		// WordPress says who it is before other plugins hear of it, and one of those may break off.
 		$id   = 0;
-		$note = static function ( $user ) use ( &$id ): void {
-			$id = (int) $user;
+		$note = static function ( $user ) use ( &$id, $account ): void {
+			$made = get_userdata( (int) $user );
+			// Another plugin may add an account of its own on the way.
+			$id = $made instanceof WP_User && $account['login'] === $made->user_login ? $made->ID : $id;
 		};
 		add_action( 'user_register', $note, 0 );
 		try {
@@ -166,7 +168,8 @@ final class Free_Library_Accounts {
 			if ( is_wp_error( $made ) ) {
 				return Free_Library_Invitation_Acceptance::refusal_of( $made );
 			}
-			$user = get_userdata( (int) $made );
+			$id   = (int) $made;
+			$user = get_userdata( $id );
 			if ( $user instanceof WP_User
 				&& ( null === $reach || Free_Library_Account_Reach::set( $user->ID, $reach ) )
 				&& ( ! $account['choose'] || false !== update_user_meta( $user->ID, self::CHOOSE_META, time() ) ) ) {
@@ -396,20 +399,28 @@ final class Free_Library_Accounts {
 		global $wpdb;
 		$handed = null;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A transaction of this request.
-		if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+		// WordPress connects again by itself when the connection is lost, and what was not committed is gone. The steps below name this one.
+		$connection = (int) $wpdb->get_var( 'SELECT CONNECTION_ID()' );
+		if ( $connection < 1 || false === $wpdb->query( 'START TRANSACTION' ) ) {
 			return null;
 		}
 		try {
 			// Whoever shares a shelf locks it too, so nothing is lent between the steps below.
 			$wpdb->last_error = '';
 			$wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE author_id IN ( %d, %d ) ORDER BY id FOR UPDATE', Free_Library_Database::instance()->get_table_name( 'collections' ), $from, $to ) );
-			$handed = empty( $wpdb->last_error ) ? self::move_to_heir( $from, $to ) : null;
+			$handed = empty( $wpdb->last_error ) ? self::move_to_heir( $from, $to, $connection ) : null;
 			if ( null !== $handed && false === $wpdb->query( 'COMMIT' ) ) {
 				$handed = null;
 			}
 		} finally {
 			if ( null === $handed ) {
 				$wpdb->query( 'ROLLBACK' );
+			}
+		}
+		// The account goes after this, so it counts what the tables say, and not what the commit answered.
+		foreach ( array( 'items', 'collections' ) as $table ) {
+			if ( '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE author_id = %d', Free_Library_Database::instance()->get_table_name( $table ), $from ) ) ) {
+				$handed = null;
 			}
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -422,24 +433,15 @@ final class Free_Library_Accounts {
 	/**
 	 * The steps of handing over, within the transaction above.
 	 *
-	 * @param int $from Account that closes.
-	 * @param int $to   Its heir.
+	 * @param int $from       Account that closes.
+	 * @param int $to         Its heir.
+	 * @param int $connection Number of the connection in which the transaction began.
 	 * @return array{works:int,collections:int}|null
 	 */
-	private static function move_to_heir( int $from, int $to ): ?array {
+	private static function move_to_heir( int $from, int $to, int $connection ): ?array {
 		global $wpdb;
 		$database = Free_Library_Database::instance();
 		$shelves  = $database->get_table_name( 'collections' );
-		// Addresses with a secret in them, from before there were links that can be ended one by one, end with the account that gave them.
-		foreach ( array(
-			'items'       => 'UPDATE %i SET sharing_token = NULL, content_revision = content_revision + 1 WHERE author_id = %d AND sharing_token IS NOT NULL',
-			'collections' => 'UPDATE %i SET sharing_token = NULL WHERE author_id = %d AND sharing_token IS NOT NULL',
-		) as $table => $sql ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One of the two fixed statements above.
-			if ( false === $wpdb->query( $wpdb->prepare( $sql, $database->get_table_name( $table ), $from ) ) ) {
-				return null;
-			}
-		}
 		// A private shelf that is lent, by name or by a link, opens the private works on it that belong to its owner. Those of the other one
 		// come off it first, or they would open to people to whom nobody lent them.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One write to the plugin's own tables.
@@ -463,13 +465,23 @@ final class Free_Library_Accounts {
 		if ( false === $apart ) {
 			return null;
 		}
+		// Addresses with a secret in them, from before there were links that can be ended one by one, end with the account that gave them.
+		foreach ( array(
+			'items'       => 'UPDATE %i SET sharing_token = NULL, content_revision = content_revision + 1 WHERE author_id = %d AND sharing_token IS NOT NULL',
+			'collections' => 'UPDATE %i SET sharing_token = NULL WHERE author_id = %d AND sharing_token IS NOT NULL',
+		) as $table => $sql ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One of the two fixed statements above.
+			if ( false === $wpdb->query( $wpdb->prepare( $sql, $database->get_table_name( $table ), $from ) ) ) {
+				return null;
+			}
+		}
 		$handed = array();
 		foreach ( array(
 			'works'       => 'items',
 			'collections' => 'collections',
 		) as $what => $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One write to the plugin's own table.
-			$changed = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET author_id = %d WHERE author_id = %d', $database->get_table_name( $table ), $to, $from ) );
+			$changed = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET author_id = %d WHERE author_id = %d AND CONNECTION_ID() = %d', $database->get_table_name( $table ), $to, $from, $connection ) );
 			if ( false === $changed ) {
 				return null;
 			}

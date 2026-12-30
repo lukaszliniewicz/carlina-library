@@ -335,7 +335,16 @@ function Connected({ account, client, busy, run }: PartProps) {
                                 onClick={() =>
                                     void run(
                                         'connected',
-                                        () => client.disconnect(each),
+                                        async () => {
+                                            const now = await client.disconnect(each);
+                                            const others = account.connections.filter(
+                                                (other) => other !== each,
+                                            );
+                                            return {
+                                                ...now,
+                                                connections: now.connections ?? others,
+                                            };
+                                        },
                                         sprintf(
                                             /* translators: %s: name of a reading app or an assistant. */
                                             __('%s is disconnected.', 'free-library'),

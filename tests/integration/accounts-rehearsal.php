@@ -268,25 +268,48 @@ sort( $codes );
 account_assert( array_merge( array_fill( 0, 10, 400 ), array_fill( 0, 4, 429 ) ) === $codes, 'ten tries, however many come at once', $codes );
 
 // What breaks off on the way leaves nothing behind, and what the database does not take is not said to be done.
-file_put_contents(
-	WP_CONTENT_DIR . '/mu-plugins/rehearsal-breaks.php',
+$breaker = WP_CONTENT_DIR . '/mu-plugins/rehearsal-breaks.php';
+register_shutdown_function(
+	static function () use ( $breaker ): void {
+		delete_option( 'rehearsal_breaks' );
+		is_file( $breaker ) && unlink( $breaker );
+	}
+);
+$written = file_put_contents(
+	$breaker,
 	'<?php
+add_action( "user_register", function ( $user ) {
+	if ( "nested" === get_option( "rehearsal_breaks" ) && "halfway" === get_userdata( $user )->user_login ) {
+		wp_insert_user( array( "user_login" => "of-a-plugin", "user_pass" => wp_generate_password() ) );
+		throw new RuntimeException( "Another plugin" );
+	}
+}, 5 );
 add_action( "user_register", function () { if ( "register" === get_option( "rehearsal_breaks" ) ) { throw new RuntimeException( "Another plugin" ); } } );
 add_filter( "query", function ( $sql ) {
 	$breaks = array( "role" => "/^\\s*UPDATE .*usermeta.*_capabilities/s", "mark" => "/^\\s*INSERT .*usermeta.*choose_password/s", "logins" => "/^\\s*(UPDATE|DELETE) .*usermeta.*session_tokens/s" );
 	$what   = $breaks[ $GLOBALS["rehearsal_breaks"] ?? "" ] ?? null;
+	$lost   = array( "lost" => "/^\\s*UPDATE .*items. SET author_id/s", "lost-late" => "/^COMMIT$/" )[ $GLOBALS["rehearsal_breaks"] ?? "" ] ?? null;
+	if ( $lost && preg_match( $lost, $sql ) ) {
+		mysqli_query( $GLOBALS["wpdb"]->dbh, "KILL " . mysqli_thread_id( $GLOBALS["wpdb"]->dbh ) );
+	}
 	return $what && preg_match( $what, $sql ) ? "SELECT * FROM a_table_that_is_not_there" : $sql;
 } );
 add_action( "rest_api_init", function () { $GLOBALS["rehearsal_breaks"] = get_option( "rehearsal_breaks" ); } );
 add_filter( "upload_dir", function ( $place ) { return "uploads" === ( $GLOBALS["rehearsal_breaks"] ?? "" ) ? array( "error" => "Full", "path" => "/proc/full" ) + $place : $place; } );
 '
 );
+account_assert( false !== $written, 'the part that breaks things could be written' );
 $breaks = static function ( string $what ): void { update_option( 'rehearsal_breaks', $what ); };
 $breaks( 'register' );
 $refused( $owner->rest( 'POST', '/accounts', array( 'login' => 'halfway' ) + $anna ), 503, 'account_unavailable', 'another plugin breaks off' );
 clean_user_cache( 0 );
 wp_cache_flush();
 account_assert( ! username_exists( 'halfway' ), 'and nobody is left behind' );
+$breaks( 'nested' );
+$refused( $owner->rest( 'POST', '/accounts', array( 'login' => 'halfway' ) + $anna ), 503, 'account_unavailable', 'another plugin adds an account and breaks off' );
+wp_cache_flush();
+account_assert( ! username_exists( 'halfway' ) && username_exists( 'of-a-plugin' ), 'and only the one that was asked for goes' );
+wp_delete_user( username_exists( 'of-a-plugin' ) );
 $breaks( 'role' );
 $refused( $owner->rest( 'PUT', "/accounts/{$id}/role", array( 'role' => 'subscriber' ) ), 503, 'account_unavailable', 'a role that was not written' );
 $breaks( 'mark' );
@@ -302,8 +325,7 @@ add_filter( 'upload_dir', $full );
 $erased = Free_Library_Privacy_Service::erase_profile( 'anna@example.invalid' );
 remove_filter( 'upload_dir', $full );
 account_assert( is_wp_error( $erased ), 'an erasure does not say that it is done either', $erased );
-delete_option( 'rehearsal_breaks' );
-unlink( WP_CONTENT_DIR . '/mu-plugins/rehearsal-breaks.php' );
+$breaks( '' );
 wp_cache_flush();
 account_assert( is_file( $kept ) && get_userdata( $id ) instanceof WP_User, 'and nothing of it is gone' );
 
@@ -328,6 +350,20 @@ $row( 'collection_relationships', array( 'collection_id' => $linked, 'item_id' =
 foreach ( array( 'items' => array( 'title' => 'By Anna', 'slug' => 'by-anna', 'status' => 'publish', 'sharing_token' => str_repeat( 'c', 32 ), 'content_revision' => 3 ), 'collections' => array( 'title' => 'Shelf of Anna', 'slug' => 'shelf-of-anna', 'sharing_token' => str_repeat( 'd', 32 ) ) ) as $table => $row ) {
 	account_assert( 1 === $wpdb->insert( $database->get_table_name( $table ), $row + array( 'author_id' => $id ) ), "a row in {$table}", $wpdb->last_error );
 }
+// The connection to the database is lost on the way: before the first of two steps, and at the very end.
+foreach ( array( 'lost', 'lost-late' ) as $when ) {
+	$breaks( $when );
+	$refused( $owner->rest( 'DELETE', "/accounts/{$id}" ), 503, 'account_unavailable', "a connection that is {$when}" );
+	clean_user_cache( $id );
+	$left = array();
+	foreach ( array( 'items', 'collections' ) as $table ) {
+		$left[] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE author_id = %d', $database->get_table_name( $table ), $id ) );
+	}
+	$left[] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE item_id = %d', $database->get_table_name( 'collection_relationships' ), $secret ) );
+	account_assert( get_userdata( $id ) instanceof WP_User && array( 1, 4, 3 ) === $left, "{$when}: the account stays, and everything with it", $left );
+}
+$breaks( '' );
+wp_cache_flush();
 account_assert( array( 'works' => 1, 'collections' => 4 ) === $owner->ok( 'DELETE', "/accounts/{$id}" ), 'what they added is handed over' );
 $lies = $wpdb->get_col( $wpdb->prepare( 'SELECT collection_id FROM %i WHERE item_id = %d', $database->get_table_name( 'collection_relationships' ), $secret ) );
 account_assert( array( $kept_shelf ) === array_map( 'intval', $lies ), 'a private work of the heir comes off a shelf that is lent or has a link', $lies );
