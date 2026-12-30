@@ -468,6 +468,18 @@ class Free_Library_REST_Reader_Controller {
 	}
 
 	/**
+	 * What the file itself is, where the reader shows it as something else.
+	 *
+	 * @param object $version Version row.
+	 * @param string $format  How it is shown.
+	 * @return array{stored_format?:string}
+	 */
+	private function stored_format( $version, string $format ): array {
+		$stored = free_library_reader_stored_format_for_version( $version );
+		return '' === $stored || $stored === $format ? array() : array( 'stored_format' => $stored );
+	}
+
+	/**
 	 * What these routes can open: a text for the reader or a recording for the player.
 	 *
 	 * @param object $version Version row.
@@ -548,10 +560,7 @@ class Free_Library_REST_Reader_Controller {
 			'readiness_status'  => (string) $version->readiness_status,
 		);
 		$formatted['format'] = $this->get_delivery_format( $version );
-		$stored              = free_library_reader_stored_format_for_version( $version );
-		if ( '' !== $stored && $stored !== $formatted['format'] ) {
-			$formatted['stored_format'] = $stored;
-		}
+		$formatted          += $this->stored_format( $version, $formatted['format'] );
 		if ( $delivery ) {
 			$formatted['content_key'] = $this->reader_content_key( $version );
 			$formatted['file_size']   = $this->reader_file_size( $version );
@@ -783,7 +792,7 @@ class Free_Library_REST_Reader_Controller {
 					'is_primary'        => (bool) $candidate->is_primary,
 					'format'            => $format,
 					'edition'           => $candidate->edition ?? null,
-				),
+				) + $this->stored_format( $candidate, $format ),
 				'superseded_by' => (int) ( $candidate->superseded_by ?? 0 ),
 				'selected'      => (int) $candidate->id === (int) $selected_version->id,
 			);

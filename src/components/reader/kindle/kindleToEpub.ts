@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { MOBI } from '../../../vendor/foliate-js/mobi.js';
 import type { MobiBook } from '../../../vendor/foliate-js/mobi.js';
 import { normalizeLanguage, pageSize, writeEpub } from './epubPackage';
@@ -5,7 +6,7 @@ import { failUnreadable, preflightKindle } from './kindleHeader';
 import type { ConversionContext } from './kindleResources';
 import { loadCover } from './kindleResources';
 import { buildSectionFiles, loadDocuments, prepareAnchors, processDocuments } from './kindleText';
-import { resolveToc } from './kindleToc';
+import { headingToc, resolveToc } from './kindleToc';
 import { collapseWhitespace } from './kindleXhtml';
 
 async function decompressZlib(data: Uint8Array) {
@@ -38,15 +39,17 @@ async function convertBook(mobi: MOBI, book: MobiBook, identifier: string) {
         stylesheets: new Map(),
     };
     const metadata = book.metadata;
-    const title = collapseWhitespace(metadata.title ?? '') || 'Untitled';
+    const title = collapseWhitespace(metadata.title ?? '') || __('Untitled', 'free-library');
     const authors = (metadata.author ?? [])
         .map((author) => collapseWhitespace(author))
         .filter((author) => author !== '');
     const language = normalizeLanguage(metadata.language, mobi.headers.mobi.language);
     const docs = await loadDocuments(book);
     const targets = await prepareAnchors(ctx, docs, book);
-    const toc = resolveToc(ctx, book.toc, docs, targets);
+    const brought = resolveToc(ctx, book.toc, docs, targets);
     await processDocuments(ctx, docs, targets);
+    // After the cleaning, which may have taken headings away.
+    const toc = brought.length ? brought : headingToc(title, docs);
     const coverPath = await loadCover(ctx);
     const sections = buildSectionFiles(docs, book.sections, title, language, pageSize(book));
     return writeEpub({

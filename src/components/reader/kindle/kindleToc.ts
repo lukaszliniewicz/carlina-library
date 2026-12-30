@@ -59,7 +59,11 @@ function mapTocItem(
         : { label, href: hrefOut };
 }
 
-function headingToc(bookTitle: string, docs: readonly (Document | null)[]): ResolvedTocEntry[] {
+/** Contents made of the headings, for a book that brings none. */
+export function headingToc(
+    bookTitle: string,
+    docs: readonly (Document | null)[],
+): ResolvedTocEntry[] {
     const entries: ResolvedTocEntry[] = [];
     for (const [index, doc] of docs.entries()) {
         const heading = doc?.querySelector('h1, h2, h3, h4, h5, h6');
@@ -80,6 +84,7 @@ function headingToc(bookTitle: string, docs: readonly (Document | null)[]): Reso
     return [{ label: bookTitle, href: `text/${pad5(first + 1)}.xhtml` }];
 }
 
+/** The contents that the book brings, or an empty list. */
 export function resolveToc(
     ctx: ConversionContext,
     rawToc: readonly MobiTocItem[] | undefined,
@@ -91,8 +96,5 @@ export function resolveToc(
     const entries = (rawToc ?? [])
         .map((item) => mapTocItem(ctx, item, labels, state, targets))
         .filter((entry): entry is ResolvedTocEntry => entry !== null && entry.href !== '');
-    if (entries.length) return entries;
-    const title =
-        collapseWhitespace(ctx.book.metadata.title ?? '') || __('Untitled', 'free-library');
-    return headingToc(title, docs);
+    return entries;
 }

@@ -1,5 +1,5 @@
 import type { MOBI, MobiBook } from '../../../vendor/foliate-js/mobi.js';
-import { plainCss, plainSvg } from './kindlePlain';
+import { plainCss, plainSvg, withoutImageSets } from './kindlePlain';
 import { pad5 } from './kindleXhtml';
 
 interface PackagedFile {
@@ -216,25 +216,22 @@ export async function rewriteCss(
     css: string,
     directory: 'styles' | 'text',
 ) {
+    // In one pass, so that an address that was just written is not looked at again.
     // The end of the file closes what is still open, so it counts as an end here too.
-    const imports = /@import\s*(?:url\(\s*(['"]?)(.*?)\1\s*(?:\)|$)|(['"])(.*?)(?:\3|$))[^;]*;?/gi;
-    const body = await replaceAsync(plainCss(css), imports, async (match) => {
-        const parsed = parseKindleResourceUri(match[2] ?? match[4] ?? '');
-        if (parsed?.kind !== 'flow') return '';
-        const stylesheet = await flowCss(ctx, parsed.id);
-        return stylesheet ? `@import url("${hrefFrom(stylesheet, directory)}");` : '';
-    });
-    const addresses = /url\(\s*(['"]?)(.*?)\1\s*(?:\)|$)/gi;
-    const own = await replaceAsync(body, addresses, async (match) => {
-        const value = (match[2] ?? '').trim();
+    const addresses =
+        /@import\s*(?:url\(\s*(['"]?)(.*?)\1\s*(?:\)|$)|(['"])(.*?)(?:\3|$))[^;]*;?|url\(\s*(['"]?)(.*?)\5\s*(?:\)|$)/gi;
+    const own = await replaceAsync(plainCss(css), addresses, async (match) => {
+        if (match[0].startsWith('@')) {
+            const parsed = parseKindleResourceUri(match[2] ?? match[4] ?? '');
+            if (parsed?.kind !== 'flow') return '';
+            const stylesheet = await flowCss(ctx, parsed.id);
+            return stylesheet ? `@import url("${hrefFrom(stylesheet, directory)}");` : '';
+        }
+        const value = (match[6] ?? '').trim();
         const resolved = value ? await resolveResourceUrl(ctx, value, directory, true) : null;
         return resolved ? `url("${resolved.replace(/"/g, '%22')}")` : 'none';
     });
-    // image-set() takes an address without url().
-    if (!/image-set\(/i.test(own)) return own;
-    return own.replace(/(["'])(.*?)\1/g, (text, _, value: string) =>
-        isRemoteOrData(value) ? '""' : text,
-    );
+    return withoutImageSets(own);
 }
 
 export async function loadCover(ctx: ConversionContext) {

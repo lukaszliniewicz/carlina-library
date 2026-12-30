@@ -852,6 +852,7 @@ function free_library_reader_stored_format_for_version( $version ): string {
 		'application/x-epub+zip'             => 'epub',
 		'application/x-mobipocket-ebook'     => 'mobi',
 		'application/vnd.amazon.mobi8-ebook' => 'azw3',
+		'application/x-mobi8-ebook'          => 'azw3',
 		'image/vnd.djvu'                     => 'djvu',
 		'image/x-djvu'                       => 'djvu',
 	);

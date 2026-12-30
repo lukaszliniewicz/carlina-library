@@ -47,6 +47,16 @@ test('a book of pictures can be read, and one with nothing in it cannot', async 
     );
 });
 
+test('the contents name no heading that the cleaning takes away', async () => {
+    const { zip, doc } = await convert({
+        text: page('<object><h1>Taken away</h1></object><h1>The harbour</h1><p>Text</p>'),
+    });
+    const nav = await zip.file('OEBPS/nav.xhtml')!.async('string');
+    expect(nav).not.toContain('Taken away');
+    const id = /00001\.xhtml#([^"]+)">The harbour</.exec(nav)?.[1] ?? '';
+    expect(doc.getElementById(id)?.textContent).toBe('The harbour');
+});
+
 test('nothing of the page is fetched from elsewhere', async () => {
     const { xhtml } = await convert({
         text: page(
@@ -77,13 +87,43 @@ describe('styles', () => {
         'p { background: image-set("https://tracker.example/x.png" 1x) }',
         "p { background: -webkit-image-set('//tracker.example/x.png' 1x) }",
         "/* don't */ p { background: url('//tracker.example/x.png') }",
+        String.raw`p { background: image-set("\\https://tracker.example/x.png" 1x) }`,
+        String.raw`p { background: image-set("https\3a //tracker.example/x.png" 1x) }`,
+        String.raw`p { background: image-set("a) (" 1x, "https://tracker.example/x.png" 2x`,
     ])('no address is left in %s', async (css) => {
         expect(await rewrite(css)).not.toContain('tracker');
     });
 
+    test('an address that a variable holds reaches no image-set()', async () => {
+        const css = ':root { --x: "https://a.example/" } p { background: image-set(var(--x) 1x) }';
+        expect(await rewrite(css)).toBe(
+            ':root { --x: "https://a.example/" } p { background: image-set() }',
+        );
+    });
+
+    test('what a rule writes on the page stays, beside an image-set() too', async () => {
+        const css = String.raw`p::before { content: "https://a.example/ \\\26\61 (" } i { background: image-set(linear-gradient(red, blue) 1x), url(#own) }`;
+        expect(await rewrite(css)).toBe(
+            String.raw`p::before { content: "https://a.example/ \\\26 a(" } i { background: image-set(), url("#own") }`,
+        );
+    });
+
+    test('a stylesheet that the book itself brings is linked, with its pictures', async () => {
+        const ctx = {
+            mobi: { decode: (bytes: Uint8Array) => new TextDecoder().decode(bytes) },
+            book: { loadFlow: () => new TextEncoder().encode('b { color: red }') },
+            stylesheets: new Map(),
+        } as unknown as ConversionContext;
+        const css = '@import "kindle:flow:0002?mime=text/css"; i { background: url(#own) }';
+        expect(await rewriteCss(ctx, css, 'styles')).toBe(
+            '@import url("flow-00002.css"); i { background: url("#own") }',
+        );
+        expect([...ctx.stylesheets.keys()]).toEqual([2]);
+    });
+
     test('what is written stays as it was', async () => {
         const css =
-            'p::before { content: "\\201C/* kept */ \\"url\\""; color: #a1b2c3 }\n.a\\31 { margin: 0 }';
+            'p::before { content: "\\201C /* kept */ \\"url\\""; color: #a1b2c3 }\n.a\\31 { margin: 0 }';
         expect(await rewrite(css)).toBe(css);
         expect(plainCss('a/* one */b')).toBe('a b');
     });
@@ -95,6 +135,10 @@ describe('drawings', () => {
         return bytes && new TextDecoder().decode(bytes);
     };
     const NS = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
+
+    test('words in a drawing do not say how its letters are written', () => {
+        expect(clean(`<svg ${NS}><text>é encoding="utf-16"</text></svg>`)).toContain('é encoding=');
+    });
 
     test('nothing that runs is left, however it is written', () => {
         const drawing = clean(

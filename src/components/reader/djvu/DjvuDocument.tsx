@@ -8,7 +8,7 @@ import DocumentContext from 'react-pdf/dist/DocumentContext.js';
 import LinkService from 'react-pdf/dist/LinkService.js';
 import type { ReaderPdfFile } from '../useReaderPdfFile';
 import { openDjvu, type DjvuDocumentProxy, type DjvuWorkerLike } from './djvuDocument';
-import { readDjvuFile, type LoadProgress } from './djvuSource';
+import { readDjvuFile, wasReported, type LoadProgress } from './djvuSource';
 
 interface Props {
     file?: ReaderPdfFile | null;
@@ -58,7 +58,8 @@ const openBook = async (
     } catch (value) {
         if (!cancelled() && !signal.aborted) {
             onFailed();
-            (handlers.onSourceError ?? handlers.onLoadError)?.(asError(value));
+            if (!wasReported(value))
+                (handlers.onSourceError ?? handlers.onLoadError)?.(asError(value));
         }
         return null;
     }

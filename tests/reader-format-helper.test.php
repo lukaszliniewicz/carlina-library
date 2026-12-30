@@ -52,7 +52,7 @@ foreach ( $reader_format_cases as $reader_format_case ) {
 
 foreach ( array(
 	'mobi'  => array( 'file_type' => 'application/x-mobipocket-ebook' ),
-	'azw3'  => array( 'file_type' => 'azw3' ),
+	'azw3'  => array( 'file_type' => 'application/x-mobi8-ebook', 'original_filename' => 'book' ),
 	'djvu'  => array( 'file_type' => 'image/vnd.djvu' ),
 	'epub'  => array( 'file_type' => 'text/plain', 'original_filename' => 'book.epub' ),
 	''      => array( 'file_type' => 'txt' ),

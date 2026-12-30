@@ -12,6 +12,16 @@ const cancelled = () => {
     return error;
 };
 
+/** The transport has told the reader already, which may be loading the book again. */
+export const wasReported = (error: unknown) =>
+    error instanceof Error && error.name === 'ReportedException';
+
+const reported = () => {
+    const error = new Error('The DjVu file could not be read.');
+    error.name = 'ReportedException';
+    return error;
+};
+
 const joinChunks = (chunks: readonly Uint8Array[], length: number) => {
     const bytes = new Uint8Array(length);
     let offset = 0;
@@ -63,6 +73,7 @@ const readRanges = async (
         initialData: Uint8Array | null;
         addRangeListener: (listener: (begin: number, chunk: Uint8Array | null) => void) => void;
         requestDataRange: (begin: number, end: number) => void;
+        onFailure?: () => void;
     },
     signal: AbortSignal,
     onProgress: (progress: LoadProgress) => void,
@@ -88,6 +99,11 @@ const readRanges = async (
         const end = Math.min(length, begin + chunkSize);
         const chunk = await new Promise<Uint8Array | null>((resolve, reject) => {
             const onAbort = () => reject(cancelled());
+            range.onFailure = () => {
+                waiters.delete(begin);
+                signal.removeEventListener('abort', onAbort);
+                reject(reported());
+            };
             signal.addEventListener('abort', onAbort, { once: true });
             waiters.set(begin, (value) => {
                 signal.removeEventListener('abort', onAbort);

@@ -72,6 +72,7 @@ try {
             }
             const image = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
             let dark = 0;
+            let light = 0;
             for (let index = 0; index < image.data.length; index += 4) {
                 if (
                     image.data[index + 3] > 200 &&
@@ -80,12 +81,15 @@ try {
                     image.data[index + 2] < 80
                 ) {
                     dark += 1;
+                } else if (image.data[index + 3] > 200 && image.data[index] > 200) {
+                    light += 1;
                 }
             }
             return {
                 width: canvas.width,
                 height: canvas.height,
                 dark,
+                light,
                 text: pageElement?.querySelector('.textLayer')?.textContent || '',
             };
         });
@@ -94,6 +98,7 @@ try {
         const state = await readCanvas();
         assert.ok(state, 'page 1 canvas must exist');
         assert.ok(state.dark > 500, `page 1 must contain drawn dark pixels, saw ${state.dark}`);
+        assert.ok(state.light > state.dark, 'the paper around the ink is light');
         assert.ok(state.width > 100 && state.height > 100, 'canvas has a real backing store');
         assert.ok(state.text.includes('Pelican'), 'hidden text layer is present');
         return { width: state.width, height: state.height, dark: state.dark };
@@ -118,16 +123,20 @@ try {
             },
             [number, word],
         );
-    const near = (place, x, y) =>
-        assert.ok(
-            Math.abs(place.x - x) < 0.03 && Math.abs(place.y - y) < 0.03,
-            `expected the word at ${x}, ${y}, found ${JSON.stringify(place)}`,
-        );
+    // The words are placed a moment after the page is drawn.
+    const standsAt = async (number, word, x, y) => {
+        let place;
+        for (let attempt = 0; attempt < 50; attempt += 1) {
+            place = await wordPlace(number, word);
+            if (Math.abs(place.x - x) < 0.03 && Math.abs(place.y - y) < 0.03) return place;
+            await page.waitForTimeout(100);
+        }
+        return assert.fail(`expected ${word} at ${x}, ${y}, found ${JSON.stringify(place)}`);
+    };
 
     await check('the hidden words lie on the printed ones', async () => {
-        near(await wordPlace(1, 'Pelican'), 123.5 / 600, 242 / 800);
-        near(await wordPlace(1, 'Cobalt'), 120 / 600, 322 / 800);
-        return wordPlace(1, 'Pelican');
+        await standsAt(1, 'Cobalt', 120 / 600, 322 / 800);
+        return standsAt(1, 'Pelican', 123.5 / 600, 242 / 800);
     });
 
     await check(
@@ -219,6 +228,7 @@ try {
             }
             const image = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
             let dark = 0;
+            let light = 0;
             for (let index = 0; index < image.data.length; index += 4) {
                 if (
                     image.data[index + 3] > 200 &&
@@ -227,6 +237,8 @@ try {
                     image.data[index + 2] < 80
                 ) {
                     dark += 1;
+                } else if (image.data[index + 3] > 200 && image.data[index] > 200) {
+                    light += 1;
                 }
             }
             const span = pageElement.querySelector('.textLayer span');
@@ -234,6 +246,7 @@ try {
                 width: canvas.width,
                 height: canvas.height,
                 dark,
+                light,
                 text: pageElement.querySelector('.textLayer')?.textContent || '',
                 transform: span?.style.transform || '',
             };
@@ -244,12 +257,13 @@ try {
             `rotated page must be landscape, got ${state.width}x${state.height}`,
         );
         assert.ok(state.dark > 500, `rotated page must draw, saw ${state.dark} dark pixels`);
+        assert.ok(state.light > state.dark, 'the paper around the ink is light');
         assert.ok(state.text.includes('Rotated'), 'rotated page hidden text is present');
         assert.ok(
             /rotate\((?:-90|270)deg\)/.test(state.transform),
             `text must be turned to the left with its page, got ${state.transform}`,
         );
-        near(await wordPlace(3, 'Rotated'), 242 / 800, 1 - 127.5 / 600);
+        await standsAt(3, 'Rotated', 242 / 800, 1 - 127.5 / 600);
         return state;
     });
 

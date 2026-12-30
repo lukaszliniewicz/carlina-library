@@ -16,11 +16,39 @@ export function plainCss(css: string) {
             /("(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*')|\/\*[\s\S]*?(?:\*\/|$)/g,
             (_, text?: string) => text ?? ' ',
         )
-        .replace(/\\(?:([0-9a-f]{1,6})\s?|([g-z-]))/gi, (whole, hex?: string, letter?: string) => {
-            const code = hex ? parseInt(hex, 16) : 0;
-            const plain = letter ?? (code < 128 ? String.fromCharCode(code) : '');
-            return /^[a-z-]$/i.test(plain) ? plain : whole;
-        });
+        .replace(
+            /\\(?:([0-9a-f]{1,6})(?:\r\n|\s)?|([\s\S]))/gi,
+            (whole, hex?: string, sign?: string) => {
+                const code = hex ? parseInt(hex, 16) : 0;
+                const plain = sign ?? (code < 128 ? String.fromCharCode(code) : '');
+                if (/^[a-z-]$/i.test(plain)) return plain;
+                // The space ends the number, whatever letter stands behind it now.
+                return hex ? `\\${hex} ` : whole;
+            },
+        );
+}
+
+/**
+ * CSS in which every image-set() is empty. It takes addresses as plain strings, also from a variable that is set
+ * elsewhere; no Kindle reads it, and a browser then uses the picture that the book names beside it.
+ */
+export function withoutImageSets(css: string) {
+    let result = '';
+    let from = 0;
+    let depth = 0;
+    const parts = /"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?|image-set\(|[()]/gi;
+    for (const { 0: part, index } of css.matchAll(parts)) {
+        if (!depth && part.length > 1 && part.endsWith('(')) {
+            result += css.slice(from, index + part.length);
+            depth = 1;
+        } else if (depth && part.endsWith('(')) {
+            depth += 1;
+        } else if (depth && part === ')') {
+            depth -= 1;
+            from = index;
+        }
+    }
+    return depth ? `${result})` : result + css.slice(from);
 }
 
 function svgText(bytes: Uint8Array) {
@@ -31,7 +59,7 @@ function svgText(bytes: Uint8Array) {
             ? 'utf-16be'
             : first === 0xff || second === 0
               ? 'utf-16le'
-              : (/encoding\s*=\s*["']([\w-]+)/.exec(start)?.[1] ?? 'utf-8');
+              : (/^[^<]{0,3}<\?xml[^>]*?\sencoding\s*=\s*["']([\w-]+)/.exec(start)?.[1] ?? 'utf-8');
     return new TextDecoder(encoding).decode(bytes);
 }
 
