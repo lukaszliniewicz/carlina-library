@@ -25003,10 +25003,6 @@ msgstr "あなただけ"
 msgid "%s, and whoever has the link"
 msgstr "%s、およびリンクを知っている人"
 
-#: src/components/manage/sources/proposalWords.tsx:170
-msgid "Not added: the person whose books this source holds has no account that may keep books of their own. Say in the source whose books they are."
-msgstr ""
-
 #: src/components/manage/sources/ReviewList.tsx:318
 #, js-format
 msgid "Add %s work as a draft? You can take it back."
@@ -25280,4 +25276,8 @@ msgstr ""
 
 #: src/setup/wizard/Questions.tsx:141
 msgid "A family’s library is for people with an account: visitors are asked to sign in and see no titles. Of the books that somebody keeps for themselves the others see nothing either. For anything else, choose another library type."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:170
+msgid "Not added: the person whose books this source holds has no account that may keep books of their own. Let the account add books again, or say in the source whose books they are, where that can still be chosen."
 msgstr ""

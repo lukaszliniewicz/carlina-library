@@ -1519,7 +1519,7 @@ msgstr ""
 #: src/components/manage/LibrarySettings.tsx:747
 #: src/components/manage/LibrarySettings.tsx:771
 #: src/components/manage/PendingComments.tsx:123
-#: src/components/people/PrivateWorks.tsx:218
+#: src/components/people/PrivateWorks.tsx:230
 #: src/components/sharing/SharedPage.tsx:81
 #: src/components/sharing/SharedWork.tsx:49
 #: src/components/sharing/WhoSeesDialog.tsx:126
@@ -7982,7 +7982,7 @@ msgstr ""
 #: src/components/modals/EditCollectionModal.tsx:118
 #: src/components/my-library/myLibraryLabels.ts:25
 #: src/components/my-library/myLibraryLabels.ts:39
-#: src/components/people/PrivateWorks.tsx:275
+#: src/components/people/PrivateWorks.tsx:288
 #: src/components/wizard/DetailsStep.tsx:240
 msgid "Title"
 msgstr ""
@@ -8657,7 +8657,7 @@ msgstr ""
 #: src/components/MyLibrary.tsx:2495
 #: src/components/MyLibrary.tsx:2563
 #: src/components/people/AccountsList.tsx:276
-#: src/components/people/PrivateWorks.tsx:214
+#: src/components/people/PrivateWorks.tsx:226
 #: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:227
 #: src/components/reader/ReaderPdfEngine.tsx:1603
@@ -8805,7 +8805,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:226
 #: src/components/modals/BookSearchModal.tsx:327
 #: src/components/people/AccountsList.tsx:404
-#: src/components/people/PrivateWorks.tsx:350
+#: src/components/people/PrivateWorks.tsx:363
 #, js-format
 msgid "Page %1$d of %2$d"
 msgstr ""
@@ -8817,7 +8817,7 @@ msgstr ""
 #: src/components/manage/ModerationQueue.tsx:217
 #: src/components/manage/sources/Pages.tsx:23
 #: src/components/people/AccountsList.tsx:400
-#: src/components/people/PrivateWorks.tsx:346
+#: src/components/people/PrivateWorks.tsx:359
 #: src/components/reader/BookSearch.tsx:296
 msgid "Previous"
 msgstr ""
@@ -8833,7 +8833,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:237
 #: src/components/modals/BookSearchModal.tsx:338
 #: src/components/people/AccountsList.tsx:414
-#: src/components/people/PrivateWorks.tsx:360
+#: src/components/people/PrivateWorks.tsx:373
 #: src/components/reader/BookSearch.tsx:318
 msgid "Next"
 msgstr ""
@@ -9022,7 +9022,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/people/AccountsList.tsx:268
-#: src/components/people/PrivateWorks.tsx:278
+#: src/components/people/PrivateWorks.tsx:291
 #: src/components/reader/ReaderView.tsx:1161
 msgid "Search"
 msgstr ""
@@ -9073,7 +9073,7 @@ msgstr ""
 
 #: src/components/browse/WhoseWorks.tsx:25
 #: src/components/manage/sources/WhoseBooks.tsx:41
-#: src/components/people/PrivateWorks.tsx:258
+#: src/components/people/PrivateWorks.tsx:271
 msgid "Everybody's"
 msgstr ""
 
@@ -9296,7 +9296,7 @@ msgstr ""
 #: src/components/reader/ReaderNote.tsx:512
 #: src/components/reader/ReaderNotesPanel.tsx:670
 #: src/components/sharing/ShareLinks.tsx:321
-#: src/components/sharing/WhoSeesDialog.tsx:185
+#: src/components/sharing/WhoSeesDialog.tsx:187
 #: src/contexts/NotificationsContext.tsx:356
 #: src/contexts/NotificationsContext.tsx:382
 msgid "Cancel"
@@ -10295,7 +10295,7 @@ msgstr ""
 #: src/components/reader/ReaderOverlayPanel.tsx:106
 #: src/components/reader/ReaderPopover.tsx:242
 #: src/components/reader/ReaderPopover.tsx:243
-#: src/components/sharing/WhoSeesDialog.tsx:185
+#: src/components/sharing/WhoSeesDialog.tsx:187
 msgid "Close"
 msgstr ""
 
@@ -11136,7 +11136,7 @@ msgstr ""
 #: src/components/manage/sources/ProposalEdit.tsx:246
 #: src/components/reader/ReaderNote.tsx:521
 #: src/components/reader/ReaderNotesPanel.tsx:679
-#: src/components/sharing/WhoSeesDialog.tsx:194
+#: src/components/sharing/WhoSeesDialog.tsx:196
 #: src/components/toc/contributions/EntryKinds.tsx:152
 #: src/components/toc/VersionTocEditor.tsx:1051
 #: src/components/translation/TranslationBibliographyPanel.tsx:1224
@@ -11370,7 +11370,7 @@ msgstr ""
 
 #: src/components/form/OwnAudience.tsx:59
 #: src/components/ItemCardActions.tsx:675
-#: src/components/sharing/AudienceChoice.tsx:57
+#: src/components/sharing/AudienceChoice.tsx:67
 msgid "Who sees it?"
 msgstr ""
 
@@ -11523,7 +11523,7 @@ msgstr ""
 #. translators: %s: name of a person.
 #: src/components/form/StructureBuilder.tsx:117
 #: src/components/form/StructureBuilder.tsx:363
-#: src/components/sharing/AudienceChoice.tsx:111
+#: src/components/sharing/AudienceChoice.tsx:121
 #, js-format
 msgid "Remove %s"
 msgstr ""
@@ -12886,7 +12886,7 @@ msgstr ""
 #: src/components/manage/sources/ProposalEdit.tsx:246
 #: src/components/my-library/AccountTab.tsx:234
 #: src/components/people/AccountsList.tsx:78
-#: src/components/sharing/WhoSeesDialog.tsx:194
+#: src/components/sharing/WhoSeesDialog.tsx:196
 #: src/contexts/NotificationsContext.tsx:381
 msgid "Save"
 msgstr ""
@@ -18164,7 +18164,7 @@ msgid "Not added: the person who asked for it may no longer add items."
 msgstr ""
 
 #: src/components/manage/sources/proposalWords.tsx:170
-msgid "Not added: the person whose books this source holds has no account that may keep books of their own. Say in the source whose books they are."
+msgid "Not added: the person whose books this source holds has no account that may keep books of their own. Let the account add books again, or say in the source whose books they are, where that can still be chosen."
 msgstr ""
 
 #: src/components/manage/sources/proposalWords.tsx:174
@@ -18591,7 +18591,7 @@ msgid "Nothing left to review."
 msgstr ""
 
 #: src/components/manage/sources/ReviewList.tsx:543
-#: src/components/people/PrivateWorks.tsx:335
+#: src/components/people/PrivateWorks.tsx:348
 msgid "Nothing here."
 msgstr ""
 
@@ -21161,7 +21161,7 @@ msgstr ""
 #: src/components/my-library/CollectionCard.tsx:156
 #: src/components/my-library/ResourceItemActions.tsx:26
 #: src/components/my-library/SavedReadingActions.tsx:68
-#: src/components/people/PrivateWorks.tsx:310
+#: src/components/people/PrivateWorks.tsx:323
 msgid "Open"
 msgstr ""
 
@@ -22438,76 +22438,76 @@ msgid "%1$s and %2$s"
 msgstr ""
 
 #. translators: 1: title of a book, 2: name of a person.
-#: src/components/people/PrivateWorks.tsx:127
+#: src/components/people/PrivateWorks.tsx:137
 #, js-format
 msgid "Open “%1$s”? %2$s will find your name among the people it is shared with."
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:134
-#: src/components/people/PrivateWorks.tsx:326
+#: src/components/people/PrivateWorks.tsx:144
+#: src/components/people/PrivateWorks.tsx:339
 msgid "Let me in"
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:154
+#: src/components/people/PrivateWorks.tsx:166
 msgid "Take over what these accounts left? It stays private, and you can open, share or delete it from then on."
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:158
+#: src/components/people/PrivateWorks.tsx:170
 msgid "Take it over"
 msgstr ""
 
 #. translators: %s: what was taken over, such as "3 private items".
-#: src/components/people/PrivateWorks.tsx:167
+#: src/components/people/PrivateWorks.tsx:179
 #, js-format
 msgid "Yours now: %s."
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:180
+#: src/components/people/PrivateWorks.tsx:192
 msgid "Kept private"
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:183
+#: src/components/people/PrivateWorks.tsx:195
 msgid "What people keep to themselves is in nobody else’s catalogue, yours included. Here you can see titles and owners, and let yourself in where you have to."
 msgstr ""
 
 #. translators: %s: what is left, such as "3 private items and 1 private collection".
-#: src/components/people/PrivateWorks.tsx:193
+#: src/components/people/PrivateWorks.tsx:205
 #, js-format
 msgid "Accounts that are gone have left %s. Nobody can open them until somebody takes them over."
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:206
+#: src/components/people/PrivateWorks.tsx:218
 msgid "Take them over"
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:212
+#: src/components/people/PrivateWorks.tsx:224
 msgid "This could not be read just now."
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:223
+#: src/components/people/PrivateWorks.tsx:235
 msgid "Nobody keeps anything private yet."
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:230
+#: src/components/people/PrivateWorks.tsx:242
 msgid "Show the titles"
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:247
+#: src/components/people/PrivateWorks.tsx:260
 msgid "Whose"
 msgstr ""
 
-#: src/components/people/PrivateWorks.tsx:266
+#: src/components/people/PrivateWorks.tsx:279
 msgid "Of accounts that are gone"
 msgstr ""
 
 #. translators: %s: title of a book.
-#: src/components/people/PrivateWorks.tsx:306
+#: src/components/people/PrivateWorks.tsx:319
 #, js-format
 msgid "Open %s"
 msgstr ""
 
 #. translators: %s: title of a book.
-#: src/components/people/PrivateWorks.tsx:321
+#: src/components/people/PrivateWorks.tsx:334
 #, js-format
 msgid "Let me into %s"
 msgstr ""
@@ -23846,7 +23846,7 @@ msgstr ""
 msgid "Also people without an account, and search engines."
 msgstr ""
 
-#: src/components/sharing/AudienceChoice.tsx:95
+#: src/components/sharing/AudienceChoice.tsx:105
 msgid "People who can read it"
 msgstr ""
 
@@ -23957,7 +23957,7 @@ msgid "End the link: %s"
 msgstr ""
 
 #: src/components/sharing/ShareLinks.tsx:190
-#: src/components/sharing/WhoSeesDialog.tsx:173
+#: src/components/sharing/WhoSeesDialog.tsx:175
 msgid "Links for people without an account"
 msgstr ""
 
@@ -24054,7 +24054,7 @@ msgid_plural "Its %d parts go along."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/sharing/WhoSeesDialog.tsx:155
+#: src/components/sharing/WhoSeesDialog.tsx:156
 msgid "It stands on collections of yours that others can open, so they find it there:"
 msgstr ""
 
