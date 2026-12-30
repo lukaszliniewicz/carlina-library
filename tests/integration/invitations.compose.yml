@@ -34,6 +34,9 @@ services:
                 define( 'WP_ENVIRONMENT_TYPE', 'local' );
                 define( 'WP_DEBUG_LOG', '/var/www/html/wp-content/debug.log' );
                 define( 'WP_DEBUG_DISPLAY', false );
+                define( 'FREE_LIBRARY_PRIVATE_MEDIA_DIR', '/var/lib/library/private' );
+        tmpfs:
+            - /var/lib/library:mode=1777
         volumes: &plugin
             - wordpress_files:/var/www/html
             - type: bind
