@@ -33,7 +33,12 @@ export default function SpokenNotes({ id }: { id: string }) {
     const change = async (model: SpeechModel, work: (signal: AbortSignal) => Promise<void>) => {
         const signal = life.current?.signal;
         if (!signal || busy) return;
-        setSaid(null);
+        const getting = sprintf(
+            /* translators: %s: names of languages. */
+            __('Getting %s. This takes a moment.', 'free-library'),
+            names(model),
+        );
+        setSaid(model.here ? null : { text: getting, wrong: false });
         setBusy({ id: model.id, part: null });
         try {
             await work(signal);
@@ -59,11 +64,12 @@ export default function SpokenNotes({ id }: { id: string }) {
                 wrong: false,
             });
         } catch (error) {
-            if (!signal.aborted)
-                setSaid({
-                    text: error instanceof Error ? error.message : String(error),
-                    wrong: true,
-                });
+            if (signal.aborted) return;
+            setSaid({ text: error instanceof Error ? error.message : String(error), wrong: true });
+            // A part of it may have happened all the same.
+            await readSpeechModels(signal)
+                .then(setModels)
+                .catch(() => undefined);
         }
         if (!signal.aborted) setBusy(null);
     };
@@ -104,19 +110,34 @@ export default function SpokenNotes({ id }: { id: string }) {
                                 <span className="min-w-0 flex-1 basis-48 break-words">
                                     {names(model)}
                                 </span>
-                                <span className="tabular-nums fl-text-muted">
-                                    {now?.part !== null && now
-                                        ? `${Math.round(now.part * 100)} %`
-                                        : sprintf(
-                                              /* translators: %d: size in megabytes. */
-                                              __('%d MB', 'free-library'),
-                                              Math.round(model.bytes / 1000000),
-                                          )}
-                                </span>
+                                {now && !model.here ? (
+                                    <span
+                                        role="progressbar"
+                                        aria-label={
+                                            /* translators: %s: names of languages. */
+                                            sprintf(__('Getting %s', 'free-library'), names(model))
+                                        }
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                        aria-valuenow={Math.round((now.part ?? 0) * 100)}
+                                        className="tabular-nums fl-text-muted"
+                                    >
+                                        {Math.round((now.part ?? 0) * 100)} %
+                                    </span>
+                                ) : (
+                                    <span className="tabular-nums fl-text-muted">
+                                        {sprintf(
+                                            /* translators: %d: size in megabytes. */
+                                            __('%d MB', 'free-library'),
+                                            Math.round(model.bytes / 1000000),
+                                        )}
+                                    </span>
+                                )}
                                 <button
                                     type="button"
-                                    className={`${secondaryButtonClass} min-w-24`}
-                                    disabled={busy !== null}
+                                    className={`${secondaryButtonClass} min-w-24 aria-disabled:cursor-not-allowed aria-disabled:opacity-60`}
+                                    // Not `disabled`: the focus would be lost with the first press.
+                                    aria-disabled={busy !== null}
                                     aria-label={
                                         model.here
                                             ? /* translators: %s: names of languages. */

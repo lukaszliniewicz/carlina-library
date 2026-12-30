@@ -97,7 +97,14 @@ class Free_Library_REST_Speech_Models_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function remove( $request ) {
-		$result = ( new Free_Library_Speech_Models() )->remove( (string) $request->get_param( 'id' ) );
-		return is_wp_error( $result ) ? $result : new WP_REST_Response( null, 204 );
+		$id     = (string) $request->get_param( 'id' );
+		$result = ( new Free_Library_Speech_Models() )->remove( $id );
+		return is_wp_error( $result ) ? $result : new WP_REST_Response(
+			array(
+				'id'      => $id,
+				'removed' => true,
+			),
+			200
+		);
 	}
 }

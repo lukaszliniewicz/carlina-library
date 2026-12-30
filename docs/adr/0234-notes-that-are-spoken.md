@@ -28,10 +28,10 @@ private here, and what is said should be no less so than what is written.
 6. **Text is written while somebody speaks,** in a worker, so that there is less to wait for at the end. It appears when
    they stop, where the cursor is. One note takes at most five minutes. The worker goes after a minute without use.
 7. **Nothing takes the place of a note that somebody is speaking.** The page can be turned. Whatever would close the note
-   or put another in its place (marking a passage, a key, another note, the other tab, the way out of the book) has to
-   wait, and the note says that it is still listening. Cancel, Escape and a press outside ask first, as with typed text.
-   When the note goes all the same, the microphone goes off, and a text that comes late is dropped. Only one note at a
-   time has the microphone.
+   or put another in its place (marking a passage, a key, another note, the other tab, another format, the way out of the
+   book, and in My Library another search or filter) has to wait, and the note says that it is still listening. Cancel,
+   Escape and a press outside ask first, as with typed text. When the note goes all the same, the microphone goes off,
+   and a text that comes late is dropped. Only one note at a time has the microphone.
 8. **When writing breaks off, what was understood is kept.** It goes into the note with a sentence about it, and the
    worker is not used again.
 

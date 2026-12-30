@@ -14,9 +14,10 @@ final class WP_Error {
 function is_wp_error( $value ): bool { return $value instanceof WP_Error; }
 function __( string $text ): string { return $text; }
 function get_option( string $name, $fallback = false ) { return $GLOBALS['options'][ $name ] ?? $fallback; }
-function update_option( string $name, $value, $autoload = null ): bool { $GLOBALS['options'][ $name ] = $value; return true; }
+function update_option( string $name, $value, $autoload = null ): bool { if ( $GLOBALS['stuck'] ?? false ) { return false; } $GLOBALS['options'][ $name ] = $value; return true; }
+function current_user_can( string $capability ): bool { return 'manage_options' === $capability && ( $GLOBALS['administrator'] ?? true ); }
 function delete_option( string $name ): bool { unset( $GLOBALS['options'][ $name ] ); return true; }
-function wp_delete_file( string $path ): void { unlink( $path ); }
+function wp_delete_file( string $path ): void { if ( ! ( $GLOBALS['stuck'] ?? false ) ) { unlink( $path ); } }
 function set_url_scheme( string $url ): string { return $url; }
 
 final class Free_Library_Local_Storage {}
@@ -136,13 +137,23 @@ $check( true === $models->fetch( 'pl-cs' )['complete'] && count( $http->asked ) 
 $other = fopen( $folder . 'lock', 'c' );
 flock( $other, LOCK_EX );
 $check( 'speech_model_busy 409' === $code( $models->fetch( 'ja' ) ), 'one at a time' );
+$check( 'speech_model_busy 409' === $code( $models->remove( 'pl-cs' ) ) && 1 === count( $models->offered()['packs'] ), 'and nothing is removed meanwhile' );
 fclose( $other );
+
+// Nobody but an administrator, wherever the call comes from.
+$GLOBALS['administrator'] = false;
+$check( 'speech_model_forbidden 403' === $code( $models->fetch( 'ja' ) ) && 'speech_model_forbidden 403' === $code( $models->remove( 'pl-cs' ) ) && 1 === count( $models->offered()['packs'] ), 'others change nothing' );
+$GLOBALS['administrator'] = true;
 
 // Something else than expected.
 $http->files['ja.tzf.gz'] = strrev( $small );
 $check( 'speech_model_wrong 502' === $code( $models->fetch( 'ja' ) ) && array() === glob( $folder . '*.part' ) && 1 === count( $models->offered()['packs'] ), 'a wrong file is thrown away' );
 $http->files['ja.tzf.gz'] = $small;
-$check( true === $models->fetch( 'ja' )['complete'] && array( true, true ) === array_column( $models->all(), 'here' ), 'and can be fetched again' );
+$GLOBALS['stuck'] = true;
+$check( 'speech_model_not_saved 500' === $code( $models->fetch( 'ja' ) ) && 1 === count( $models->offered()['packs'] ), 'a choice that was not saved is told' );
+$GLOBALS['stuck'] = false;
+$asked            = count( $http->asked );
+$check( true === $models->fetch( 'ja' )['complete'] && count( $http->asked ) === $asked && array( true, true ) === array_column( $models->all(), 'here' ), 'and can be fetched again' );
 
 // A part longer than the file, from another version.
 unlink( $folder . substr( hash( 'sha256', $small ), 0, 24 ) . '.bin' );
@@ -152,6 +163,9 @@ $check( true === $models->fetch( 'ja' )['complete'] && 2 === count( $models->off
 
 // Removing.
 $check( true === $models->remove( 'pl-cs' ) && array( 'ja' ) === array_column( $models->offered()['packs'], 'id' ) && ! is_file( $folder . $name ), 'one goes, the other stays' );
+$GLOBALS['stuck'] = true;
+$check( 'speech_model_files_left 500' === $code( $models->remove( 'ja' ) ) && null === $models->offered() && 2 === count( glob( $folder . '*.bin' ) ), 'files that stay are told, and the pack is off all the same' );
+$GLOBALS['stuck'] = false;
 $check( true === $models->remove( 'ja' ) && null === $models->offered() && array() === $GLOBALS['options'] && array() === glob( $folder . '*.bin' ), 'with the last one everything goes' );
 $GLOBALS['options'][ Free_Library_Speech_Models::OPTION ] = array( 'gone-pack', 7, 'ja' );
 $check( null === $models->offered(), 'an option without files offers nothing' );

@@ -187,23 +187,19 @@ final class Free_Library_Speech_Models {
 	 * @return array{id:string,complete:bool,received_bytes:int,total_bytes:int}|WP_Error
 	 */
 	public function fetch( string $id ): array|WP_Error {
-		if ( ! isset( $this->packs[ $id ] ) ) {
-			return self::error( 'unknown' );
+		$refused = $this->refused( $id );
+		if ( null !== $refused ) {
+			return self::error( $refused );
 		}
 		$folder = $this->storage()->guarded_folder( self::FOLDER, true );
 		if ( null === $folder ) {
 			return self::error( 'no_folder' );
 		}
-		// One at a time for the whole library: two would write into the same file.
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Lock file in the Library's own folder.
-		$lock = fopen( $folder . 'lock', 'c' );
-		if ( false === $lock ) {
-			return self::error( 'no_folder' );
+		$lock = self::lock( $folder );
+		if ( is_wp_error( $lock ) ) {
+			return $lock;
 		}
 		try {
-			if ( ! flock( $lock, LOCK_EX | LOCK_NB ) ) {
-				return self::error( 'busy' );
-			}
 			$pack  = array( 'file' => $id . '.tzf.gz' ) + $this->packs[ $id ];
 			$total = $pack['bytes'] + $this->detector['bytes'];
 			$done  = 0;
@@ -223,6 +219,10 @@ final class Free_Library_Speech_Models {
 			if ( ! in_array( $id, $chosen, true ) ) {
 				$chosen[] = $id;
 				update_option( 'free_library_speech_models', $chosen, true );
+				// The files stay, so that another try does not fetch them again.
+				if ( $this->chosen() !== $chosen ) {
+					return self::error( 'not_saved' );
+				}
 			}
 			return self::progress( $id, true, $total, $total );
 		} finally {
@@ -238,27 +238,88 @@ final class Free_Library_Speech_Models {
 	 * @return true|WP_Error
 	 */
 	public function remove( string $id ): bool|WP_Error {
-		if ( ! isset( $this->packs[ $id ] ) ) {
-			return self::error( 'unknown' );
-		}
-		$left = array_values( array_diff( $this->chosen(), array( $id ) ) );
-		if ( array() === $left ) {
-			delete_option( 'free_library_speech_models' );
-		} else {
-			update_option( 'free_library_speech_models', $left, true );
+		$refused = $this->refused( $id );
+		if ( null !== $refused ) {
+			return self::error( $refused );
 		}
 		$folder = $this->storage()->guarded_folder( self::FOLDER, false );
-		if ( null !== $folder ) {
-			foreach ( array() === $left ? array( $this->packs[ $id ], $this->detector ) : array( $this->packs[ $id ] ) as $file ) {
-				foreach ( array( '', '.part' ) as $ending ) {
-					$path = $folder . self::name( $file ) . $ending;
-					if ( is_file( $path ) ) {
-						wp_delete_file( $path );
-					}
+		// The detector goes with the last pack, which must not be while another pack is on its way.
+		$lock = null === $folder ? null : self::lock( $folder );
+		if ( is_wp_error( $lock ) ) {
+			return $lock;
+		}
+		try {
+			$left = array_values( array_diff( $this->chosen(), array( $id ) ) );
+			if ( array() === $left ) {
+				delete_option( 'free_library_speech_models' );
+			} else {
+				update_option( 'free_library_speech_models', $left, true );
+			}
+			if ( $this->chosen() !== $left ) {
+				return self::error( 'not_saved' );
+			}
+			return null === $folder || self::delete_files( $folder, array() === $left ? array( $this->packs[ $id ], $this->detector ) : array( $this->packs[ $id ] ) ) ? true : self::error( 'files_left' );
+		} finally {
+			if ( null !== $lock ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the lock file, which frees it.
+				fclose( $lock );
+			}
+		}
+	}
+
+	/**
+	 * Why the current user cannot change this pack. The routes ask as well; what writes has its own word in it.
+	 *
+	 * @param string $id Pack.
+	 * @return string|null Finite reason, or null when nothing is in the way.
+	 */
+	private function refused( string $id ): ?string {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return 'forbidden';
+		}
+		return isset( $this->packs[ $id ] ) ? null : 'unknown';
+	}
+
+	/**
+	 * Have the folder alone: one change at a time for the whole library, since two would write into the same file.
+	 *
+	 * @param string $folder Folder, ending in a slash.
+	 * @return resource|WP_Error Closing it frees the folder.
+	 */
+	private static function lock( string $folder ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Lock file in the Library's own folder.
+		$lock = fopen( $folder . 'lock', 'c' );
+		if ( false === $lock ) {
+			return self::error( 'no_folder' );
+		}
+		if ( ! flock( $lock, LOCK_EX | LOCK_NB ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the lock file opened above.
+			fclose( $lock );
+			return self::error( 'busy' );
+		}
+		return $lock;
+	}
+
+	/**
+	 * Delete files, whole or half, and look whether they are gone.
+	 *
+	 * @param string                    $folder Folder, ending in a slash.
+	 * @param list<array<string,mixed>> $files  What they are.
+	 * @phpstan-param list<array{sha256:string,...}> $files
+	 */
+	private static function delete_files( string $folder, array $files ): bool {
+		$gone = true;
+		foreach ( $files as $file ) {
+			foreach ( array( '', '.part' ) as $ending ) {
+				$path = $folder . self::name( $file ) . $ending;
+				if ( is_file( $path ) ) {
+					wp_delete_file( $path );
+					clearstatcache( true, $path );
+					$gone = $gone && ! is_file( $path );
 				}
 			}
 		}
-		return true;
+		return $gone;
 	}
 
 	/**
@@ -398,8 +459,11 @@ final class Free_Library_Speech_Models {
 	 */
 	private static function error( string $reason ): WP_Error {
 		$known                    = array(
+			'forbidden'   => array( 403, __( 'Only an administrator can change this.', 'free-library' ) ),
 			'unknown'     => array( 404, __( 'There is no such language pack.', 'free-library' ) ),
 			'busy'        => array( 409, __( 'Another language pack is being fetched. Try again when it is there.', 'free-library' ) ),
+			'not_saved'   => array( 500, __( 'The choice could not be saved. Try again.', 'free-library' ) ),
+			'files_left'  => array( 500, __( 'Nobody can use it any more, but its files could not be deleted from the upload folder.', 'free-library' ) ),
 			'no_folder'   => array( 500, __( 'The language pack could not be written to the upload folder.', 'free-library' ) ),
 			'no_room'     => array( 507, __( 'There is not enough room on the server for this language pack.', 'free-library' ) ),
 			'not_reached' => array( 502, __( 'The language pack could not be fetched from GitHub. Try again later; what is here already is kept.', 'free-library' ) ),

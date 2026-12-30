@@ -10,7 +10,7 @@ export interface SpeechWorker {
     onerror: ((event: ErrorEvent) => void) | null;
 }
 
-export class SpeechError extends Error {
+class SpeechError extends Error {
     constructor(
         readonly reason: SpeechFailure,
         /** What was written down until then. */

@@ -1,4 +1,4 @@
-import { heldBySpeech, isSpeaking } from '../../speech/speaking';
+import { heldBySpeech, isSpeaking, unlessSpoken } from '../../speech/speaking';
 import { getLibraryCopyLabel, readInsteadLabel } from '../../utils/libraryFiles';
 import { itemPath as itemPagePath } from '../../utils/itemPath';
 import EpubReader from './ReaderEpubEngine';
@@ -990,7 +990,8 @@ const ReaderView = () => {
         if (
             !Number.isFinite(nextVersionId) ||
             nextVersionId <= 0 ||
-            nextVersionId === payload.version.id
+            nextVersionId === payload.version.id ||
+            heldBySpeech()
         )
             return;
 
@@ -1029,7 +1030,9 @@ const ReaderView = () => {
         formatSwitches.push({
             id: recording.id,
             label: __('Listen instead', 'free-library'),
-            onSelect: () => navigate(withShareTokenFragment(`/listen/${recording.id}`, shareToken)),
+            onSelect: unlessSpoken(() =>
+                navigate(withShareTokenFragment(`/listen/${recording.id}`, shareToken)),
+            ),
         });
     const currentLocationBookmarked = currentLocation
         ? visibleBookmarks.some(

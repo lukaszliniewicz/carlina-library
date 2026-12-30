@@ -68,6 +68,17 @@ const unpack = async (bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> => {
     }
 };
 
+/** Take out of the store what is no longer offered: packs that were removed, and those of an earlier version. */
+const tidy = async (store: Cache, known: readonly string[]): Promise<void> => {
+    try {
+        const addresses = known.map((url) => new URL(url, self.location.href).toString());
+        for (const request of await store.keys())
+            if (!addresses.includes(request.url)) await store.delete(request);
+    } catch {
+        // It is only room, and there is another time.
+    }
+};
+
 /** One file, unpacked. `known` are the addresses that are still offered; what else is in the store goes. */
 export const speechFile = async (
     file: SpeechFile,
@@ -75,6 +86,7 @@ export const speechFile = async (
     onBytes: (bytes: number) => void,
 ): Promise<Uint8Array> => {
     const store = await openStore();
+    if (store) await tidy(store, known);
     const kept = await store?.match(file.url).catch(() => undefined);
     if (kept) {
         const bytes = new Uint8Array(await kept.arrayBuffer());
@@ -87,9 +99,6 @@ export const speechFile = async (
     const bytes = await receive(file, onBytes);
     const plain = await unpack(bytes);
     try {
-        const addresses = known.map((url) => new URL(url, self.location.href).toString());
-        for (const request of (await store?.keys()) ?? [])
-            if (!addresses.includes(request.url)) await store?.delete(request);
         await store?.put(file.url, new Response(bytes));
     } catch {
         // No room: the pack serves until the page is left, and is loaded again next time.

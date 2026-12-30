@@ -24,6 +24,13 @@ export const heldBySpeech = (): boolean => {
     return true;
 };
 
+/** A change that has to wait while somebody speaks, since it could take the note away. */
+export const unlessSpoken =
+    <Given extends unknown[]>(change: (...given: Given) => void) =>
+    (...given: Given): void => {
+        if (!heldBySpeech()) change(...given);
+    };
+
 /** Take the microphone, or null when another note has it. */
 export const takeMicrophone = (remind: () => void = () => undefined): Microphone | null => {
     if (holder) return null;

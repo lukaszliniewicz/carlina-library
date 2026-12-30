@@ -1,5 +1,5 @@
 /** The microphone in the bar of a note, and the line below it that says what is going on. */
-import { useId, type RefObject } from '@wordpress/element';
+import { useId, useRef, type RefObject } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../components/Icon';
 import { speechLanguages, type SpeechOffer } from './speechOffer';
@@ -72,6 +72,7 @@ export function VoiceNoteButton({
     const id = useId();
     const listening = step.is === 'listening';
     const languages = speechLanguages(offer);
+    const languageRef = useRef<HTMLSelectElement>(null);
     // Not `disabled` while it waits: the focus would be lost, and with it the way to Stop.
     const waits = !(step.is === 'quiet' || step.is === 'asking' || listening);
     const label = listening
@@ -85,6 +86,7 @@ export function VoiceNoteButton({
                         {__('Language you speak', 'free-library')}
                     </label>
                     <select
+                        ref={languageRef}
                         id={`${id}-language`}
                         value={language}
                         disabled={disabled || step.is !== 'quiet'}
@@ -108,8 +110,11 @@ export function VoiceNoteButton({
                 ref={buttonRef}
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                    if (!waits) onPress();
+                onClick={(event) => {
+                    if (waits) return;
+                    // The choice of language goes while somebody speaks, and the focus with it.
+                    if (languageRef.current?.matches(':focus')) event.currentTarget.focus();
+                    onPress();
                 }}
                 disabled={disabled}
                 aria-disabled={waits}

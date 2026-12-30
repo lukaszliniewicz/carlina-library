@@ -141,6 +141,13 @@ describe('speaking in a note', () => {
         expect(host.ownerDocument.activeElement).toBe(button('Stop, and write it down'));
     });
 
+    it('takes the focus from the choice of language, which goes', async () => {
+        await show();
+        host.querySelector('select')?.focus();
+        await press('Speak your note');
+        expect(host.ownerDocument.activeElement).toBe(button('Stop, and write it down'));
+    });
+
     it('leaves the focus with somebody who writes somewhere else by now', async () => {
         const search = document.createElement('input');
         document.body.appendChild(search);

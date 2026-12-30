@@ -70,7 +70,7 @@ test('stops when a pack does not come any closer', async () => {
         answer({ id: 'en-ru-uk', complete: false, received_bytes: 8, total_bytes: 20 }),
     );
     await press(0);
-    expect(transport).toHaveBeenCalledTimes(3);
+    expect(transport.mock.calls.filter(([{ method }]) => method === 'POST')).toHaveLength(2);
     expect(said()).toContain('did not answer as expected');
     expect(buttons()[0]?.textContent).toBe('Get');
 });
@@ -81,11 +81,57 @@ test('says in the words of the library why a pack could not be fetched', async (
     );
     await press(0);
     expect(said()).toBe('There is no room for it.');
-    expect(buttons()[0]?.disabled).toBe(false);
+    expect(buttons()[0]?.getAttribute('aria-disabled')).toBe('false');
+});
+
+test('tells somebody who does not see it that a pack is on its way, and how far it is', async () => {
+    let next: (value: ReturnType<typeof answer>) => void = () => undefined;
+    const later = () =>
+        transport.mockReturnValueOnce(
+            new Promise((resolve) => {
+                next = resolve;
+            }),
+        );
+    later();
+    buttons()[0]?.focus();
+    await press(0);
+    expect(said()).toContain('Getting English');
+    const bar = () => host.querySelector('[role="progressbar"]');
+    expect(bar()?.getAttribute('aria-valuenow')).toBe('0');
+    expect(host.ownerDocument.activeElement).toBe(buttons()[0]);
+    // A second press while it is on its way asks for nothing.
+    await press(1);
+    expect(transport).toHaveBeenCalledTimes(2);
+    const received = answer({
+        id: 'en-ru-uk',
+        complete: false,
+        received_bytes: 8,
+        total_bytes: 20,
+    });
+    const last = next;
+    later();
+    await act(async () => last(received));
+    expect(bar()?.getAttribute('aria-valuenow')).toBe('40');
+    await act(async () =>
+        next(answer({ id: 'en-ru-uk', complete: true, received_bytes: 20, total_bytes: 20 })),
+    );
+    expect(bar()).toBeNull();
+    expect(said()).toContain('Here now');
+});
+
+test('looks again what is there when removing went only half way', async () => {
+    transport
+        .mockResolvedValueOnce(
+            answer({ code: 'speech_model_files_left', message: 'Its files are still there.' }, 500),
+        )
+        .mockResolvedValueOnce(answer({ packs: packs.map((pack) => ({ ...pack, here: false })) }));
+    await press(1);
+    expect(said()).toBe('Its files are still there.');
+    expect(buttons().map((button) => button.textContent)).toEqual(['Get', 'Get']);
 });
 
 test('removes a pack', async () => {
-    transport.mockResolvedValueOnce(answer({ removed: true }));
+    transport.mockResolvedValueOnce(answer({ id: 'ja', removed: true }));
     await press(1);
     expect(transport.mock.calls[1]?.[0]).toMatchObject({
         method: 'DELETE',

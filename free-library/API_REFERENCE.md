@@ -2091,9 +2091,9 @@ The language packs with which people can speak their notes: `{ packs: [ { id, by
 
 ### `POST /speech-models/{id}`
 
-Fetches the next 8 MB of a pack from GitHub, and answers `{ id, complete, received_bytes, total_bytes }`. Ask again until `complete` is `true`; from then on people have the microphone in their notes. After a break it goes on where it was. `DELETE` removes a pack and answers `204`.
+Fetches the next 8 MB of a pack from GitHub, and answers `{ id, complete, received_bytes, total_bytes }`. Ask again until `complete` is `true`; from then on people have the microphone in their notes. After a break it goes on where it was. `DELETE` removes a pack and answers `{ id, removed: true }`.
 
-- **Errors:** `404 speech_model_unknown`, `409 speech_model_busy` (another one is being fetched), `507 speech_model_no_room`, `500 speech_model_no_folder`, and `502 speech_model_not_reached` or `speech_model_wrong` (what came was not the pack, and was thrown away).
+- **Errors:** `404 speech_model_unknown`, `409 speech_model_busy` (another one is being fetched), `507 speech_model_no_room`, `500 speech_model_no_folder`, `500 speech_model_not_saved`, `500 speech_model_files_left` (the pack is off, but its files are still in the upload folder), and `502 speech_model_not_reached` or `speech_model_wrong` (what came was not the pack, and was thrown away).
 
 ### `GET /taxonomies/{taxonomy}/terms`
 
