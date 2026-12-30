@@ -638,6 +638,7 @@ const ReaderView = () => {
         overlaySidebarRef,
         isCompactViewport,
         setAnnotationPopover,
+        isPopoverNoteUnsaved,
         rememberPosition,
         setJumpRequest,
         updateFocusedAnnotationParam,

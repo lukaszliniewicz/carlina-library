@@ -1238,6 +1238,35 @@ test('the list stays as it is while somebody speaks a note in it', async () => {
     expect(host.querySelector('.fl-saved-note-card[data-annotation-id="1"]')).toBeNull();
 });
 
+test('a note that is written asks before the editor of another card takes its place', async () => {
+    fetchMock.mockImplementation(async ({ path }) =>
+        String(path).startsWith('reader/annotations?')
+            ? [savedRow(1), savedRow(2)]
+            : healthy(String(path)),
+    );
+    const { host } = mount();
+    await flush();
+    const editor = (id: number) => readingCard(host, id).querySelector('textarea');
+    editReadingField(host, 1, 'note', 'Typed so far');
+    const editOther = () => {
+        const section = [...readingCard(host, 2).querySelectorAll('section')].find(
+            (candidate) => candidate.querySelector('h4')?.textContent === 'Note',
+        );
+        const edit = [...(section?.querySelectorAll('button') ?? [])].find(
+            (button) => button.textContent === 'Edit',
+        );
+        act(() => edit?.click());
+    };
+    clickCardMenuItem(readingCard(host, 2), 'Details');
+    editOther();
+    expect(editor(1)?.value).toBe('Typed so far');
+    expect(editor(2)).toBeNull();
+
+    clickButton(host, 'Discard');
+    expect(editor(1)).toBeNull();
+    expect(editor(2)?.value).toBe('Original note 2');
+});
+
 test('a late single-copy completion cannot mark a refreshed workspace as copied', async () => {
     fetchMock.mockImplementation(async ({ path }) =>
         String(path).startsWith('reader/annotations?')

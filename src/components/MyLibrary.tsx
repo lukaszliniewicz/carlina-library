@@ -129,6 +129,7 @@ import {
     resolveLibraryDestination as resolveLibraryDestinationAt,
 } from './my-library/listAddress';
 import SavedReadingCard from './my-library/SavedReadingCard';
+import { ReaderNoteDismissContext, useReaderNoteDismissGuard } from './reader/ReaderNoteDismiss';
 import SavedBooksTab from './my-library/SavedBooksTab';
 import SavedReadingTab from './my-library/SavedReadingTab';
 import AuthoredTab from './my-library/AuthoredTab';
@@ -1575,6 +1576,12 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
         await deleteSelectedReadingAnnotations();
     };
 
+    const noteGuard = useReaderNoteDismissGuard();
+    /** A note that is written asks before another editor takes its place. One that is being saved is safe. */
+    const afterNote = (begin: () => void) => {
+        if (savingReadingAnnotationId !== null) begin();
+        else noteGuard.dismiss(begin);
+    };
     const beginEditReadingAnnotationNote = (annotation: ReadingAnnotation) => {
         if (heldBySpeech()) return;
         setSelectedReadingAnnotationId(annotation.id);
@@ -2231,59 +2238,62 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
         </Modal>
     );
     const renderSavedReadingAnnotationCard = (annotation: ReadingAnnotation) => (
-        <SavedReadingCard
-            key={annotation.id}
-            annotation={annotation}
-            selected={activeReadingAnnotationId === annotation.id}
-            bulkSelected={selectedReadingAnnotationIdSet.has(annotation.id)}
-            selecting={isSelectingNotes}
-            editing={{
-                note: editingReadingAnnotationId === annotation.id,
-                citation: editingReadingCitationAnnotationId === annotation.id,
-                tags: editingReadingTagsAnnotationId === annotation.id,
-            }}
-            values={{
-                note: editingReadingNote,
-                citation: editingReadingCitation,
-                tags: editingReadingTags,
-            }}
-            copied={copiedReadingAnnotationId === annotation.id}
-            savingAnnotationId={savingReadingAnnotationId}
-            deletePending={isReadingDeletePending}
-            bulkWorking={Boolean(bulkReadingAction)}
-            routeBaseUrl={routeBaseUrl}
-            onSelectToggle={() =>
-                setSelectedReadingAnnotationId((current) =>
-                    current === annotation.id ? null : annotation.id,
-                )
-            }
-            onBulkToggle={() => toggleReadingAnnotationSelection(annotation.id)}
-            onTagClick={showNotesWithTag}
-            onCopyCitation={(text) => void handleCopyReadingText(text, annotation.id)}
-            onBeginCitation={() => beginEditReadingAnnotationCitation(annotation)}
-            onCitationChange={setEditingReadingCitation}
-            onCancelCitation={() => {
-                setEditingReadingCitationAnnotationId(null);
-                setEditingReadingCitation('');
-            }}
-            onSaveCitation={() => void handleSaveReadingAnnotationCitation(annotation.id)}
-            onBeginNote={() => beginEditReadingAnnotationNote(annotation)}
-            onNoteChange={setEditingReadingNote}
-            onCancelNote={() => {
-                setEditingReadingAnnotationId(null);
-                setEditingReadingNote('');
-            }}
-            onSaveNote={() => void handleSaveReadingAnnotationNote(annotation.id)}
-            onBeginTags={() => beginEditReadingAnnotationTags(annotation)}
-            onTagsChange={setEditingReadingTags}
-            onCancelTags={() => {
-                setEditingReadingTagsAnnotationId(null);
-                setEditingReadingTags('');
-            }}
-            onSaveTags={() => void handleSaveReadingAnnotationTags(annotation.id)}
-            onCopy={() => void handleCopyReadingAnnotation(annotation)}
-            onDelete={() => handleDeleteReadingAnnotation(annotation)}
-        />
+        <ReaderNoteDismissContext.Provider key={annotation.id} value={noteGuard.register}>
+            <SavedReadingCard
+                annotation={annotation}
+                selected={activeReadingAnnotationId === annotation.id}
+                bulkSelected={selectedReadingAnnotationIdSet.has(annotation.id)}
+                selecting={isSelectingNotes}
+                editing={{
+                    note: editingReadingAnnotationId === annotation.id,
+                    citation: editingReadingCitationAnnotationId === annotation.id,
+                    tags: editingReadingTagsAnnotationId === annotation.id,
+                }}
+                values={{
+                    note: editingReadingNote,
+                    citation: editingReadingCitation,
+                    tags: editingReadingTags,
+                }}
+                copied={copiedReadingAnnotationId === annotation.id}
+                savingAnnotationId={savingReadingAnnotationId}
+                deletePending={isReadingDeletePending}
+                bulkWorking={Boolean(bulkReadingAction)}
+                routeBaseUrl={routeBaseUrl}
+                onSelectToggle={() =>
+                    setSelectedReadingAnnotationId((current) =>
+                        current === annotation.id ? null : annotation.id,
+                    )
+                }
+                onBulkToggle={() => toggleReadingAnnotationSelection(annotation.id)}
+                onTagClick={showNotesWithTag}
+                onCopyCitation={(text) => void handleCopyReadingText(text, annotation.id)}
+                onBeginCitation={() =>
+                    afterNote(() => beginEditReadingAnnotationCitation(annotation))
+                }
+                onCitationChange={setEditingReadingCitation}
+                onCancelCitation={() => {
+                    setEditingReadingCitationAnnotationId(null);
+                    setEditingReadingCitation('');
+                }}
+                onSaveCitation={() => void handleSaveReadingAnnotationCitation(annotation.id)}
+                onBeginNote={() => afterNote(() => beginEditReadingAnnotationNote(annotation))}
+                onNoteChange={setEditingReadingNote}
+                onCancelNote={() => {
+                    setEditingReadingAnnotationId(null);
+                    setEditingReadingNote('');
+                }}
+                onSaveNote={() => void handleSaveReadingAnnotationNote(annotation.id)}
+                onBeginTags={() => afterNote(() => beginEditReadingAnnotationTags(annotation))}
+                onTagsChange={setEditingReadingTags}
+                onCancelTags={() => {
+                    setEditingReadingTagsAnnotationId(null);
+                    setEditingReadingTags('');
+                }}
+                onSaveTags={() => void handleSaveReadingAnnotationTags(annotation.id)}
+                onCopy={() => void handleCopyReadingAnnotation(annotation)}
+                onDelete={() => handleDeleteReadingAnnotation(annotation)}
+            />
+        </ReaderNoteDismissContext.Provider>
     );
 
     const renderSavedReadingItems = () => {

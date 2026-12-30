@@ -90,6 +90,8 @@ interface ReaderAnnotationActionsOptions {
     overlaySidebarRef: { current: boolean };
     isCompactViewport: boolean;
     setAnnotationPopover: (value: ReaderAnnotationPopoverTarget | null) => void;
+    /** Whether a text stands in the popover that is not saved. */
+    isPopoverNoteUnsaved: { readonly current: boolean };
     rememberPosition: () => void;
     setJumpRequest: (request: ReaderJumpRequest | null) => void;
     updateFocusedAnnotationParam: (annotationId: number | null, removedId?: number) => void;
@@ -155,6 +157,7 @@ export function useReaderAnnotationActions({
     overlaySidebarRef,
     isCompactViewport,
     setAnnotationPopover,
+    isPopoverNoteUnsaved,
     rememberPosition,
     setJumpRequest,
     updateFocusedAnnotationParam,
@@ -229,7 +232,8 @@ export function useReaderAnnotationActions({
     // A second tap keeps the selection (never toggles it off).
     const handleAnnotationTap = useCallback(
         (annotation: ReaderAnnotation, anchor?: HTMLElement | null) => {
-            if (heldBySpeech()) return;
+            // The press has already asked what becomes of a note that is written.
+            if (heldBySpeech() || isPopoverNoteUnsaved.current) return;
             appliedUrlAnnotationIdRef.current = annotation.id;
             setFocusedAnnotationId(annotation.id);
             updateFocusedAnnotationParam(annotation.id);
@@ -247,6 +251,7 @@ export function useReaderAnnotationActions({
             appliedUrlAnnotationIdRef,
             isCompactViewport,
             isMobileSidebarOpen,
+            isPopoverNoteUnsaved,
             isSidebarOpen,
             overlaySidebar,
             setActiveSidebarTab,

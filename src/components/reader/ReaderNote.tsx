@@ -275,7 +275,8 @@ export const ReaderNoteComposer = ({
     const keepEditing = () => {
         pendingDismissRef.current = null;
         setConfirmingDiscard(false);
-        fieldRef.current?.focus();
+        // While the field is on its way, the box that waits for it stands in for it.
+        (fieldRef.current ?? waitingRef.current)?.focus();
     };
 
     // The field tells at every key press; the buttons are drawn anew when something is different.

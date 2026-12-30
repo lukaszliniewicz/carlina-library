@@ -24,13 +24,16 @@ const ReaderNotePlainField = forwardRef<ReaderNoteFieldHandle, ReaderNoteFieldPr
                 const field = fieldRef.current;
                 if (!field) return;
                 const at = field.selectionEnd;
-                // The stars of bold and italic words are here, and are no part of the words.
-                const piece = spokenPiece(
-                    value.slice(0, at).replace(/\*+$/, ''),
-                    value.slice(at).replace(/^\*+/, ''),
-                    spoken,
-                );
-                onChange(`${value.slice(0, at)}${piece.text}${value.slice(at)}`);
+                const before = value.slice(0, at);
+                const after = value.slice(at);
+                // The stars of bold and italic words are here, and are no part of the words. A star between spaces is.
+                const wordsBefore = before.replace(/\*+$/, '');
+                const wordsAfter = after.replace(/^\*+/, '');
+                const areSigns = /\S$/.test(wordsBefore) || /^\S/.test(wordsAfter);
+                const piece = areSigns
+                    ? spokenPiece(wordsBefore, wordsAfter, spoken)
+                    : spokenPiece(before, after, spoken);
+                onChange(`${before}${piece.text}${after}`);
                 window.requestAnimationFrame(() =>
                     field.setSelectionRange(at + piece.cursor, at + piece.cursor),
                 );
