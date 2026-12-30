@@ -7987,46 +7987,50 @@ msgid "The speech service did not take the recording."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:531
-msgid "The speech service answered with something else than a text."
+msgid "The speech service had an error."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:532
-msgid "The speech service did not answer in time."
+msgid "The speech service answered with something else than a text."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:533
-msgid "The speech service could not be reached."
+msgid "The speech service did not answer in time."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:534
-msgid "Another speech service writes down notes now."
+msgid "The speech service could not be reached."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:535
-msgid "The speech service has too much to do just now. Try again in a moment."
+msgid "Another speech service writes down notes now."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:536
-msgid "Another recording is being written down. Try again in a moment."
+msgid "The speech service has too much to do just now. Try again in a moment."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:537
-msgid "That is all the service writes down for one person in a day."
+msgid "Another recording is being written down. Try again in a moment."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:538
-msgid "This is not a recording that can be written down."
+msgid "That is all the service writes down for one person in a day."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:539
-msgid "No speech service is set."
+msgid "This is not a recording that can be written down."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:540
-msgid "This server’s PHP lacks what the Library needs to reach a service safely (cURL with TLS)."
+msgid "No speech service is set."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-speech-service.php:541
+msgid "This server’s PHP lacks what the Library needs to reach a service safely (cURL with TLS)."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-speech-service.php:542
 msgid "The settings could not be saved."
 msgstr ""
 
@@ -10874,7 +10878,7 @@ msgstr ""
 #: src/components/manage/sources/ImportRow.tsx:120
 #: src/components/manage/sources/SourceRow.tsx:322
 #: src/components/manage/sources/SourceRow.tsx:326
-#: src/components/manage/SpokenNotes.tsx:166
+#: src/components/manage/SpokenNotes.tsx:174
 #: src/components/my-library/SavedBooksTab.tsx:296
 #: src/components/MyLibrary.tsx:1957
 #: src/components/translation/TranslationBibliographyPanel.tsx:775
@@ -11985,7 +11989,7 @@ msgstr ""
 #. translators: %s: name of a person.
 #: src/components/form/StructureBuilder.tsx:117
 #: src/components/form/StructureBuilder.tsx:363
-#: src/components/manage/SpokenNotes.tsx:149
+#: src/components/manage/SpokenNotes.tsx:157
 #: src/components/sharing/AudienceChoice.tsx:121
 #, js-format
 msgid "Remove %s"
@@ -20018,56 +20022,56 @@ msgid "Remove the server"
 msgstr ""
 
 #. translators: %s: names of languages.
-#: src/components/manage/SpokenNotes.tsx:40
+#: src/components/manage/SpokenNotes.tsx:42
 #, js-format
 msgid "Getting %s. This takes a moment."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:57
+#: src/components/manage/SpokenNotes.tsx:59
 #, js-format
 msgid "Removed: %s."
 msgstr ""
 
 #. translators: %s: names of languages.
-#: src/components/manage/SpokenNotes.tsx:60
+#: src/components/manage/SpokenNotes.tsx:62
 #, js-format
 msgid "Here now: %s. People see a microphone in their notes once they load the page again."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:85
+#: src/components/manage/SpokenNotes.tsx:93
 msgid "Spoken notes"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:88
+#: src/components/manage/SpokenNotes.tsx:96
 msgid "People can speak their notes in the languages you get here. The server fetches each language once from GitHub (the TinyASR project), and everybody’s browser loads it from this library when they first use it. What they say is written down on their own device and goes nowhere."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:96
+#: src/components/manage/SpokenNotes.tsx:104
 msgid "This website forbids its pages to use the microphone (the header Permissions-Policy). Until that is changed, nobody sees the microphone."
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:100
+#: src/components/manage/SpokenNotes.tsx:108
 msgid "This address has no HTTPS, and browsers give the microphone only to pages that do. Nobody sees it here."
 msgstr ""
 
 #. translators: %s: names of languages.
-#: src/components/manage/SpokenNotes.tsx:123
+#: src/components/manage/SpokenNotes.tsx:131
 #, js-format
 msgid "Getting %s"
 msgstr ""
 
 #. translators: %d: size in megabytes.
-#: src/components/manage/SpokenNotes.tsx:136
+#: src/components/manage/SpokenNotes.tsx:144
 #, js-format
 msgid "%d MB"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:151
+#: src/components/manage/SpokenNotes.tsx:159
 #, js-format
 msgid "Get %s"
 msgstr ""
 
-#: src/components/manage/SpokenNotes.tsx:167
+#: src/components/manage/SpokenNotes.tsx:175
 msgid "Get"
 msgstr ""
 

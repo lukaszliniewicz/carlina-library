@@ -26759,3 +26759,7 @@ msgstr "Najpierw wyślij tę notatkę albo ją odrzuć, potem przejdź dalej."
 #: src/speech/VoiceNote.tsx:260
 msgid "Agree and send"
 msgstr "Zgadzam się, wyślij"
+
+#: free-library/includes/services/class-free-library-speech-service.php:531
+msgid "The speech service had an error."
+msgstr ""
