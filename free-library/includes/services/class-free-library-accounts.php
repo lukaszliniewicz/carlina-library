@@ -147,12 +147,11 @@ final class Free_Library_Accounts {
 		}
 		// WordPress says who it is before other plugins hear of it, and one of those may break off.
 		$id   = 0;
-		$note = static function ( $user ) use ( &$id, $account ): void {
-			$made = get_userdata( (int) $user );
-			// Another plugin may add an account of its own on the way.
-			$id = $made instanceof WP_User && $account['login'] === $made->user_login ? $made->ID : $id;
+		$note = static function ( $user, $given ) use ( &$id, $account ): void {
+			// Another plugin may add an account of its own on the way, or write the name of this one differently.
+			$id = is_array( $given ) && ( $given['user_login'] ?? null ) === $account['login'] ? (int) $user : $id;
 		};
-		add_action( 'user_register', $note, 0 );
+		add_action( 'user_register', $note, 0, 2 );
 		try {
 			$made = wp_insert_user(
 				wp_slash(
@@ -442,6 +441,16 @@ final class Free_Library_Accounts {
 		global $wpdb;
 		$database = Free_Library_Database::instance();
 		$shelves  = $database->get_table_name( 'collections' );
+		// Addresses with a secret in them, from before there were links that can be ended one by one, end with the account that gave them.
+		foreach ( array(
+			'items'       => 'UPDATE %i SET sharing_token = NULL, content_revision = content_revision + 1 WHERE author_id = %d AND sharing_token IS NOT NULL AND CONNECTION_ID() = %d',
+			'collections' => 'UPDATE %i SET sharing_token = NULL WHERE author_id = %d AND sharing_token IS NOT NULL AND CONNECTION_ID() = %d',
+		) as $table => $sql ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One of the two fixed statements above.
+			if ( false === $wpdb->query( $wpdb->prepare( $sql, $database->get_table_name( $table ), $from, $connection ) ) ) {
+				return null;
+			}
+		}
 		// A private shelf that is lent, by name or by a link, opens the private works on it that belong to its owner. Those of the other one
 		// come off it first, or they would open to people to whom nobody lent them.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One write to the plugin's own tables.
@@ -450,7 +459,8 @@ final class Free_Library_Accounts {
 				"DELETE lies FROM %i lies INNER JOIN %i shelf ON shelf.id = lies.collection_id INNER JOIN %i work ON work.id = lies.item_id
 				WHERE shelf.visibility = 'private' AND work.visibility = 'private' AND ( ( shelf.author_id = %d AND work.author_id = %d ) OR ( shelf.author_id = %d AND work.author_id = %d ) )
 				AND ( COALESCE( shelf.sharing_token, '' ) <> '' OR EXISTS ( SELECT 1 FROM %i lent WHERE lent.entity_type = 'collection' AND lent.entity_id = shelf.id )
-				OR EXISTS ( SELECT 1 FROM %i link WHERE link.object_type = 'collection' AND link.object_id = shelf.id AND link.ended_at IS NULL ) )",
+				OR EXISTS ( SELECT 1 FROM %i link WHERE link.object_type = 'collection' AND link.object_id = shelf.id AND link.ended_at IS NULL ) )
+				AND CONNECTION_ID() = %d",
 				$database->get_table_name( 'collection_relationships' ),
 				$shelves,
 				$database->get_table_name( 'items' ),
@@ -459,21 +469,12 @@ final class Free_Library_Accounts {
 				$to,
 				$from,
 				$database->get_table_name( 'shared_access' ),
-				$database->get_table_name( 'share_links' )
+				$database->get_table_name( 'share_links' ),
+				$connection
 			)
 		);
 		if ( false === $apart ) {
 			return null;
-		}
-		// Addresses with a secret in them, from before there were links that can be ended one by one, end with the account that gave them.
-		foreach ( array(
-			'items'       => 'UPDATE %i SET sharing_token = NULL, content_revision = content_revision + 1 WHERE author_id = %d AND sharing_token IS NOT NULL',
-			'collections' => 'UPDATE %i SET sharing_token = NULL WHERE author_id = %d AND sharing_token IS NOT NULL',
-		) as $table => $sql ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One of the two fixed statements above.
-			if ( false === $wpdb->query( $wpdb->prepare( $sql, $database->get_table_name( $table ), $from ) ) ) {
-				return null;
-			}
 		}
 		$handed = array();
 		foreach ( array(

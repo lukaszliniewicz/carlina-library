@@ -288,7 +288,7 @@ add_action( "user_register", function () { if ( "register" === get_option( "rehe
 add_filter( "query", function ( $sql ) {
 	$breaks = array( "role" => "/^\\s*UPDATE .*usermeta.*_capabilities/s", "mark" => "/^\\s*INSERT .*usermeta.*choose_password/s", "logins" => "/^\\s*(UPDATE|DELETE) .*usermeta.*session_tokens/s" );
 	$what   = $breaks[ $GLOBALS["rehearsal_breaks"] ?? "" ] ?? null;
-	$lost   = array( "lost" => "/^\\s*UPDATE .*items. SET author_id/s", "lost-late" => "/^COMMIT$/" )[ $GLOBALS["rehearsal_breaks"] ?? "" ] ?? null;
+	$lost   = array( "lost" => "/^\\s*UPDATE .*items. SET author_id/s", "lost-early" => "/^\\s*UPDATE .*items. SET sharing_token/s", "lost-late" => "/^COMMIT$/" )[ $GLOBALS["rehearsal_breaks"] ?? "" ] ?? null;
 	if ( $lost && preg_match( $lost, $sql ) ) {
 		mysqli_query( $GLOBALS["wpdb"]->dbh, "KILL " . mysqli_thread_id( $GLOBALS["wpdb"]->dbh ) );
 	}
@@ -350,8 +350,8 @@ $row( 'collection_relationships', array( 'collection_id' => $linked, 'item_id' =
 foreach ( array( 'items' => array( 'title' => 'By Anna', 'slug' => 'by-anna', 'status' => 'publish', 'sharing_token' => str_repeat( 'c', 32 ), 'content_revision' => 3 ), 'collections' => array( 'title' => 'Shelf of Anna', 'slug' => 'shelf-of-anna', 'sharing_token' => str_repeat( 'd', 32 ) ) ) as $table => $row ) {
 	account_assert( 1 === $wpdb->insert( $database->get_table_name( $table ), $row + array( 'author_id' => $id ) ), "a row in {$table}", $wpdb->last_error );
 }
-// The connection to the database is lost on the way: before the first of two steps, and at the very end.
-foreach ( array( 'lost', 'lost-late' ) as $when ) {
+// The connection to the database is lost on the way: before the first step, in the middle and at the very end.
+foreach ( array( 'lost-early', 'lost', 'lost-late' ) as $when ) {
 	$breaks( $when );
 	$refused( $owner->rest( 'DELETE', "/accounts/{$id}" ), 503, 'account_unavailable', "a connection that is {$when}" );
 	clean_user_cache( $id );
@@ -360,7 +360,8 @@ foreach ( array( 'lost', 'lost-late' ) as $when ) {
 		$left[] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE author_id = %d', $database->get_table_name( $table ), $id ) );
 	}
 	$left[] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE item_id = %d', $database->get_table_name( 'collection_relationships' ), $secret ) );
-	account_assert( get_userdata( $id ) instanceof WP_User && array( 1, 4, 3 ) === $left, "{$when}: the account stays, and everything with it", $left );
+	$left[] = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(sharing_token) FROM %i WHERE author_id = %d', $database->get_table_name( 'items' ), $id ) );
+	account_assert( get_userdata( $id ) instanceof WP_User && array( 1, 4, 3, 1 ) === $left, "{$when}: the account stays, and everything with it", $left );
 }
 $breaks( '' );
 wp_cache_flush();

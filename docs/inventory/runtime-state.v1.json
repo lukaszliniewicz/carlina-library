@@ -1248,7 +1248,7 @@
         "target": null,
         "callback": "dynamic:$note",
         "priority": 0,
-        "accepted_args": 1,
+        "accepted_args": 2,
         "registration_guard": "conditional",
         "source": {
           "path": "free-library/includes/services/class-free-library-accounts.php",
