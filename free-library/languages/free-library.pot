@@ -1910,17 +1910,38 @@ msgstr ""
 msgid "Read Full Thread"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:96
+#. translators: 1: who made the photograph, 2: name of a licence, such as "CC BY-SA 4.0". Keep the tags.
+#: free-library/includes/free-library-first-paint.php:77
+#: src/components/people-lookup/Credits.tsx:18
+#, php-format,js-format
+msgid "Photograph: <page>%1$s</page>, <licence>%2$s</licence>"
+msgstr ""
+
+#. translators: 1: title of an article, 2: name of a licence. Keep the tags.
+#: free-library/includes/free-library-first-paint.php:89
+#: src/components/people-lookup/Credits.tsx:54
+#, php-format,js-format
+msgid "From the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>"
+msgstr ""
+
+#. translators: 1: title of an article, 2: name of a licence. Keep the tags.
+#: free-library/includes/free-library-first-paint.php:91
+#: src/components/people-lookup/Credits.tsx:45
+#, php-format,js-format
+msgid "Based on the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>"
+msgstr ""
+
+#: free-library/includes/free-library-first-paint.php:147
 #: src/hooks/useLibraryPresentation.ts:28
 msgid "Explore books, articles, recordings, and other resources in the library."
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:245
+#: free-library/includes/free-library-first-paint.php:296
 #: src/components/item-view/HeroSection.tsx:116
 msgid "Ed."
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:246
+#: free-library/includes/free-library-first-paint.php:297
 #: src/components/manage/sources/importWords.ts:11
 #: src/components/reader/ReaderView.tsx:104
 #: src/components/toc/VersionTocEditor.tsx:36
@@ -1928,7 +1949,7 @@ msgstr ""
 msgid "Translator"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:247
+#: free-library/includes/free-library-first-paint.php:298
 #: src/components/reader/ReaderView.tsx:106
 #: src/components/toc/VersionTocEditor.tsx:37
 #: src/utils/contributorRoles.ts:8
@@ -1936,7 +1957,7 @@ msgid "Compiler"
 msgstr ""
 
 #. translators: APA citation role label for a contributor to a recording.
-#: free-library/includes/free-library-first-paint.php:248
+#: free-library/includes/free-library-first-paint.php:299
 #: free-library/includes/services/class-free-library-invitations.php:73
 #: src/components/invitations/invitationWords.ts:16
 #: src/components/reader/ReaderView.tsx:110
@@ -1946,14 +1967,14 @@ msgstr ""
 msgid "Contributor"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:249
+#: free-library/includes/free-library-first-paint.php:300
 #: src/components/reader/ReaderView.tsx:108
 #: src/components/toc/VersionTocEditor.tsx:39
 #: src/utils/contributorRoles.ts:10
 msgid "Corporate author"
 msgstr ""
 
-#: free-library/includes/free-library-first-paint.php:447
+#: free-library/includes/free-library-first-paint.php:498
 #: src/components/item-view/HeroSection.tsx:159
 msgid "by"
 msgstr ""
@@ -2120,7 +2141,7 @@ msgstr ""
 msgid "Authors"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:139
+#: free-library/includes/free-library-public-fallback.php:140
 #: free-library/includes/services/class-free-library-opds-feed.php:71
 #: src/components/CollectionView.tsx:197
 #: src/components/CollectionView.tsx:250
@@ -2135,25 +2156,25 @@ msgstr ""
 msgid "Collections"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:220
+#: free-library/includes/free-library-public-fallback.php:221
 msgid "Enable JavaScript for the interactive Library. Basic public browsing is available below."
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:247
+#: free-library/includes/free-library-public-fallback.php:248
 #: src/components/toc/ItemTableOfContents.tsx:146
 #: src/components/toc/ItemTableOfContents.tsx:269
 #: src/components/toc/VersionTocEditor.tsx:858
 msgid "Table of contents"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:250
+#: free-library/includes/free-library-public-fallback.php:251
 #: src/components/reader/ReaderEngineControls.tsx:57
 #: src/components/reader/ReaderEngineControls.tsx:222
 #: src/components/reader/ReaderView.tsx:1100
 msgid "Previous page"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:251
+#: free-library/includes/free-library-public-fallback.php:252
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
 #: src/components/reader/ReaderEngineControls.tsx:230
@@ -2161,11 +2182,11 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:252
+#: free-library/includes/free-library-public-fallback.php:253
 msgid "Browse all public items"
 msgstr ""
 
-#: free-library/includes/free-library-public-fallback.php:462
+#: free-library/includes/free-library-public-fallback.php:463
 msgid "Loading Library..."
 msgstr ""
 
@@ -2258,7 +2279,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:435
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:503
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:511
-#: free-library/includes/services/class-free-library-people-lookup.php:1248
+#: free-library/includes/services/class-free-library-people-lookup.php:1252
 #: src/components/AuthorProfile.tsx:216
 msgid "Author not found."
 msgstr ""
@@ -3316,13 +3337,17 @@ msgid "The navigation request is invalid or unavailable."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:183
-#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:206
-#: free-library/includes/services/class-free-library-people-lookup.php:1253
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:209
+#: free-library/includes/services/class-free-library-people-lookup.php:1257
 msgid "The lookup could not be completed."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:202
 msgid "Choose start or stop."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:206
+msgid "The lookup is still stopping. Try again in a moment."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-quick-filters-controller.php:58
@@ -7287,32 +7312,32 @@ msgstr ""
 msgid "Somebody has changed this author meanwhile. Look at the author again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:931
+#: free-library/includes/services/class-free-library-people-lookup.php:935
 msgid "There is no text to take for this person."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:993
-#: free-library/includes/services/class-free-library-people-lookup.php:1001
+#: free-library/includes/services/class-free-library-people-lookup.php:997
+#: free-library/includes/services/class-free-library-people-lookup.php:1005
 msgid "There is no photograph to take for this person."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:1005
 #: free-library/includes/services/class-free-library-people-lookup.php:1009
-#: free-library/includes/services/class-free-library-people-lookup.php:1016
+#: free-library/includes/services/class-free-library-people-lookup.php:1013
+#: free-library/includes/services/class-free-library-people-lookup.php:1020
 #: free-library/includes/services/class-free-library-people-photo-fetcher.php:131
 msgid "The photograph could not be copied."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:1048
 #: free-library/includes/services/class-free-library-people-lookup.php:1052
+#: free-library/includes/services/class-free-library-people-lookup.php:1056
 msgid "The photograph could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-people-lookup.php:1238
+#: free-library/includes/services/class-free-library-people-lookup.php:1242
 msgid "The lookup service is busy. Try again shortly."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-presented-person.php:96
+#: free-library/includes/services/class-free-library-presented-person.php:95
 #: free-library/includes/services/class-free-library-settings-service.php:791
 #: free-library/includes/services/class-free-library-settings-service.php:838
 #: free-library/includes/services/class-free-library-settings-service.php:858
@@ -7320,11 +7345,11 @@ msgstr ""
 msgid "The settings request contains an invalid value."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-presented-person.php:101
+#: free-library/includes/services/class-free-library-presented-person.php:100
 msgid "Write the name of a person."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-presented-person.php:109
+#: free-library/includes/services/class-free-library-presented-person.php:108
 msgid "This person is not in the catalogue any more."
 msgstr ""
 
@@ -22329,24 +22354,6 @@ msgstr ""
 
 #: src/components/Navigation.tsx:126
 msgid "Main navigation"
-msgstr ""
-
-#. translators: 1: who made the photograph, 2: name of a licence, such as "CC BY-SA 4.0". Keep the tags.
-#: src/components/people-lookup/Credits.tsx:20
-#, js-format
-msgid "Photograph: <page>%1$s</page>, <licence>%2$s</licence>"
-msgstr ""
-
-#. translators: 1: title of an article, 2: name of a licence. Keep the tags.
-#: src/components/people-lookup/Credits.tsx:38
-#, js-format
-msgid "Based on the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>"
-msgstr ""
-
-#. translators: 1: title of an article, 2: name of a licence. Keep the tags.
-#: src/components/people-lookup/Credits.tsx:47
-#, js-format
-msgid "From the article <page>%1$s</page> in Wikipedia, <licence>%2$s</licence>"
 msgstr ""
 
 #. translators: 1: year or date of birth, 2: year or date of death.

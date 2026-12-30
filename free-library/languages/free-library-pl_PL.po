@@ -25901,3 +25901,7 @@ msgstr ""
 #: src/setup/wizard/WhoseWorkQuestion.tsx:58
 msgid "Whose work is it?"
 msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php:206
+msgid "The lookup is still stopping. Try again in a moment."
+msgstr ""
