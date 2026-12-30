@@ -125,6 +125,22 @@ library, not from GitHub.
 What somebody says is written down on their own device. No sound is sent, to the
 library or to anybody else, and none is kept.
 
+## A server that writes notes down
+
+An administrator can name a server that writes down spoken notes, in **Manage >
+Settings > What this library offers**: a speech model of your own, or a service
+you have an account with. **Nothing is sent until one is named**, and nothing by a
+reader who did not choose it and agree to it.
+
+| Service              | Host                | What starts it                                                 | What is sent                                                                                         |
+| -------------------- | ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| The server you named | The one you entered | An administrator presses **Try and keep**                      | A second of silence, the name of the model, the key, the server's IP address                         |
+| The server you named | The one you entered | A reader who chose it stops speaking a note, or sends it again | The recording, two minutes at most, the name of the model, the key, the server's IP address. No name |
+
+The library keeps no recording. Whoever runs that server may, and the terms that
+hold are theirs. A server without HTTPS is possible only where its host and port
+are listed in the configuration, and then recordings and key travel unencrypted.
+
 ## A Nextcloud or WebDAV server you connect
 
 A Nextcloud or other WebDAV server can be a source of the library. **Nothing is

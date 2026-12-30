@@ -441,6 +441,7 @@ php_tests=(
   tests/page-settings-contract.test.php
   tests/people-lookup.test.php
   tests/speech-models.test.php
+  tests/speech-service.test.php
   tests/people-photo-fetcher.test.php
   tests/presented-person.test.php
 )

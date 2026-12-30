@@ -100,6 +100,8 @@ export interface FreeLibrarySettings {
     people_lookup?: boolean;
     /** Language packs for spoken notes (ADR-0234); told only to those signed in. */
     speech?: import('./speech/speechOffer').SpeechOffer | null;
+    /** A server that writes down spoken notes (ADR-0235); told only to those signed in. */
+    speech_service?: import('./speech/speechOffer').SpeechServer | null;
     /** Whose work this library presents. */
     presented_person?: PresentedPerson | null;
     /** Who may comment: at once, after approval, or nobody. */

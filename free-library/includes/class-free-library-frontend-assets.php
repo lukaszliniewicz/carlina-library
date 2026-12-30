@@ -233,6 +233,8 @@ final class Free_Library_Frontend_Assets {
 			'people_lookup'                 => free_library_is_editor_or_admin() && Free_Library_People_Lookup::enabled(),
 			// What the browser needs to write down spoken notes. Only for those who can write notes.
 			'speech'                        => is_user_logged_in() ? ( new Free_Library_Speech_Models() )->offered() : null,
+			// The server that can do it instead, by name.
+			'speech_service'                => is_user_logged_in() ? ( new Free_Library_Speech_Service() )->offered( get_current_user_id() ) : null,
 			'presented_person'              => Free_Library_Presented_Person::shown(),
 			'name_in_bar'                   => Free_Library_Account_Menu::carries_name(),
 			'login_url'                     => wp_login_url(),

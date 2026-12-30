@@ -798,6 +798,8 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `GET, POST`                     | `/people-lookup`                         | Editors or administrators (GET); Administrators (POST)              |
 | `GET`                           | `/speech-models`                         | Administrators                                                     |
 | `POST, DELETE`                  | `/speech-models/{id}`                    | Administrators                                                     |
+| `POST`                          | `/speech`                                | Signed in, in a browser                                            |
+| `GET, PUT, DELETE`              | `/speech-service`                        | Administrators, in a browser                                       |
 | `GET`                           | `/taxonomies`                            | Anyone                                                             |
 | `GET, POST`                     | `/taxonomies/{taxonomy}/terms`           | Anyone (GET); Editors or administrators (POST)                     |
 | `POST, PUT, PATCH, DELETE`      | `/taxonomies/{taxonomy}/terms/{id}`      | Editors or administrators                                          |
@@ -2094,6 +2096,19 @@ The language packs with which people can speak their notes: `{ packs: [ { id, by
 Fetches the next 8 MB of a pack from GitHub, and answers `{ id, complete, received_bytes, total_bytes }`. Ask again until `complete` is `true`; from then on people have the microphone in their notes. After a break it goes on where it was. `DELETE` removes a pack and answers `{ id, removed: true }`.
 
 - **Errors:** `404 speech_model_unknown`, `409 speech_model_busy` (another one is being fetched), `507 speech_model_no_room`, `500 speech_model_no_folder`, `500 speech_model_not_saved`, `500 speech_model_files_left` (the pack is off, but its files are still in the upload folder), and `502 speech_model_not_reached` or `speech_model_wrong` (what came was not the pack, and was thrown away).
+
+### `POST /speech`
+
+Has the server that an administrator named write down a recording, and answers `{ text }`; the text is empty when nothing was understood. The body is the recording itself: WAV with one channel, 16,000 samples a second and 16 bits, two minutes at most, sent as `audio/wav`. `?service=` carries the `id` of the server that this person agreed to, as the page's settings name it. When the settings name another one by now, nothing is sent, and `409 speech_service_changed` tells the new one in `data.service`. The Library passes a recording on and keeps nothing. One at a time for each person, two for the whole library, and an hour a day for each person (filter `free_library_speech_minutes_a_day`).
+
+- **Errors:** `403 speech_service_nobody`, `404 speech_service_off`, `409 speech_service_changed`, `400 speech_service_sound` (not such a recording, or too long), `429 speech_service_busy`, `429 speech_service_spent`, `503 speech_service_server_busy` or `speech_service_key_unreadable`, and `502 speech_service_unreachable`, `speech_service_silent`, `speech_service_refused`, `speech_service_key_refused`, `speech_service_not_found` or `speech_service_answer`.
+
+### `GET /speech-service`
+
+The server that writes down spoken notes: `{ service: { address, model, has_key, encrypted } }`, or `{ service: null }`. The key is never told.
+
+- `PUT` with `{ address, model, key }` tries a server with a second of silence and keeps it when it answers with a text. `key` is `null` to keep the present one, which goes to the same server only, and empty for a server that wants none. `DELETE` forgets the server and its key. Both answer as `GET` does.
+- **Errors:** those of `POST /speech`, and `400 speech_service_address`, `speech_service_plain` (without encryption, and not listed with its port), `speech_service_private`, `speech_service_model`, or `speech_service_key`, and `409 speech_service_no_secret_key` or `speech_service_being_set`.
 
 ### `GET /taxonomies/{taxonomy}/terms`
 

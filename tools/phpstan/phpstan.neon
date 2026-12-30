@@ -480,7 +480,9 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-people-photo-fetcher.php
 		- ../../free-library/includes/services/class-free-library-people-lookup.php
 		- ../../free-library/includes/services/class-free-library-speech-models.php
+		- ../../free-library/includes/services/class-free-library-speech-service.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-speech-models-controller.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-speech-service-controller.php
 		- ../../free-library/includes/services/class-free-library-presented-person.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-people-lookup-controller.php
 		- ../../free-library/includes/class-free-library-people-lookup-cli.php

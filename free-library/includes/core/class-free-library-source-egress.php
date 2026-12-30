@@ -31,12 +31,22 @@ final class Free_Library_Source_Egress {
 	private $resolver;
 
 	/**
+	 * Whether plain HTTP may go to a host that was listed together with its port.
+	 *
+	 * @var bool
+	 */
+	private $plain_where_listed;
+
+	/**
 	 * Store the resolver without performing any lookup.
 	 *
-	 * @param callable(string):mixed|null $resolver Returns a list of addresses.
+	 * @param callable(string):mixed|null $resolver           Returns a list of addresses.
+	 * @param bool                        $plain_where_listed Whether plain HTTP may go to a host that was listed together
+	 *                                                        with its port. For a service that speaks nothing else.
 	 */
-	public function __construct( ?callable $resolver = null ) {
-		$this->resolver = $resolver ?? array( $this, 'resolve_dns' );
+	public function __construct( ?callable $resolver = null, bool $plain_where_listed = false ) {
+		$this->resolver           = $resolver ?? array( $this, 'resolve_dns' );
+		$this->plain_where_listed = $plain_where_listed;
 	}
 
 	/**
@@ -83,7 +93,7 @@ final class Free_Library_Source_Egress {
 			return $this->refused( 'unresolved' );
 		}
 
-		$listed    = $this->is_listed( $bracketed, $host, $port );
+		$listed    = $this->lists( array( $host, $bracketed, $bracketed . ':' . $port ) );
 		$loopback  = true;
 		$addresses = array();
 		foreach ( $answers as $answer ) {
@@ -101,7 +111,9 @@ final class Free_Library_Source_Egress {
 			$loopback              = $loopback && ( 4 === strlen( $packed ) ? "\x7f" === $packed[0] : inet_pton( '::1' ) === $packed );
 			$addresses[ $address ] = $address;
 		}
-		if ( 'http' === $scheme && ( ! $loopback || ! in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) ) {
+		$plain = ( $loopback && in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) )
+			|| ( $this->plain_where_listed && $this->lists( array( $bracketed . ':' . $port ) ) );
+		if ( 'http' === $scheme && ! $plain ) {
 			return $this->refused( 'insecure_scheme' );
 		}
 
@@ -115,18 +127,16 @@ final class Free_Library_Source_Egress {
 	}
 
 	/**
-	 * Whether the administrator listed this host, or this host and port.
+	 * Whether the administrator listed one of these: a host, or a host with its port.
 	 *
-	 * @param string $bracketed Host, IPv6 in brackets.
-	 * @param string $host Host without brackets.
-	 * @param int    $port Port of the request.
+	 * @param list<string> $names How it may stand there; IPv6 in brackets where a port follows.
 	 * @return bool
 	 */
-	private function is_listed( string $bracketed, string $host, int $port ): bool {
+	private function lists( array $names ): bool {
 		$listed = defined( self::ALLOWED_HOSTS ) ? constant( self::ALLOWED_HOSTS ) : array();
 		// One host, or several with commas, may be a plain string.
 		foreach ( is_string( $listed ) ? explode( ',', $listed ) : (array) $listed as $entry ) {
-			if ( is_string( $entry ) && in_array( strtolower( trim( $entry ) ), array( $host, $bracketed, $bracketed . ':' . $port ), true ) ) {
+			if ( is_string( $entry ) && in_array( strtolower( trim( $entry ) ), $names, true ) ) {
 				return true;
 			}
 		}

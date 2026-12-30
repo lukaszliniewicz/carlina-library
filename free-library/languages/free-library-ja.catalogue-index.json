@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.201",
   "locale": "ja",
-  "po_sha256": "ba88743f35a9c805a2e3034de9d0f9d4f3e5a8aed1ef0453f7eee96ed784efd9",
+  "po_sha256": "1d701893c9be0e2ed4dcf9871c3589c3a43a60aae8b4c10b02f1eda1a13f2335",
   "nplurals": 1,
   "entries": [
     {
@@ -1713,6 +1713,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "073718f1bb",
+      "msgctxt": null,
+      "msgid": "The server has too much to do just now. What you said is still here: try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "サーバーが混み合っています。話した内容はまだここに残っています。少し待ってからもう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "0738ee00b6",
       "msgctxt": null,
       "msgid": "Recommendations",
@@ -1816,6 +1829,23 @@
       ],
       "flags": [],
       "msgstr": "許諾を得ている",
+      "msgstr_plural": null
+    },
+    {
+      "id": "078e7c0757",
+      "msgctxt": null,
+      "msgid": "Speak your note, and have %s write it down",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "ノートを声で入力（%sで文字にする）",
       "msgstr_plural": null
     },
     {
@@ -5031,6 +5061,19 @@
       ],
       "flags": [],
       "msgstr": "指定された実行者が現在のユーザーと一致しません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "15f96839e7",
+      "msgctxt": null,
+      "msgid": "Nothing was understood. Is the microphone on?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "何も聞き取れませんでした。マイクがオンになっているか確認してください。",
       "msgstr_plural": null
     },
     {
@@ -11992,6 +12035,36 @@
       "msgstr_plural": null
     },
     {
+      "id": "3486dccbcc",
+      "msgctxt": null,
+      "msgid": "Agree and send",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "同意して送信",
+      "msgstr_plural": null
+    },
+    {
+      "id": "34934311b9",
+      "msgctxt": null,
+      "msgid": "The server has changed since you opened this page, so what you said has not been sent. It would go to %s now. This library keeps no recording, but whoever runs that server may keep one.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "このページを開いた後にサーバーが変わったため、話した内容は送信されていません。今送信すると%sに届きます。このライブラリは録音を保存しませんが、そのサーバーの運営者が保存する可能性はあります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "3495e75785",
       "msgctxt": null,
       "msgid": "White",
@@ -13652,6 +13725,23 @@
       ],
       "flags": [],
       "msgstr": "編集部からのメモ（任意）",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3c00888a35",
+      "msgctxt": null,
+      "msgid": "Any language, by %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/speechOffer.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "すべての言語（%s）",
       "msgstr_plural": null
     },
     {
@@ -22174,6 +22264,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6280a5fdd5",
+      "msgctxt": null,
+      "msgid": "What you say is sent to %s, which writes it down. This library keeps no recording, but whoever runs that server may keep one.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "話した内容は%sに送信され、そこで文字になります。このライブラリは録音を保存しませんが、そのサーバーの運営者が保存する可能性はあります。",
+      "msgstr_plural": null
+    },
+    {
       "id": "62878e6f79",
       "msgctxt": null,
       "msgid": "Enter a valid HTTP or HTTPS recommendation link.",
@@ -23855,6 +23962,19 @@
       ],
       "flags": [],
       "msgstr": "正規の字幕をアーカイブできませんでした。もう一度お試しください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6a34a98b5d",
+      "msgctxt": null,
+      "msgid": "Agree and speak",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "同意して話す",
       "msgstr_plural": null
     },
     {
@@ -34957,6 +35077,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9a204d7163",
+      "msgctxt": null,
+      "msgid": "Send this note or throw it away first, then go on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "先にこのノートを送信するか破棄してから、続けてください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "9a406e2c6e",
       "msgctxt": null,
       "msgid": "The selected streaming provider is invalid.",
@@ -36528,6 +36661,19 @@
       ],
       "flags": [],
       "msgstr": "不足しているもの",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a1a3323554",
+      "msgctxt": null,
+      "msgid": "The server writes down no more for you today. What you said is still here, until you leave the page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "今日はこれ以上、サーバーで文字にできません。話した内容は、このページを離れるまでここに残ります。",
       "msgstr_plural": null
     },
     {
@@ -44353,6 +44499,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c5396f6e68",
+      "msgctxt": null,
+      "msgid": "Throw it away",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "破棄する",
+      "msgstr_plural": null
+    },
+    {
       "id": "c55c67951e",
       "msgctxt": null,
       "msgid": "The EPUB uses an unsupported ZIP compression method.",
@@ -47826,6 +47985,19 @@
       ],
       "flags": [],
       "msgstr": "ハイライトのコマンドにはhighlightedフィールドのみを含める必要があります。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d4c7bcb1a9",
+      "msgctxt": null,
+      "msgid": "The server could not write it down. What you said is still here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "サーバーで文字にできませんでした。話した内容はまだここに残っています。",
       "msgstr_plural": null
     },
     {

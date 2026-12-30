@@ -322,7 +322,11 @@ export const ReaderNoteComposer = ({
     const pendingDismissRef = useRef<(() => void) | null>(null);
 
     useEffect(() => {
-        if (focusOnMount) textareaRef.current?.focus();
+        const field = textareaRef.current;
+        if (!focusOnMount || !field) return;
+        field.focus();
+        // Whoever opens a note that is there goes on where it ends.
+        field.setSelectionRange(field.value.length, field.value.length);
     }, [focusOnMount]);
 
     useEffect(() => {
@@ -331,7 +335,7 @@ export const ReaderNoteComposer = ({
 
     const valueRef = useRef(value);
     valueRef.current = value;
-    const [speech] = useState(speechHere);
+    const [speech, setSpeech] = useState(speechHere);
     const [spokenLanguage, setSpokenLanguage] = useState(() =>
         speech ? usualLanguage(speech) : '',
     );
@@ -351,6 +355,18 @@ export const ReaderNoteComposer = ({
             textareaRef.current?.setSelectionRange(edit.cursor, edit.cursor);
         });
     });
+
+    // The library named another server than this page knew: the button and the list name it as well.
+    const otherServer = spoken.step.is === 'unsent' ? spoken.step.server : undefined;
+    useEffect(() => {
+        if (otherServer) setSpeech((now) => speechHere() ?? now);
+    }, [otherServer]);
+
+    /** A button in the line about speaking: it goes with the press, and the focus would go with it. */
+    const fromLine = (action: () => unknown) => () => {
+        microphoneRef.current?.focus();
+        void action();
+    };
 
     // What somebody is saying is as good as written.
     const isDirty = value !== savedText || spoken.busy;
@@ -468,7 +484,7 @@ export const ReaderNoteComposer = ({
                 ))}
                 {speech && (
                     <VoiceNoteButton
-                        offer={speech}
+                        ways={speech}
                         step={spoken.step}
                         language={spokenLanguage}
                         disabled={isSaving}
@@ -484,15 +500,10 @@ export const ReaderNoteComposer = ({
             {speech && (
                 <VoiceNoteLine
                     step={spoken.step}
-                    onLoad={() => {
-                        // The buttons in this line go, and the focus with them.
-                        microphoneRef.current?.focus();
-                        void spoken.load();
-                    }}
-                    onCancel={() => {
-                        microphoneRef.current?.focus();
-                        spoken.cancel();
-                    }}
+                    onLoad={fromLine(spoken.load)}
+                    onAgree={fromLine(spoken.agree)}
+                    onSendAgain={fromLine(spoken.sendAgain)}
+                    onCancel={fromLine(spoken.cancel)}
                 />
             )}
             <div className="p-1.5 pb-0">

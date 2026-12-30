@@ -325,3 +325,4 @@ decision changes.
 - [ADR-0232: Files that agents send](0232-files-that-agents-send.md): an agent asks for an address for one file, sends the bytes there, and the ordinary upload puts it wherever the library keeps its files.
 - [ADR-0233: Uploading a folder](0233-uploading-a-folder.md): a folder from somebody's computer becomes a source of its own, is read like any other, and its files then move to where uploads go.
 - [ADR-0234: Notes that are spoken](0234-notes-that-are-spoken.md): speech becomes text in the reader's own browser, with a program in the package and language packs that an administrator gets once, and no sound leaves the device.
+- [ADR-0235: A server that writes notes down](0235-a-server-that-writes-notes-down.md): a speech service that an administrator names can write down spoken notes beside the reader's own device, after each person agreed, and the library passes the recording on without keeping it.

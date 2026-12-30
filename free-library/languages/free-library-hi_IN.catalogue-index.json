@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.201",
   "locale": "hi_IN",
-  "po_sha256": "ad7aea13a79551289cff5f371b37fc99955cfbbf9db58cc47da025aa1058fe6b",
+  "po_sha256": "807082d9727a51d669aa6b82500065df436730642c771478246f64f20008bd45",
   "nplurals": 2,
   "entries": [
     {
@@ -1714,6 +1714,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "073718f1bb",
+      "msgctxt": null,
+      "msgid": "The server has too much to do just now. What you said is still here: try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सर्वर अभी बहुत व्यस्त है। आपने जो कहा, वह अब भी यहाँ है: थोड़ी देर में फिर से प्रयास करें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "0738ee00b6",
       "msgctxt": null,
       "msgid": "Recommendations",
@@ -1817,6 +1830,23 @@
       ],
       "flags": [],
       "msgstr": "हमारे पास अनुमति है",
+      "msgstr_plural": null
+    },
+    {
+      "id": "078e7c0757",
+      "msgctxt": null,
+      "msgid": "Speak your note, and have %s write it down",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "अपना नोट बोलें और %s से लिखवाएँ",
       "msgstr_plural": null
     },
     {
@@ -5036,6 +5066,19 @@
       ],
       "flags": [],
       "msgstr": "दिया गया कर्ता वर्तमान उपयोगकर्ता से मेल नहीं खाता।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "15f96839e7",
+      "msgctxt": null,
+      "msgid": "Nothing was understood. Is the microphone on?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "कुछ समझ नहीं आया। क्या माइक्रोफ़ोन चालू है?",
       "msgstr_plural": null
     },
     {
@@ -12001,6 +12044,36 @@
       "msgstr_plural": null
     },
     {
+      "id": "3486dccbcc",
+      "msgctxt": null,
+      "msgid": "Agree and send",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सहमत होकर भेजें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "34934311b9",
+      "msgctxt": null,
+      "msgid": "The server has changed since you opened this page, so what you said has not been sent. It would go to %s now. This library keeps no recording, but whoever runs that server may keep one.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "यह पेज खोलने के बाद सर्वर बदल गया है, इसलिए आपने जो कहा, वह नहीं भेजा गया। अब वह %s को जाएगा। यह लाइब्रेरी कोई रिकॉर्डिंग नहीं रखती, लेकिन उस सर्वर को चलाने वाले रख सकते हैं।",
+      "msgstr_plural": null
+    },
+    {
       "id": "3495e75785",
       "msgctxt": null,
       "msgid": "White",
@@ -13666,6 +13739,23 @@
       ],
       "flags": [],
       "msgstr": "संपादकीय नोट (वैकल्पिक)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3c00888a35",
+      "msgctxt": null,
+      "msgid": "Any language, by %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/speechOffer.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "कोई भी भाषा, %s के ज़रिए",
       "msgstr_plural": null
     },
     {
@@ -22201,6 +22291,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "6280a5fdd5",
+      "msgctxt": null,
+      "msgid": "What you say is sent to %s, which writes it down. This library keeps no recording, but whoever runs that server may keep one.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: address of a server, such as speech.example.org."
+      ],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "आप जो कहते हैं, वह %s को भेजा जाता है, जो उसे लिखता है। यह लाइब्रेरी कोई रिकॉर्डिंग नहीं रखती, लेकिन उस सर्वर को चलाने वाले रख सकते हैं।",
+      "msgstr_plural": null
+    },
+    {
       "id": "62878e6f79",
       "msgctxt": null,
       "msgid": "Enter a valid HTTP or HTTPS recommendation link.",
@@ -23886,6 +23993,19 @@
       ],
       "flags": [],
       "msgstr": "मानक सबटाइटल आर्काइव नहीं किया जा सका। कृपया फिर से प्रयास करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6a34a98b5d",
+      "msgctxt": null,
+      "msgid": "Agree and speak",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सहमत होकर बोलें",
       "msgstr_plural": null
     },
     {
@@ -35003,6 +35123,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9a204d7163",
+      "msgctxt": null,
+      "msgid": "Send this note or throw it away first, then go on.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पहले इस नोट को भेजें या हटा दें, फिर आगे बढ़ें।",
+      "msgstr_plural": null
+    },
+    {
       "id": "9a406e2c6e",
       "msgctxt": null,
       "msgid": "The selected streaming provider is invalid.",
@@ -36577,6 +36710,19 @@
       ],
       "flags": [],
       "msgstr": "जिसकी कमी है",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a1a3323554",
+      "msgctxt": null,
+      "msgid": "The server writes down no more for you today. What you said is still here, until you leave the page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सर्वर आज आपके लिए और नहीं लिखेगा। आपने जो कहा, वह पेज छोड़ने तक यहाँ है।",
       "msgstr_plural": null
     },
     {
@@ -44413,6 +44559,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c5396f6e68",
+      "msgctxt": null,
+      "msgid": "Throw it away",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "इसे हटा दें",
+      "msgstr_plural": null
+    },
+    {
       "id": "c55c67951e",
       "msgctxt": null,
       "msgid": "The EPUB uses an unsupported ZIP compression method.",
@@ -47896,6 +48055,19 @@
       ],
       "flags": [],
       "msgstr": "हाइलाइट कमांड में केवल highlighted फ़ील्ड होना चाहिए।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d4c7bcb1a9",
+      "msgctxt": null,
+      "msgid": "The server could not write it down. What you said is still here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/speech/VoiceNote.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सर्वर इसे लिख नहीं सका। आपने जो कहा, वह अब भी यहाँ है।",
       "msgstr_plural": null
     },
     {

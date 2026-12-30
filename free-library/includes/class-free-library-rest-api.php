@@ -64,6 +64,7 @@ class Free_Library_REST_API {
 			'Free_Library_REST_Authors_Controller',
 			'Free_Library_REST_People_Lookup_Controller',
 			'Free_Library_REST_Speech_Models_Controller',
+			'Free_Library_REST_Speech_Service_Controller',
 			'Free_Library_REST_Taxonomies_Controller',
 			'Free_Library_REST_Collections_Controller',
 			'Free_Library_REST_Comments_Controller',

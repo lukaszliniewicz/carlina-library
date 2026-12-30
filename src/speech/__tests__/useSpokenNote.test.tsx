@@ -2,7 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { heldBySpeech, isSpeaking } from '../speaking';
-import type { SpeechOffer } from '../speechOffer';
+import type { SpeechWays } from '../speechOffer';
 import type { Listening, SpokenNote } from '../studio';
 import { useSpokenNote } from '../useSpokenNote';
 
@@ -17,28 +17,33 @@ const mockListen =
         ) => Promise<Listening>
     >();
 const mockSpeakNote = jest.fn<(...args: unknown[]) => SpokenNote>();
+const mockSendNote = jest.fn<(...args: unknown[]) => SpokenNote>();
 const mockIsLoaded = jest.fn<() => boolean>();
 const mockAreKept = jest.fn<() => Promise<boolean>>();
 
 jest.mock('../studio', () => ({
     listen: (...args: Parameters<typeof mockListen>) => mockListen(...args),
     speakNote: (...args: unknown[]) => mockSpeakNote(...args),
+    sendNote: (...args: unknown[]) => mockSendNote(...args),
     isLoaded: () => mockIsLoaded(),
     areKept: () => mockAreKept(),
 }));
 
-const offer: SpeechOffer = {
-    detector: { url: '/d.bin', bytes: 1000000 },
-    packs: [{ id: 'en-ru-uk', url: '/a.bin', bytes: 9000000, languages: ['en'] }],
+const ways: SpeechWays = {
+    device: {
+        detector: { url: '/d.bin', bytes: 1000000 },
+        packs: [{ id: 'en-ru-uk', url: '/a.bin', bytes: 9000000, languages: ['en'] }],
+    },
+    server: { id: 'a1', host: 'speech.example.org', seconds: 120 },
 };
 
 let roots: Root[] = [];
 
 /** The hook on a page of its own, and what it says now. */
-const start = (onText: (text: string) => void) => {
+const start = (onText: (text: string) => void, language = 'en') => {
     const result = {} as { current: ReturnType<typeof useSpokenNote> };
     const Note = () => {
-        result.current = useSpokenNote(offer, 'en', onText);
+        result.current = useSpokenNote(ways, language, onText);
         return null;
     };
     const root = createRoot(document.createElement('div'));
@@ -68,6 +73,8 @@ describe('useSpokenNote', () => {
         note.finish.mockResolvedValue('What I said.');
         mockListen.mockResolvedValue(listening);
         mockSpeakNote.mockReturnValue(note);
+        mockSendNote.mockReturnValue(note);
+        window.localStorage.clear();
         mockIsLoaded.mockReturnValue(true);
         mockAreKept.mockResolvedValue(true);
     });
@@ -80,7 +87,12 @@ describe('useSpokenNote', () => {
     it('listens after one press and hands over the text after the next', async () => {
         const { result } = start(onText);
         await act(() => result.current.press());
-        expect(result.current.step).toEqual({ is: 'listening', seconds: 0, reminded: false });
+        expect(result.current.step).toEqual({
+            is: 'listening',
+            seconds: 0,
+            most: 300,
+            reminded: false,
+        });
         expect(result.current.busy).toBe(true);
         expect(isSpeaking()).toBe(true);
 
@@ -192,6 +204,92 @@ describe('useSpokenNote', () => {
         expect(result.current.step).toEqual({ is: 'quiet', problem: 'cut-short' });
         expect(listening.drop).toHaveBeenCalled();
         expect(isSpeaking()).toBe(false);
+    });
+
+    it('sends nothing to a server before somebody agrees, and asks once', async () => {
+        const { result } = start(onText, 'server');
+        await act(() => result.current.press());
+        expect(result.current.step).toEqual({ is: 'agreeing', host: 'speech.example.org' });
+        expect(isSpeaking()).toBe(false);
+        act(() => result.current.cancel());
+        await act(() => result.current.press());
+        expect(result.current.step.is).toBe('agreeing');
+        expect(mockListen).not.toHaveBeenCalled();
+
+        await act(() => result.current.agree());
+        expect(result.current.step.is).toBe('listening');
+        await act(() => result.current.press());
+        expect(onText).toHaveBeenCalledWith('What I said.');
+        expect(mockSpeakNote).not.toHaveBeenCalled();
+
+        await act(() => result.current.press());
+        expect(result.current.step.is).toBe('listening');
+    });
+
+    it('keeps what was said when the server does not take it', async () => {
+        window.localStorage.setItem('freeLibrarySpeechServer:0', 'a1');
+        note.finish.mockRejectedValueOnce(
+            Object.assign(new Error('busy'), { reason: 'server-busy' }),
+        );
+        const { result } = start(onText, 'server');
+        await act(() => result.current.press());
+        await act(() => result.current.press());
+        expect(result.current.step).toEqual({
+            is: 'unsent',
+            problem: 'server-busy',
+            reminded: false,
+        });
+        expect(result.current.busy).toBe(true);
+        act(() => expect(heldBySpeech()).toBe(true));
+        // Whoever tried to go on hears why that does not work.
+        expect(result.current.step).toMatchObject({ is: 'unsent', reminded: true });
+        expect(note.drop).not.toHaveBeenCalled();
+
+        await act(() => result.current.sendAgain());
+        expect(onText).toHaveBeenCalledWith('What I said.');
+        expect(result.current.step).toEqual({ is: 'quiet' });
+        expect(listening.finish).toHaveBeenCalledTimes(1);
+        expect(isSpeaking()).toBe(false);
+    });
+
+    it('asks again before anything goes to another server', async () => {
+        window.localStorage.setItem('freeLibrarySpeechServer:0', 'a1');
+        const other = { id: 'b2', host: 'other.example.org', seconds: 120 };
+        note.finish.mockRejectedValueOnce(
+            Object.assign(new Error('changed'), { reason: 'server-changed', server: other }),
+        );
+        const { result } = start(onText, 'server');
+        await act(() => result.current.press());
+        await act(() => result.current.press());
+        expect(result.current.step).toMatchObject({ is: 'unsent', server: other });
+        expect(window.localStorage.getItem('freeLibrarySpeechServer:0')).toBe('a1');
+
+        await act(() => result.current.sendAgain());
+        expect(window.localStorage.getItem('freeLibrarySpeechServer:0')).toBe('b2');
+        expect(onText).toHaveBeenCalledWith('What I said.');
+    });
+
+    it('throws away what could not be sent when somebody says so', async () => {
+        window.localStorage.setItem('freeLibrarySpeechServer:0', 'a1');
+        note.finish.mockRejectedValue(Object.assign(new Error('no'), { reason: 'server-spent' }));
+        const { result } = start(onText, 'server');
+        await act(() => result.current.press());
+        await act(() => result.current.press());
+        act(() => result.current.cancel());
+        expect(note.drop).toHaveBeenCalled();
+        expect(result.current.step).toEqual({ is: 'quiet' });
+        await act(() => result.current.sendAgain());
+        expect(note.finish).toHaveBeenCalledTimes(1);
+    });
+
+    it('stops when the time of the server is up', async () => {
+        jest.useFakeTimers();
+        window.localStorage.setItem('freeLibrarySpeechServer:0', 'a1');
+        const { result } = start(onText, 'server');
+        await act(() => result.current.press());
+        jest.setSystemTime(Date.now() + 121000);
+        await act(() => jest.advanceTimersByTimeAsync(300));
+        expect(onText).toHaveBeenCalledWith('What I said.');
     });
 
     it('lets only one note have the microphone', async () => {

@@ -11,14 +11,18 @@ export interface SpeechModel {
     here: boolean;
 }
 
-const failure = (data: unknown): Error =>
+export const speechFailure = (data: unknown): Error =>
     new Error(
         isRecord(data) && typeof data.message === 'string'
             ? data.message
             : __('The library did not answer as expected. Try again.', 'free-library'),
     );
 
-const ask = async (method: 'GET' | 'POST' | 'DELETE', path: string, signal?: AbortSignal) => {
+export const askForSpeech = async (
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    path: string,
+    { signal, data }: { signal?: AbortSignal; data?: Record<string, unknown> } = {},
+) => {
     const settings = window.freeLibrarySettings;
     const answer = await libraryRestTransport({
         restUrl: settings.rest_url,
@@ -26,8 +30,9 @@ const ask = async (method: 'GET' | 'POST' | 'DELETE', path: string, signal?: Abo
         method,
         headers: { 'X-WP-Nonce': settings.rest_nonce },
         ...(signal ? { signal } : {}),
+        ...(data ? { data } : {}),
     });
-    if (!answer.ok) throw failure(answer.data);
+    if (!answer.ok) throw speechFailure(answer.data);
     return answer.data;
 };
 
@@ -40,9 +45,9 @@ const isModel = (value: unknown): value is SpeechModel =>
     value.languages.every((code) => typeof code === 'string');
 
 export const readSpeechModels = async (signal?: AbortSignal): Promise<SpeechModel[]> => {
-    const data = await ask('GET', 'speech-models', signal);
+    const data = await askForSpeech('GET', 'speech-models', signal ? { signal } : {});
     if (!isRecord(data) || !Array.isArray(data.packs) || !data.packs.every(isModel))
-        throw failure(null);
+        throw speechFailure(null);
     return data.packs;
 };
 
@@ -54,22 +59,22 @@ export const fetchSpeechModel = async (
 ): Promise<void> => {
     let last = -1;
     for (;;) {
-        const data = await ask('POST', `speech-models/${id}`, signal);
+        const data = await askForSpeech('POST', `speech-models/${id}`, { signal });
         if (
             !isRecord(data) ||
             typeof data.received_bytes !== 'number' ||
             typeof data.total_bytes !== 'number' ||
             data.total_bytes <= 0
         )
-            throw failure(null);
+            throw speechFailure(null);
         if (data.complete === true) return;
         // It has to come closer, or this would go on for ever.
-        if (data.received_bytes <= last) throw failure(null);
+        if (data.received_bytes <= last) throw speechFailure(null);
         last = data.received_bytes;
         onPart(data.received_bytes / data.total_bytes);
     }
 };
 
 export const removeSpeechModel = async (id: string): Promise<void> => {
-    await ask('DELETE', `speech-models/${id}`);
+    await askForSpeech('DELETE', `speech-models/${id}`);
 };

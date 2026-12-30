@@ -31,6 +31,14 @@ describe('insertSpoken', () => {
         expect(insertSpoken('**Important**', 13, 'for me').value).toBe('**Important** for me');
         expect(insertSpoken('**Important**', 0, 'Very').value).toBe('Very **Important**');
         expect(insertSpoken('* **one**', 9, 'two').value).toBe('* **one** two');
+        for (const note of ['*„Wort"*', '**5" pipe**', '*snake_case*'])
+            expect(insertSpoken(note, note.length, 'dann').value).toBe(`${note} dann`);
+        expect(insertSpoken('*„Wort"*', 7, 'dann').value).toBe('*„Wort" dann*');
+        expect(insertSpoken('**one *two***', 13, 'three').value).toBe('**one *two*** three');
+        expect(insertSpoken('**one *two', 10, 'three').value).toBe('**one *two three');
+        expect(insertSpoken('*one **two** four*', 12, 'three').value).toBe(
+            '*one **two** three four*',
+        );
     });
 
     it('writes Japanese without spaces', () => {
