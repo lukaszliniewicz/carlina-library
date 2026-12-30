@@ -691,8 +691,8 @@ msgid "Profile visibility"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:309
-#: src/components/my-library/AccountTab.tsx:144
-#: src/components/my-library/AccountTab.tsx:488
+#: src/components/my-library/AccountTab.tsx:149
+#: src/components/my-library/AccountTab.tsx:499
 msgid "Picture"
 msgstr ""
 
@@ -3609,7 +3609,7 @@ msgid "You do not have permission to share links."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-checks-controller.php:305
-#: free-library/includes/services/class-free-library-accounts.php:440
+#: free-library/includes/services/class-free-library-accounts.php:502
 #: free-library/includes/services/class-free-library-invitations.php:406
 #: free-library/includes/services/class-free-library-share-links.php:869
 msgid "The request is incomplete or a value in it is not valid."
@@ -4206,56 +4206,56 @@ msgstr ""
 msgid "Staged-upload capacity is temporarily unavailable. Please try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-account-photo.php:213
+#: free-library/includes/services/class-free-library-account-photo.php:225
 msgid "Choose a JPEG, PNG, WebP or GIF picture of up to 10 MB and 25 megapixels."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-account-photo.php:214
+#: free-library/includes/services/class-free-library-account-photo.php:226
 msgid "The picture could not be stored on the server."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:282
+#: free-library/includes/services/class-free-library-accounts.php:303
 msgid "Log in on the page of the library first, and choose a password of your own."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:302
+#: free-library/includes/services/class-free-library-accounts.php:323
 msgid "Choose another password than the one you were given."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:333
+#: free-library/includes/services/class-free-library-accounts.php:354
 msgid "Somebody else chose the password you came in with. Choose one that only you know, then log in with it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:437
+#: free-library/includes/services/class-free-library-accounts.php:499
 msgid "Only administrators can look after accounts."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:438
+#: free-library/includes/services/class-free-library-accounts.php:500
 msgid "Accounts and passwords are changed in a browser in which you are logged in."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:439
+#: free-library/includes/services/class-free-library-accounts.php:501
 msgid "Accounts are not looked after in this library."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:441
+#: free-library/includes/services/class-free-library-accounts.php:503
 msgid "An account can be a Reader, a Contributor or a Librarian."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:442
+#: free-library/includes/services/class-free-library-accounts.php:504
 #: free-library/includes/services/class-free-library-invitations.php:438
 msgid "This account is no longer there."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:443
+#: free-library/includes/services/class-free-library-accounts.php:505
 msgid "You change your own account under \"My account\", and those of administrators in WordPress."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:444
+#: free-library/includes/services/class-free-library-accounts.php:506
 msgid "The password is new, but not all reading apps and assistants could be disconnected. Try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-accounts.php:445
+#: free-library/includes/services/class-free-library-accounts.php:507
 #: free-library/includes/services/class-free-library-invitations.php:418
 msgid "This could not be done just now. Try again in a moment."
 msgstr ""
@@ -5198,38 +5198,38 @@ msgstr ""
 msgid "The highlight state is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:234
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:243
 msgid "Use up to 60 plain letters, digits, hyphens, underscores or full stops."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:236
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:301
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:245
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:310
 msgid "This user name is taken."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:247
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:256
 msgid "Use up to 100 characters."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:260
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:269
 #: free-library/includes/services/class-free-library-invitations.php:410
 msgid "This is not an email address."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:262
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:303
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:271
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:312
 msgid "There is an account with this address already."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:273
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:282
 msgid "Use at least 12 characters."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:275
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:284
 msgid "This password is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-invitation-acceptance.php:302
+#: free-library/includes/services/class-free-library-invitation-acceptance.php:311
 msgid "This user name cannot be used."
 msgstr ""
 
@@ -7194,15 +7194,15 @@ msgstr ""
 msgid "The records of where files came from are temporarily unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-own-account.php:81
+#: free-library/includes/services/class-free-library-own-account.php:105
 msgid "Use between 1 and 100 characters."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-own-account.php:189
+#: free-library/includes/services/class-free-library-own-account.php:215
 msgid "That was wrong ten times. Try again in a quarter of an hour."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-own-account.php:196
+#: free-library/includes/services/class-free-library-own-account.php:222
 msgid "This is not your present password."
 msgstr ""
 
@@ -8546,12 +8546,12 @@ msgstr ""
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
 #: src/components/modals/MergeAuthorsModal.tsx:375
-#: src/components/my-library/AccountTab.tsx:456
+#: src/components/my-library/AccountTab.tsx:467
 #: src/components/my-library/ReadingAppsTab.tsx:173
 #: src/components/my-library/SavedReadingTab.tsx:149
 #: src/components/MyLibrary.tsx:2495
 #: src/components/MyLibrary.tsx:2563
-#: src/components/people/AccountsList.tsx:262
+#: src/components/people/AccountsList.tsx:276
 #: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:227
 #: src/components/reader/ReaderPdfEngine.tsx:1603
@@ -8698,7 +8698,7 @@ msgstr ""
 #: src/components/manage/ModerationQueue.tsx:222
 #: src/components/modals/ArticleSearchModal.tsx:226
 #: src/components/modals/BookSearchModal.tsx:327
-#: src/components/people/AccountsList.tsx:390
+#: src/components/people/AccountsList.tsx:404
 #, js-format
 msgid "Page %1$d of %2$d"
 msgstr ""
@@ -8709,7 +8709,7 @@ msgstr ""
 #: src/components/manage/LinksManager.tsx:209
 #: src/components/manage/ModerationQueue.tsx:217
 #: src/components/manage/sources/Pages.tsx:23
-#: src/components/people/AccountsList.tsx:386
+#: src/components/people/AccountsList.tsx:400
 #: src/components/reader/BookSearch.tsx:296
 msgid "Previous"
 msgstr ""
@@ -8724,7 +8724,7 @@ msgstr ""
 #: src/components/manage/sources/Pages.tsx:36
 #: src/components/modals/ArticleSearchModal.tsx:237
 #: src/components/modals/BookSearchModal.tsx:338
-#: src/components/people/AccountsList.tsx:400
+#: src/components/people/AccountsList.tsx:414
 #: src/components/reader/BookSearch.tsx:318
 msgid "Next"
 msgstr ""
@@ -8912,7 +8912,7 @@ msgstr ""
 #: src/components/manage/sources/ReviewList.tsx:452
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
-#: src/components/people/AccountsList.tsx:254
+#: src/components/people/AccountsList.tsx:268
 #: src/components/reader/ReaderView.tsx:1161
 msgid "Search"
 msgstr ""
@@ -12040,12 +12040,12 @@ msgid "Letters without accents, digits, and the signs - _ ."
 msgstr ""
 
 #: src/components/invitations/InvitedPage.tsx:235
-#: src/components/my-library/AccountTab.tsx:207
+#: src/components/my-library/AccountTab.tsx:212
 msgid "Mail address"
 msgstr ""
 
 #: src/components/invitations/InvitedPage.tsx:242
-#: src/components/my-library/AccountTab.tsx:490
+#: src/components/my-library/AccountTab.tsx:501
 #: src/components/my-library/ReadingAppsTab.tsx:224
 #: src/components/people/PasswordFields.tsx:62
 msgid "Password"
@@ -13139,7 +13139,7 @@ msgstr ""
 
 #: src/components/manage/CategoryEditor.tsx:118
 #: src/components/manage/sources/ProposalEdit.tsx:246
-#: src/components/my-library/AccountTab.tsx:229
+#: src/components/my-library/AccountTab.tsx:234
 #: src/components/people/AccountsList.tsx:78
 #: src/contexts/NotificationsContext.tsx:381
 msgid "Save"
@@ -13316,7 +13316,7 @@ msgstr ""
 #: src/components/manage/files/PlacesForFiles.tsx:213
 #: src/components/manage/LibrarySettings.tsx:259
 #: src/components/manage/useLibrarySettings.ts:275
-#: src/components/my-library/AccountTab.tsx:342
+#: src/components/my-library/AccountTab.tsx:347
 #: src/components/my-library/ReadingAppsTab.tsx:141
 #: src/components/my-library/ReadingAppsTab.tsx:363
 msgid "Disconnect"
@@ -19981,7 +19981,7 @@ msgid "Link to WordPress user"
 msgstr ""
 
 #: src/components/modals/EditAuthorModal.tsx:584
-#: src/components/people/AccountsList.tsx:333
+#: src/components/people/AccountsList.tsx:347
 #: src/components/translation/TranslationBibliographyPanel.tsx:856
 #: src/setup/wizard/Apply.tsx:225
 msgid "Change"
@@ -20728,139 +20728,139 @@ msgstr ""
 msgid "Changes were saved, but the view could not be refreshed. Close and reopen the collection."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:119
+#: src/components/my-library/AccountTab.tsx:124
 msgid "Choose another picture"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:120
+#: src/components/my-library/AccountTab.tsx:125
 msgid "Choose a picture"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:131
+#: src/components/my-library/AccountTab.tsx:136
 msgid "The picture is gone."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:135
+#: src/components/my-library/AccountTab.tsx:140
 msgid "Remove it"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:152
+#: src/components/my-library/AccountTab.tsx:157
 msgid "Your picture is saved."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:157
+#: src/components/my-library/AccountTab.tsx:162
 msgid "The middle of the picture is kept, as a square, without the place and time that a camera writes into it. Whoever knows its address can open it."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:180
+#: src/components/my-library/AccountTab.tsx:185
 #: src/components/toc/contributions/EntryKinds.tsx:153
 msgid "Saved."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:193
+#: src/components/my-library/AccountTab.tsx:198
 msgid "Your name"
 msgstr ""
 
 #. translators: %s: user name.
-#: src/components/my-library/AccountTab.tsx:196
+#: src/components/my-library/AccountTab.tsx:201
 #, js-format
 msgid "As others see it here. You log in as %s."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:218
-#: src/components/my-library/AccountTab.tsx:266
+#: src/components/my-library/AccountTab.tsx:223
+#: src/components/my-library/AccountTab.tsx:271
 msgid "Your present password"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:219
+#: src/components/my-library/AccountTab.tsx:224
 msgid "Needed for another mail address."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:243
+#: src/components/my-library/AccountTab.tsx:248
 msgid "Your password is new."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:275
+#: src/components/my-library/AccountTab.tsx:280
 #: src/components/people/AccountPanel.tsx:36
 msgid "New password"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:276
+#: src/components/my-library/AccountTab.tsx:281
 #: src/components/people/PasswordFields.tsx:88
 msgid "At least 12 characters."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:286
+#: src/components/my-library/AccountTab.tsx:291
 msgid "Show what I type"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:291
+#: src/components/my-library/AccountTab.tsx:296
 msgid "Change the password"
 msgstr ""
 
 #. translators: %s: date.
-#: src/components/my-library/AccountTab.tsx:315
+#: src/components/my-library/AccountTab.tsx:320
 #, js-format
 msgid "last used on %s"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:318
+#: src/components/my-library/AccountTab.tsx:323
 msgid "not used yet"
 msgstr ""
 
 #. translators: %s: name of a reading app or an assistant.
-#: src/components/my-library/AccountTab.tsx:327
+#: src/components/my-library/AccountTab.tsx:332
 #, js-format
 msgid "Disconnect %s"
 msgstr ""
 
 #. translators: %s: name of a reading app or an assistant.
-#: src/components/my-library/AccountTab.tsx:336
+#: src/components/my-library/AccountTab.tsx:341
 #, js-format
 msgid "%s is disconnected."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:349
+#: src/components/my-library/AccountTab.tsx:354
 msgid "No reading app or assistant is connected."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:354
+#: src/components/my-library/AccountTab.tsx:359
 msgid "Each has a password of its own, so a new password for you does not disconnect it."
 msgstr ""
 
 #. translators: %d: number of browsers.
-#: src/components/my-library/AccountTab.tsx:365
+#: src/components/my-library/AccountTab.tsx:370
 #, js-format
 msgid "You are also logged in in %d other browser."
 msgid_plural "You are also logged in in %d other browsers."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/my-library/AccountTab.tsx:382
+#: src/components/my-library/AccountTab.tsx:387
 msgid "You are logged out everywhere else."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:386
+#: src/components/my-library/AccountTab.tsx:391
 msgid "Log out there"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:418
+#: src/components/my-library/AccountTab.tsx:429
 msgid "Your password is new. Wherever else you were logged in, you are not any more."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:454
+#: src/components/my-library/AccountTab.tsx:465
 msgid "Your account could not be read just now."
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:460
+#: src/components/my-library/AccountTab.tsx:471
 msgid "Loading your account…"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:489
+#: src/components/my-library/AccountTab.tsx:500
 msgid "Name and mail address"
 msgstr ""
 
-#: src/components/my-library/AccountTab.tsx:491
+#: src/components/my-library/AccountTab.tsx:502
 msgid "Connected to your account"
 msgstr ""
 
@@ -22001,54 +22001,54 @@ msgid "What %s sees"
 msgstr ""
 
 #. translators: 1: name of a person, 2: what they see, such as "sees everything".
-#: src/components/people/AccountsList.tsx:172
+#: src/components/people/AccountsList.tsx:186
 #, js-format
 msgid "Saved: %1$s %2$s."
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:195
+#: src/components/people/AccountsList.tsx:209
 msgid "Accounts"
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:208
+#: src/components/people/AccountsList.tsx:222
 #: src/components/people/AddPerson.tsx:100
 msgid "Add somebody"
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:251
+#: src/components/people/AccountsList.tsx:265
 msgid "Name or mail address"
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:260
+#: src/components/people/AccountsList.tsx:274
 msgid "The accounts could not be read just now."
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:267
+#: src/components/people/AccountsList.tsx:281
 msgid "Loading accounts…"
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:271
+#: src/components/people/AccountsList.tsx:285
 msgid "No account is called that."
 msgstr ""
 
-#: src/components/people/AccountsList.tsx:300
+#: src/components/people/AccountsList.tsx:314
 msgid "has not chosen a password yet"
 msgstr ""
 
 #. translators: %s: name of a person.
-#: src/components/people/AccountsList.tsx:316
+#: src/components/people/AccountsList.tsx:330
 #, js-format
 msgid "Change the account of %s"
 msgstr ""
 
 #. translators: %s: name of a person.
-#: src/components/people/AccountsList.tsx:324
+#: src/components/people/AccountsList.tsx:338
 #, js-format
 msgid "Change what %s sees"
 msgstr ""
 
 #. translators: 1: name of a person, 2: role, such as "Reader".
-#: src/components/people/AccountsList.tsx:350
+#: src/components/people/AccountsList.tsx:364
 #, js-format
 msgid "Saved: %1$s, %2$s."
 msgstr ""

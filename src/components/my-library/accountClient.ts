@@ -18,6 +18,10 @@ export interface OwnAccount {
     elsewhere: number;
     connections: Connection[];
 }
+/** What the server answers. After a change that is saved, it may not be able to say what is connected. */
+export type AnsweredAccount = Omit<OwnAccount, 'connections'> & {
+    connections: Connection[] | null;
+};
 export interface AccountChanges {
     display_name?: string;
     email?: string;
@@ -36,22 +40,22 @@ const isConnection = (value: unknown): value is Connection =>
     typeof value.name === 'string' &&
     isTime(value.created) &&
     isTime(value.last_used);
-const isOwnAccount = (value: unknown): value is OwnAccount =>
+const isAnswered = (value: unknown): value is AnsweredAccount =>
     isRecord(value) &&
     typeof value.login === 'string' &&
     typeof value.name === 'string' &&
     typeof value.email === 'string' &&
     (value.photo === null || typeof value.photo === 'string') &&
     typeof value.elsewhere === 'number' &&
-    Array.isArray(value.connections) &&
-    value.connections.every(isConnection);
+    (value.connections === null ||
+        (Array.isArray(value.connections) && value.connections.every(isConnection)));
 
 export function accountClient(settings: { rest_url: string; rest_nonce: string }) {
     const send = async (
         method: 'GET' | 'POST' | 'PUT' | 'DELETE',
         path = '',
         data?: AccountChanges | FormData,
-    ): Promise<OwnAccount> => {
+    ): Promise<AnsweredAccount> => {
         const response = await libraryRestTransport({
             restUrl: settings.rest_url,
             path: `account${path}`,
@@ -59,7 +63,7 @@ export function accountClient(settings: { rest_url: string; rest_nonce: string }
             headers: { 'X-WP-Nonce': settings.rest_nonce },
             ...(data ? { data } : {}),
         });
-        if (response.ok && isOwnAccount(response.data)) return response.data;
+        if (response.ok && isAnswered(response.data)) return response.data;
         // The answer of a refusal says why, in the person's language.
         throw !response.ok && isRecord(response.data)
             ? response.data

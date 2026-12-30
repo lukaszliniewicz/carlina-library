@@ -145,30 +145,44 @@ final class Free_Library_Accounts {
 		if ( $wrong ) {
 			return Free_Library_Invitation_Acceptance::refused_fields( $wrong );
 		}
-		$made = wp_insert_user(
-			wp_slash(
-				array(
-					'user_login'   => $account['login'],
-					'user_email'   => $email,
-					'user_pass'    => $account['password'],
-					'display_name' => '' === $name ? $account['login'] : $name,
-					'role'         => '',
+		// WordPress says who it is before other plugins hear of it, and one of those may break off.
+		$id   = 0;
+		$note = static function ( $user ) use ( &$id ): void {
+			$id = (int) $user;
+		};
+		add_action( 'user_register', $note, 0 );
+		try {
+			$made = wp_insert_user(
+				wp_slash(
+					array(
+						'user_login'   => $account['login'],
+						'user_email'   => $email,
+						'user_pass'    => $account['password'],
+						'display_name' => '' === $name ? $account['login'] : $name,
+						'role'         => '',
+					)
 				)
-			)
-		);
-		if ( is_wp_error( $made ) ) {
-			return Free_Library_Invitation_Acceptance::refusal_of( $made );
-		}
-		$user = get_userdata( (int) $made );
-		if ( $user instanceof WP_User
-			&& ( null === $reach || Free_Library_Account_Reach::set( $user->ID, $reach ) )
-			&& ( ! $account['choose'] || false !== update_user_meta( $user->ID, self::CHOOSE_META, time() ) ) ) {
-			$user->set_role( $account['role'] );
-			if ( array( $account['role'] ) === $user->roles ) {
-				return $user;
+			);
+			if ( is_wp_error( $made ) ) {
+				return Free_Library_Invitation_Acceptance::refusal_of( $made );
 			}
+			$user = get_userdata( (int) $made );
+			if ( $user instanceof WP_User
+				&& ( null === $reach || Free_Library_Account_Reach::set( $user->ID, $reach ) )
+				&& ( ! $account['choose'] || false !== update_user_meta( $user->ID, self::CHOOSE_META, time() ) ) ) {
+				$user->set_role( $account['role'] );
+				if ( Free_Library_Invitation_Acceptance::has_only( $user->ID, $account['role'] ) ) {
+					return $user;
+				}
+			}
+		} catch ( Throwable $error ) {
+			unset( $error );
+		} finally {
+			remove_action( 'user_register', $note, 0 );
 		}
-		self::delete( (int) $made, $actor );
+		if ( $id > 0 ) {
+			self::delete( $id, $actor );
+		}
 		return self::error( 'unavailable' );
 	}
 
@@ -189,7 +203,7 @@ final class Free_Library_Accounts {
 			return self::error( 'role' );
 		}
 		$account->set_role( $role );
-		return array( $role ) === $account->roles ? $account : self::error( 'unavailable' );
+		return Free_Library_Invitation_Acceptance::has_only( $user, $role ) ? $account : self::error( 'unavailable' );
 	}
 
 	/**
@@ -214,6 +228,9 @@ final class Free_Library_Accounts {
 		// The mark first: a password that somebody else knows never opens the account without it.
 		if ( $choose ) {
 			update_user_meta( $user, self::CHOOSE_META, time() );
+			if ( ! get_user_meta( $user, self::CHOOSE_META, true ) ) {
+				return self::error( 'unavailable' );
+			}
 		} else {
 			delete_user_meta( $user, self::CHOOSE_META );
 		}
@@ -241,6 +258,10 @@ final class Free_Library_Accounts {
 		}
 		if ( ! user_can( $actor, 'delete_user', $user ) ) {
 			return self::error( 'forbidden' );
+		}
+		// The picture first: once the account is gone, nothing says where its file lies.
+		if ( ! Free_Library_Account_Photo::remove( $user ) ) {
+			return self::error( 'unavailable' );
 		}
 		$handed = self::hand_over( $user, $actor );
 		if ( null === $handed || ! self::delete( $user, $actor ) ) {
@@ -365,7 +386,7 @@ final class Free_Library_Accounts {
 	}
 
 	/**
-	 * Give what an account owns to another. Null when the database refused.
+	 * Give what an account owns to another, all of it or nothing. Null when the database refused.
 	 *
 	 * @param int $from Account that closes.
 	 * @param int $to   Its heir.
@@ -373,8 +394,52 @@ final class Free_Library_Accounts {
 	 */
 	private static function hand_over( int $from, int $to ): ?array {
 		global $wpdb;
+		$handed = null;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A transaction of this request.
+		if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+			return null;
+		}
+		try {
+			// Whoever shares a shelf locks it too, so nothing is lent between the steps below.
+			$wpdb->last_error = '';
+			$wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE author_id IN ( %d, %d ) ORDER BY id FOR UPDATE', Free_Library_Database::instance()->get_table_name( 'collections' ), $from, $to ) );
+			$handed = empty( $wpdb->last_error ) ? self::move_to_heir( $from, $to ) : null;
+			if ( null !== $handed && false === $wpdb->query( 'COMMIT' ) ) {
+				$handed = null;
+			}
+		} finally {
+			if ( null === $handed ) {
+				$wpdb->query( 'ROLLBACK' );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( null !== $handed && function_exists( 'free_library_bump_public_cache_version' ) ) {
+			free_library_bump_public_cache_version();
+		}
+		return $handed;
+	}
+
+	/**
+	 * The steps of handing over, within the transaction above.
+	 *
+	 * @param int $from Account that closes.
+	 * @param int $to   Its heir.
+	 * @return array{works:int,collections:int}|null
+	 */
+	private static function move_to_heir( int $from, int $to ): ?array {
+		global $wpdb;
 		$database = Free_Library_Database::instance();
 		$shelves  = $database->get_table_name( 'collections' );
+		// Addresses with a secret in them, from before there were links that can be ended one by one, end with the account that gave them.
+		foreach ( array(
+			'items'       => 'UPDATE %i SET sharing_token = NULL, content_revision = content_revision + 1 WHERE author_id = %d AND sharing_token IS NOT NULL',
+			'collections' => 'UPDATE %i SET sharing_token = NULL WHERE author_id = %d AND sharing_token IS NOT NULL',
+		) as $table => $sql ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One of the two fixed statements above.
+			if ( false === $wpdb->query( $wpdb->prepare( $sql, $database->get_table_name( $table ), $from ) ) ) {
+				return null;
+			}
+		}
 		// A private shelf that is lent, by name or by a link, opens the private works on it that belong to its owner. Those of the other one
 		// come off it first, or they would open to people to whom nobody lent them.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One write to the plugin's own tables.
@@ -409,9 +474,6 @@ final class Free_Library_Accounts {
 				return null;
 			}
 			$handed[ $what ] = (int) $changed;
-		}
-		if ( function_exists( 'free_library_bump_public_cache_version' ) ) {
-			free_library_bump_public_cache_version();
 		}
 		return $handed;
 	}

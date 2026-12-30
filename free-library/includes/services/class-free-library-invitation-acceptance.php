@@ -117,25 +117,34 @@ final class Free_Library_Invitation_Acceptance {
 	 * Wait until no other request makes an account. WordPress looks for a taken name before it writes, and nothing in
 	 * its tables forbids a second one, so one comes after the other.
 	 *
+	 * @param string $what What is done in turns, in a few letters.
 	 * @return bool Whether it is this request's turn.
 	 */
-	public static function take_turn(): bool {
+	public static function take_turn( string $what = 'accept' ): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock of this connection.
-		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::turn(), self::PATIENCE ) );
+		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::turn( $what ), self::PATIENCE ) );
 	}
 
-	/** Let the next request make its account. */
-	public static function end_turn(): void {
+	/**
+	 * Let the next request go on.
+	 *
+	 * @param string $what As it was given to take_turn().
+	 */
+	public static function end_turn( string $what = 'accept' ): void {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock of this connection.
-		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::turn() ) );
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::turn( $what ) ) );
 	}
 
-	/** Name of the lock, which other sites on the same database server do not share. */
-	private static function turn(): string {
+	/**
+	 * Name of the lock, which other sites on the same database server do not share.
+	 *
+	 * @param string $what What is done in turns.
+	 */
+	private static function turn( string $what ): string {
 		global $wpdb;
-		return 'free_library_accept_' . substr( hash( 'sha256', ( defined( 'DB_NAME' ) ? (string) DB_NAME : '' ) . '|' . $wpdb->prefix ), 0, 32 );
+		return 'free_library_' . $what . '_' . substr( hash( 'sha256', ( defined( 'DB_NAME' ) ? (string) DB_NAME : '' ) . '|' . $wpdb->prefix ), 0, 32 );
 	}
 
 	/**
@@ -210,7 +219,7 @@ final class Free_Library_Invitation_Acceptance {
 	 * @param int    $user Account.
 	 * @param string $role Role.
 	 */
-	private static function has_only( int $user, string $role ): bool {
+	public static function has_only( int $user, string $role ): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- What the transaction wrote, not what a cache says.
 		$stored = $wpdb->get_var( $wpdb->prepare( 'SELECT m.meta_value FROM %i u JOIN %i m ON m.user_id = u.ID WHERE u.ID = %d AND m.meta_key = %s', $wpdb->users, $wpdb->usermeta, $user, $wpdb->get_blog_prefix() . 'capabilities' ) );

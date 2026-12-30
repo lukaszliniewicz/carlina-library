@@ -111,7 +111,15 @@ export default function AccountsList({
     const [open, setOpen] = useState({ account: 0, nth: 0 });
     const [said, setSaid] = useState('');
     const [isAdding, setAdding] = useState(false);
-    const [given, setGiven] = useState<{ account: Account; password: string } | null>(null);
+    // The newest first. Each stays until somebody says that they have passed it on.
+    const [toGive, setToGive] = useState<{ account: Account; password: string }[]>([]);
+    const given = toGive[0];
+    const give = (account: Account, password: string) =>
+        setToGive((now) => [
+            { account, password },
+            // An older password of the same account opens nothing any more.
+            ...now.filter((each) => each.account.id !== account.id),
+        ]);
     const add = useRef<HTMLButtonElement>(null);
     const reads = useRef(0);
     const list = useRef<HTMLUListElement>(null);
@@ -131,6 +139,12 @@ export default function AccountsList({
         if (mine !== reads.current) return;
         setUnread(!answered);
         if (!answered) return;
+        // The last account of the last page may have been closed.
+        const last = Math.max(1, Math.ceil(answered.total / answered.per_page));
+        if (page > last) {
+            setPage(last);
+            return;
+        }
         setAnswer({
             ...answered,
             accounts: answered.accounts.map((each) => {
@@ -214,7 +228,7 @@ export default function AccountsList({
                     onCancel={endAdding}
                     onMade={(account, password) => {
                         setAdding(false);
-                        setGiven({ account, password });
+                        give(account, password);
                         void read();
                     }}
                 />
@@ -227,8 +241,8 @@ export default function AccountsList({
                     password={given.password}
                     address={address}
                     onDone={() => {
-                        setGiven(null);
-                        endAdding();
+                        setToGive(toGive.slice(1));
+                        if (toGive.length < 2) endAdding();
                     }}
                 />
             )}
@@ -356,7 +370,7 @@ export default function AccountsList({
                                             onPassword={(now, password) => {
                                                 // What to pass on takes the focus.
                                                 keep(now, open.nth, false);
-                                                setGiven({ account: now, password });
+                                                give(now, password);
                                             }}
                                             onClosed={(handed) => {
                                                 close(account, open.nth, false);

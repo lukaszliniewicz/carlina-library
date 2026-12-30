@@ -135,11 +135,12 @@ class Free_Library_REST_Own_Account_Controller extends WP_REST_Controller {
 	/**
 	 * The account as it is now, or why something could not be done.
 	 *
-	 * @param true|WP_Error $done What came of the change.
+	 * @param true|WP_Error $done    What came of the change.
+	 * @param bool          $written Whether there was one.
 	 * @return WP_REST_Response|WP_Error
 	 */
-	private static function answer( $done = true ) {
-		$account = true === $done ? Free_Library_Own_Account::read( get_current_user_id() ) : $done;
+	private static function answer( $done, bool $written = true ) {
+		$account = true === $done ? Free_Library_Own_Account::read( get_current_user_id(), $written ) : $done;
 		return is_wp_error( $account ) ? $account : new WP_REST_Response( $account, 200 );
 	}
 
@@ -149,7 +150,7 @@ class Free_Library_REST_Own_Account_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function read_account() {
-		return self::answer();
+		return self::answer( true, false );
 	}
 
 	/**

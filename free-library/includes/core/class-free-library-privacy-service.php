@@ -1109,7 +1109,7 @@ class Free_Library_Privacy_Service {
 			}
 			$removed += $before[ $meta_key ]['exists'] ? 1 : 0;
 		}
-		if ( class_exists( 'Free_Library_Account_Photo', false ) && null !== Free_Library_Account_Photo::url( $user_id ) ) {
+		if ( class_exists( 'Free_Library_Account_Photo', false ) && Free_Library_Account_Photo::is_there( $user_id ) ) {
 			if ( ! Free_Library_Account_Photo::remove( $user_id ) ) {
 				return self::privacy_error();
 			}

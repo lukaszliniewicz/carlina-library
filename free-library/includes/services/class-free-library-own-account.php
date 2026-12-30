@@ -27,17 +27,21 @@ final class Free_Library_Own_Account {
 	/**
 	 * The account as its page shows it.
 	 *
-	 * @param int $user Account.
-	 * @return array<string,mixed>|WP_Error
+	 * @param int  $user    Account.
+	 * @param bool $written Whether something was changed just now. That is done then, whatever cannot be read after it.
+	 * @return array<string,mixed>|WP_Error With null for the connections when only they could not be read after a change.
 	 */
-	public static function read( int $user ) {
+	public static function read( int $user, bool $written = false ) {
 		$account = get_userdata( $user );
 		if ( ! $account instanceof WP_User ) {
 			return Free_Library_Accounts::error( 'not_found' );
 		}
 		$connections = self::connections( $user );
 		if ( is_wp_error( $connections ) ) {
-			return $connections;
+			if ( ! $written ) {
+				return $connections;
+			}
+			$connections = null;
 		}
 		return array(
 			'login'       => $account->user_login,
@@ -61,6 +65,26 @@ final class Free_Library_Own_Account {
 		if ( ! Free_Library_Accounts::is_login_session( $user ) ) {
 			return Free_Library_Accounts::error( 'session' );
 		}
+		// One after the other: many tries at once would all find that few were wrong so far.
+		$turn = 'account' . $user;
+		if ( ! Free_Library_Invitation_Acceptance::take_turn( $turn ) ) {
+			return Free_Library_Accounts::error( 'unavailable' );
+		}
+		try {
+			return self::change_in_turn( $user, $wanted );
+		} finally {
+			Free_Library_Invitation_Acceptance::end_turn( $turn );
+		}
+	}
+
+	/**
+	 * The change itself, while no other request changes this account.
+	 *
+	 * @param int                                                                          $user   Account.
+	 * @param array{display_name?:string,email?:string,new_password?:string,password?:string} $wanted What to change.
+	 * @return true|WP_Error
+	 */
+	private static function change_in_turn( int $user, array $wanted ) {
 		$account = get_userdata( $user );
 		if ( ! $account instanceof WP_User ) {
 			return Free_Library_Accounts::error( 'not_found' );
@@ -113,7 +137,9 @@ final class Free_Library_Own_Account {
 			return Free_Library_Accounts::error( 'session' );
 		}
 		WP_Session_Tokens::get_instance( $user )->destroy_others( wp_get_session_token() );
-		return true;
+		// WordPress does not say whether it could write that.
+		wp_cache_delete( $user, 'user_meta' );
+		return count( WP_Session_Tokens::get_instance( $user )->get_all() ) > 1 ? Free_Library_Accounts::error( 'unavailable' ) : true;
 	}
 
 	/**

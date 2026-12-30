@@ -186,3 +186,20 @@ test('the client passes on why something was refused, and trusts no other answer
     mockTransport.mockResolvedValueOnce({ ok: true, data: { login: 'anna' } });
     await expect(client.read()).rejects.toThrow('Unexpected answer');
 });
+
+test('what is saved is saved, also when the server cannot say what is connected', async () => {
+    const app = {
+        kind: 'app' as const,
+        id: '3',
+        name: 'Reader on the tablet',
+        created: null,
+        last_used: null,
+    };
+    const client = own(account({ connections: [app] }));
+    await show(client);
+    client.change.mockResolvedValueOnce({ ...account({ name: 'Anna B' }), connections: null });
+    await type(NAME, 'Your name', 'Anna B');
+    await press('Save');
+    expect(section(NAME).textContent).toContain('Saved.');
+    expect(host.textContent).toContain('Reader on the tablet');
+});

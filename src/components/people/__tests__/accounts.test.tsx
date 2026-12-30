@@ -190,6 +190,55 @@ test('an account is closed after a yes, and what was handed over is said', async
     );
 });
 
+test('each password stays until it is passed on', async () => {
+    const client = people([account(), account({ id: 5, name: 'Ben', login: 'ben' })]);
+    client.setPassword.mockImplementation((id) =>
+        Promise.resolve(id === 4 ? account() : account({ id: 5, name: 'Ben', login: 'ben' })),
+    );
+    await show(client);
+    for (const [name, password] of [
+        ['Anna', 'the first for Anna'],
+        ['Ben', 'one for Ben to use'],
+        ['Anna', 'the second for Anna'],
+    ] as const) {
+        await press(`Change the account of ${name}`);
+        await type('Password', password);
+        await press('Set this password');
+    }
+    const shown = () => host.querySelector('textarea')?.value ?? '';
+    expect(shown()).toContain('the second for Anna');
+    await press('Done');
+    expect(shown()).toContain('one for Ben to use');
+    await press('Done');
+    expect(shown()).toBe('');
+});
+
+test('after the last account of the last page there is a page before it', async () => {
+    const client = people([account()]);
+    client.accounts.mockResolvedValue({ accounts: [account()], total: 51, page: 1, per_page: 50 });
+    await show(client);
+    await press('Next');
+    expect(client.accounts).toHaveBeenLastCalledWith(2, '');
+    client.close.mockResolvedValue({ works: 0, collections: 0 });
+    await press('Change the account of Anna');
+    await tick('Yes, close this account');
+    client.accounts.mockImplementation((page) =>
+        Promise.resolve({
+            accounts: page === 1 ? [account({ id: 7, name: 'Cleo' })] : [],
+            total: 50,
+            page,
+            per_page: 50,
+        }),
+    );
+    await act(async () =>
+        [...host.querySelectorAll('button')]
+            .find((each) => each.textContent === 'Close the account')!
+            .click(),
+    );
+    expect(client.accounts).toHaveBeenLastCalledWith(1, '');
+    expect(host.textContent).toContain('Cleo');
+});
+
 test('nobody is added or changed where accounts are looked after elsewhere', async () => {
     await act(async () =>
         root.render(<AccountsList client={people([account({ can_be_changed: false })])} />),

@@ -385,7 +385,7 @@ class Free_Library_REST_Accounts_Controller extends WP_REST_Controller {
 			'reach'            => $reach,
 			'photo'            => Free_Library_Account_Photo::url( $id ),
 			'chooses_password' => (bool) get_user_meta( $id, Free_Library_Accounts::CHOOSE_META, true ),
-			'can_be_changed'   => ! is_wp_error( Free_Library_Accounts::looked_after( get_current_user_id(), $id ) ),
+			'can_be_changed'   => Free_Library_Accounts::is_login_session() && ! is_wp_error( Free_Library_Accounts::looked_after( get_current_user_id(), $id ) ),
 		);
 	}
 

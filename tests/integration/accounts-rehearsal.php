@@ -83,7 +83,29 @@ final class Account_Browser {
 		return array( (int) curl_getinfo( $this->handle, CURLINFO_RESPONSE_CODE ), json_decode( $said, true ) );
 	}
 
-	/** The same, which has to end with this status. */
+	/** Ask the same many times at once. Answers every status. */
+	public function at_once( int $times, string $method, string $route, array $body ): array {
+		$headers  = array( 'X-WP-Nonce: ' . $this->nonce(), 'Content-Type: application/json' );
+		$cookies  = (array) curl_getinfo( $this->handle, CURLINFO_COOKIELIST );
+		$together = curl_multi_init();
+		$handles  = array();
+		for ( $nth = 0; $nth < $times; $nth++ ) {
+			$handle = curl_init( 'http://wordpress/?rest_route=/free-library/v1' . $route );
+			curl_setopt_array( $handle, array( CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => (string) wp_json_encode( $body ), CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEFILE => '', CURLOPT_TIMEOUT => 60 ) );
+			foreach ( $cookies as $cookie ) {
+				curl_setopt( $handle, CURLOPT_COOKIELIST, $cookie );
+			}
+			curl_multi_add_handle( $together, $handle );
+			$handles[] = $handle;
+		}
+		do {
+			curl_multi_exec( $together, $running );
+			curl_multi_select( $together, 1 );
+		} while ( $running );
+		return array_map( static fn( $handle ): int => (int) curl_getinfo( $handle, CURLINFO_RESPONSE_CODE ), $handles );
+	}
+
+	/** The same as rest(), which has to end with this status. */
 	public function ok( string $method, string $route, $body = null, int $status = 200 ): array {
 		list( $was, $data ) = $this->rest( $method, $route, $body );
 		account_assert( $status === $was && is_array( $data ), "{$method} {$route} answers {$status}, not {$was}", $data );
@@ -200,7 +222,9 @@ unlink( WP_CONTENT_DIR . '/mu-plugins/rehearsal-tokens.php' );
 $app   = WP_Application_Passwords::create_new_application_password( 1, array( 'name' => 'An assistant' ) )[0];
 $basic = array( 'Authorization: Basic ' . base64_encode( "rehearsal_admin:{$app}" ) );
 $agent = new Account_Browser();
-account_assert( 200 === $agent->rest( 'GET', '/accounts', null, $basic )[0], 'a program of an administrator may read who is there' );
+list( $status, $list ) = $agent->rest( 'GET', '/accounts', null, $basic );
+account_assert( 200 === $status && array( false ) === array_values( array_unique( array_column( $list['accounts'], 'can_be_changed' ) ) ), 'a program of an administrator may read who is there, and changes nobody', $list );
+account_assert( in_array( true, array_column( $owner->ok( 'GET', '/accounts' )['accounts'], 'can_be_changed' ), true ), 'which the administrator can' );
 foreach ( array( array( 'POST', '/accounts', array( 'login' => 'byagent' ) + $anna ), array( 'PUT', "/accounts/{$id}/role", array( 'role' => 'editor' ) ), array( 'PUT', "/accounts/{$id}/password", array( 'password' => 'set by an assistant', 'choose' => false, 'disconnect' => false ) ), array( 'DELETE', "/accounts/{$id}", null ), array( 'GET', '/account', null ), array( 'PUT', '/account', array( 'display_name' => 'Agent' ) ) ) as list( $method, $route, $body ) ) {
 	$refused( $agent->rest( $method, $route, $body, $basic ), 403, 'account_session', "no program does this: {$method} {$route}" );
 }
@@ -237,6 +261,52 @@ for ( $try = 1; $try <= 10; $try++ ) {
 }
 $refused( $reader->rest( 'PUT', '/account', array( 'new_password' => 'something new here', 'password' => 'given by the owner' ) ), 429, 'account_tries', 'then not even the right one' );
 
+// Many tries at once count as many.
+delete_transient( Free_Library_Own_Account::COUNTER . $id );
+$codes = $reader->at_once( 14, 'PUT', '/account', array( 'new_password' => 'something new here', 'password' => 'wrong at once' ) );
+sort( $codes );
+account_assert( array_merge( array_fill( 0, 10, 400 ), array_fill( 0, 4, 429 ) ) === $codes, 'ten tries, however many come at once', $codes );
+
+// What breaks off on the way leaves nothing behind, and what the database does not take is not said to be done.
+file_put_contents(
+	WP_CONTENT_DIR . '/mu-plugins/rehearsal-breaks.php',
+	'<?php
+add_action( "user_register", function () { if ( "register" === get_option( "rehearsal_breaks" ) ) { throw new RuntimeException( "Another plugin" ); } } );
+add_filter( "query", function ( $sql ) {
+	$breaks = array( "role" => "/^\\s*UPDATE .*usermeta.*_capabilities/s", "mark" => "/^\\s*INSERT .*usermeta.*choose_password/s", "logins" => "/^\\s*(UPDATE|DELETE) .*usermeta.*session_tokens/s" );
+	$what   = $breaks[ $GLOBALS["rehearsal_breaks"] ?? "" ] ?? null;
+	return $what && preg_match( $what, $sql ) ? "SELECT * FROM a_table_that_is_not_there" : $sql;
+} );
+add_action( "rest_api_init", function () { $GLOBALS["rehearsal_breaks"] = get_option( "rehearsal_breaks" ); } );
+add_filter( "upload_dir", function ( $place ) { return "uploads" === ( $GLOBALS["rehearsal_breaks"] ?? "" ) ? array( "error" => "Full", "path" => "/proc/full" ) + $place : $place; } );
+'
+);
+$breaks = static function ( string $what ): void { update_option( 'rehearsal_breaks', $what ); };
+$breaks( 'register' );
+$refused( $owner->rest( 'POST', '/accounts', array( 'login' => 'halfway' ) + $anna ), 503, 'account_unavailable', 'another plugin breaks off' );
+clean_user_cache( 0 );
+wp_cache_flush();
+account_assert( ! username_exists( 'halfway' ), 'and nobody is left behind' );
+$breaks( 'role' );
+$refused( $owner->rest( 'PUT', "/accounts/{$id}/role", array( 'role' => 'subscriber' ) ), 503, 'account_unavailable', 'a role that was not written' );
+$breaks( 'mark' );
+$refused( $owner->rest( 'PUT', "/accounts/{$id}/password", array( 'password' => 'known to somebody else', 'choose' => true, 'disconnect' => false ) ), 503, 'account_unavailable', 'no password without its mark' );
+account_assert( $reader->is_in(), 'and the old one stays' );
+$second->log_in( 'anna', 'given by the owner' );
+$breaks( 'logins' );
+$refused( $reader->rest( 'DELETE', '/account/logins' ), 503, 'account_unavailable', 'a login elsewhere that is still there' );
+$breaks( 'uploads' );
+$refused( $owner->rest( 'DELETE', "/accounts/{$id}" ), 503, 'account_unavailable', 'an account stays while its picture cannot go' );
+$full = static fn( $place ) => array( 'error' => 'Full', 'path' => '/proc/full' ) + $place;
+add_filter( 'upload_dir', $full );
+$erased = Free_Library_Privacy_Service::erase_profile( 'anna@example.invalid' );
+remove_filter( 'upload_dir', $full );
+account_assert( is_wp_error( $erased ), 'an erasure does not say that it is done either', $erased );
+delete_option( 'rehearsal_breaks' );
+unlink( WP_CONTENT_DIR . '/mu-plugins/rehearsal-breaks.php' );
+wp_cache_flush();
+account_assert( is_file( $kept ) && get_userdata( $id ) instanceof WP_User, 'and nothing of it is gone' );
+
 // Closing hands over what others need and takes the rest away.
 global $wpdb;
 $database = Free_Library_Database::instance();
@@ -255,12 +325,14 @@ foreach ( array( $lent, $kept_shelf ) as $shelf ) {
 $linked = $row( 'collections', array( 'title' => 'Linked', 'slug' => 'linked', 'visibility' => 'private', 'author_id' => $id ) );
 $row( 'share_links', array( 'link_uuid' => wp_generate_uuid4(), 'object_type' => 'collection', 'object_id' => $linked, 'token_hash' => str_repeat( 'b', 64 ), 'created_by' => $other, 'created_at' => '2026-01-01 00:00:00' ) );
 $row( 'collection_relationships', array( 'collection_id' => $linked, 'item_id' => $secret ) );
-foreach ( array( 'items' => array( 'title' => 'By Anna', 'slug' => 'by-anna', 'status' => 'publish' ), 'collections' => array( 'title' => 'Shelf of Anna', 'slug' => 'shelf-of-anna' ) ) as $table => $row ) {
+foreach ( array( 'items' => array( 'title' => 'By Anna', 'slug' => 'by-anna', 'status' => 'publish', 'sharing_token' => str_repeat( 'c', 32 ), 'content_revision' => 3 ), 'collections' => array( 'title' => 'Shelf of Anna', 'slug' => 'shelf-of-anna', 'sharing_token' => str_repeat( 'd', 32 ) ) ) as $table => $row ) {
 	account_assert( 1 === $wpdb->insert( $database->get_table_name( $table ), $row + array( 'author_id' => $id ) ), "a row in {$table}", $wpdb->last_error );
 }
 account_assert( array( 'works' => 1, 'collections' => 4 ) === $owner->ok( 'DELETE', "/accounts/{$id}" ), 'what they added is handed over' );
 $lies = $wpdb->get_col( $wpdb->prepare( 'SELECT collection_id FROM %i WHERE item_id = %d', $database->get_table_name( 'collection_relationships' ), $secret ) );
 account_assert( array( $kept_shelf ) === array_map( 'intval', $lies ), 'a private work of the heir comes off a shelf that is lent or has a link', $lies );
+$by_anna = $wpdb->get_row( $wpdb->prepare( 'SELECT author_id, sharing_token, content_revision FROM %i WHERE slug = %s', $database->get_table_name( 'items' ), 'by-anna' ), ARRAY_A );
+account_assert( array( 'author_id' => '1', 'sharing_token' => null, 'content_revision' => '4' ) === $by_anna && null === $wpdb->get_var( $wpdb->prepare( 'SELECT sharing_token FROM %i WHERE slug = %s', $database->get_table_name( 'collections' ), 'shelf-of-anna' ) ), 'an old address with a secret in it opens nothing any more', $by_anna );
 clean_user_cache( $id );
 clearstatcache();
 account_assert( ! get_userdata( $id ) && ! is_file( $kept ) && 0 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE author_id = %d', $database->get_table_name( 'items' ), $id ) ), 'account and picture are gone' );

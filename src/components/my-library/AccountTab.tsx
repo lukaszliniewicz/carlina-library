@@ -10,7 +10,12 @@ import { failure, fieldRefusals } from '../people/reachWords';
 import { inputClass } from '../sharing/NewAddress';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { LoadingStatus } from '../ui/LoadingStatus';
-import { accountClient, type AccountClient, type OwnAccount } from './accountClient';
+import {
+    accountClient,
+    type AccountClient,
+    type AnsweredAccount,
+    type OwnAccount,
+} from './accountClient';
 
 /** Said on the page that is loaded again after a new password, which ends what this page knows of the login. */
 const NEW_PASSWORD = 'free_library_new_password';
@@ -33,7 +38,7 @@ const loadAgain = () => {
 };
 
 /** One thing after another: a second change while one is under way could not say which of them failed. */
-type Run = (part: string, change: () => Promise<OwnAccount>, done: string) => Promise<boolean>;
+type Run = (part: string, change: () => Promise<AnsweredAccount>, done: string) => Promise<boolean>;
 interface PartProps {
     account: OwnAccount;
     client: AccountClient;
@@ -403,10 +408,16 @@ export default function AccountTab({ client }: { client?: AccountClient }) {
     });
     const [error, setError] = useState({ part: '', text: '' });
     const [said, setSaid] = useState({ part: '', text: '' });
+    // What is connected may be missing in an answer. Then what was there before stands.
+    const take = (now: AnsweredAccount) =>
+        setAccount((before) => ({
+            ...now,
+            connections: now.connections ?? before?.connections ?? [],
+        }));
     const read = useMemo(
         () => () => {
             setUnread(false);
-            own.read().then(setAccount, () => setUnread(true));
+            own.read().then(take, () => setUnread(true));
         },
         [own],
     );
@@ -436,7 +447,7 @@ export default function AccountTab({ client }: { client?: AccountClient }) {
         setRefused({ part: '', fields: {} });
         setSaid({ part: '', text: '' });
         try {
-            setAccount(await change());
+            take(await change());
             setSaid({ part, text: done });
             return true;
         } catch (reason) {

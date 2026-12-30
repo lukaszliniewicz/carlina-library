@@ -40,13 +40,25 @@ final class Free_Library_Account_Photo {
 	}
 
 	/**
+	 * Whether an account has a picture, also while its address cannot be told.
+	 *
+	 * @param int $user Account.
+	 */
+	public static function is_there( int $user ): bool {
+		return null !== self::stored( $user );
+	}
+
+	/**
 	 * Take a picture: its middle as a square, without what the camera wrote into it.
 	 *
-	 * @param int    $user Account.
+	 * @param int    $user Account, whose own browser this is.
 	 * @param string $file Picture as it was sent.
 	 * @return true|WP_Error
 	 */
 	public static function set( int $user, string $file ) {
+		if ( ! Free_Library_Accounts::is_login_session( $user ) ) {
+			return Free_Library_Accounts::error( 'session' );
+		}
 		$size = is_file( $file ) && filesize( $file ) <= self::MOST ? wp_getimagesize( $file ) : false;
 		if ( ! is_array( $size ) || ! in_array( $size['mime'], self::ADMITTED, true ) || self::pixels( $file, $size[0] * $size[1] ) > self::PIXELS ) {
 			return self::error( 'picture' );
