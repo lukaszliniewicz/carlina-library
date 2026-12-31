@@ -669,6 +669,14 @@ const ReaderView = () => {
         forget: forgetAnnotation,
         writeNote: ({ id }) => setAnnotationPopover({ id, anchor: null, startsEditing: true }),
     });
+    const { drop: dropMarkerNews } = marker;
+    const deleteAnnotation = useCallback(
+        (annotationId: number) => {
+            dropMarkerNews(annotationId);
+            handleDeleteBookmark(annotationId);
+        },
+        [dropMarkerNews, handleDeleteBookmark],
+    );
     const poppedAnnotation = visibleSelectionAnnotations.find(
         ({ id }) => id === annotationPopover?.id,
     );
@@ -1312,7 +1320,7 @@ const ReaderView = () => {
         onUpdateBookmarkNote: handleUpdateBookmarkNote,
         onUpdateBookmarkCitation: handleUpdateBookmarkCitation,
         onUpdateBookmarkTags: handleUpdateBookmarkTags,
-        onDeleteBookmark: handleDeleteBookmark,
+        onDeleteBookmark: deleteAnnotation,
         noteEditRequest: noteEditRequest,
         onNoteEditRequestHandled: clearNoteEditRequest,
         onResizeStart: handleSidebarResizeStart,
@@ -1701,6 +1709,7 @@ const ReaderView = () => {
                     onWriting={noteWritingInPopover}
                     onSaveNote={handleUpdateBookmarkNote}
                     onShowInMyNotes={handleShowAnnotationInMyNotes}
+                    onDelete={deleteAnnotation}
                 />
             )}
             {isCompactViewport && (

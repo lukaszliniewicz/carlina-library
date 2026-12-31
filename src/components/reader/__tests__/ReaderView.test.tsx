@@ -6,6 +6,7 @@ import ReaderView from '../ReaderView';
 import type { ReaderAnnotation } from '../readerAnnotations';
 import { takeMicrophone } from '../../../speech/speaking';
 import type { ReaderTextSelectionState } from '../readerSelection';
+import type { ReaderToastMessage } from '../../ui/ReaderToast';
 import type { ReaderLocationState } from '../readerNavigationTypes';
 
 jest.mock('../readerNoteField');
@@ -129,9 +130,9 @@ jest.mock('../BookSearch', () => {
             }),
     };
 });
-let mockToast: { stays?: boolean } | null = null;
+let mockToast: ReaderToastMessage | null = null;
 jest.mock('../../ui/ReaderToast', () => ({
-    ReaderToast: ({ toast }: { toast: { stays?: boolean } | null }) => {
+    ReaderToast: ({ toast }: { toast: ReaderToastMessage | null }) => {
         mockToast = toast;
         return null;
     },
@@ -453,6 +454,15 @@ test('a page turn or another highlight closes an open note, but not one that som
     await act(async () => button('Discard')?.click());
     expect(note()).toBeNull();
     expect(document.body.textContent).toContain('Another.');
+    // Deleted from its window it is gone at once, and comes back without the window.
+    const bin = () => document.querySelector<HTMLButtonElement>('button[aria-label="Delete"]');
+    await act(async () => bin()?.click());
+    expect(bin()).toBeNull();
+    expect(mockToast?.message).toBe('Note deleted');
+    await act(async () => mockToast?.actions?.[0]?.onClick());
+    expect(bin()).toBeNull();
+    await act(async () => mockTap(other));
+    expect(bin()).not.toBeNull();
 });
 
 test('the offer waits for an answer until somebody reads on, and never again after that', async () => {

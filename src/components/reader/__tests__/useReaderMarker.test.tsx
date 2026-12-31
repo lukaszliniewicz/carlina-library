@@ -238,3 +238,12 @@ test('nobody can draw while nothing can be saved', () => {
     // Another book, and the marker is off again.
     expect(marker.isOn).toBe(false);
 });
+
+test('nothing more is offered for a highlight that was deleted elsewhere', async () => {
+    act(() => marker.toggle());
+    await save('/6/2');
+    act(() => marker.drop(4711));
+    expect(text()).toContain('Highlighted');
+    act(() => marker.drop(rows[0]!.id));
+    expect(text()).toContain('Draw a box over a passage');
+});

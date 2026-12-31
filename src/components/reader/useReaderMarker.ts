@@ -94,6 +94,16 @@ export function useReaderMarker({ setSaved, remove, forget, writeNote, ...quick 
         marker: isOn && quick.enabled ? marker : null,
         news: isOn ? news : null,
         quiet: useCallback(() => setNews(null), []),
+        /** A highlight was deleted elsewhere: nothing more is offered for it here. */
+        drop: useCallback(
+            (annotationId: number) =>
+                setNews((now) =>
+                    now && 'annotation' in now.news && now.news.annotation.id === annotationId
+                        ? null
+                        : now,
+                ),
+            [],
+        ),
         trouble: troubles > putAway ? { waiting, refused } : null,
         retry,
         undo: (annotation: ReaderAnnotation) => {

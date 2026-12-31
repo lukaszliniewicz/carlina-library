@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import Icon from '../Icon';
 import type { ReaderAnnotation } from './readerAnnotations';
 import { ReaderNoteComposer, ReaderNoteContent } from './ReaderNote';
 import { getReaderNotePlainText } from './readerNoteText';
@@ -26,6 +27,8 @@ interface ReaderAnnotationPopoverProps {
         isDraftCurrent: ReaderDraftIsCurrent,
     ) => Promise<boolean>;
     onShowInMyNotes: (annotation: ReaderAnnotation) => void;
+    /** Asks nothing: whoever deletes offers to undo it. */
+    onDelete: (annotationId: number) => void;
 }
 
 /**
@@ -43,6 +46,7 @@ const ReaderAnnotationPopoverContent = ({
     onWriting,
     onSaveNote,
     onShowInMyNotes,
+    onDelete,
 }: ReaderAnnotationPopoverProps) => {
     const [editing, setEditing] = useState(startsEditing);
     const [draft, setDraft] = useState(annotation.note || '');
@@ -129,23 +133,37 @@ const ReaderAnnotationPopoverContent = ({
                                 className="mb-3 text-sm"
                             />
                         )}
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex items-start gap-2">
+                            <div className="flex flex-1 flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    className={actionClass}
+                                    onClick={() => {
+                                        setDraft(annotation.note || '');
+                                        setEditing(true);
+                                    }}
+                                >
+                                    {__('Edit note', 'free-library')}
+                                </button>
+                                <button
+                                    type="button"
+                                    className={actionClass}
+                                    onClick={() => onShowInMyNotes(annotation)}
+                                >
+                                    {__('Show in My notes', 'free-library')}
+                                </button>
+                            </div>
                             <button
                                 type="button"
-                                className={actionClass}
+                                className={`${actionClass} w-11 shrink-0 justify-center`}
+                                title={__('Delete', 'free-library')}
+                                aria-label={__('Delete', 'free-library')}
                                 onClick={() => {
-                                    setDraft(annotation.note || '');
-                                    setEditing(true);
+                                    onClose();
+                                    onDelete(annotation.id);
                                 }}
                             >
-                                {__('Edit note', 'free-library')}
-                            </button>
-                            <button
-                                type="button"
-                                className={actionClass}
-                                onClick={() => onShowInMyNotes(annotation)}
-                            >
-                                {__('Show in My notes', 'free-library')}
+                                <Icon name="trash" className="size-4" />
                             </button>
                         </div>
                     </>

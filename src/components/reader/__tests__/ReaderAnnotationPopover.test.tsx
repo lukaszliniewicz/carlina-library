@@ -60,6 +60,7 @@ const renderPopover = (annotation: ReaderAnnotation, overrides: Record<string, u
         (id: number, note: string, isDraftCurrent: () => boolean) => Promise<boolean>
     >(async () => true);
     const onShowInMyNotes = jest.fn();
+    const onDelete = jest.fn();
     const onClose = jest.fn();
     act(() =>
         root.render(
@@ -71,11 +72,12 @@ const renderPopover = (annotation: ReaderAnnotation, overrides: Record<string, u
                 onClose={onClose}
                 onSaveNote={onSaveNote}
                 onShowInMyNotes={onShowInMyNotes}
+                onDelete={onDelete}
                 {...overrides}
             />,
         ),
     );
-    return { onSaveNote, onShowInMyNotes, onClose };
+    return { onSaveNote, onShowInMyNotes, onDelete, onClose };
 };
 
 const openEditor = (onClose: jest.Mock) => {
@@ -278,6 +280,7 @@ test('switching to another annotation resets the open editor and draft', () => {
                     onClose={jest.fn()}
                     onSaveNote={onSaveNote}
                     onShowInMyNotes={jest.fn()}
+                    onDelete={jest.fn()}
                 />,
             ),
         );
@@ -368,4 +371,19 @@ test('Show in My notes hands the annotation back', () => {
             .click(),
     );
     expect(onShowInMyNotes).toHaveBeenCalledWith(expect.objectContaining({ id: 8 }));
+});
+
+test('the bin deletes the highlight and closes its window, and is not there while somebody writes', () => {
+    const annotation: ReaderAnnotation = { ...readerAnnotation(9), annotation_type: 'highlight' };
+    const { onDelete, onClose } = renderPopover(annotation);
+    const bin = () => host.querySelector<HTMLButtonElement>('button[aria-label="Delete"]');
+    act(() => bin()!.click());
+    expect(onDelete).toHaveBeenCalledWith(9);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    act(() =>
+        [...host.querySelectorAll('button')]
+            .find((button) => button.textContent === 'Edit note')!
+            .click(),
+    );
+    expect(bin()).toBeNull();
 });
