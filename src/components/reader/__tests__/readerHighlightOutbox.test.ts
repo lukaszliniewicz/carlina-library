@@ -300,6 +300,14 @@ test('the same passage is the same place, or the same boxes on the same page', (
     expect(isSamePassage(page, inRuns)).toBe(true);
     expect(isSamePassage(inRuns, page)).toBe(true);
     expect(isSamePassage(moved({ width: 0.12 }), inRuns)).toBe(false);
+    // Two cells of a table, and the same two with the one between them, which the file holds last.
+    const cell = (x: number, width = 0.1) => ({ page: 3, x, y: 0.2, width, height: 0.02 });
+    expect(
+        isSamePassage(
+            { ...page, highlight_rects: [cell(0.1), cell(0.7)] },
+            { ...page, highlight_rects: [cell(0.1), cell(0.7), cell(0.4, 0.002)] },
+        ),
+    ).toBe(false);
     // Two figures side by side on a very wide sheet.
     const figure = moved({ x: 0.1188, width: 0.0024 });
     expect(isSamePassage(figure, moved({ x: 0.1223, width: 0.0024 }))).toBe(false);
