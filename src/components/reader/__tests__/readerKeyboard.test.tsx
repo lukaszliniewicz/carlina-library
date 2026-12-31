@@ -195,7 +195,13 @@ it('Escape lets go of what is left on the page only when nobody else had a use f
         window.addEventListener('keydown', search);
         expect(press('button')).toBe(1);
         window.removeEventListener('keydown', search);
+        // Nothing is left to let go of by the time it would be asked.
+        host.querySelector('button')?.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        );
         act(() => root.render(<Page enabled={false} />));
+        jest.runAllTimers();
+        expect(run).toHaveBeenCalledTimes(1);
         expect(press('button')).toBe(1);
     } finally {
         jest.useRealTimers();

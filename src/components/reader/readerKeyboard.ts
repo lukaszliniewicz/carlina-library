@@ -103,6 +103,7 @@ export function useReaderEscape(run: () => void, enabled: boolean) {
     latest.current = run;
     useEffect(() => {
         if (!enabled) return undefined;
+        let asking = 0;
         const pressed = (event: KeyboardEvent) => {
             if (
                 event.key !== 'Escape' ||
@@ -113,11 +114,15 @@ export function useReaderEscape(run: () => void, enabled: boolean) {
             )
                 return;
             // The others listen in many places. By then all of them have been asked.
-            window.setTimeout(() => {
+            window.clearTimeout(asking);
+            asking = window.setTimeout(() => {
                 if (!event.defaultPrevented) latest.current();
             });
         };
         window.addEventListener('keydown', pressed, true);
-        return () => window.removeEventListener('keydown', pressed, true);
+        return () => {
+            window.clearTimeout(asking);
+            window.removeEventListener('keydown', pressed, true);
+        };
     }, [enabled]);
 }
