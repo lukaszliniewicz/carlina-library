@@ -108,7 +108,7 @@ try {
             `Bottom reading bar fits at ${width}px`,
         );
         // The five bar actions, by their words.
-        for (const name of ['Contents', 'Search', 'Bookmark', 'Note', 'Display'])
+        for (const name of ['Contents', 'Search', 'Bookmark', 'Marker', 'Display'])
             await page
                 .getByRole('navigation', { name: 'Reader controls', exact: true })
                 .getByRole('button', { name, exact: true })
@@ -118,6 +118,8 @@ try {
     await page.locator('[data-free-library-reader-shell]').press('Shift');
     await more.click();
     await moreSheet.waitFor();
+    // The marker has the note's place in the bar.
+    await moreRow('Add a note here').waitFor();
     await page.screenshot({ path: '.cache/reader-mobile/menu.png' });
     // The phone's More sheet has no full-screen row; the F key does it.
     await page.keyboard.press('Escape');
