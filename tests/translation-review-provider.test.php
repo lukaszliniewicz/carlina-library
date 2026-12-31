@@ -3220,12 +3220,12 @@ $cli_run = static function ( callable $call ): string {
 
 review_person( false, 7 );
 $grant_out = $cli_run( static function () use ( $cli ): void {
-	$cli->grant( array( '21' ), array( 'language' => 'pl', 'role' => 'reviewer', 'collection' => 'collection.55', 'expires' => '2026-12-31', 'note' => 'Shelf help.' ) );
+	$cli->grant( array( '21' ), array( 'language' => 'pl', 'role' => 'reviewer', 'collection' => 'collection.55', 'expires' => '2099-12-31', 'note' => 'Shelf help.' ) );
 } );
 $grant_decoded = json_decode( $grant_out, true );
 review_assert( is_array( $grant_decoded ) && 'reviewer' === ( $grant_decoded['grant']['role'] ?? null ), 'the CLI grants a reviewer.' );
 review_assert( array( 'owner' => 'library', 'refs' => array( 'collection.55' ) ) === ( $grant_decoded['grant']['scope'] ?? null ), 'the CLI collection scope names the collection ref.' );
-review_assert( '2026-12-31T22:59:59Z' === ( $grant_decoded['grant']['expires_at'] ?? null ), 'the CLI expires at the end of the named day in the site zone.' );
+review_assert( '2099-12-31T22:59:59Z' === ( $grant_decoded['grant']['expires_at'] ?? null ), 'the CLI expires at the end of the named day in the site zone.' );
 review_assert( 'agent' === ( $grant_decoded['grant']['granted_via'] ?? null ), 'a command-line grant is through an agent.' );
 $grant_id = (string) ( $grant_decoded['grant']['id'] ?? '' );
 
