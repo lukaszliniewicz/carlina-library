@@ -118,3 +118,24 @@ test('manual controls hide and reveal the bars for an overlay reader', async () 
     expect(current.isMobileImmersive).toBe(false);
     expect(localStorage.getItem('free-library-reader-hide-controls-v1')).toBe('off');
 });
+
+test('the bars stay while the keyboard is on the marker’s line in them', async () => {
+    jest.useFakeTimers();
+    try {
+        await render(true, true);
+        const strip = document.createElement('div');
+        strip.setAttribute('data-reader-marker-strip', '');
+        const button = document.createElement('button');
+        strip.append(button);
+        current.readerShellRef.current?.append(strip);
+        button.focus();
+        act(() => current.showReaderControls());
+        act(() => jest.advanceTimersByTime(9_000));
+        expect(current.readerControlsVisible).toBe(true);
+        button.blur();
+        act(() => jest.advanceTimersByTime(4_300));
+        expect(current.readerControlsVisible).toBe(false);
+    } finally {
+        jest.useRealTimers();
+    }
+});

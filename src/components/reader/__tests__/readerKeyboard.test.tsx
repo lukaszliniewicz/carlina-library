@@ -6,6 +6,7 @@ import {
     READER_ACTION_SHORTCUT_EVENT,
     readerActionKey,
     useReaderActionKeys,
+    useReaderEscape,
 } from '../readerKeyboard';
 import { saveReaderSingleKeys } from '../readerPreferences';
 import { ReaderShortcutsDialog } from '../ReaderShortcutsDialog';
@@ -165,4 +166,44 @@ it('lists the keys of a format and lets one do without the single ones', () => {
     act(() => host.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click());
     expect(keys()).toEqual(['←', '→', 'Ctrl', 'F', 'Esc']);
     expect(pressed('d')).toBe('');
+});
+
+it('Escape lets go of what is left on the page only when nobody else had a use for it', () => {
+    jest.useFakeTimers();
+    const run = jest.fn();
+    const Page = ({ enabled }: { enabled: boolean }) => {
+        useReaderEscape(run, enabled);
+        return (
+            <div>
+                <button>Marker</button>
+                <input />
+            </div>
+        );
+    };
+    const press = (at: string) => {
+        host.querySelector(at)?.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        );
+        jest.runAllTimers();
+        return run.mock.calls.length;
+    };
+    try {
+        act(() => root.render(<Page enabled />));
+        expect(press('button')).toBe(1);
+        expect(press('input')).toBe(1);
+        const search = (event: Event) => event.preventDefault();
+        window.addEventListener('keydown', search);
+        expect(press('button')).toBe(1);
+        window.removeEventListener('keydown', search);
+        // Nothing is left to let go of by the time it would be asked.
+        host.querySelector('button')?.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        );
+        act(() => root.render(<Page enabled={false} />));
+        jest.runAllTimers();
+        expect(run).toHaveBeenCalledTimes(1);
+        expect(press('button')).toBe(1);
+    } finally {
+        jest.useRealTimers();
+    }
 });

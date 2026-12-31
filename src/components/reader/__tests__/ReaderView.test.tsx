@@ -4,6 +4,9 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { readerAnnotation } from '../__fixtures__/readerState';
 import ReaderView from '../ReaderView';
 import type { ReaderAnnotation } from '../readerAnnotations';
+import { takeMicrophone } from '../../../speech/speaking';
+import type { ReaderTextSelectionState } from '../readerSelection';
+import type { ReaderToastMessage } from '../../ui/ReaderToast';
 import type { ReaderLocationState } from '../readerNavigationTypes';
 
 jest.mock('../readerNoteField');
@@ -65,9 +68,21 @@ jest.mock('../ReaderPdfEngine', () => {
     };
     return { __esModule: true, default: Engine };
 });
+let mockMarker: unknown = null;
+let mockSelect: (selection: ReaderTextSelectionState) => void = () => undefined;
 jest.mock('../ReaderEpubEngine', () => ({
     __esModule: true,
-    default: () => null,
+    default: ({
+        marker,
+        onTextSelection,
+    }: {
+        marker: unknown;
+        onTextSelection: (selection: ReaderTextSelectionState) => void;
+    }) => {
+        mockMarker = marker;
+        mockSelect = onTextSelection;
+        return null;
+    },
 }));
 jest.mock('../ReaderWorkspaceSidebar', () => {
     const React = jest.requireActual<typeof import('react')>('react');
@@ -115,9 +130,9 @@ jest.mock('../BookSearch', () => {
             }),
     };
 });
-let mockToast: { stays?: boolean } | null = null;
+let mockToast: ReaderToastMessage | null = null;
 jest.mock('../../ui/ReaderToast', () => ({
-    ReaderToast: ({ toast }: { toast: { stays?: boolean } | null }) => {
+    ReaderToast: ({ toast }: { toast: ReaderToastMessage | null }) => {
         mockToast = toast;
         return null;
     },
@@ -421,6 +436,9 @@ test('a page turn or another highlight closes an open note, but not one that som
     await act(async () => mockTap(other));
     await act(async () => mockTap(annotation));
     await act(async () => button('Edit note')?.click());
+    // The keyboard of a phone comes up and moves the place, before a word is written.
+    await act(async () => mockMove({ ...at(6), user_initiated: false }));
+    expect(note()).not.toBeNull();
     const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
     await act(async () => {
         setter?.call(note(), 'Half a thought');
@@ -436,6 +454,15 @@ test('a page turn or another highlight closes an open note, but not one that som
     await act(async () => button('Discard')?.click());
     expect(note()).toBeNull();
     expect(document.body.textContent).toContain('Another.');
+    // Deleted from its window it is gone at once, and comes back without the window.
+    const bin = () => document.querySelector<HTMLButtonElement>('button[aria-label="Delete"]');
+    await act(async () => bin()?.click());
+    expect(bin()).toBeNull();
+    expect(mockToast?.message).toBe('Note deleted');
+    await act(async () => mockToast?.actions?.[0]?.onClick());
+    expect(bin()).toBeNull();
+    await act(async () => mockTap(other));
+    expect(bin()).not.toBeNull();
 });
 
 test('the offer waits for an answer until somebody reads on, and never again after that', async () => {
@@ -460,6 +487,81 @@ test('the offer waits for an answer until somebody reads on, and never again aft
     // Printed page labels that arrive late describe the same place once more.
     act(() => mockMove(at(4)));
     expect(mockToast?.stays).toBe(false);
+});
+
+test('in an EPUB the marker has the place of the note in the phone bar, and the H key turns it on and off', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (query: string) => ({
+            matches: query === '(max-width: 899px)',
+            media: query,
+            onchange: null,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+        }),
+    });
+    const { useReaderPayload } =
+        jest.requireMock<typeof import('../useReaderPayload')>('../useReaderPayload');
+    const payload = useReaderPayload({} as Parameters<typeof useReaderPayload>[0]).payload!;
+    const names = () =>
+        [...host.querySelectorAll('[data-reader-bottom-bar] .grid button')].map(
+            (button) => button.textContent,
+        );
+    await act(async () => root.render(<ReaderView />));
+    expect(names()).toEqual(['Contents', 'Search', 'Bookmark', 'Note', 'Display']);
+    payload.format = 'epub';
+    try {
+        act(() => root.unmount());
+        root = createRoot(host);
+        await act(async () => root.render(<ReaderView />));
+        expect(names()).toEqual(['Contents', 'Search', 'Bookmark', 'Marker', 'Display']);
+        const button = [...host.querySelectorAll('button')].find(
+            ({ textContent }) => textContent === 'Marker',
+        );
+        expect(button?.getAttribute('aria-pressed')).toBe('false');
+        expect(mockMarker).toBeNull();
+        await act(async () => button?.click());
+        expect(button?.getAttribute('aria-pressed')).toBe('true');
+        expect(mockMarker).not.toBeNull();
+        expect(host.querySelector('[data-reader-bottom-bar]')?.textContent).toContain(
+            'Draw a box over a passage',
+        );
+        await act(async () => {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true }));
+        });
+        expect(mockMarker).toBeNull();
+        await act(async () => button?.click());
+        expect(mockMarker).not.toBeNull();
+        await act(async () => {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            await new Promise((resolve) => setTimeout(resolve, 5));
+        });
+        expect(mockMarker).toBeNull();
+        // What somebody is saying for a selected passage is not text yet, and must not be lost.
+        const clearSelection = jest.fn();
+        await act(async () =>
+            mockSelect({
+                format: 'epub',
+                selected_text: 'A passage',
+                locator: { format: 'epub', cfi: 'epubcfi(/6/2!/4/2,/1:0,/1:9)' },
+                progress_percent: 0,
+                label: '',
+                key: 'passage',
+                clearSelection,
+            }),
+        );
+        const microphone = takeMicrophone();
+        microphone?.speaks();
+        await act(async () => button?.click());
+        expect(clearSelection).not.toHaveBeenCalled();
+        expect(mockMarker).toBeNull();
+        microphone?.giveBack();
+        await act(async () => button?.click());
+        expect(clearSelection).toHaveBeenCalledTimes(1);
+        expect(mockMarker).not.toBeNull();
+    } finally {
+        payload.format = 'pdf';
+    }
 });
 
 test('the phone bottom bar offers the engine page field with a full touch target', async () => {

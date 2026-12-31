@@ -196,9 +196,10 @@ test('current chapter installs interaction hooks and unload removes the exact na
     window.addEventListener('keydown', forwarded);
     doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     window.removeEventListener('keydown', forwarded);
+    // The reader stands in a shadow tree, which the event has to leave.
     expect(
         forwarded.mock.calls.some(
-            ([event]) => event instanceof KeyboardEvent && event.key === 'Escape',
+            ([event]) => event instanceof KeyboardEvent && event.key === 'Escape' && event.composed,
         ),
     ).toBe(true);
     act(() => {
@@ -653,4 +654,19 @@ test('a later jump to a saved note keeps that place through reflows until the re
             locator: expect.objectContaining({ cfi: 'epubcfi(/6/4!/4/1:0)' }),
         }),
     );
+});
+
+test('a tap on a saved highlight opens it once, with the click', async () => {
+    const select = jest.fn();
+    const app = await mount('', undefined, {
+        annotations: [savedNote(52, 'epubcfi(/6/4!/4/2,/1:0,/1:5)')],
+        onAnnotationSelect: select,
+    });
+    const tapped = app.rendition.annotations.highlight.mock.calls.at(-1)?.[2] as (
+        event: Event,
+    ) => void;
+    tapped(new Event('touchstart'));
+    expect(select).not.toHaveBeenCalled();
+    tapped(new MouseEvent('click'));
+    expect(select).toHaveBeenCalledTimes(1);
 });

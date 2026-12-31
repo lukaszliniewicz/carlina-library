@@ -62,7 +62,7 @@ export const ReaderShortcutsDialog = ({
                   { keys: [mod, '0'], label: __('Reset zoom', 'free-library') },
               ]
             : []),
-        { keys: ['Esc'], label: __('Close a panel or menu', 'free-library') },
+        { keys: ['Esc'], label: __('Close a panel, or clear a selection', 'free-library') },
     ];
     const single: Row[] = [
         { keys: ['D'], label: __('Display: theme, page and text', 'free-library') },
@@ -82,7 +82,12 @@ export const ReaderShortcutsDialog = ({
         { keys: ['/'], label: __('Search the book', 'free-library') },
         { keys: ['B'], label: __('Bookmark this place', 'free-library') },
         { keys: ['N'], label: __('Add a note here', 'free-library') },
-        { keys: ['H'], label: __('Highlight the selected text', 'free-library') },
+        {
+            keys: ['H'],
+            label: pdf
+                ? __('Highlight the selected text', 'free-library')
+                : __('Highlight the selected text, or turn the marker on or off', 'free-library'),
+        },
         { keys: ['?'], label: __('This list', 'free-library') },
     ];
     return (

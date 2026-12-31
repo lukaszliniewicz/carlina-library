@@ -12859,10 +12859,6 @@ msgstr "ここにノートを追加"
 msgid "Show or hide the side panel"
 msgstr "サイドパネルの表示/非表示"
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:44
-msgid "Close a panel or menu"
-msgstr "パネルまたはメニューを閉じる"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:45
 msgid "This list"
 msgstr "この一覧"
@@ -26403,3 +26399,63 @@ msgstr "同意して送信"
 #: free-library/includes/services/class-free-library-speech-service.php:531
 msgid "The speech service had an error."
 msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:20
+msgid "Highlighted"
+msgstr "ハイライトしました"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:31
+#: src/components/reader/useReaderMarker.ts:110
+msgid "Could not remove the highlight."
+msgstr "ハイライトを削除できませんでした。"
+
+#. translators: %d: number of highlights that wait for a connection.
+#: src/components/reader/ReaderMarkerStrip.tsx:41
+#, js-format
+msgid "%d highlight is not saved yet"
+msgid_plural "%d highlights are not saved yet"
+msgstr[0] "%d件のハイライトはまだ保存されていません"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:53
+msgid "Already highlighted"
+msgstr "すでにハイライトされています"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:55
+msgid "This page is still loading"
+msgstr "このページはまだ読み込み中です"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:56
+msgid "There is no text in this box"
+msgstr "この枠の中に文字がありません"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:57
+msgid "Draw a box over a passage"
+msgstr "文章の上に枠を描いてください"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:92
+msgid "Turn the marker off"
+msgstr "マーカーをオフにする"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:89
+msgid "Highlight the selected text, or turn the marker on or off"
+msgstr "選択したテキストをハイライト、またはマーカーのオン・オフ"
+
+#: src/components/reader/ReaderView.tsx:1104
+msgid "Log in to save highlights"
+msgstr "ログインしてハイライトを保存"
+
+#: src/components/reader/ReaderView.tsx:1106
+msgid "Turn the marker off (H)"
+msgstr "マーカーをオフにする (H)"
+
+#: src/components/reader/ReaderView.tsx:1107
+msgid "Marker: draw a box over a passage to highlight it (H)"
+msgstr "マーカー：文章の上に枠を描くとハイライトします (H)"
+
+#: src/components/reader/ReaderView.tsx:1119
+msgid "Marker"
+msgstr "マーカー"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:65
+msgid "Close a panel, or clear a selection"
+msgstr "パネルを閉じる、または選択を解除"

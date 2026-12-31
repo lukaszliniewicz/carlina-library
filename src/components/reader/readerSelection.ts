@@ -86,5 +86,14 @@ export const getSelectionBoundsFromValues = (
     };
 };
 
+/** A selection made from words, without anything being selected in the page. */
+export const wordsToText = (
+    words: ReadonlyArray<{ text: string; joinsPrevious: boolean }>,
+): string =>
+    words
+        .map(({ text, joinsPrevious }, index) => (index && !joinsPrevious ? ` ${text}` : text))
+        .join('')
+        .replace(/\u00ad/g, '');
+
 export const getSelectionKey = (selectedText: string, locator: unknown) =>
     `${getLocatorKey(locator)}:${selectedText.trim().slice(0, 80)}`;

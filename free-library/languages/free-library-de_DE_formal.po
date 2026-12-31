@@ -12893,10 +12893,6 @@ msgstr "Notiz hier hinzufügen"
 msgid "Show or hide the side panel"
 msgstr "Seitenleiste ein- oder ausblenden"
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:44
-msgid "Close a panel or menu"
-msgstr "Bereich oder Menü schließen"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:45
 msgid "This list"
 msgstr "Diese Liste"
@@ -26579,3 +26575,64 @@ msgstr "Zustimmen und senden"
 #: free-library/includes/services/class-free-library-speech-service.php:531
 msgid "The speech service had an error."
 msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:20
+msgid "Highlighted"
+msgstr "Hervorgehoben"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:31
+#: src/components/reader/useReaderMarker.ts:110
+msgid "Could not remove the highlight."
+msgstr "Die Hervorhebung konnte nicht entfernt werden."
+
+#. translators: %d: number of highlights that wait for a connection.
+#: src/components/reader/ReaderMarkerStrip.tsx:41
+#, js-format
+msgid "%d highlight is not saved yet"
+msgid_plural "%d highlights are not saved yet"
+msgstr[0] "%d Hervorhebung ist noch nicht gespeichert"
+msgstr[1] "%d Hervorhebungen sind noch nicht gespeichert"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:53
+msgid "Already highlighted"
+msgstr "Bereits hervorgehoben"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:55
+msgid "This page is still loading"
+msgstr "Diese Seite lädt noch"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:56
+msgid "There is no text in this box"
+msgstr "In diesem Rahmen steht kein Text"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:57
+msgid "Draw a box over a passage"
+msgstr "Rahmen über eine Textstelle ziehen"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:92
+msgid "Turn the marker off"
+msgstr "Marker ausschalten"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:89
+msgid "Highlight the selected text, or turn the marker on or off"
+msgstr "Markierten Text hervorheben oder den Marker ein- oder ausschalten"
+
+#: src/components/reader/ReaderView.tsx:1104
+msgid "Log in to save highlights"
+msgstr "Anmelden, um Hervorhebungen zu speichern"
+
+#: src/components/reader/ReaderView.tsx:1106
+msgid "Turn the marker off (H)"
+msgstr "Marker ausschalten (H)"
+
+#: src/components/reader/ReaderView.tsx:1107
+msgid "Marker: draw a box over a passage to highlight it (H)"
+msgstr "Marker: Rahmen über eine Textstelle ziehen, um sie hervorzuheben (H)"
+
+#: src/components/reader/ReaderView.tsx:1119
+msgid "Marker"
+msgstr "Marker"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:65
+msgid "Close a panel, or clear a selection"
+msgstr "Bereich schließen oder Auswahl aufheben"

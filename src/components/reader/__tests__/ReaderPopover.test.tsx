@@ -282,3 +282,81 @@ test('a reader toast stays interactive behind a modal sheet while the trap holds
     act(() => retryButton.click());
     expect(retry).toHaveBeenCalledTimes(1);
 });
+
+test('a highlight that is drawn anew is pointed at again', () => {
+    mockBox(300, 100);
+    anchor.getBoundingClientRect = () => rect(350, 100, 40, 20);
+    const again = document.createElement('button');
+    again.getBoundingClientRect = () => rect(350, 200, 40, 20);
+    document.body.append(again);
+    const stage = stageWithBounds();
+    act(() =>
+        root.render(
+            <ReaderPopover
+                title="Highlight"
+                onClose={jest.fn()}
+                anchor={anchor}
+                findAnchor={() => again}
+                stageRef={stage}
+            >
+                <p>Words</p>
+            </ReaderPopover>,
+        ),
+    );
+    const panel = host.querySelector<HTMLElement>('[data-reader-popover]')!;
+    expect(Number.parseFloat(panel.style.top)).toBe(130);
+    anchor.remove();
+    act(() => window.dispatchEvent(new Event('resize')));
+    expect(Number.parseFloat(panel.style.top)).toBe(230);
+    again.remove();
+});
+
+/** A phone's keyboard lies over the page: only the visual viewport gets smaller. */
+const withKeyboard = (height: number, run: (rise: () => void) => void) => {
+    const view = Object.assign(new EventTarget(), { offsetTop: 0, height: 600 });
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: view });
+    try {
+        run(() => {
+            view.height = height;
+            act(() => void view.dispatchEvent(new Event('resize')));
+        });
+    } finally {
+        Reflect.deleteProperty(window, 'visualViewport');
+    }
+};
+
+test('on a phone, whoever writes gets all the room above the keyboard', () => {
+    setCompact(true);
+    jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+        rect(0, 0, 390, 600),
+    );
+    const show = (isWriting: boolean) =>
+        act(() =>
+            root.render(
+                <ReaderPopover title="Note" onClose={jest.fn()} isWriting={isWriting}>
+                    <p>Words</p>
+                </ReaderPopover>,
+            ),
+        );
+    withKeyboard(280, (rise) => {
+        show(true);
+        const panel = host.querySelector<HTMLElement>('[data-reader-popover]')!;
+        expect([panel.style.bottom, panel.style.height]).toEqual(['0px', '600px']);
+        rise();
+        expect([panel.style.bottom, panel.style.height]).toEqual(['320px', '280px']);
+        show(false);
+        expect([panel.style.bottom, panel.style.height]).toEqual(['', '']);
+    });
+    jest.restoreAllMocks();
+});
+
+test('on a tablet the popover stays above the keyboard', () => {
+    mockBox(300, 100);
+    anchor.getBoundingClientRect = () => rect(350, 450, 40, 20);
+    withKeyboard(300, (rise) => {
+        const panel = renderAnchored(jest.fn(), stageWithBounds());
+        expect(Number.parseFloat(panel.style.top)).toBe(480);
+        rise();
+        expect(Number.parseFloat(panel.style.top)).toBe(192);
+    });
+});

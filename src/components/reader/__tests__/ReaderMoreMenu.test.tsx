@@ -109,6 +109,19 @@ test('reads related editions once per item, also while the menu is closed', asyn
     expect(readMock).toHaveBeenCalledTimes(1);
 });
 
+test('a note on this page stands here where the bar has no room for it', async () => {
+    readMock.mockResolvedValue(editionDescriptor());
+    const onNote = jest.fn();
+    const fns = await render({ onNote });
+    await act(async () => row('Add a note here')?.click());
+    expect(onNote).toHaveBeenCalledTimes(1);
+    expect(fns.onClose).toHaveBeenCalledTimes(1);
+    await render({ onNote, noteDisabled: true }, fns);
+    expect(row('Add a note here')).toHaveProperty('disabled', true);
+    await render({ onNote: undefined }, fns);
+    expect(row('Add a note here')).toBeUndefined();
+});
+
 test('the editions row closes the menu, opens a linked dialog and Escape closes it', async () => {
     readMock.mockResolvedValue(editionDescriptor());
     const fns = await render();

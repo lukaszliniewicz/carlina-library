@@ -861,6 +861,7 @@ export function useReaderAnnotationActions({
         handleUpdateBookmarkCitation,
         handleUpdateBookmarkTags,
         handleCreateSelectionAnnotation,
+        forgetAnnotation,
         toast,
         dismissToast,
         resetToast,

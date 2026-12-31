@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals';
-import { hitsSavedEpubHighlight, mapEpubTocEntries } from '../readerEpubNavigation';
+import { mapEpubTocEntries, savedEpubHighlightAt } from '../readerEpubNavigation';
 
 test('canonical SDK navigation preserves hierarchy, generated IDs and trimmed labels/hrefs', () => {
     expect(
@@ -114,9 +114,9 @@ test('a point on a saved highlight line is found among the marks epub.js draws',
     place(first, new DOMRect(20, 100, 200, 20));
     place(second, new DOMRect(20, 124, 80, 20));
     place(other, new DOMRect(0, 300, 300, 20));
-    expect(hitsSavedEpubHighlight(surface, 150, 110)).toBe(true);
-    expect(hitsSavedEpubHighlight(surface, 60, 130)).toBe(true);
+    expect(savedEpubHighlightAt(surface, 150, 110)).not.toBeNull();
+    expect(savedEpubHighlightAt(surface, 60, 130)).not.toBeNull();
     // Beside the shorter second line, and on a mark that is not a saved highlight.
-    expect(hitsSavedEpubHighlight(surface, 150, 130)).toBe(false);
-    expect(hitsSavedEpubHighlight(surface, 150, 310)).toBe(false);
+    expect(savedEpubHighlightAt(surface, 150, 130)).toBeNull();
+    expect(savedEpubHighlightAt(surface, 150, 310)).toBeNull();
 });

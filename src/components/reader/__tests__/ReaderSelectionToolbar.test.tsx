@@ -181,3 +181,28 @@ test('docked passage actions follow the visible top when the visual viewport mov
         app.destroy();
     }
 });
+
+test('Escape and the button let go of the words; a press elsewhere leaves that to the browser', () => {
+    const clearSelection = jest.fn();
+    const app = mount(false);
+    try {
+        app.rerender({ selection: { ...app.props.selection!, clearSelection } });
+        act(() => {
+            document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        });
+        expect(app.onClose).toHaveBeenCalledTimes(1);
+        // The page has to find the selection still there, or this press would turn it.
+        expect(clearSelection).not.toHaveBeenCalled();
+        act(() => {
+            app.shell.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+            );
+        });
+        expect(clearSelection).toHaveBeenCalledTimes(1);
+        act(() => app.host.querySelector<HTMLButtonElement>('[title="Clear selection"]')!.click());
+        expect(clearSelection).toHaveBeenCalledTimes(2);
+        expect(app.onClose).toHaveBeenCalledTimes(3);
+    } finally {
+        app.destroy();
+    }
+});

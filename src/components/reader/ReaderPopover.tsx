@@ -12,6 +12,10 @@ interface ReaderPopoverProps {
     children: ReactNode;
     /** Element the popover points at; also receives focus back on close. */
     anchor?: HTMLElement | null;
+    /** Where to point when that element has been drawn anew, or never was known. */
+    findAnchor?: () => HTMLElement | null;
+    /** Somebody writes in it: on a phone it takes all the room that the keyboard leaves. */
+    isWriting?: boolean;
     /** Element the popover is clamped inside (the reader stage). */
     stageRef?: RefObject<HTMLElement | null>;
 }
@@ -42,6 +46,14 @@ const viewportRectOf = (element: HTMLElement) => {
     return { left, top, width: rect.width, height: rect.height };
 };
 
+/** The part of a place on the page that is in sight, above a phone's keyboard. */
+const visiblePart = ({ top, bottom }: { top: number; bottom: number }) => {
+    const view = window.visualViewport;
+    if (!view) return { top, bottom };
+    const from = Math.max(top, view.offsetTop);
+    return { top: from, bottom: Math.max(from, Math.min(bottom, view.offsetTop + view.height)) };
+};
+
 const clamp = (value: number, min: number, max: number) =>
     Math.min(Math.max(value, min), Math.max(min, max));
 
@@ -55,8 +67,12 @@ export const ReaderPopover = ({
     onClose,
     children,
     anchor,
+    findAnchor,
+    isWriting = false,
     stageRef,
 }: ReaderPopoverProps) => {
+    const latestFindAnchor = useRef(findAnchor);
+    latestFindAnchor.current = findAnchor;
     const sheet = useCompactReaderScreen();
     const titleId = useId();
     const panelRef = useRef<HTMLDivElement | null>(null);
@@ -143,7 +159,31 @@ export const ReaderPopover = ({
         };
     }, [sheet]);
 
-    // Position the popover from the anchor's rect, clamped inside the stage.
+    // Most phones lay the keyboard over the page and tell only the visual viewport.
+    useLayoutEffect(() => {
+        const panel = panelRef.current;
+        const wrap = wrapRef.current;
+        if (!sheet || !isWriting || !panel || !wrap) return undefined;
+        const fit = () => {
+            const { top, bottom } = visiblePart(wrap.getBoundingClientRect());
+            panel.style.bottom = `${wrap.getBoundingClientRect().bottom - bottom}px`;
+            panel.style.height = `${Math.max(1, bottom - top)}px`;
+        };
+        fit();
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+        observer?.observe(wrap);
+        window.visualViewport?.addEventListener('resize', fit);
+        window.visualViewport?.addEventListener('scroll', fit);
+        return () => {
+            observer?.disconnect();
+            window.visualViewport?.removeEventListener('resize', fit);
+            window.visualViewport?.removeEventListener('scroll', fit);
+            panel.style.bottom = '';
+            panel.style.height = '';
+        };
+    }, [sheet, isWriting]);
+
+    // Position the popover from the anchor's rect, clamped inside the visible part of the stage.
     useLayoutEffect(() => {
         if (sheet) return;
         const panel = panelRef.current;
@@ -151,15 +191,14 @@ export const ReaderPopover = ({
         const parent = panel.offsetParent ?? panel.parentElement;
         if (!parent || !(parent instanceof HTMLElement)) return;
         const parentRect = parent.getBoundingClientRect();
-        const stageRect = stageRef?.current?.getBoundingClientRect();
-        const bounds = stageRect
-            ? {
-                  left: stageRect.left - parentRect.left,
-                  top: stageRect.top - parentRect.top,
-                  width: stageRect.width,
-                  height: stageRect.height,
-              }
-            : { left: 0, top: 0, width: parentRect.width, height: parentRect.height };
+        const stageRect = stageRef?.current?.getBoundingClientRect() ?? parentRect;
+        const visible = visiblePart(stageRect);
+        const bounds = {
+            left: stageRect.left - parentRect.left,
+            top: visible.top - parentRect.top,
+            width: stageRect.width,
+            height: visible.bottom - visible.top,
+        };
         const width = Math.min(352, Math.max(0, bounds.width - 16));
         const maxHeight = Math.max(0, bounds.height - 16);
         panel.style.width = `${width}px`;
@@ -168,7 +207,8 @@ export const ReaderPopover = ({
         const popHeight = panel.offsetHeight;
         const margin = 8;
         const gap = 10;
-        if (!anchor || !anchor.isConnected) {
+        const target = anchor?.isConnected ? anchor : latestFindAnchor.current?.();
+        if (!target) {
             setPosition({
                 left:
                     bounds.left +
@@ -181,7 +221,7 @@ export const ReaderPopover = ({
             });
             return;
         }
-        const anchorRect = viewportRectOf(anchor);
+        const anchorRect = viewportRectOf(target);
         const anchorLeft = anchorRect.left - parentRect.left;
         const anchorTop = anchorRect.top - parentRect.top;
         const anchorCenterX = anchorLeft + anchorRect.width / 2;
@@ -261,7 +301,11 @@ export const ReaderPopover = ({
     );
 
     const body = (
-        <div className="fl-reader-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3">{children}</div>
+        <div
+            className={`fl-reader-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3 ${sheet && isWriting ? 'flex flex-col' : ''}`}
+        >
+            {children}
+        </div>
     );
 
     if (sheet) {
@@ -282,12 +326,14 @@ export const ReaderPopover = ({
                     tabIndex={-1}
                     data-reader-overlay-sheet=""
                     data-reader-popover=""
-                    className="absolute inset-x-0 bottom-0 flex max-h-[85%] flex-col rounded-t-2xl border-t fl-border-border fl-bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none"
+                    className={`absolute inset-x-0 bottom-0 flex flex-col fl-border-border fl-bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none ${isWriting ? 'pt-[max(0.25rem,env(safe-area-inset-top))]' : 'max-h-[85%] rounded-t-2xl border-t'}`}
                 >
-                    <span
-                        aria-hidden="true"
-                        className="mx-auto mb-1 mt-2 block h-1 w-10 shrink-0 rounded-full fl-bg-sunken"
-                    />
+                    {!isWriting && (
+                        <span
+                            aria-hidden="true"
+                            className="mx-auto mb-1 mt-2 block h-1 w-10 shrink-0 rounded-full fl-bg-sunken"
+                        />
+                    )}
                     {heading}
                     {body}
                 </div>

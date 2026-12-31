@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "de_DE_formal",
-  "po_sha256": "f6459bc4cfcbc031f67fd798d2ff43f3c4ff27702d6ebf45a52cfa82bc9154be",
+  "po_sha256": "a05b5c6e36ad66f67b8845bf2193acee4520c60ec0a44db8bc9fb392be37250b",
   "nplurals": 2,
   "entries": [
     {
@@ -4011,6 +4011,20 @@
       ]
     },
     {
+      "id": "118228820d",
+      "msgctxt": null,
+      "msgid": "Could not remove the highlight.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx",
+        "src/components/reader/useReaderMarker.ts"
+      ],
+      "flags": [],
+      "msgstr": "Die Hervorhebung konnte nicht entfernt werden.",
+      "msgstr_plural": null
+    },
+    {
       "id": "1188425b37",
       "msgctxt": "translation review",
       "msgid": "Show the picture",
@@ -4649,6 +4663,19 @@
       ],
       "flags": [],
       "msgstr": "Größerer Text",
+      "msgstr_plural": null
+    },
+    {
+      "id": "13ce08699c",
+      "msgctxt": null,
+      "msgid": "Marker",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Marker",
       "msgstr_plural": null
     },
     {
@@ -18298,6 +18325,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5049f43e9a",
+      "msgctxt": null,
+      "msgid": "There is no text in this box",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "In diesem Rahmen steht kein Text",
+      "msgstr_plural": null
+    },
+    {
       "id": "504bcd33b6",
       "msgctxt": null,
       "msgid": "The Google authorization expiry is invalid.",
@@ -22081,6 +22121,26 @@
       "flags": [],
       "msgstr": "Die Freigabe des Eintrags konnte nicht aktualisiert werden.",
       "msgstr_plural": null
+    },
+    {
+      "id": "61e32b545e",
+      "msgctxt": null,
+      "msgid": "%d highlight is not saved yet",
+      "msgid_plural": "%d highlights are not saved yet",
+      "comments": [
+        "translators: %d: number of highlights that wait for a connection."
+      ],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d Hervorhebung ist noch nicht gespeichert",
+        "%d Hervorhebungen sind noch nicht gespeichert"
+      ]
     },
     {
       "id": "61e38a75fe",
@@ -28871,6 +28931,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7e82eaeeee",
+      "msgctxt": null,
+      "msgid": "Turn the marker off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Marker ausschalten",
+      "msgstr_plural": null
+    },
+    {
       "id": "7e8cd2056d",
       "msgctxt": null,
       "msgid": "Title",
@@ -29185,6 +29258,19 @@
       ],
       "flags": [],
       "msgstr": "Über diesen Vorschlag wurde bereits entschieden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7facc4f520",
+      "msgctxt": null,
+      "msgid": "Already highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bereits hervorgehoben",
       "msgstr_plural": null
     },
     {
@@ -30380,6 +30466,19 @@
       ],
       "flags": [],
       "msgstr": "Ausgaben mit gleicher Nummer",
+      "msgstr_plural": null
+    },
+    {
+      "id": "857cd56f99",
+      "msgctxt": null,
+      "msgid": "Log in to save highlights",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Anmelden, um Hervorhebungen zu speichern",
       "msgstr_plural": null
     },
     {
@@ -32226,6 +32325,19 @@
       ],
       "flags": [],
       "msgstr": "Das hochgeladene PDF enthält keine PDF-Daten.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8d95301cb8",
+      "msgctxt": null,
+      "msgid": "Turn the marker off (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Marker ausschalten (H)",
       "msgstr_plural": null
     },
     {
@@ -35932,6 +36044,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9e29d47d4d",
+      "msgctxt": null,
+      "msgid": "This page is still loading",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Diese Seite lädt noch",
+      "msgstr_plural": null
+    },
+    {
       "id": "9e410a5060",
       "msgctxt": null,
       "msgid": "File version not found.",
@@ -37370,6 +37495,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a41cb6425e",
+      "msgctxt": null,
+      "msgid": "Draw a box over a passage",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Rahmen über eine Textstelle ziehen",
+      "msgstr_plural": null
+    },
+    {
       "id": "a424e33d90",
       "msgctxt": null,
       "msgid": "Locked",
@@ -38043,19 +38181,6 @@
       ],
       "flags": [],
       "msgstr": "Nicht gespeicherte Änderungen",
-      "msgstr_plural": null
-    },
-    {
-      "id": "a7133a5e6e",
-      "msgctxt": null,
-      "msgid": "Close a panel or menu",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderShortcutsDialog.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Bereich oder Menü schließen",
       "msgstr_plural": null
     },
     {
@@ -45953,6 +46078,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "cbb9771cea",
+      "msgctxt": null,
+      "msgid": "Highlight the selected text, or turn the marker on or off",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Markierten Text hervorheben oder den Marker ein- oder ausschalten",
+      "msgstr_plural": null
+    },
+    {
       "id": "cbba13b581",
       "msgctxt": null,
       "msgid": "AI-Assisted Import",
@@ -49292,6 +49430,19 @@
       ],
       "flags": [],
       "msgstr": "Vom Benutzer angegebener Grund für die Empfehlung dieses Eintrags.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d9e58c38d9",
+      "msgctxt": null,
+      "msgid": "Marker: draw a box over a passage to highlight it (H)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Marker: Rahmen über eine Textstelle ziehen, um sie hervorzuheben (H)",
       "msgstr_plural": null
     },
     {
@@ -53776,6 +53927,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ef239a2e25",
+      "msgctxt": null,
+      "msgid": "Close a panel, or clear a selection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bereich schließen oder Auswahl aufheben",
+      "msgstr_plural": null
+    },
+    {
       "id": "ef29d7e711",
       "msgctxt": null,
       "msgid": "%d minute",
@@ -54019,6 +54183,19 @@
       ],
       "flags": [],
       "msgstr": "Link kopiert.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f00cee7c29",
+      "msgctxt": null,
+      "msgid": "Highlighted",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Hervorgehoben",
       "msgstr_plural": null
     },
     {

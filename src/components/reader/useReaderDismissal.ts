@@ -323,7 +323,7 @@ const focusIfConnected = (target: HTMLElement | null | undefined): void => {
  */
 export const useReaderDismissal = (
     ref: RefObject<HTMLElement | null>,
-    onDismiss: () => void,
+    onDismiss: (by: 'press' | 'escape') => void,
     enabled = true,
     options?: UseReaderDismissalOptions,
 ): void => {
@@ -370,7 +370,7 @@ export const useReaderDismissal = (
         const onPointerDown = (event: Event) => {
             // Preserve propagation and defaults: observe only.
             if (isPointerInside(event, guarded())) return;
-            latestDismiss.current();
+            latestDismiss.current('press');
         };
 
         const onKeyDown = (event: KeyboardEvent) => {
@@ -378,7 +378,7 @@ export const useReaderDismissal = (
             if (!isInside(event, scoped())) return;
             event.preventDefault();
             event.stopPropagation();
-            latestDismiss.current();
+            latestDismiss.current('escape');
             const restore = latestOptions.current?.restoreFocusTo;
             if (restore !== undefined && restore !== null) {
                 focusIfConnected(

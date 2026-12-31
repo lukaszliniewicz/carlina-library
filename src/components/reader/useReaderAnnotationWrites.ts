@@ -1,9 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { shareTokenHeaders } from '../../hooks/useShareToken';
-import { readReadingAnnotation } from '../../services/readingRecords';
 import { isReaderProgressSessionCurrent } from './readerProgress';
-import type { ReaderAnnotation } from './readerAnnotations';
+import { admitReaderAnnotation, type ReaderAnnotation } from './readerAnnotations';
 import type { ReaderPayload } from './readerPayload';
 import type { ReaderLoadOwner, readReaderSession } from './useReaderPayload';
 
@@ -103,18 +102,18 @@ export function useReaderAnnotationWrites({
                 expectedId?: number,
                 expectedType?: AnnotationType,
             ): ReaderAnnotation => {
-                const row = readReadingAnnotation(value);
+                const row = admitReaderAnnotation(value, {
+                    userId,
+                    itemId: item.id,
+                    versionId: version.id,
+                    format: expectedFormat,
+                });
                 if (
-                    row.user_id !== userId ||
-                    row.item_id !== item.id ||
-                    row.version_id !== version.id ||
-                    row.format !== expectedFormat ||
-                    (row.item !== undefined && row.item.id !== item.id) ||
                     (expectedId !== undefined && row.id !== expectedId) ||
                     (expectedType !== undefined && row.annotation_type !== expectedType)
                 )
                     throw invalid();
-                return { ...row, user_id: row.user_id, item_id: row.item_id };
+                return row;
             };
             if (mutation.method !== 'POST') {
                 readAnnotation(mutation.annotation);
