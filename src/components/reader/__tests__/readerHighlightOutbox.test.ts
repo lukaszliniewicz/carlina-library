@@ -274,11 +274,46 @@ test('nothing goes out in the name of somebody else', async () => {
 });
 
 test('the same passage is the same place, or the same boxes on the same page', () => {
-    const rects = [{ left: 1, top: 2, width: 3, height: 4 }];
+    const rects = [{ page: 3, x: 0.1, y: 0.2, width: 0.3, height: 0.02 }];
     expect(isSamePassage(words('/6/2').locator, words('/6/2').locator)).toBe(true);
     expect(isSamePassage(words('/6/2').locator, words('/6/4').locator)).toBe(false);
     const page = { format: 'pdf', page: 3, highlight_rects: rects };
     expect(isSamePassage(page, { ...page })).toBe(true);
-    expect(isSamePassage(page, { ...page, page: 4 })).toBe(false);
+    const moved = (by: Partial<(typeof rects)[number]>) => ({
+        ...page,
+        highlight_rects: rects.map((rect) => ({ ...rect, ...by })),
+    });
+    expect(isSamePassage(page, moved({ page: 4 }))).toBe(false);
+    // Measured again at another zoom, and one word further on.
+    expect(isSamePassage(page, moved({ x: 0.1003 }))).toBe(true);
+    expect(isSamePassage(page, moved({ width: 0.35 }))).toBe(false);
+    expect(isSamePassage(page, { ...page, highlight_rects: [...rects, ...rects] })).toBe(false);
     expect(isSamePassage({ format: 'pdf', page: 3 }, { format: 'pdf', page: 3 })).toBe(false);
+    // A selection has an area for each run of a line, a box one for the line.
+    const inRuns = {
+        ...page,
+        highlight_rects: [
+            { page: 3, x: 0.1, y: 0.2, width: 0.12, height: 0.02 },
+            { page: 3, x: 0.224, y: 0.201, width: 0.176, height: 0.018 },
+        ],
+    };
+    expect(isSamePassage(page, inRuns)).toBe(true);
+    expect(isSamePassage(inRuns, page)).toBe(true);
+    expect(isSamePassage(moved({ width: 0.12 }), inRuns)).toBe(false);
+    // Two cells of a table, and the same two with the one between them, which the file holds last.
+    const cell = (x: number, width = 0.1) => ({ page: 3, x, y: 0.2, width, height: 0.02 });
+    expect(
+        isSamePassage(
+            { ...page, highlight_rects: [cell(0.1), cell(0.7)] },
+            { ...page, highlight_rects: [cell(0.1), cell(0.7), cell(0.4, 0.002)] },
+        ),
+    ).toBe(false);
+    // Two figures side by side on a very wide sheet.
+    const figure = moved({ x: 0.1188, width: 0.0024 });
+    expect(isSamePassage(figure, moved({ x: 0.1223, width: 0.0024 }))).toBe(false);
+    expect(isSamePassage(figure, moved({ x: 0.1191, width: 0.0024 }))).toBe(true);
+    // A web page that was saved as one long sheet: the next line is hardly further down.
+    const long = moved({ height: 0.0008 });
+    expect(isSamePassage(long, moved({ height: 0.0008, y: 0.2001 }))).toBe(true);
+    expect(isSamePassage(long, moved({ height: 0.0008, y: 0.2014 }))).toBe(false);
 });

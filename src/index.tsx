@@ -511,11 +511,9 @@ const mountWithShadow = (container: HTMLElement, routeComponent: React.ReactNode
         :host(.free-library-reader-host) .react-pdf__Page__annotations,
         :host(.free-library-reader-host) .textLayer,
         :host(.free-library-reader-host) .annotationLayer {
-            height: 100% !important;
-            inset: 0 !important;
+            inset: 0 auto auto 0 !important;
             position: absolute !important;
             transform-origin: 0 0 !important;
-            width: 100% !important;
         }
         :host(.free-library-reader-host) .react-pdf__Page__textContent,
         :host(.free-library-reader-host) .textLayer {

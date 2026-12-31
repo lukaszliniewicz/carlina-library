@@ -24334,10 +24334,6 @@ msgstr "Személyek, akiknek a neve nem név"
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "A név helyén egy jel, egy elveszett betű vagy egy olyan szó áll, mint az „Administrator”. Javítsa a Szerzők oldalon."
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:85
-msgid "Highlight the selected text"
-msgstr "A kijelölt szöveg kiemelése"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:105
 msgid "Use single keys too"
 msgstr "Egyetlen billentyűk használata is"
@@ -26636,3 +26632,7 @@ msgstr "Kiemelő"
 #: src/components/reader/ReaderShortcutsDialog.tsx:65
 msgid "Close a panel, or clear a selection"
 msgstr "Panel bezárása vagy a kijelölés törlése"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:58
+msgid "This page has no text to highlight"
+msgstr "Ezen az oldalon nincs kiemelhető szöveg"

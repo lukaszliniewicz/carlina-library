@@ -205,7 +205,7 @@ msgid "Library Management"
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:180
-#: src/index.tsx:715
+#: src/index.tsx:713
 msgid "Loading Library Management…"
 msgstr ""
 
@@ -846,7 +846,6 @@ msgstr ""
 #: src/components/reader/ReaderNotesPanel.tsx:630
 #: src/components/reader/ReaderSelectionToolbar.tsx:289
 #: src/components/reader/ReaderView.tsx:1539
-#: src/components/reader/ReaderView.tsx:1809
 msgid "Note"
 msgstr ""
 
@@ -1526,9 +1525,9 @@ msgstr ""
 #: src/components/sharing/SharedWork.tsx:49
 #: src/components/sharing/WhoSeesDialog.tsx:126
 #: src/components/toc/contributions/EntryKinds.tsx:90
-#: src/index.tsx:670
-#: src/index.tsx:685
-#: src/index.tsx:771
+#: src/index.tsx:668
+#: src/index.tsx:683
+#: src/index.tsx:769
 #: src/setup/SetupAssistant.tsx:352
 #: src/setup/wizard/Done.tsx:114
 #: src/setup/wizard/GuidedSetup.tsx:272
@@ -9103,8 +9102,8 @@ msgstr ""
 #: src/components/people/PrivateWorks.tsx:226
 #: src/components/people/ReachChoice.tsx:262
 #: src/components/PublicCollectionsList.tsx:227
-#: src/components/reader/ReaderMarkerStrip.tsx:15
-#: src/components/reader/ReaderPdfEngine.tsx:1603
+#: src/components/reader/ReaderMarkerStrip.tsx:19
+#: src/components/reader/ReaderPdfEngine.tsx:1461
 #: src/components/reader/ReaderUnavailable.tsx:57
 #: src/components/reader/useReaderAnnotationActions.ts:398
 #: src/components/reader/useReaderAnnotationActions.ts:433
@@ -12997,7 +12996,7 @@ msgid "Continue listening"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:225
-#: src/components/reader/ReaderView.tsx:1094
+#: src/components/reader/ReaderView.tsx:1095
 msgid "Listen instead"
 msgstr ""
 
@@ -13386,7 +13385,7 @@ msgstr ""
 
 #: src/components/ItemView.tsx:278
 #: src/components/reader/ReaderShortcutsDialog.tsx:78
-#: src/components/reader/ReaderView.tsx:1785
+#: src/components/reader/ReaderView.tsx:1786
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:56
 #: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
@@ -20949,16 +20948,16 @@ msgstr ""
 #. translators: %s: cover preview number.
 #. translators: %s: PDF page number.
 #. translators: %s: page number.
-#. translators: %s: selected page number.
 #. translators: %s: current page number or page range.
 #. translators: %s: current page number. Sentence case.
 #: src/components/modals/CoverSelectionModal.tsx:39
 #: src/components/modals/ShareModal.tsx:267
 #: src/components/my-library/readingLabels.ts:87
 #: src/components/reader/readerAnnotationPresentation.ts:51
-#: src/components/reader/ReaderPdfEngine.tsx:1046
-#: src/components/reader/ReaderPdfEngine.tsx:1224
+#: src/components/reader/ReaderPdfEngine.tsx:1082
 #: src/components/reader/readerPdfOutline.ts:90
+#: src/components/reader/readerPdfPassage.ts:148
+#: src/components/reader/readerPdfPassage.ts:197
 #: src/components/reader/readerPlace.ts:223
 #, js-format
 msgid "Page %s"
@@ -21213,7 +21212,7 @@ msgstr ""
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
 #: src/components/reader/ReaderView.tsx:1563
-#: src/components/reader/ReaderView.tsx:1821
+#: src/components/reader/ReaderView.tsx:1811
 msgid "Display"
 msgstr ""
 
@@ -22548,7 +22547,8 @@ msgid "Edit note"
 msgstr ""
 
 #: src/components/my-library/SavedReadingActions.tsx:67
-#: src/components/reader/ReaderMarkerStrip.tsx:23
+#: src/components/reader/ReaderMarkerStrip.tsx:27
+#: src/components/reader/ReaderMarkerStrip.tsx:65
 msgid "Add note"
 msgstr ""
 
@@ -22724,7 +22724,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceSidebar.tsx:154
 #: src/components/my-library/WorkspaceSidebar.tsx:192
 #: src/components/Navigation.tsx:39
-#: src/components/reader/ReaderView.tsx:1014
+#: src/components/reader/ReaderView.tsx:1015
 #: src/components/ScrollToTop.tsx:78
 msgid "My Library"
 msgstr ""
@@ -22788,7 +22788,7 @@ msgid "Could not delete the saved reading items."
 msgstr ""
 
 #: src/components/MyLibrary.tsx:995
-#: src/components/reader/ReaderMarkerStrip.tsx:26
+#: src/components/reader/ReaderMarkerStrip.tsx:30
 #: src/components/reader/useReaderAnnotationActions.ts:505
 #: src/components/reader/useReaderAnnotationActions.ts:578
 msgid "Undo"
@@ -24006,7 +24006,7 @@ msgstr ""
 #. translators: 1: first visible page number, 2: last visible page number.
 #. translators: 1: first selected page number, 2: last selected page number.
 #: src/components/reader/readerAnnotationPresentation.ts:45
-#: src/components/reader/ReaderPdfEngine.tsx:1040
+#: src/components/reader/readerPdfPassage.ts:192
 #, js-format
 msgid "Pages %1$s-%2$s"
 msgstr ""
@@ -24242,50 +24242,54 @@ msgstr ""
 msgid "Primary"
 msgstr ""
 
-#: src/components/reader/ReaderMarkerStrip.tsx:20
+#: src/components/reader/ReaderMarkerStrip.tsx:24
 msgid "Highlighted"
 msgstr ""
 
-#: src/components/reader/ReaderMarkerStrip.tsx:31
-#: src/components/reader/useReaderMarker.ts:120
+#: src/components/reader/ReaderMarkerStrip.tsx:35
+#: src/components/reader/useReaderMarker.ts:125
 msgid "Could not remove the highlight."
 msgstr ""
 
-#: src/components/reader/ReaderMarkerStrip.tsx:38
+#: src/components/reader/ReaderMarkerStrip.tsx:42
 #: src/components/reader/useReaderAnnotationActions.ts:392
 msgid "Couldn't save your highlight."
 msgstr ""
 
 #. translators: %d: number of highlights that wait for a connection.
-#: src/components/reader/ReaderMarkerStrip.tsx:41
+#: src/components/reader/ReaderMarkerStrip.tsx:45
 #, js-format
 msgid "%d highlight is not saved yet"
 msgid_plural "%d highlights are not saved yet"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/reader/ReaderMarkerStrip.tsx:53
+#: src/components/reader/ReaderMarkerStrip.tsx:57
 msgid "Already highlighted"
 msgstr ""
 
-#: src/components/reader/ReaderMarkerStrip.tsx:55
+#: src/components/reader/ReaderMarkerStrip.tsx:59
 msgid "This page is still loading"
 msgstr ""
 
-#: src/components/reader/ReaderMarkerStrip.tsx:56
+#: src/components/reader/ReaderMarkerStrip.tsx:62
+msgid "This page has no text to highlight"
+msgstr ""
+
+#: src/components/reader/ReaderMarkerStrip.tsx:68
 msgid "There is no text in this box"
 msgstr ""
 
-#: src/components/reader/ReaderMarkerStrip.tsx:57
+#: src/components/reader/ReaderMarkerStrip.tsx:69
 msgid "Draw a box over a passage"
 msgstr ""
 
-#: src/components/reader/ReaderMarkerStrip.tsx:93
+#: src/components/reader/ReaderMarkerStrip.tsx:107
 msgid "Turn the marker off"
 msgstr ""
 
-#: src/components/reader/ReaderMarkerStrip.tsx:93
-#: src/components/reader/ReaderPdfEngine.tsx:1280
+#: src/components/reader/ReaderMarkerStrip.tsx:107
+#: src/components/reader/ReaderPdfEngine.tsx:1138
 #: src/components/reader/ReaderPopover.tsx:317
 #: src/components/ui/ReaderToast.tsx:102
 #: src/components/ui/ReaderToast.tsx:103
@@ -24345,7 +24349,7 @@ msgid "Open the file"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:328
-#: src/components/reader/ReaderShortcutsDialog.tsx:94
+#: src/components/reader/ReaderShortcutsDialog.tsx:92
 msgid "Keyboard shortcuts"
 msgstr ""
 
@@ -24466,74 +24470,74 @@ msgid "Other places"
 msgstr ""
 
 #. translators: %d: downloaded percentage.
-#: src/components/reader/ReaderPdfEngine.tsx:90
+#: src/components/reader/ReaderPdfEngine.tsx:99
 #, js-format
 msgid "Loading DjVu… %d%%"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:93
+#: src/components/reader/ReaderPdfEngine.tsx:102
 msgid "Loading DjVu…"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:94
+#: src/components/reader/ReaderPdfEngine.tsx:103
 msgid "Unable to load this DjVu file."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:95
+#: src/components/reader/ReaderPdfEngine.tsx:104
 msgid "Unable to render this DjVu page."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:96
+#: src/components/reader/ReaderPdfEngine.tsx:105
 msgid "DjVu reader controls"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:97
+#: src/components/reader/ReaderPdfEngine.tsx:106
 msgid "DjVu document"
 msgstr ""
 
 #. translators: %d: downloaded percentage.
-#: src/components/reader/ReaderPdfEngine.tsx:104
+#: src/components/reader/ReaderPdfEngine.tsx:113
 #, js-format
 msgid "Loading PDF… %d%%"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:107
+#: src/components/reader/ReaderPdfEngine.tsx:116
 msgid "Loading PDF…"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:108
+#: src/components/reader/ReaderPdfEngine.tsx:117
 msgid "Unable to load this PDF."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:109
+#: src/components/reader/ReaderPdfEngine.tsx:118
 msgid "Unable to render this PDF page."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:110
+#: src/components/reader/ReaderPdfEngine.tsx:119
 msgid "PDF reader controls"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:111
+#: src/components/reader/ReaderPdfEngine.tsx:120
 msgid "PDF document"
 msgstr ""
 
 #. translators: 1: physical page number, 2: the page's printed label.
 #. translators: 1: physical page number, 2: the page's printed label. Sentence case.
-#: src/components/reader/ReaderPdfEngine.tsx:1232
+#: src/components/reader/ReaderPdfEngine.tsx:1090
 #: src/components/reader/readerPlace.ts:195
 #, js-format
 msgid "Page %1$s (%2$s)"
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1270
+#: src/components/reader/ReaderPdfEngine.tsx:1128
 msgid "The selected reading position is outside this PDF. It opened at the last page."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1568
+#: src/components/reader/ReaderPdfEngine.tsx:1426
 msgid "Loading page..."
 msgstr ""
 
-#: src/components/reader/ReaderPdfEngine.tsx:1624
+#: src/components/reader/ReaderPdfEngine.tsx:1482
 msgid "Saved highlight"
 msgstr ""
 
@@ -24632,23 +24636,19 @@ msgstr ""
 msgid "Bookmark this place"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:88
-msgid "Highlight the selected text"
-msgstr ""
-
-#: src/components/reader/ReaderShortcutsDialog.tsx:89
+#: src/components/reader/ReaderShortcutsDialog.tsx:87
 msgid "Highlight the selected text, or turn the marker on or off"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:91
+#: src/components/reader/ReaderShortcutsDialog.tsx:89
 msgid "This list"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:110
+#: src/components/reader/ReaderShortcutsDialog.tsx:108
 msgid "Use single keys too"
 msgstr ""
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:114
+#: src/components/reader/ReaderShortcutsDialog.tsx:112
 msgid "Switch them off if you dictate, or if letters you type by accident get in the way."
 msgstr ""
 
@@ -24660,97 +24660,97 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:742
+#: src/components/reader/ReaderView.tsx:743
 msgid "Could not save reading progress. It will retry when you reconnect or continue reading."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:832
+#: src/components/reader/ReaderView.tsx:833
 msgid "Could not copy the citation."
 msgstr ""
 
 #. translators: %s: page number.
-#: src/components/reader/ReaderView.tsx:839
+#: src/components/reader/ReaderView.tsx:840
 #, js-format
 msgid "Citation copied with page %s and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:843
+#: src/components/reader/ReaderView.tsx:844
 msgid "Citation copied with the chapter and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:848
+#: src/components/reader/ReaderView.tsx:849
 msgid "Citation copied with the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:849
+#: src/components/reader/ReaderView.tsx:850
 msgid "Citation copied"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:921
+#: src/components/reader/ReaderView.tsx:922
 #: src/index.tsx:209
 msgid "Loading reader..."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:926
+#: src/components/reader/ReaderView.tsx:927
 msgid "Reader data was not available."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1011
+#: src/components/reader/ReaderView.tsx:1012
 msgid "Back to My Library"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1012
+#: src/components/reader/ReaderView.tsx:1013
 msgid "Back to the book page"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1015
+#: src/components/reader/ReaderView.tsx:1016
 msgid "Book page"
 msgstr ""
 
 #. translators: %s: another reading copy, such as "PDF · Deutsch".
-#: src/components/reader/ReaderView.tsx:1085
+#: src/components/reader/ReaderView.tsx:1086
 #, js-format
 msgid "Switch to %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1113
+#: src/components/reader/ReaderView.tsx:1114
 msgid "Bookmarks are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1115
+#: src/components/reader/ReaderView.tsx:1116
 msgid "Log in to save bookmarks"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1117
+#: src/components/reader/ReaderView.tsx:1118
 msgid "Remove this bookmark (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1118
+#: src/components/reader/ReaderView.tsx:1119
 msgid "Bookmark this place (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1120
-#: src/components/reader/ReaderView.tsx:1131
+#: src/components/reader/ReaderView.tsx:1121
+#: src/components/reader/ReaderView.tsx:1132
 msgid "Saved notes are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1122
+#: src/components/reader/ReaderView.tsx:1123
 msgid "Log in to save notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1123
+#: src/components/reader/ReaderView.tsx:1124
 msgid "Add a note here (N)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1133
+#: src/components/reader/ReaderView.tsx:1134
 msgid "Log in to save highlights"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1135
+#: src/components/reader/ReaderView.tsx:1136
 msgid "Turn the marker off (H)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1136
+#: src/components/reader/ReaderView.tsx:1137
 msgid "Marker: draw a box over a passage to highlight it (H)"
 msgstr ""
 
@@ -24855,25 +24855,25 @@ msgstr ""
 msgid "Could not save bookmark."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:694
-#: src/components/reader/useReaderAnnotationActions.ts:707
+#: src/components/reader/useReaderAnnotationActions.ts:699
+#: src/components/reader/useReaderAnnotationActions.ts:712
 msgid "Could not save location note."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:758
+#: src/components/reader/useReaderAnnotationActions.ts:763
 msgid "Could not save bookmark note."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:768
+#: src/components/reader/useReaderAnnotationActions.ts:773
 msgid "Could not save citation."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:778
+#: src/components/reader/useReaderAnnotationActions.ts:783
 msgid "Could not save tags."
 msgstr ""
 
-#: src/components/reader/useReaderAnnotationActions.ts:811
-#: src/components/reader/useReaderAnnotationActions.ts:826
+#: src/components/reader/useReaderAnnotationActions.ts:816
+#: src/components/reader/useReaderAnnotationActions.ts:831
 msgid "Could not save selected text."
 msgstr ""
 
@@ -26445,7 +26445,7 @@ msgid "This Library address does not match an available view."
 msgstr ""
 
 #: src/index.tsx:361
-#: src/index.tsx:706
+#: src/index.tsx:704
 msgid "Return to the Library"
 msgstr ""
 

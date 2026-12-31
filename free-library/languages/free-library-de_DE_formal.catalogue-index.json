@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.203",
   "locale": "de_DE_formal",
-  "po_sha256": "a05b5c6e36ad66f67b8845bf2193acee4520c60ec0a44db8bc9fb392be37250b",
+  "po_sha256": "b0f4f0f57be7b1a477296997152b8cf62a85d0272422b62c5c1584979eaf6067",
   "nplurals": 2,
   "entries": [
     {
@@ -21072,19 +21072,6 @@
       ],
       "flags": [],
       "msgstr": "Für einen Network-Autor ist ein gültiger Network-Benutzer erforderlich.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "5d7bee8c0e",
-      "msgctxt": null,
-      "msgid": "Highlight the selected text",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderShortcutsDialog.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Markierten Text hervorheben",
       "msgstr_plural": null
     },
     {
@@ -50262,6 +50249,19 @@
       ],
       "flags": [],
       "msgstr": "Der Bibliothekseintrag konnte nicht geladen werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ddd08d59d3",
+      "msgctxt": null,
+      "msgid": "This page has no text to highlight",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Diese Seite hat keinen Text zum Hervorheben",
       "msgstr_plural": null
     },
     {

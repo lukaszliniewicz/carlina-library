@@ -2,16 +2,18 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from '@wordpress/e
 import {
     createMarkerGlass,
     type MarkerGlass,
-    type MarkerPage,
+    type MarkerSource,
     type MarkerTap,
 } from './readerMarkerGlass';
+import type { ReaderLocationState } from './readerNavigationTypes';
 import type { ReaderTextSelectionState } from './readerSelection';
 
 /** What the reader does with what is marked. */
 export interface ReaderMarker {
     /** Settles when it is saved. `null`: it was there already. */
     save: (selection: ReaderTextSelectionState) => Promise<void> | null;
-    miss: (why: 'loading' | 'no-text' | 'beside') => void;
+    /** `on`: the page under the box, where that is another place than the reader's own. */
+    miss: (why: 'loading' | 'no-text' | 'beside', on: ReaderLocationState | null) => void;
 }
 
 const CONTROLS = 'a[href],button,input,textarea,select,summary,[role="button"],audio,video';
@@ -68,28 +70,34 @@ const passTap = (
 export const ReaderMarkerSheet = forwardRef<
     Pick<MarkerGlass, 'drop'>,
     {
-        read: () => MarkerPage | 'loading' | 'no-text';
+        read: MarkerSource['read'];
         marker: ReaderMarker;
-        /** A saved highlight that is drawn over the page here. */
-        savedAt: (x: number, y: number) => Element | null;
+        /** A saved highlight that is drawn over the frame of a chapter here. */
+        savedAt?: (x: number, y: number) => Element | null;
+        /** The page that lies here, where several are in view. */
+        placeAt?: (x: number, y: number) => ReaderLocationState | null;
+        /** It is as large as what it lies in, and never lower than this. */
+        minHeight?: number;
     }
->(function MarkerSheet({ read, marker, savedAt }, ref) {
+>(function MarkerSheet({ read, marker, savedAt, placeAt, minHeight }, ref) {
     const sheet = useRef<HTMLDivElement | null>(null);
     const glass = useRef<MarkerGlass | null>(null);
-    const latest = useRef({ read, marker, savedAt });
-    latest.current = { read, marker, savedAt };
+    const latest = useRef({ read, marker, savedAt, placeAt });
+    latest.current = { read, marker, savedAt, placeAt };
     useImperativeHandle(ref, () => ({ drop: () => glass.current?.drop() }), []);
     useEffect(() => {
         const element = sheet.current;
         if (!element) return undefined;
         const made = createMarkerGlass(element, {
-            read: () => latest.current.read(),
+            read: (begins) => latest.current.read(begins),
             mark: (words, page) => {
                 const selection = page.select(words);
                 return (selection && latest.current.marker.save(selection)) ?? Promise.resolve();
             },
-            miss: (why) => latest.current.marker.miss(why),
-            tap: (event) => passTap(element, event, (x, y) => latest.current.savedAt(x, y)),
+            miss: (why, { x, y }) =>
+                latest.current.marker.miss(why, latest.current.placeAt?.(x, y) ?? null),
+            tap: (event) =>
+                passTap(element, event, (x, y) => latest.current.savedAt?.(x, y) ?? null),
         });
         glass.current = made;
         // Before everybody else: nothing lies closer to the reader than the box in their hand.
@@ -105,5 +113,5 @@ export const ReaderMarkerSheet = forwardRef<
             made.detach();
         };
     }, []);
-    return <div ref={sheet} aria-hidden="true" data-reader-marker-glass="" />;
+    return <div ref={sheet} aria-hidden="true" data-reader-marker-glass="" style={{ minHeight }} />;
 });

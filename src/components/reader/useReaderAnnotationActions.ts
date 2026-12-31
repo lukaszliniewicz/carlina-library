@@ -620,29 +620,34 @@ export function useReaderAnnotationActions({
         setSelectionAnnotationNote,
     ]);
 
-    const handleStartLocationNote = useCallback(() => {
-        if (!currentLocation || !canPersistReadingState || isSavingLocationNote) return;
-        if (heldBySpeech()) return;
-        setPendingLocationNoteLocation(currentLocation);
-        clearSelectionComposer();
-        setActiveSidebarTab('annotations');
-        setAnnotationFilter('all');
-        setAnnotationTagFilter('');
-        setIsSidebarOpen(true);
-        if (overlaySidebarRef.current) setIsMobileSidebarOpen(true);
-    }, [
-        canPersistReadingState,
-        clearSelectionComposer,
-        currentLocation,
-        isSavingLocationNote,
-        overlaySidebarRef,
-        setActiveSidebarTab,
-        setAnnotationFilter,
-        setAnnotationTagFilter,
-        setIsMobileSidebarOpen,
-        setIsSidebarOpen,
-        setPendingLocationNoteLocation,
-    ]);
+    /** `place`: another page that is in view, or `null` for the one the reader names as its place. */
+    const handleStartNoteAt = useCallback(
+        (place: ReaderLocationState | null) => {
+            if (!currentLocation || !canPersistReadingState || isSavingLocationNote) return;
+            if (heldBySpeech()) return;
+            setPendingLocationNoteLocation(place ?? currentLocation);
+            clearSelectionComposer();
+            setActiveSidebarTab('annotations');
+            setAnnotationFilter('all');
+            setAnnotationTagFilter('');
+            setIsSidebarOpen(true);
+            if (overlaySidebarRef.current) setIsMobileSidebarOpen(true);
+        },
+        [
+            canPersistReadingState,
+            clearSelectionComposer,
+            currentLocation,
+            isSavingLocationNote,
+            overlaySidebarRef,
+            setActiveSidebarTab,
+            setAnnotationFilter,
+            setAnnotationTagFilter,
+            setIsMobileSidebarOpen,
+            setIsSidebarOpen,
+            setPendingLocationNoteLocation,
+        ],
+    );
+    const handleStartLocationNote = useCallback(() => handleStartNoteAt(null), [handleStartNoteAt]);
 
     const handleCancelPendingLocationNote = useCallback(() => {
         setPendingLocationNoteLocation(null);
@@ -854,6 +859,7 @@ export function useReaderAnnotationActions({
         handleDeleteBookmark,
         handleToggleBookmark,
         handleStartLocationNote,
+        handleStartNoteAt,
         handleCancelPendingLocationNote,
         handleCancelPendingTextSelection,
         handleCreateLocationNote,

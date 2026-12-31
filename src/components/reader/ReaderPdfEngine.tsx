@@ -38,9 +38,18 @@ import {
     useReaderActionKeys,
 } from './readerKeyboard';
 import {
+    getPdfHighlightRectsFromLocator,
+    getPdfHighlightRectStyle,
+    pdfPagePlace,
+    pdfPassage,
+    toPdfHighlightRects,
+} from './readerPdfPassage';
+import { readPdfMarkerPage, sheetAt } from './readerPdfMarker';
+import type { MarkerGlass } from './readerMarkerGlass';
+import { type ReaderMarker, ReaderMarkerSheet } from './ReaderMarkerSheet';
+import {
     getSelectionBoundsFromRect,
     getSelectionBoundsFromValues,
-    getSelectionKey,
     clearReaderTextSelection,
     type ReaderTextSelectionState,
 } from './readerSelection';
@@ -111,14 +120,6 @@ const readerWords = (djvu: boolean) =>
               document: __('PDF document', 'free-library'),
           };
 
-interface ReaderPdfHighlightRect {
-    page: number;
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-}
-
 const getDefaultReaderPageMode = (): ReaderPageMode =>
     typeof window !== 'undefined' &&
     window.matchMedia('(min-width: 1280px) and (orientation: landscape)').matches
@@ -166,61 +167,6 @@ const getPdfSelectionClientRects = (selection: Selection, container: HTMLElement
     });
 };
 
-const getPdfHighlightRectsFromLocator = (locator: unknown): ReaderPdfHighlightRect[] => {
-    const field = (value: unknown, key: string): unknown =>
-        value !== null && typeof value === 'object' ? Reflect.get(value, key) : undefined;
-    const rects = field(locator, 'highlight_rects');
-    if (!Array.isArray(rects)) return [];
-
-    return rects
-        .map((rect: unknown) => {
-            const page = Number(field(rect, 'page'));
-            const x = Number(field(rect, 'x'));
-            const y = Number(field(rect, 'y'));
-            const width = Number(field(rect, 'width'));
-            const height = Number(field(rect, 'height'));
-
-            if (
-                !Number.isFinite(page) ||
-                !Number.isFinite(x) ||
-                !Number.isFinite(y) ||
-                !Number.isFinite(width) ||
-                !Number.isFinite(height)
-            ) {
-                return null;
-            }
-
-            const clippedX = clampNumber(x, 0, 1);
-            const clippedY = clampNumber(y, 0, 1);
-
-            return {
-                page,
-                x: clippedX,
-                y: clippedY,
-                width: clampNumber(width, 0, 1 - clippedX),
-                height: clampNumber(height, 0, 1 - clippedY),
-            };
-        })
-        .filter(
-            (rect): rect is ReaderPdfHighlightRect =>
-                rect !== null && rect.page > 0 && rect.width > 0 && rect.height > 0,
-        );
-};
-
-const getPdfHighlightRectStyle = (rect: ReaderPdfHighlightRect) => {
-    const x = clampNumber(rect.x, 0, 1);
-    const y = clampNumber(rect.y, 0, 1);
-    const width = clampNumber(rect.width, 0, 1 - x);
-    const height = clampNumber(rect.height, 0, 1 - y);
-
-    return {
-        left: `${x * 100}%`,
-        top: `${y * 100}%`,
-        width: `${width * 100}%`,
-        height: `${height * 100}%`,
-    };
-};
-
 const PdfReader = ({
     assetUrl,
     storedFormat,
@@ -243,6 +189,7 @@ const PdfReader = ({
     onToggleControls,
     place,
     onReaderInteraction,
+    marker,
 }: {
     assetUrl: string;
     storedFormat?: StoredFormat | undefined;
@@ -268,6 +215,8 @@ const PdfReader = ({
     place?: { chapter: string; detail: string };
     /** Keeps auto-hiding controls shown while the place bar is in use. */
     onReaderInteraction?: () => void;
+    /** Set while the marker is on. */
+    marker?: ReaderMarker | null;
 }) => {
     const isDjvu = storedFormat === 'djvu';
     const DocumentComponent = (isDjvu ? DjvuDocument : Document) as ComponentType<DocumentProps>;
@@ -681,8 +630,15 @@ const PdfReader = ({
     // must never rescale rows (that feedback loop caused scroll jumps).
 
     const scrollFrameRef = useRef(0);
+    const markerGlassRef = useRef<Pick<MarkerGlass, 'drop'> | null>(null);
+    // A box and its words lie on a page as it stood when the finger came down.
+    useLayoutEffect(
+        () => markerGlassRef.current?.drop(),
+        [pageNumber, pageMode, isScrolling, zoom, fitMode, fitPageHeight, fitPageWidth, pageSizes],
+    );
     useEffect(() => () => cancelAnimationFrame(scrollFrameRef.current), []);
     const trackScrollPosition = () => {
+        markerGlassRef.current?.drop();
         if (!isScrolling || pendingPositionRef.current) return;
         cancelAnimationFrame(scrollFrameRef.current);
         scrollFrameRef.current = requestAnimationFrame(() => {
@@ -932,70 +888,7 @@ const PdfReader = ({
         const pageElements = Array.from(
             viewportRef.current.querySelectorAll('[data-page-number]'),
         ) as HTMLElement[];
-        const getIntersectionArea = (a: DOMRect, b: DOMRect) => {
-            const width = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
-            const height = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-            return width * height;
-        };
-        const normalizeRectValue = (value: number) => Number(value.toFixed(4));
-        const highlightRects = selectionClientRects
-            .map((rect) => {
-                let matchedPage: HTMLElement | null = null;
-                let matchedArea = 0;
-
-                for (const candidate of pageElements) {
-                    const pageRect = candidate.getBoundingClientRect();
-                    const intersectionArea = getIntersectionArea(rect, pageRect);
-                    if (intersectionArea > matchedArea) {
-                        matchedPage = candidate;
-                        matchedArea = intersectionArea;
-                    }
-                }
-
-                if (!matchedPage || matchedArea <= 0) return null;
-
-                const matchedPageRect = matchedPage.getBoundingClientRect();
-                const clippedLeft = Math.max(rect.left, matchedPageRect.left);
-                const clippedTop = Math.max(rect.top, matchedPageRect.top);
-                const clippedRight = Math.min(rect.right, matchedPageRect.right);
-                const clippedBottom = Math.min(rect.bottom, matchedPageRect.bottom);
-                const clippedWidth = Math.max(0, clippedRight - clippedLeft);
-                const clippedHeight = Math.max(0, clippedBottom - clippedTop);
-
-                // Mobile WebKit occasionally reports the PDF page wrapper as a selection rect.
-                // A text line can be wide, but it should never cover most of both page axes.
-                if (
-                    clippedWidth >= matchedPageRect.width * 0.9 &&
-                    clippedHeight >= matchedPageRect.height * 0.3
-                )
-                    return null;
-
-                const page = Number(matchedPage.getAttribute('data-page-number')) || pageNumber;
-                const x = clampNumber(
-                    (clippedLeft - matchedPageRect.left) / matchedPageRect.width,
-                    0,
-                    1,
-                );
-                const y = clampNumber(
-                    (clippedTop - matchedPageRect.top) / matchedPageRect.height,
-                    0,
-                    1,
-                );
-                const width = clampNumber(clippedWidth / matchedPageRect.width, 0, 1 - x);
-                const height = clampNumber(clippedHeight / matchedPageRect.height, 0, 1 - y);
-
-                if (width <= 0 || height <= 0) return null;
-
-                return {
-                    page,
-                    x: normalizeRectValue(x),
-                    y: normalizeRectValue(y),
-                    width: normalizeRectValue(width),
-                    height: normalizeRectValue(height),
-                };
-            })
-            .filter(Boolean)
-            .slice(0, 80) as ReaderPdfHighlightRect[];
+        const highlightRects = toPdfHighlightRects(selectionClientRects, pageElements);
         const selectionBounds =
             selectionClientRects.length > 0
                 ? getSelectionBoundsFromValues(
@@ -1011,51 +904,16 @@ const PdfReader = ({
                           ? browserSelection.getRangeAt(0).getBoundingClientRect()
                           : null,
                   );
-        const selectedPage =
-            highlightRects[0]?.page ||
-            Number(pageElement?.getAttribute('data-page-number')) ||
-            pageNumber;
-        const selectedPages =
-            highlightRects.length > 0
-                ? Array.from(new Set(highlightRects.map((rect) => rect.page))).sort((a, b) => a - b)
-                : [selectedPage];
-        const locator = {
-            format: 'pdf',
-            page: selectedPage,
-            page_count: numPages,
-            page_mode: pageMode,
-            visible_pages: selectedPages,
-            highlight_rects: highlightRects,
-        };
-        const selectionProgress =
-            numPages > 0
-                ? Math.round((Math.min(numPages, selectedPage) / numPages) * 100)
-                : progress;
-        let selectionLabel: string;
-        if (selectedPages.length > 1) {
-            const firstSelectedPage = selectedPages[0];
-            const lastSelectedPage = selectedPages[selectedPages.length - 1];
-            selectionLabel = sprintf(
-                /* translators: 1: first selected page number, 2: last selected page number. */
-                __('Pages %1$s-%2$s', 'free-library'),
-                String(firstSelectedPage),
-                String(lastSelectedPage),
-            );
-        } else {
-            /* translators: %s: selected page number. */
-            selectionLabel = sprintf(__('Page %s', 'free-library'), String(selectedPage));
-        }
-
-        const key = getSelectionKey(selectedText, locator);
-        if (key === publishedSelectionKeyRef.current) return;
-        publishedSelectionKeyRef.current = key;
+        const passage = pdfPassage(selectedText, highlightRects, {
+            page: Number(pageElement?.getAttribute('data-page-number')) || pageNumber,
+            pageCount: numPages,
+            pageMode,
+            progress,
+        });
+        if (passage.key === publishedSelectionKeyRef.current) return;
+        publishedSelectionKeyRef.current = passage.key;
         onTextSelection({
-            format: 'pdf',
-            selected_text: selectedText,
-            locator,
-            progress_percent: selectionProgress,
-            label: selectionLabel,
-            key,
+            ...passage,
             bounds: selectionBounds,
             clearSelection: () => clearReaderTextSelection(viewportRef.current),
         });
@@ -1327,7 +1185,7 @@ const PdfReader = ({
                     displaySlot.slot,
                 )}
             <ReaderTouchPager
-                visible={isFullscreen && chromeHidden}
+                visible={isFullscreen && chromeHidden && !marker}
                 indicator={`${pageLabel} / ${numPages || '-'}`}
                 canGoPrevious={canGoPrevious}
                 canGoNext={canGoNext}
@@ -1680,6 +1538,47 @@ const PdfReader = ({
                                         height: afterSpacerHeight,
                                         flexShrink: 0,
                                     }}
+                                />
+                            )}
+                            {/* It scrolls along with the pages, so that a wheel and two fingers still move them. */}
+                            {marker && (
+                                <ReaderMarkerSheet
+                                    ref={markerGlassRef}
+                                    minHeight={fitPageHeight}
+                                    marker={marker}
+                                    placeAt={(x, y) => {
+                                        const view = viewportRef.current;
+                                        const page = Number(
+                                            view && sheetAt(view, x, y)?.dataset.pageNumber,
+                                        );
+                                        const isOwnPlace =
+                                            page === pageNumber && visiblePages.length === 1;
+                                        return page && !isOwnPlace
+                                            ? pdfPagePlace(page, numPages, pageMode)
+                                            : null;
+                                    }}
+                                    read={(begins) =>
+                                        viewportRef.current
+                                            ? readPdfMarkerPage(
+                                                  viewportRef.current,
+                                                  begins,
+                                                  (text, areas, sheet) =>
+                                                      pdfPassage(
+                                                          text,
+                                                          toPdfHighlightRects(areas, [sheet], true),
+                                                          {
+                                                              page:
+                                                                  Number(
+                                                                      sheet.dataset.pageNumber,
+                                                                  ) || pageNumber,
+                                                              pageCount: numPages,
+                                                              pageMode,
+                                                              progress,
+                                                          },
+                                                      ),
+                                              )
+                                            : 'loading'
+                                    }
                                 />
                             )}
                         </DocumentComponent>

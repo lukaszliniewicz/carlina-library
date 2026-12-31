@@ -2,14 +2,18 @@ import { useEffect, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Highlighter } from 'lucide-react';
 import Icon from '../Icon';
+import type { ReaderLocationState } from './readerNavigationTypes';
 import type { useReaderMarker } from './useReaderMarker';
 
 const NEWS_MS = 8000;
 
 type Marker = ReturnType<typeof useReaderMarker>;
 
+/** A note on a page itself: the one the reader names as its place, or another that is in view. */
+type PageNote = (on: ReaderLocationState | null) => void;
+
 /** What there is to say, and what can be done about it. */
-const messageOf = ({ news, trouble, retry, undo, addNote }: Marker) => {
+const messageOf = ({ news, trouble, retry, undo, addNote }: Marker, onNote?: PageNote) => {
     const what = news?.news;
     const tryAgain = (onClick: () => void) => ({
         label: __('Try again', 'free-library'),
@@ -53,6 +57,14 @@ const messageOf = ({ news, trouble, retry, undo, addNote }: Marker) => {
         return { text: __('Already highlighted', 'free-library'), actions: [] };
     if (what?.is === 'loading')
         return { text: __('This page is still loading', 'free-library'), actions: [] };
+    if (what?.is === 'no-text')
+        return {
+            text: __('This page has no text to highlight', 'free-library'),
+            // What is left to do on a scan. On phones its button is in the More menu.
+            actions: onNote
+                ? [{ label: __('Add note', 'free-library'), onClick: () => onNote(what.on) }]
+                : [],
+        };
     if (what) return { text: __('There is no text in this box', 'free-library'), actions: [] };
     return { text: __('Draw a box over a passage', 'free-library'), actions: [] };
 };
@@ -71,10 +83,12 @@ export const ReaderMarkerStatus = ({ marker }: { marker: Marker }) => (
 export const ReaderMarkerStrip = ({
     marker,
     floating,
+    onNote,
     onLeave,
 }: {
     marker: Marker;
     floating: boolean;
+    onNote: PageNote;
     /** The button that was pressed is gone, and the keyboard needs another place. */
     onLeave: () => void;
 }) => {
@@ -88,7 +102,7 @@ export const ReaderMarkerStrip = ({
         const timer = setTimeout(quiet, NEWS_MS);
         return () => clearTimeout(timer);
     }, [id, held, quiet]);
-    const { text, actions } = messageOf(marker);
+    const { text, actions } = messageOf(marker, onNote);
 
     const off = isOn ? __('Turn the marker off', 'free-library') : __('Dismiss', 'free-library');
     return (

@@ -24334,10 +24334,6 @@ msgstr "लोग जिनका नाम असल में नाम नह
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "जहाँ नाम होना चाहिए, वहाँ कोई चिह्न, खोया हुआ अक्षर या “Administrator” जैसा शब्द है। इसे “लेखक” में ठीक करें।"
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:85
-msgid "Highlight the selected text"
-msgstr "चुने गए टेक्स्ट को हाइलाइट करें"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:105
 msgid "Use single keys too"
 msgstr "अकेली कुंजियाँ भी इस्तेमाल करें"
@@ -26636,3 +26632,7 @@ msgstr "मार्कर"
 #: src/components/reader/ReaderShortcutsDialog.tsx:65
 msgid "Close a panel, or clear a selection"
 msgstr "पैनल बंद करें या चयन हटाएँ"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:58
+msgid "This page has no text to highlight"
+msgstr "इस पृष्ठ पर हाइलाइट करने के लिए कोई टेक्स्ट नहीं है"

@@ -163,7 +163,8 @@ test('it says why nothing was marked', () => {
     pointer('pointerdown', 10, 300);
     pointer('pointermove', 60, 400);
     pointer('pointerup', 60, 400);
-    expect(source.miss.mock.calls).toEqual([['loading'], ['no-text'], ['beside']]);
+    expect(source.miss.mock.calls.map(([why]) => why)).toEqual(['loading', 'no-text', 'beside']);
+    expect(source.miss.mock.calls[2]?.[1]).toEqual({ x: 10, y: 300 });
 });
 
 test('in vertical writing the box is read along the lines', () => {

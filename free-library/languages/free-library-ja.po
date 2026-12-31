@@ -24178,10 +24178,6 @@ msgstr "名前になっていない人"
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "名前があるべき場所に、記号や文字化け、または「Administrator」のような語が入っています。「著者」で修正してください。"
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:85
-msgid "Highlight the selected text"
-msgstr "選択したテキストをハイライト"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:105
 msgid "Use single keys too"
 msgstr "1文字のキーも使う"
@@ -26459,3 +26455,7 @@ msgstr "マーカー"
 #: src/components/reader/ReaderShortcutsDialog.tsx:65
 msgid "Close a panel, or clear a selection"
 msgstr "パネルを閉じる、または選択を解除"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:58
+msgid "This page has no text to highlight"
+msgstr "このページにはハイライトできる文字がありません"

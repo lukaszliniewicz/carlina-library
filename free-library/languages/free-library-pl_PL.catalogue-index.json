@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.203",
   "locale": "pl_PL",
-  "po_sha256": "25dabe1c2cda55fdcb09ff74906d021fa74cfcc0140020d43290511712091bf2",
+  "po_sha256": "72efd1f5e79219e347cc00dfe8109ed8bb8f7f70432b7cbd846de02a8f6e73f4",
   "nplurals": 3,
   "entries": [
     {
@@ -21098,19 +21098,6 @@
       ],
       "flags": [],
       "msgstr": "Autor z sieci wymaga prawidłowego użytkownika sieci.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "5d7bee8c0e",
-      "msgctxt": null,
-      "msgid": "Highlight the selected text",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderShortcutsDialog.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Zakreśl zaznaczony tekst",
       "msgstr_plural": null
     },
     {
@@ -50334,6 +50321,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można wczytać elementu Biblioteki.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ddd08d59d3",
+      "msgctxt": null,
+      "msgid": "This page has no text to highlight",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Na tej stronie nie ma tekstu do zakreślenia",
       "msgstr_plural": null
     },
     {

@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import apiFetch from '@wordpress/api-fetch';
 import { readerAnnotation, readerPayload } from '../__fixtures__/readerState';
 import type { ReaderAnnotation } from '../readerAnnotations';
+import { pdfPagePlace } from '../readerPdfPassage';
 import { ReaderMarkerStatus, ReaderMarkerStrip } from '../ReaderMarkerStrip';
 import type { ReaderTextSelectionState } from '../readerSelection';
 import { useReaderMarker } from '../useReaderMarker';
@@ -26,6 +27,7 @@ const remove = jest.fn<Options['remove']>(async (_, accepted) => accepted());
 const forget = jest.fn();
 const writeNote = jest.fn();
 const onLeave = jest.fn();
+const onNote = jest.fn();
 
 const Reader = (props: Options) => {
     marker = useReaderMarker(props);
@@ -33,7 +35,7 @@ const Reader = (props: Options) => {
         <>
             <ReaderMarkerStatus marker={marker} />
             {(marker.isOn || marker.trouble) && (
-                <ReaderMarkerStrip marker={marker} floating onLeave={onLeave} />
+                <ReaderMarkerStrip marker={marker} floating onNote={onNote} onLeave={onLeave} />
             )}
         </>
     );
@@ -172,6 +174,12 @@ test('only the last box is news, whichever answer comes first', async () => {
     expect(rows).toHaveLength(2);
     await press('Undo');
     expect(remove.mock.calls[0]?.[0].id).toBe(2);
+    // A box without text is news as well.
+    await save('/6/6');
+    act(() => marker.marker?.miss('no-text', null));
+    await answer(2, '/6/6');
+    expect(rows).toHaveLength(3);
+    expect(text()).toContain('This page has no text to highlight');
 });
 
 test('a passage is not highlighted twice', async () => {
@@ -183,9 +191,20 @@ test('a passage is not highlighted twice', async () => {
     expect(rows).toHaveLength(1);
 });
 
+test('a page that is only a picture says so, and offers the note that is left to write there', async () => {
+    act(() => marker.toggle());
+    // Of two pages that lie side by side, the note is for the one under the box.
+    const on = pdfPagePlace(3, 9, 'spread');
+    act(() => marker.marker?.miss('no-text', on));
+    expect(text()).toContain('This page has no text to highlight');
+    await press('Add note');
+    expect(onNote.mock.calls).toEqual([[on]]);
+    expect(writeNote).not.toHaveBeenCalled();
+});
+
 test('the message goes after a while, and waits for a finger that rests on it', async () => {
     act(() => marker.toggle());
-    act(() => marker.marker?.miss('beside'));
+    act(() => marker.marker?.miss('beside', null));
     expect(text()).toContain('There is no text in this box');
     act(() => host.querySelector('button')?.focus());
     act(() => jest.advanceTimersByTime(20_000));

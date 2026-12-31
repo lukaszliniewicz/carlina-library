@@ -168,3 +168,37 @@ describe('what a box means', () => {
         );
     });
 });
+
+describe('lines that stand beside each other', () => {
+    /** A large first letter, two lines beside it, and one below. */
+    const besideInitial = (full?: { left: number; right: number }): BoxPage => ({
+        lines: [
+            { left: 0, right: 40, top: 0, bottom: 40 },
+            { left: 50, right: 350, top: 0, bottom: 18 },
+            { left: 50, right: 350, top: 20, bottom: 38 },
+            { left: 0, right: 350, top: 40, bottom: 58 },
+        ].map((line) => ({ ...line, ...(full && { full }) })),
+        words: [
+            { left: 0, right: 40, line: 0, sentence: 0 },
+            ...[1, 2, 3].flatMap((line) =>
+                [50, 150, 250].map((left) => ({ left, right: left + 90, line, sentence: 0 })),
+            ),
+        ],
+    });
+    test('two lines beside a large first letter are two lines', () => {
+        const drawn = box(300, 45, 260, 5);
+        // Upwards from the last line: the sides do not count.
+        expect(wordsInBox(besideInitial(), drawn)).toHaveLength(10);
+        expect(
+            wordsInBox(besideInitial({ left: 0, right: 350 }), box(20, 5, 300, 35)),
+        ).toHaveLength(10);
+    });
+    test('the cells of a row are one line, and the sides count', () => {
+        const cells = [0, 100, 200].map((left) => ({ left, right: left + 80, top: 0, bottom: 18 }));
+        const table: BoxPage = {
+            lines: cells.map((cell) => ({ ...cell, full: cell })),
+            words: cells.map(({ left, right }, line) => ({ left, right, line, sentence: line })),
+        };
+        expect(wordsInBox(table, box(5, 4, 170, 14))).toEqual([0, 1]);
+    });
+});

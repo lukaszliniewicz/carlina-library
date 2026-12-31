@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.203",
   "locale": "ja",
-  "po_sha256": "4fcdb241e52dfda357e606b0eac269c8cdcf8706589efc06ea68c32901ed4e91",
+  "po_sha256": "c6065d36648dd71e6e0b5735dcf4616bdc0c3a603efed3d63675f08862193096",
   "nplurals": 1,
   "entries": [
     {
@@ -21046,19 +21046,6 @@
       ],
       "flags": [],
       "msgstr": "Network著者には有効なNetworkユーザーが必要です。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "5d7bee8c0e",
-      "msgctxt": null,
-      "msgid": "Highlight the selected text",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderShortcutsDialog.tsx"
-      ],
-      "flags": [],
-      "msgstr": "選択したテキストをハイライト",
       "msgstr_plural": null
     },
     {
@@ -50190,6 +50177,19 @@
       ],
       "flags": [],
       "msgstr": "ライブラリアイテムを読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ddd08d59d3",
+      "msgctxt": null,
+      "msgid": "This page has no text to highlight",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderMarkerStrip.tsx"
+      ],
+      "flags": [],
+      "msgstr": "このページにはハイライトできる文字がありません",
       "msgstr_plural": null
     },
     {
