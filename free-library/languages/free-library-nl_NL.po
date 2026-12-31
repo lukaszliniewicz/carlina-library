@@ -12893,10 +12893,6 @@ msgstr "Hier een notitie toevoegen"
 msgid "Show or hide the side panel"
 msgstr "Zijpaneel tonen of verbergen"
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:44
-msgid "Close a panel or menu"
-msgstr "Paneel of menu sluiten"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:45
 msgid "This list"
 msgstr "Deze lijst"
@@ -26636,3 +26632,7 @@ msgstr "Marker: teken een kader over een passage om die te markeren (H)"
 #: src/components/reader/ReaderView.tsx:1119
 msgid "Marker"
 msgstr "Marker"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:65
+msgid "Close a panel, or clear a selection"
+msgstr "Paneel sluiten of selectie wissen"

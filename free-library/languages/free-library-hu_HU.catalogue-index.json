@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "hu_HU",
-  "po_sha256": "d3617dfe64e6c9e898978a5a9c9ec182b910fbd6bfe8037fd7869454b0ef4ae5",
+  "po_sha256": "a70e966ef6ee1df7dca0fe6b248ab9c6f39364930f0a9b6d9068dd73e5105ce7",
   "nplurals": 2,
   "entries": [
     {
@@ -38184,19 +38184,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "a7133a5e6e",
-      "msgctxt": null,
-      "msgid": "Close a panel or menu",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderShortcutsDialog.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Panel vagy menü bezárása",
-      "msgstr_plural": null
-    },
-    {
       "id": "a71be60157",
       "msgctxt": null,
       "msgid": "The books in it and your notes are kept. Only the collection goes, and this cannot be undone.",
@@ -53937,6 +53924,19 @@
       ],
       "flags": [],
       "msgstr": "A szöveg alkalmazkodik a képernyőhöz. Telefonon a legjobb.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ef239a2e25",
+      "msgctxt": null,
+      "msgid": "Close a panel, or clear a selection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Panel bezárása vagy a kijelölés törlése",
       "msgstr_plural": null
     },
     {

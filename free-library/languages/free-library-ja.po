@@ -12859,10 +12859,6 @@ msgstr "ここにノートを追加"
 msgid "Show or hide the side panel"
 msgstr "サイドパネルの表示/非表示"
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:44
-msgid "Close a panel or menu"
-msgstr "パネルまたはメニューを閉じる"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:45
 msgid "This list"
 msgstr "この一覧"
@@ -26459,3 +26455,7 @@ msgstr "マーカー：文章の上に枠を描くとハイライトします (H
 #: src/components/reader/ReaderView.tsx:1119
 msgid "Marker"
 msgstr "マーカー"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:65
+msgid "Close a panel, or clear a selection"
+msgstr "パネルを閉じる、または選択を解除"

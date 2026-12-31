@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "pl_PL",
-  "po_sha256": "8bab8f213545a69b3fec60eb252a340d33f13d520fb487d10ea54574edb8bce3",
+  "po_sha256": "25dabe1c2cda55fdcb09ff74906d021fa74cfcc0140020d43290511712091bf2",
   "nplurals": 3,
   "entries": [
     {
@@ -38236,19 +38236,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "a7133a5e6e",
-      "msgctxt": null,
-      "msgid": "Close a panel or menu",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderShortcutsDialog.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Zamknij panel lub menu",
-      "msgstr_plural": null
-    },
-    {
       "id": "a71be60157",
       "msgctxt": null,
       "msgid": "The books in it and your notes are kept. Only the collection goes, and this cannot be undone.",
@@ -54012,6 +53999,19 @@
       ],
       "flags": [],
       "msgstr": "Tekst dopasowuje się do ekranu. Najlepiej sprawdza się na telefonie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ef239a2e25",
+      "msgctxt": null,
+      "msgid": "Close a panel, or clear a selection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zamknij panel lub wyczyść zaznaczenie",
       "msgstr_plural": null
     },
     {

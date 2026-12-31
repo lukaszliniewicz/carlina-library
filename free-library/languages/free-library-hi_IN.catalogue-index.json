@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "hi_IN",
-  "po_sha256": "cf922fbf48cabef76b4d94f12dc7b14f6e5f9020fad9665b86e5596ce7b38df7",
+  "po_sha256": "e897e03e7341da52eb9504d738c8815b5d2ec3757746fcd3f75de451518dd3df",
   "nplurals": 2,
   "entries": [
     {
@@ -38184,19 +38184,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "a7133a5e6e",
-      "msgctxt": null,
-      "msgid": "Close a panel or menu",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderShortcutsDialog.tsx"
-      ],
-      "flags": [],
-      "msgstr": "पैनल या मेनू बंद करें",
-      "msgstr_plural": null
-    },
-    {
       "id": "a71be60157",
       "msgctxt": null,
       "msgid": "The books in it and your notes are kept. Only the collection goes, and this cannot be undone.",
@@ -53937,6 +53924,19 @@
       ],
       "flags": [],
       "msgstr": "पाठ आपकी स्क्रीन के अनुसार ढल जाता है। फ़ोन पर सबसे अच्छा।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ef239a2e25",
+      "msgctxt": null,
+      "msgid": "Close a panel, or clear a selection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पैनल बंद करें या चयन हटाएँ",
       "msgstr_plural": null
     },
     {

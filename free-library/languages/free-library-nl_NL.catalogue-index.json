@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "nl_NL",
-  "po_sha256": "d9ecc8ecd20d2b948458de56c8df76f6bb2a55f96f7511fd3efc6fe85ebe1e3d",
+  "po_sha256": "518baf835a308d7e10f463fff93714915a97f63fe6075828f6d6dceb899078e6",
   "nplurals": 2,
   "entries": [
     {
@@ -38184,19 +38184,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "a7133a5e6e",
-      "msgctxt": null,
-      "msgid": "Close a panel or menu",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderShortcutsDialog.tsx"
-      ],
-      "flags": [],
-      "msgstr": "Paneel of menu sluiten",
-      "msgstr_plural": null
-    },
-    {
       "id": "a71be60157",
       "msgctxt": null,
       "msgid": "The books in it and your notes are kept. Only the collection goes, and this cannot be undone.",
@@ -53937,6 +53924,19 @@
       ],
       "flags": [],
       "msgstr": "De tekst past zich aan je scherm aan. Het best op een telefoon.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ef239a2e25",
+      "msgctxt": null,
+      "msgid": "Close a panel, or clear a selection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Paneel sluiten of selectie wissen",
       "msgstr_plural": null
     },
     {

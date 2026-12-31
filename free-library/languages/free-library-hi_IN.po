@@ -12893,10 +12893,6 @@ msgstr "यहाँ नोट जोड़ें"
 msgid "Show or hide the side panel"
 msgstr "साइड पैनल दिखाएँ या छिपाएँ"
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:44
-msgid "Close a panel or menu"
-msgstr "पैनल या मेनू बंद करें"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:45
 msgid "This list"
 msgstr "यह सूची"
@@ -26636,3 +26632,7 @@ msgstr "मार्कर: किसी अंश को हाइलाइट 
 #: src/components/reader/ReaderView.tsx:1119
 msgid "Marker"
 msgstr "मार्कर"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:65
+msgid "Close a panel, or clear a selection"
+msgstr "पैनल बंद करें या चयन हटाएँ"

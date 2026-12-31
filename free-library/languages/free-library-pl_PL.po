@@ -12927,10 +12927,6 @@ msgstr "Dodaj tu notatkę"
 msgid "Show or hide the side panel"
 msgstr "Pokaż lub ukryj panel boczny"
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:44
-msgid "Close a panel or menu"
-msgstr "Zamknij panel lub menu"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:45
 msgid "This list"
 msgstr "Ta lista"
@@ -26813,3 +26809,7 @@ msgstr "Zakreślacz: narysuj ramkę na fragmencie tekstu, aby go zakreślić (H)
 #: src/components/reader/ReaderView.tsx:1119
 msgid "Marker"
 msgstr "Zakreślacz"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:65
+msgid "Close a panel, or clear a selection"
+msgstr "Zamknij panel lub wyczyść zaznaczenie"

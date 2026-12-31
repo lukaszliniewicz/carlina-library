@@ -12893,10 +12893,6 @@ msgstr "Notiz hier hinzufügen"
 msgid "Show or hide the side panel"
 msgstr "Seitenleiste ein- oder ausblenden"
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:44
-msgid "Close a panel or menu"
-msgstr "Bereich oder Menü schließen"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:45
 msgid "This list"
 msgstr "Diese Liste"
@@ -26636,3 +26632,7 @@ msgstr "Marker: Rahmen über eine Textstelle ziehen, um sie hervorzuheben (H)"
 #: src/components/reader/ReaderView.tsx:1119
 msgid "Marker"
 msgstr "Marker"
+
+#: src/components/reader/ReaderShortcutsDialog.tsx:65
+msgid "Close a panel, or clear a selection"
+msgstr "Bereich schließen oder Auswahl aufheben"

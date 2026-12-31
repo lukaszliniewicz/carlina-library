@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.202",
   "locale": "ja",
-  "po_sha256": "27388b45bf58124e8fc1f5385b2cbaa67a49a62ed80b956b525939fa572fc499",
+  "po_sha256": "4fcdb241e52dfda357e606b0eac269c8cdcf8706589efc06ea68c32901ed4e91",
   "nplurals": 1,
   "entries": [
     {
@@ -38132,19 +38132,6 @@
       "msgstr_plural": null
     },
     {
-      "id": "a7133a5e6e",
-      "msgctxt": null,
-      "msgid": "Close a panel or menu",
-      "msgid_plural": null,
-      "comments": [],
-      "files": [
-        "src/components/reader/ReaderShortcutsDialog.tsx"
-      ],
-      "flags": [],
-      "msgstr": "パネルまたはメニューを閉じる",
-      "msgstr_plural": null
-    },
-    {
       "id": "a71be60157",
       "msgctxt": null,
       "msgid": "The books in it and your notes are kept. Only the collection goes, and this cannot be undone.",
@@ -53862,6 +53849,19 @@
       ],
       "flags": [],
       "msgstr": "文字が画面に合わせて調整されます。スマートフォンに最適です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ef239a2e25",
+      "msgctxt": null,
+      "msgid": "Close a panel, or clear a selection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderShortcutsDialog.tsx"
+      ],
+      "flags": [],
+      "msgstr": "パネルを閉じる、または選択を解除",
       "msgstr_plural": null
     },
     {
