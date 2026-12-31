@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { readerAnnotation } from '../__fixtures__/readerState';
 import ReaderView from '../ReaderView';
 import type { ReaderAnnotation } from '../readerAnnotations';
+import { takeMicrophone } from '../../../speech/speaking';
+import type { ReaderTextSelectionState } from '../readerSelection';
 import type { ReaderLocationState } from '../readerNavigationTypes';
 
 jest.mock('../readerNoteField');
@@ -66,10 +68,18 @@ jest.mock('../ReaderPdfEngine', () => {
     return { __esModule: true, default: Engine };
 });
 let mockMarker: unknown = null;
+let mockSelect: (selection: ReaderTextSelectionState) => void = () => undefined;
 jest.mock('../ReaderEpubEngine', () => ({
     __esModule: true,
-    default: ({ marker }: { marker: unknown }) => {
+    default: ({
+        marker,
+        onTextSelection,
+    }: {
+        marker: unknown;
+        onTextSelection: (selection: ReaderTextSelectionState) => void;
+    }) => {
         mockMarker = marker;
+        mockSelect = onTextSelection;
         return null;
     },
 }));
@@ -517,6 +527,28 @@ test('in an EPUB the marker has the place of the note in the phone bar, and the 
             await new Promise((resolve) => setTimeout(resolve, 5));
         });
         expect(mockMarker).toBeNull();
+        // What somebody is saying for a selected passage is not text yet, and must not be lost.
+        const clearSelection = jest.fn();
+        await act(async () =>
+            mockSelect({
+                format: 'epub',
+                selected_text: 'A passage',
+                locator: { format: 'epub', cfi: 'epubcfi(/6/2!/4/2,/1:0,/1:9)' },
+                progress_percent: 0,
+                label: '',
+                key: 'passage',
+                clearSelection,
+            }),
+        );
+        const microphone = takeMicrophone();
+        microphone?.speaks();
+        await act(async () => button?.click());
+        expect(clearSelection).not.toHaveBeenCalled();
+        expect(mockMarker).toBeNull();
+        microphone?.giveBack();
+        await act(async () => button?.click());
+        expect(clearSelection).toHaveBeenCalledTimes(1);
+        expect(mockMarker).not.toBeNull();
     } finally {
         payload.format = 'pdf';
     }

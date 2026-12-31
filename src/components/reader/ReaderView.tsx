@@ -674,6 +674,8 @@ const ReaderView = () => {
     );
     const focusStage = () => readerStageRef.current?.focus({ preventScroll: true });
     const toggleMarker = () => {
+        // What somebody is saying is not text yet, and would be lost with the form.
+        if (heldBySpeech()) return;
         // The press has already asked what is to become of the note. Without an answer it stays.
         if (isSelectionComposerOpen && getReaderNotePlainText(selectionAnnotationNote).trim())
             return;
