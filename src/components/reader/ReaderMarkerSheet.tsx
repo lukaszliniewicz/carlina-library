@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from '@wordpress/e
 import {
     createMarkerGlass,
     type MarkerGlass,
-    type MarkerPage,
+    type MarkerSource,
     type MarkerTap,
 } from './readerMarkerGlass';
 import type { ReaderTextSelectionState } from './readerSelection';
@@ -68,12 +68,14 @@ const passTap = (
 export const ReaderMarkerSheet = forwardRef<
     Pick<MarkerGlass, 'drop'>,
     {
-        read: () => MarkerPage | 'loading' | 'no-text';
+        read: MarkerSource['read'];
         marker: ReaderMarker;
-        /** A saved highlight that is drawn over the page here. */
-        savedAt: (x: number, y: number) => Element | null;
+        /** A saved highlight that is drawn over the frame of a chapter here. */
+        savedAt?: (x: number, y: number) => Element | null;
+        /** It is as large as what it lies in, and never lower than this. */
+        minHeight?: number;
     }
->(function MarkerSheet({ read, marker, savedAt }, ref) {
+>(function MarkerSheet({ read, marker, savedAt, minHeight }, ref) {
     const sheet = useRef<HTMLDivElement | null>(null);
     const glass = useRef<MarkerGlass | null>(null);
     const latest = useRef({ read, marker, savedAt });
@@ -83,13 +85,14 @@ export const ReaderMarkerSheet = forwardRef<
         const element = sheet.current;
         if (!element) return undefined;
         const made = createMarkerGlass(element, {
-            read: () => latest.current.read(),
+            read: (begins) => latest.current.read(begins),
             mark: (words, page) => {
                 const selection = page.select(words);
                 return (selection && latest.current.marker.save(selection)) ?? Promise.resolve();
             },
             miss: (why) => latest.current.marker.miss(why),
-            tap: (event) => passTap(element, event, (x, y) => latest.current.savedAt(x, y)),
+            tap: (event) =>
+                passTap(element, event, (x, y) => latest.current.savedAt?.(x, y) ?? null),
         });
         glass.current = made;
         // Before everybody else: nothing lies closer to the reader than the box in their hand.
@@ -105,5 +108,5 @@ export const ReaderMarkerSheet = forwardRef<
             made.detach();
         };
     }, []);
-    return <div ref={sheet} aria-hidden="true" data-reader-marker-glass="" />;
+    return <div ref={sheet} aria-hidden="true" data-reader-marker-glass="" style={{ minHeight }} />;
 });

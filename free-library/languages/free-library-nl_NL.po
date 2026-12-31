@@ -24334,10 +24334,6 @@ msgstr "Mensen van wie de naam geen naam is"
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "Waar de naam zou moeten staan, staat een teken, een verloren letter of een woord als ‘Administrator’. Verbeter dit onder Auteurs."
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:85
-msgid "Highlight the selected text"
-msgstr "De geselecteerde tekst markeren"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:105
 msgid "Use single keys too"
 msgstr "Ook losse toetsen gebruiken"
@@ -26636,3 +26632,7 @@ msgstr "Marker"
 #: src/components/reader/ReaderShortcutsDialog.tsx:65
 msgid "Close a panel, or clear a selection"
 msgstr "Paneel sluiten of selectie wissen"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:58
+msgid "This page has no text to highlight"
+msgstr "Deze pagina heeft geen tekst om te markeren"

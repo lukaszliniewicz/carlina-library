@@ -33,6 +33,8 @@ export interface BoxLine {
     right: number;
     top: number;
     bottom: number;
+    /** From the left to the right edge of the lines around it, where a page may have others beside them. */
+    full?: { left: number; right: number };
 }
 
 /** A page as the box sees it. Words are in reading order, and sentences are counted through the whole page. */
@@ -52,6 +54,8 @@ export interface DrawnBox {
 
 /** So much of a line’s height has to be inside. Less, and a wobble on one line is two lines; more, and a box drawn from the first word to the last loses a line. */
 const LINE_SHARE = 0.25;
+/** So much of a column's width, where another one was meant first. A stroke that runs over the edge covers less. */
+const COLUMN_SHARE = 0.5;
 /** So much of a word's width has to be inside. */
 const WORD_SHARE = 0.25;
 /** So much of a sentence that stands on one line makes it the whole sentence. */
@@ -61,7 +65,10 @@ const MOST_LINES_ADDED = 3;
 
 /** Languages written without spaces between words. */
 const UNSPACED =
-    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+    // The long sound of Japanese belongs to two scripts, and so to none.
+    /[ーｰ\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+
+export const isWrittenWithoutSpaces = (text: string): boolean => UNSPACED.test(text);
 
 const segmenters = new Map<string, Intl.Segmenter | null>();
 const segmenter = (granularity: 'word' | 'sentence', language: string): Intl.Segmenter | null => {
@@ -95,7 +102,7 @@ export const unitsOfText = (text: string, language = ''): TextUnit[] => {
     for (const run of flat.matchAll(/\S+/g)) {
         const from = run.index;
         // Anywhere in it: such a text may well begin with a Latin abbreviation.
-        const words = UNSPACED.test(run[0])
+        const words = isWrittenWithoutSpaces(run[0])
             ? segmenter('word', language)?.segment(run[0])
             : undefined;
         if (!words) {
@@ -152,24 +159,45 @@ const meantWords = ({ lines, words }: BoxPage, box: DrawnBox): number[] => {
     const first = nearestLine(lines, box.startX, box.startY);
     const start = lines[first];
     if (!start) return [];
-    // Only the column in which the finger came down.
+    const reached = lines.filter(
+        (line) =>
+            overlap(line.top, line.bottom, top, bottom) >= (line.bottom - line.top) * LINE_SHARE,
+    );
+    const isBeside = (line: BoxLine, other: BoxLine) =>
+        overlap(line.top, line.bottom, other.top, other.bottom) >=
+        Math.min(line.bottom - line.top, other.bottom - other.top) / 2;
+    // Only the column in which the finger came down, and others that the box covers as well.
     const isInColumn = (line: BoxLine) =>
         overlap(line.left, line.right, start.left, start.right) >=
         Math.min(line.right - line.left, start.right - start.left) / 2;
-    const hit = new Set<number>();
-    lines.forEach((line, index) => {
-        const inside = overlap(line.top, line.bottom, top, bottom);
-        if (inside >= (line.bottom - line.top) * LINE_SHARE && isInColumn(line)) hit.add(index);
-    });
+    const covered = ({ full }: BoxLine) =>
+        full ? overlap(full.left, full.right, left, right) / (full.right - full.left) : 0;
+    const isMeant = (line: BoxLine) =>
+        covered(line) >= COLUMN_SHARE ||
+        // Below a heading that spans several columns, the one that lies more under the box.
+        (isInColumn(line) &&
+            !reached.some(
+                (other) =>
+                    isBeside(line, other) && isInColumn(other) && covered(other) > covered(line),
+            ));
+    let meantLines = reached.filter(isMeant);
     // Drawn along a line, a box is thinner than the line.
-    if (!hit.size && overlap(start.top, start.bottom, top, bottom) >= 0) hit.add(first);
-    if (!hit.size) return [];
+    if (!meantLines.length && overlap(start.top, start.bottom, top, bottom) >= 0)
+        meantLines = [start];
+    if (!meantLines.length) return [];
+    const hit = new Set(meantLines.map((line) => lines.indexOf(line)));
+    // Several lines are one row only where the page says what stands side by side, as the cells of a table do.
+    const inCommon =
+        Math.min(...meantLines.map((line) => line.bottom)) -
+        Math.max(...meantLines.map((line) => line.top));
+    const lowest = Math.min(...meantLines.map((line) => line.bottom - line.top));
+    const isOneRow = hit.size === 1 || (Boolean(start.full) && inCommon >= lowest / 2);
 
     const caught = words.flatMap((word, index) => {
         const isCaught = piecesOf(word).some((piece) => {
             if (!hit.has(piece.line)) return false;
             // Over several lines the sides do not count: nobody has to begin at the very edge.
-            if (hit.size > 1) return true;
+            if (!isOneRow) return true;
             const inside = overlap(piece.left, piece.right, left, right);
             const share = Math.min(piece.right - piece.left, right - left) * WORD_SHARE;
             return inside > 0 && inside >= share;
@@ -192,7 +220,7 @@ const meantWords = ({ lines, words }: BoxPage, box: DrawnBox): number[] => {
         else inside.set(sentence, [index]);
     }
 
-    if (hit.size === 1) {
+    if (isOneRow) {
         return [...inside].flatMap(([sentence, part]) => {
             const whole = all.get(sentence) ?? part;
             const standsHere = whole.every((index) => {

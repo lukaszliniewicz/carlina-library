@@ -12,6 +12,31 @@ export interface MarkerPage extends BoxPage {
     select: (words: number[]) => ReaderTextSelectionState | null;
 }
 
+/** One strip of light for each line that these words stand on, as it lies on the screen. */
+export const stripsOf = (
+    words: readonly number[],
+    page: MarkerPage,
+): Array<Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>> => {
+    const strips = new Map<number, { left: number; right: number }>();
+    for (const index of words) {
+        const word = page.words[index];
+        for (const { left, right, line } of word ? [word, ...(word.rest ?? [])] : []) {
+            if (line < 0) continue;
+            const strip = strips.get(line);
+            if (strip) {
+                strip.left = Math.min(strip.left, left);
+                strip.right = Math.max(strip.right, right);
+            } else strips.set(line, { left, right });
+        }
+    }
+    return [...strips].map(([line, { left, right }]) => {
+        const { top, bottom } = page.lines[line] ?? { top: 0, bottom: 0 };
+        return page.isVertical
+            ? { left: top, top: left, right: bottom, bottom: right }
+            : { left, top, right, bottom };
+    });
+};
+
 /** Keys that are held down go along: with them a click means something else. */
 export interface MarkerTap extends Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'> {
     x: number;
@@ -20,8 +45,8 @@ export interface MarkerTap extends Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'shi
 }
 
 export interface MarkerSource {
-    /** The page as it stands now, or why there is nothing to mark on it. */
-    read: () => MarkerPage | 'loading' | 'no-text';
+    /** The page as it stands now, for a box that begins here, or why there is nothing to mark on it. */
+    read: (begins: { x: number; y: number }) => MarkerPage | 'loading' | 'no-text';
     /** Words to be saved. They stay lit until this is settled. */
     mark: (words: number[], page: MarkerPage) => Promise<unknown>;
     /** A box in which there is no text. */
@@ -79,37 +104,23 @@ export const createMarkerGlass = (glass: HTMLElement, source: MarkerSource): Mar
         top: number,
         right: number,
         bottom: number,
+        at = glass.getBoundingClientRect(),
     ) => {
-        const at = glass.getBoundingClientRect();
         element.style.transform = `translate(${left - at.left}px, ${top - at.top}px)`;
         element.style.width = `${right - left}px`;
         element.style.height = `${bottom - top}px`;
     };
 
-    /** One strip of light for each line. */
     const shine = (words: number[], page: MarkerPage) => {
-        const strips = new Map<number, { left: number; right: number }>();
-        for (const index of words) {
-            const word = page.words[index];
-            for (const { left, right, line } of word ? [word, ...(word.rest ?? [])] : []) {
-                if (line < 0) continue;
-                const strip = strips.get(line);
-                if (strip) {
-                    strip.left = Math.min(strip.left, left);
-                    strip.right = Math.max(strip.right, right);
-                } else strips.set(line, { left, right });
-            }
-        }
-        while (light.childElementCount > strips.size) light.lastElementChild?.remove();
-        while (light.childElementCount < strips.size) light.append(doc.createElement('i'));
-        let nth = 0;
-        for (const [line, { left, right }] of strips) {
-            const strip = light.children[nth++];
-            const { top, bottom } = page.lines[line] ?? { top: 0, bottom: 0 };
-            if (!(strip instanceof HTMLElement)) continue;
-            if (page.isVertical) place(strip, top, left, bottom, right);
-            else place(strip, left, top, right, bottom);
-        }
+        const strips = stripsOf(words, page);
+        while (light.childElementCount > strips.length) light.lastElementChild?.remove();
+        while (light.childElementCount < strips.length) light.append(doc.createElement('i'));
+        // Measured once: after each strip the browser would lay out the whole page again.
+        const at = glass.getBoundingClientRect();
+        strips.forEach(({ left, top, right, bottom }, nth) => {
+            const strip = light.children[nth];
+            if (strip instanceof HTMLElement) place(strip, left, top, right, bottom, at);
+        });
     };
 
     const draw = () => {
@@ -175,7 +186,7 @@ export const createMarkerGlass = (glass: HTMLElement, source: MarkerSource): Mar
                 event.clientY - drag.box.startY,
             );
             if (far < (drag.pointerType === 'mouse' ? DRAG_FROM.mouse : DRAG_FROM.other)) return;
-            drag.page = source.read();
+            drag.page = source.read({ x: drag.box.startX, y: drag.box.startY });
         }
         if (!frame) frame = view?.requestAnimationFrame(draw) ?? 0;
     };

@@ -24,6 +24,7 @@ const readReaderImplementation = () =>
         'readerNavigationTypes.ts',
         'readerSidebarSizing.ts',
         'ReaderPdfEngine.tsx',
+        'readerPdfPassage.ts',
         'ReaderEpubEngine.tsx',
         'readerEpubNavigation.ts',
         'readerPdfOutline.ts',
@@ -497,6 +498,20 @@ test('Free Library PDF saved highlights are clipped to their page bounds', () =>
     assert.match(reader, /\.filter\(\((?:rect|\{ rect \})\) => rect\.page === currentPageNumber\)/);
     assert.match(reader, /className="pointer-events-none absolute inset-0 z-10 overflow-hidden"/);
     assert.match(reader, /\.\.\.getPdfHighlightRectStyle\(\s*rect,?\s*\)/);
+});
+
+test('Free Library turns the layers of a stored-turned PDF page the same way in every language', () => {
+    for (const name of ['index.css', 'index-rtl.css']) {
+        const css = fs.readFileSync(path.join(repoRoot, 'free-library/build', name), 'utf8');
+        assert.match(
+            css,
+            /\[data-main-rotation="?90"?\]\{--fl-page-turn:\s*rotate\(90deg\)\s*translateY\(-100%\)\}/,
+        );
+        assert.match(
+            css,
+            /\[data-main-rotation="?270"?\]\{--fl-page-turn:\s*rotate\(270deg\)\s*translateX\(-100%\)\}/,
+        );
+    }
 });
 
 test('Free Library reader exposes fullscreen and background controls', () => {
@@ -1418,8 +1433,7 @@ test('Free Library mobile reader is immersive and guards against full-page PDF s
         /getPdfSelectionClientRects = \(selection: Selection, container: HTMLElement\)/,
     );
     assert.match(reader, /\.textLayer span/);
-    assert.match(reader, /clippedWidth >= matchedPageRect\.width \* 0\.9/);
-    assert.match(reader, /clippedHeight >= matchedPageRect\.height \* 0\.3/);
+    assert.match(reader, /width >= edges\.width \* 0\.9 && height >= edges\.height \* 0\.3/);
     // Phones: a labelled bottom bar, sheets for Display and More, and a saved hide-controls choice.
     assert.match(reader, /data-reader-bottom-bar/);
     assert.match(

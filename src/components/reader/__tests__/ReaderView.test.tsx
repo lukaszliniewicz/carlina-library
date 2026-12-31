@@ -489,7 +489,7 @@ test('the offer waits for an answer until somebody reads on, and never again aft
     expect(mockToast?.stays).toBe(false);
 });
 
-test('in an EPUB the marker has the place of the note in the phone bar, and the H key turns it on and off', async () => {
+test('the marker has the place of the note in the phone bar, and the H key turns it on and off', async () => {
     Object.defineProperty(window, 'matchMedia', {
         configurable: true,
         value: (query: string) => ({
@@ -508,7 +508,8 @@ test('in an EPUB the marker has the place of the note in the phone bar, and the 
             (button) => button.textContent,
         );
     await act(async () => root.render(<ReaderView />));
-    expect(names()).toEqual(['Contents', 'Search', 'Bookmark', 'Note', 'Display']);
+    // In a PDF as well.
+    expect(names()).toEqual(['Contents', 'Search', 'Bookmark', 'Marker', 'Display']);
     payload.format = 'epub';
     try {
         act(() => root.unmount());

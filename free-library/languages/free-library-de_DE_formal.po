@@ -24334,10 +24334,6 @@ msgstr "Personen, deren Name keiner ist"
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "Wo der Name stehen sollte, steht ein Zeichen, ein verlorener Buchstabe oder ein Wort wie „Administrator“. Korrigieren Sie das unter „Autoren“."
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:85
-msgid "Highlight the selected text"
-msgstr "Markierten Text hervorheben"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:105
 msgid "Use single keys too"
 msgstr "Auch einzelne Tasten verwenden"
@@ -26636,3 +26632,7 @@ msgstr "Marker"
 #: src/components/reader/ReaderShortcutsDialog.tsx:65
 msgid "Close a panel, or clear a selection"
 msgstr "Bereich schließen oder Auswahl aufheben"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:58
+msgid "This page has no text to highlight"
+msgstr "Diese Seite hat keinen Text zum Hervorheben"

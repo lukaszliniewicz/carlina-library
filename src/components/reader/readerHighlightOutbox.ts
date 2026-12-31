@@ -4,7 +4,8 @@
  */
 import apiFetch from '@wordpress/api-fetch';
 import { shareTokenHeaders } from '../../hooks/useShareToken';
-import { getEpubCfiFromLocator, getPdfPageFromLocator } from './locatorUtils';
+import { getEpubCfiFromLocator } from './locatorUtils';
+import { getPdfHighlightRectsFromLocator } from './readerPdfPassage';
 import {
     admitReaderAnnotation,
     readReaderAnnotations,
@@ -69,14 +70,29 @@ const markOf = (locator: unknown): string => {
     return typeof mark === 'string' ? mark : '';
 };
 
+/** A share of the page, less than half a letter. The same words come out a hair apart at another zoom. */
+const SAME_PLACE = 0.004;
+
 /** Whether two highlights lie on exactly the same words. */
 export const isSamePassage = (some: unknown, other: unknown): boolean => {
     const cfi = getEpubCfiFromLocator(some);
     if (cfi) return cfi === getEpubCfiFromLocator(other);
-    if (!isRecord(some) || !isRecord(other) || !Array.isArray(some.highlight_rects)) return false;
+    const rects = getPdfHighlightRectsFromLocator(some);
+    const others = getPdfHighlightRectsFromLocator(other);
     return (
-        getPdfPageFromLocator(some) === getPdfPageFromLocator(other) &&
-        JSON.stringify(some.highlight_rects) === JSON.stringify(other.highlight_rects)
+        rects.length > 0 &&
+        rects.length === others.length &&
+        rects.every((rect, index) => {
+            const { page, x, y, width, height } = others[index] ?? rect;
+            return (
+                page === rect.page &&
+                [x - rect.x, width - rect.width].every((apart) => Math.abs(apart) < SAME_PLACE) &&
+                // A page may be so long that a line is next to nothing of it.
+                [y - rect.y, height - rect.height].every(
+                    (apart) => Math.abs(apart) < Math.min(SAME_PLACE, rect.height / 2),
+                )
+            );
+        })
     );
 };
 

@@ -1,7 +1,7 @@
 # ADR-0237: A box highlights a passage
 
 **Status:** Accepted.\
-**Date:** 2026-12-30\
+**Date:** 2026-12-30, PDF and DjVu 2026-12-31\
 **Depends on:** ADR-0236
 
 ## Context
@@ -33,13 +33,24 @@ that the passage is found again.
 6. **One line in one place** says what became of a box, with "Add note" and "Undo". A note is an extra that somebody may
    leave out. While it is written nothing closes its form but the person who writes, and on a phone it takes the room
    that the keyboard leaves.
-7. **Escape lets go of one thing at a press,** the nearest first: the box that is being drawn, which is not saved then; an
+7. **In PDF and DjVu the words come from the invisible text over the picture of a page.** It is a heap of runs, each at
+   its place, without a word about lines or paragraphs. `readerPdfMarker.ts` puts them together: a gap much wider than a
+   space ends a line, so that columns and the cells of a table stay apart; more room, letters of another size or a line
+   that ends early begin a new paragraph. A word divided at the end of a line is kept whole, and the figure of a footnote
+   after a sentence is left out. Recognised text has a measure of its own, because each word is only as high as it looks.
+   Where columns stand side by side, the one in which the box begins is meant, and another one when the box covers half of
+   it. A box belongs to the page on which it begins: running heads and page numbers stand between two pages.
+8. **In a PDF the glass scrolls along with the pages,** so that a wheel and two fingers still move them.
+9. **Escape lets go of one thing at a press,** the nearest first: the box that is being drawn, which is not saved then; an
    open window or a selection; the chosen highlight; the marker itself.
 
 ## Consequences
 
-The marker works in EPUB, and in MOBI and AZW3, which are read as EPUB. PDF and DjVu follow with the same glass, rule
-and outbox; they need their own way of listing the words of a page. A page that is a picture has no words to
-highlight. A highlight lies in one chapter, also where two share a view. When a page is loaded again in the very
+The marker works in every format the reader opens; MOBI and AZW3 are read as EPUB. A page that is a picture has no words to
+highlight. The marker says so, and offers a note on the page instead. The kept text of a PDF is as good as what the file
+holds, and recognised text brings its mistakes along. In Hebrew and Arabic many files hold the letters in the order of the
+page and not of the reading. The kept text is then the wrong way round, and a box over several lines can light up
+other sentences than it should. A highlight lies in one chapter, also where two share a view, and in
+a PDF on one page. When a page is loaded again in the very
 moment in which a highlight is under way, it can be saved twice, because the list that is looked through does not show
 it yet; somebody then deletes one.

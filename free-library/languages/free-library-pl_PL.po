@@ -24490,10 +24490,6 @@ msgstr "Osoby, których nazwisko nim nie jest"
 msgid "A sign, a lost letter or a word such as “Administrator” stands where the name should. Correct it under Authors."
 msgstr "W miejscu nazwiska jest znak, utracona litera albo słowo takie jak „Administrator”. Popraw to w sekcji „Autorzy”."
 
-#: src/components/reader/ReaderShortcutsDialog.tsx:85
-msgid "Highlight the selected text"
-msgstr "Zakreśl zaznaczony tekst"
-
 #: src/components/reader/ReaderShortcutsDialog.tsx:105
 msgid "Use single keys too"
 msgstr "Używaj też pojedynczych klawiszy"
@@ -26813,3 +26809,7 @@ msgstr "Zakreślacz"
 #: src/components/reader/ReaderShortcutsDialog.tsx:65
 msgid "Close a panel, or clear a selection"
 msgstr "Zamknij panel lub wyczyść zaznaczenie"
+
+#: src/components/reader/ReaderMarkerStrip.tsx:58
+msgid "This page has no text to highlight"
+msgstr "Na tej stronie nie ma tekstu do zakreślenia"

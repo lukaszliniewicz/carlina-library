@@ -1185,6 +1185,39 @@ a.fl-edition-card:focus-visible {
     color: #1c1917;
     border-radius: 2px;
 }
+
+/* On the baseline of a line of text, the row would be higher than its page, and highlights are painted by the row. */
+.react-pdf__Page {
+    vertical-align: top;
+}
+
+/*
+ * A page that is stored turned: PDF.js gives the layers of its text and links the size of the upright page, and each is
+ * turned as a whole. Its own rules for that stay outside the reader's shadow tree. The turns stand in a property of their
+ * own, because the build mirrors a transform for languages written from right to left, and a page turns the same way in all.
+ */
+.react-pdf__Page
+    :is(.textLayer, .annotationLayer):not([data-main-rotation='90'], [data-main-rotation='270']) {
+    height: 100% !important;
+    width: 100% !important;
+}
+
+.react-pdf__Page [data-main-rotation] {
+    transform: var(--fl-page-turn);
+}
+
+.react-pdf__Page [data-main-rotation='90'] {
+    --fl-page-turn: rotate(90deg) translateY(-100%);
+}
+
+.react-pdf__Page [data-main-rotation='180'] {
+    --fl-page-turn: rotate(180deg) translate(-100%, -100%);
+}
+
+.react-pdf__Page [data-main-rotation='270'] {
+    --fl-page-turn: rotate(270deg) translateX(-100%);
+}
+
 .react-pdf__Page__textContent .fl-reader-search-hit {
     background: rgba(250, 204, 21, 0.4);
     color: transparent;

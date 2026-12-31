@@ -26,6 +26,7 @@ const remove = jest.fn<Options['remove']>(async (_, accepted) => accepted());
 const forget = jest.fn();
 const writeNote = jest.fn();
 const onLeave = jest.fn();
+const onNote = jest.fn();
 
 const Reader = (props: Options) => {
     marker = useReaderMarker(props);
@@ -33,7 +34,7 @@ const Reader = (props: Options) => {
         <>
             <ReaderMarkerStatus marker={marker} />
             {(marker.isOn || marker.trouble) && (
-                <ReaderMarkerStrip marker={marker} floating onLeave={onLeave} />
+                <ReaderMarkerStrip marker={marker} floating onNote={onNote} onLeave={onLeave} />
             )}
         </>
     );
@@ -181,6 +182,15 @@ test('a passage is not highlighted twice', async () => {
     await save('/6/2');
     expect(text()).toContain('Already highlighted');
     expect(rows).toHaveLength(1);
+});
+
+test('a page that is only a picture says so, and offers the note that is left to write there', async () => {
+    act(() => marker.toggle());
+    act(() => marker.marker?.miss('no-text'));
+    expect(text()).toContain('This page has no text to highlight');
+    await press('Add note');
+    expect(onNote).toHaveBeenCalledTimes(1);
+    expect(writeNote).not.toHaveBeenCalled();
 });
 
 test('the message goes after a while, and waits for a finger that rests on it', async () => {

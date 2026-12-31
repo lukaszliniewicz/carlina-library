@@ -10,7 +10,7 @@ import type { ReaderLoadOwner } from './useReaderPayload';
 
 export type ReaderMarkerNews =
     | { is: 'saved' | 'kept'; annotation: ReaderAnnotation }
-    | { is: 'known' | 'loading' | 'no-text' };
+    | { is: 'known' | 'loading' | 'no-text' | 'beside' };
 
 type QuickOptions = Parameters<typeof useReaderQuickHighlights>[0];
 
@@ -83,7 +83,7 @@ export function useReaderMarker({ setSaved, remove, forget, writeNote, ...quick 
                 if (!arrival) tell({ is: 'known' });
                 return arrival;
             },
-            miss: (why) => tell({ is: why === 'loading' ? 'loading' : 'no-text' }),
+            miss: (why) => tell({ is: why }),
         }),
         [save, tell],
     );

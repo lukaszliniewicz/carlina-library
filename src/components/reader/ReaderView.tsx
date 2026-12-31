@@ -654,14 +654,12 @@ const ReaderView = () => {
         readerShellRef,
     });
 
-    // PDF and DjVu follow. Until then their bar keeps the note where it was.
-    const canMark = payload?.format === 'epub';
     const marker = useReaderMarker({
         owner: payloadOwner,
         payload,
         session: readerSession,
         shareToken,
-        enabled: canPersistReadingState && canMark,
+        enabled: canPersistReadingState,
         saved: visibleSelectionAnnotations,
         withChapter: (locator) => withReaderPlaceChapter(locator, chapterOf(locator)),
         setSaved: setSelectionAnnotations,
@@ -680,6 +678,8 @@ const ReaderView = () => {
     const poppedAnnotation = visibleSelectionAnnotations.find(
         ({ id }) => id === annotationPopover?.id,
     );
+    // A note that is being written has the page to itself.
+    const shownMarker = poppedAnnotation ? null : marker.marker;
     const focusStage = () => readerStageRef.current?.focus({ preventScroll: true });
     const toggleMarker = () => {
         // What somebody is saying is not text yet, and would be lost with the form.
@@ -904,7 +904,7 @@ const ReaderView = () => {
                 (pendingTextSelection
                     ? !isSavingSelection &&
                       (() => void handleCreateSelectionAnnotation('').catch(() => undefined))
-                    : canMark && toggleMarker),
+                    : toggleMarker),
             m: () => toggleSidebarTab('annotations'),
             n:
                 canPersistReadingState &&
@@ -1134,20 +1134,19 @@ const ReaderView = () => {
           : marker.isOn
             ? __('Turn the marker off (H)', 'free-library')
             : __('Marker: draw a box over a passage to highlight it (H)', 'free-library');
-    const markerButton = (className: (active: boolean) => string, icon: string) =>
-        canMark && (
-            <button
-                type="button"
-                onClick={signedOut ? goToLogin : toggleMarker}
-                disabled={workingPreview || (!signedOut && !canPersistReadingState)}
-                aria-pressed={signedOut ? undefined : marker.isOn}
-                title={markerTitle}
-                className={className(marker.isOn)}
-            >
-                <Icon name={Highlighter} className={icon} />
-                <span>{__('Marker', 'free-library')}</span>
-            </button>
-        );
+    const markerButton = (className: (active: boolean) => string, icon: string) => (
+        <button
+            type="button"
+            onClick={signedOut ? goToLogin : toggleMarker}
+            disabled={workingPreview || (!signedOut && !canPersistReadingState)}
+            aria-pressed={signedOut ? undefined : marker.isOn}
+            title={markerTitle}
+            className={className(marker.isOn)}
+        >
+            <Icon name={Highlighter} className={icon} />
+            <span>{__('Marker', 'free-library')}</span>
+        </button>
+    );
     const onBookmark = signedOut ? goToLogin : handleToggleBookmark;
     const onNote = signedOut ? goToLogin : handleStartLocationNote;
     const placeChapter = currentLocation
@@ -1642,6 +1641,7 @@ const ReaderView = () => {
                     <ReaderDisplayContext.Provider value={displayContext}>
                         {payload.format === 'pdf' ? (
                             <PdfReader
+                                marker={shownMarker}
                                 place={place}
                                 key={`${payload.version.id}:${retryAttempt}`}
                                 onSearchReady={onSearchReady}
@@ -1667,8 +1667,7 @@ const ReaderView = () => {
                             />
                         ) : (
                             <EpubReader
-                                // A note that is being written has the page to itself.
-                                marker={poppedAnnotation ? null : marker.marker}
+                                marker={shownMarker}
                                 storedFormat={payload.version.stored_format}
                                 place={place}
                                 onRememberPosition={rememberPosition}
@@ -1734,6 +1733,7 @@ const ReaderView = () => {
                             <ReaderMarkerStrip
                                 marker={marker}
                                 floating={false}
+                                onNote={onNote}
                                 onLeave={focusStage}
                             />
                         ) : (
@@ -1796,19 +1796,8 @@ const ReaderView = () => {
                             {bookmarkIcon('h-5 w-5')}
                             <span>{bookmarkLabel}</span>
                         </button>
-                        {/* Five places: with the marker here, the note is in the More menu. */}
-                        {markerButton(barButton, 'h-5 w-5') || (
-                            <button
-                                type="button"
-                                onClick={onNote}
-                                disabled={noteDisabled}
-                                title={noteTitle}
-                                className={barButton(currentLocationNotePending)}
-                            >
-                                <Icon name="edit-page" className="h-5 w-5" />
-                                <span>{__('Note', 'free-library')}</span>
-                            </button>
-                        )}
+                        {/* Five places: the note is in the More menu. */}
+                        {markerButton(barButton, 'h-5 w-5')}
                         <button
                             ref={displayTriggerRef}
                             type="button"
@@ -1856,7 +1845,7 @@ const ReaderView = () => {
                 onOpenFile={handleOpenAsset}
                 openingFile={isOpeningAsset}
                 onShare={shareCurrentPlace}
-                onNote={canMark && isCompactViewport ? onNote : undefined}
+                onNote={isCompactViewport ? onNote : undefined}
                 noteDisabled={noteDisabled}
                 formatSwitches={formatSwitches}
                 onShowShortcuts={() => setShortcutsOpen(true)}
@@ -1866,9 +1855,9 @@ const ReaderView = () => {
                 onClose={() => setShortcutsOpen(false)}
                 format={payload.format}
             />
-            {canMark && <ReaderMarkerStatus marker={marker} />}
+            <ReaderMarkerStatus marker={marker} />
             {isMarkerFloating && (
-                <ReaderMarkerStrip marker={marker} floating onLeave={focusStage} />
+                <ReaderMarkerStrip marker={marker} floating onNote={onNote} onLeave={focusStage} />
             )}
             {bookSearch}
             <ReaderToast

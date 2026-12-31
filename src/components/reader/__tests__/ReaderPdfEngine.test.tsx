@@ -3,6 +3,7 @@ import { act, StrictMode, type ComponentProps, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import PdfReader from '../ReaderPdfEngine';
 import { ReaderDisplayContext } from '../ReaderDisplayPanel';
+import type { ReaderMarker } from '../ReaderMarkerSheet';
 import type { ReaderContentEntry } from '../readerNavigationTypes';
 import { readerAnnotation, readerProgress } from '../__fixtures__/readerState';
 
@@ -344,6 +345,67 @@ test('native selection changes publish a settled PDF passage without a pointer r
         selection.removeAllRanges();
         jest.useRealTimers();
     }
+});
+
+test('while the marker is on, a sheet of glass lies over the pages and makes room for no pager', async () => {
+    const save = jest.fn<ReaderMarker['save']>(() => Promise.resolve());
+    const miss = jest.fn();
+    const app = await mount();
+    await load(pdf(Promise.resolve([])));
+    const glass = () => app.host.querySelector<HTMLElement>('[data-reader-marker-glass]');
+    const pager = () => app.host.querySelector('[data-reader-touch-pager]');
+    await app.render({ isFullscreen: true, chromeHidden: true });
+    expect(glass()).toBeNull();
+    expect(pager()).not.toBeNull();
+    await app.render({ marker: { save, miss } });
+    expect(pager()).toBeNull();
+    // Among the pages, so that a wheel over it scrolls them.
+    expect(app.host.querySelector('[aria-label="PDF document"]')?.contains(glass())).toBe(true);
+    const point = (name: string, clientX: number, clientY: number) => {
+        const event = new MouseEvent(name, { bubbles: true, clientX, clientY });
+        Object.assign(event, { pointerId: 1, pointerType: 'touch' });
+        act(() => void glass()?.dispatchEvent(event));
+    };
+    point('pointerdown', 10, 10);
+    point('pointermove', 80, 60);
+    point('pointerup', 80, 60);
+    // No sheet has its text yet.
+    expect(miss).toHaveBeenLastCalledWith('loading');
+
+    const layer = document.createElement('div');
+    layer.setAttribute('data-page-number', '1');
+    layer.innerHTML =
+        '<div class="textLayer"><span role="presentation" dir="ltr">Two lamps</span><div class="endOfContent"></div></div>';
+    glass()?.before(layer);
+    layer.getBoundingClientRect = () => new DOMRect(0, 0, 200, 100);
+    const span = layer.querySelector('span')!;
+    span.getBoundingClientRect = () => new DOMRect(20, 20, 90, 10);
+    const measured = Object.getOwnPropertyDescriptor(Range.prototype, 'getClientRects');
+    Reflect.set(Range.prototype, 'getClientRects', function rects(this: Range) {
+        return [new DOMRect(20 + this.startOffset * 10, 20, this.toString().length * 10, 10)];
+    });
+    try {
+        point('pointerdown', 22, 21);
+        point('pointermove', 108, 29);
+        point('pointerup', 108, 29);
+    } finally {
+        if (measured) Object.defineProperty(Range.prototype, 'getClientRects', measured);
+        else Reflect.deleteProperty(Range.prototype, 'getClientRects');
+    }
+    expect(save).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+            format: 'pdf',
+            selected_text: 'Two lamps',
+            label: 'Page 1',
+            locator: expect.objectContaining({
+                page: 1,
+                page_count: 5,
+                highlight_rects: [{ page: 1, x: 0.1, y: 0.2, width: 0.45, height: 0.1 }],
+            }),
+        }),
+    );
+    await app.render({ marker: null });
+    expect(glass()).toBeNull();
 });
 
 const visiblePages = (location: ReturnType<typeof jest.fn>) =>

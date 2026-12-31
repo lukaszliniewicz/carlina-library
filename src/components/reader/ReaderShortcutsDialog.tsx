@@ -84,9 +84,7 @@ export const ReaderShortcutsDialog = ({
         { keys: ['N'], label: __('Add a note here', 'free-library') },
         {
             keys: ['H'],
-            label: pdf
-                ? __('Highlight the selected text', 'free-library')
-                : __('Highlight the selected text, or turn the marker on or off', 'free-library'),
+            label: __('Highlight the selected text, or turn the marker on or off', 'free-library'),
         },
         { keys: ['?'], label: __('This list', 'free-library') },
     ];
