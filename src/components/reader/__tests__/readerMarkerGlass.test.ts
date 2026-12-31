@@ -186,3 +186,16 @@ test('whatever listens around the page hears nothing of it', () => {
     expect(heard).not.toHaveBeenCalled();
     expect(pointer('contextmenu', 50, 40).defaultPrevented).toBe(true);
 });
+
+test('a box that is given up is not saved when it is let go', () => {
+    expect(made.giveUp()).toBe(false);
+    drag();
+    expect(made.giveUp()).toBe(true);
+    expect(lights()).toBe(0);
+    pointer('pointermove', 70, 14);
+    pointer('pointerup', 70, 14);
+    pointer('click', 70, 14);
+    expect(source.mark).not.toHaveBeenCalled();
+    expect(source.miss).not.toHaveBeenCalled();
+    expect(source.tap).not.toHaveBeenCalled();
+});

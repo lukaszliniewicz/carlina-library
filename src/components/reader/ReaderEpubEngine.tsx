@@ -696,6 +696,7 @@ const EpubReader = ({
                     // Focus inside the book's frame never reaches the reader's
                     // own Escape handlers (popovers, book search, sheets): forward
                     // it through the host frame element so document listeners see it.
+                    // The reader stands in a shadow tree, which only a composed event leaves.
                     event.preventDefault();
                     const frame = contents.document.defaultView?.frameElement;
                     (frame instanceof Element ? frame : window).dispatchEvent(
@@ -703,6 +704,7 @@ const EpubReader = ({
                             key: 'Escape',
                             bubbles: true,
                             cancelable: true,
+                            composed: true,
                         }),
                     );
                     return;
@@ -1211,6 +1213,9 @@ const EpubReader = ({
                     cfi,
                     { annotationId: annotation.id },
                     (event: Event) => {
+                        // The SDK calls this for the touch and again for the click of the same tap.
+                        // Opened by the touch, the window would be closed by that click.
+                        if (event?.type === 'touchstart') return;
                         event?.preventDefault?.();
                         event?.stopPropagation?.();
                         const target = (event as Event & { target?: unknown })?.target;

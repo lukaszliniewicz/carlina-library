@@ -10,11 +10,11 @@ jest.mock('../readerNoteField');
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
 
-const onUnsaved = jest.fn<(unsaved: boolean) => void>();
+const onWriting = jest.fn<(writing: boolean) => void>();
 let root: Root;
 let host: HTMLDivElement;
 beforeEach(() => {
-    onUnsaved.mockReset();
+    onWriting.mockReset();
     host = document.createElement('div');
     document.body.append(host);
     root = createRoot(host);
@@ -67,7 +67,7 @@ const renderPopover = (annotation: ReaderAnnotation, overrides: Record<string, u
                 annotation={annotation}
                 anchor={null}
                 isSaving={false}
-                onUnsaved={onUnsaved}
+                onWriting={onWriting}
                 onClose={onClose}
                 onSaveNote={onSaveNote}
                 onShowInMyNotes={onShowInMyNotes}
@@ -274,7 +274,7 @@ test('switching to another annotation resets the open editor and draft', () => {
                     annotation={annotation}
                     anchor={null}
                     isSaving={false}
-                    onUnsaved={onUnsaved}
+                    onWriting={onWriting}
                     onClose={jest.fn()}
                     onSaveNote={onSaveNote}
                     onShowInMyNotes={jest.fn()}
@@ -302,13 +302,22 @@ test('switching to another annotation resets the open editor and draft', () => {
     expect(host.querySelector('textarea')!.value).toBe('Second note');
 });
 
-test('it says whether something unsaved stands in it', () => {
-    openEditor(jest.fn());
-    const textarea = document.querySelector<HTMLTextAreaElement>('.fl-reader-note-input')!;
-    act(() => typeInto(textarea, 'Another thought'));
-    expect(onUnsaved).toHaveBeenLastCalledWith(true);
-    act(() => typeInto(textarea, 'Saved note'));
-    expect(onUnsaved).toHaveBeenLastCalledWith(false);
+test('it says whether somebody has the note open, also while nothing is written yet', () => {
+    const annotation: ReaderAnnotation = { ...readerAnnotation(9), annotation_type: 'highlight' };
+    renderPopover(annotation);
+    expect(onWriting).toHaveBeenLastCalledWith(false);
+    act(() =>
+        [...host.querySelectorAll('button')]
+            .find((button) => button.textContent === 'Edit note')!
+            .click(),
+    );
+    expect(onWriting).toHaveBeenLastCalledWith(true);
+    act(() =>
+        [...host.querySelectorAll('button')]
+            .find((button) => button.textContent === 'Cancel')!
+            .click(),
+    );
+    expect(onWriting).toHaveBeenLastCalledWith(false);
 });
 
 test('a failed save keeps the editor open and leaves no unhandled rejection', async () => {

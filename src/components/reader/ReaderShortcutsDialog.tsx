@@ -62,7 +62,7 @@ export const ReaderShortcutsDialog = ({
                   { keys: [mod, '0'], label: __('Reset zoom', 'free-library') },
               ]
             : []),
-        { keys: ['Esc'], label: __('Close a panel or menu', 'free-library') },
+        { keys: ['Esc'], label: __('Close a panel, or clear a selection', 'free-library') },
     ];
     const single: Row[] = [
         { keys: ['D'], label: __('Display: theme, page and text', 'free-library') },

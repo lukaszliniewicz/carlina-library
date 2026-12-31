@@ -31,7 +31,10 @@ that the passage is found again.
    one. Before anything is sent a second time, the saved ones are looked through for its `mark`. What the server
    refuses is shown with its reason.
 6. **One line in one place** says what became of a box, with "Add note" and "Undo". A note is an extra that somebody may
-   leave out.
+   leave out. While it is written nothing closes its form but the person who writes, and on a phone it takes the room
+   that the keyboard leaves.
+7. **Escape lets go of one thing at a press,** the nearest first: the box that is being drawn, which is not saved then; an
+   open window or a selection; the chosen highlight; the marker itself.
 
 ## Consequences
 

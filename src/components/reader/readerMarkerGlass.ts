@@ -32,6 +32,8 @@ export interface MarkerSource {
 export interface MarkerGlass {
     /** The page has moved: whatever is being drawn on it is dropped. */
     drop: () => void;
+    /** Gives up the box that is being drawn, if there is one. Letting go of it saves nothing then. */
+    giveUp: () => boolean;
     detach: () => void;
 }
 
@@ -248,6 +250,11 @@ export const createMarkerGlass = (glass: HTMLElement, source: MarkerSource): Mar
             glass.querySelectorAll('[data-reader-marker-light]').forEach((element) => {
                 if (element !== light) element.remove();
             });
+        },
+        giveUp: () => {
+            const isDrawing = drag !== null;
+            drop();
+            return isDrawing;
         },
         detach: () => {
             drop();

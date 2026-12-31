@@ -139,3 +139,17 @@ test('with nothing beneath, nothing happens', () => {
     under();
     expect(() => tap(5, 5)).not.toThrow();
 });
+
+test('Escape gives up the box that is being drawn, and is left alone otherwise', () => {
+    const press = () => {
+        const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    expect(press()).toBe(false);
+    const down = new MouseEvent('pointerdown', { clientX: 10, clientY: 10, bubbles: true });
+    Object.defineProperties(down, { pointerId: { value: 1 }, pointerType: { value: 'mouse' } });
+    glass.dispatchEvent(down);
+    expect(press()).toBe(true);
+    expect(press()).toBe(false);
+});

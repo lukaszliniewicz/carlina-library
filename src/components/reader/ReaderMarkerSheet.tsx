@@ -92,7 +92,15 @@ export const ReaderMarkerSheet = forwardRef<
             tap: (event) => passTap(element, event, (x, y) => latest.current.savedAt(x, y)),
         });
         glass.current = made;
+        // Before everybody else: nothing lies closer to the reader than the box in their hand.
+        const escape = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape' || !made.giveUp()) return;
+            event.preventDefault();
+            event.stopPropagation();
+        };
+        window.addEventListener('keydown', escape, true);
         return () => {
+            window.removeEventListener('keydown', escape, true);
             glass.current = null;
             made.detach();
         };

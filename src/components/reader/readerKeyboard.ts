@@ -93,3 +93,31 @@ export function useReaderActionKeys(run: (key: string) => boolean) {
         };
     }, []);
 }
+
+/**
+ * Escape, once nobody else had a use for it: whatever is open closes first, one thing at a press.
+ * `run` lets go of what the page itself still holds.
+ */
+export function useReaderEscape(run: () => void, enabled: boolean) {
+    const latest = useRef(run);
+    latest.current = run;
+    useEffect(() => {
+        if (!enabled) return undefined;
+        const pressed = (event: KeyboardEvent) => {
+            if (
+                event.key !== 'Escape' ||
+                event.isComposing ||
+                heldBySpeech() ||
+                // Fields and dialogs have a use of their own for it.
+                isReaderKeyboardEventEditable(event)
+            )
+                return;
+            // The others listen in many places. By then all of them have been asked.
+            window.setTimeout(() => {
+                if (!event.defaultPrevented) latest.current();
+            });
+        };
+        window.addEventListener('keydown', pressed, true);
+        return () => window.removeEventListener('keydown', pressed, true);
+    }, [enabled]);
+}

@@ -425,6 +425,9 @@ test('a page turn or another highlight closes an open note, but not one that som
     await act(async () => mockTap(other));
     await act(async () => mockTap(annotation));
     await act(async () => button('Edit note')?.click());
+    // The keyboard of a phone comes up and moves the place, before a word is written.
+    await act(async () => mockMove({ ...at(6), user_initiated: false }));
+    expect(note()).not.toBeNull();
     const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
     await act(async () => {
         setter?.call(note(), 'Half a thought');
@@ -505,6 +508,13 @@ test('in an EPUB the marker has the place of the note in the phone bar, and the 
         );
         await act(async () => {
             document.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true }));
+        });
+        expect(mockMarker).toBeNull();
+        await act(async () => button?.click());
+        expect(mockMarker).not.toBeNull();
+        await act(async () => {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            await new Promise((resolve) => setTimeout(resolve, 5));
         });
         expect(mockMarker).toBeNull();
     } finally {

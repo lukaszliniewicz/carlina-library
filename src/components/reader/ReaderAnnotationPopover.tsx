@@ -5,6 +5,7 @@ import { ReaderNoteComposer, ReaderNoteContent } from './ReaderNote';
 import { getReaderNotePlainText } from './readerNoteText';
 import { ReaderNoteDismissContext, useReaderNoteDismissGuard } from './ReaderNoteDismiss';
 import { ReaderPopover } from './ReaderPopover';
+import { useCompactReaderScreen } from './readerDisplaySteps';
 import { useReaderAnnotationDraft, type ReaderDraftIsCurrent } from './useReaderAnnotationDraft';
 
 interface ReaderAnnotationPopoverProps {
@@ -17,8 +18,8 @@ interface ReaderAnnotationPopoverProps {
     onClose: () => void;
     /** Whoever puts another highlight here asks this first. */
     guard?: ReturnType<typeof useReaderNoteDismissGuard>;
-    /** Whether a text stands here that is not saved. It would be lost if the page closed this. */
-    onUnsaved: (unsaved: boolean) => void;
+    /** Whether somebody has the note open to write in it. The page must not close this under their hands. */
+    onWriting: (writing: boolean) => void;
     onSaveNote: (
         id: number,
         note: string,
@@ -39,7 +40,7 @@ const ReaderAnnotationPopoverContent = ({
     startsEditing = false,
     onClose,
     guard,
-    onUnsaved,
+    onWriting,
     onSaveNote,
     onShowInMyNotes,
 }: ReaderAnnotationPopoverProps) => {
@@ -48,11 +49,11 @@ const ReaderAnnotationPopoverContent = ({
     const { changed, capture } = useReaderAnnotationDraft();
     const ownGuard = useReaderNoteDismissGuard();
     const { register: registerDismiss, dismiss: dismissWithGuard } = guard ?? ownGuard;
-    const isUnsaved = editing && draft !== (annotation.note || '');
     useEffect(() => {
-        onUnsaved(isUnsaved);
-        return () => onUnsaved(false);
-    }, [isUnsaved, onUnsaved]);
+        onWriting(editing);
+        return () => onWriting(false);
+    }, [editing, onWriting]);
+    const isSheet = useCompactReaderScreen();
     const hasNote = getReaderNotePlainText(annotation.note).length > 0;
     const title = hasNote ? __('Note', 'free-library') : __('Highlight', 'free-library');
     const requestClose = () => {
@@ -81,32 +82,45 @@ const ReaderAnnotationPopoverContent = ({
                 title={title}
                 onClose={requestClose}
                 anchor={anchor}
+                // A tapped highlight is drawn anew as the chosen one, and the marker knows only what it saved.
+                findAnchor={() =>
+                    stageRef?.current?.querySelector<HTMLElement>(
+                        `[data-annotation-id="${annotation.id}"]`,
+                    ) ?? null
+                }
+                isWriting={editing}
                 {...(stageRef ? { stageRef } : {})}
             >
                 {annotation.selected_text && (
-                    <blockquote className="m-0 mb-3 border-l-2 pl-3 fl-border-border">
-                        <p className="m-0 line-clamp-3 text-sm italic leading-relaxed fl-text-muted">
+                    <blockquote className="m-0 mb-3 shrink-0 border-l-2 pl-3 fl-border-border">
+                        <p
+                            className={`m-0 ${editing && isSheet ? 'line-clamp-2' : 'line-clamp-3'} text-sm italic leading-relaxed fl-text-muted`}
+                        >
                             {annotation.selected_text}
                         </p>
                     </blockquote>
                 )}
                 {editing ? (
-                    <ReaderNoteComposer
-                        value={draft}
-                        savedValue={annotation.note || ''}
-                        onChange={(value) => {
-                            changed();
-                            setDraft(value);
-                        }}
-                        onSubmit={save}
-                        onCancel={endEditing}
-                        isSaving={isSaving}
-                        allowEmpty
-                        focusOnMount
-                        placeholder={__('Write a note', 'free-library')}
-                        ariaLabel={__('Note', 'free-library')}
-                        submitLabel={__('Save note', 'free-library')}
-                    />
+                    // Lower than this, on a phone held sideways, the page scrolls instead.
+                    <div className={isSheet ? 'flex min-h-44 flex-1 flex-col' : ''}>
+                        <ReaderNoteComposer
+                            value={draft}
+                            savedValue={annotation.note || ''}
+                            onChange={(value) => {
+                                changed();
+                                setDraft(value);
+                            }}
+                            onSubmit={save}
+                            onCancel={endEditing}
+                            isSaving={isSaving}
+                            allowEmpty
+                            focusOnMount
+                            fill={isSheet}
+                            placeholder={__('Write a note', 'free-library')}
+                            ariaLabel={__('Note', 'free-library')}
+                            submitLabel={__('Save note', 'free-library')}
+                        />
+                    </div>
                 ) : (
                     <>
                         {hasNote && (

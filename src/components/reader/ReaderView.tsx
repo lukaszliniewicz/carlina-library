@@ -3,7 +3,7 @@ import { getLibraryCopyLabel, readInsteadLabel } from '../../utils/libraryFiles'
 import { itemPath as itemPagePath } from '../../utils/itemPath';
 import EpubReader from './ReaderEpubEngine';
 import PdfReader from './ReaderPdfEngine';
-import { useReaderActionKeys } from './readerKeyboard';
+import { useReaderActionKeys, useReaderEscape } from './readerKeyboard';
 import type { ReaderTextSelectionState } from './readerSelection';
 import {
     ReaderWorkspaceSidebar,
@@ -316,9 +316,9 @@ const ReaderView = () => {
         startsEditing?: boolean;
     } | null>(null);
     const popoverNote = useReaderNoteDismissGuard();
-    const isPopoverNoteUnsaved = useRef(false);
-    const notePopoverUnsaved = useCallback((unsaved: boolean) => {
-        isPopoverNoteUnsaved.current = unsaved;
+    const isWritingInPopover = useRef(false);
+    const noteWritingInPopover = useCallback((writing: boolean) => {
+        isWritingInPopover.current = writing;
     }, []);
     const [sidebarWidth, setSidebarWidth] = useState(() => {
         try {
@@ -677,10 +677,25 @@ const ReaderView = () => {
         // The press has already asked what is to become of the note. Without an answer it stays.
         if (isSelectionComposerOpen && getReaderNotePlainText(selectionAnnotationNote).trim())
             return;
-        if (pendingTextSelection) handleCancelPendingTextSelection();
+        if (pendingTextSelection) {
+            pendingTextSelection.clearSelection?.();
+            handleCancelPendingTextSelection();
+        }
         setShowCentreHint(false);
         marker.toggle();
     };
+    useReaderEscape(
+        () => {
+            if (focusedAnnotationId !== null) {
+                setFocusedAnnotationId(null);
+                updateFocusedAnnotationParam(null);
+                return;
+            }
+            marker.turnOff();
+            focusStage();
+        },
+        focusedAnnotationId !== null || marker.isOn,
+    );
 
     useLayoutEffect(() => {
         lastLocationRef.current = null;
@@ -732,9 +747,10 @@ const ReaderView = () => {
             setCurrentLocation(location);
             if (location.user_initiated) setReadOn(true);
             // A page turn leaves an open annotation popover behind, unless
-            // somebody is writing or speaking in it; a same-page update such as printed
-            // page labels arriving late does not.
-            if (moved && !isPopoverNoteUnsaved.current && !isSpeaking()) setAnnotationPopover(null);
+            // somebody is writing or speaking in it: a phone's keyboard alone makes the
+            // page smaller and moves its place. A same-page update such as printed page
+            // labels arriving late does not close it either.
+            if (moved && !isWritingInPopover.current && !isSpeaking()) setAnnotationPopover(null);
         },
         [payloadOwner],
     );
@@ -1680,7 +1696,7 @@ const ReaderView = () => {
                     startsEditing={annotationPopover.startsEditing === true}
                     onClose={() => setAnnotationPopover(null)}
                     guard={popoverNote}
-                    onUnsaved={notePopoverUnsaved}
+                    onWriting={noteWritingInPopover}
                     onSaveNote={handleUpdateBookmarkNote}
                     onShowInMyNotes={handleShowAnnotationInMyNotes}
                 />

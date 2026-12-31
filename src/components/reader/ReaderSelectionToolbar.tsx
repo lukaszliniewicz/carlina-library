@@ -60,11 +60,15 @@ export default function ReaderSelectionToolbar({
         if (isSaving) return;
         dismissWithGuard(close);
     };
+    /** Closes the bar, and the words are no longer selected. */
+    const letGo = () => {
+        selection?.clearSelection?.();
+        onClose();
+    };
     useReaderDismissal(
         toolbarRef,
-        () => {
-            dismiss();
-        },
+        // A press elsewhere ends the selection by itself, and has to find it still there: it must not turn the page.
+        (by) => dismiss(by === 'escape' ? letGo : onClose),
         Boolean(selection && isVisible && !isSaving),
         { rootRef: shellRef },
     );
@@ -287,9 +291,7 @@ export default function ReaderSelectionToolbar({
                         </button>
                         <button
                             type="button"
-                            onClick={() => {
-                                dismiss();
-                            }}
+                            onClick={() => dismiss(letGo)}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-full fl-text-muted hover:fl-bg-sunken hover:fl-text-text sm:h-9 sm:w-9"
                             title={__('Clear selection', 'free-library')}
                             aria-label={__('Clear selection', 'free-library')}

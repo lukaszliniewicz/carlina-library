@@ -188,7 +188,9 @@ export function useReaderShellControls({
     useEffect(() => {
         document.body.classList.toggle('free-library-reader-expanded', isViewportExpanded);
         const onEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && !event.defaultPrevented) setIsViewportExpanded(false);
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            event.preventDefault();
+            setIsViewportExpanded(false);
         };
         if (isViewportExpanded) document.addEventListener('keydown', onEscape);
         return () => {
