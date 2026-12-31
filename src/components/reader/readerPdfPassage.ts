@@ -1,5 +1,7 @@
 /** A passage of a PDF or DjVu file: the areas painted on its pages, as shares of each page, and what is saved of it. */
 import { __, sprintf } from '@wordpress/i18n';
+import { getLocatorKey } from './locatorUtils';
+import type { ReaderLocationState } from './readerNavigationTypes';
 import { getPdfPageProgress } from './readerPdfWindow';
 import { getSelectionKey, type ReaderTextSelectionState } from './readerSelection';
 import { clampNumber, type ReaderPageMode } from './readerSizing';
@@ -15,8 +17,6 @@ export interface ReaderPdfHighlightRect {
 type Edges = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
 
 const MOST_RECTS = 80;
-/** One for each line or cell under a box. So many are 35 KB. */
-const MOST_BOX_RECTS = 500;
 
 const shared = (some: Edges, other: Edges) =>
     Math.max(0, Math.min(some.right, other.right) - Math.max(some.left, other.left)) *
@@ -28,7 +28,10 @@ const toShare = (value: number, most = 1) => Number(clampNumber(value, 0, most).
 export const toPdfHighlightRects = (
     areas: readonly Edges[],
     pages: readonly HTMLElement[],
-    /** Lines that were lit under a box, and no answer of the browser that may need correcting. */
+    /**
+     * Lines that were lit under a box, and no answer of the browser that may need correcting. All of them are kept: what
+     * is too much for the server it refuses, and the reader says so.
+     */
     areLit = false,
 ): ReaderPdfHighlightRect[] => {
     const sheets = pages.map((page) => ({
@@ -66,7 +69,7 @@ export const toPdfHighlightRects = (
             };
             return rect.width > 0 && rect.height > 0 ? [rect] : [];
         })
-        .slice(0, areLit ? MOST_BOX_RECTS : MOST_RECTS);
+        .slice(0, areLit ? undefined : MOST_RECTS);
 };
 
 export const getPdfHighlightRectsFromLocator = (locator: unknown): ReaderPdfHighlightRect[] => {
@@ -121,6 +124,30 @@ export const getPdfHighlightRectStyle = (rect: ReaderPdfHighlightRect) => {
         top: `${y * 100}%`,
         width: `${width * 100}%`,
         height: `${height * 100}%`,
+    };
+};
+
+/** A page as a place of its own, for a note on it. */
+export const pdfPagePlace = (
+    page: number,
+    pageCount: number,
+    pageMode: ReaderPageMode,
+): ReaderLocationState => {
+    const locator = {
+        format: 'pdf',
+        page,
+        page_count: pageCount,
+        page_mode: pageMode,
+        visible_pages: [page],
+    };
+    return {
+        format: 'pdf',
+        locator,
+        progress_percent: getPdfPageProgress(pageCount, page),
+        /* translators: %s: page number. */
+        label: sprintf(__('Page %s', 'free-library'), String(page)),
+        key: getLocatorKey(locator),
+        observed_at: Date.now(),
     };
 };
 

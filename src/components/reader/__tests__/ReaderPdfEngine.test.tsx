@@ -347,6 +347,17 @@ test('native selection changes publish a settled PDF passage without a pointer r
     }
 });
 
+const drawBox = (glass: Element | null, from: [number, number], to: [number, number]) => {
+    const point = (name: string, [clientX, clientY]: [number, number]) => {
+        const event = new MouseEvent(name, { bubbles: true, clientX, clientY });
+        Object.assign(event, { pointerId: 1, pointerType: 'touch' });
+        act(() => void glass?.dispatchEvent(event));
+    };
+    point('pointerdown', from);
+    point('pointermove', to);
+    point('pointerup', to);
+};
+
 test('while the marker is on, a sheet of glass lies over the pages and makes room for no pager', async () => {
     const save = jest.fn<ReaderMarker['save']>(() => Promise.resolve());
     const miss = jest.fn();
@@ -361,16 +372,9 @@ test('while the marker is on, a sheet of glass lies over the pages and makes roo
     expect(pager()).toBeNull();
     // Among the pages, so that a wheel over it scrolls them.
     expect(app.host.querySelector('[aria-label="PDF document"]')?.contains(glass())).toBe(true);
-    const point = (name: string, clientX: number, clientY: number) => {
-        const event = new MouseEvent(name, { bubbles: true, clientX, clientY });
-        Object.assign(event, { pointerId: 1, pointerType: 'touch' });
-        act(() => void glass()?.dispatchEvent(event));
-    };
-    point('pointerdown', 10, 10);
-    point('pointermove', 80, 60);
-    point('pointerup', 80, 60);
+    drawBox(glass(), [10, 10], [80, 60]);
     // No sheet has its text yet.
-    expect(miss).toHaveBeenLastCalledWith('loading');
+    expect(miss).toHaveBeenLastCalledWith('loading', null);
 
     const layer = document.createElement('div');
     layer.setAttribute('data-page-number', '1');
@@ -385,9 +389,7 @@ test('while the marker is on, a sheet of glass lies over the pages and makes roo
         return [new DOMRect(20 + this.startOffset * 10, 20, this.toString().length * 10, 10)];
     });
     try {
-        point('pointerdown', 22, 21);
-        point('pointermove', 108, 29);
-        point('pointerup', 108, 29);
+        drawBox(glass(), [22, 21], [108, 29]);
     } finally {
         if (measured) Object.defineProperty(Range.prototype, 'getClientRects', measured);
         else Reflect.deleteProperty(Range.prototype, 'getClientRects');
@@ -451,6 +453,35 @@ test('a fitting spread pairs pages as a book, also after a jump', async () => {
     expect(visiblePages(app.location)).toEqual([4, 5]);
     await act(async () => button(app.host, 'Previous page')?.click());
     expect(visiblePages(app.location)).toEqual([2, 3]);
+});
+
+test('a box on a page without text names that page, also where two lie side by side', async () => {
+    readingArea(1080, 740);
+    localStorage.setItem('free-library-pdf-view', 'spread');
+    const miss = jest.fn<ReaderMarker['miss']>();
+    const app = await mount();
+    await load(pdf(Promise.resolve([])));
+    await app.render({ marker: { save: () => null, miss } });
+    const glass = app.host.querySelector('[data-reader-marker-glass]');
+    for (const number of [1, 3]) {
+        const scan = document.createElement('div');
+        scan.setAttribute('data-page-number', String(number));
+        scan.innerHTML = '<div class="textLayer"><div class="endOfContent"></div></div>';
+        scan.getBoundingClientRect = () => new DOMRect(number * 100, 0, 90, 100);
+        glass?.before(scan);
+    }
+    drawBox(glass, [310, 10], [380, 60]);
+    expect(miss).toHaveBeenLastCalledWith(
+        'no-text',
+        expect.objectContaining({
+            label: 'Page 3',
+            key: 'pdf:3',
+            locator: expect.objectContaining({ page: 3, visible_pages: [3] }),
+        }),
+    );
+    // Page 1 lies alone here, and is the place that the reader names anyway.
+    drawBox(glass, [110, 10], [180, 60]);
+    expect(miss).toHaveBeenLastCalledWith('no-text', null);
 });
 
 test('a spread that would not fit shows one page and is not offered', async () => {

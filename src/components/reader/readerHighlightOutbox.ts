@@ -73,12 +73,40 @@ const markOf = (locator: unknown): string => {
 /** A share of the page, less than half a letter. The same words come out a hair apart at another zoom. */
 const SAME_PLACE = 0.004;
 
+type Rect = ReturnType<typeof getPdfHighlightRectsFromLocator>[number];
+
+/** A selection has an area for each run of a line, and a box has one for the line. */
+const joinRuns = (rects: Rect[]) => {
+    const lines: Rect[] = [];
+    for (const rect of rects) {
+        const last = lines[lines.length - 1];
+        const top = Math.max(last?.y ?? 0, rect.y);
+        const bottom = Math.min((last?.y ?? 0) + (last?.height ?? 0), rect.y + rect.height);
+        const isBeside =
+            last?.page === rect.page &&
+            bottom - top > Math.min(last.height, rect.height) / 2 &&
+            Math.min(last.x + last.width, rect.x + rect.width) - Math.max(last.x, rect.x) <
+                SAME_PLACE;
+        if (!last || !isBeside) {
+            lines.push({ ...rect });
+            continue;
+        }
+        const right = Math.max(last.x + last.width, rect.x + rect.width);
+        const end = Math.max(last.y + last.height, rect.y + rect.height);
+        last.x = Math.min(last.x, rect.x);
+        last.y = Math.min(last.y, rect.y);
+        last.width = right - last.x;
+        last.height = end - last.y;
+    }
+    return lines;
+};
+
 /** Whether two highlights lie on exactly the same words. */
 export const isSamePassage = (some: unknown, other: unknown): boolean => {
     const cfi = getEpubCfiFromLocator(some);
     if (cfi) return cfi === getEpubCfiFromLocator(other);
-    const rects = getPdfHighlightRectsFromLocator(some);
-    const others = getPdfHighlightRectsFromLocator(other);
+    const rects = joinRuns(getPdfHighlightRectsFromLocator(some));
+    const others = joinRuns(getPdfHighlightRectsFromLocator(other));
     return (
         rects.length > 0 &&
         rects.length === others.length &&
@@ -86,8 +114,10 @@ export const isSamePassage = (some: unknown, other: unknown): boolean => {
             const { page, x, y, width, height } = others[index] ?? rect;
             return (
                 page === rect.page &&
-                [x - rect.x, width - rect.width].every((apart) => Math.abs(apart) < SAME_PLACE) &&
-                // A page may be so long that a line is next to nothing of it.
+                // A page may be so wide or so long that a figure or a line is next to nothing of it.
+                [x - rect.x, width - rect.width].every(
+                    (apart) => Math.abs(apart) < Math.min(SAME_PLACE, rect.width / 2),
+                ) &&
                 [y - rect.y, height - rect.height].every(
                     (apart) => Math.abs(apart) < Math.min(SAME_PLACE, rect.height / 2),
                 )

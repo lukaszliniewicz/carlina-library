@@ -312,7 +312,7 @@ const joinParagraph = (
 const away = (value: number, from: number, to: number) => Math.max(from - value, 0, value - to);
 
 /** The sheet at this place, or the nearest one. A box belongs to the sheet on which it was begun. */
-const sheetAt = (view: Element, x: number, y: number): HTMLElement | undefined => {
+export const sheetAt = (view: Element, x: number, y: number): HTMLElement | undefined => {
     let nearest: HTMLElement | undefined;
     let least = Infinity;
     for (const sheet of view.querySelectorAll<HTMLElement>('[data-page-number]')) {

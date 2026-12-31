@@ -19,9 +19,9 @@ test('areas are shares of their page, and what lies beyond it is cut off', () =>
 });
 
 test('every line that was lit under a box is painted, also when there are many or one is the whole page', () => {
-    const many = Array.from({ length: 104 }, (_, index) => line(index * 9, 8));
+    const many = Array.from({ length: 600 }, (_, index) => line(index * 1.6, 1));
     expect(toPdfHighlightRects(many, [page()])).toHaveLength(80);
-    expect(toPdfHighlightRects(many, [page()], true)).toHaveLength(104);
+    expect(toPdfHighlightRects(many, [page()], true)).toHaveLength(600);
     const whole = [new DOMRect(105, 60, 190, 900)];
     // From a selection this is a mistake of the browser.
     expect(toPdfHighlightRects(whole, [page()])).toEqual([]);

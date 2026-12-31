@@ -505,11 +505,11 @@ test('Free Library turns the layers of a stored-turned PDF page the same way in 
         const css = fs.readFileSync(path.join(repoRoot, 'free-library/build', name), 'utf8');
         assert.match(
             css,
-            /\[data-main-rotation="?90"?\]\{--fl-page-turn:\s*rotate\(90deg\)\s*translateY\(-100%\)\}/,
+            /\[data-main-rotation="?90"?\]\{--fl-page-turn:\s*rotate\(90deg\)\s*translateY\(-100%\);/,
         );
         assert.match(
             css,
-            /\[data-main-rotation="?270"?\]\{--fl-page-turn:\s*rotate\(270deg\)\s*translateX\(-100%\)\}/,
+            /\[data-main-rotation="?270"?\]\{--fl-page-turn:\s*rotate\(270deg\)\s*translateX\(-100%\);/,
         );
     }
 });

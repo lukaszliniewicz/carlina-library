@@ -45,7 +45,7 @@ const app = await readFile(path.join(root, 'src/index.tsx'), 'utf8');
 const readerCss = [
     /resetStyle\.textContent = `([^`]+)`/.exec(app)[1],
     ...(await readFile(path.join(root, 'src/index.css'), 'utf8')).match(
-        /^\.react-pdf__Page[^{}]*\{[^}]*\}/gm,
+        /^\.free-library-app-scope\s+\.react-pdf__Page[^{}]*\{[^}]*\}/gm,
     ),
 ].join('\n');
 
@@ -335,13 +335,16 @@ try {
         );
         await page.addScriptTag({ content: outputFiles[0].text });
         const sizes = await page.evaluate(
-            async ({ css, data }) => {
+            async ({ css, data, turn }) => {
                 const shadow = document.getElementById('host').attachShadow({ mode: 'open' });
                 // As react-pdf builds it. Its own styles do not reach into the reader's tree, and so they are missing here.
-                shadow.innerHTML = `<style>${css}</style><div id="row" style="position:relative;font:16px/24px serif">
+                shadow.innerHTML = `<style>${css}</style><div id="row" class="free-library-app-scope" style="position:relative;font:16px/24px serif">
                 <div class="react-pdf__Page" data-page-number="1" style="--scale-round-x:1px;--scale-round-y:1px;--total-scale-factor:1">
                     <canvas class="react-pdf__Page__canvas" width="340" height="200"></canvas>
                     <div class="react-pdf__Page__textContent textLayer"></div>
+                    <div class="react-pdf__Page__annotations annotationLayer" data-main-rotation="${turn}">
+                        <section class="norotate" style="left:25%;top:25%;width:30px;height:10px"></section>
+                    </div>
                 </div>
                 <div id="glass" style="position:absolute;inset:0;z-index:20;touch-action:pinch-zoom"></div>
             </div>`;
@@ -370,8 +373,17 @@ try {
                     (element) => element.getBoundingClientRect().height,
                 );
             },
-            { css: readerCss, data: turnedPdf(turn) },
+            { css: readerCss, data: turnedPdf(turn), turn },
         );
+        // A note that must not be turned with its page is still as wide as it was.
+        const note = await page.evaluate(() => {
+            const { width, height } = document
+                .getElementById('host')
+                .shadowRoot.querySelector('.norotate')
+                .getBoundingClientRect();
+            return [width, height].map(Math.round);
+        });
+        assert.deepEqual(note, [30, 10]);
         // Highlights are painted as shares of the row, and measured as shares of the page.
         assert.deepEqual(sizes, [200, 200]);
         const turned = await drag(50, 56, 120, 60);

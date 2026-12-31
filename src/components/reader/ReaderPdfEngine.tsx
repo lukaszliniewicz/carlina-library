@@ -40,10 +40,11 @@ import {
 import {
     getPdfHighlightRectsFromLocator,
     getPdfHighlightRectStyle,
+    pdfPagePlace,
     pdfPassage,
     toPdfHighlightRects,
 } from './readerPdfPassage';
-import { readPdfMarkerPage } from './readerPdfMarker';
+import { readPdfMarkerPage, sheetAt } from './readerPdfMarker';
 import type { MarkerGlass } from './readerMarkerGlass';
 import { type ReaderMarker, ReaderMarkerSheet } from './ReaderMarkerSheet';
 import {
@@ -1545,6 +1546,17 @@ const PdfReader = ({
                                     ref={markerGlassRef}
                                     minHeight={fitPageHeight}
                                     marker={marker}
+                                    placeAt={(x, y) => {
+                                        const view = viewportRef.current;
+                                        const page = Number(
+                                            view && sheetAt(view, x, y)?.dataset.pageNumber,
+                                        );
+                                        const isOwnPlace =
+                                            page === pageNumber && visiblePages.length === 1;
+                                        return page && !isOwnPlace
+                                            ? pdfPagePlace(page, numPages, pageMode)
+                                            : null;
+                                    }}
                                     read={(begins) =>
                                         viewportRef.current
                                             ? readPdfMarkerPage(

@@ -583,6 +583,7 @@ const ReaderView = () => {
         handleDeleteBookmark,
         handleToggleBookmark,
         handleStartLocationNote,
+        handleStartNoteAt,
         handleCancelPendingLocationNote,
         handleCancelPendingTextSelection,
         handleCreateLocationNote,
@@ -1733,7 +1734,7 @@ const ReaderView = () => {
                             <ReaderMarkerStrip
                                 marker={marker}
                                 floating={false}
-                                onNote={onNote}
+                                onNote={handleStartNoteAt}
                                 onLeave={focusStage}
                             />
                         ) : (
@@ -1857,7 +1858,12 @@ const ReaderView = () => {
             />
             <ReaderMarkerStatus marker={marker} />
             {isMarkerFloating && (
-                <ReaderMarkerStrip marker={marker} floating onNote={onNote} onLeave={focusStage} />
+                <ReaderMarkerStrip
+                    marker={marker}
+                    floating
+                    onNote={handleStartNoteAt}
+                    onLeave={focusStage}
+                />
             )}
             {bookSearch}
             <ReaderToast

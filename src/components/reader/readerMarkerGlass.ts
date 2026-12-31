@@ -49,8 +49,8 @@ export interface MarkerSource {
     read: (begins: { x: number; y: number }) => MarkerPage | 'loading' | 'no-text';
     /** Words to be saved. They stay lit until this is settled. */
     mark: (words: number[], page: MarkerPage) => Promise<unknown>;
-    /** A box in which there is no text. */
-    miss: (why: 'loading' | 'no-text' | 'beside') => void;
+    /** A box in which there is no text, and where it began. */
+    miss: (why: 'loading' | 'no-text' | 'beside', begins: { x: number; y: number }) => void;
     tap: (event: MarkerTap) => void;
 }
 
@@ -211,7 +211,10 @@ export const createMarkerGlass = (glass: HTMLElement, source: MarkerSource): Mar
         const { page, words } = done;
         if (typeof page === 'string' || !words.length) {
             drop();
-            source.miss(typeof page === 'string' ? page : 'beside');
+            source.miss(typeof page === 'string' ? page : 'beside', {
+                x: done.box.startX,
+                y: done.box.startY,
+            });
             return;
         }
         // This light stays where it is until the words are saved; the next box gets one of its own.

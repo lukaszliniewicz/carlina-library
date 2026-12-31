@@ -5,12 +5,14 @@ import type { ReaderAnnotation } from './readerAnnotations';
 import { sortBookmarks } from './readerAnnotationPresentation';
 import type { ReaderMarker } from './ReaderMarkerSheet';
 import { isSamePassage } from './readerHighlightOutbox';
+import type { ReaderLocationState } from './readerNavigationTypes';
 import { useReaderQuickHighlights } from './useReaderQuickHighlights';
 import type { ReaderLoadOwner } from './useReaderPayload';
 
 export type ReaderMarkerNews =
     | { is: 'saved' | 'kept'; annotation: ReaderAnnotation }
-    | { is: 'known' | 'loading' | 'no-text' | 'beside' };
+    | { is: 'known' | 'loading' | 'beside' }
+    | { is: 'no-text'; on: ReaderLocationState | null };
 
 type QuickOptions = Parameters<typeof useReaderQuickHighlights>[0];
 
@@ -83,7 +85,10 @@ export function useReaderMarker({ setSaved, remove, forget, writeNote, ...quick 
                 if (!arrival) tell({ is: 'known' });
                 return arrival;
             },
-            miss: (why) => tell({ is: why }),
+            miss: (why, on) => {
+                lastDrawn.current = null;
+                tell(why === 'no-text' ? { is: why, on } : { is: why });
+            },
         }),
         [save, tell],
     );
