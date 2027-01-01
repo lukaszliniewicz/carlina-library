@@ -67,6 +67,7 @@ import { useAppearanceMode } from '../../contexts/AppearanceContext';
 import { useDisplayPolicy, useDisplayVariant } from '../../display/useLibraryDisplay';
 import { getEpubCfiFromLocator, getEpubHrefFromLocator, getLocatorKey } from './locatorUtils';
 import { clampNumber } from './readerSizing';
+import { keyShowsReaderBars } from './readerControlsMode';
 import { ReaderLoading } from './ReaderLoading';
 import { epubTocFragmentAt, epubTocFragmentsByDocument } from './epubTocAnchor';
 import { epubReference } from './readerShareLinks';
@@ -208,7 +209,6 @@ const EpubReader = ({
     activeAnnotationId,
     chromeHidden = false,
     isFullscreen = false,
-    manualControls = false,
     onLocationChange,
     onContentsChange,
     onTextSelection,
@@ -233,9 +233,9 @@ const EpubReader = ({
     annotations: ReaderAnnotation[];
     activeAnnotationId: number | null;
     chromeHidden?: boolean;
+    /** The bars float over the page (phones). */
     isFullscreen?: boolean;
     /** Manual (E-ink) mode: the place bar docks, or leaves the layout when hidden. */
-    manualControls?: boolean;
     onLocationChange: (location: ReaderLocationState) => void;
     onContentsChange: (contents: ReaderContentEntry[]) => void;
     onTextSelection: (selection: ReaderTextSelectionState) => void;
@@ -284,6 +284,8 @@ const EpubReader = ({
     const markerGlassRef = useRef<{ drop: () => void } | null>(null);
     const readMarkerPageRef = useRef<() => MarkerPage | 'loading' | 'no-text'>(() => 'loading');
     const readerInteractionRef = useRef(onReaderInteraction);
+    const barsFloatRef = useRef(isFullscreen);
+    barsFloatRef.current = isFullscreen;
     const toggleControlsRef = useRef(onToggleControls);
     toggleControlsRef.current = onToggleControls;
     const locationChangeRef = useRef(onLocationChange);
@@ -591,7 +593,8 @@ const EpubReader = ({
             setEpubNote(note);
             // Opening a note is an interaction; closing it (for example on a
             // page turn) must not reveal reader controls hidden by a centre tap.
-            if (note) readerInteractionRef.current?.();
+            // Nor may bars that stand in the layout move the page under it.
+            if (note && barsFloatRef.current) readerInteractionRef.current?.();
         });
         noteControllerRef.current = noteController;
         setEpubNote(null);
@@ -676,7 +679,7 @@ const EpubReader = ({
             );
             const detachNote = noteCleanups.get(contents.document);
             const handleEpubKeyDown = (event: KeyboardEvent) => {
-                if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) handleReaderInteraction();
+                if (keyShowsReaderBars(event.key, barsFloatRef.current)) handleReaderInteraction();
                 if (
                     (event.ctrlKey || event.metaKey) &&
                     event.key.toLowerCase() === 'f' &&
@@ -1378,9 +1381,7 @@ const EpubReader = ({
                     chapter={place?.chapter || ''}
                     detail={place?.detail || ''}
                     progress={progress}
-                    floating={isFullscreen}
                     hidden={chromeHidden}
-                    layoutHidden={manualControls && chromeHidden}
                     rightToLeft={rightToLeft}
                     canGoPrevious={canGoPreviousPage}
                     canGoNext={canGoNextPage}

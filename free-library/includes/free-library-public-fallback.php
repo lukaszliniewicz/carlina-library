@@ -444,8 +444,8 @@ function free_library_render_boot_skeleton( $shape, $first_paint = null ) {
 			. '<div class="free-library-boot__rows">' . str_repeat( $block(), 6 ) . '</div>'
 			. '</div></div>';
 	} elseif ( 'reader' === $shape ) {
-		// The sheet the reader itself shows while a book loads.
-		$body = '<div aria-hidden="true"><div class="free-library-boot__sheet">' . str_repeat( $block(), 10 ) . '</div></div>';
+		// Its status is all the reader shows while a book opens.
+		$body = '';
 	} elseif ( 'catalogue' === $shape ) {
 		$intro = 'catalogue' === $kind
 			? free_library_render_first_paint_intro( $first_paint )
@@ -460,7 +460,7 @@ function free_library_render_boot_skeleton( $shape, $first_paint = null ) {
 		$body = $bar . '<div aria-hidden="true">' . $card . '</div>';
 	}
 	return free_library_inline_packaged_style( array( 'free-library-boot.css', 'free-library-boot-' . $shape . '.css' ) ) . '<div class="free-library-loading free-library-boot free-library-boot--' . $shape . '">'
-		. '<span class="free-library-boot__label" role="status">' . esc_html__( 'Loading Library...', 'free-library' ) . '</span>'
+		. '<span class="free-library-boot__label" role="status">' . ( 'reader' === $shape ? esc_html__( 'Loading reader...', 'free-library' ) : esc_html__( 'Loading Library...', 'free-library' ) ) . '</span>'
 		. $body . '</div>';
 }
 

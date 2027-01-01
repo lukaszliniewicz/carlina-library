@@ -175,9 +175,7 @@ export const ReaderPlaceBar = ({
     chapter,
     detail,
     progress,
-    floating,
     hidden,
-    layoutHidden = false,
     rightToLeft = false,
     canGoPrevious = true,
     canGoNext = true,
@@ -191,10 +189,8 @@ export const ReaderPlaceBar = ({
     chapter: string;
     detail: string;
     progress: number;
-    floating: boolean;
+    /** Out of the layout altogether: the page has its room. */
     hidden: boolean;
-    /** Manual mode while hidden: out of the layout altogether, not just faded. */
-    layoutHidden?: boolean;
     rightToLeft?: boolean;
     canGoPrevious?: boolean;
     canGoNext?: boolean;
@@ -234,13 +230,8 @@ export const ReaderPlaceBar = ({
     );
     return (
         <div
-            className={`fl-reader-engine-toolbar relative z-30 ${layoutHidden ? 'hidden' : 'flex'} items-center gap-2 transition-opacity duration-200 ${
-                floating
-                    ? 'absolute bottom-[calc(0.5rem+env(safe-area-inset-bottom))] left-1/2 w-[min(44rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border fl-border-border fl-bg-elevated px-2 py-1.5 shadow-2xl'
-                    : 'border-t fl-border-border fl-bg-surface px-3 py-1.5'
-            } ${hidden ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
-            {...(layoutHidden ? { hidden: true } : hidden ? { inert: '' } : {})}
-            data-reader-toolbar-layout={floating ? 'floating' : 'inline'}
+            className={`fl-reader-engine-toolbar relative z-30 ${hidden ? 'hidden' : 'flex'} items-center gap-2 border-t px-3 py-1.5 fl-border-border fl-bg-surface`}
+            hidden={hidden}
             role="toolbar"
             aria-label={label}
             onPointerDownCapture={onInteraction}
@@ -285,7 +276,7 @@ export const ReaderPlaceBar = ({
             )}
             <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden fl-bg-sunken ${floating ? 'mx-3 rounded-full' : ''}`}
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden fl-bg-sunken"
             >
                 <span
                     className="block h-full fl-bg-action"

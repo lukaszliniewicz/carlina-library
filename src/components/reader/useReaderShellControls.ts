@@ -55,10 +55,8 @@ export function useReaderShellControls({
 
     const isReaderFullscreen = isFullscreen || isViewportExpanded;
     const readerOverlay = isReaderFullscreen || (isCompactViewport && isMobileImmersive);
-    const readerControlsMode = resolveReaderControlsMode(
-        readerOverlay,
-        displayPolicy.autoHideReaderControls,
-    );
+    const autoHides = displayPolicy.autoHideReaderControls && isCompactViewport;
+    const readerControlsMode = resolveReaderControlsMode(readerOverlay, autoHides);
     const isOverlayControls = readerControlsMode === 'overlay';
     const isManualControls = readerControlsMode === 'manual';
 
@@ -133,11 +131,11 @@ export function useReaderShellControls({
     useReaderOpenControls(payloadOwner, bookShown, revealReaderControls);
 
     useEffect(() => {
-        if (displayPolicy.autoHideReaderControls) return;
+        if (autoHides) return;
         if (controlsHideTimerRef.current) clearTimeout(controlsHideTimerRef.current);
         setReaderControlsVisible(true);
         setShowCentreHint(false);
-    }, [displayPolicy.autoHideReaderControls]);
+    }, [autoHides]);
 
     const getFullscreenTarget = useCallback(() => {
         const shell = readerShellRef.current;

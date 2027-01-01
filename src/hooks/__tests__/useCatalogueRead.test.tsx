@@ -263,14 +263,14 @@ const facetResponse = (count = 3) => ({
     },
 });
 
-it('never presents previous-query facet counts as current availability, including on failure', async () => {
+it('keeps the last filter choices in place while the next are read, but not after a failure', async () => {
     facetsRender('search=first');
     expect(operation().options.path).toBe('items/facets?search=first');
     await settle(() => operation().resolve(facetResponse()));
     expect(latestFacets.data?.type[0]?.count).toBe(3);
     facetsRender('search=second');
     expect(latestFacets.status).toBe('loading');
-    expect(latestFacets.data).toBeNull();
+    expect(latestFacets.data?.type[0]?.count).toBe(3);
     await settle(() => operation(1).resolve({ ...response(), data: {} }));
     expect(latestFacets.status).toBe('unavailable');
     expect(latestFacets.data).toBeNull();

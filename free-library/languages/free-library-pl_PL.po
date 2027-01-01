@@ -26813,3 +26813,7 @@ msgstr "Zamknij panel lub wyczyść zaznaczenie"
 #: src/components/reader/ReaderMarkerStrip.tsx:58
 msgid "This page has no text to highlight"
 msgstr "Na tej stronie nie ma tekstu do zakreślenia"
+
+#: src/components/reader/ReaderView.tsx:1364
+msgid "Click the middle of the page to hide or show the controls."
+msgstr "Kliknij środek strony, aby ukryć lub pokazać elementy sterujące."

@@ -26636,3 +26636,7 @@ msgstr "पैनल बंद करें या चयन हटाएँ"
 #: src/components/reader/ReaderMarkerStrip.tsx:58
 msgid "This page has no text to highlight"
 msgstr "इस पृष्ठ पर हाइलाइट करने के लिए कोई टेक्स्ट नहीं है"
+
+#: src/components/reader/ReaderView.tsx:1364
+msgid "Click the middle of the page to hide or show the controls."
+msgstr "नियंत्रण छिपाने या दिखाने के लिए पेज के बीच में क्लिक करें।"

@@ -5,7 +5,8 @@ import { setFullscreenViaMore } from './reader-display-browser-checks.mjs';
 // independently of pagination, including inside chapter iframes and on touch.
 export async function checkReaderControls(page, surface, location, { touch = false } = {}) {
     const header = page.locator('[data-free-library-reader-shell] > header');
-    const hidden = () => header.evaluate((el) => el.classList.contains('opacity-0'));
+    // On phones the bars fade over the page; on wider screens they leave the layout.
+    const hidden = () => header.evaluate((el) => el.hidden || el.classList.contains('opacity-0'));
     // Separate deliberate taps from the native double-click selection interval.
     const settle = () => page.waitForTimeout(600);
     let session;
@@ -30,6 +31,33 @@ export async function checkReaderControls(page, surface, location, { touch = fal
         await setFullscreenViaMore(page, true);
         await page.waitForFunction(() => Boolean(document.fullscreenElement));
         await settle();
+        // The same reader with more room: no bar lies over the page or the side panel.
+        const [top, book, bottom] = await Promise.all([
+            header.boundingBox(),
+            surface.boundingBox(),
+            page.locator('.fl-reader-engine-toolbar').boundingBox(),
+        ]);
+        assert.ok(top.y + top.height <= book.y + 1, 'The title bar ends where the book starts');
+        assert.ok(bottom.y >= book.y + book.height - 1, 'The place bar stands below the book');
+        assert.ok(
+            Math.abs(bottom.y + bottom.height - page.viewportSize().height) <= 1,
+            'The place bar stands at the foot of the screen',
+        );
+        const panel = page.getByRole('complementary', { name: 'Contents and notes' });
+        const opens = (await panel.count()) === 0;
+        if (opens) await page.keyboard.press('s');
+        await panel.waitFor();
+        assert.ok(
+            (await panel.getByRole('tab').first().boundingBox()).y >= top.y + top.height - 1,
+            'The side panel shows its tabs below the title bar',
+        );
+        await page.keyboard.press('s');
+        await panel.waitFor({ state: 'detached' });
+        if (!opens) {
+            await page.keyboard.press('s');
+            await panel.waitFor();
+        }
+        await settle();
     }
     if (touch) {
         session = await page.context().newCDPSession(page);
@@ -44,7 +72,8 @@ export async function checkReaderControls(page, surface, location, { touch = fal
         if (desktop && !hintWasSeen)
             assert.equal(
                 await page
-                    .getByText('Tap the centre to show or hide controls.', { exact: true })
+                    .getByText('Click the middle of the page to hide or show the controls.')
+                    .filter({ visible: true })
                     .count(),
                 1,
                 'First immersive use explains centre taps',
@@ -56,9 +85,7 @@ export async function checkReaderControls(page, surface, location, { touch = fal
         assert.equal(await hidden(), false, 'Centre restores controls');
         assert.equal(await location(), start, 'Restoring controls does not turn');
         assert.equal(
-            await page
-                .getByText('Tap the centre to show or hide controls.', { exact: true })
-                .count(),
+            await page.getByText(/^(Tap the centre|Click the middle of the page) to /).count(),
             0,
             'Centre action dismisses the hint',
         );

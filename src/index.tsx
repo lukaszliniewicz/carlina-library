@@ -204,7 +204,7 @@ const AppRoutes = ({
                 <Suspense
                     fallback={
                         isReaderRoute ? (
-                            // The sheet the server painted and the reader shows next.
+                            // The status the server painted and the reader shows next.
                             <AppearanceSurface className="h-full min-h-0 w-full">
                                 <ReaderLoading status={__('Loading reader...', 'free-library')} />
                             </AppearanceSurface>

@@ -27,7 +27,7 @@
     outline-offset: -1px;
 }
 
-/* The reader's styled loading status sits over a skeleton page. */
+/* The reader's loading status, alone on the empty page. */
 @layer components {
     .fl-loading-pill {
         display: inline-flex;

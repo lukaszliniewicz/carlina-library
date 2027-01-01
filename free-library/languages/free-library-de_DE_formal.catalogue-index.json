@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.204",
   "locale": "de_DE_formal",
-  "po_sha256": "b0f4f0f57be7b1a477296997152b8cf62a85d0272422b62c5c1584979eaf6067",
+  "po_sha256": "015d1ace68aaf9d690e16bbf2812a066d6a6f01e2b7085f959e9a3377c77b163",
   "nplurals": 2,
   "entries": [
     {
@@ -18965,6 +18965,19 @@
       ],
       "flags": [],
       "msgstr": "Die Leseanmerkungen konnten nicht geladen werden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "531a633a6b",
+      "msgctxt": null,
+      "msgid": "Click the middle of the page to hide or show the controls.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Klicken Sie in die Mitte der Seite, um die Bedienelemente aus- oder einzublenden.",
       "msgstr_plural": null
     },
     {

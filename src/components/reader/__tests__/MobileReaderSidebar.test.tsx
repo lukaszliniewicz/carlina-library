@@ -201,14 +201,6 @@ test('the phone drawer inerts the rest of the reader while open and restores it 
     }
 });
 
-test('full screen on a wide screen puts the drawer at the side, not over the whole book', async () => {
-    await act(async () =>
-        root.render(<MobileReaderSidebar {...props()} isOpen onClose={jest.fn()} layout="side" />),
-    );
-    expect(drawer()?.className).toContain('left-0');
-    expect(drawer()?.className).not.toContain('inset-0');
-});
-
 test('the contents say that a program made the book, and that readers do not see it yet', async () => {
     const edition = { kind: 'text', source_format: 'pdf', source_version_id: 4 };
     const show = (version: Partial<ReaderSidebarProps['payload']['version']>) =>

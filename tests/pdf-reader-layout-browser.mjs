@@ -1262,22 +1262,24 @@ try {
         // Let the fullscreen layout settle before measuring the centre zone.
         await page.waitForTimeout(500);
         const middle = await viewport.boundingBox();
+        const title = page.locator('[data-free-library-reader-shell] > header');
+        const readPage = (await state()).visible[0].page;
         await page.mouse.click(middle.x + middle.width / 2, middle.y + middle.height / 2);
         await page.waitForTimeout(600);
-        assert.ok(
-            await page
-                .locator('[data-free-library-reader-shell] > header')
-                .evaluate((el) => el.classList.contains('opacity-0')),
+        assert.equal(
+            await title.isVisible(),
+            false,
             'Continuous scroll still supports centre hiding',
         );
+        assert.ok(
+            (await viewport.boundingBox()).height > middle.height + 50,
+            'The page takes the room of the bars',
+        );
+        assert.equal((await state()).visible[0].page, readPage, 'Hiding keeps the page');
         await page.mouse.click(middle.x + middle.width / 2, middle.y + middle.height / 2);
         await page.waitForTimeout(600);
-        assert.ok(
-            await page
-                .locator('[data-free-library-reader-shell] > header')
-                .evaluate((el) => !el.classList.contains('opacity-0')),
-            'Continuous scroll supports restoring controls',
-        );
+        assert.ok(await title.isVisible(), 'Continuous scroll supports restoring controls');
+        assert.equal((await state()).visible[0].page, readPage, 'Showing keeps the page');
         await page.evaluate(() => document.exitFullscreen());
         await page.waitForTimeout(350);
         const beforeContinuous = await viewport.evaluate((el) => el.scrollTop);

@@ -104,3 +104,38 @@ it('offers recommendations only where the library has them', async () => {
     mockUsed = false;
     expect(panel()).not.toContain('Recommendations');
 });
+
+it('says that it asks for the filters without taking room for it', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const status = (availability: 'loading' | 'unavailable') => {
+        const mount = document.createElement('div');
+        mount.innerHTML = renderToStaticMarkup(
+            <FilterPanel
+                showHeading={false}
+                types={[]}
+                facets={null}
+                question=""
+                availability={availability}
+                onRetry={jest.fn()}
+                onClear={jest.fn()}
+                metadataStatus="ready"
+                onRetryMetadata={jest.fn()}
+                filters={{
+                    type: '',
+                    category: '',
+                    language: '',
+                    authors: '',
+                    contentLanguage: 'en',
+                    includeRecommendations: false,
+                    drafts: '',
+                }}
+                onChange={jest.fn()}
+                isRecommendationView={false}
+            />,
+        );
+        return mount.querySelector('[role="status"]')!;
+    };
+    expect(status('loading').textContent).toBe('Checking available filters…');
+    expect(status('loading').className).toBe('sr-only');
+    expect(status('unavailable').className).not.toContain('sr-only');
+});
