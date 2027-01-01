@@ -752,6 +752,19 @@ $world->run( $world->accept( 'The Long Walk' ) );
 proposal_store_same( array( '1>1 Chapter 1 60.5', '1>2 Chapter 2 60.5', '1>4 Chapter 3 60.5', '1>3 Chapter 4 60.5', '1>5 Chapter 6 60.5', '1>6 Chapter 5 61.5' ), array_map( static fn( string $row ): string => implode( ' ', array_slice( explode( ' ', $row ), 0, 4 ) ), $parts( $world ) ), 'a file that moved stays in its recording, and a copy keeps the length it has' );
 proposal_store_same( array( 1, 5 ), array( count( preg_grep( '/ ready /', $versions( $world ) ) ), count( preg_grep( '/ part /', $versions( $world ) ) ) ), 'and all are heard as one' );
 
+// The same when the files that the item has all lie in another folder by then.
+$world = new Draft_World();
+$track( $world, 1, 'a.opus', 1 );
+$track( $world, 2, 'b.opus', 2, array( 'duration' => null ) );
+$world->review->scan();
+$world->run( $world->accept( 'The Long Walk' ) );
+$world->db->exec( 'DELETE FROM wp_free_library_source_object_analyses WHERE source_object_id = 1' );
+$world->db->exec( "UPDATE wp_free_library_source_objects SET locator_ref = 'books/Elsewhere/a.opus' WHERE id = 1" );
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET metadata = json_set(metadata, '$.duration', 61.5), needs_grouping = 1 WHERE source_object_id = 2" );
+$world->review->scan();
+$world->run( $world->accept( 'The Long Walk' ) );
+proposal_store_same( array( 1, array( '1 101', '2 101' ) ), array( count( $world->writer->created ), $world->column( 'SELECT id || " " || item_id FROM wp_free_library_item_versions ORDER BY id' ) ), 'it comes to the item that it was left out of, and makes none of its own' );
+
 // Two works that gave one item its files: the first is not taken back while the second would go with it.
 $world = new Draft_World();
 $track( $world, 1, 'a.opus', 1 );

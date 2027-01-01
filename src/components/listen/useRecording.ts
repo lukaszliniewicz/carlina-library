@@ -244,10 +244,11 @@ export function useRecording({
     }, []);
 
     const readDuration = () => {
-        // With several files the element knows only the length of one.
-        if (parts.length) return;
-        const length = known(element.current?.duration);
-        if (!length) return;
+        const file = known(element.current?.duration);
+        // With several files the element knows only the length of one. The end of the recording is
+        // the end of the last, and a length that was estimated gives way to what the browser found.
+        if (!file || (parts.length && part.current < parts.length - 1)) return;
+        const length = (parts[part.current]?.start ?? 0) + file;
         now.current.duration = length;
         setDuration(length);
     };

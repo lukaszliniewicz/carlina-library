@@ -180,7 +180,7 @@ final class Free_Library_Audio_MP3 {
 					$texts = $this->texts( $body[0], $body[1], $body[2] );
 					$name  = $name ?? Free_Library_Audio_Tags::COMMENTS[ strtoupper( trim( $texts[0] ) ) ] ?? null;
 					// The first text of a TXXX is its name. Several people are several texts.
-					$values = array_map( static fn( string $text ): string => trim( $text, " \u{FEFF}" ), 'TXXX' === $id ? array_slice( $texts, 1 ) : $texts );
+					$values = array_map( static fn( string $text ): string => trim( str_replace( "\u{FEFF}", '', $text ) ), 'TXXX' === $id ? array_slice( $texts, 1 ) : $texts );
 					$value  = in_array( $name, Free_Library_Audio_Tags::PEOPLE, true ) ? implode( '; ', array_filter( $values ) ) : ( $values[0] ?? '' );
 					if ( null !== $name && '' !== trim( $value ) ) {
 						$tags[ $name ] ??= $value;

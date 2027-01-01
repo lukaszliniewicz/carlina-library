@@ -654,7 +654,7 @@ final class Free_Library_Source_Proposal_Store {
 			return array( 'failure' => self::failure( 'not_found' ) );
 		}
 		$proposals = $this->rows( "SELECT id, proposal_state, proposal_kind, revision, payload, payload_fingerprint FROM {$tables['proposals']} WHERE proposal_state <> 'superseded' AND id IN ( {$members} ) ORDER BY id ASC{$lock}", $folder );
-		$files     = $this->rows( "SELECT po.proposal_id, po.source_object_id, po.object_role, o.object_uuid FROM {$tables['members']} po INNER JOIN {$tables['proposals']} p ON p.id = po.proposal_id INNER JOIN {$tables['objects']} o ON o.id = po.source_object_id WHERE p.proposal_state <> 'superseded' AND po.proposal_id IN ( {$members} ) ORDER BY po.proposal_id ASC, po.source_object_id ASC", $folder );
+		$files     = $this->rows( "SELECT po.proposal_id, po.source_object_id, po.object_role, o.object_uuid, (SELECT MIN(v.item_id) FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE l.source_object_id = po.source_object_id AND v.item_id > 0) AS item_id FROM {$tables['members']} po INNER JOIN {$tables['proposals']} p ON p.id = po.proposal_id INNER JOIN {$tables['objects']} o ON o.id = po.source_object_id WHERE p.proposal_state <> 'superseded' AND po.proposal_id IN ( {$members} ) ORDER BY po.proposal_id ASC, po.source_object_id ASC", $folder );
 		// Every link state still ties the file to its item: held and missing links await a person or a scan.
 		$links = $this->rows( "SELECT l.source_object_id, MIN(v.item_id) AS item_id FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE v.item_id > 0 AND l.source_object_id IN ( {$objects} ) GROUP BY l.source_object_id ORDER BY l.source_object_id ASC", $folder );
 		// One row per file that has a twin: the linked one if any, else an older one.
@@ -707,9 +707,13 @@ final class Free_Library_Source_Proposal_Store {
 		}
 
 		$member_files = array();
+		$member_items = array();
 		foreach ( $members as $member ) {
 			if ( 'file' === $member['object_role'] ) {
 				$member_files[ (int) $member['proposal_id'] ][ (int) $member['source_object_id'] ] = $member['object_uuid'];
+				if ( null !== $member['item_id'] ) {
+					$member_items[ (int) $member['proposal_id'] ][ (int) $member['item_id'] ] = true;
+				}
 			}
 		}
 		$decided      = array();
@@ -728,7 +732,9 @@ final class Free_Library_Source_Proposal_Store {
 				$decided += $files;
 				foreach ( $payload['files'] ?? array() as $file ) {
 					if ( Free_Library_Source_Recording_Grouper::is_recording( $file ) && null === ( $file['seconds'] ?? null ) ) {
-						$left_out[ $file['object_uuid'] ] = true;
+						// Of its item, also when the other files lie in another folder by now.
+						$items                            = $member_items[ $id ] ?? array();
+						$left_out[ $file['object_uuid'] ] = 1 === count( $items ) ? array_key_first( $items ) : 0;
 					}
 				}
 				continue;
@@ -813,7 +819,7 @@ final class Free_Library_Source_Proposal_Store {
 				'metadata'     => $metadata,
 				// A linked file is the original: calling it a copy too would make two files each other's duplicate.
 				'duplicate_of' => isset( $linked_items[ $row['object_uuid'] ] ) ? null : ( $twins[ $id ] ?? null ),
-			);
+			) + ( $again && $left_out[ $row['object_uuid'] ] > 0 ? array( 'belongs_to' => $left_out[ $row['object_uuid'] ] ) : array() );
 		}
 
 		return array(

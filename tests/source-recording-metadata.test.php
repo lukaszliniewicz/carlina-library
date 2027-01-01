@@ -82,6 +82,9 @@ $frame  = static fn( string $name, string $body ): string => $name . "\0\0" . ch
 $people = $frame( 'TPE1', "\3Ann Author\0Ben Writer" ) . $frame( 'TXXX', "\1" . mb_convert_encoding( "\u{FEFF}NARRATOR\0\u{FEFF}Rita Reader\0\u{FEFF}Tom Teller", 'UTF-16LE', 'UTF-8' ) ) . $frame( 'TALB', "\3One\0Other" );
 $found  = look( 'mp3', "ID3\4\0\0\0\0" . chr( intdiv( strlen( $people ), 128 ) ) . chr( strlen( $people ) % 128 ) . $people . str_repeat( "\xff\xfb\x90\x00" . str_repeat( "\0", 413 ), 100 ) )['metadata'];
 same( array( array( 'Ann Author', 'Ben Writer' ), array( 'Rita Reader', 'Tom Teller' ), 'One' ), array( array_column( $found['authors'] ?? array(), 'name' ), array_column( $found['contributors'] ?? array(), 'name' ), $found['album'] ?? null ), 'Each of several people is named, and an album is one.' );
+$people = $frame( 'TPE1', "\3\u{FEFF}Филипп\0Anna Bąż" ) . $frame( 'TALB', "\3ŻÓŁW I JEŻ" );
+$found  = look( 'mp3', "ID3\4\0\0\0\0" . chr( intdiv( strlen( $people ), 128 ) ) . chr( strlen( $people ) % 128 ) . $people . str_repeat( "\xff\xfb\x90\x00" . str_repeat( "\0", 413 ), 100 ) )['metadata'];
+same( array( array( 'Филипп', 'Anna Bąż' ), 'ŻÓŁW I JEŻ' ), array( array_column( $found['authors'] ?? array(), 'name' ), $found['album'] ?? null ), 'A mark of byte order is taken away, and no letter that has a byte of it.' );
 
 // ---- What is no recording, or broken. ----
 $bad = array( 'state' => 'failed', 'reason_code' => 'invalid_file', 'metadata' => null );

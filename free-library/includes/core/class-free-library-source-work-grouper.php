@@ -41,7 +41,7 @@ final class Free_Library_Source_Work_Grouper {
 	/**
 	 * Group the files of one folder.
 	 *
-	 * @param list<array<string,mixed>> $files        Each with object_uuid, name, state, reason_code, format, size_bytes and metadata.
+	 * @param list<array<string,mixed>> $files        Each with object_uuid, name, state, reason_code, format, size_bytes and metadata, and belongs_to, an item id, if it was left out of that item before.
 	 * @param array<int,string[]>       $fixed_groups Object uuids that a person arranged together.
 	 * @param array<string,int>         $linked_items Item id of each file that already belongs to an item.
 	 * @param string                    $folder       Path of the folder, whose name a recording of several files goes by.
@@ -362,8 +362,11 @@ final class Free_Library_Source_Work_Grouper {
 		foreach ( $work['books'] as $book ) {
 			if ( isset( $linked_items[ $book['object_uuid'] ] ) ) {
 				$items[ $linked_items[ $book['object_uuid'] ] ] = true;
-			} else {
-				$new[] = $book;
+				continue;
+			}
+			$new[] = $book;
+			if ( isset( $book['belongs_to'] ) ) {
+				$items[ $book['belongs_to'] ] = true;
 			}
 		}
 		if ( ! $new ) {

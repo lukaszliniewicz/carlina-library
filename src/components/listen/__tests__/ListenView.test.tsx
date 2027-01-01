@@ -874,6 +874,20 @@ test('at the end of a file the next one plays, and the server was told in time',
     expect(source()).toContain('part=1');
 });
 
+test('the whole is as long as its last file really is, and opens there again', async () => {
+    inFiles();
+    elsewhere(1300);
+    await open();
+    expect(source()).toContain('part=3');
+    await say('loadedmetadata', { length: 640, ready: 4, time: 0, ended: false, error: null });
+    await press(button('Play'));
+    await say('timeupdate', { time: 610 });
+    act(() => void jest.advanceTimersByTime(20000));
+    await settle();
+    // Not as good as over, so that it opens here again and not at its beginning.
+    expect(saves().at(-1)?.locator).toEqual({ format: 'audio', seconds: 1810, duration: 1840 });
+});
+
 test('a jump into another file plays on from there, and one back returns to the first', async () => {
     inFiles();
     await open();
