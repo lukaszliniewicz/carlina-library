@@ -18,7 +18,7 @@ export default function AuthorFilter({
     chosen,
     onChange,
 }: {
-    /** Null while the filters are read; the last ones stay in sight meanwhile. */
+    /** Null before the first are read, and when they cannot be; the last ones stay in sight then. */
     authors: readonly AuthorFacet[] | null;
     /** What the catalogue is asked now. */
     question: string;

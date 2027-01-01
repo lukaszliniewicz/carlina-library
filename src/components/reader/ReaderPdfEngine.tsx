@@ -177,7 +177,6 @@ const PdfReader = ({
     activeAnnotationId,
     chromeHidden = false,
     isFullscreen = false,
-    manualControls = false,
     onLocationChange,
     onContentsChange,
     onTextSelection,
@@ -199,9 +198,9 @@ const PdfReader = ({
     annotations: ReaderAnnotation[];
     activeAnnotationId: number | null;
     chromeHidden?: boolean;
+    /** The bars float over the page (phones). */
     isFullscreen?: boolean;
     /** Manual (E-ink) mode: the place bar docks, or leaves the layout when hidden. */
-    manualControls?: boolean;
     onLocationChange: (location: ReaderLocationState) => void;
     onContentsChange: (contents: ReaderContentEntry[]) => void;
     onTextSelection: (selection: ReaderTextSelectionState) => void;
@@ -1145,9 +1144,7 @@ const PdfReader = ({
                     chapter={place?.chapter || ''}
                     detail={place?.detail || ''}
                     progress={progress}
-                    floating={isFullscreen}
                     hidden={chromeHidden}
-                    layoutHidden={manualControls && chromeHidden}
                     canGoPrevious={canGoPrevious}
                     canGoNext={canGoNext}
                     onPrevious={goPrevious}

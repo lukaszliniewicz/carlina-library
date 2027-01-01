@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.204",
   "locale": "pl_PL",
-  "po_sha256": "72efd1f5e79219e347cc00dfe8109ed8bb8f7f70432b7cbd846de02a8f6e73f4",
+  "po_sha256": "7b2dd30b6e1f07e52094c752e9d8b8bebf33427ee77328b938f7de11b16ebdc0",
   "nplurals": 3,
   "entries": [
     {
@@ -18988,6 +18988,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można wczytać adnotacji czytelniczych.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "531a633a6b",
+      "msgctxt": null,
+      "msgid": "Click the middle of the page to hide or show the controls.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kliknij środek strony, aby ukryć lub pokazać elementy sterujące.",
       "msgstr_plural": null
     },
     {

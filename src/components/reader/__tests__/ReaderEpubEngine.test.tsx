@@ -141,6 +141,8 @@ const mount = async (
         onAssetError: jest.fn(),
         onAnnotationSelect: jest.fn(),
         onReaderInteraction: interaction,
+        // The bars float, so every key and note counts as a reason to show them.
+        isFullscreen: true,
         ...overrides,
     };
     const unmount = () => {
@@ -369,6 +371,29 @@ test('closing a note on a page turn does not reveal hidden reader controls', asy
     act(() => mockNoteChange?.(note));
     expect(app.interaction).toHaveBeenCalledTimes(1);
     act(() => mockNoteChange?.(null));
+    expect(app.interaction).toHaveBeenCalledTimes(1);
+});
+
+test('bars that stand in the layout stay away while somebody reads with keys and notes', async () => {
+    const app = await mount('', undefined, { isFullscreen: false });
+    const doc = document.implementation.createHTMLDocument();
+    await act(async () => {
+        await invoke(mockContent, { document: doc });
+    });
+    act(() =>
+        mockNoteChange?.({
+            label: '1',
+            status: 'ready',
+            target: null,
+            opener: document.createElement('a'),
+            truncated: false,
+            content: [{ tag: 'p', children: ['A footnote.'] }],
+        }),
+    );
+    for (const key of ['s', ' ', 'PageDown', 'ArrowRight'])
+        doc.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    expect(app.interaction).not.toHaveBeenCalled();
+    doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
     expect(app.interaction).toHaveBeenCalledTimes(1);
 });
 

@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { useReaderShellControls } from '../useReaderShellControls';
 import { READER_BODY_CLASS, READER_SHELL_STYLE_ID } from '../readerShell';
+import { keyShowsReaderBars } from '../readerControlsMode';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
@@ -107,6 +108,29 @@ test('fullscreen falls back to the expanded viewport when unavailable', async ()
     expect(document.body.classList.contains('free-library-reader-expanded')).toBe(false);
 });
 
+test('full screen on a computer keeps the bars in their places until the page is clicked', async () => {
+    jest.useFakeTimers();
+    try {
+        await render(true, false);
+        await act(async () => current.handleToggleFullscreen());
+        expect(current.isReaderFullscreen).toBe(true);
+        expect(current.isOverlayControls).toBe(false);
+        expect(current.isManualControls).toBe(true);
+        act(() => jest.advanceTimersByTime(60_000));
+        expect(current.readerControlsVisible).toBe(true);
+        await act(async () => current.toggleReaderControls());
+        expect(current.readerControlsVisible).toBe(false);
+        act(() => jest.advanceTimersByTime(60_000));
+        expect(current.readerControlsVisible).toBe(false);
+        await act(async () => current.handleToggleFullscreen());
+        expect(current.readerControlsVisible).toBe(true);
+        await act(async () => current.toggleReaderControls());
+        expect(current.readerControlsVisible).toBe(true);
+    } finally {
+        jest.useRealTimers();
+    }
+});
+
 test('manual controls hide and reveal the bars for an overlay reader', async () => {
     await render(false, true);
     expect(current.readerControlsVisible).toBe(true);
@@ -138,4 +162,18 @@ test('the bars stay while the keyboard is on the marker’s line in them', async
     } finally {
         jest.useRealTimers();
     }
+});
+
+test('only bars that float come back with any key', () => {
+    expect(['s', ' ', 'PageDown', 'Tab'].map((key) => keyShowsReaderBars(key, true))).toEqual([
+        true,
+        true,
+        true,
+        true,
+    ]);
+    expect(keyShowsReaderBars('ArrowRight', true)).toBe(false);
+    expect(['s', ' ', 'PageDown', 'ArrowRight'].some((key) => keyShowsReaderBars(key, false))).toBe(
+        false,
+    );
+    expect(keyShowsReaderBars('Tab', false)).toBe(true);
 });

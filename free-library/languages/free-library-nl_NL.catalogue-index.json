@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.204",
   "locale": "nl_NL",
-  "po_sha256": "3b124cb0792513a1b0685b665796d7eda12b8cd9aaa5898d2c7a8c7581544b15",
+  "po_sha256": "66c8eb258b56bc7c8dcdee6d61a403f15f28eebdc5f268279f0f16703678c028",
   "nplurals": 2,
   "entries": [
     {
@@ -18965,6 +18965,19 @@
       ],
       "flags": [],
       "msgstr": "De leesannotaties konden niet worden geladen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "531a633a6b",
+      "msgctxt": null,
+      "msgid": "Click the middle of the page to hide or show the controls.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Klik midden op de pagina om de bediening te verbergen of te tonen.",
       "msgstr_plural": null
     },
     {

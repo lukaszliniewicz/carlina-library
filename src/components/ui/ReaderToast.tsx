@@ -31,7 +31,7 @@ export const ReaderToast = ({
     /**
      * Phones keep it above the bottom bar; with a sheet, popover or composer
      * open it moves to the top of the visual viewport so it covers no controls.
-     * Full screen keeps it above the floating place bar.
+     * An offer that waits for an answer stands above the place bar.
      */
     position: 'phone' | 'phone-top' | 'floating' | 'plain';
     onDismiss: () => void;

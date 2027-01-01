@@ -598,7 +598,6 @@ test('Free Library reader defaults to a viewport-safe spread with compact fit co
     assert.match(reader, /const PdfDisplaySections =/);
     assert.match(reader, /label=\{__\('Fit', 'free-library'\)\}/);
     assert.match(reader, /value: 'width', label: __\('Width', 'free-library'\)/);
-    assert.match(reader, /floating=\{isFullscreen\}/);
     assert.match(reader, /width=\{pageRenderWidth\}/);
     assert.match(reader, /onLoadSuccess=\{\(page\) =>/);
     assert.doesNotMatch(reader, /const spreadPageWidth =/);

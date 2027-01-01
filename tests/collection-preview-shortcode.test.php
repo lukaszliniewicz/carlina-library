@@ -231,7 +231,7 @@ $GLOBALS['preview_query_vars']      = array(
 );
 $html                               = $shortcode->render_shortcode( '' );
 preview_assert( 1 === preg_match( '/<div\s+class="free-library-reader-host free-library-app-scope[^"]*"[^>]*\sid="free-library-app-root"/', $html ), 'The reader root carries the reader host mark.' );
-preview_assert( false !== strpos( $html, 'free-library-boot--reader' ) && false !== strpos( $html, 'free-library-boot__sheet' ), 'The reader route draws the reader sheet.' );
+preview_assert( false !== strpos( $html, 'free-library-boot--reader' ) && false !== strpos( $html, 'Loading reader...' ), 'The reader route shows the reader\'s own status.' );
 preview_assert( array( 'page', 'free-library-reader-active' ) === $shortcode->filter_reader_body_class( array( 'page' ) ), 'The reader body carries the mark the reader uses.' );
 preview_assert( 'not-a-list' === $shortcode->filter_reader_body_class( 'not-a-list' ), 'A malformed class list passes through.' );
 ob_start();

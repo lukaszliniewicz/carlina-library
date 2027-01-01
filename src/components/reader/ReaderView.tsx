@@ -29,6 +29,7 @@ import {
 import { BookSearch } from './BookSearch';
 import type { SearchBook, BookSearchHighlights } from './bookSearchTypes';
 import { useReaderProgress } from './readerProgress';
+import { keyShowsReaderBars } from './readerControlsMode';
 import { useReaderShellControls } from './useReaderShellControls';
 import { useReaderUrlSync, type ReaderDeepLinkActions } from './useReaderUrlSync';
 import {
@@ -864,6 +865,8 @@ const ReaderView = () => {
 
     const toggleDisplay = () => {
         setMoreOpen(false);
+        // Its key also works while the bars are away, and focus goes back to its button.
+        showReaderControls();
         setDisplayOpen((open) => !open);
     };
     const toggleMore = () => {
@@ -1253,7 +1256,8 @@ const ReaderView = () => {
     const bookSearch = (
         <BookSearch
             panelContainer={() => readerShellRef.current}
-            onClose={showReaderControls}
+            // While the bars are away from the layout its button is too: back to the page.
+            onClose={readerBarsLayoutHidden ? focusStage : showReaderControls}
             search={searchBook}
             navigate={navigateInBook}
             onHighlights={setSearchHighlights}
@@ -1338,8 +1342,7 @@ const ReaderView = () => {
             tabIndex={0}
             className={`relative flex h-full min-h-0 w-full flex-col font-sans fl-text-text fl-bg-canvas ${readerOverlay ? 'free-library-reader-fullscreen' : ''}`}
             onKeyDown={(event) => {
-                if (readerOverlay && !['ArrowLeft', 'ArrowRight'].includes(event.key))
-                    showReaderControls();
+                if (keyShowsReaderBars(event.key, isOverlayControls)) showReaderControls();
             }}
         >
             {workingPreview && !readerOverlay && (
@@ -1358,7 +1361,15 @@ const ReaderView = () => {
                     role="status"
                     className="pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 rounded-lg px-4 py-2 text-center text-sm shadow-lg fl-bg-surface fl-text-text"
                 >
-                    {__('Tap the centre to show or hide controls.', 'free-library')}
+                    <span className="pointer-coarse:hidden">
+                        {__(
+                            'Click the middle of the page to hide or show the controls.',
+                            'free-library',
+                        )}
+                    </span>
+                    <span className="hidden pointer-coarse:inline">
+                        {__('Tap the centre to show or hide controls.', 'free-library')}
+                    </span>
                 </div>
             )}
             {shareTarget && (
@@ -1435,16 +1446,8 @@ const ReaderView = () => {
                 <header
                     onPointerDownCapture={showReaderControls}
                     onFocusCapture={showReaderControls}
-                    className={`reader-header ${readerBarsLayoutHidden ? 'hidden' : 'flex'} h-14 items-center gap-2 px-3 transition-opacity duration-200 ${
-                        isOverlayControls
-                            ? 'absolute inset-x-0 top-0 z-40 border-b fl-border-border fl-bg-elevated shadow-xl'
-                            : 'flex-shrink-0 border-b fl-border-border fl-bg-surface'
-                    } ${readerChromeHidden ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
-                    {...(readerBarsLayoutHidden
-                        ? { hidden: true }
-                        : isOverlayControls && readerChromeHidden
-                          ? { inert: '' }
-                          : {})}
+                    className={`reader-header ${readerBarsLayoutHidden ? 'hidden' : 'flex'} h-14 flex-shrink-0 items-center gap-2 border-b px-3 fl-border-border fl-bg-surface`}
+                    hidden={readerBarsLayoutHidden}
                 >
                     <div className="flex min-w-0 flex-1 items-center gap-1">
                         <Link
@@ -1612,7 +1615,6 @@ const ReaderView = () => {
                 {overlaySidebar ? (
                     <MobileReaderSidebar
                         {...sidebarProps}
-                        layout={isCompactViewport ? 'sheet' : 'side'}
                         isOpen={isMobileSidebarOpen}
                         onClose={() => {
                             setIsMobileSidebarOpen(false);
@@ -1658,7 +1660,6 @@ const ReaderView = () => {
                                 activeAnnotationId={focusedAnnotationId}
                                 chromeHidden={readerToolbarHidden}
                                 isFullscreen={isOverlayControls}
-                                manualControls={isManualControls}
                                 onToggleControls={toggleReaderControls}
                                 onReaderInteraction={showReaderControls}
                                 onLocationChange={handleLocationChange}
@@ -1685,7 +1686,6 @@ const ReaderView = () => {
                                 activeAnnotationId={focusedAnnotationId}
                                 chromeHidden={readerToolbarHidden}
                                 isFullscreen={isOverlayControls}
-                                manualControls={isManualControls}
                                 onToggleControls={toggleReaderControls}
                                 onLocationChange={handleLocationChange}
                                 onContentsChange={handleContentsChange}
@@ -1877,7 +1877,7 @@ const ReaderView = () => {
                           Boolean(pendingTextSelection)
                             ? 'phone-top'
                             : 'phone'
-                        : isReaderFullscreen || (!toast && appOffer)
+                        : !toast && appOffer
                           ? 'floating'
                           : 'plain'
                 }

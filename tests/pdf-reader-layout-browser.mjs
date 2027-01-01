@@ -1262,22 +1262,31 @@ try {
         // Let the fullscreen layout settle before measuring the centre zone.
         await page.waitForTimeout(500);
         const middle = await viewport.boundingBox();
-        await page.mouse.click(middle.x + middle.width / 2, middle.y + middle.height / 2);
+        const title = page.locator('[data-free-library-reader-shell] > header');
+        const readPage = (await state()).visible[0].page;
+        const clickMiddle = () =>
+            page.mouse.click(middle.x + middle.width / 2, middle.y + middle.height / 2);
+        // The page is measured again and put back in its place after the bars have gone or come.
+        const settlesAt = async (height, message) => {
+            const end = Date.now() + 5000;
+            let now;
+            do {
+                await page.waitForTimeout(50);
+                now = {
+                    height: Math.round((await viewport.boundingBox()).height),
+                    page: (await state()).visible[0]?.page,
+                };
+            } while ((!height(now.height) || now.page !== readPage) && Date.now() < end);
+            assert.ok(height(now.height) && now.page === readPage, message + JSON.stringify(now));
+        };
+        await clickMiddle();
+        await title.waitFor({ state: 'hidden' });
+        await settlesAt((high) => high > middle.height + 50, 'Hiding gives the page its room ');
+        // Longer than a double-click, which would select a word.
         await page.waitForTimeout(600);
-        assert.ok(
-            await page
-                .locator('[data-free-library-reader-shell] > header')
-                .evaluate((el) => el.classList.contains('opacity-0')),
-            'Continuous scroll still supports centre hiding',
-        );
-        await page.mouse.click(middle.x + middle.width / 2, middle.y + middle.height / 2);
-        await page.waitForTimeout(600);
-        assert.ok(
-            await page
-                .locator('[data-free-library-reader-shell] > header')
-                .evaluate((el) => !el.classList.contains('opacity-0')),
-            'Continuous scroll supports restoring controls',
-        );
+        await clickMiddle();
+        await title.waitFor({ state: 'visible' });
+        await settlesAt((high) => Math.abs(high - middle.height) <= 1, 'Showing keeps the page ');
         await page.evaluate(() => document.exitFullscreen());
         await page.waitForTimeout(350);
         const beforeContinuous = await viewport.evaluate((el) => el.scrollTop);

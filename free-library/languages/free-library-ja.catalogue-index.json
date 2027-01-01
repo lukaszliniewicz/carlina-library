@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.204",
   "locale": "ja",
-  "po_sha256": "c6065d36648dd71e6e0b5735dcf4616bdc0c3a603efed3d63675f08862193096",
+  "po_sha256": "86da2a3397f9f9eea947f7b8fd681c8b00a105d12281b2fe812a55297704f605",
   "nplurals": 1,
   "entries": [
     {
@@ -18942,6 +18942,19 @@
       ],
       "flags": [],
       "msgstr": "読書注釈を読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "531a633a6b",
+      "msgctxt": null,
+      "msgid": "Click the middle of the page to hide or show the controls.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/ReaderView.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ページの中央をクリックすると、操作を非表示または表示にできます。",
       "msgstr_plural": null
     },
     {

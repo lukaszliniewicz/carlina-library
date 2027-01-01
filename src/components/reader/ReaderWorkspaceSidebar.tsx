@@ -192,16 +192,12 @@ export const ReaderWorkspaceSidebar = ({
     );
 };
 
-/**
- * The same tabs over the book, with Done to go back to the page: the whole reading area on
- * phones ('sheet'), a panel at the side in full screen on wider screens ('side').
- */
+/** The same tabs over the whole reading area on phones, with Done to go back to the page. */
 export const MobileReaderSidebar = ({
     isOpen,
     onClose,
-    layout = 'sheet',
     ...props
-}: ReaderSidebarProps & { isOpen: boolean; onClose: () => void; layout?: 'sheet' | 'side' }) => {
+}: ReaderSidebarProps & { isOpen: boolean; onClose: () => void }) => {
     const drawerRef = useRef<HTMLDivElement | null>(null);
     const { register: registerDismiss, dismiss: dismissWithGuard } = useReaderNoteDismissGuard();
     const requestClose = () => {
@@ -240,7 +236,6 @@ export const MobileReaderSidebar = ({
                 ref={drawerRef}
                 data-reader-key={props.activeTab === 'contents' ? 'cs' : 'ms'}
                 data-reader-workspace-drawer=""
-                data-reader-workspace-layout={layout}
                 role="dialog"
                 aria-modal="true"
                 aria-label={__('Contents and notes', 'free-library')}
@@ -251,15 +246,11 @@ export const MobileReaderSidebar = ({
                     event.preventDefault();
                     requestClose();
                 }}
-                className={`absolute z-50 flex flex-col fl-bg-surface outline-none ${
-                    layout === 'side'
-                        ? 'inset-y-0 left-0 w-[min(24rem,100%)] border-r fl-border-border shadow-xl'
-                        : 'inset-0'
-                }`}
+                className="absolute inset-0 z-50 flex flex-col fl-bg-surface outline-none"
             >
                 <SidebarPanels
                     {...props}
-                    compact={layout === 'sheet'}
+                    compact
                     trailing={
                         <button
                             type="button"

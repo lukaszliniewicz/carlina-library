@@ -88,7 +88,11 @@ const FilterPanel = ({
             )}
             <div
                 role="status"
-                className={availability === 'ready' ? 'sr-only' : 'mb-4 text-sm fl-text-muted'}
+                className={
+                    availability === 'ready' || availability === 'loading'
+                        ? 'sr-only'
+                        : 'mb-4 text-sm fl-text-muted'
+                }
             >
                 {availability === 'loading' && __('Checking available filters…', 'free-library')}
                 {availability === 'session' &&

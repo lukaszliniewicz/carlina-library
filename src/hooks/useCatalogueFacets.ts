@@ -25,5 +25,7 @@ export function useCatalogueFacets(
               : read.status === 'session'
                 ? 'session'
                 : 'loading';
-    return { status, data: status === 'ready' ? read.model : null, retry: read.retry } as const;
+    // The last choices stay in their places while the next are read, so a click moves nothing.
+    const data = status === 'ready' || status === 'loading' ? read.model : null;
+    return { status, data, retry: read.retry } as const;
 }
