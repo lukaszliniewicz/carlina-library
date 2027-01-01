@@ -64,7 +64,7 @@ export function filesLabels(files: ProposalFile[]): string[] {
 const AUDIO = ['mp3', 'm4a', 'm4b', 'ogg', 'opus'];
 /** An audio file whose length nobody could tell has no place among the others. */
 const isLeftOut = ({ format, seconds }: ProposalFile): boolean =>
-    AUDIO.includes(format) && !seconds;
+    AUDIO.includes(format) && (seconds === undefined || seconds === null);
 
 /** So many names fit into a sentence. */
 const NAMES = 3;

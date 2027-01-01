@@ -1765,8 +1765,10 @@ class Free_Library {
 				return;
 			}
 			// 1.7.206 adds the type of a recorded book. Whoever deletes it later is not given it again.
-			if ( version_compare( $stored_version, '1.7.206', '<' ) ) {
-				Free_Library_Database::instance()->insert_default_terms( 'audiobook' );
+			if ( version_compare( $stored_version, '1.7.206', '<' ) && ! Free_Library_Database::instance()->insert_default_terms( 'audiobook' ) ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the type of audiobooks could not be added; retrying after a short backoff.' );
+				return;
 			}
 			// People are saved with a certainty, identifiers and former addresses.
 			if ( ! Free_Library_Author_Identifiers::exists() || ! Free_Library_Author_Addresses::exists() || ! Free_Library_People_Lookup_Store::exists() ) {

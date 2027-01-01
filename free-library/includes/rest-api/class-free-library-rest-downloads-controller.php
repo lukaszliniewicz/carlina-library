@@ -150,7 +150,11 @@ class Free_Library_REST_Downloads_Controller {
 		if ( is_wp_error( $version ) ) {
 			return $version;
 		}
-		if ( '' !== free_library_audio_format_for_version( $version ) && count( Free_Library_Recording_Parts::of( (int) $version->id ) ?? array() ) > 1 ) {
+		$parts = '' === free_library_audio_format_for_version( $version ) ? array() : Free_Library_Recording_Parts::of( (int) $version->id );
+		if ( null === $parts ) {
+			return new WP_Error( 'db_error', __( 'The download could not be prepared. Please try again.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		if ( count( $parts ) > 1 ) {
 			// One of its files would look like the whole.
 			return new WP_Error( 'recording_of_several_files', __( 'This recording consists of several files. It can be heard, but not downloaded.', 'free-library' ), array( 'status' => 409 ) );
 		}

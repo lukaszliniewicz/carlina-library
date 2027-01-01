@@ -179,7 +179,9 @@ final class Free_Library_Audio_MP3 {
 				if ( 'CHAP' !== $id && 'TLEN' !== $id ) {
 					$texts = $this->texts( $body[0], $body[1], $body[2] );
 					$name  = $name ?? Free_Library_Audio_Tags::COMMENTS[ strtoupper( trim( $texts[0] ) ) ] ?? null;
-					$value = 'TXXX' === $id ? ( $texts[1] ?? '' ) : $texts[0];
+					// The first text of a TXXX is its name. Several people are several texts.
+					$values = array_map( static fn( string $text ): string => trim( $text, " \u{FEFF}" ), 'TXXX' === $id ? array_slice( $texts, 1 ) : $texts );
+					$value  = in_array( $name, Free_Library_Audio_Tags::PEOPLE, true ) ? implode( '; ', array_filter( $values ) ) : ( $values[0] ?? '' );
 					if ( null !== $name && '' !== trim( $value ) ) {
 						$tags[ $name ] ??= $value;
 					}
@@ -417,42 +419,44 @@ final class Free_Library_Audio_MP3 {
 	/**
 	 * How long the frames of a piece last, and the bytes they take.
 	 *
+	 * Any bytes may look like a header. Sound is where one leads to another of its kind.
+	 *
 	 * @param string $piece Bytes from anywhere within the sound.
 	 * @return array{0:float,1:int}
 	 */
 	private static function measured( string $piece ): array {
-		$at      = 0;
-		$begin   = null;
-		$seconds = 0.0;
-		while ( $at + 4 <= strlen( $piece ) ) {
-			$frame = self::frame( substr( $piece, $at, 4 ) );
-			if ( null === $frame ) {
-				// Two bytes may look like a header: only what leads to the next one is.
-				$at      = null === $begin ? $at + 1 : $begin + 1;
-				$begin   = null;
-				$seconds = 0.0;
-				$next    = strpos( $piece, "\xff", $at );
-				if ( false === $next ) {
-					break;
-				}
-				$at = $next;
-				continue;
+		$begin = strpos( $piece, "\xff" );
+		while ( false !== $begin ) {
+			$at      = $begin;
+			$count   = 0;
+			$seconds = 0.0;
+			$first   = self::frame( substr( $piece, $at, 4 ) );
+			$frame   = $first;
+			while ( null !== $first && null !== $frame && $first[2] === $frame[2] ) {
+				++$count;
+				$seconds += $frame[0];
+				$at      += $frame[1];
+				$frame    = self::frame( substr( $piece, $at, 4 ) );
 			}
-			$begin  ??= $at;
-			$at      += $frame[1];
-			$seconds += $frame[0];
+			// The last one may reach beyond the piece. It is counted whole, with its bytes.
+			if ( $count > 1 ) {
+				return array( $seconds, $at - $begin );
+			}
+			$begin = strpos( $piece, "\xff", $begin + 1 );
 		}
-		// One that reaches beyond the piece is counted whole, with its bytes.
-		return null === $begin || $at <= $begin ? array( 0.0, 0 ) : array( $seconds, $at - $begin );
+		return array( 0.0, 0 );
 	}
 
 	/**
-	 * Seconds and bytes of a layer III frame.
+	 * Seconds and bytes of a layer III frame, and its kind, which is the same in a whole recording.
 	 *
 	 * @param string $header Its first four bytes.
-	 * @return array{0:float,1:int}|null Null when it is none.
+	 * @return array{0:float,1:int,2:int}|null Null when it is none.
 	 */
 	private static function frame( string $header ): ?array {
+		if ( 4 !== strlen( $header ) ) {
+			return null;
+		}
 		$second  = ord( $header[1] );
 		$third   = ord( $header[2] );
 		$version = ( $second >> 3 ) & 3;
@@ -463,7 +467,7 @@ final class Free_Library_Audio_MP3 {
 		}
 		$samples    = 3 === $version ? 1152 : 576;
 		$per_second = array( 44100, 48000, 32000 )[ $rate ] >> ( 3 === $version ? 0 : ( 2 === $version ? 1 : 2 ) );
-		return array( $samples / $per_second, intdiv( $samples * 125 * $bits, $per_second ) + ( ( $third >> 1 ) & 1 ) );
+		return array( $samples / $per_second, intdiv( $samples * 125 * $bits, $per_second ) + ( ( $third >> 1 ) & 1 ), 4 * $version + $rate );
 	}
 
 	/**

@@ -1,8 +1,10 @@
 import { __, sprintf } from '@wordpress/i18n';
+import { Link } from 'react-router-dom';
 import Icon from '../Icon';
 import { joinDownloadLabel } from '../../utils/libraryFiles';
 import { getItemLanguageLabel } from './languagePresentation';
-import type { readItemFileLinks } from './itemFileLinks';
+import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
+import { isInFiles, type readItemFileLinks } from './itemFileLinks';
 
 type Downloads = ReturnType<typeof readItemFileLinks>;
 const actionLabel = (file: Downloads['files'][number]): string => {
@@ -30,7 +32,11 @@ const actionLabel = (file: Downloads['files'][number]): string => {
     }
 };
 
+const linkClass =
+    'button button-small min-w-0 max-w-full whitespace-normal break-words fl-bg-surface fl-text-muted fl-border-control-border hover:fl-text-link';
+
 const ItemFileLinks = ({ downloads }: { downloads: Downloads }) => {
+    const shareToken = useShareToken();
     if (downloads.files.length === 0 && !downloads.unavailable) return null;
     return (
         <div className="mt-3 pt-3 border-t fl-border-border">
@@ -44,13 +50,25 @@ const ItemFileLinks = ({ downloads }: { downloads: Downloads }) => {
                     const secondary = file.variant
                         ? joinDownloadLabel(file.variant, language)
                         : language;
+                    // There is no one file to give of a recording that has several. It can be heard.
+                    if (isInFiles(file))
+                        return (
+                            <Link
+                                key={file.id}
+                                to={withShareTokenFragment(`/listen/${file.id}`, shareToken)}
+                                className={linkClass}
+                            >
+                                <Icon name="headphones" className="mr-1" />
+                                {joinDownloadLabel(__('Listen', 'free-library'), secondary)}
+                            </Link>
+                        );
                     return (
                         <a
                             key={file.id}
                             href={file.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="button button-small min-w-0 max-w-full whitespace-normal break-words fl-bg-surface fl-text-muted fl-border-control-border hover:fl-text-link"
+                            className={linkClass}
                         >
                             <Icon
                                 name={file.kind === 'subtitle' ? 'text-page' : 'download'}

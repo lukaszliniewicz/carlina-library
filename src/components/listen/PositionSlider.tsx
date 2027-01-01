@@ -28,6 +28,13 @@ export function PositionSlider({ stretch, seconds, label, name, onJump }: Positi
         '--fl-slider-at': `${length > 0 ? Math.min(100, (at / length) * 100) : 0}%`,
     };
 
+    const time = sprintf(
+        /* translators: 1: time heard, such as "4 minutes 5 seconds", 2: length of the chapter or recording. */
+        __('%1$s of %2$s', 'free-library'),
+        spokenTime(at),
+        spokenTime(length),
+    );
+
     // React's onChange follows every pixel. The browser's own "change" comes once, when the
     // thumb is let go, for a mouse, a finger, a key and a screen reader alike.
     useEffect(() => {
@@ -67,12 +74,7 @@ export function PositionSlider({ stretch, seconds, label, name, onJump }: Positi
                 value={Math.floor(at)}
                 disabled={length <= 0}
                 aria-label={label}
-                aria-valuetext={sprintf(
-                    /* translators: 1: time heard, such as "4 minutes 5 seconds", 2: length of the chapter or recording. */
-                    __('%1$s of %2$s', 'free-library'),
-                    spokenTime(at),
-                    spokenTime(length),
-                )}
+                aria-valuetext={held && name ? `${time}, ${name(start + at)}` : time}
                 onChange={(event) =>
                     setHeld({
                         value: Number(event.target.value),

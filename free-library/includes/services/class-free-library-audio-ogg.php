@@ -155,12 +155,16 @@ final class Free_Library_Audio_Ogg {
 	 * Samples up to the end of the last page of the stream.
 	 *
 	 * @param string $serial Number of the stream.
+	 * @return int|null Null where none is found, and where another stream begins behind this one: the file lasts longer then.
 	 */
 	private function last_position( string $serial ): ?int {
 		$from = max( 0, $this->bytes->size() - self::TAIL_BYTES );
 		$tail = $this->bytes->get( $from, $this->bytes->size() - $from );
 		for ( $at = strrpos( $tail, "OggS\0" ); false !== $at; $at = 0 === $at ? false : strrpos( substr( $tail, 0, $at ), "OggS\0" ) ) {
 			$position = substr( $tail, $at + 6, 8 );
+			if ( strlen( $tail ) - $at >= 27 && substr( $tail, $at + 14, 4 ) !== $serial && ( ord( $tail[ $at + 5 ] ) & 2 ) ) {
+				return null;
+			}
 			if ( strlen( $tail ) - $at >= 27 && substr( $tail, $at + 14, 4 ) === $serial && str_repeat( "\xff", 8 ) !== $position && ord( $position[7] ) < 0x80 ) {
 				return self::little( $position );
 			}

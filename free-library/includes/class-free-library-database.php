@@ -1735,10 +1735,11 @@ class Free_Library_Database {
 	 * Insert missing default taxonomy terms in their fixed seed order.
 	 *
 	 * @param string|null $only Slug of the one type to insert, for a library that is older than the type; null for all.
-	 * @return void
+	 * @return bool False when one that is missing could not be written.
 	 */
-	public function insert_default_terms( ?string $only = null ): void {
+	public function insert_default_terms( ?string $only = null ): bool {
 		global $wpdb;
+		$written     = true;
 		$table_terms = $this->get_table_name( 'terms' );
 
 		$default_types = array(
@@ -1944,10 +1945,11 @@ class Free_Library_Database {
 						$insert_formats[]                 = '%d';
 					}
 
-					$wpdb->insert( $table_terms, $insert_data, $insert_formats );
+					$written = false !== $wpdb->insert( $table_terms, $insert_data, $insert_formats ) && $written;
 				}
 			}
 		}
+		return $written;
 	}
 
 	/**

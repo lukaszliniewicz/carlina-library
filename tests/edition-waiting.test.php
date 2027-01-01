@@ -145,7 +145,7 @@ final class Free_Library_Membership_Adapter {
 final class Free_Library_Local_Storage {
 	public function __construct( $create = true ) { unset( $create ); }
 	public function get_path() { return false; }
-	public static function is_protected_reference() { return false; }
+	public static function is_protected_reference( $reference = '' ) { $GLOBALS['looked_for'] = $reference; return false; }
 	public static function __callStatic( $name, $args ) { return false; }
 }
 final class Free_Library_Reading_Workspace_Migration {
@@ -530,15 +530,12 @@ $heard              = routes( EPUB )['reader metadata']();
 check( ! is_wp_error( $heard ) && 90.5 === $heard->data['audio']['duration'] && array( 0.0, 60.5, 70.5 ) === array_column( $heard->data['audio']['chapters'], 'start' ), 'Its chapters lie on one timeline: ' . answer( $heard ) );
 check( array( array( 'start' => 0.0, 'duration' => 60.5 ), array( 'start' => 60.5, 'duration' => 30.0 ) ) === $heard->data['audio']['parts'], 'And the player learns where each file begins.' );
 check( array( EPUB ) === array_column( $heard->data['recordings'], 'id' ), 'It is one recording, whatever its number of files.' );
-$send = static function ( int $id, array $more = array() ) {
-	try {
-		return answer( ( new Free_Library_REST_Reader_Controller() )->stream_reader_asset( new Test_Request( array( 'id' => $id ) + $more ) ) );
-	} catch ( Error $error ) {
-		return 'delivery';
-	}
-};
-foreach ( array( 1, 2 ) as $part ) {
-	check( ! str_contains( $send( EPUB, array( 'part' => $part ) ), 'reader_version_not_found' ), "File {$part} is delivered to somebody who may hear the recording: " . $send( EPUB, array( 'part' => $part ) ) );
+$send = static fn( int $id, array $more = array() ): string => answer( ( new Free_Library_REST_Reader_Controller() )->stream_reader_asset( new Test_Request( array( 'id' => $id ) + $more ) ) );
+$kept = $pdo->query( 'SELECT source_value FROM wp_free_library_item_versions WHERE id = ' . EPUB )->fetchColumn();
+foreach ( array( 1 => $kept, 2 => 'books/second.mp3' ) as $part => $reference ) {
+	$GLOBALS['looked_for'] = null;
+	$answer                = $send( EPUB, array( 'part' => $part ) );
+	check( str_contains( $answer, 'file_not_found' ) && $reference === $GLOBALS['looked_for'], "File {$part} is looked for in the storage when somebody may hear the recording: {$answer}, " . json_encode( $GLOBALS['looked_for'] ) );
 }
 check( str_contains( $send( EPUB, array( 'part' => 3 ) ), 'reader_version_not_found' ), 'There is no third file.' );
 $fetch = ( new ReflectionMethod( Free_Library_REST_Downloads_Controller::class, 'deliver_file_download' ) )->invoke( new Free_Library_REST_Downloads_Controller(), new Test_Request( array( 'type' => 'version', 'id' => EPUB ) ) );

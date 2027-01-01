@@ -136,6 +136,10 @@ final class Free_Library_Audio_MP4 {
 					$this->picture ??= array( $first + 8, $last );
 				} elseif ( null !== $name ) {
 					$value = $this->bytes->get( $first + 8, min( self::MAX_TAG_BYTES, $last - $first - 8 ) );
+					// Kind 2 is text in UTF-16, which few programs write. Kind 1 is text in UTF-8.
+					if ( 2 === ( $this->bytes->number( $first, 4 ) & 0xffffff ) ) {
+						$value = (string) mb_convert_encoding( $value, 'UTF-8', 'UTF-16BE' );
+					}
 					if ( in_array( $type, array( 'trkn', 'disk' ), true ) ) {
 						$value = strlen( $value ) < 4 ? '' : (string) ( 256 * ord( $value[2] ) + ord( $value[3] ) );
 					} elseif ( "\xa9mvi" === $type ) {

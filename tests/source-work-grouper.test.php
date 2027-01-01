@@ -469,7 +469,23 @@ grouper_assert_same( array( 'The long walk home', $author, '1999' ), array( $wor
 $work = Free_Library_Source_Work_Grouper::group( array_map( 'grouper_track', $names ), array(), array(), 'Books/The long walk home/CD 2' )[0];
 grouper_assert_same( 'The long walk home, CD 2', $work['fields']['title'], 'A folder that only names a disc is called after the one around it, too.' );
 
+// The disc goes first, also where the numbers on it are of no use; one that only some files name is not believed.
+$on = static fn( string $name, ?int $disc, ?int $number = null ): array => grouper_track( $name, 'Tales', $number, null === $disc ? array() : array( 'disc' => $disc ) );
+grouper_assert_same( array( array( 'Z.mp3', 'A.mp3', 'B.mp3' ) ), grouper_names( grouper_group( array( $on( 'A.mp3', 2 ), $on( 'Z.mp3', 1, 1 ), $on( 'B.mp3', 2 ) ) ) ), 'By disc, then by name.' );
+grouper_assert_same( array( array( 'b.mp3', 'a.mp3', 'c.mp3', 'd.mp3' ) ), grouper_names( grouper_group( array( $on( 'a.mp3', 1, 2 ), $on( 'b.mp3', 1, 1 ), $on( 'd.mp3', 2, 1 ), $on( 'c.mp3', 2, 1 ) ) ) ), 'The numbers of one disc hold though those of another do not.' );
+grouper_assert_same( array( array( '1.mp3', '2.mp3', '3.mp3' ) ), grouper_names( grouper_group( array( $on( '1.mp3', 2 ), $on( '2.mp3', null ), $on( '3.mp3', null ) ) ) ), 'One file that names a disc does not go behind the others.' );
+
+// What a recording has keeps its order when a file comes later.
+$named    = static fn( int $id, string $name, ?int $number ): array => array( 'version_id' => $id ) + grouper_track( $name, 'Tales', $number );
+$together = static fn( array $files, array $later ): array => array_column( Free_Library_Source_Recording_Grouper::together( $files, $later ), 'version_id' );
+$has      = array( $named( 1, 'b.mp3', 1 ), $named( 2, 'a.mp3', 3 ) );
+grouper_assert_same( array( 1, 9, 2 ), $together( $has, array( $named( 9, 'c.mp3', 2 ) ) ), 'It goes between them where the numbers say so.' );
+grouper_assert_same( array( 1, 2, 8, 9 ), $together( $has, array( $named( 9, 'd.mp3', null ), $named( 8, 'c.mp3', null ) ) ), 'It goes behind them where the whole would be ordered otherwise.' );
+
 // What is no one book stays apart.
+grouper_assert_same( 2, count( grouper_group( array( grouper_track( '2024-Gardening.mp3', '' ), grouper_track( '2025-Astronomy.mp3', '' ) ) ) ), 'A year is no number of a chapter.' );
+grouper_assert_same( 2, count( grouper_group( array( grouper_track( 'Talk 2024-03-01.mp3', '' ), grouper_track( 'Talk 20250301.mp3', '' ) ) ) ), 'Nor is a date.' );
+grouper_assert_same( 1, count( grouper_group( array( grouper_track( '1984-01.mp3', '' ), grouper_track( '1984-02.mp3', '' ) ) ) ), 'A year beside a number takes nothing from it.' );
 $by = static fn( string $name ): array => array( 'authors' => array( array( 'name' => $name ) ) );
 grouper_assert_same( array( array( '1984.mp3' ), array( 'Fahrenheit 451.mp3' ) ), grouper_names( grouper_group( array( grouper_track( '1984.mp3', '', null, $by( 'George Orwell' ) ), grouper_track( 'Fahrenheit 451.mp3', '', null, $by( 'Ray Bradbury' ) ) ) ) ), 'Numbers in the names make no book of what different people wrote.' );
 grouper_assert_same( array( array( 'Emma.mp3' ), array( 'The Hobbit.mp3' ) ), grouper_names( grouper_group( array( grouper_track( 'The Hobbit.mp3', 'The Hobbit', null, $by( 'J. R. R. Tolkien' ) ), grouper_track( 'Emma.mp3', '', null, $by( 'Jane Austen' ) ) ) ) ), 'Nor does the only album on a shelf.' );

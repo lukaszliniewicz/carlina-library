@@ -192,7 +192,7 @@ final class Free_Library_Recording_Parts {
 			} elseif ( 1 === count( $own ) && '' === $first['title'] ) {
 				$own[0]['title'] = $part['title'];
 			}
-			foreach ( $own as $chapter ) {
+			foreach ( array_slice( $own, 0, max( 0, self::MAX_CHAPTERS - count( $chapters ) ) ) as $chapter ) {
 				$chapters[] = array(
 					'start' => round( $at + $chapter['start'], 3 ),
 					'title' => $chapter['title'],
@@ -206,7 +206,7 @@ final class Free_Library_Recording_Parts {
 		}
 		return array(
 			'duration' => round( $at, 3 ),
-			'chapters' => array_slice( $chapters, 0, self::MAX_CHAPTERS ),
+			'chapters' => $chapters,
 			'parts'    => $files,
 		);
 	}

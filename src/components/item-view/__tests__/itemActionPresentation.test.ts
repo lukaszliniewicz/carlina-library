@@ -26,8 +26,10 @@ test('absent optional hints provide no action, login, visibility or saved-state 
         title: 'Metadata only',
         slug: '',
         permalink: '',
+        language: '',
         summary: { readable: false, watchable: false, downloadable: false },
     });
+    expect(readItemActionPresentation({ ...value, language_code: 'pl' }).language).toBe('pl');
     expect(readItemActionState(value)).toEqual({
         bookmarked: false,
         highlighted: false,

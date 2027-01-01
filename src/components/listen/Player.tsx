@@ -78,7 +78,12 @@ export function Player({ payload, byline, start, renew, place: saved }: PlayerPr
         [hasChapters, chapters, chapter, duration],
     );
     const whole = useMemo(() => stretchAt([], -1, duration), [duration]);
-    const sleep = useSleepTimer({ playing: status === 'playing', chapter, pause });
+    const sleep = useSleepTimer({
+        playing: status === 'playing',
+        wanted: playing,
+        chapter,
+        pause,
+    });
 
     const { jumpTo: moveTo } = recording;
     const { jumped } = sleep;

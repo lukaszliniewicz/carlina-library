@@ -274,7 +274,7 @@ const CurrentItemCardActions = ({
         !canAccessFiles &&
         (files.length > 0 || contentSummary?.downloadable),
     );
-    const recording = selectRecording(media.listenable, '');
+    const recording = selectRecording(media.listenable, data.language);
     const listenPath =
         recording && showDownloads && !isRecommendation && canAccessFiles
             ? withShareTokenFragment(`/listen/${recording.id}`, shareToken)

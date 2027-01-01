@@ -69,6 +69,20 @@ $book = look( 'm4b', fixture( 'three-chapters.m4b' ) );
 same( array( 'analysed', 3 ), array( $book['state'], count( $book['metadata']['chapters'] ) ), 'An M4B has its chapters.' );
 same( null, Free_Library_Source_Recording_Metadata::picture( 'm4b', strlen( fixture( 'three-chapters.m4b' ) ), array(), reader( fixture( 'three-chapters.m4b' ) ) ), 'A file without a picture has none.' );
 
+// ---- Several people in one tag, and text in UTF-16. ----
+$box     = static fn( string $type, string $body ): string => pack( 'N', 8 + strlen( $body ) ) . $type . $body;
+$tagged  = static function ( int $kind, string $album ) use ( $box ): string {
+	$list = $box( 'ilst', $box( "\xa9alb", $box( 'data', pack( 'NN', $kind, 0 ) . $album ) ) );
+	return $box( 'ftyp', "M4B \0\0\0\0" ) . $box( 'moov', $box( 'mvhd', "\0\0\0\0" . pack( 'NNNN', 0, 0, 1000, 60000 ) . str_repeat( "\0", 80 ) ) . $box( 'udta', $box( 'meta', "\0\0\0\0" . $list ) ) );
+};
+foreach ( array( 1 => 'Część druga', 2 => mb_convert_encoding( 'Część druga', 'UTF-16BE', 'UTF-8' ) ) as $kind => $album ) {
+	same( 'Część druga', look( 'm4b', $tagged( $kind, $album ) )['metadata']['album'] ?? null, "Text of kind {$kind} in an M4B." );
+}
+$frame  = static fn( string $name, string $body ): string => $name . "\0\0" . chr( intdiv( strlen( $body ), 128 ) ) . chr( strlen( $body ) % 128 ) . "\0\0" . $body;
+$people = $frame( 'TPE1', "\3Ann Author\0Ben Writer" ) . $frame( 'TXXX', "\1" . mb_convert_encoding( "\u{FEFF}NARRATOR\0\u{FEFF}Rita Reader\0\u{FEFF}Tom Teller", 'UTF-16LE', 'UTF-8' ) ) . $frame( 'TALB', "\3One\0Other" );
+$found  = look( 'mp3', "ID3\4\0\0\0\0" . chr( intdiv( strlen( $people ), 128 ) ) . chr( strlen( $people ) % 128 ) . $people . str_repeat( "\xff\xfb\x90\x00" . str_repeat( "\0", 413 ), 100 ) )['metadata'];
+same( array( array( 'Ann Author', 'Ben Writer' ), array( 'Rita Reader', 'Tom Teller' ), 'One' ), array( array_column( $found['authors'] ?? array(), 'name' ), array_column( $found['contributors'] ?? array(), 'name' ), $found['album'] ?? null ), 'Each of several people is named, and an album is one.' );
+
 // ---- What is no recording, or broken. ----
 $bad = array( 'state' => 'failed', 'reason_code' => 'invalid_file', 'metadata' => null );
 foreach ( array( 'text' => str_repeat( 'Not a sound. ', 500 ), 'nothing' => '', 'a PDF' => "%PDF-1.4\n" . str_repeat( 'x', 3000 ), 'a picture' => (string) $picture ) as $what => $content ) {
@@ -106,6 +120,12 @@ function opus( array $lines, int $seconds ): string {
 	return pages( $head, 0, 0, 7, 2 ) . pages( 'OpusTags' . comments( $lines ), 0, 1 ) . str_repeat( pages( str_repeat( 'a', 3000 ), 48000, 10 ), 60 ) . pages( str_repeat( 'z', 500 ), $seconds * 48000 + 312, 99, 7, 4 );
 }
 $image = pack( 'NN', 3, 10 ) . 'image/jpeg' . pack( 'N', 0 ) . pack( 'NNNN', 40, 60, 24, 0 ) . pack( 'N', 900000 ) . random_bytes( 900000 );
+// Two recordings in one file, one behind the other: nobody is told the length of the first as that of both.
+$chained = opus( array( 'ARTIST=Ann Author' ), 3 );
+same( 3.0, look( 'opus', $chained )['metadata']['duration'] ?? null, 'One recording of three seconds.' );
+$behind = preg_replace_callback( '/(OggS\0.{9})(.{4})/s', static fn( array $found ): string => $found[1] . 'next', $chained );
+same( null, look( 'opus', $chained . $behind )['metadata']['duration'] ?? null, 'Two recordings in one file have no length that anybody knows.' );
+
 $large = opus( array( 'METADATA_BLOCK_PICTURE=' . base64_encode( $image ), 'artist=Ann Author', 'ARTIST=Ben Writer', 'Album=Walks', 'SERIES=Steps', 'series-part=02', 'discnumber=1/2', 'NARRATOR=Rita Reader', 'broken', 'description=' . str_repeat( 'Long. ', 50 ) ), 36000 );
 $found = look( 'opus', $large )['metadata'];
 same( array( 36000.0, array( 'Ann Author', 'Ben Writer' ), 'Steps', 1, 'Rita Reader', true ), array( $found['duration'], array_column( $found['authors'], 'name' ), $found['series'], $found['disc'], $found['contributors'][0]['name'], $found['has_cover'] ), 'Ten hours, two authors, and the tags behind a large picture.' );

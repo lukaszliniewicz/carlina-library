@@ -738,8 +738,39 @@ $world->db->exec( "UPDATE wp_free_library_item_versions SET original_filename = 
 $track( $world, 6, 'f.opus', 6 );
 $world->review->scan();
 $world->run( $world->accept( 'The Long Walk' ) );
-proposal_store_same( array( '1>2 Chapter 2 60.5 [{"start":0,"title":"Żółw"},{"start":30,"title":"Two"}]', '1>1 Chapter 1 60.5 -', '1>3 Chapter 4 60.5 -', '1>4 Chapter 3 60.5 -', '1>5 Chapter 6 60.5 -' ), $parts( $world ), 'none of the files is lost, and the recording is the one it was' );
+proposal_store_same( array( '1>1 Chapter 1 60.5 -', '1>2 Chapter 2 60.5 [{"start":0,"title":"Żółw"},{"start":30,"title":"Two"}]', '1>4 Chapter 3 60.5 -', '1>3 Chapter 4 60.5 -', '1>5 Chapter 6 60.5 -' ), $parts( $world ), 'none of the files is lost, and what was there keeps its order, which the names alone would not give' );
 proposal_store_same( array( '1 Walk, all of it.opus ready 1' ), array_values( preg_grep( '/ ready /', $versions( $world ) ) ), 'the item shows one version still' );
+
+// The file without a length was left out. Once it can be read it is offered for the same item, and takes its place.
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET metadata = json_set(metadata, '$.duration', 61.5), needs_grouping = 1 WHERE source_object_id = 5" );
+// Meanwhile one file moved to another folder, and one lies in the Library and became another recording at its source.
+$world->db->exec( "UPDATE wp_free_library_source_objects SET locator_ref = 'books/Elsewhere/c.opus' WHERE id = 3" );
+$world->db->exec( "UPDATE wp_free_library_source_links SET link_mode = 'copied' WHERE item_version_id = 4" );
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET metadata = json_set(metadata, '$.duration', 600, '$.name', 'Another') WHERE source_object_id = 4" );
+$world->review->scan();
+$world->run( $world->accept( 'The Long Walk' ) );
+proposal_store_same( array( '1>1 Chapter 1 60.5', '1>2 Chapter 2 60.5', '1>4 Chapter 3 60.5', '1>3 Chapter 4 60.5', '1>5 Chapter 6 60.5', '1>6 Chapter 5 61.5' ), array_map( static fn( string $row ): string => implode( ' ', array_slice( explode( ' ', $row ), 0, 4 ) ), $parts( $world ) ), 'a file that moved stays in its recording, and a copy keeps the length it has' );
+proposal_store_same( array( 1, 5 ), array( count( preg_grep( '/ ready /', $versions( $world ) ) ), count( preg_grep( '/ part /', $versions( $world ) ) ) ), 'and all are heard as one' );
+
+// Two works that gave one item its files: the first is not taken back while the second would go with it.
+$world = new Draft_World();
+$track( $world, 1, 'a.opus', 1 );
+$world->review->scan();
+$first = $world->accept( 'The Long Walk' );
+$world->run( $first );
+$track( $world, 2, 'b.opus', 2 );
+$world->review->scan();
+$second = $world->accept( 'The Long Walk' );
+$world->run( $second );
+$item = (int) $world->reservation( $first )['item_id'];
+// As though the first had been added to an item that was there.
+$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET progress = json_set(progress, '$.target_item_id', {$item}) WHERE id = {$first}" );
+$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET reservation_state = 'withdrawing' WHERE id = {$first}" );
+$world->run( $first );
+proposal_store_same( array( 'applied', 'touched', array(), 2 ), array( $world->reservation( $first )['state'], $world->reservation( $first )['progress']['reason'] ?? null, $world->media->deleted, count( $parts( $world ) ) ), 'a recording that another work added to is left alone' );
+$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET reservation_state = 'withdrawing' WHERE id = {$second}" );
+$world->run( $second );
+proposal_store_same( 1, count( $world->media->deleted ), 'what the other work added can be taken back' );
 
 // A Library that has done away with the type keeps it as a book.
 $world = new Draft_World();

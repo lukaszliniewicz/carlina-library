@@ -1893,7 +1893,7 @@ final class Free_Library_Catalogue_Export_Service {
 					'provider'      => 'source_type',
 					'source_prefix' => 'version',
 					// A linked version's value is the UUID of its source link, which stays on this site.
-					'where'         => array( 'v.source_value IS NOT NULL', "v.source_value <> ''", "( v.source_type IS NULL OR v.source_type <> 'source_object' )" ),
+					'where'         => array( 'v.source_value IS NOT NULL', "v.source_value <> ''", "( v.source_type IS NULL OR v.source_type <> 'source_object' )", self::NOT_A_PART ),
 					'public_where'  => $public ? $public_item . ' AND ' . self::NOT_WAITING : null,
 				);
 			default:

@@ -31,6 +31,8 @@ unset( $free_library_class, $free_library_file );
 final class Free_Library_Source_Recording_Grouper {
 	/** The disc at the end of an album's name, which says nothing of the book. */
 	const DISC = '/[\s,;:(\[-]*\b(?:cd|disc|disk|dysk|p[łl]yta)[\s.#]*([0-9]{1,3})[)\]\s]*$/iu';
+	/** A year, or a whole date, in the name of a file. */
+	const DATE = '/(?<![0-9])(?:19|20)[0-9]{2}(?:([-._]?)[0-9]{2}\1[0-9]{2})?(?![0-9])/';
 
 	/**
 	 * Whether a file is a recording or a part of one.
@@ -95,17 +97,25 @@ final class Free_Library_Source_Recording_Grouper {
 		$ordered = array();
 		foreach ( $formats as $recording ) {
 			$places = array();
+			$told   = count( array_filter( $recording, static fn( array $file ): bool => null !== self::disc( $file ) ) );
 			foreach ( $recording as $file ) {
 				if ( isset( $file['metadata']['track'] ) ) {
-					$places[ self::disc( $file ) . '/' . $file['metadata']['track'] ] = true;
+					$places[ self::disc( $file ) ?? 1 ][ $file['metadata']['track'] ] = true;
 				}
 			}
-			// A track that is missing, or there twice, makes the numbers worthless.
-			$numbered = count( $places ) === count( $recording );
+			// A disc that only some files name is believed where the numbers bear it out.
+			$discs = 0 === $told || count( $recording ) === $told || count( $recording ) === array_sum( array_map( 'count', $places ) );
+			$disc  = static fn( array $file ): int => $discs ? self::disc( $file ) ?? 1 : 1;
+			$sizes = array_count_values( array_map( $disc, $recording ) );
 			usort(
 				$recording,
-				static function ( array $first, array $second ) use ( $numbered ): int {
-					$by = $numbered ? array( self::disc( $first ), $first['metadata']['track'] ) <=> array( self::disc( $second ), $second['metadata']['track'] ) : 0;
+				static function ( array $first, array $second ) use ( $disc, $discs, $places, $sizes ): int {
+					$on = $disc( $first );
+					$by = $on <=> $disc( $second );
+					// A track that is missing on a disc, or there twice, makes its numbers worthless.
+					if ( 0 === $by && $discs && count( $places[ $on ] ?? array() ) === $sizes[ $on ] ) {
+						$by = $first['metadata']['track'] <=> $second['metadata']['track'];
+					}
 					$by = 0 !== $by ? $by : strnatcasecmp( $first['name'], $second['name'] );
 					return 0 !== $by ? $by : strcmp( $first['name'], $second['name'] );
 				}
@@ -113,6 +123,20 @@ final class Free_Library_Source_Recording_Grouper {
 			$ordered = array_merge( $ordered, $recording );
 		}
 		return $ordered;
+	}
+
+	/**
+	 * Files that came later among those of a recording. These keep their order, which somebody may have listened by:
+	 * where the whole would be ordered otherwise, the new ones come last.
+	 *
+	 * @param list<array<string,mixed>> $files Files of the recording, in its order, each with its version.
+	 * @param list<array<string,mixed>> $later Files that came later.
+	 * @return list<array<string,mixed>>
+	 */
+	public static function together( array $files, array $later ): array {
+		$known = array_column( $files, 'version_id' );
+		$all   = self::in_order( array_merge( $files, $later ) );
+		return array_values( array_intersect( array_column( $all, 'version_id' ), $known ) ) === $known ? $all : array_merge( $files, self::in_order( $later ) );
 	}
 
 	/**
@@ -162,8 +186,8 @@ final class Free_Library_Source_Recording_Grouper {
 	 *
 	 * @param array<string,mixed> $file File.
 	 */
-	private static function disc( array $file ): int {
-		return $file['metadata']['disc'] ?? ( preg_match( self::DISC, $file['metadata']['album'] ?? '', $found ) ? (int) $found[1] : 1 );
+	private static function disc( array $file ): ?int {
+		return $file['metadata']['disc'] ?? ( preg_match( self::DISC, $file['metadata']['album'] ?? '', $found ) ? (int) $found[1] : null );
 	}
 
 	/**
@@ -200,13 +224,15 @@ final class Free_Library_Source_Recording_Grouper {
 
 	/**
 	 * Whether files that name no album look like the parts of one book: each has a
-	 * number, in its tags or in its name. An M4B is a whole book by custom.
+	 * number, in its tags or in its name, where a year or a date is none. An M4B is
+	 * a whole book by custom.
 	 *
 	 * @param list<array<string,mixed>> $files Files.
 	 */
 	private static function is_numbered( array $files ): bool {
 		foreach ( $files as $file ) {
-			if ( ! isset( $file['metadata']['track'] ) && ( 'm4b' === $file['format'] || ! preg_match( '/[0-9]/', pathinfo( $file['name'], PATHINFO_FILENAME ) ) ) ) {
+			$name = (string) preg_replace( self::DATE, '', pathinfo( $file['name'], PATHINFO_FILENAME ) );
+			if ( ! isset( $file['metadata']['track'] ) && ( 'm4b' === $file['format'] || ! preg_match( '/[0-9]/', $name ) ) ) {
 				return false;
 			}
 		}

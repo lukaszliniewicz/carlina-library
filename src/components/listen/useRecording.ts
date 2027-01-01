@@ -191,7 +191,8 @@ export function useRecording({
             source.current = next;
             load(partAt(parts, goTo.current));
         } catch {
-            if (mounted.current) stop('connection');
+            // Another file may have begun to play meanwhile, and then nothing is wrong.
+            if (mounted.current && (failedAt.current !== null || audio.error)) stop('connection');
         } finally {
             renewing.current = false;
         }

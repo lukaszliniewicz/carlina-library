@@ -1030,6 +1030,14 @@ final class Free_Library_Source_Draft_Service {
 			if ( ! $may ) {
 				return $this->leave( $work['id'], 'touched' );
 			}
+			// A recording goes with all of its files, and some of them may have come with another work.
+			$going = Free_Library_Recording_Parts::with_parts( $mine );
+			if ( null === $going ) {
+				return self::retry( 'read_failed' );
+			}
+			if ( array_diff( array_intersect( $going, $present ), $mine ) ) {
+				return $this->leave( $work['id'], 'touched' );
+			}
 			if ( $mine ) {
 				$removed = $this->ports['media']->delete_versions( $mine, $item_id );
 				if ( true !== $removed ) {

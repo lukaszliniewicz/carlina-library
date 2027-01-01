@@ -821,7 +821,8 @@ const loaded = () =>
 /** As browsers do at the end of a file: they pause first. */
 const ends = async () => {
     await say('pause', { time: 600, ended: true, paused: true });
-    await say('ended');
+    // The next one has to come first, and plays only then.
+    await say('ended', { ready: source().includes('part=3') ? 4 : 0 });
 };
 
 test('several files are one recording: a saved place opens the right one', async () => {
@@ -973,6 +974,26 @@ test('the sleep timer stops where the chapter and its file end', async () => {
     await loaded();
     expect(audio().paused).toBe(true);
     expect(source()).toContain('part=2');
+});
+
+test('a file that failed for good says nothing of the one that plays by then', async () => {
+    inFiles();
+    await open();
+    await loaded();
+    await press(button('Play'));
+    await say('timeupdate', { time: 250 });
+    let refuse: (reason: Error) => void = () => undefined;
+    mockAnswer = () =>
+        new Promise((_, reject) => {
+            refuse = reject;
+        });
+    await say('error', { error: { code: 2 }, ready: 1 });
+    await press(button('Third'));
+    await loaded();
+    await act(async () => refuse(new Error('offline')));
+    await settle();
+    expect(button('Pause')).toBeTruthy();
+    expect(host.querySelector('[role="alert"]')).toBeNull();
 });
 
 test('the way back is offered after a far jump and goes once somebody listens on', async () => {

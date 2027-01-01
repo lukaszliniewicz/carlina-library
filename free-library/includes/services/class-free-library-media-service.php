@@ -662,6 +662,17 @@ class Free_Library_Media_Service {
 					$result = new WP_Error( 'media_version_linked_file', __( 'A file that is read from a source cannot be copied to another item.', 'free-library' ), array( 'status' => 409 ) );
 					break;
 				}
+				// The copy of a recording would be its first file alone, and that of a later file a book that begins in the middle.
+				$copied     = array( (int) $source->id, (int) $canonical->id );
+				$with_parts = Free_Library_Recording_Parts::with_parts( $copied );
+				if ( null === $with_parts ) {
+					$result = $changed();
+					break;
+				}
+				if ( array_diff( $with_parts, $copied ) || Free_Library_Recording_Parts::PART === $source->readiness_status || Free_Library_Recording_Parts::PART === $canonical->readiness_status ) {
+					$result = new WP_Error( 'media_version_of_several_files', __( 'A recording of several files cannot be copied to another item.', 'free-library' ), array( 'status' => 409 ) );
+					break;
+				}
 				$actor             = get_current_user_id();
 				$lms_claim_allowed = null;
 				if ( ! $active() ) {

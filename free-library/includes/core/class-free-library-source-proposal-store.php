@@ -713,6 +713,7 @@ final class Free_Library_Source_Proposal_Store {
 			}
 		}
 		$decided      = array();
+		$left_out     = array();
 		$fixed_groups = array();
 		$mutable      = array();
 		foreach ( $proposals as $proposal ) {
@@ -725,6 +726,11 @@ final class Free_Library_Source_Proposal_Store {
 			$files = $member_files[ $id ] ?? array();
 			if ( in_array( $proposal['proposal_state'], array( 'accepted', 'applied' ), true ) ) {
 				$decided += $files;
+				foreach ( $payload['files'] ?? array() as $file ) {
+					if ( Free_Library_Source_Recording_Grouper::is_recording( $file ) && null === ( $file['seconds'] ?? null ) ) {
+						$left_out[ $file['object_uuid'] ] = true;
+					}
+				}
 				continue;
 			}
 			// No scan writes an ignored proposal.
@@ -780,16 +786,18 @@ final class Free_Library_Source_Proposal_Store {
 			if ( hash( 'sha256', $parent ) === $fingerprint ) {
 				$folder = $parent;
 			}
+			$metadata = null === $row['metadata'] ? null : json_decode( (string) $row['metadata'], true );
+			// A recording that was left out because nobody could tell its length is offered again when somebody can.
+			$again = isset( $left_out[ $row['object_uuid'] ], $metadata['duration'] );
 			// A file that an item has already stays, so that one which comes later is known to belong there.
-			if ( 'available' !== $row['observation_state'] || null !== $row['ignore_id'] || ( isset( $decided[ $id ] ) && ! isset( $linked_items[ $row['object_uuid'] ] ) ) ) {
+			if ( 'available' !== $row['observation_state'] || null !== $row['ignore_id'] || ( isset( $decided[ $id ] ) && ! $again && ! isset( $linked_items[ $row['object_uuid'] ] ) ) ) {
 				continue;
 			}
 			if ( (string) $row['observation_revision'] !== (string) $row['analysed_revision'] || Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION !== (int) $row['analyser_version'] || 'started' === $row['state'] ) {
 				$waiting = true;
 				continue;
 			}
-			$metadata = null === $row['metadata'] ? null : json_decode( (string) $row['metadata'], true );
-			$size     = $row['size_bytes'] ?? $row['observed_size_bytes'];
+			$size = $row['size_bytes'] ?? $row['observed_size_bytes'];
 			if ( null !== $row['metadata'] && ! is_array( $metadata ) ) {
 				return null;
 			}

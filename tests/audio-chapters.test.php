@@ -311,6 +311,12 @@ foreach ( array( '600000' => false, '26500' => true, '0' => false ) as $stated =
 }
 check( round( 1000 * 1152 / 44100, 3 ) === heard( Test_File::of( id3( 4, frame( 4, 'TLEN', "\0" . '27000' ) ) . xing( 1000 ) ), 'mp3' )['duration'], 'Frames that were counted come first.' );
 
+// A short file with an ID3v1 tag at its end, and bytes that look like a frame once.
+$found = heard( Test_File::of( str_repeat( "\xff\xfb\x90\x00" . str_repeat( "\0", 413 ), 20 ) . 'TAG' . str_repeat( "\xff\xfb\x90\x00x", 25 ) ), 'mp3' );
+check( abs( $found['duration'] - 0.53 ) < 0.02, 'What lies behind the sound is not measured: ' . json_encode( $found ) );
+check( $none === heard( Test_File::of( str_repeat( 'x', 2000 ) . "\xff\xfb\x90\x00" . str_repeat( 'x', 300 ) ), 'mp3' ), 'One header is no sound.' );
+check( $none === heard( Test_File::of( "\xff\xfb\x90\x00" . str_repeat( 'x', 413 ) . "\xff\xf3\x90\x00" . str_repeat( 'x', 300 ) ), 'mp3' ), 'Nor are two of different kinds.' );
+
 // Extended headers, both ways of counting them.
 $frames = chap( 3, 0, tit2( 3, 3, 'Extended' ) );
 check( array( 'Extended' ) === titles( heard( Test_File::of( id3( 3, pack( 'N', 6 ) . str_repeat( "\0", 6 ) . $frames, 0x40 ) ), 'mp3' ) ), 'A 2.3 extended header.' );

@@ -29,7 +29,7 @@ file whole for its hash, which for a shelf of audiobooks means fetching tens of 
    short requests for a file, and a request that fails is tried again later and is not held against the file.
 5. **What makes one book.** The playable files of one folder are one recording when they name the same album or none, no
    two authors without an album, and no more than a thousand, and their lengths are known. Discs are told apart by their tag or the end of the album's name. The order is the disc, then
-   the number in the tags when every file has one of its own, otherwise the names as people sort them. Files with albums
+   the number in the tags when every file of the disc has one of its own, otherwise the names as people sort them. Files with albums
    or titles of their own, as in a folder of talks, stay works of their own. An e-book beside the recording is the same work.
    "Separate the files" in the review divides e-books and recordings first, and a single recording into its files.
 6. **`metadata.json` of Audiobookshelf counts more than the tags,** because somebody has looked after it: title, authors,
@@ -38,7 +38,8 @@ file whole for its hash, which for a shelf of audiobooks means fetching tens of 
 7. **"Audiobook" is a type, "Narrator" a role.** Both are added once to libraries that exist. Where the type was removed
    since, such works are books.
 8. **A file that came later** to a folder whose book is in the catalogue is proposed for that book and takes its place in
-   the order.
+   the order. The files that the book has keep theirs, also where one was moved to another folder since; if the new one
+   would change that, it goes to the end. So does a file that could not be read at first, once it can be.
 
 ## Other ways
 
@@ -57,7 +58,8 @@ file whole for its hash, which for a shelf of audiobooks means fetching tens of 
   exchanged for a longer one, the places behind it are off by its length, and the list of chapters helps to find back.
 - `CD1/` and `CD2/` are two folders and so two books. They are named after the folder around them, and nothing joins them yet.
 - WAV and FLAC play, but the scan leaves them out: their tags are another format each, and audiobooks seldom use them.
-- A recording of several files can be heard and not downloaded; there is no one file to give.
+- A recording of several files can be heard, but neither downloaded nor copied to another item; there is no one file to
+  give.
 - The pause between two files is as long as the next one takes to open, about a second on a phone.
 - An older version of the Library shows the first file of such a book alone. The rows behind it stay, and are there again
   after the next update.

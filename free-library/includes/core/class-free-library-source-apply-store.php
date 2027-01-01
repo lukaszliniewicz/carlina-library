@@ -301,7 +301,9 @@ final class Free_Library_Source_Apply_Store {
 	/**
 	 * Put the audio files that an item reads from one source together: those of one
 	 * folder and one format are one recording, of which the item shows one version
-	 * (ADR-0238). Files that came later find their place among the others.
+	 * (ADR-0238). Files that came later find their place among the others. What a
+	 * recording has stays in it, in its order, wherever the files lie by now, as long
+	 * as there is a file to hear.
 	 *
 	 * @param int       $item_id     Item.
 	 * @param int       $source_id   Source.
@@ -313,51 +315,56 @@ final class Free_Library_Source_Apply_Store {
 			return false;
 		}
 		$rows = $this->rows(
-			"SELECT v.id, v.file_type, p.recording_id, p.duration, p.title, p.chapters, o.locator_ref, a.format, a.metadata FROM {$this->table_prefix}item_versions v INNER JOIN {$tables['links']} l ON l.item_version_id = v.id INNER JOIN {$tables['objects']} o ON o.id = l.source_object_id LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id LEFT JOIN {$this->table_prefix}recording_parts p ON p.version_id = v.id WHERE v.item_id = %d AND l.source_id = %d AND v.version_role = 'main' AND v.readiness_status IN ('ready', %s) ORDER BY v.id ASC",
-			array( $item_id, $source_id, Free_Library_Recording_Parts::PART )
+			"SELECT v.id, v.file_type, v.original_filename, p.recording_id, p.duration, p.title, p.chapters, l.source_id, l.link_mode, l.link_state, o.locator_ref, a.format, a.metadata FROM {$this->table_prefix}item_versions v LEFT JOIN {$tables['links']} l ON l.item_version_id = v.id LEFT JOIN {$tables['objects']} o ON o.id = l.source_object_id LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id LEFT JOIN {$this->table_prefix}recording_parts p ON p.version_id = v.id WHERE v.item_id = %d AND v.version_role = 'main' AND v.readiness_status IN ('ready', %s) AND ( l.source_id = %d OR ( p.id IS NOT NULL AND ( l.id IS NOT NULL OR v.source_type <> 'source_object' ) ) ) ORDER BY p.recording_id ASC, p.position ASC, v.id ASC",
+			array( $item_id, Free_Library_Recording_Parts::PART, $source_id )
 		);
 		if ( null === $rows ) {
 			return false;
 		}
+		$present    = array_map( 'intval', array_column( $rows, 'id' ) );
 		$recordings = array();
+		$homes      = array();
+		$others     = array();
 		foreach ( $rows as $row ) {
-			$file = array(
-				'version_id' => (int) $row['id'],
-				// As the scan names it: an editor may have renamed what readers see.
-				'name'       => basename( (string) $row['locator_ref'] ),
-				'format'     => (string) $row['format'],
-				'metadata'   => (array) json_decode( (string) $row['metadata'], true ),
-				'shown'      => (int) $row['recording_id'],
-			);
-			if ( $file['shown'] && ! isset( $file['metadata']['duration'] ) ) {
-				// The last reading failed. What was known of the file holds until it can be read again.
-				$file['format']   = strtolower( (string) $row['file_type'] );
-				$file['metadata'] = array(
-					'duration' => (float) $row['duration'],
-					'name'     => (string) $row['title'],
-					'chapters' => json_decode( (string) $row['chapters'], true ) ?? array(),
-				);
-			}
-			if ( Free_Library_Source_Recording_Grouper::is_recording( $file ) && isset( $file['metadata']['duration'] ) ) {
-				$recordings[ dirname( (string) $row['locator_ref'] ) . '/' . $file['format'] ][] = $file;
+			$file  = self::heard_file( $row );
+			$shown = (int) $row['recording_id'];
+			$home  = null === $row['locator_ref'] || (int) $row['source_id'] !== $source_id ? null : dirname( (string) $row['locator_ref'] ) . '/' . $file['format'];
+			if ( in_array( $shown, $present, true ) ) {
+				$recordings[ $shown ][] = $file;
+				if ( null !== $home ) {
+					$homes[ $home ] ??= $shown;
+				}
+			} elseif ( null !== $home && Free_Library_Source_Recording_Grouper::is_recording( $file ) && isset( $file['metadata']['duration'] ) ) {
+				$others[ $home ][] = $file;
 			}
 		}
-		foreach ( $recordings as $files ) {
+		foreach ( $others as $home => $files ) {
 			$ids   = array_column( $files, 'version_id' );
-			$known = array_intersect( $ids, array_column( $files, 'shown' ) );
-			$old   = array_diff( $ids, $version_ids );
-			$files = Free_Library_Source_Recording_Grouper::in_order( $files );
+			$shown = $homes[ $home ] ?? 0;
 			if ( array() === array_intersect( $ids, $version_ids ) ) {
 				continue;
 			}
-			// What readers have listened to stays the version that the item shows.
-			$shown  = $known ? reset( $known ) : ( $old ? reset( $old ) : $files[0]['version_id'] );
+			if ( 0 === $shown || count( $recordings[ $shown ] ) + count( $files ) > Free_Library_Recording_Parts::MAX_PARTS ) {
+				// What readers have listened to stays the version that the item shows.
+				$old                  = array_diff( $ids, $version_ids );
+				$files                = Free_Library_Source_Recording_Grouper::in_order( $files );
+				$shown                = $old ? reset( $old ) : $files[0]['version_id'];
+				$recordings[ $shown ] = $files;
+			} else {
+				$recordings[ $shown ] = Free_Library_Source_Recording_Grouper::together( $recordings[ $shown ], $files );
+			}
+		}
+		foreach ( $recordings as $shown => $files ) {
+			$ids = array_column( $files, 'version_id' );
+			if ( array() === array_intersect( $ids, $version_ids ) ) {
+				continue;
+			}
 			$titles = Free_Library_Source_Recording_Grouper::part_titles( $files );
 			$parts  = array();
 			foreach ( $files as $index => $file ) {
-				$parts[] = array(
+				$parts[] = ( $file['kept'] ?? array() ) + array(
 					'version_id' => $file['version_id'],
-					'duration'   => (float) $file['metadata']['duration'],
+					'duration'   => (float) ( $file['metadata']['duration'] ?? 0 ),
 					'title'      => $titles[ $index ],
 					'chapters'   => $file['metadata']['chapters'] ?? array(),
 				);
@@ -368,6 +375,34 @@ final class Free_Library_Source_Apply_Store {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * A file as the grouping wants it. What a recording knows of one is kept,
+	 * unless the file is read where it lies and was measured there: a copy in the
+	 * Library stays as it was, whatever became of the original.
+	 *
+	 * @param array<string,mixed> $row Version with its link, its analysis and its place in a recording.
+	 * @return array<string,mixed>
+	 */
+	private static function heard_file( array $row ): array {
+		$metadata = json_decode( (string) $row['metadata'], true );
+		$file     = array(
+			'version_id' => (int) $row['id'],
+			// As the scan names it: an editor may have renamed what readers see.
+			'name'       => basename( (string) ( $row['locator_ref'] ?? $row['original_filename'] ) ),
+			'format'     => (string) ( $row['format'] ?? strtolower( (string) $row['file_type'] ) ),
+			'metadata'   => is_array( $metadata ) ? $metadata : array(),
+		);
+		if ( null !== $row['recording_id'] && ( 'in_place' !== $row['link_mode'] || 'current' !== $row['link_state'] || ! isset( $file['metadata']['duration'] ) ) ) {
+			$file['kept']              = array(
+				'duration' => (float) $row['duration'],
+				'title'    => (string) $row['title'],
+				'chapters' => json_decode( (string) $row['chapters'], true ) ?? array(),
+			);
+			$file['metadata']['name'] ??= $file['kept']['title'];
+		}
+		return $file;
 	}
 
 	/**
