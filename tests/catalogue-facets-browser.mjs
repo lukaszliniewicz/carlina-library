@@ -89,6 +89,8 @@ const ready = () =>
     panel
         .getByText('Available for your current search and filters.', { exact: true })
         .waitFor({ state: 'attached' });
+// The address holds the choices, and the page follows it a moment after a click: wait for both.
+const address = (holds) => page.waitForURL((url) => holds(url.searchParams));
 const capture = (name) => page.screenshot({ path: path.join(output, `${name}.png`) });
 try {
     await page.goto(origin + '/?type=video&category=missing&available_in=de');
@@ -107,13 +109,14 @@ try {
     await expect(page.getByRole('checkbox', { name: 'missing' })).toHaveCount(0);
     await capture('desktop-selected-unavailable');
     await panel.getByRole('button', { name: 'Clear Filters', exact: true }).click();
+    await address((params) => params.size === 0);
     await ready();
-    assert.equal(new URL(page.url()).search, '');
     await page.goBack();
+    await address((params) => params.get('category') === 'missing');
+    await expect(panel.getByLabel('Resource language')).toHaveValue('de');
     await ready();
-    assert.equal(new URL(page.url()).searchParams.get('category'), 'missing');
-    assert.equal(await panel.getByLabel('Resource language').inputValue(), 'de');
     await page.goForward();
+    await address((params) => params.size === 0);
     await ready();
     await panel.getByRole('button', { name: 'All Categories' }).click();
     await page.getByRole('button', { name: 'Ideas', exact: true }).click();
@@ -123,7 +126,7 @@ try {
     await expect(page.getByRole('checkbox', { name: 'History' })).toBeChecked();
     await panel.getByRole('button', { name: '1 selected' }).click();
     await ready();
-    assert.equal(new URL(page.url()).searchParams.get('category'), 'history');
+    await address((params) => params.get('category') === 'history');
     // Two people: one of those with most works, one found by name.
     const person = (name) => panel.getByRole('checkbox', { name });
     const chosen = (authors) =>
@@ -192,9 +195,16 @@ try {
     await ready();
     const trigger = page.getByRole('button', { name: /^Filters/ });
     const drawer = page.getByRole('dialog', { name: 'Catalogue filters' });
+    // The drawer takes the focus a frame after it opens; a key pressed before that would miss.
+    const openDrawer = async () => {
+        await trigger.click();
+        await expect(
+            drawer.getByRole('button', { name: 'Close modal', exact: true }),
+        ).toBeFocused();
+    };
     for (const width of [390, 320]) {
         await page.setViewportSize({ width, height: 900 });
-        await trigger.click();
+        await openDrawer();
         await drawer.waitFor();
         await ready();
         assert.equal(
@@ -234,11 +244,15 @@ try {
         await expect(trigger).toBeFocused();
         assert.equal(await page.evaluate(() => document.body.style.overflow), '');
     }
-    await trigger.click();
+    await openDrawer();
     await ready();
     await panel.getByRole('button', { name: 'Book', exact: true }).press('Space');
     await ready();
-    assert.equal(new URL(page.url()).searchParams.has('type'), false);
+    await address((params) => !params.has('type'));
+    await expect(panel.getByRole('button', { name: 'All', exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+    );
     // Resize an open drawer: close/unlock it and move focus to the desktop sidebar.
     await page.setViewportSize({ width: 1440, height: 1000 });
     await drawer.waitFor({ state: 'hidden' });
@@ -246,17 +260,17 @@ try {
     assert.equal(await page.evaluate(() => document.body.style.overflow), '');
     await page.setViewportSize({ width: 768, height: 900 });
     await expect(trigger).toBeFocused();
-    await trigger.click();
+    await openDrawer();
     await ready();
     await drawer.getByRole('button', { name: 'Show results' }).click();
     await expect(trigger).toBeFocused();
     // Recommendations participate in the same reset and survive URL navigation.
-    await trigger.click();
+    await openDrawer();
     await panel.getByRole('checkbox', { name: 'Recommendations' }).click();
     await expect(panel.getByRole('checkbox', { name: 'Recommendations' })).toBeChecked();
     await panel.getByRole('button', { name: 'Clear Filters', exact: true }).click();
     await expect(panel.getByRole('checkbox', { name: 'Recommendations' })).not.toBeChecked();
-    assert.equal(new URL(page.url()).searchParams.has('include_recommendations'), false);
+    await address((params) => !params.has('include_recommendations'));
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await search.fill('long');
@@ -270,7 +284,7 @@ try {
         'aria-current',
         'page',
     );
-    assert.equal(new URL(page.url()).searchParams.get('q'), 'long');
+    await address((params) => params.get('q') === 'long');
     await panel
         .getByRole('button', {
             name: 'Records of international interfaith collaboration and religious freedom',
@@ -283,11 +297,11 @@ try {
             exact: true,
         }),
     ).toHaveAttribute('aria-pressed', 'true');
-    assert.equal(new URL(page.url()).searchParams.has('fl_page'), false);
+    await address((params) => !params.has('fl_page'));
     await panel.getByRole('button', { name: 'Clear Filters', exact: true }).click();
     await ready();
     await page.setViewportSize({ width: 320, height: 740 });
-    await trigger.click();
+    await openDrawer();
     await ready();
     await panel.getByRole('button', { name: 'All Categories' }).click();
     const longCategories = page.getByRole('dialog', { name: 'Categories' });
@@ -303,7 +317,7 @@ try {
     await page.keyboard.press('Escape');
     await drawer.waitFor({ state: 'hidden' });
     await search.fill('none');
-    await trigger.click();
+    await openDrawer();
     await ready();
     await panel.getByRole('button', { name: 'All Categories' }).click();
     await expect(
@@ -343,14 +357,14 @@ try {
     const mainBox = await page.locator('.fl-catalogue-main').boundingBox();
     assert.ok(panelBox && mainBox && Math.abs(panelBox.y - mainBox.y) < 2);
     await page.setViewportSize({ width: 390, height: 900 });
-    await trigger.click();
+    await openDrawer();
     await ready();
     await expect(panel.getByRole('button', { name: 'Course', exact: true })).toHaveCount(0);
     await panel.getByRole('button', { name: 'Show all 10 types' }).click();
     await expect(panel.getByRole('button', { name: 'Course', exact: true })).toBeVisible();
     await capture('390-many-types');
     await page.goto(origin + '/recommendations?type=book');
-    await trigger.click();
+    await openDrawer();
     await ready();
     assert.equal(await panel.getByRole('checkbox', { name: 'Recommendations' }).count(), 0);
     await panel.getByRole('button', { name: 'Clear Filters', exact: true }).click();
@@ -371,7 +385,7 @@ try {
     await page.evaluate(() => {
         document.body.style.overflow = 'scroll';
     });
-    await trigger.click();
+    await openDrawer();
     await drawer.waitFor();
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
