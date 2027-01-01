@@ -151,6 +151,25 @@ export async function checkReaderControls(page, surface, location, { touch = fal
         await settle();
         assert.equal(await location(), next, 'Arrow key still turns');
         assert.equal(await hidden(), true, 'Arrow page turn leaves controls hidden');
+        if (desktop) {
+            // The button of the search is away with its bar, so focus goes back to the page.
+            await page.keyboard.press('Control+f');
+            const search = page.getByRole('search');
+            await search.waitFor();
+            await search.getByRole('button', { name: 'Close book search' }).click();
+            await search.waitFor({ state: 'detached' });
+            assert.equal(await hidden(), true, 'Closing the search leaves controls hidden');
+            assert.equal(
+                await page.evaluate(() => {
+                    let active = document.activeElement;
+                    while (active?.shadowRoot?.activeElement)
+                        active = active.shadowRoot.activeElement;
+                    return active?.tagName;
+                }),
+                'MAIN',
+                'Closing the search gives focus back to the page',
+            );
+        }
         await page.keyboard.press('ArrowLeft');
         await settle();
         assert.equal(await location(), start, 'Reverse arrow returns');

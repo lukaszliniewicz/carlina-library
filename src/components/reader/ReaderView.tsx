@@ -1256,7 +1256,8 @@ const ReaderView = () => {
     const bookSearch = (
         <BookSearch
             panelContainer={() => readerShellRef.current}
-            onClose={showReaderControls}
+            // While the bars are away from the layout its button is too: back to the page.
+            onClose={readerBarsLayoutHidden ? focusStage : showReaderControls}
             search={searchBook}
             navigate={navigateInBook}
             onHighlights={setSearchHighlights}
