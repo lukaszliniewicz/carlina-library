@@ -50,12 +50,7 @@ export function filesLabels(files: ProposalFile[]): string[] {
                 parts.length > 1
                     ? sprintf(
                           /* translators: 1: number of files, 2: file format such as MP3. */
-                          _n(
-                              '%1$s %2$s file',
-                              '%1$s %2$s files',
-                              parts.length,
-                              'free-library',
-                          ),
+                          _n('%1$s %2$s file', '%1$s %2$s files', parts.length, 'free-library'),
                           count(parts.length),
                           name,
                       )
