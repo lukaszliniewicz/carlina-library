@@ -363,6 +363,7 @@ const risText = (value: unknown): string => decodeCitationEntities(value).replac
 const getRisType = (slug: string): string | null => {
     switch (slug) {
         case 'book':
+        case 'audiobook':
             return 'BOOK';
         case 'article':
         case 'journal-article':
@@ -521,6 +522,7 @@ export const generateRisContent = (value: unknown): string | null => {
 const getCitationEntryType = (slug: string): string => {
     switch (slug) {
         case 'book':
+        case 'audiobook':
             return 'book';
         case 'article':
         case 'journal-article':

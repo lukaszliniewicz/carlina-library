@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-recording-parts.php';
 if ( ! class_exists( 'Free_Library_Media_Storage_Migration' ) ) {
 	require_once __DIR__ . '/class-free-library-media-storage-migration.php';
 }
@@ -1895,6 +1896,12 @@ class Free_Library_Media_Service {
 		$db_manager     = Free_Library_Database::instance();
 		$versions_table = $db_manager->get_table_name( 'item_versions' );
 		$bindings_table = $db_manager->get_table_name( 'youtube_caption_bindings' );
+		// A recording goes with all of its files.
+		$with_parts     = Free_Library_Recording_Parts::with_parts( $ids_to_delete );
+		if ( null === $with_parts ) {
+			return new WP_Error( 'library_version_lookup_failed', __( 'The media versions could not be checked before deletion.', 'free-library' ), array( 'status' => 500 ) );
+		}
+		$ids_to_delete = $with_parts;
 		$rows           = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT * FROM %i WHERE id IN (' . implode( ',', array_fill( 0, count( $ids_to_delete ), '%d' ) ) . ') FOR UPDATE',

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import type { CSSProperties } from 'react';
 import type { Stretch } from './chapters';
 import { clockTime, spokenTime } from './listeningTime';
 
@@ -8,11 +9,13 @@ interface PositionSliderProps {
     stretch: Stretch;
     seconds: number;
     label: string;
+    /** What lies at a moment of the recording, said while somebody looks for a place. */
+    name?: (seconds: number) => string;
     onJump: (seconds: number) => void;
 }
 
 /** Where one is. While it is dragged only the times move; the recording jumps on release. */
-export function PositionSlider({ stretch, seconds, label, onJump }: PositionSliderProps) {
+export function PositionSlider({ stretch, seconds, label, name, onJump }: PositionSliderProps) {
     // What is dragged keeps its chapter, though the recording may play on into the next.
     const [held, setHeld] = useState<{ value: number; stretch: Stretch } | null>(null);
     const input = useRef<HTMLInputElement | null>(null);
@@ -21,6 +24,9 @@ export function PositionSlider({ stretch, seconds, label, onJump }: PositionSlid
     const { start, end } = held?.stretch ?? stretch;
     const length = Math.max(0, end - start);
     const at = held?.value ?? Math.min(length, Math.max(0, seconds - start));
+    const filled: CSSProperties & Record<'--fl-slider-at', string> = {
+        '--fl-slider-at': `${length > 0 ? Math.min(100, (at / length) * 100) : 0}%`,
+    };
 
     // React's onChange follows every pixel. The browser's own "change" comes once, when the
     // thumb is let go, for a mouse, a finger, a key and a screen reader alike.
@@ -37,6 +43,21 @@ export function PositionSlider({ stretch, seconds, label, onJump }: PositionSlid
 
     return (
         <div dir="ltr">
+            {/* Above the track, where a finger does not cover them. */}
+            <div
+                aria-hidden="true"
+                className="flex h-6 items-end justify-between gap-3 text-sm tabular-nums fl-text-muted"
+            >
+                <span className={held ? 'text-base font-bold fl-text-text' : ''}>
+                    {clockTime(at)}
+                </span>
+                {held && name && (
+                    <span dir="auto" className="min-w-0 truncate fl-text-text">
+                        {name(start + at)}
+                    </span>
+                )}
+                <span>{length > 0 ? `−${clockTime(length - at)}` : ''}</span>
+            </div>
             <input
                 ref={input}
                 type="range"
@@ -58,15 +79,9 @@ export function PositionSlider({ stretch, seconds, label, onJump }: PositionSlid
                         stretch: held?.stretch ?? stretch,
                     })
                 }
-                className="m-0 block h-11 w-full cursor-pointer accent-[var(--iarf-appearance-action)] disabled:cursor-default"
+                style={filled}
+                className="fl-slider"
             />
-            <div
-                aria-hidden="true"
-                className="flex justify-between text-sm tabular-nums fl-text-muted"
-            >
-                <span>{clockTime(at)}</span>
-                <span>{length > 0 ? `−${clockTime(length - at)}` : ''}</span>
-            </div>
         </div>
     );
 }

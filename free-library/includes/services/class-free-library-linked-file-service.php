@@ -249,7 +249,7 @@ final class Free_Library_Linked_File_Service {
 				$link,
 				$stat['size'],
 				$fingerprint,
-				static fn(): array => ( new Free_Library_Source_File_Reader( $allowlist ) )->read( $alias, $locator, $stat['size'], $fingerprint )
+				static fn(): array => ( new Free_Library_Source_File_Reader( $allowlist ) )->read( $alias, $locator, $stat['size'], $fingerprint, ! Free_Library_Source_Link_Store::by_samples( $accepted ) )
 			);
 			if ( 'same' !== $verdict && 'different' !== $verdict ) {
 				return $unavailable;
@@ -364,20 +364,22 @@ final class Free_Library_Linked_File_Service {
 		}
 		$fingerprint = Free_Library_Remote_Source_Files::fingerprint( $entry );
 
-		$verdict  = 'same';
-		$accepted = $link['accepted_evidence'];
+		$verdict    = 'same';
+		$accepted   = $link['accepted_evidence'];
+		$by_samples = Free_Library_Source_Link_Store::by_samples( $accepted );
 		if ( $size !== $accepted['size_bytes'] || $fingerprint !== $accepted['etag_fingerprint'] ) {
 			$verdict = $this->compare(
 				$link,
 				$size,
 				$fingerprint,
-				function () use ( $source, $locator, $size, $fingerprint ): array {
+				function () use ( $source, $locator, $size, $fingerprint, $by_samples ): array {
 					$files = $this->source_files( $source['source'], $source['configuration'] );
 					if ( null === $files ) {
 						return array( 'state' => 'read_failed' );
 					}
 					try {
-						return $files->read( $locator, $size, $fingerprint );
+						// A recording of hundreds of megabytes is not fetched to compare its samples.
+						return $by_samples ? $files->glance( $locator, $size, $fingerprint, static fn(): bool => true ) : $files->read( $locator, $size, $fingerprint );
 					} finally {
 						$files->release();
 					}
@@ -405,7 +407,7 @@ final class Free_Library_Linked_File_Service {
 	 * @param array<string,mixed> $link        Link record.
 	 * @param int                 $size        Current size.
 	 * @param string              $fingerprint Current fingerprint.
-	 * @param callable            $read        Reads the current file, as Free_Library_Source_Files::read() answers.
+	 * @param callable            $read        Reads the current file, as Free_Library_Source_Files::read() answers, or its samples, as glance() does.
 	 * @return string `same` or `different`; else why there is no judgement: the state of the read, or `read_failed`.
 	 */
 	private function compare( array $link, int $size, string $fingerprint, callable $read ): string {
@@ -427,13 +429,13 @@ final class Free_Library_Linked_File_Service {
 				return $now['state'];
 			}
 			// A file too large to hash in time cannot be judged against a full hash.
-			if ( null !== $accepted['full_hash'] && null === $now['full_hash'] ) {
+			if ( ! Free_Library_Source_Link_Store::by_samples( $accepted ) && null === ( $now['full_hash'] ?? null ) ) {
 				return 'read_failed';
 			}
 			$same = Free_Library_Source_Link_Store::same_content(
 				array(
 					'size_bytes'         => $now['size'],
-					'full_hash'          => $now['full_hash'],
+					'full_hash'          => $now['full_hash'] ?? null,
 					'sample_fingerprint' => $now['sample_fingerprint'],
 				),
 				$accepted

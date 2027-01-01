@@ -3,7 +3,7 @@ import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import FauxCover from '../../FauxCover';
 import type { ItemRef, Proposal } from './proposalsClient';
-import { creditLine, fileLabel, listNames, otherCredits, remarks } from './proposalWords';
+import { creditLine, filesLabels, listNames, otherCredits, remarks } from './proposalWords';
 import { WorkDetails } from './WorkDetails';
 
 interface Props {
@@ -126,7 +126,7 @@ export function ProposalRow(props: Props) {
                         {sprintf(
                             /* translators: 1: files such as "EPUB 1.2 MB and PDF 8.4 MB", 2: folder. */
                             __('%1$s in %2$s', 'free-library'),
-                            listNames(row.files.map(fileLabel)),
+                            listNames(filesLabels(row.files)),
                             row.folder || row.source.label,
                         )}
                     </p>

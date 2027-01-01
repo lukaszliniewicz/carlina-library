@@ -53,6 +53,7 @@ final class Free_Library_Source_File_Metadata {
 	const CONTRIBUTOR_ROLES = array(
 		'trl' => 'translator',
 		'edt' => 'editor',
+		'nrt' => 'narrator',
 	);
 	/** Titles that name a document file, a page range or nothing at all. */
 	const JUNK_TITLE = '/^(?:(?:untitled|sans titre|ohne titel|sin t[ií]tulo|senza titolo|bez tytu[łl]u|без имени|без названия)[\s_-]*[0-9]*|\(?microsoft (?:word|powerpoint|excel) - .*|.*\.(?:pdf|docx?|odt|rtf|tex|dvi|ps|eps|ai|cdr|indd|indb|fm|p65|pmd|pub|qxd|qxp|wpd|pages|pptx?|xlsx?|txt|html?|epub|djvu)\)?|.*[0-9]\.\.[0-9]+)$/iu';
@@ -191,16 +192,30 @@ final class Free_Library_Source_File_Metadata {
 		if ( null === $package ) {
 			return self::result( 'failed', 'invalid_file' );
 		}
-		$metadata = self::from_package( $package['metadata'], 'opf' );
 		// Only here: the subjects inside an EPUB are mostly a shop's categories.
-		$metadata = self::put( $metadata, 'tags', self::tags( $package['subjects'] ), 'opf' );
-		$metadata = self::put( $metadata, 'series', self::clean( $package['series'], 500 ), 'opf' );
-		if ( isset( $metadata['series'] ) && preg_match( '/^[0-9]{1,6}(?:\.[0-9]{1,4})?$/D', $package['series_index'] ) ) {
+		return self::result( 'analysed', null, self::of_package( $package['metadata'], 'opf', $package['subjects'], $package['series'], $package['series_index'] ) );
+	}
+
+	/**
+	 * The metadata of a description that is a file of its own, or of an audio file.
+	 *
+	 * @param array<string,mixed> $package Metadata, as the EPUB extractor gives it.
+	 * @param string              $origin  Origin recorded for each field.
+	 * @param list<string>        $subjects Subjects.
+	 * @param string              $series   Name of a series.
+	 * @param string              $number   Number in it.
+	 * @return array<string,mixed>
+	 */
+	public static function of_package( array $package, string $origin, array $subjects, string $series, string $number ): array {
+		$metadata = self::from_package( $package, $origin );
+		$metadata = self::put( $metadata, 'tags', self::tags( $subjects ), $origin );
+		$metadata = self::put( $metadata, 'series', self::clean( $series, 500 ), $origin );
+		if ( isset( $metadata['series'] ) && preg_match( '/^[0-9]{1,6}(?:\.[0-9]{1,4})?$/D', $number ) ) {
 			// Calibre writes whole numbers as "3.0".
-			$index    = false === strpos( $package['series_index'], '.' ) ? $package['series_index'] : rtrim( rtrim( $package['series_index'], '0' ), '.' );
-			$metadata = self::put( $metadata, 'series_index', $index, 'opf' );
+			$index    = false === strpos( $number, '.' ) ? $number : rtrim( rtrim( $number, '0' ), '.' );
+			$metadata = self::put( $metadata, 'series_index', $index, $origin );
 		}
-		return self::result( 'analysed', null, self::bounded( $metadata ) );
+		return self::bounded( $metadata );
 	}
 
 	/**

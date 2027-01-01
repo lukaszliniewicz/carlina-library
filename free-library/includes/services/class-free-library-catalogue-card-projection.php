@@ -72,7 +72,7 @@ final class Free_Library_Catalogue_Card_Projection {
 	);
 
 	/**
-	 * Fields of a file row (`assets`, `subtitles`, `translations`) the Read, Download and Watch actions read.
+	 * Fields of a file row (`assets`, `subtitles`, `translations`) the Read, Listen, Download and Watch actions read.
 	 *
 	 * @var array<int,string>
 	 */
@@ -91,6 +91,7 @@ final class Free_Library_Catalogue_Card_Projection {
 		'timeline_group',
 		'readiness_status',
 		'playback_compatible',
+		'recording',
 	);
 
 	/**

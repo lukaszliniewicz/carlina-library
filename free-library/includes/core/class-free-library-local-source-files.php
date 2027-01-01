@@ -137,6 +137,29 @@ final class Free_Library_Local_Source_Files implements Free_Library_Source_Files
 	}
 
 	/**
+	 * Look into one observed file without hashing it.
+	 *
+	 * @param string   $locator     File.
+	 * @param int      $size        Observed size in bytes.
+	 * @param string   $fingerprint Observed stat fingerprint.
+	 * @param callable $look        Reads more of it.
+	 */
+	public function glance( string $locator, int $size, string $fingerprint, callable $look ): array {
+		$this->release();
+		$read = $this->reader->read( $this->alias, $locator, $size, $fingerprint, false, $look );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		return array(
+			'state'              => 'ok',
+			'head'               => $read['head'],
+			'size'               => $read['size'],
+			'sample_fingerprint' => $read['sample_fingerprint'],
+			'found'              => $read['found'],
+		);
+	}
+
+	/**
 	 * Whether the path of the last read() still holds the observed file.
 	 *
 	 * @param int    $size        Observed size in bytes.

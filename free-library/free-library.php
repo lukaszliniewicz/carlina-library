@@ -88,6 +88,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-med
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-projection-classifier.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-version-withdrawal.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-derived-editions.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-recording-parts.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-authoring-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-membership-adapter.php';
@@ -339,6 +340,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-issue-n
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-issue-order.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-page-text.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-metadata.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-recording-metadata.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-recording-grouper.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-title-text.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-work-grouper.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-version-navigation-service.php';
@@ -494,6 +497,7 @@ class Free_Library {
 		Free_Library_Contents_Index::register_hooks();
 		Free_Library_Origins::register_hooks();
 		Free_Library_Derived_Editions::register_hooks();
+		Free_Library_Recording_Parts::register_hooks();
 		Free_Library_Stored_Files_Look::register_hooks();
 		Free_Library_Stored_Files_Deletion::register_hooks();
 		Free_Library_Stored_Files_Moving::register_hooks();
@@ -1753,6 +1757,16 @@ class Free_Library {
 				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
 				error_log( 'Free Library upgrade: the table of derived editions is missing; retrying after a short backoff.' );
 				return;
+			}
+			// An audiobook of several files is played in the order kept there.
+			if ( ! Free_Library_Recording_Parts::exists() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the table of recording parts is missing; retrying after a short backoff.' );
+				return;
+			}
+			// 1.7.206 adds the type of a recorded book. Whoever deletes it later is not given it again.
+			if ( version_compare( $stored_version, '1.7.206', '<' ) ) {
+				Free_Library_Database::instance()->insert_default_terms( 'audiobook' );
 			}
 			// People are saved with a certainty, identifiers and former addresses.
 			if ( ! Free_Library_Author_Identifiers::exists() || ! Free_Library_Author_Addresses::exists() || ! Free_Library_People_Lookup_Store::exists() ) {

@@ -83,6 +83,7 @@ class Free_Library_Database {
 			'version_toc_contributions' => $wpdb->prefix . 'free_library_version_toc_contributions',
 			'origins'                   => $wpdb->prefix . 'free_library_origins',
 			'derived_editions'          => $wpdb->prefix . 'free_library_derived_editions',
+			'recording_parts'           => $wpdb->prefix . 'free_library_recording_parts',
 			'item_localizations'        => $wpdb->prefix . 'free_library_item_localizations',
 			'item_localization_versions' => $wpdb->prefix . 'free_library_item_localization_versions',
 			'item_localization_suggestions' => $wpdb->prefix . 'free_library_item_localization_suggestions',
@@ -561,6 +562,23 @@ class Free_Library_Database {
             KEY item_content (item_id, content_hash)
         ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_editions );
+
+		// The files of a recording, in order (ADR-0238). One of them is the
+		// version that the item shows; the others have the state `part`.
+		$table_parts = $this->get_table_name( 'recording_parts' );
+		$sql_parts   = "CREATE TABLE $table_parts (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            recording_id BIGINT(20) UNSIGNED NOT NULL,
+            version_id BIGINT(20) UNSIGNED NOT NULL,
+            position INT(10) UNSIGNED NOT NULL,
+            duration DECIMAL(12,3) NOT NULL DEFAULT 0.000,
+            title VARCHAR(300) NOT NULL DEFAULT '',
+            chapters LONGTEXT,
+            PRIMARY KEY (id),
+            UNIQUE KEY version_id (version_id),
+            KEY recording (recording_id, position)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_parts );
 
 		$table_languages = $this->get_table_name( 'content_languages' );
 		$sql_languages   = "CREATE TABLE $table_languages (
@@ -1716,9 +1734,10 @@ class Free_Library_Database {
 	/**
 	 * Insert missing default taxonomy terms in their fixed seed order.
 	 *
+	 * @param string|null $only Slug of the one type to insert, for a library that is older than the type; null for all.
 	 * @return void
 	 */
-	public function insert_default_terms(): void {
+	public function insert_default_terms( ?string $only = null ): void {
 		global $wpdb;
 		$table_terms = $this->get_table_name( 'terms' );
 
@@ -1776,6 +1795,12 @@ class Free_Library_Database {
 				'media_type' => 'video',
 				'formats'    => 'mp3,wav,ogg',
 				'roles'      => 'Host,Guest',
+			),
+			array(
+				'name'       => 'Audiobook',
+				'media_type' => 'audio',
+				'formats'    => 'm4b,m4a,mp3,opus,ogg',
+				'roles'      => 'Author,Narrator,Editor,Translator',
 			),
 			array(
 				'name'       => 'Periodical',
@@ -1878,7 +1903,10 @@ class Free_Library_Database {
 			foreach ( $terms as $term_data ) {
 				$term_name = $term_data['name'];
 				$slug      = sanitize_title( $term_name );
-				$exists    = $wpdb->get_var(
+				if ( null !== $only && $only !== $slug ) {
+					continue;
+				}
+				$exists = $wpdb->get_var(
 					$wpdb->prepare(
 						'SELECT term_id FROM %i WHERE taxonomy = %s AND slug = %s',
 						$table_terms,

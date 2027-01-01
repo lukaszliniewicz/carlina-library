@@ -19,6 +19,9 @@ require_once __DIR__ . '/trait-free-library-source-store.php';
 if ( ! class_exists( 'Free_Library_Source_Canonical_JSON' ) ) {
 	require_once __DIR__ . '/class-free-library-source-canonical-json.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Recording_Metadata' ) ) {
+	require_once __DIR__ . '/class-free-library-source-recording-metadata.php';
+}
 
 /**
  * Persist the analysis of source objects, one row per object.
@@ -67,7 +70,8 @@ final class Free_Library_Source_Object_Analysis_Store {
 	 * The request has exactly these keys: schema_version, scan_ref, after_id,
 	 * limit and pdf_tools, which says whether PDFs read without the PDF tools
 	 * can be read with them now. A MOBI or AZW3 of which nothing at all was found
-	 * comes from the time when these were not read, so it is read once more.
+	 * comes from the time when these were not read, so it is read once more; so is
+	 * a recording, or the details file beside one, that was of no use then.
 	 *
 	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
 	 * @return array<string,mixed>
@@ -86,9 +90,13 @@ final class Free_Library_Source_Object_Analysis_Store {
 			return $scan['failure'];
 		}
 		$reasons = implode( ', ', array_fill( 0, count( self::RETRYABLE_REASONS ), '%s' ) );
+		// Paths are bytes to the database, which then knows no capitals.
+		$names   = array_map( static fn( string $extension ): string => '.' . $extension, array_keys( Free_Library_Source_Recording_Metadata::FORMATS ) );
+		$names   = array_merge( $names, array_map( 'strtoupper', $names ) );
+		$endings = implode( ', ', array_fill( 0, count( $names ), '%s' ) );
 		$rows    = $this->rows(
-			"SELECT o.id, o.object_uuid, o.locator_ref, o.size_bytes, o.etag_fingerprint, o.observation_revision, a.state AS previous_state, a.reason_code AS previous_reason_code, a.attempts AS previous_attempts, a.observation_revision AS previous_revision, a.analyser_version AS previous_version, a.size_bytes AS previous_size_bytes, a.sample_fingerprint AS previous_sample_fingerprint, a.full_hash AS previous_full_hash, a.format AS previous_format FROM {$tables['objects']} o LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id WHERE o.source_id = %d AND o.observation_state = 'available' AND o.id > %d AND ( a.id IS NULL OR a.observation_revision <> o.observation_revision OR a.analyser_version <> %d OR a.state = 'started' OR ( a.state = 'failed' AND a.reason_code IN ( {$reasons} ) AND a.attempts < %d AND a.scan_id <> %d ) OR ( 1 = %d AND a.reason_code = 'pdf_tools_unavailable' AND a.scan_id <> %d ) OR ( a.state = 'analysed' AND a.format IN ( 'mobi', 'azw3' ) AND a.metadata_fingerprint = %s ) ) ORDER BY o.id ASC LIMIT %d",
-			array_merge( array( $scan['source_id'], (int) $request['after_id'], self::ANALYSER_VERSION ), self::RETRYABLE_REASONS, array( self::MAX_ATTEMPTS, $scan['id'], (int) $request['pdf_tools'], $scan['id'], Free_Library_Source_Canonical_JSON::encode( array() )['fingerprint'], $request['limit'] ) )
+			"SELECT o.id, o.object_uuid, o.locator_ref, o.size_bytes, o.etag_fingerprint, o.observation_revision, a.state AS previous_state, a.reason_code AS previous_reason_code, a.attempts AS previous_attempts, a.observation_revision AS previous_revision, a.analyser_version AS previous_version, a.size_bytes AS previous_size_bytes, a.sample_fingerprint AS previous_sample_fingerprint, a.full_hash AS previous_full_hash, a.format AS previous_format FROM {$tables['objects']} o LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id WHERE o.source_id = %d AND o.observation_state = 'available' AND o.id > %d AND ( a.id IS NULL OR a.observation_revision <> o.observation_revision OR a.analyser_version <> %d OR a.state = 'started' OR ( a.state = 'failed' AND a.reason_code IN ( {$reasons} ) AND a.attempts < %d AND a.scan_id <> %d ) OR ( 1 = %d AND a.reason_code = 'pdf_tools_unavailable' AND a.scan_id <> %d ) OR ( a.state = 'analysed' AND a.format IN ( 'mobi', 'azw3' ) AND a.metadata_fingerprint = %s ) OR ( a.state = 'unsupported' AND a.scan_id <> %d AND ( SUBSTR( o.locator_ref, -5 ) IN ( {$endings} ) OR SUBSTR( o.locator_ref, -4 ) IN ( {$endings} ) OR SUBSTR( o.locator_ref, -14 ) = %s ) ) ) ORDER BY o.id ASC LIMIT %d",
+			array_merge( array( $scan['source_id'], (int) $request['after_id'], self::ANALYSER_VERSION ), self::RETRYABLE_REASONS, array( self::MAX_ATTEMPTS, $scan['id'], (int) $request['pdf_tools'], $scan['id'], Free_Library_Source_Canonical_JSON::encode( array() )['fingerprint'], $scan['id'] ), $names, $names, array( '/' . Free_Library_Source_Recording_Metadata::DETAILS_NAME, $request['limit'] ) )
 		);
 		if ( null === $rows ) {
 			return self::failure( 'transient_failure', 'unavailable' );

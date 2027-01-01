@@ -222,3 +222,22 @@ it('still says some files are unavailable when every listed copy is already show
     act(() => root.render(<DownloadSection item={item} exclude={new Set([41])} />));
     expect(mount.textContent).toContain('Some files are unavailable.');
 });
+
+it('offers a recording of several files for listening only, with its length', () => {
+    const recording = (id: number, files: number) =>
+        file({
+            id,
+            file_type: 'mp3',
+            url: `/delivery/${id}`,
+            recording: { files, duration: 43470 },
+        });
+    render(fixture({ assets: [recording(51, 45), recording(52, 1)] }));
+    const links = [...mount.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+    expect(links).toEqual([
+        '/listen/51#share_token=synthetic-root-token',
+        '/listen/52#share_token=synthetic-root-token',
+        '/delivery/52',
+    ]);
+    expect(mount.textContent).toContain('MP3 · 12 h 5 min · 45 files');
+    expect(mount.textContent).not.toContain('1 file');
+});

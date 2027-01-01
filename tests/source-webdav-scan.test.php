@@ -613,6 +613,59 @@ connector_same( 'done', $chain->scan(), 'Without storage: ' . json_encode( $chai
 connector_same( array( true, false ), array( $has_cover( 'books/kept.pdf' ), $has_cover( 'books/not-kept.pdf' ) ), 'Only the kept one.' );
 putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$temp}/private" );
 
+// ---- A book of several recordings is read by samples, and is one work. ----
+$sound = static fn( string $name ): string => (string) file_get_contents( __DIR__ . '/fixtures/audio/' . $name );
+// Ten minutes of the same three seconds.
+$long  = $sound( 'tagged.mp3' ) . str_repeat( substr( $sound( 'tagged.mp3' ), -2000 ), 400 );
+$put( 'books/Walk/b.mp3', $long );
+$put( 'books/Walk/a.mp3', substr_replace( $long, 'x', -9, 1 ) );
+$put( 'books/Walk/notes.mp3', str_repeat( 'These are notes. ', 300 ) );
+$put( 'books/Walk/metadata.json', json_encode( array( 'title' => 'The Long Walk Home', 'authors' => array( 'Ann Author' ), 'narrators' => array( 'Nora Narrator' ) ) ) );
+$heard = static fn(): array => array_column( $w->all( "SELECT o.locator_ref, a.state, a.reason_code, a.format, a.sample_fingerprint, a.full_hash, a.metadata, a.attempts FROM wp_free_library_source_objects o INNER JOIN wp_free_library_source_object_analyses a ON a.source_object_id = o.id WHERE o.locator_ref LIKE 'books/Walk/%'" ), null, 'locator_ref' );
+$requests();
+connector_same( 'done', $chain->scan(), 'With recordings: ' . json_encode( $chain->ran ) );
+$asked = array_count_values( preg_grep( '/^GET books\/Walk\//', $requests() ) );
+$found = $heard();
+connector_same( array( 'analysed', 'analysed', 'failed', 'analysed' ), array( $found['books/Walk/a.mp3']['state'], $found['books/Walk/b.mp3']['state'], $found['books/Walk/notes.mp3']['state'], $found['books/Walk/metadata.json']['state'] ), 'Each is analysed, and a text that is named like one is not taken for it.' );
+connector_same( array( 'mp3', 'json', 'invalid_file' ), array( $found['books/Walk/b.mp3']['format'], $found['books/Walk/metadata.json']['format'], $found['books/Walk/notes.mp3']['reason_code'] ), 'With what it is.' );
+connector_same( $found['books/Walk/b.mp3']['sample_fingerprint'], $found['books/Walk/b.mp3']['full_hash'], 'The samples stand in for the hash.' );
+connector_assert( $asked['GET books/Walk/b.mp3'] > 2 && $asked['GET books/Walk/b.mp3'] < 8, 'A few short ranges were asked for: ' . $asked['GET books/Walk/b.mp3'] );
+connector_same( array(), $leftover(), 'No file was fetched.' );
+$works = array_map( static fn( array $row ): array => json_decode( $row['payload'], true ), $w->all( "SELECT payload FROM wp_free_library_source_proposals WHERE proposal_state = 'open' AND payload LIKE '%books/Walk%'" ) );
+connector_same( array( 1, 'The Long Walk Home', 'audiobook', array( 'a.mp3', 'b.mp3', 'notes.mp3' ), true ), array( count( $works ), $works[0]['fields']['title'], $works[0]['item_type'], array_column( $works[0]['files'], 'name' ), $works[0]['needs_check'] ), 'They are one book, which a person should look at for the file that is none.' );
+
+// Its cover is the picture inside the first file that has one, taken out by short reads and then kept.
+$shown = static fn(): array => $covers->read(
+	array(
+		'source_id' => MODEL_SOURCE,
+		'payload'   => array( 'cover' => $works[0]['cover'] ),
+	)
+);
+$requests();
+$first = $shown();
+$taken = count( preg_grep( '/^GET /', $requests() ) );
+connector_same( array( 'ok', 40, 60, true ), array( $first['state'], $first['width'] ?? 0, $first['height'] ?? 0, $taken < 6 ), "A cover by {$taken} short reads." );
+connector_same( array( $first, 0 ), array( $shown(), count( preg_grep( '/^GET /', $requests() ) ) ), 'And none the next time.' );
+
+// What was of no use before the scan could read it is read now, once.
+$w->db->exec( "UPDATE wp_free_library_source_object_analyses SET state = 'unsupported', format = NULL, metadata = NULL, scan_id = 1 WHERE format IN ('mp3', 'json')" );
+$requests();
+connector_same( 'done', $chain->scan(), 'After the change: ' . json_encode( $chain->ran ) );
+connector_same( array( 'analysed', 'analysed' ), array( $heard()['books/Walk/a.mp3']['state'], $heard()['books/Walk/metadata.json']['state'] ), 'They are read.' );
+$requests();
+connector_same( 'done', $chain->scan(), 'Once more.' );
+connector_same( array(), array_values( preg_grep( '/^GET books\/Walk\//', $requests() ) ), 'And not again.' );
+
+// A server that fails while a recording is looked into says nothing of the recording.
+$put( 'books/Walk/c.mp3', substr_replace( $long, 'y', -9, 1 ) );
+$faults( array( 'GET books/Walk/c.mp3' => '500' ) );
+$chain->scan();
+connector_assert( 'invalid_file' !== ( $heard()['books/Walk/c.mp3']['reason_code'] ?? null ), 'It is not called damaged.' );
+$faults();
+$chain->go();
+connector_same( 'done', $chain->scan(), 'The server answers again: ' . json_encode( $chain->ran ) );
+connector_same( 'analysed', $heard()['books/Walk/c.mp3']['state'], 'And it is read.' );
+
 // ---- A folder with more entries than a scan takes. ----
 mkdir( "{$tree}/books/flood" );
 for ( $n = 0; $n <= Free_Library_Source_Scan_Session_Enumerator::MAX_DIRECTORY_ENTRIES; ++$n ) {

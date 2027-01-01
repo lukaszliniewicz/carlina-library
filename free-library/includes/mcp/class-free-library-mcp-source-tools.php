@@ -253,12 +253,12 @@ final class Free_Library_MCP_Source_Tools {
 		if ( is_array( $row['checked'] ?? null ) ) {
 			unset( $row['checked']['back'] );
 		}
-		$row['files'] = array_map(
+		$row['files'] = Free_Library_Source_Work_Payload::file_names(
+			is_array( $row['files'] ?? null ) ? $row['files'] : array(),
 			static function ( array $file ): string {
 				$problem = (string) ( $file['problem'] ?? '' );
 				return $file['name'] . ' (' . $file['format'] . ')' . ( '' === $problem ? '' : ': ' . $problem );
-			},
-			is_array( $row['files'] ?? null ) ? $row['files'] : array()
+			}
 		);
 		return $row;
 	}
@@ -702,7 +702,7 @@ final class Free_Library_MCP_Source_Tools {
 		);
 		$edits['item_type'] = array(
 			'type' => array( 'string', 'null' ),
-			'enum' => array( 'book', 'article', '', null ),
+			'enum' => array_merge( Free_Library_Source_Review_Store::ITEM_TYPES, array( '', null ) ),
 		);
 		return array(
 			'source'   => $source + array( 'description' => 'source_id, to see one source.' ),

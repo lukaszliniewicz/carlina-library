@@ -36,6 +36,7 @@ it('preserves exact emitted delivery URLs while projecting only presentation fie
                 external: false,
                 readerFormat: '',
                 listenable: false,
+                recording: null,
                 machine: null,
             },
         ],

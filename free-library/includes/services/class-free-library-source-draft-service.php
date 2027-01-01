@@ -18,6 +18,14 @@ if ( ! class_exists( 'Free_Library_Origins', false ) ) {
 	require_once __DIR__ . '/class-free-library-origins.php';
 }
 
+if ( ! class_exists( 'Free_Library_Source_Apply_Store', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-source-apply-store.php';
+}
+
+if ( ! class_exists( 'Free_Library_Source_Link_Store', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-source-link-store.php';
+}
+
 if ( ! class_exists( 'Free_Library_Source_Lookup_Rules', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-source-lookup-rules.php';
 }
@@ -470,7 +478,16 @@ final class Free_Library_Source_Draft_Service {
 			}
 			$item_id = $target;
 		} else {
-			$item_id = $this->ports['writer']->create_item_without_provider_folder( $this->item_data( $fields, $payload, $owner ) );
+			$data = $this->item_data( $fields, $payload, $owner );
+			if ( 'audiobook' === $data['type_slug'] ) {
+				$known = $store->has_type( 'audiobook' );
+				if ( null === $known ) {
+					return array( 'retry' => 'read_failed' );
+				}
+				// Somebody may do without that type.
+				$data['type_slug'] = $known ? 'audiobook' : 'book';
+			}
+			$item_id = $this->ports['writer']->create_item_without_provider_folder( $data );
 			if ( is_wp_error( $item_id ) ) {
 				$status = self::status( $item_id );
 				return $status >= 400 && $status < 500 ? array( 'return' => 'refused' ) : array( 'retry' => 'item_write_failed' );
@@ -557,6 +574,9 @@ final class Free_Library_Source_Draft_Service {
 				'name'  => (string) $old['original_filename'],
 			);
 		}
+		if ( array_filter( $usable, array( Free_Library_Source_Recording_Grouper::class, 'is_recording' ) ) && ! $store->join_recordings( (int) $item_id, $work['proposal']['source_id'], array_merge( $added, array_column( $taken, 'id' ) ) ) ) {
+			return array( 'retry' => 'version_write_failed' );
+		}
 
 		$progress = array(
 			// Only a draft made here gets a cover: nothing else about an existing item changes.
@@ -610,7 +630,7 @@ final class Free_Library_Source_Draft_Service {
 				static fn( string $value ): bool => '' !== $value
 			),
 		);
-		if ( ! empty( $file['evidence']['full_hash'] ) ) {
+		if ( ! Free_Library_Source_Link_Store::by_samples( $file['evidence'] ) ) {
 			$origin['content_hash'] = 'xxh128:' . $file['evidence']['full_hash'];
 		}
 		return $origin;
@@ -837,17 +857,19 @@ final class Free_Library_Source_Draft_Service {
 	 * The files the item editor would take, in the order they are attached.
 	 *
 	 * A file whose analysis gave no fingerprint is left out too: nothing could
-	 * later tell whether it is still the same file.
+	 * later tell whether it is still the same file. So is a recording whose length
+	 * nobody knows: it has no place among the others.
 	 *
 	 * @param list<array<string,mixed>> $files  Files as they are now.
 	 * @param list<array<string,mixed>> $listed Files as the proposal lists them.
-	 * @return list<array{object_id:int,evidence:array<string,mixed>,name:string,file_type:string,modified_at:?string}>
+	 * @return list<array{object_id:int,evidence:array<string,mixed>,name:string,file_type:string,format:string,metadata:array<string,mixed>,modified_at:?string}>
 	 */
 	private static function usable( array $files, array $listed ): array {
 		$listed  = array_column( $listed, null, 'object_uuid' );
 		$allowed = Free_Library_Local_Storage::allowed_extensions();
 		$usable  = array();
 		$order   = array();
+		$audio   = array();
 		foreach ( $files as $file ) {
 			$entry  = $listed[ $file['object_uuid'] ] ?? null;
 			$format = (string) ( $entry['format'] ?? '' );
@@ -855,22 +877,30 @@ final class Free_Library_Source_Draft_Service {
 				continue;
 			}
 			$extension = (string) pathinfo( $entry['name'], PATHINFO_EXTENSION );
-			$usable[]  = array(
+			$found     = array(
 				'object_id'   => $file['object_id'],
 				'evidence'    => $file['evidence'],
 				'modified_at' => $file['modified_at'],
 				'name'        => (string) $entry['name'],
 				'file_type'   => strtolower( $extension ) === $format ? $extension : $format,
+				'format'      => $format,
+				'metadata'    => $file['metadata'],
 			);
-			$order[]   = array( self::FORMAT_ORDER[ $format ] ?? 2, (string) $entry['name'] );
+			if ( ! Free_Library_Source_Recording_Grouper::is_recording( $found ) ) {
+				$usable[] = $found;
+				$order[]  = array( self::FORMAT_ORDER[ $format ] ?? 2, (string) $entry['name'] );
+			} elseif ( isset( $file['metadata']['duration'] ) ) {
+				$audio[] = $found;
+			}
 		}
 		array_multisort( $order, $usable );
-		return $usable;
+		return array_merge( $usable, Free_Library_Source_Recording_Grouper::in_order( $audio ) );
 	}
 
 	/**
 	 * Which files of a work take over which versions without a link: a main file of
-	 * the same format, one with the same name first. No version is taken twice.
+	 * the same format, one with the same name first. No version is taken twice, and
+	 * one that was heard as part of a recording only by a file of its name.
 	 *
 	 * @param list<array{name:string,file_type:string}> $files    Files to attach.
 	 * @param list<array<array-key,mixed>>              $versions Versions of the item.
@@ -881,14 +911,14 @@ final class Free_Library_Source_Draft_Service {
 		$free   = array_filter(
 			$versions,
 			static function ( array $version ) use ( $unlinked ): bool {
-				return 'main' === $version['version_role'] && 'ready' === $version['readiness_status'] && in_array( (int) $version['id'], $unlinked, true );
+				return 'main' === $version['version_role'] && in_array( $version['readiness_status'], array( 'ready', Free_Library_Recording_Parts::PART ), true ) && in_array( (int) $version['id'], $unlinked, true );
 			}
 		);
 		$places = array();
 		foreach ( array( true, false ) as $by_name ) {
 			foreach ( $files as $index => $file ) {
 				foreach ( $free as $key => $version ) {
-					if ( ! isset( $places[ $index ] ) && 0 === strcasecmp( $file['file_type'], (string) $version['file_type'] ) && ( ! $by_name || $file['name'] === $version['original_filename'] ) ) {
+					if ( ! isset( $places[ $index ] ) && 0 === strcasecmp( $file['file_type'], (string) $version['file_type'] ) && ( $file['name'] === $version['original_filename'] || ( ! $by_name && 'ready' === $version['readiness_status'] ) ) ) {
 						$places[ $index ] = $version;
 						unset( $free[ $key ] );
 					}

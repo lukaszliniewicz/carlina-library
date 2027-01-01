@@ -23,6 +23,7 @@ interface Deck {
     length: number;
     ready: number;
     paused: boolean;
+    ended: boolean;
     error: { code: number } | null;
     loads: number;
 }
@@ -30,7 +31,15 @@ const decks = new WeakMap<HTMLMediaElement, Deck>();
 const deck = (element: HTMLMediaElement): Deck => {
     const found = decks.get(element);
     if (found) return found;
-    const made: Deck = { time: 0, length: NaN, ready: 0, paused: true, error: null, loads: 0 };
+    const made: Deck = {
+        time: 0,
+        length: NaN,
+        ready: 0,
+        paused: true,
+        ended: false,
+        error: null,
+        loads: 0,
+    };
     decks.set(element, made);
     return made;
 };
@@ -57,6 +66,7 @@ property('duration', (d) => d.length);
 property('readyState', (d) => d.ready);
 property('error', (d) => d.error);
 property('paused', (d) => d.paused);
+property('ended', (d) => d.ended);
 HTMLMediaElement.prototype.load = function load() {
     deck(this).loads += 1;
 };
@@ -783,4 +793,199 @@ test('an answer for something to read is not taken for a recording', async () =>
     await open();
     expect(host.querySelector('h1')?.textContent).toBe('Unable to open this recording');
     expect(host.querySelector('audio')).toBeNull();
+});
+
+/** Three files: the browser knows one at a time, the page shows one recording. */
+const files = [
+    { start: 0, duration: 600 },
+    { start: 600, duration: 600 },
+    { start: 1200, duration: 600 },
+];
+const asked: string[] = [];
+const inFiles = () => {
+    asked.length = 0;
+    window.fetch = jest.fn(async (target: unknown, options?: RequestInit) => {
+        asked.push(`${options?.method} ${String(target)}`);
+        return {} as Response;
+    }) as typeof window.fetch;
+    const usual = mockAnswer;
+    mockAnswer = (request) =>
+        request.path.startsWith('reader/versions/8')
+            ? answer({ audio: { duration: 1800, chapters, parts: files, cover: null } })
+            : usual(request);
+};
+const source = () => audio().getAttribute('src') ?? '';
+/** The element has taken a file in and knows its length, which is not that of the whole. */
+const loaded = () =>
+    say('loadedmetadata', { length: 600, ready: 4, time: 0, ended: false, error: null });
+/** As browsers do at the end of a file: they pause first. */
+const ends = async () => {
+    await say('pause', { time: 600, ended: true, paused: true });
+    await say('ended');
+};
+
+test('several files are one recording: a saved place opens the right one', async () => {
+    inFiles();
+    elsewhere(700);
+    await open();
+    expect(source()).toContain('media_cap=1&part=2');
+    await loaded();
+    expect(audio().currentTime).toBe(100);
+    const sliders = [...host.querySelectorAll<HTMLInputElement>('input[type="range"]')];
+    expect(sliders.map(({ value, max }) => [value, max])).toEqual([
+        ['100', '600'],
+        ['700', '1800'],
+    ]);
+    await press(button('Play'));
+    await say('timeupdate', { time: 130 });
+    act(() => void jest.advanceTimersByTime(20000));
+    await settle();
+    expect(saves().at(-1)?.locator).toEqual({ format: 'audio', seconds: 730, duration: 1800 });
+});
+
+test('at the end of a file the next one plays, and the server was told in time', async () => {
+    inFiles();
+    await open();
+    await loaded();
+    await press(button('Play'));
+    await say('timeupdate', { time: 300 });
+    expect(asked).toEqual([]);
+    await say('timeupdate', { time: 575 });
+    await say('timeupdate', { time: 585 });
+    expect(asked).toEqual([expect.stringMatching(/^HEAD .*part=2$/)]);
+    await ends();
+    expect(source()).toContain('part=2');
+    expect(audio().paused).toBe(false);
+    expect(button('Pause')).toBeTruthy();
+    await loaded();
+    expect(audio().currentTime).toBe(0);
+    expect(host.querySelector('[aria-current="true"]')?.textContent).toContain('Second');
+    await say('timeupdate', { time: 600 });
+    await ends();
+    await loaded();
+    await say('timeupdate', { time: 599 });
+    await ends();
+    // The last one ends the recording.
+    expect(source()).toContain('part=3');
+    expect(button('Play')).toBeTruthy();
+    expect(host.textContent).toContain('100%');
+    await press(button('Play'));
+    expect(source()).toContain('part=1');
+});
+
+test('a jump into another file plays on from there, and one back returns to the first', async () => {
+    inFiles();
+    await open();
+    await loaded();
+    await press(button('Play'));
+    await say('timeupdate', { time: 200 });
+    await press(button('Third'));
+    expect(source()).toContain('part=3');
+    // What the old file still says is no news.
+    await say('timeupdate', { time: 201, ready: 0 });
+    await loaded();
+    expect(audio().paused).toBe(false);
+    expect(audio().currentTime).toBe(0);
+    await press(button('Back 15 seconds'));
+    expect(source()).toContain('part=2');
+    await loaded();
+    expect(audio().currentTime).toBe(585);
+    await press(button('Back to 3:20'));
+    expect(source()).toContain('part=1');
+    await loaded();
+    expect(audio().currentTime).toBe(200);
+    expect(() => button('Back to')).toThrow();
+});
+
+test('a file that cannot be played leaves the others', async () => {
+    inFiles();
+    await open();
+    await say('error', { error: { code: 4 } });
+    await say('error', { error: { code: 4 } });
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('another chapter');
+    await press(button('Second'));
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    await loaded();
+    expect(button('Pause')).toBeTruthy();
+});
+
+test('an address that runs out is asked for again for the same file', async () => {
+    inFiles();
+    elsewhere(1300);
+    await open();
+    await loaded();
+    await press(button('Play'));
+    await say('timeupdate', { time: 250 });
+    await say('error', { error: { code: 2 }, ready: 1 });
+    expect(source()).toContain('media_cap=2&part=3');
+    await loaded();
+    expect(audio().currentTime).toBe(250);
+});
+
+test('a jump that played at once stands when the new address comes', async () => {
+    inFiles();
+    await open();
+    await loaded();
+    await press(button('Play'));
+    await say('timeupdate', { time: 250 });
+    const usual = mockAnswer;
+    let send: (value: unknown) => void = () => undefined;
+    mockAnswer = () =>
+        new Promise((resolve) => {
+            send = resolve;
+        });
+    await say('error', { error: { code: 2 }, ready: 1 });
+    mockAnswer = usual;
+    await press(button('Third'));
+    await loaded();
+    await say('timeupdate', { time: 4 });
+    await act(async () =>
+        send(answer({ audio: { duration: 1800, chapters, parts: files, cover: null } })),
+    );
+    await settle();
+    expect(source()).toContain('part=3');
+    await loaded();
+    expect(audio().currentTime).toBe(4);
+});
+
+test('a last file that is longer than it was measured is heard to its end', async () => {
+    inFiles();
+    elsewhere(1300);
+    await open();
+    await say('loadedmetadata', { length: 640, ready: 4, time: 0, error: null });
+    await press(button('Play'));
+    await say('timeupdate', { time: 610 });
+    await press(button('Pause'));
+    await press(button('Play'));
+    expect(source()).toContain('part=3');
+    expect(audio().currentTime).toBe(610);
+});
+
+test('the sleep timer stops where the chapter and its file end', async () => {
+    inFiles();
+    await open();
+    await loaded();
+    await press(button('Play'));
+    await select('Sleep timer', 'chapter');
+    await say('timeupdate', { time: 590 });
+    await ends();
+    expect(button('Play')).toBeTruthy();
+    await loaded();
+    expect(audio().paused).toBe(true);
+    expect(source()).toContain('part=2');
+});
+
+test('the way back is offered after a far jump and goes once somebody listens on', async () => {
+    await open();
+    await known();
+    await say('timeupdate', { time: 20 });
+    await press(button('Forward 30 seconds'));
+    expect(() => button('Back to')).toThrow();
+    await press(button('Third'));
+    expect(button('Back to 0:50')).toBeTruthy();
+    // Looking on from there does not forget where it began.
+    await press(button('Second'));
+    expect(button('Back to 0:50')).toBeTruthy();
+    await say('timeupdate', { time: 901 });
+    expect(() => button('Back to')).toThrow();
 });

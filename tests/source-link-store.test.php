@@ -43,6 +43,9 @@ final class Source_Link_Store_Fake_WPDB {
 	public $fail_rollback = '';
 	public $rollback_count = 0;
 	public $tables_missing = false;
+	/** What analysis found in a linked recording, as JSON, and the arguments of each measuring. */
+	public $recording = null;
+	public $measured  = array();
 	public $fail_delete = false;
 
 	private $snapshot = null;
@@ -237,6 +240,10 @@ final class Source_Link_Store_Fake_WPDB {
 			++$this->write_count;
 			return 1;
 		}
+		if ( false !== strpos( $sql, 'UPDATE wp_free_library_recording_parts SET' ) ) {
+			$this->measured[] = $args;
+			return 1;
+		}
 		$this->last_error = 'unexpected write: ' . $sql;
 		return false;
 	}
@@ -255,6 +262,9 @@ final class Source_Link_Store_Fake_WPDB {
 		}
 		$sql  = $prepared['query'];
 		$args = $prepared['args'];
+		if ( false !== strpos( $sql, 'FROM wp_free_library_recording_parts p' ) ) {
+			return null === $this->recording ? null : array( 'metadata' => $this->recording );
+		}
 		if ( false !== strpos( $sql, 'SELECT o.locator_ref, s.source_uuid' ) ) {
 			return (int) $args[1] === ( $this->objects[ (int) $args[0] ]['source_id'] ?? null ) ? array( 'locator_ref' => 'books/a.pdf', 'source_uuid' => '00000000-0000-4000-8000-000000000009' ) : null;
 		}
@@ -539,6 +549,7 @@ source_link_store_same( 'observation_conflict', $stale_accept['reason_code'], 'a
 $db->seed_object( 101, 5, 6 );
 $accepted_late = $store->accept_change( array( 'link_uuid' => $link_uuid, 'expected_revision' => 8, 'evidence' => $evidence( 6, 100 ), 'actor' => 7 ) );
 source_link_store_same( 'ok', $accepted_late['state'], 'accept_change is accepted from held after a mismatch' );
+source_link_store_same( array(), $db->measured, 'a file that is no recording is not measured' );
 
 // A file restored from a backup keeps its content but gets a new inode, so its change tag and observation revision
 // move. Its content is confirmed at the strength it was accepted with: a full hash on record needs a matching full
@@ -587,6 +598,21 @@ $tag_store->mark_missing( array( 'link_uuid' => $tag_created['link']['link_uuid'
 $tag_cleared = $tag_store->clear_missing( array( 'link_uuid' => $tag_created['link']['link_uuid'], 'expected_revision' => 2, 'evidence' => $evidence( 3, 42, str_repeat( 'a', 64 ) ), 'scan_id' => 36, 'actor' => 7 ) );
 source_link_store_same( 'held', $tag_cleared['link']['link_state'], 'an equal change tag without a shared digest holds the link instead of clearing it' );
 
+// The other content of a recording brings its length along.
+$heard_db = new Source_Link_Store_Fake_WPDB();
+$heard_db->seed_object( 100, 5, 3 );
+$heard = $make_store( $heard_db );
+$uuid  = $heard->create( array( 'item_id' => 10, 'item_version_id' => 51, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3 ), 'actor' => 7 ) )['link']['link_uuid'];
+foreach ( array(
+	array( array( 'duration' => 61.25, 'chapters' => array( array( 'start' => 0, 'title' => 'Öne' ) ) ), 'its new length and chapters are kept' ),
+	array( array( 'authors' => array() ), 'without a length the old one stays' ),
+) as $turn => list( $found, $message ) ) {
+	$heard_db->recording = (string) json_encode( $found );
+	$heard->hold( array( 'link_uuid' => $uuid, 'expected_revision' => 1 + 2 * $turn, 'evidence' => $evidence( 3, 101 + $turn ), 'scan_id' => 30, 'actor' => 7 ) );
+	$other = $heard->accept_change( array( 'link_uuid' => $uuid, 'expected_revision' => 2 + 2 * $turn, 'evidence' => $evidence( 3, 101 + $turn ), 'actor' => 7 ) );
+	source_link_store_same( array( 'ok', array( array( '61.250', '[{"start":0,"title":"Öne"}]', 51 ) ) ), array( $other['state'], $heard_db->measured ), $message );
+}
+
 $copied_create = array( 'item_id' => 10, 'item_version_id' => 21, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'copied', 'evidence' => $evidence( 3 ), 'actor' => 7 );
 $copied        = $store->create( $copied_create );
 source_link_store_same( 'ok', $copied['state'], 'copied link is created' );
@@ -620,6 +646,7 @@ source_link_store_same( 9, count( $events_for_first ), 'the first link has exact
 $read = $store->read( array( 'link_uuid' => $link_uuid ) );
 source_link_store_same( 'ok', $read['state'], 'read returns the current link' );
 source_link_store_same( 9, $read['link']['revision'], 'read returns the exact revision after the transition sequence' );
+
 $read_version = $store->read_by_version( array( 'item_version_id' => 20 ) );
 source_link_store_same( $read['link'], $read_version['link'], 'read_by_version returns the same link by its unique version' );
 $read_absent = $store->read( array( 'link_uuid' => '44444444-4444-4444-8444-444444444444' ) );

@@ -72,15 +72,37 @@ final class Free_Library_Audio_Bytes {
 	private $failed = false;
 
 	/**
-	 * Use of_file() or of_string().
+	 * Gives the bytes at an offset and of a length, or null, where the file is not opened by the Library's storage.
+	 *
+	 * @var (callable(int,int):?string)|null
+	 */
+	private $reader = null;
+
+	/**
+	 * Pieces that somebody has read before, by where they begin.
+	 *
+	 * @var array<int,string>
+	 */
+	private $known = array();
+
+	/**
+	 * Bytes that may be read, all requests together.
+	 *
+	 * @var int
+	 */
+	private $limit = self::MAX_BYTES;
+
+	/**
+	 * Use of_file(), of_reader() or of_string().
 	 *
 	 * @param Free_Library_Open_File|null $file Stored file.
 	 * @param string                      $held Whole content where there is no file.
+	 * @param int                         $size Size of the whole.
 	 */
-	private function __construct( ?Free_Library_Open_File $file, string $held ) {
+	private function __construct( ?Free_Library_Open_File $file, string $held, int $size ) {
 		$this->file = $file;
 		$this->held = $held;
-		$this->size = null === $file ? strlen( $held ) : $file->size();
+		$this->size = $size;
 	}
 
 	/**
@@ -89,7 +111,7 @@ final class Free_Library_Audio_Bytes {
 	 * @param Free_Library_Open_File $file Stored file.
 	 */
 	public static function of_file( Free_Library_Open_File $file ): self {
-		return new self( $file, '' );
+		return new self( $file, '', $file->size() );
 	}
 
 	/**
@@ -98,7 +120,24 @@ final class Free_Library_Audio_Bytes {
 	 * @param string $content Content.
 	 */
 	public static function of_string( string $content ): self {
-		return new self( null, $content );
+		return new self( null, $content, strlen( $content ) );
+	}
+
+	/**
+	 * Read a file that somebody else holds open.
+	 *
+	 * @param callable          $read_at Gives exactly the bytes at an offset and of a length, or null.
+	 * @param int               $size    Size of the file.
+	 * @param array<int,string> $known   Pieces already read, by where they begin.
+	 * @param int               $limit   Bytes that may be read. With more of them, more requests may be made.
+	 * @phpstan-param callable(int,int):?string $read_at
+	 */
+	public static function of_reader( callable $read_at, int $size, array $known = array(), int $limit = self::MAX_BYTES ): self {
+		$bytes         = new self( null, '', $size );
+		$bytes->reader = $read_at;
+		$bytes->known  = $known;
+		$bytes->limit  = $limit;
+		return $bytes;
 	}
 
 	/** Size of the whole in bytes. */
@@ -121,6 +160,11 @@ final class Free_Library_Audio_Bytes {
 	public function get( int $start, int $length ): string {
 		if ( $start < 0 || $length < 0 || $length > $this->size - $start ) {
 			throw new RuntimeException( 'Outside the file.' );
+		}
+		foreach ( $this->known as $from => $piece ) {
+			if ( $start >= $from && $start + $length <= $from + strlen( $piece ) ) {
+				return substr( $piece, $start - $from, $length );
+			}
 		}
 		if ( $start < $this->held_at || $start + $length > $this->held_at + strlen( $this->held ) ) {
 			$this->fetch( $start, $length );
@@ -157,11 +201,20 @@ final class Free_Library_Audio_Bytes {
 		$asked = min( max( $length, self::WINDOW ), $this->size - $start );
 		++$this->reads;
 		$this->read += $asked;
-		if ( null === $this->file || $this->reads > self::MAX_READS || $this->read > self::MAX_BYTES ) {
+		if ( ( null === $this->file && null === $this->reader ) || $this->reads > max( self::MAX_READS, intdiv( $this->limit, self::WINDOW ) ) || $this->read > $this->limit ) {
 			throw new RuntimeException( 'Too much to read.' );
 		}
 		$this->held    = '';
 		$this->held_at = $start;
+		if ( null !== $this->reader ) {
+			$this->failed = true;
+			$this->held   = (string) ( $this->reader )( $start, $asked );
+			$this->failed = strlen( $this->held ) < $asked;
+			if ( $this->failed ) {
+				throw new RuntimeException( 'The storage did not deliver.' );
+			}
+			return;
+		}
 		// Until everything has arrived, a throw from the storage is a failure of it too.
 		$this->failed = true;
 		$refused      = $this->file->ready( $start, $asked );

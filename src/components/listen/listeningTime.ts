@@ -49,3 +49,20 @@ export function timeLeft(value: number): string {
               minutes,
           );
 }
+
+/** "12 h 4 min": how long a whole recording is. */
+export function lengthLabel(value: number): string {
+    const { hours, minutes } = parts(value + 30);
+    return hours
+        ? sprintf(
+              /* translators: 1: hours, 2: minutes. The length of a recording. */
+              __('%1$d h %2$d min', 'free-library'),
+              hours,
+              minutes,
+          )
+        : sprintf(
+              /* translators: %d: minutes. The length of a recording. */
+              __('%d min', 'free-library'),
+              Math.max(1, minutes),
+          );
+}

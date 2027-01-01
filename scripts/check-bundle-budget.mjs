@@ -28,7 +28,8 @@ const budgets = {
     // 1.7.177: +2.6 KB raw / 0.3 KB gzip for the reader's popover and sheets, My Library's
     // shared controls and the review contract's revision 5 styles (measured 278,643 / 36,288).
     // The catalogue's bar for search, order and view, with its small-screen and e-ink forms.
-    'index.css': { raw: 290_000, gzip: 38_000 },
+    // The player's slider, whose parts each family of browsers names in its own way (measured 289,614 / 38,122).
+    'index.css': { raw: 292_000, gzip: 38_500 },
     // 1.7.145: +3.2 KB raw / 360 B gzip for reader-facing type, role and
     // citation strings, after moving typeLabels into library-ui-shared (it had
     // been copied into eight lazy chunks, about 19 KB).

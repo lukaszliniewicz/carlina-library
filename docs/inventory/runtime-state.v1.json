@@ -2442,6 +2442,19 @@
         "type": "action",
         "hook": "free_library_daily_gc",
         "target": null,
+        "callback": "Free_Library_Recording_Parts::sweep",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-recording-parts.php",
+          "anchor": "Free_Library_Recording_Parts::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
         "callback": "Free_Library_Copy_Into_Library::daily",
         "priority": 10,
         "accepted_args": 0,
@@ -3026,6 +3039,7 @@
           "documentary",
           "film",
           "podcast",
+          "audiobook",
           "periodical",
           "periodical-issue",
           "other",
@@ -3077,13 +3091,14 @@
           "transcript",
           "occurrence"
         ],
-        "database_service_only_count": 11,
+        "database_service_only_count": 12,
         "database_service_only_slugs": [
           "webinar",
           "interview",
           "documentary",
           "film",
           "podcast",
+          "audiobook",
           "other",
           "presentation-slides",
           "related-reading",
@@ -4491,6 +4506,16 @@
         "anchor": "Free_Library_Database"
       },
       "ownership": "How an edition made by machine was made (ADR-0209), one row per version; swept daily once its version is gone. Shown to editors of the item; readers are told its kind and source."
+    },
+    {
+      "key": "recording_parts",
+      "suffix": "free_library_recording_parts",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "The files of a recording that has several (ADR-0238): their order, lengths, names and chapters. Written when the recording is added; swept daily once a version is gone. Readers are told the lengths and chapters; no export."
     },
     {
       "key": "document_fingerprints",
@@ -15933,8 +15958,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 43,
-        "table_mapping_count": 44,
+        "literal_create_table_count": 44,
+        "table_mapping_count": 45,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -15951,6 +15976,7 @@
           "version_toc_contributions",
           "origins",
           "derived_editions",
+          "recording_parts",
           "item_localizations",
           "item_localization_versions",
           "item_localization_suggestions",
@@ -16003,6 +16029,7 @@
           "version_toc_contributions",
           "origins",
           "derived_editions",
+          "recording_parts",
           "content_languages",
           "item_localizations",
           "item_localization_versions",

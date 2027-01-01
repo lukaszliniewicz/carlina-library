@@ -276,6 +276,9 @@ function wp_die( $message, $status = 500 ) {
 function free_library_get_request_share_token( $request ) {
 	return '';
 }
+function free_library_audio_format_for_version( $version ) {
+	return '';
+}
 function free_library_reader_format_for_version( $version ) {
 	return 'pdf';
 }

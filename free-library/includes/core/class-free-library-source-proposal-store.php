@@ -461,7 +461,7 @@ final class Free_Library_Source_Proposal_Store {
 			$listed  = json_decode( (string) $found[0]['payload'], true );
 			$members = array_values( array_intersect( array_column( $listed['files'] ?? array(), 'object_uuid' ), $members ) );
 		}
-		$wanted = 'merge' === $action ? array( $members ) : array_chunk( $members, 1 );
+		$wanted = 'merge' === $action ? array( $members ) : self::apart( $members, $folder['files'] );
 		$groups = array_filter(
 			$folder['fixed_groups'],
 			static function ( array $group ) use ( $members ): bool {
@@ -469,7 +469,7 @@ final class Free_Library_Source_Proposal_Store {
 			}
 		);
 		$works  = array();
-		foreach ( Free_Library_Source_Work_Grouper::group( $folder['files'], array_merge( $groups, $wanted ), $folder['linked_items'] ) as $work ) {
+		foreach ( Free_Library_Source_Work_Grouper::group( $folder['files'], array_merge( $groups, $wanted ), $folder['linked_items'], $folder['folder'] ) as $work ) {
 			foreach ( $wanted as $index => $group ) {
 				if ( array_intersect( array_column( $work['files'], 'object_uuid' ), $group ) ) {
 					$works[ $index ] = $work;
@@ -534,6 +534,29 @@ final class Free_Library_Source_Proposal_Store {
 			}
 		}
 		return array( 'proposal_ids' => $ids );
+	}
+
+	/**
+	 * The files of a work taken apart: each e-book by itself and the recording as
+	 * one, or each file of a work that is nothing but one recording.
+	 *
+	 * @param list<string>              $members Object uuids in the order the payload lists them.
+	 * @param list<array<string,mixed>> $files   Files of the folder.
+	 * @return list<non-empty-list<string>>
+	 */
+	private static function apart( array $members, array $files ): array {
+		$files      = array_column( $files, null, 'object_uuid' );
+		$recordings = array();
+		$texts      = array();
+		foreach ( $members as $uuid ) {
+			if ( isset( $files[ $uuid ] ) && Free_Library_Source_Recording_Grouper::is_recording( $files[ $uuid ] ) ) {
+				$recordings[ $files[ $uuid ]['format'] ][] = $uuid;
+			} else {
+				$texts[] = array( $uuid );
+			}
+		}
+		$parts = array_merge( $texts, array_values( $recordings ) );
+		return count( $parts ) > 1 ? $parts : array_chunk( $members, 1 );
 	}
 
 	/**
@@ -757,7 +780,8 @@ final class Free_Library_Source_Proposal_Store {
 			if ( hash( 'sha256', $parent ) === $fingerprint ) {
 				$folder = $parent;
 			}
-			if ( 'available' !== $row['observation_state'] || null !== $row['ignore_id'] || isset( $decided[ $id ] ) ) {
+			// A file that an item has already stays, so that one which comes later is known to belong there.
+			if ( 'available' !== $row['observation_state'] || null !== $row['ignore_id'] || ( isset( $decided[ $id ] ) && ! isset( $linked_items[ $row['object_uuid'] ] ) ) ) {
 				continue;
 			}
 			if ( (string) $row['observation_revision'] !== (string) $row['analysed_revision'] || Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION !== (int) $row['analyser_version'] || 'started' === $row['state'] ) {

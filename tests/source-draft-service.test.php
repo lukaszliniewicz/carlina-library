@@ -68,6 +68,18 @@ function free_library_bump_public_cache_version(): void {
 function free_library_normalize_language_code( mixed $code, string $fallback ): string {
 	return is_string( $code ) && '' !== $code ? $code : $fallback;
 }
+function wp_json_encode( mixed $value, int $flags = 0 ): string {
+	return json_encode( $value, $flags );
+}
+/** Names of the tables that the files of a recording are kept in. */
+final class Free_Library_Database {
+	public static function instance(): self {
+		return new self();
+	}
+	public function get_table_name( string $name ): string {
+		return 'wp_free_library_' . $name;
+	}
+}
 function user_can( int $user, string $capability ): bool {
 	return $user > 0 && 'edit_posts' === $capability;
 }
@@ -266,6 +278,7 @@ final class Draft_World {
 		$GLOBALS['draft_bumps'] = 0;
 		$this->review           = new Review_World();
 		$this->db               = $this->review->world->db;
+		$GLOBALS['wpdb']        = $this->db;
 		foreach ( array( 'description TEXT', 'submission_reason TEXT', 'language_code TEXT', 'content_revision INTEGER DEFAULT 1', 'date_modified TEXT', 'thumbnail_path TEXT', 'og_image_path TEXT', 'extra_data TEXT', 'parent_id INTEGER', 'author_id INTEGER', 'visibility TEXT DEFAULT \'public\'', 'is_unlisted INTEGER DEFAULT 0', 'access_level TEXT DEFAULT \'default\'', 'post_to_activity INTEGER DEFAULT 0' ) as $column ) {
 			$this->db->exec( "ALTER TABLE wp_free_library_items ADD COLUMN {$column}" );
 		}
@@ -678,6 +691,87 @@ $world->run( $world->accept( 'Essays' ) );
 $world->run( $world->accept( 'Tale' ) );
 proposal_store_same( array( array( array( 'name' => 'Eda Editor', 'role' => 'editor' ) ), array( 'Peace', 'War' ) ), array( $world->writer->created[0]['authors'], $world->writer->created[0]['tags'] ), 'an editor is credited as one, and the tags are written' );
 proposal_store_same( array( array( array( 'name' => "Ann O'Author" ), array( 'name' => 'Tom Turner', 'role' => 'translator' ) ), false ), array( $world->writer->created[1]['authors'], isset( $world->writer->created[1]['tags'] ) ), 'contributors come after the authors' );
+
+// A folder of audio files becomes one item that shows one version; the others are its parts.
+$track    = static function ( Draft_World $world, int $id, string $name, int $number, array $more = array(), string $folder = 'books/Walk' ): void {
+	$format = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
+	$world->file( $id, "{$folder}/{$name}", 'unused', array( 'format' => $format ), $more + array( 'album' => 'The Long Walk', 'name' => "Chapter {$number}", 'track' => $number, 'duration' => 60.5, 'authors' => array( array( 'name' => 'Ann Author' ) ), 'origins' => array( 'authors' => 'audio' ) ) );
+	$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET full_hash = sample_fingerprint WHERE source_object_id = {$id}" );
+};
+$versions = static fn( Draft_World $world ): array => $world->column( 'SELECT id || " " || original_filename || " " || readiness_status || " " || is_primary FROM wp_free_library_item_versions ORDER BY id' );
+$parts    = static fn( Draft_World $world ): array => $world->column( 'SELECT recording_id || ">" || version_id || " " || title || " " || duration || " " || COALESCE(chapters, "-") FROM wp_free_library_recording_parts ORDER BY recording_id, position' );
+$world    = new Draft_World();
+$track( $world, 1, 'b.opus', 1 );
+$track( $world, 2, 'a.opus', 2, array( 'chapters' => array( array( 'start' => 0.0, 'title' => 'Żółw' ), array( 'start' => 30.0, 'title' => 'Two' ) ) ) );
+$track( $world, 3, 'c.opus', 4 );
+$world->review->scan();
+$id = $world->accept( 'The Long Walk' );
+for ( $after = 0; ; $after++ ) {
+	$world->db->fail_after = $after;
+	$outcome               = $world->run( $id );
+	$world->db->fail_after = -1;
+	if ( 'done' === $outcome['state'] ) {
+		break;
+	}
+	proposal_store_same( array( array( 0, 0, 0, 0 ), array() ), array( $world->written(), $parts( $world ) ), "a failure after write {$after} leaves nothing of a recording" );
+	$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET progress = json_remove(progress, '$.attempts')" );
+}
+proposal_store_same( array( 'audiobook', 'The Long Walk' ), array( $world->writer->created[0]['type_slug'], $world->writer->created[0]['title'] ), 'it is an audiobook' );
+proposal_store_same( array( '1 b.opus ready 1', '2 a.opus part 0', '3 c.opus part 0' ), $versions( $world ), 'the item shows the first file, in the order of the tracks' );
+proposal_store_same( array( '1>1 Chapter 1 60.5 -', '1>2 Chapter 2 60.5 [{"start":0,"title":"Żółw"},{"start":30,"title":"Two"}]', '1>3 Chapter 4 60.5 -' ), $parts( $world ), 'each part has its place, name, length and chapters' );
+proposal_store_same( array( 1, 2, 3 ), $world->reservation( $id )['progress']['version_ids'], 'the record names them all, for taking them back' );
+proposal_store_assert( ! isset( array_column( Free_Library_Origins::$files, 1 )[ count( Free_Library_Origins::$files ) - 1 ]['content_hash'] ), 'no hash is recorded that nobody made' );
+
+// A file that comes later finds its place, and one without a length has none.
+$track( $world, 4, 'd.opus', 3 );
+$track( $world, 5, 'e.opus', 5, array( 'duration' => null ) );
+$world->review->scan();
+$next = $world->accept( 'The Long Walk' );
+$world->run( $next );
+proposal_store_same( array( 'applied', array( 4 ) ), array( $world->reservation( $next )['state'], $world->reservation( $next )['progress']['version_ids'] ), 'the later file is added to the item' );
+proposal_store_same( array( '1>1', '1>2', '1>4', '1>3' ), array_map( static fn( string $row ): string => strtok( $row, ' ' ), $parts( $world ) ), 'between the others' );
+proposal_store_same( array( '1 b.opus ready 1', '4 d.opus part 0' ), array_values( array_intersect( array( '1 b.opus ready 1', '4 d.opus part 0' ), $versions( $world ) ) ), 'the item shows the version it had' );
+
+// A file that could not be read lately, and one that an editor renamed, keep what is known of them when another comes.
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET state = 'failed', format = NULL, metadata = NULL WHERE source_object_id = 2" );
+$world->db->exec( "UPDATE wp_free_library_item_versions SET original_filename = 'Walk, all of it.opus' WHERE id = 1" );
+$track( $world, 6, 'f.opus', 6 );
+$world->review->scan();
+$world->run( $world->accept( 'The Long Walk' ) );
+proposal_store_same( array( '1>2 Chapter 2 60.5 [{"start":0,"title":"Żółw"},{"start":30,"title":"Two"}]', '1>1 Chapter 1 60.5 -', '1>3 Chapter 4 60.5 -', '1>4 Chapter 3 60.5 -', '1>5 Chapter 6 60.5 -' ), $parts( $world ), 'none of the files is lost, and the recording is the one it was' );
+proposal_store_same( array( '1 Walk, all of it.opus ready 1' ), array_values( preg_grep( '/ ready /', $versions( $world ) ) ), 'the item shows one version still' );
+
+// A Library that has done away with the type keeps it as a book.
+$world = new Draft_World();
+$world->db->exec( 'DELETE FROM wp_free_library_terms' );
+$track( $world, 1, 'b.opus', 1 );
+$world->review->scan();
+$world->run( $world->accept( 'The Long Walk' ) );
+proposal_store_same( 'book', $world->writer->created[0]['type_slug'], 'a type that is gone is not asked for' );
+
+// An e-book beside a recording of one file: both are shown, and the length is kept.
+$world = new Draft_World();
+$world->file( 1, 'books/Walk/book.epub', 'The Long Walk' );
+$track( $world, 2, 'walk.m4b', 1, array( 'name' => 'The Long Walk' ) );
+$world->review->scan();
+$world->run( $world->accept( 'The Long Walk' ) );
+proposal_store_same( array( array( '1 book.epub ready 1', '2 walk.m4b ready 0' ), array( '2>2 The Long Walk 60.5 -' ), 'book' ), array( $versions( $world ), $parts( $world ), $world->writer->created[0]['type_slug'] ), 'a book that one can read and hear' );
+
+// A recording whose source was removed takes its files again, each by its name.
+$world = new Draft_World();
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, language_code, content_revision) VALUES (50, 'Held', 'publish', 'de', 4)" );
+foreach ( array( 5 => array( 'b.opus', 'ready' ), 6 => array( 'a.opus', 'part' ), 7 => array( 'gone.opus', 'part' ) ) as $version => list( $name, $state ) ) {
+	$world->db->exec( "INSERT INTO wp_free_library_item_versions (id, item_id, file_type, source_type, source_value, source_hash, original_filename, version_role, is_primary, readiness_status) VALUES ({$version}, 50, 'opus', 'source_object', 'old {$version}', 'hash {$version}', '{$name}', 'main', 0, '{$state}')" );
+	$world->db->exec( "INSERT INTO wp_free_library_recording_parts (recording_id, version_id, position, duration, title) VALUES (5, {$version}, {$version}, 1, 'old')" );
+}
+$track( $world, 1, 'b.opus', 1 );
+$track( $world, 2, 'a.opus', 2 );
+$track( $world, 3, 'new.opus', 3 );
+$world->review->scan();
+$id = $world->accept( 'The Long Walk', 'attach', 50 );
+$world->run( $id );
+proposal_store_same( array( array( 5, 6 ), array( 8 ) ), array( array_column( $world->reservation( $id )['progress']['taken'], 'id' ), $world->reservation( $id )['progress']['version_ids'] ), 'the files take their old places; another is added and not put in the place of a part' );
+proposal_store_same( array( '5>5 Chapter 1 60.5 -', '5>6 Chapter 2 60.5 -', '5>8 Chapter 3 60.5 -' ), $parts( $world ), 'the recording is the same and has the files that are there' );
 
 // Attaching adds versions and changes nothing else.
 $world = new Draft_World();

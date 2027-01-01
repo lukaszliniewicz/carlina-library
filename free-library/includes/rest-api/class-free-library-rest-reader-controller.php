@@ -13,6 +13,7 @@ require_once dirname( __DIR__ ) . '/services/class-free-library-stored-file.php'
 require_once dirname( __DIR__ ) . '/services/class-free-library-audio-chapters.php';
 require_once dirname( __DIR__ ) . '/services/class-free-library-audio-signature.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-recording-parts.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-document-files.php';
 
 /** Authorized reader metadata and file-delivery endpoints. */
@@ -97,9 +98,15 @@ class Free_Library_REST_Reader_Controller {
 					'callback'            => array( $this, 'stream_reader_asset' ),
 					'permission_callback' => '__return_true',
 					'args'                => array(
-						'id' => array(
+						'id'   => array(
 							'description' => __( 'The file version to stream.', 'free-library' ),
 							'type'        => 'integer',
+						),
+						'part' => array(
+							'description' => __( 'Which file of a recording that has several, from 1.', 'free-library' ),
+							'type'        => 'integer',
+							'minimum'     => 1,
+							'maximum'     => Free_Library_Recording_Parts::MAX_PARTS,
 						),
 					),
 				),
@@ -212,8 +219,15 @@ class Free_Library_REST_Reader_Controller {
 
 		$audio = array();
 		if ( 'audio' === $format ) {
-			$chapters       = new Free_Library_Audio_Chapters( fn( object $version ) => ( new Free_Library_Stored_File( true, $this->linked_files ) )->open( $version ) );
-			$audio['audio'] = $chapters->read( $record['version'], (string) $version_data['content_key'] ) + array( 'cover' => $this->cover_of( $item_data ) );
+			$parts = Free_Library_Recording_Parts::of( (int) $record['version']->id );
+			if ( null === $parts ) {
+				return new WP_Error( 'db_error', __( 'The reader version could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
+			}
+			// Several files were measured when they were added. One file says it itself.
+			$timeline       = count( $parts ) > 1
+				? Free_Library_Recording_Parts::timeline( $parts )
+				: ( new Free_Library_Audio_Chapters( fn( object $version ) => ( new Free_Library_Stored_File( true, $this->linked_files ) )->open( $version ) ) )->read( $record['version'], (string) $version_data['content_key'] ) + array( 'parts' => array() );
+			$audio['audio'] = $timeline + array( 'cover' => $this->cover_of( $item_data ) );
 		}
 
 		$response = new WP_REST_Response(
@@ -290,8 +304,16 @@ class Free_Library_REST_Reader_Controller {
 			return $exact_permission;
 		}
 
+		// Whoever may hear the recording may hear each of its files.
 		$version = $record['version'];
-		$format  = $this->get_delivery_format( $version );
+		$part    = $request->get_param( 'part' );
+		if ( null !== $part ) {
+			$version = Free_Library_Recording_Parts::version_at( $version, (int) $part );
+			if ( null === $version ) {
+				return $this->version_not_found();
+			}
+		}
+		$format = $this->get_delivery_format( $version );
 		if ( empty( $format ) ) {
 			return new WP_Error( 'unsupported_reader_format', __( 'This file type is not supported by the in-app reader.', 'free-library' ), array( 'status' => 415 ) );
 		}

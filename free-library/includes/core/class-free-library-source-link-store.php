@@ -569,6 +569,9 @@ final class Free_Library_Source_Link_Store {
 			if ( ! $this->update_link( $tables, $current, $next ) ) {
 				return $this->abort( 'revision_conflict', 'conflict' );
 			}
+			if ( 'accepted_change' === $transition['event_kind'] && ! $this->measure( $tables, $next ) ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
+			}
 			$event = $this->event_record( $transition['event_kind'], $next, $transition['from_object_id'], $transition['to_object_id'], $transition['evidence'], $command['reason_code'] ?? null, $command['scan_id'] ?? null, $command['actor'] );
 			if ( null === $event || ! $this->insert_event( $tables, $current['id'], $event, $timestamp ) ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
@@ -783,11 +786,13 @@ final class Free_Library_Source_Link_Store {
 	 */
 	private function tables(): ?array {
 		return 1 === preg_match( '/^[A-Za-z0-9_]+$/D', $this->table_prefix ) ? array(
-			'objects' => $this->table_prefix . 'source_objects',
-			'sources' => $this->table_prefix . 'catalogue_sources',
-			'links'   => $this->table_prefix . 'source_links',
-			'events'  => $this->table_prefix . 'source_link_events',
-			'items'   => $this->table_prefix . 'items',
+			'objects'  => $this->table_prefix . 'source_objects',
+			'analyses' => $this->table_prefix . 'source_object_analyses',
+			'sources'  => $this->table_prefix . 'catalogue_sources',
+			'links'    => $this->table_prefix . 'source_links',
+			'events'   => $this->table_prefix . 'source_link_events',
+			'items'    => $this->table_prefix . 'items',
+			'parts'    => $this->table_prefix . 'recording_parts',
 		) : null;
 	}
 
@@ -1292,13 +1297,48 @@ final class Free_Library_Source_Link_Store {
 		if ( $observed['size_bytes'] !== $accepted['size_bytes'] ) {
 			return false;
 		}
-		if ( null !== $accepted['full_hash'] ) {
+		if ( ! self::by_samples( $accepted ) ) {
 			return $observed['full_hash'] === $accepted['full_hash'];
 		}
 		if ( null !== $accepted['sample_fingerprint'] ) {
 			return $observed['sample_fingerprint'] === $accepted['sample_fingerprint'];
 		}
 		return false;
+	}
+
+	/**
+	 * Whether content is known by its samples only: nobody read the whole file, or it is a
+	 * recording, whose samples stand in the place of a full hash (ADR-0238).
+	 *
+	 * @param array<string,mixed> $evidence Normalized evidence.
+	 */
+	public static function by_samples( array $evidence ): bool {
+		return null === $evidence['full_hash'] || $evidence['full_hash'] === $evidence['sample_fingerprint'];
+	}
+
+	/**
+	 * Measure a recording anew whose other content was accepted, from what analysis found in it.
+	 *
+	 * @param array<string,string> $tables Validated table names.
+	 * @param array<string,mixed>  $link   Link as it is now.
+	 * @return bool False when it could not be written. A file that is no recording is left alone.
+	 */
+	private function measure( array $tables, array $link ): bool {
+		$found = $this->row(
+			"SELECT a.metadata FROM {$tables['parts']} p INNER JOIN {$tables['analyses']} a ON a.source_object_id = %d WHERE p.version_id = %d LIMIT 1",
+			array( $link['source_object_id'], $link['item_version_id'] )
+		);
+		if ( false === $found ) {
+			return false;
+		}
+		$metadata = json_decode( (string) ( $found['metadata'] ?? '' ), true );
+		if ( ! is_numeric( $metadata['duration'] ?? null ) ) {
+			return true;
+		}
+		return $this->execute(
+			"UPDATE {$tables['parts']} SET duration = %s, chapters = NULLIF(%s, '') WHERE version_id = %d",
+			array( number_format( (float) $metadata['duration'], 3, '.', '' ), empty( $metadata['chapters'] ) ? '' : (string) json_encode( $metadata['chapters'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), $link['item_version_id'] )
+		);
 	}
 
 	/**

@@ -194,6 +194,18 @@ test('a card offers a translated document from its trimmed row', async () => {
     expect(await render(<ItemCard item={card} {...props} />, true)).toEqual(expected);
 }, 60000);
 
+test('a book read aloud in several files is there to be heard, not fetched', async () => {
+    mockSettings = { ...base, is_logged_in: true, user_id: 3 };
+    window.freeLibrarySettings = mockSettings;
+    const card = cardItems.find((item) => item.id === 109);
+    if (!card) throw new Error('The fixtures hold book 109.');
+    for (const open of [false, true]) {
+        const html = await render(<ItemCard item={card} viewMode="default" catalogueCard />, open);
+        expect(html).toContain('/listen/409"');
+        expect(html).not.toContain('Downloads');
+    }
+}, 60000);
+
 // The server preloads the strip for a signed-out first view only, as the strip reads it.
 test('the highlight strip renders trimmed preloads like full ones', async () => {
     mockSettings = { ...base };

@@ -26640,3 +26640,72 @@ msgstr "इस पृष्ठ पर हाइलाइट करने के 
 #: src/components/reader/ReaderView.tsx:1364
 msgid "Click the middle of the page to hide or show the controls."
 msgstr "नियंत्रण छिपाने या दिखाने के लिए पेज के बीच में क्लिक करें।"
+
+#: free-library/includes/free-library-first-paint.php:301
+#: src/utils/contributorRoles.ts:12
+msgid "Narrator"
+msgstr "वाचक"
+
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:155
+msgid "This recording consists of several files. It can be heard, but not downloaded."
+msgstr "इस रिकॉर्डिंग में कई फ़ाइलें हैं। इसे सुना जा सकता है, लेकिन डाउनलोड नहीं किया जा सकता।"
+
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:106
+msgid "Which file of a recording that has several, from 1."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-network-search-provider.php:294
+#: src/components/manage/sources/ProposalEdit.tsx:251
+#: src/utils/typeLabels.ts:37
+msgid "Audiobook"
+msgstr "ऑडियोबुक"
+
+#. translators: 1: hours, 2: minutes. The length of a recording.
+#: src/components/listen/listeningTime.ts:59
+#, js-format
+msgid "%1$d h %2$d min"
+msgstr "%1$d घंटे %2$d मिनट"
+
+#. translators: %d: minutes. The length of a recording.
+#: src/components/listen/listeningTime.ts:65
+#, js-format
+msgid "%d min"
+msgstr "%d मिनट"
+
+#: src/components/listen/Player.tsx:225
+msgid "This part of the recording cannot be played here. You can go on with another chapter."
+msgstr "रिकॉर्डिंग का यह भाग यहाँ नहीं चलाया जा सकता। आप किसी दूसरे अध्याय से आगे सुन सकते हैं।"
+
+#: src/components/listen/Player.tsx:244
+msgid "Place in the whole recording"
+msgstr "पूरी रिकॉर्डिंग में स्थिति"
+
+#. translators: %s: a time in the recording, such as 1:04:05.
+#: src/components/listen/Player.tsx:278
+#, js-format
+msgid "Back to %s"
+msgstr "%s पर वापस जाएँ"
+
+#. translators: 1: number of files, 2: file format such as MP3.
+#: src/components/manage/sources/proposalWords.tsx:53
+#, js-format
+msgid "%1$s %2$s file"
+msgid_plural "%1$s %2$s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: names of one or more people who read an audiobook aloud.
+#: src/components/manage/sources/proposalWords.tsx:96
+#, js-format
+msgid "Read by %s"
+msgstr ""
+
+#. translators: %s: names of files, such as "01.mp3, 02.mp3 …".
+#: src/components/manage/sources/proposalWords.tsx:404
+#, js-format
+msgid "Left out, because the Library cannot play them: %s"
+msgstr ""
+
+#: src/utils/typeLabels.ts:91
+msgid "Audiobooks"
+msgstr "ऑडियोबुक"

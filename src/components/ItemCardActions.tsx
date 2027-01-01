@@ -3,6 +3,7 @@ import { catalogueReturnPath } from '../utils/catalogueNavigation';
 import { isItemPath, itemPath } from '../utils/itemPath';
 import { __, sprintf } from '@wordpress/i18n';
 import { useState, useEffect, useRef, useCallback, useId, useMemo } from '@wordpress/element';
+import { Headphones } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import ShareModal from './modals/ShareModal';
@@ -24,6 +25,7 @@ import { useBookmarkState } from '../hooks/useBookmarkState';
 import { useCatalogueItemDeletion } from '../hooks/useCatalogueItemDeletion';
 import { useCopyFeedback } from '../hooks/useCopyFeedback';
 import { readItemManagement } from './item-view/itemManagement';
+import { selectRecording } from './item-view/itemReadPanel';
 import {
     readItemActionPresentation,
     readItemActionState,
@@ -272,6 +274,11 @@ const CurrentItemCardActions = ({
         !canAccessFiles &&
         (files.length > 0 || contentSummary?.downloadable),
     );
+    const recording = selectRecording(media.listenable, '');
+    const listenPath =
+        recording && showDownloads && !isRecommendation && canAccessFiles
+            ? withShareTokenFragment(`/listen/${recording.id}`, shareToken)
+            : '';
     const hasWatchItem = !isRecommendation && media.watchable;
     const canWatchItem = hasWatchItem && canAccessFiles;
     const requiresWatchLogin = Boolean(
@@ -461,6 +468,23 @@ const CurrentItemCardActions = ({
                                             ),
                                         })
                                     ))}
+                                {listenPath &&
+                                    renderRoutedAction({
+                                        to: listenPath,
+                                        href: getLibraryAbsolutePath(listenPath),
+                                        className:
+                                            'w-full text-start px-4 py-2 hover:fl-bg-sunken fl-text-link flex items-center justify-start',
+                                        onClick: (e) => {
+                                            e.stopPropagation();
+                                            setMenuOpen(false);
+                                        },
+                                        children: (
+                                            <>
+                                                <Icon name={Headphones} className="me-2 text-sm" />
+                                                {__('Listen', 'free-library')}
+                                            </>
+                                        ),
+                                    })}
                                 {requiresReadLogin && loginToReadUrl && (
                                     <a
                                         href={loginToReadUrl}
@@ -547,6 +571,7 @@ const CurrentItemCardActions = ({
                                         ),
                                     })}
                                 {(canReadItem ||
+                                    listenPath ||
                                     canWatchItem ||
                                     (!isRecommendation &&
                                         showDownloads &&
@@ -813,6 +838,19 @@ const CurrentItemCardActions = ({
                             ),
                         })
                     ))}
+
+                {listenPath &&
+                    renderRoutedAction({
+                        to: listenPath,
+                        href: getLibraryAbsolutePath(listenPath),
+                        className: `${mainBtnClasses} fl-bg-surface fl-text-text border fl-border-border hover:fl-bg-sunken`,
+                        children: (
+                            <>
+                                <Icon name={Headphones} className="me-2" />{' '}
+                                {__('Listen', 'free-library')}
+                            </>
+                        ),
+                    })}
 
                 {requiresReadLogin && loginToReadUrl && (
                     <a

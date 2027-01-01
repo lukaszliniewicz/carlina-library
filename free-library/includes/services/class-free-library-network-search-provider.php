@@ -290,6 +290,8 @@ final class Free_Library_Network_Search_Provider extends IARF_Search_Provider_Ba
 				return __( 'Documentary', 'free-library' );
 			case 'film':
 				return __( 'Film', 'free-library' );
+			case 'audiobook':
+				return __( 'Audiobook', 'free-library' );
 			case 'podcast':
 				return __( 'Podcast', 'free-library' );
 			case 'periodical':

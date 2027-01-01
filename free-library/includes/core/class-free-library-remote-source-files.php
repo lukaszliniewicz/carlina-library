@@ -212,18 +212,9 @@ final class Free_Library_Remote_Source_Files implements Free_Library_Source_File
 				return $read;
 			}
 		}
-		$stat = $this->client->stat_file( $locator );
-		if ( 'ok' !== $stat['state'] ) {
-			return $this->failed_read( $stat['state'] );
-		}
-		$entry = $stat['entry'];
-		if ( $entry['is_folder'] || $size !== $entry['size'] || self::fingerprint( $entry ) !== $fingerprint ) {
-			return array( 'state' => 'changed' );
-		}
-		// Without a strong ETag the ranges of a file cannot be told to be of one version.
-		$etag = $entry['etag'];
-		if ( null === $etag || ! str_starts_with( $etag, '"' ) ) {
-			return array( 'state' => 'read_failed' );
+		$etag = $this->observed_etag( $locator, $size, $fingerprint );
+		if ( is_array( $etag ) ) {
+			return $etag;
 		}
 		if ( $size <= self::MAX_FETCH_BYTES ) {
 			$read = $this->fetch( $locator, $size, $etag, $fingerprint, $hash );
@@ -232,6 +223,53 @@ final class Free_Library_Remote_Source_Files implements Free_Library_Source_File
 			}
 		}
 		return $this->sampled( $locator, $size, $etag );
+	}
+
+	/**
+	 * Look into one observed file with a few short requests.
+	 *
+	 * @param string   $locator     File.
+	 * @param int      $size        Observed size in bytes.
+	 * @param string   $fingerprint Observed fingerprint.
+	 * @param callable $look        Reads more of it.
+	 */
+	public function glance( string $locator, int $size, string $fingerprint, callable $look ): array {
+		$this->release();
+		$state = 'ok';
+		$etag  = null;
+		// As in read(): the first bytes come with their ETag.
+		$first = 0 < $size ? $this->piece( $locator, 0, min( $size, Free_Library_Source_File_Reader::SAMPLE_BYTES ), $etag, $state ) : null;
+		if ( null === $first || null === $etag || self::fingerprint( array( 'etag' => $etag ) ) !== $fingerprint ) {
+			$first = null;
+			$etag  = $this->observed_etag( $locator, $size, $fingerprint );
+			if ( is_array( $etag ) ) {
+				return $etag;
+			}
+		}
+		$read_at = function ( int $offset, int $length ) use ( $locator, $etag, $first, &$state ): ?string {
+			if ( null !== $first && 0 === $offset && strlen( $first ) === $length ) {
+				return $first;
+			}
+			// After a refusal the rest is not asked for: it cannot make the answer whole.
+			return 'ok' === $state ? $this->piece( $locator, $offset, $length, $etag, $state ) : null;
+		};
+		$reached = static function () use ( &$state ): string {
+			return $state;
+		};
+		$state   = 'ok';
+		$sample  = Free_Library_Source_File_Reader::sample( $read_at, $size );
+		$found   = null === $sample ? null : $look( $sample['pieces'], $read_at );
+		// The state is that of the last request, those that the caller made among them.
+		if ( null === $sample || 'ok' !== $reached() ) {
+			return $this->failed_read( $state );
+		}
+		return array(
+			'state'              => 'ok',
+			'head'               => $sample['head'],
+			'size'               => $size,
+			'sample_fingerprint' => $sample['fingerprint'],
+			'found'              => $found,
+		);
 	}
 
 	/**
@@ -302,6 +340,59 @@ final class Free_Library_Remote_Source_Files implements Free_Library_Source_File
 		}
 		// A file is only gone from a folder that answers.
 		return array( 'state' => 'not_found' === $state && 'ready' === $this->folder_answer() ? 'vanished' : 'unreachable' );
+	}
+
+	/**
+	 * Ask the server for the ETag of a file, if it still is the observed one.
+	 *
+	 * @param string $locator     File.
+	 * @param int    $size        Observed size in bytes.
+	 * @param string $fingerprint Observed fingerprint.
+	 * @return string|array{state:'vanished'|'changed'|'read_failed'|'unreachable'} A strong ETag, or why there is none.
+	 */
+	private function observed_etag( string $locator, int $size, string $fingerprint ) {
+		$stat = $this->client->stat_file( $locator );
+		if ( 'ok' !== $stat['state'] ) {
+			return $this->failed_read( $stat['state'] );
+		}
+		$entry = $stat['entry'];
+		if ( $entry['is_folder'] || $size !== $entry['size'] || self::fingerprint( $entry ) !== $fingerprint ) {
+			return array( 'state' => 'changed' );
+		}
+		// Without a strong ETag the ranges of a file cannot be told to be of one version.
+		return null === $entry['etag'] || ! str_starts_with( $entry['etag'], '"' ) ? array( 'state' => 'read_failed' ) : $entry['etag'];
+	}
+
+	/**
+	 * A short range of one version of a file.
+	 *
+	 * @param string      $locator File.
+	 * @param int         $offset  First byte.
+	 * @param int         $length  Number of bytes.
+	 * @param string|null $etag    Strong ETag of that version; when null, set to the one that came.
+	 * @param string      $state   Set to the state of the client.
+	 * @return string|null Exactly the bytes, or null.
+	 */
+	private function piece( string $locator, int $offset, int $length, ?string &$etag, string &$state ): ?string {
+		if ( 0 === $length ) {
+			return '';
+		}
+		$bytes = '';
+		$got   = $this->client->read_range(
+			$locator,
+			$offset,
+			$length,
+			$etag,
+			static function ( string $piece ) use ( &$bytes ): void {
+				$bytes .= $piece;
+			}
+		);
+		$state = 'ok' === $got['state'] && strlen( $bytes ) !== $length ? 'unreachable' : $got['state'];
+		if ( 'ok' !== $state ) {
+			return null;
+		}
+		$etag ??= $got['etag'] ?? null;
+		return $bytes;
 	}
 
 	/**
@@ -398,21 +489,7 @@ final class Free_Library_Remote_Source_Files implements Free_Library_Source_File
 		$state  = 'unreachable';
 		$sample = Free_Library_Source_File_Reader::sample(
 			function ( int $offset, int $length ) use ( $locator, $etag, &$state ): ?string {
-				if ( 0 === $length ) {
-					return '';
-				}
-				$bytes = '';
-				$got   = $this->client->read_range(
-					$locator,
-					$offset,
-					$length,
-					$etag,
-					static function ( string $piece ) use ( &$bytes ): void {
-						$bytes .= $piece;
-					}
-				);
-				$state = $got['state'];
-				return 'ok' === $state ? $bytes : null;
+				return $this->piece( $locator, $offset, $length, $etag, $state );
 			},
 			$size
 		);

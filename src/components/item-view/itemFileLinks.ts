@@ -22,6 +22,8 @@ interface ItemFileLink {
     readonly readerFormat: ReadableLibraryFormat | '';
     /** Opens in the Library's player. An encrypted file cannot be played from the middle. */
     readonly listenable: boolean;
+    /** How long a recording is, in seconds, and how many files it has; null where nobody measured it. */
+    readonly recording: { readonly files: number; readonly seconds: number } | null;
     readonly machine: MadeByMachine | null;
 }
 interface ItemFileLinks {
@@ -35,6 +37,10 @@ const identity = (value: unknown): number => {
     const id = typeof value === 'string' && /^[1-9]\d*$/.test(value) ? Number(value) : value;
     return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : invalid();
 };
+const readMeasure = (value: unknown): ItemFileLink['recording'] =>
+    record(value) && typeof value.files === 'number' && typeof value.duration === 'number'
+        ? { files: value.files, seconds: value.duration }
+        : null;
 const optionalText = (value: unknown): string =>
     value === null || value === undefined ? '' : typeof value === 'string' ? value : invalid();
 const sources = new Set([
@@ -142,6 +148,7 @@ export function readItemFileLinks(
                         isListenableFormat(format) &&
                         row.is_encrypted !== true &&
                         Number(row.is_encrypted ?? 0) !== 1,
+                    recording: readMeasure(row.recording),
                     machine: readMadeByMachine(row.edition),
                 });
             }
@@ -151,3 +158,7 @@ export function readItemFileLinks(
         return { files: [], unavailable: true };
     }
 }
+
+/** Whether a recording lies in several files, none of which is the whole. */
+export const isInFiles = (file: Pick<ItemFileLink, 'recording'>): boolean =>
+    (file.recording?.files ?? 1) > 1;

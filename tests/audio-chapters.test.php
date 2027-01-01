@@ -303,6 +303,14 @@ foreach ( array( 3, 4 ) as $version ) {
 	check( $file->asked < 100000, "and not read: {$file->asked} bytes." );
 }
 
+// A piece cut from a longer file keeps the length of the whole in its tag. What sounds decides.
+$frames = str_repeat( "\xff\xfb\x90\x00" . str_repeat( "\0", 413 ), 1000 );
+foreach ( array( '600000' => false, '26500' => true, '0' => false ) as $stated => $holds ) {
+	$found = heard( Test_File::of( id3( 4, frame( 4, 'TLEN', "\0" . $stated ) ) . $frames ), 'mp3' );
+	check( $holds ? 26.5 === $found['duration'] : abs( $found['duration'] - 26.1 ) < 0.1, "A tag that says {$stated} ms: " . json_encode( $found ) );
+}
+check( round( 1000 * 1152 / 44100, 3 ) === heard( Test_File::of( id3( 4, frame( 4, 'TLEN', "\0" . '27000' ) ) . xing( 1000 ) ), 'mp3' )['duration'], 'Frames that were counted come first.' );
+
 // Extended headers, both ways of counting them.
 $frames = chap( 3, 0, tit2( 3, 3, 'Extended' ) );
 check( array( 'Extended' ) === titles( heard( Test_File::of( id3( 3, pack( 'N', 6 ) . str_repeat( "\0", 6 ) . $frames, 0x40 ) ), 'mp3' ) ), 'A 2.3 extended header.' );
@@ -353,7 +361,7 @@ $first  = heard( Test_File::of( $good ), 'm4b', 'same' );
 $second = Test_File::of( $good );
 check( $first === heard( $second, 'm4b', 'same' ) && 0 === $second->reads, 'The same bytes are read once.' );
 check( $first !== heard( Test_File::of( FTYP ), 'm4b', 'changed' ), 'Other bytes are read anew.' );
-foreach ( array( 'ogg', 'oga', 'opus', 'wav', 'flac' ) as $type ) {
+foreach ( array( 'wav', 'flac' ) as $type ) {
 	$file = Test_File::of( $good );
 	check( $none === heard( $file, $type ) && 0 === $file->reads, "{$type}: nothing is read." );
 }
@@ -371,6 +379,11 @@ foreach ( array( 'its chapter list', 'its chapter track' ) as $from ) {
 	$found = heard( new Free_Library_Open_Handle( $handle, strlen( $content ) ) );
 	check( array( 'Opening', 'Second, część druga', 'Close' ) === titles( $found ) && array( 0.0, 1.0, 2.5 ) === starts( $found ), "ffmpeg's file, from {$from}: " . json_encode( $found ) );
 	check( abs( $found['duration'] - 4 ) < 0.2, 'Its duration: ' . $found['duration'] );
+}
+
+foreach ( array( 'mp3', 'opus' ) as $type ) {
+	$found = heard( Test_File::of( (string) file_get_contents( __DIR__ . "/fixtures/audio/tagged.{$type}" ) ), $type );
+	check( array( 'One', 'Część druga' ) === titles( $found ) && abs( $found['duration'] - 3 ) < 0.2, "The chapters that ffmpeg wrote into the {$type}: " . json_encode( $found ) );
 }
 
 echo "Audio chapters: {$assertions} checks passed.\n";

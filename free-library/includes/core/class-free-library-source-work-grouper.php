@@ -14,6 +14,7 @@ foreach (
 		'Free_Library_Bibliographic_Identifiers' => __DIR__ . '/class-free-library-bibliographic-identifiers.php',
 		'Free_Library_Title_Text'                => __DIR__ . '/class-free-library-title-text.php',
 		'Free_Library_Person_Name'               => __DIR__ . '/class-free-library-person-name.php',
+		'Free_Library_Source_Recording_Grouper'  => __DIR__ . '/class-free-library-source-recording-grouper.php',
 	) as $free_library_class => $free_library_file
 ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
@@ -29,7 +30,7 @@ unset( $free_library_class, $free_library_file );
  */
 final class Free_Library_Source_Work_Grouper {
 	/** Formats a work is made of. */
-	const BOOK_FORMATS = array( 'epub', 'pdf', 'djvu', 'mobi', 'azw3', 'cbz', 'cbr', 'fb2' );
+	const BOOK_FORMATS = array( 'epub', 'pdf', 'djvu', 'mobi', 'azw3', 'cbz', 'cbr', 'fb2', 'mp3', 'm4a', 'm4b', 'ogg', 'opus' );
 	/** Most ISBNs kept for one work. */
 	const MAX_ISBNS = 10;
 	/** What the name of a publisher holds, as a pattern: without it, what follows a hyphen may be part of the title, as in "Austria-Hungary". */
@@ -43,9 +44,10 @@ final class Free_Library_Source_Work_Grouper {
 	 * @param list<array<string,mixed>> $files        Each with object_uuid, name, state, reason_code, format, size_bytes and metadata.
 	 * @param array<int,string[]>       $fixed_groups Object uuids that a person arranged together.
 	 * @param array<string,int>         $linked_items Item id of each file that already belongs to an item.
+	 * @param string                    $folder       Path of the folder, whose name a recording of several files goes by.
 	 * @return list<array<string,mixed>> Works, ordered by the name of their first file.
 	 */
-	public static function group( array $files, array $fixed_groups, array $linked_items ): array {
+	public static function group( array $files, array $fixed_groups, array $linked_items, string $folder = '' ): array {
 		usort( $files, array( self::class, 'by_name' ) );
 		$works = self::fixed_works( $files, $fixed_groups );
 		$taken = array();
@@ -55,27 +57,30 @@ final class Free_Library_Source_Work_Grouper {
 			}
 		}
 		$books  = array();
+		$audio  = array();
 		$opfs   = array();
 		$images = array();
 		foreach ( $files as $file ) {
 			if ( isset( $taken[ $file['object_uuid'] ] ) ) {
 				continue;
 			}
-			if ( in_array( $file['format'], self::BOOK_FORMATS, true ) ) {
+			if ( Free_Library_Source_Recording_Grouper::is_recording( $file ) ) {
+				$audio[] = $file;
+			} elseif ( in_array( $file['format'], self::BOOK_FORMATS, true ) ) {
 				$books[] = $file;
-			} elseif ( 'opf' === $file['format'] ) {
+			} elseif ( self::describes( $file ) ) {
 				$opfs[] = $file;
 			} elseif ( 'image' === $file['format'] ) {
 				$images[] = $file;
 			}
 		}
-		$works = array_merge( $works, self::works_by_stem( $books ) );
+		$works = array_merge( $works, self::with_recordings( self::works_by_stem( $books ), Free_Library_Source_Recording_Grouper::books( $audio ) ) );
 		$works = self::attach_opfs( $works, $opfs );
 		$works = self::attach_covers( $works, $images );
 
 		$results = array();
 		foreach ( $works as $work ) {
-			foreach ( self::describe( $work, $linked_items ) as $result ) {
+			foreach ( self::describe( $work, $linked_items, $folder ) as $result ) {
 				$results[] = $result;
 			}
 		}
@@ -120,15 +125,17 @@ final class Free_Library_Source_Work_Grouper {
 				}
 				if ( in_array( $file['format'], self::BOOK_FORMATS, true ) ) {
 					$work['books'][] = $file;
-				} elseif ( 'opf' === $file['format'] && null !== $file['metadata'] ) {
+				} elseif ( self::describes( $file ) && null !== $file['metadata'] ) {
 					$work['opfs'][] = $file;
 				} elseif ( 'image' === $file['format'] ) {
 					$work['images'][] = $file;
 				}
 			}
 			if ( $work['books'] ) {
-				$works[] = $work;
-				$taken  += $wanted;
+				list( $texts, $audio ) = self::kinds( $work['books'] );
+				$work['books']         = array_merge( $texts, Free_Library_Source_Recording_Grouper::titled( Free_Library_Source_Recording_Grouper::in_order( $audio ) ) );
+				$works[]               = $work;
+				$taken                += $wanted;
 			}
 		}
 		return $works;
@@ -165,6 +172,51 @@ final class Free_Library_Source_Work_Grouper {
 	}
 
 	/**
+	 * Whether a file describes a book and is none: an OPF, or the details that an audiobook program keeps.
+	 *
+	 * @param array<string,mixed> $file File.
+	 */
+	private static function describes( array $file ): bool {
+		return 'opf' === $file['format'] || ( Free_Library_Source_Recording_Metadata::DETAILS_FORMAT === $file['format'] && array() !== ( $file['metadata'] ?? array() ) );
+	}
+
+	/**
+	 * The e-books and the recordings among some files.
+	 *
+	 * @param list<array<string,mixed>> $files Files of works.
+	 * @return array{0:list<array<string,mixed>>,1:list<array<string,mixed>>}
+	 */
+	private static function kinds( array $files ): array {
+		$is_recording = array( Free_Library_Source_Recording_Grouper::class, 'is_recording' );
+		$audio        = array_values( array_filter( $files, $is_recording ) );
+		return array( array_values( array_filter( $files, static fn( array $file ): bool => ! $is_recording( $file ) ) ), $audio );
+	}
+
+	/**
+	 * Add the recorded books of a folder: to the e-book of the same name, or to the only one there, or else as works.
+	 *
+	 * @param list<array<string,mixed>>       $works      Works of e-books.
+	 * @param list<list<array<string,mixed>>> $recordings Files of each recorded book.
+	 * @return list<array<string,mixed>>
+	 */
+	private static function with_recordings( array $works, array $recordings ): array {
+		$stems = self::stem_index( $works );
+		$alone = 1 === count( $works ) && 1 === count( $recordings );
+		$added = array();
+		foreach ( $recordings as $files ) {
+			$same = 1 === count( $files ) ? $stems[ self::stem_key( $files[0] ) ] ?? array() : array();
+			$to   = 1 === count( $same ) ? $same[0] : ( $alone ? 0 : null );
+			if ( null === $to || isset( $added[ $to ] ) || self::have_different_titles( $works[ $to ]['books'][0], $files[0] ) ) {
+				$works[] = self::work( $files, false );
+				continue;
+			}
+			$works[ $to ]['books'] = array_merge( $works[ $to ]['books'], $files );
+			$added[ $to ]          = true;
+		}
+		return $works;
+	}
+
+	/**
 	 * Check that a book brings a new format and contradicts none of the others.
 	 *
 	 * @param array<string,mixed>       $book    File.
@@ -193,9 +245,16 @@ final class Free_Library_Source_Work_Grouper {
 	private static function are_different_books( array $first, array $second ): bool {
 		$ids       = self::identifiers( $first );
 		$other_ids = self::identifiers( $second );
-		if ( ! $ids || ! $other_ids || array_intersect( $ids, $other_ids ) ) {
-			return false;
-		}
+		return $ids && $other_ids && ! array_intersect( $ids, $other_ids ) && self::have_different_titles( $first, $second );
+	}
+
+	/**
+	 * Whether both files state a title, and the two have no word in common.
+	 *
+	 * @param array<string,mixed> $first  File.
+	 * @param array<string,mixed> $second File.
+	 */
+	private static function have_different_titles( array $first, array $second ): bool {
 		$title = Free_Library_Title_Text::comparable( $first['metadata']['title'] ?? '' );
 		$other = Free_Library_Title_Text::comparable( $second['metadata']['title'] ?? '' );
 		if ( '' === $title || '' === $other || array_intersect( explode( ' ', $title ), explode( ' ', $other ) ) ) {
@@ -294,9 +353,10 @@ final class Free_Library_Source_Work_Grouper {
 	 *
 	 * @param array<string,mixed> $work         Work.
 	 * @param array<string,int>   $linked_items Item id by object uuid.
+	 * @param string              $folder       Path of the folder.
 	 * @return list<array<string,mixed>> None when nothing is new; several when the links disagree.
 	 */
-	private static function describe( array $work, array $linked_items ): array {
+	private static function describe( array $work, array $linked_items, string $folder ): array {
 		$new   = array();
 		$items = array();
 		foreach ( $work['books'] as $book ) {
@@ -311,14 +371,15 @@ final class Free_Library_Source_Work_Grouper {
 		}
 		if ( count( $items ) > 1 ) {
 			// What the files shared as one group cannot be trusted any more.
-			$results = array();
-			foreach ( $new as $book ) {
-				$results[] = self::result( self::work( array( $book ), $work['manual'] ), null );
+			list( $texts, $audio ) = self::kinds( $new );
+			$results               = array();
+			foreach ( array_merge( array_chunk( $texts, 1 ), $audio ? array( $audio ) : array() ) as $books ) {
+				$results[] = self::result( self::work( $books, $work['manual'] ), null, $folder );
 			}
 			return $results;
 		}
 		$work['books'] = $new;
-		return array( self::result( $work, array_key_first( $items ) ) );
+		return array( self::result( $work, array_key_first( $items ), $folder ) );
 	}
 
 	/**
@@ -326,10 +387,11 @@ final class Free_Library_Source_Work_Grouper {
 	 *
 	 * @param array<string,mixed> $work    Work holding only new books.
 	 * @param int|null            $item_id Item that the work adds a version to.
+	 * @param string              $folder  Path of the folder.
 	 * @return array<string,mixed> With "first", the file that orders the results.
 	 */
-	private static function result( array $work, ?int $item_id ): array {
-		$books = $work['books'];
+	private static function result( array $work, ?int $item_id, string $folder ): array {
+		list( $books, $audio ) = self::kinds( $work['books'] );
 		usort(
 			$books,
 			static function ( array $first, array $second ): int {
@@ -342,7 +404,11 @@ final class Free_Library_Source_Work_Grouper {
 			}
 		);
 
-		$file_title = Free_Library_Title_Text::from_file_name( $books[0]['name'] );
+		// The first of many files is called after a chapter; what they all are, the folder says.
+		$named      = array() === $books && count( $audio ) > 1 && '' !== $folder ? Free_Library_Source_Recording_Grouper::folder_name( $folder ) . '.' . $audio[0]['format'] : ( $books[0] ?? $audio[0] )['name'];
+		$file_title = Free_Library_Title_Text::from_file_name( $named );
+		$item_type  = array() === $books ? 'audiobook' : null;
+		$books      = array_merge( $books, $audio );
 
 		// Calibre writes a person's corrections to metadata.opf, so it goes before any other.
 		$calibre = array();
@@ -383,8 +449,8 @@ final class Free_Library_Source_Work_Grouper {
 			}
 		}
 
-		$item_type = isset( $fields['doi'] ) ? 'article' : null;
-		if ( isset( $fields['isbn'] ) ) {
+		$item_type ??= isset( $fields['doi'] ) ? 'article' : null;
+		if ( isset( $fields['isbn'] ) && 'audiobook' !== $item_type ) {
 			$item_type = 'book';
 		}
 

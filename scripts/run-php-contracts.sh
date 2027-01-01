@@ -29,6 +29,7 @@ php_tests=(
   tests/lms-material-metadata-policy.test.php
   tests/lms-reader-preview.test.php
   tests/edition-waiting.test.php
+  tests/recording-parts.test.php
   tests/audio-chapters.test.php
   tests/public-document-resource.test.php
   tests/version-navigation-service.test.php
@@ -194,6 +195,7 @@ php_tests=(
   tests/source-drive-scan.test.php
   tests/source-drive.test.php
   tests/source-file-metadata.test.php
+  tests/source-recording-metadata.test.php
   tests/catalogue-text.test.php
   tests/catalogue-csv-reader.test.php
   tests/catalogue-record.test.php

@@ -18,6 +18,7 @@ jest.mock('@wordpress/api-fetch', () => ({
 }));
 
 const recordings = [{ id: 51 }, { id: 52 }] as unknown as ActionRecording[];
+const long = { id: 53, seconds: 43470 } as unknown as ActionRecording;
 const [usual] = recordings as [ActionRecording];
 const place = {
     id: 1,
@@ -45,13 +46,13 @@ afterEach(() => {
     act(() => root.unmount());
     host.remove();
 });
-const render = async (userId: number, shareToken = '') => {
+const render = async (userId: number, shareToken = '', recording = usual) => {
     await act(async () => {
         root.render(
             <MemoryRouter>
                 <ListenAction
                     itemId={9}
-                    recording={usual}
+                    recording={recording}
                     recordings={recordings}
                     userId={userId}
                     shareToken={shareToken}
@@ -85,4 +86,8 @@ it('offers the usual recording without a place, without an answer, and to a visi
     mockPaths.length = 0;
     expect(await render(0)).toEqual(['/listen/51', 'Listen']);
     expect(mockPaths).toEqual([]);
+});
+
+it('says how long a recording is', async () => {
+    expect(await render(0, '', long)).toEqual(['/listen/53', 'Listen · 12 h 5 min']);
 });

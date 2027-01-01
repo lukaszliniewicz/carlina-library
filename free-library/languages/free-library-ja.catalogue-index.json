@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.205",
   "locale": "ja",
-  "po_sha256": "86da2a3397f9f9eea947f7b8fd681c8b00a105d12281b2fe812a55297704f605",
+  "po_sha256": "72272540fa148564d143bb895476e3cebf68e7ffc1187ef2a3337d58080c7d6c",
   "nplurals": 1,
   "entries": [
     {
@@ -4897,6 +4897,23 @@
       ],
       "flags": [],
       "msgstr": "LMSで表示",
+      "msgstr_plural": null
+    },
+    {
+      "id": "14b10fc798",
+      "msgctxt": null,
+      "msgid": "%1$d h %2$d min",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: hours, 2: minutes. The length of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$d時間%2$d分",
       "msgstr_plural": null
     },
     {
@@ -20977,6 +20994,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5cffe04d13",
+      "msgctxt": null,
+      "msgid": "Place in the whole recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "録音全体での再生位置",
+      "msgstr_plural": null
+    },
+    {
       "id": "5d02b77d3c",
       "msgctxt": null,
       "msgid": "The author identity transaction could not be started.",
@@ -24623,6 +24653,20 @@
       ],
       "flags": [],
       "msgstr": "最近のアクティビティ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6cb7dad532",
+      "msgctxt": null,
+      "msgid": "Narrator",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/free-library-first-paint.php",
+        "src/utils/contributorRoles.ts"
+      ],
+      "flags": [],
+      "msgstr": "朗読者",
       "msgstr_plural": null
     },
     {
@@ -30375,6 +30419,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "852ba21220",
+      "msgctxt": null,
+      "msgid": "Back to %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: a time in the recording, such as 1:04:05."
+      ],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%sに戻る",
+      "msgstr_plural": null
+    },
+    {
       "id": "8538807579",
       "msgctxt": null,
       "msgid": "You do not have permission to authorize Google services.",
@@ -30823,6 +30884,21 @@
       ],
       "flags": [],
       "msgstr": "書き込み後にカタログページの変更を確認できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8716cb3d80",
+      "msgctxt": null,
+      "msgid": "Audiobook",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-network-search-provider.php",
+        "src/components/manage/sources/ProposalEdit.tsx",
+        "src/utils/typeLabels.ts"
+      ],
+      "flags": [],
+      "msgstr": "オーディオブック",
       "msgstr_plural": null
     },
     {
@@ -36243,6 +36319,23 @@
       ]
     },
     {
+      "id": "9f6b1f6f2c",
+      "msgctxt": null,
+      "msgid": "%d min",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: minutes. The length of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d分",
+      "msgstr_plural": null
+    },
+    {
       "id": "9f6c6b32cd",
       "msgctxt": "translation review",
       "msgid": "What should be changed?",
@@ -36489,6 +36582,19 @@
       ],
       "flags": [],
       "msgstr": "1回の並べ替えリクエストのアイテム数が多すぎます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a01be1671e",
+      "msgctxt": null,
+      "msgid": "Audiobooks",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/typeLabels.ts"
+      ],
+      "flags": [],
+      "msgstr": "オーディオブック",
       "msgstr_plural": null
     },
     {
@@ -39746,6 +39852,19 @@
       ],
       "flags": [],
       "msgstr": "リンクを準備中…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ae48d53f22",
+      "msgctxt": null,
+      "msgid": "This recording consists of several files. It can be heard, but not downloaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-downloads-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "この録音は複数のファイルでできています。聴くことはできますが、ダウンロードはできません。",
       "msgstr_plural": null
     },
     {
@@ -56610,6 +56729,19 @@
       ],
       "flags": [],
       "msgstr": "下書きとして保存しました。見られるのはあなただけです。公開した後で、ほかに誰が見られるかを選んでください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fb1cd01889",
+      "msgctxt": null,
+      "msgid": "This part of the recording cannot be played here. You can go on with another chapter.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "録音のこの部分はここでは再生できません。別の章から続けて聴くことができます。",
       "msgstr_plural": null
     },
     {

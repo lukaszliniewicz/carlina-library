@@ -27,6 +27,7 @@ import { useItemReaderState } from './useItemReaderState';
 import { getReaderLocatorLocationLabel, readingFormatLabel } from '../my-library/readingLocator';
 import Icon from '../Icon';
 import { machineNote } from '../../editions/edition';
+import { lengthLabel } from '../listen/listeningTime';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 
 interface ItemReadPanelProps {
@@ -298,6 +299,11 @@ const ItemReadPanel = ({ item, itemId, itemLanguage, permalink }: ItemReadPanelP
                                 </span>
                                 <span className="text-sm fl-text-muted">
                                     {__('Plays here and remembers your place.', 'free-library')}
+                                    {recording.seconds > 0 && (
+                                        <span className="block">
+                                            {lengthLabel(recording.seconds)}
+                                        </span>
+                                    )}
                                 </span>
                                 {recording.machine && (
                                     <span className="mt-1 text-sm fl-text-muted">

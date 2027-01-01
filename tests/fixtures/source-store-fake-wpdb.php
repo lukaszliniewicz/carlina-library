@@ -120,6 +120,9 @@ final class Source_Store_Fake_WPDB {
 			CREATE TABLE wp_free_library_source_apply_reservations (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_id INTEGER UNIQUE, proposal_revision INTEGER, creation_key TEXT UNIQUE, reservation_state TEXT, item_id INTEGER, progress TEXT, actor_id INTEGER, revision INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_links (id INTEGER PRIMARY KEY AUTOINCREMENT, item_version_id INTEGER UNIQUE, source_object_id INTEGER, link_state TEXT);
 			CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER);
+			CREATE TABLE wp_free_library_terms (term_id INTEGER PRIMARY KEY, taxonomy TEXT, slug TEXT);
+			INSERT INTO wp_free_library_terms (taxonomy, slug) VALUES ("type", "audiobook");
+			CREATE TABLE wp_free_library_recording_parts (id INTEGER PRIMARY KEY AUTOINCREMENT, recording_id INTEGER, version_id INTEGER UNIQUE, position INTEGER, duration DECIMAL(12,3), title TEXT, chapters TEXT);
 			CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, identifier_1 TEXT, identifier_2 TEXT, status TEXT);
 			CREATE TABLE wp_free_library_authors (id INTEGER PRIMARY KEY, name TEXT);
 			CREATE TABLE wp_free_library_item_author_relationships (id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER, author_id INTEGER, display_name TEXT)'

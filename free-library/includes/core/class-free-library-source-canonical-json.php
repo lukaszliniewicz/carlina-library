@@ -27,9 +27,10 @@ final class Free_Library_Source_Canonical_JSON {
 	 *
 	 * @param mixed $value Candidate JSON-domain value.
 	 * @param mixed $expected_fingerprint Optional lowercase SHA-256.
+	 * @param int   $most Bytes that the result may take.
 	 * @return array<string,string> Accepted payload/fingerprint data or a finite rejection result.
 	 */
-	public static function encode( $value, $expected_fingerprint = null ) {
+	public static function encode( $value, $expected_fingerprint = null, int $most = self::MAX_ENCODED_BYTES ) {
 		$normalized = self::normalize( $value, 0 );
 		if ( ! $normalized['ok'] ) {
 			return self::failure( $normalized['reason'] );
@@ -45,7 +46,7 @@ final class Free_Library_Source_Canonical_JSON {
 			return self::failure( 'json_encode_failed' );
 		}
 
-		if ( strlen( $encoded ) > self::MAX_ENCODED_BYTES ) {
+		if ( strlen( $encoded ) > $most ) {
 			return self::failure( 'payload_too_large' );
 		}
 

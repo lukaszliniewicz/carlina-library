@@ -4,7 +4,8 @@ import { __ } from '@wordpress/i18n';
 import { getItemLanguageLabel } from '../../item-view/languagePresentation';
 import SelectField from '../../ui/SelectField';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
-import type { Proposal, ProposalEdits, ProposalFields } from './proposalsClient';
+import type { Proposal, ProposalEdits, ProposalFields, ProposalFile } from './proposalsClient';
+import { filesLabels } from './proposalWords';
 import { inLocale } from './sourceWords';
 
 /** Offered by name; any other language a file names is added to its own row. */
@@ -79,6 +80,29 @@ interface Props {
     onSave: (row: Proposal, edits: ProposalEdits) => void;
     onClose: () => void;
     onDirty: (dirty: boolean) => void;
+}
+
+/** More names than this are shown when somebody asks for them. */
+const FEW_FILES = 6;
+
+function FileNames({ files }: { files: ProposalFile[] }) {
+    if (!files.length) return null;
+    const listed = files.map(({ name }) => (
+        <span key={name} className="block" dir="auto">
+            {name}
+        </span>
+    ));
+    const className = 'm-0 text-sm break-words fl-text-muted sm:col-span-2';
+    return files.length <= FEW_FILES ? (
+        <p className={className}>{listed}</p>
+    ) : (
+        <details className={className}>
+            <summary className="min-h-[44px] cursor-pointer content-center sm:min-h-0">
+                {filesLabels(files).join(', ')}
+            </summary>
+            {listed}
+        </details>
+    );
 }
 
 export function ProposalEdit({ row: given, saving, error, onSave, onClose, onDirty }: Props) {
@@ -224,18 +248,11 @@ export function ProposalEdit({ row: given, saving, error, onSave, onClose, onDir
                         <option value="">{__('Not known', 'free-library')}</option>
                         <option value="book">{__('Book', 'free-library')}</option>
                         <option value="article">{__('Article', 'free-library')}</option>
+                        <option value="audiobook">{__('Audiobook', 'free-library')}</option>
                     </SelectField>
                 </div>
             </fieldset>
-            {row.files.length > 0 && (
-                <p className="m-0 text-sm break-words fl-text-muted sm:col-span-2">
-                    {row.files.map((file) => (
-                        <span key={file.name} className="block">
-                            {file.name}
-                        </span>
-                    ))}
-                </p>
-            )}
+            <FileNames files={row.files} />
             {error && (
                 <p role="alert" className="m-0 text-sm fl-text-danger sm:col-span-2">
                     {error}

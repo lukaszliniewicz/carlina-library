@@ -18,6 +18,12 @@ require_once __DIR__ . '/trait-free-library-source-store.php';
 if ( ! class_exists( 'Free_Library_Source_Work_Payload', false ) ) {
 	require_once __DIR__ . '/class-free-library-source-work-payload.php';
 }
+if ( ! class_exists( 'Free_Library_Recording_Parts', false ) ) {
+	require_once __DIR__ . '/class-free-library-recording-parts.php';
+}
+if ( ! class_exists( 'Free_Library_Source_Recording_Grouper', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-recording-grouper.php';
+}
 
 /**
  * Database side of applying and taking back proposals.
@@ -132,7 +138,7 @@ final class Free_Library_Source_Apply_Store {
 		}
 		$lock = $this->in_transaction ? ' FOR UPDATE' : '';
 		$rows = $this->rows(
-			"SELECT o.id, o.object_uuid, o.observation_state, o.observation_revision, o.etag_fingerprint, o.modified_at, a.observation_revision AS analysed_revision, a.state AS analysis_state, a.size_bytes, a.sample_fingerprint, a.full_hash, l.id AS link_id FROM {$tables['members']} m INNER JOIN {$tables['objects']} o ON o.id = m.source_object_id LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id LEFT JOIN {$tables['links']} l ON l.source_object_id = o.id WHERE m.proposal_id = %d AND m.object_role = 'file' ORDER BY o.id ASC{$lock}",
+			"SELECT o.id, o.object_uuid, o.observation_state, o.observation_revision, o.etag_fingerprint, o.modified_at, a.observation_revision AS analysed_revision, a.state AS analysis_state, a.size_bytes, a.sample_fingerprint, a.full_hash, a.metadata, l.id AS link_id FROM {$tables['members']} m INNER JOIN {$tables['objects']} o ON o.id = m.source_object_id LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id LEFT JOIN {$tables['links']} l ON l.source_object_id = o.id WHERE m.proposal_id = %d AND m.object_role = 'file' ORDER BY o.id ASC{$lock}",
 			array( $proposal_id )
 		);
 		if ( null === $rows ) {
@@ -153,6 +159,7 @@ final class Free_Library_Source_Apply_Store {
 					'sample_fingerprint'   => $row['sample_fingerprint'],
 					'full_hash'            => $row['full_hash'],
 				),
+				'metadata'    => (array) json_decode( (string) $row['metadata'], true ),
 			);
 		}
 		return array_values( $files );
@@ -178,6 +185,17 @@ final class Free_Library_Source_Apply_Store {
 			'label' => (string) $row['label'],
 			'list'  => is_array( $configuration ) ? (string) ( $configuration['name'] ?? '' ) : '',
 		);
+	}
+
+	/**
+	 * Whether the Library has a type of item.
+	 *
+	 * @param string $slug Its slug.
+	 * @return bool|null Null when it cannot be read.
+	 */
+	public function has_type( string $slug ): ?bool {
+		$row = $this->row( "SELECT term_id FROM {$this->table_prefix}terms WHERE taxonomy = 'type' AND slug = %s LIMIT 1", array( $slug ) );
+		return false === $row ? null : null !== $row;
 	}
 
 	/**
@@ -278,6 +296,78 @@ final class Free_Library_Source_Apply_Store {
 		);
 		$id      = self::positive_int( $this->wpdb->insert_id ?? null );
 		return 1 === $written ? $id : null;
+	}
+
+	/**
+	 * Put the audio files that an item reads from one source together: those of one
+	 * folder and one format are one recording, of which the item shows one version
+	 * (ADR-0238). Files that came later find their place among the others.
+	 *
+	 * @param int       $item_id     Item.
+	 * @param int       $source_id   Source.
+	 * @param list<int> $version_ids Versions that got their files just now.
+	 */
+	public function join_recordings( int $item_id, int $source_id, array $version_ids ): bool {
+		$tables = $this->tables();
+		if ( null === $tables ) {
+			return false;
+		}
+		$rows = $this->rows(
+			"SELECT v.id, v.file_type, p.recording_id, p.duration, p.title, p.chapters, o.locator_ref, a.format, a.metadata FROM {$this->table_prefix}item_versions v INNER JOIN {$tables['links']} l ON l.item_version_id = v.id INNER JOIN {$tables['objects']} o ON o.id = l.source_object_id LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id LEFT JOIN {$this->table_prefix}recording_parts p ON p.version_id = v.id WHERE v.item_id = %d AND l.source_id = %d AND v.version_role = 'main' AND v.readiness_status IN ('ready', %s) ORDER BY v.id ASC",
+			array( $item_id, $source_id, Free_Library_Recording_Parts::PART )
+		);
+		if ( null === $rows ) {
+			return false;
+		}
+		$recordings = array();
+		foreach ( $rows as $row ) {
+			$file = array(
+				'version_id' => (int) $row['id'],
+				// As the scan names it: an editor may have renamed what readers see.
+				'name'       => basename( (string) $row['locator_ref'] ),
+				'format'     => (string) $row['format'],
+				'metadata'   => (array) json_decode( (string) $row['metadata'], true ),
+				'shown'      => (int) $row['recording_id'],
+			);
+			if ( $file['shown'] && ! isset( $file['metadata']['duration'] ) ) {
+				// The last reading failed. What was known of the file holds until it can be read again.
+				$file['format']   = strtolower( (string) $row['file_type'] );
+				$file['metadata'] = array(
+					'duration' => (float) $row['duration'],
+					'name'     => (string) $row['title'],
+					'chapters' => json_decode( (string) $row['chapters'], true ) ?? array(),
+				);
+			}
+			if ( Free_Library_Source_Recording_Grouper::is_recording( $file ) && isset( $file['metadata']['duration'] ) ) {
+				$recordings[ dirname( (string) $row['locator_ref'] ) . '/' . $file['format'] ][] = $file;
+			}
+		}
+		foreach ( $recordings as $files ) {
+			$ids   = array_column( $files, 'version_id' );
+			$known = array_intersect( $ids, array_column( $files, 'shown' ) );
+			$old   = array_diff( $ids, $version_ids );
+			$files = Free_Library_Source_Recording_Grouper::in_order( $files );
+			if ( array() === array_intersect( $ids, $version_ids ) ) {
+				continue;
+			}
+			// What readers have listened to stays the version that the item shows.
+			$shown  = $known ? reset( $known ) : ( $old ? reset( $old ) : $files[0]['version_id'] );
+			$titles = Free_Library_Source_Recording_Grouper::part_titles( $files );
+			$parts  = array();
+			foreach ( $files as $index => $file ) {
+				$parts[] = array(
+					'version_id' => $file['version_id'],
+					'duration'   => (float) $file['metadata']['duration'],
+					'title'      => $titles[ $index ],
+					'chapters'   => $file['metadata']['chapters'] ?? array(),
+				);
+			}
+			$marks = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+			if ( null === $this->write( "UPDATE {$this->table_prefix}item_versions SET readiness_status = CASE WHEN id = %d THEN 'ready' ELSE %s END WHERE id IN ({$marks})", array_merge( array( $shown, Free_Library_Recording_Parts::PART ), $ids ) ) || ! Free_Library_Recording_Parts::save( $shown, $parts ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

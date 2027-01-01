@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import type { AudioHTMLAttributes } from 'react';
 import { readListeningSpeed, rememberListeningSpeed } from './listeningPreferences';
+import { partAddress, partAt, type Part } from './parts';
 import type { Keeping } from './useListeningPlace';
 
 /** How far the place may move, in seconds of the recording, before it is kept again. */
@@ -9,6 +10,8 @@ const KEEP_EVERY = 15;
 const STOOD_STILL = 60_000;
 /** A second failure within this many seconds of the first is no expired address. */
 const SAME_SPOT = 1;
+/** Seconds before the end of a file in which the server is told of the next one. */
+const WARM_BEFORE = 30;
 const DECODE = 3;
 const NOT_SUPPORTED = 4;
 
@@ -17,6 +20,8 @@ export type RecordingTrouble = '' | 'connection' | 'unplayable';
 
 interface Options {
     address: string;
+    /** The files of a recording that has several, or none. */
+    parts: readonly Part[];
     /** Asks the server for a new address of the same file: signed ones run out while one listens. */
     renew: () => Promise<string>;
     start: number;
@@ -31,9 +36,13 @@ interface Options {
 const known = (value: number | null | undefined): number =>
     typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
 
-/** One audio element: play, jump, speed, and going on where an address ran out. */
+/**
+ * One audio element: play, jump, speed, and going on where an address ran out.
+ * All seconds are those of the whole recording, also where it has several files.
+ */
 export function useRecording({
     address,
+    parts,
     renew,
     start,
     knownDuration,
@@ -41,7 +50,6 @@ export function useRecording({
     elsewhere,
 }: Options) {
     const element = useRef<HTMLAudioElement | null>(null);
-    const [source, setSource] = useState(address);
     const [seconds, setSeconds] = useState(start);
     const [duration, setDuration] = useState(known(knownDuration));
     const [status, setStatus] = useState<RecordingStatus>('paused');
@@ -54,6 +62,10 @@ export function useRecording({
     const wantsPlay = useRef(false);
     const failedAt = useRef<number | null>(null);
     const renewing = useRef(false);
+    const source = useRef(address);
+    /** The file in the element, and the one the server was told of. */
+    const part = useRef(partAt(parts, start));
+    const warmed = useRef(part.current);
     const mounted = useRef(true);
     const place = useRef({ keep: onPlace, elsewhere });
     place.current = { keep: onPlace, elsewhere };
@@ -64,15 +76,59 @@ export function useRecording({
         setSeconds(value);
     }, []);
 
+    const begin = useCallback(async () => {
+        const audio = element.current;
+        if (!audio) return;
+        wantsPlay.current = true;
+        setStatus('loading');
+        try {
+            await audio.play();
+        } catch (error: unknown) {
+            // A new address interrupts play() and starts it again itself; a file that fails
+            // is reported by the element. Only a refusal by the browser ends the wish.
+            if (error instanceof DOMException && error.name === 'NotAllowedError') {
+                wantsPlay.current = false;
+                if (mounted.current) setStatus('paused');
+            }
+        }
+    }, []);
+
+    // Done here and not by React, which would come too late for a page that plays on behind a
+    // locked screen.
+    const load = useCallback(
+        (index: number) => {
+            const audio = element.current;
+            part.current = index;
+            warmed.current = Math.max(warmed.current, index);
+            if (!audio) return;
+            const next = partAddress(source.current, parts, index);
+            // The same address again is no change to the element, so it is told to load.
+            if (next === audio.getAttribute('src')) audio.load();
+            else audio.src = next;
+        },
+        [parts],
+    );
+    useEffect(() => load(part.current), [load]);
+
     const seek = useCallback(
         (value: number) => {
             const audio = element.current;
+            const index = partAt(parts, value);
+            if (index !== part.current) {
+                goTo.current = value;
+                // Whatever was wrong with the last file says nothing about this one.
+                failedAt.current = null;
+                setTrouble('');
+                load(index);
+                if (wantsPlay.current) void begin();
+            }
             // Before the file is known the browser cannot jump; it does so when it is.
-            if (audio?.readyState && !audio.error) audio.currentTime = value;
+            else if (audio?.readyState && !audio.error)
+                audio.currentTime = value - (parts[index]?.start ?? 0);
             else goTo.current = value;
             moveTo(value);
         },
-        [moveTo],
+        [parts, moveTo, load, begin],
     );
 
     const catchUp = useCallback(async () => {
@@ -110,23 +166,6 @@ export function useRecording({
         };
     }, [keep, catchUp]);
 
-    const begin = useCallback(async () => {
-        const audio = element.current;
-        if (!audio) return;
-        wantsPlay.current = true;
-        setStatus('loading');
-        try {
-            await audio.play();
-        } catch (error: unknown) {
-            // A new address interrupts play() and starts it again itself; a file that fails
-            // is reported by the element. Only a refusal by the browser ends the wish.
-            if (error instanceof DOMException && error.name === 'NotAllowedError') {
-                wantsPlay.current = false;
-                if (mounted.current) setStatus('paused');
-            }
-        }
-    }, []);
-
     const recover = useCallback(async () => {
         const audio = element.current;
         if (!audio || renewing.current) return;
@@ -147,17 +186,16 @@ export function useRecording({
         try {
             const next = await renew();
             if (!mounted.current) return;
-            // A jump made meanwhile counts.
-            goTo.current ??= at;
-            setSource(next);
-            // The same address again is no change to the element, so it is told to load.
-            if (next === audio.getAttribute('src')) audio.load();
+            // A jump made meanwhile counts, also one into a file that played at once.
+            goTo.current ??= now.current.seconds;
+            source.current = next;
+            load(partAt(parts, goTo.current));
         } catch {
             if (mounted.current) stop('connection');
         } finally {
             renewing.current = false;
         }
-    }, [renew]);
+    }, [renew, parts, load]);
 
     const play = useCallback(() => {
         if (!wantsPlay.current && Date.now() - stillSince.current > STOOD_STILL) void catchUp();
@@ -169,14 +207,13 @@ export function useRecording({
             void recover();
             return;
         }
-        // From the top again after the end.
-        if (now.current.duration && now.current.seconds >= now.current.duration - 0.5) {
-            moveTo(0);
-            if (element.current?.readyState) element.current.currentTime = 0;
-            else goTo.current = 0;
-        }
+        // From the top again after the end, unless the file goes on for longer than it was measured.
+        const audio = element.current;
+        const goesOn = audio?.readyState && audio.currentTime < audio.duration - 0.5;
+        if (now.current.duration && now.current.seconds >= now.current.duration - 0.5 && !goesOn)
+            seek(0);
         void begin();
-    }, [trouble, recover, begin, moveTo, catchUp]);
+    }, [trouble, recover, begin, seek, catchUp]);
 
     const pause = useCallback(() => {
         wantsPlay.current = false;
@@ -206,6 +243,8 @@ export function useRecording({
     }, []);
 
     const readDuration = () => {
+        // With several files the element knows only the length of one.
+        if (parts.length) return;
         const length = known(element.current?.duration);
         if (!length) return;
         now.current.duration = length;
@@ -213,7 +252,6 @@ export function useRecording({
     };
 
     const elementProps: AudioHTMLAttributes<HTMLAudioElement> = {
-        src: source,
         preload: 'metadata',
         onLoadedMetadata: () => {
             const audio = element.current;
@@ -222,7 +260,7 @@ export function useRecording({
             audio.defaultPlaybackRate = speed;
             audio.playbackRate = speed;
             if (goTo.current !== null) {
-                audio.currentTime = goTo.current;
+                audio.currentTime = goTo.current - (parts[part.current]?.start ?? 0);
                 goTo.current = null;
             }
             if (wantsPlay.current) void begin();
@@ -231,11 +269,26 @@ export function useRecording({
         onTimeUpdate: () => {
             const audio = element.current;
             if (!audio || goTo.current !== null || audio.error) return;
-            moveTo(audio.currentTime);
-            if (failedAt.current !== null && Math.abs(audio.currentTime - failedAt.current) > 10)
+            const file = parts[part.current];
+            const next = parts[part.current + 1];
+            // A file that is longer than it was measured stays before the next one.
+            const at = Math.min(
+                (file?.start ?? 0) + audio.currentTime,
+                next ? next.start - 0.001 : Infinity,
+            );
+            moveTo(at);
+            if (failedAt.current !== null && Math.abs(at - failedAt.current) > 10)
                 failedAt.current = null;
-            if (wantsPlay.current && Math.abs(audio.currentTime - now.current.kept) >= KEEP_EVERY)
-                keep();
+            if (!wantsPlay.current) return;
+            if (Math.abs(at - now.current.kept) >= KEEP_EVERY) keep();
+            if (next && next.start - at < WARM_BEFORE && warmed.current <= part.current) {
+                warmed.current = part.current + 1;
+                // The server looks the file up now, so that the pause between two files is short.
+                void fetch(partAddress(source.current, parts, warmed.current), {
+                    method: 'HEAD',
+                    credentials: 'same-origin',
+                }).catch(() => undefined);
+            }
         },
         onPlaying: () => {
             wantsPlay.current = true;
@@ -248,13 +301,20 @@ export function useRecording({
         onPause: () => {
             // Also the headphones' and the lock screen's pause. A new address pauses too,
             // while the wish to play stands.
-            if (renewing.current || goTo.current !== null) return;
+            // At the end of a file the browser pauses first; onEnded says what comes then.
+            if (renewing.current || goTo.current !== null || element.current?.ended) return;
             wantsPlay.current = false;
             stillSince.current = Date.now();
             setStatus('paused');
             keep();
         },
         onEnded: () => {
+            const next = parts[part.current + 1];
+            if (next) {
+                seek(next.start);
+                keep();
+                return;
+            }
             wantsPlay.current = false;
             if (now.current.duration) moveTo(now.current.duration);
             setStatus('paused');

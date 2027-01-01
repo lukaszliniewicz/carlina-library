@@ -30,7 +30,7 @@ settle it, also beside `set`.
 title: as on the title page, in its script, in ordinary capitals, subtitle after a colon. The name or number of a series is not part of it: put them in series and series_index. A title that is right but shorter or longer by its subtitle stays.
 authors: names in natural order, without Dr or Prof; for a collection of several authors its editors; never translators. published: the year of this edition, the latest that belongs to it; not a reprint or e-book line where the edition's own year is
 stated, nor the year of the original of a translation; for an article that of the issue. A full date with the right year stays. language: two-letter code. isbn: one, with 10 or 13 digits as printed for this edition; of several bindings the first; that of the e-book when no other is printed. doi, publisher: as printed.
-item_type: book or article.
+item_type: book, article or audiobook, which is a recording without the text of the book.
 Change a value only when the pages (for title and author also file and folder name) show another. Never empty one because the excerpt does not show it; only where it is wrong and the right one is not shown, set it to "" (authors: []).
 Fields under `settled` were decided by a person: leave them. Never answer from what you know about a book and do not search the web.
 TEXT;
@@ -67,9 +67,8 @@ TEXT;
 		}
 		$pages = '';
 		$pdf   = false;
-		$names = array();
+		$names = Free_Library_Source_Work_Payload::file_names( $payload['files'], static fn( array $file ): string => $file['name'] );
 		foreach ( $payload['files'] as $file ) {
-			$names[] = $file['name'];
 			$pdf     = $pdf || 'pdf' === $file['format'];
 			$pages   = '' === $pages ? ( $excerpts[ $file['object_uuid'] ] ?? '' ) : $pages;
 		}

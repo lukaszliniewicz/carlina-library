@@ -58,9 +58,11 @@ final class Free_Library_Source_File_Reader {
 	 * @param int    $size             Observed size in bytes.
 	 * @param string $stat_fingerprint Observed stat fingerprint.
 	 * @param bool   $hash             Whether to hash the whole file; without it `full_hash` is null.
-	 * @return array{state:'ok',path:string,head:string,size:int,sample_fingerprint:string,full_hash:string|null}|array{state:'vanished'|'changed'|'read_failed'}
+	 * @param callable|null $look      Reads more of the file while it is open, as Free_Library_Source_Files::glance() says. Its answer is `found`.
+	 * @phpstan-param (callable(array<int,string>,callable(int,int):?string):mixed)|null $look
+	 * @return array{state:'ok',path:string,head:string,size:int,sample_fingerprint:string,full_hash:string|null,found:mixed}|array{state:'vanished'|'changed'|'read_failed'}
 	 */
-	public function read( string $alias, string $locator, int $size, string $stat_fingerprint, bool $hash = true ): array {
+	public function read( string $alias, string $locator, int $size, string $stat_fingerprint, bool $hash = true, ?callable $look = null ): array {
 		$directory = strrpos( $locator, '/' );
 		if ( $this->allowlist->in_nextcloud_data_directory( $alias, false === $directory ? null : substr( $locator, 0, $directory ) ) ) {
 			return array( 'state' => 'read_failed' );
@@ -85,9 +87,17 @@ final class Free_Library_Source_File_Reader {
 			if ( ! self::is_observed( fstat( $handle ), $size, $stat_fingerprint ) ) {
 				return array( 'state' => 'changed' );
 			}
-			$sample = self::sample( static fn( int $offset, int $length ): ?string => self::read_at( $handle, $offset, $length ), $size );
-			$full   = null === $sample || ! $hash ? null : $this->full_hash( $handle, $size );
-			if ( null === $sample || false === $full ) {
+			$broken  = false;
+			$read_at = static function ( int $offset, int $length ) use ( $handle, &$broken ): ?string {
+				$piece  = self::read_at( $handle, $offset, $length );
+				$broken = $broken || null === $piece;
+				return $piece;
+			};
+			$sample  = self::sample( $read_at, $size );
+			$full    = null === $sample || ! $hash ? null : $this->full_hash( $handle, $size );
+			$found   = null === $sample || null === $look ? null : $look( $sample['pieces'], $read_at );
+			// Whoever looked into the file cannot tell one that is damaged from a disk that gave nothing.
+			if ( null === $sample || false === $full || $broken ) {
 				// A file cut short while being read has changed; anything else is a failed read.
 				clearstatcache( true, $path );
 				return self::is_observed( fstat( $handle ), $size, $stat_fingerprint ) ? $this->after_failure( $alias, $locator ) : array( 'state' => 'changed' );
@@ -116,6 +126,7 @@ final class Free_Library_Source_File_Reader {
 			'size'               => $size,
 			'sample_fingerprint' => $sample['fingerprint'],
 			'full_hash'          => $full,
+			'found'              => $found,
 		);
 	}
 
@@ -171,7 +182,7 @@ final class Free_Library_Source_File_Reader {
 	 *
 	 * @param callable $read_at Gives exactly the bytes at an offset and length, or null.
 	 * @param int      $size    File size.
-	 * @return array{head:string,fingerprint:string}|null Null on a short or failed read.
+	 * @return array{head:string,fingerprint:string,pieces:array<int,string>}|null With what was read, by where it begins. Null on a short or failed read.
 	 */
 	public static function sample( callable $read_at, int $size ): ?array {
 		$ranges  = $size <= 3 * self::SAMPLE_BYTES
@@ -181,17 +192,19 @@ final class Free_Library_Source_File_Reader {
 				array( intdiv( $size - self::SAMPLE_BYTES, 2 ), self::SAMPLE_BYTES ),
 				array( $size - self::SAMPLE_BYTES, self::SAMPLE_BYTES ),
 			);
-		$content = '';
+		$pieces  = array();
 		foreach ( $ranges as list( $offset, $length ) ) {
 			$piece = $read_at( $offset, $length );
 			if ( null === $piece ) {
 				return null;
 			}
-			$content .= $piece;
+			$pieces[ $offset ] = $piece;
 		}
+		$content = implode( '', $pieces );
 		return array(
 			'head'        => substr( $content, 0, self::SAMPLE_BYTES ),
 			'fingerprint' => hash( 'xxh128', $size . "\0" . $content ),
+			'pieces'      => $pieces,
 		);
 	}
 

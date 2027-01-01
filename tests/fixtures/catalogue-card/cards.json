@@ -689,5 +689,94 @@
         "resource_languages": [
             "en"
         ]
+    },
+    {
+        "id": 109,
+        "title": "A book read aloud (synthetic)",
+        "slug": "synthetic-109",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "is_recommendation": false,
+        "is_unlisted": false,
+        "date_display": "",
+        "language_code": "en",
+        "visibility": "public",
+        "content_summary": {
+            "readable": false,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Audiobook",
+                    "slug": "audiobook"
+                }
+            ]
+        },
+        "media_type": "audio",
+        "assets": [
+            {
+                "id": 409,
+                "file_type": "mp3",
+                "source_type": "source_object",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/409?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "01.mp3",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false,
+                "language_label": "English",
+                "recording": {
+                    "files": 18,
+                    "duration": 20040,
+                    "chapters": 18
+                }
+            }
+        ],
+        "translations": [],
+        "subtitles": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "role": "author"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "role": "translator"
+            }
+        ],
+        "library_permalink": "http://localhost/library/item/synthetic-104/",
+        "permalink": "http://localhost/library/item/synthetic-104/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "capabilities": {
+            "read_content": true,
+            "share": false,
+            "edit": false,
+            "delete": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "resource_languages": [
+            "en"
+        ],
+        "type_slug": "event-recording"
     }
 ]

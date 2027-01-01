@@ -9,12 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-free-library-audio-tags.php';
+
 require_once __DIR__ . '/class-free-library-audio-bytes.php';
 
 /**
  * Chapters are the CHAP frames of an ID3v2.3 or 2.4 tag, in the order of their
  * starts; a CTOC frame adds nothing to that. The duration is what a TLEN frame
- * or the Xing header of the first MPEG frame says.
+ * or the Xing header of the first MPEG frame says, or else what the frames at
+ * three places of the file let one expect.
  */
 final class Free_Library_Audio_MP3 {
 	/** Frames looked at in one tag, those inside chapters included. */
@@ -23,6 +26,13 @@ final class Free_Library_Audio_MP3 {
 	const MAX_DECODED_BYTES = 65536;
 	/** Bytes of a title that are read: enough for 300 characters. */
 	const MAX_TITLE_BYTES = 1204;
+	/** Bytes in which frames are measured, at each of three places. */
+	const MEASURED_BYTES = 16384;
+	/** Kilobits a second of a layer III frame by its index, for version 1 and for versions 2 and 2.5. */
+	const BITRATES = array(
+		1 => array( 0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320 ),
+		2 => array( 0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160 ),
+	);
 
 	/**
 	 * The file.
@@ -39,6 +49,13 @@ final class Free_Library_Audio_MP3 {
 	private $visited = 0;
 
 	/**
+	 * Where the first picture is, as frames() and body() take it, or null.
+	 *
+	 * @var array{0:Free_Library_Audio_Bytes,1:int,2:int,3:int,4:int,5:bool}|null
+	 */
+	private $picture = null;
+
+	/**
 	 * Read one file.
 	 *
 	 * @param Free_Library_Audio_Bytes $bytes The file.
@@ -51,13 +68,14 @@ final class Free_Library_Audio_MP3 {
 	 * What the file says of itself.
 	 *
 	 * @param int $most Chapters wanted at most.
-	 * @return array{duration:float|null,chapters:list<array{start:float,title:string}>}
+	 * @return array{duration:float|null,chapters:list<array{start:float,title:string}>,tags:array<string,string>,picture:bool}
 	 * @throws RuntimeException When the storage fails.
 	 */
 	public function read( int $most ): array {
 		$found = array(
 			'duration' => null,
 			'chapters' => array(),
+			'tags'     => array(),
 		);
 		$sound = 0;
 		try {
@@ -76,23 +94,54 @@ final class Free_Library_Audio_MP3 {
 			}
 		}
 		try {
-			$found['duration'] = $found['duration'] ?? $this->counted( $sound );
+			$found['duration'] = $this->counted( $sound ) ?? $this->agreed( $found['duration'], $this->expected( $sound ) );
 		} catch ( RuntimeException $error ) {
 			if ( $this->bytes->failed() ) {
 				throw $error;
 			}
 		}
+		$found['picture'] = null !== $this->picture;
 		return $found;
 	}
 
 	/**
-	 * The chapters and the stated length of the tag.
+	 * The picture, after read() found that there is one.
+	 *
+	 * @throws RuntimeException When it cannot be read.
+	 */
+	public function picture(): ?string {
+		$body = null === $this->picture ? null : $this->body( ...$this->picture );
+		if ( null === $body || $body[2] - $body[1] < 8 ) {
+			return null;
+		}
+		// The encoding, the kind of image, the kind of picture, a description, then the bytes.
+		$head = $body[0]->get( $body[1], min( 1024, $body[2] - $body[1] ) );
+		$wide = in_array( ord( $head[0] ), array( 1, 2 ), true );
+		$at   = strpos( $head, "\0", 1 );
+		if ( false === $at ) {
+			return null;
+		}
+		$at += 2;
+		if ( $wide ) {
+			while ( $at + 1 < strlen( $head ) && "\0\0" !== substr( $head, $at, 2 ) ) {
+				$at += 2;
+			}
+		} else {
+			$end = strpos( $head, "\0", $at );
+			$at  = false === $end ? strlen( $head ) : $end;
+		}
+		$at += $body[1] + ( $wide ? 2 : 1 );
+		return $at < $body[2] ? $body[0]->get( $at, $body[2] - $at ) : null;
+	}
+
+	/**
+	 * The chapters, the stated length and the tags.
 	 *
 	 * @param int $version 3 or 4.
 	 * @param int $flags   Flags of the tag.
 	 * @param int $size    Size after its header.
 	 * @param int $most    Chapters wanted at most.
-	 * @return array{duration:float|null,chapters:list<array{start:float,title:string}>}
+	 * @return array{duration:float|null,chapters:list<array{start:float,title:string}>,tags:array<string,string>}
 	 */
 	private function tag( int $version, int $flags, int $size, int $most ): array {
 		$tag  = $this->bytes;
@@ -112,28 +161,51 @@ final class Free_Library_Audio_MP3 {
 		$all      = 4 === $version && ( $flags & 0x80 );
 		$duration = null;
 		$chapters = array();
-		foreach ( $this->frames( $tag, $from, $to, $version ) as list( $id, $start, $end, $format ) ) {
-			if ( 'TLEN' !== $id && ( 'CHAP' !== $id || count( $chapters ) >= $most ) ) {
-				continue;
+		$tags     = array();
+		try {
+			foreach ( $this->frames( $tag, $from, $to, $version ) as list( $id, $start, $end, $format ) ) {
+				if ( 'APIC' === $id ) {
+					$this->picture ??= array( $tag, $start, $end, $version, $format, $all );
+					continue;
+				}
+				$name = Free_Library_Audio_Tags::ID3[ $id ] ?? null;
+				if ( null === $name && ! in_array( $id, array( 'TLEN', 'TXXX' ), true ) && ( 'CHAP' !== $id || count( $chapters ) >= $most ) ) {
+					continue;
+				}
+				$body = $this->body( $tag, $start, $end, $version, $format, $all );
+				if ( null === $body ) {
+					continue;
+				}
+				if ( 'CHAP' !== $id && 'TLEN' !== $id ) {
+					$texts = $this->texts( $body[0], $body[1], $body[2] );
+					$name  = $name ?? Free_Library_Audio_Tags::COMMENTS[ strtoupper( trim( $texts[0] ) ) ] ?? null;
+					$value = 'TXXX' === $id ? ( $texts[1] ?? '' ) : $texts[0];
+					if ( null !== $name && '' !== trim( $value ) ) {
+						$tags[ $name ] ??= $value;
+					}
+					continue;
+				}
+				if ( 'TLEN' === $id ) {
+					$length   = trim( $this->text( $body[0], $body[1], $body[2] ) );
+					$duration = preg_match( '/^[1-9][0-9]{0,11}$/D', $length ) ? (int) $length / 1000 : $duration;
+					continue;
+				}
+				$chapter = $this->chapter( $body[0], $body[1], $body[2], $version );
+				if ( null !== $chapter ) {
+					$chapters[] = $chapter;
+				}
 			}
-			$body = $this->body( $tag, $start, $end, $version, $format, $all );
-			if ( null === $body ) {
-				continue;
-			}
-			if ( 'TLEN' === $id ) {
-				$length   = trim( $this->text( $body[0], $body[1], $body[2] ) );
-				$duration = preg_match( '/^[1-9][0-9]{0,11}$/D', $length ) ? (int) $length / 1000 : $duration;
-				continue;
-			}
-			$chapter = $this->chapter( $body[0], $body[1], $body[2], $version );
-			if ( null !== $chapter ) {
-				$chapters[] = $chapter;
+		} catch ( RuntimeException $error ) {
+			// What was read before the damage stands.
+			if ( $this->bytes->failed() ) {
+				throw $error;
 			}
 		}
 		usort( $chapters, static fn( array $a, array $b ): int => $a['start'] <=> $b['start'] );
 		return array(
 			'duration' => $duration,
 			'chapters' => $chapters,
+			'tags'     => $tags,
 		);
 	}
 
@@ -245,8 +317,20 @@ final class Free_Library_Audio_MP3 {
 	 * @param int                      $end   Byte after the content.
 	 */
 	private function text( Free_Library_Audio_Bytes $tag, int $start, int $end ): string {
+		return $this->texts( $tag, $start, $end )[0];
+	}
+
+	/**
+	 * The strings of a text frame, in UTF-8.
+	 *
+	 * @param Free_Library_Audio_Bytes $tag   Where the content is.
+	 * @param int                      $start First byte, which names the encoding.
+	 * @param int                      $end   Byte after the content.
+	 * @return non-empty-list<string>
+	 */
+	private function texts( Free_Library_Audio_Bytes $tag, int $start, int $end ): array {
 		if ( $end - $start < 2 ) {
-			return '';
+			return array( '' );
 		}
 		$encoding = $tag->number( $start, 1 );
 		$text     = $tag->get( $start + 1, min( $end - $start - 1, self::MAX_TITLE_BYTES ) );
@@ -261,7 +345,7 @@ final class Free_Library_Audio_MP3 {
 		} elseif ( 0 === $encoding ) {
 			$text = (string) mb_convert_encoding( $text, 'UTF-8', 'ISO-8859-1' );
 		}
-		return explode( "\0", $text )[0];
+		return explode( "\0", $text );
 	}
 
 	/**
@@ -296,6 +380,90 @@ final class Free_Library_Audio_MP3 {
 		$frames     = Free_Library_Audio_Bytes::of_string( $header )->number( 8, 4 );
 		$per_second = array( 44100, 48000, 32000 )[ $rate ] >> ( $full ? 0 : ( 2 === $version ? 1 : 2 ) );
 		return $frames > 0 ? $frames * ( $full ? 1152 : 576 ) / $per_second : null;
+	}
+
+	/**
+	 * The length that the tag states, unless the sound says otherwise: a piece cut from a longer file keeps the tag of the whole.
+	 *
+	 * @param float|null $stated   Seconds in the tag.
+	 * @param float|null $expected Seconds that the sound seems to last.
+	 */
+	private function agreed( ?float $stated, ?float $expected ): ?float {
+		return null === $stated || ( null !== $expected && abs( $stated - $expected ) > $expected / 4 ) ? $expected : $stated;
+	}
+
+	/**
+	 * Seconds, from what the frames at the beginning, in the middle and at the end
+	 * of the sound take up. Exact where all are alike, and close where they are not.
+	 *
+	 * @param int $from Where the sound begins.
+	 */
+	private function expected( int $from ): ?float {
+		$sound = $this->bytes->size() - $from;
+		if ( $sound < 4 ) {
+			return null;
+		}
+		$length  = min( self::MEASURED_BYTES, $sound );
+		$seconds = 0.0;
+		$bytes   = 0;
+		foreach ( array_unique( array( $from, $from + intdiv( $sound - $length, 2 ), $from + $sound - $length ) ) as $at ) {
+			list( $lasts, $takes ) = self::measured( $this->bytes->get( $at, $length ) );
+			$seconds              += $lasts;
+			$bytes                += $takes;
+		}
+		return $bytes > 0 ? $sound * $seconds / $bytes : null;
+	}
+
+	/**
+	 * How long the frames of a piece last, and the bytes they take.
+	 *
+	 * @param string $piece Bytes from anywhere within the sound.
+	 * @return array{0:float,1:int}
+	 */
+	private static function measured( string $piece ): array {
+		$at      = 0;
+		$begin   = null;
+		$seconds = 0.0;
+		while ( $at + 4 <= strlen( $piece ) ) {
+			$frame = self::frame( substr( $piece, $at, 4 ) );
+			if ( null === $frame ) {
+				// Two bytes may look like a header: only what leads to the next one is.
+				$at      = null === $begin ? $at + 1 : $begin + 1;
+				$begin   = null;
+				$seconds = 0.0;
+				$next    = strpos( $piece, "\xff", $at );
+				if ( false === $next ) {
+					break;
+				}
+				$at = $next;
+				continue;
+			}
+			$begin  ??= $at;
+			$at      += $frame[1];
+			$seconds += $frame[0];
+		}
+		// One that reaches beyond the piece is counted whole, with its bytes.
+		return null === $begin || $at <= $begin ? array( 0.0, 0 ) : array( $seconds, $at - $begin );
+	}
+
+	/**
+	 * Seconds and bytes of a layer III frame.
+	 *
+	 * @param string $header Its first four bytes.
+	 * @return array{0:float,1:int}|null Null when it is none.
+	 */
+	private static function frame( string $header ): ?array {
+		$second  = ord( $header[1] );
+		$third   = ord( $header[2] );
+		$version = ( $second >> 3 ) & 3;
+		$rate    = ( $third >> 2 ) & 3;
+		$bits    = self::BITRATES[ 3 === $version ? 1 : 2 ][ $third >> 4 ] ?? 0;
+		if ( "\xff" !== $header[0] || 0xe2 !== ( $second & 0xe6 ) || 1 === $version || 3 === $rate || 0 === $bits ) {
+			return null;
+		}
+		$samples    = 3 === $version ? 1152 : 576;
+		$per_second = array( 44100, 48000, 32000 )[ $rate ] >> ( 3 === $version ? 0 : ( 2 === $version ? 1 : 2 ) );
+		return array( $samples / $per_second, intdiv( $samples * 125 * $bits, $per_second ) + ( ( $third >> 1 ) & 1 ) );
 	}
 
 	/**

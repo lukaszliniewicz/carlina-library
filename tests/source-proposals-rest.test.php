@@ -340,7 +340,7 @@ proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder
 proposal_store_same( array( array( 'hidden' => true, 'reason' => 'isbn' ) ), $rows['Scanned Notes']['matches'], 'an item the person may not see is only hidden' );
 proposal_store_same( array( array( 'item_id' => 8802, 'title' => 'Open Book', 'url' => 'https://example.test/item/open-book', 'reason' => 'title' ) ), $rows['Open Book']['matches'], 'an item the person may see is named' );
 proposal_store_same( array( 'id' => '11111111-1111-4111-8111-111111111111', 'label' => 'Books' ), $rows['Open Book']['source'], 'the source' );
-proposal_store_same( array( array( 'name' => 'two.epub', 'format' => 'epub', 'size_bytes' => 100, 'problem' => null ) ), $rows['Open Book']['files'], 'the files' );
+proposal_store_same( array( array( 'name' => 'two.epub', 'format' => 'epub', 'size_bytes' => 100, 'problem' => null, 'seconds' => null ) ), $rows['Open Book']['files'], 'the files' );
 proposal_store_same( array( array( array( 'name' => 'Tom Turner', 'role' => 'translator' ) ), array( 'Peace' ) ), array( $rows['Open Book']['contributors'], $rows['Open Book']['tags'] ), 'contributors and tags reach the screen' );
 proposal_store_same( array( array(), array() ), array( $rows['Scanned Notes']['contributors'], $rows['Scanned Notes']['tags'] ), 'and are empty lists without any' );
 $copies = array_values( array_filter( $page->data['rows'], static fn( array $row ): bool => 'duplicate_file' === $row['kind'] ) );

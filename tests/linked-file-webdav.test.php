@@ -73,6 +73,8 @@ final class Dav_Fixture {
 	/** @var int */
 	public $whole_reads = 0;
 	/** @var int */
+	public $glances = 0;
+	/** @var int */
 	public $releases = 0;
 
 	public function __construct( int $size = 26, string $seed = 'A' ) {
@@ -172,6 +174,15 @@ final class Dav_Fixture {
 			),
 			'configuration' => array( 'folder' => 'shelf' ),
 		);
+	}
+
+	/** As Free_Library_Source_Files::glance(). */
+	public function glance( string $locator, int $size, string $fingerprint, callable $look ): array {
+		++$this->glances;
+		$read = $this->read( $locator, $size, $fingerprint );
+		--$this->whole_reads;
+		unset( $read['full_hash'] );
+		return $read + array( 'found' => $look( array(), static fn(): ?string => null ) );
 	}
 
 	/** As Free_Library_Source_Files::read(), for the file as the server has it now. */
@@ -407,7 +418,13 @@ connector_same( 'ok', $fixture->service()->inspect( $fixture->version() )['state
 $fixture->item->status                           = 'publish';
 $fixture->link['accepted_evidence']['full_hash'] = null;
 $GLOBALS['dav_transients']                       = array();
+$read = $fixture->whole_reads;
 connector_same( 'ok', $fixture->service()->inspect( $fixture->version() )['state'], 'They do where samples were accepted.' );
+// As of a recording, whose samples stand in for its hash.
+$fixture->link['accepted_evidence']['full_hash'] = $fixture->link['accepted_evidence']['sample_fingerprint'];
+$GLOBALS['dav_transients']                       = array();
+connector_same( 'ok', $fixture->service()->inspect( $fixture->version() )['state'], 'And where they stand in for the hash.' );
+connector_same( array( 2, $read ), array( $fixture->glances, $fixture->whole_reads ), 'Which fetches the samples only.' );
 $fixture->whole['sample_fingerprint'] = str_repeat( '0', 64 );
 $GLOBALS['dav_transients']            = array();
 connector_same( 'changed', $fixture->service()->inspect( $fixture->version() )['state'], 'Other samples are a change.' );

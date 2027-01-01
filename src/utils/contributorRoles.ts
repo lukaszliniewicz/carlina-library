@@ -9,6 +9,7 @@ const knownRoles: Record<string, () => string> = {
     contributor: () => __('Contributor', 'free-library'),
     corporate_author: () => __('Corporate author', 'free-library'),
     illustrator: () => __('Illustrator', 'free-library'),
+    narrator: () => __('Narrator', 'free-library'),
 };
 
 /**

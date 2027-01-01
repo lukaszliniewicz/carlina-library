@@ -8,6 +8,7 @@ import {
     type ReaderVersionOption,
 } from '../reader/readerPayload';
 import { readChapters, type Chapter } from './chapters';
+import { readParts, type Part } from './parts';
 
 export interface RecordingOption {
     id: number;
@@ -28,6 +29,8 @@ export interface ListeningPayload {
     /** Seconds, or null when only the browser can tell. */
     duration: number | null;
     chapters: readonly Chapter[];
+    /** The files of a recording that has several; empty for one file. */
+    parts: readonly Part[];
     cover: { url: string; srcset: string } | null;
     /** The same work to read. */
     texts: readonly ReaderVersionOption[];
@@ -72,7 +75,7 @@ export function readListeningPayload(value: unknown, versionId: number): Listeni
         value.version.item_id !== value.item.id
     )
         throw new ReaderPayloadError('Invalid reader response.');
-    const { duration, chapters, cover } = value.audio;
+    const { duration, chapters, parts, cover } = value.audio;
     const { item } = value;
     return {
         asset_url: value.asset_url,
@@ -87,6 +90,7 @@ export function readListeningPayload(value: unknown, versionId: number): Listeni
                 ? duration
                 : null,
         chapters: readChapters(chapters),
+        parts: readParts(parts),
         cover:
             isRecord(cover) && isAssetUrl(cover.url)
                 ? { url: cover.url, srcset: text(cover.srcset) }

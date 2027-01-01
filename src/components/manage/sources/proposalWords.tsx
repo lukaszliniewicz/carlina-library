@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { __, _n, sprintf, _x } from '@wordpress/i18n';
 import { getItemLanguageLabel } from '../../item-view/languagePresentation';
+import { lengthLabel } from '../../listen/listeningTime';
 import type {
     Checked,
     Decision,
@@ -32,8 +33,46 @@ export const listNames = (names: string[]): string =>
         new Intl.ListFormat(tag, { style: 'long', type: 'conjunction' }).format(names),
     );
 
-export const fileLabel = ({ format, size_bytes: bytes }: ProposalFile): string =>
-    `${format.toUpperCase()} ${size(bytes)}`;
+/** "EPUB 1.2 MB", or the files of a recording as one: "45 MP3 files (12 h 5 min)". */
+export function filesLabels(files: ProposalFile[]): string[] {
+    const recordings = new Map<string, ProposalFile[]>();
+    const labels: string[] = [];
+    for (const file of files)
+        if (file.seconds)
+            recordings.set(file.format, [...(recordings.get(file.format) ?? []), file]);
+        // Those left out are named apart, unless there is nothing else.
+        else if (!isLeftOut(file) || files.every(isLeftOut))
+            labels.push(`${file.format.toUpperCase()} ${size(file.size_bytes)}`);
+    recordings.forEach((parts, format) => {
+        const name = format.toUpperCase();
+        labels.push(
+            `${
+                parts.length > 1
+                    ? sprintf(
+                          /* translators: 1: number of files, 2: file format such as MP3. */
+                          _n(
+                              '%1$s %2$s file',
+                              '%1$s %2$s files',
+                              parts.length,
+                              'free-library',
+                          ),
+                          count(parts.length),
+                          name,
+                      )
+                    : `${name} ${size(parts[0]?.size_bytes ?? 0)}`
+            } (${lengthLabel(parts.reduce((sum, part) => sum + (part.seconds ?? 0), 0))})`,
+        );
+    });
+    return labels;
+}
+
+const AUDIO = ['mp3', 'm4a', 'm4b', 'ogg', 'opus'];
+/** An audio file whose length nobody could tell has no place among the others. */
+const isLeftOut = ({ format, seconds }: ProposalFile): boolean =>
+    AUDIO.includes(format) && !seconds;
+
+/** So many names fit into a sentence. */
+const NAMES = 3;
 
 type Credit = Pick<Proposal, 'authors' | 'contributors' | 'published' | 'language'>;
 
@@ -43,7 +82,8 @@ function contributions(contributors: Credit['contributors']): string[] {
         contributors.filter((person) => has(person.role)).map((person) => person.name);
     const editors = named((role) => role === 'editor');
     const translators = named((role) => role === 'translator');
-    const others = named((role) => role !== 'editor' && role !== 'translator');
+    const narrators = named((role) => role === 'narrator');
+    const others = named((role) => !['editor', 'translator', 'narrator'].includes(role));
     const parts: string[] = [];
     if (editors.length)
         /* translators: %s: names of one or more editors. */
@@ -51,6 +91,9 @@ function contributions(contributors: Credit['contributors']): string[] {
     if (translators.length)
         /* translators: %s: names of one or more translators. */
         parts.push(sprintf(__('Translated by %s', 'free-library'), listNames(translators)));
+    if (narrators.length)
+        /* translators: %s: names of one or more people who read an audiobook aloud. */
+        parts.push(sprintf(__('Read by %s', 'free-library'), listNames(narrators)));
     if (others.length)
         /* translators: %s: names of one or more people who worked on a book. */
         parts.push(sprintf(__('With %s', 'free-library'), listNames(others)));
@@ -352,8 +395,18 @@ export function remarks(
     const hasEditor = row.contributors.some((person) => person.role === 'editor');
     if (!row.authors.length && !hasEditor && !row.edited.includes('authors'))
         lines.push({ key: 'authors', line: __('No author found', 'free-library') });
+    const leftOut = row.files.filter(isLeftOut).map(({ name }) => name);
+    if (leftOut.length)
+        lines.push({
+            key: 'left out',
+            line: sprintf(
+                /* translators: %s: names of files, such as "01.mp3, 02.mp3 …". */
+                __('Left out, because the Library cannot play them: %s', 'free-library'),
+                leftOut.slice(0, NAMES).join(', ') + (leftOut.length > NAMES ? ' …' : ''),
+            ),
+        });
     for (const file of row.files)
-        if (file.problem)
+        if (file.problem && !isLeftOut(file))
             lines.push({
                 key: `file ${file.name}`,
                 line: sprintf(

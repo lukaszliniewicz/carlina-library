@@ -630,6 +630,10 @@ function get_attached_file( $attachment_id ) {
 	return $GLOBALS['uploads_media_delivery_attachments'][ (int) $attachment_id ] ?? '';
 }
 
+function free_library_audio_format_for_version( $version ) {
+	return '';
+}
+
 function free_library_decrypt( $content ) {
 	++$GLOBALS['uploads_media_delivery_decrypt_calls'];
 	if ( 0 !== strpos( (string) $content, 'enc:' ) ) {
