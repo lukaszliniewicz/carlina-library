@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.205",
   "locale": "hi_IN",
-  "po_sha256": "a9a7f73c8cc8afa1af1484c3d3d67788c53e8dfc0f80c1e873005a5854d156bd",
+  "po_sha256": "f7fcd9b224ecc920f95037595cff3a3496bd7403ec66bf7c5528e3940587eaeb",
   "nplurals": 2,
   "entries": [
     {
@@ -13531,6 +13531,19 @@
       ],
       "flags": [],
       "msgstr": "फ़ाइल नहीं मिली।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3ad4c618ba",
+      "msgctxt": null,
+      "msgid": "A recording of several files cannot be copied to another item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "कई फ़ाइलों वाली रिकॉर्डिंग दूसरे आइटम में कॉपी नहीं की जा सकती।",
       "msgstr_plural": null
     },
     {

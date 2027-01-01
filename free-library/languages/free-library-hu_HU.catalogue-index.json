@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.205",
   "locale": "hu_HU",
-  "po_sha256": "f7bc663dd93bb4483598a4f1ba82f3acd7065c878918c2a74964a93e61e4419a",
+  "po_sha256": "d5cbd32bceac6cdaa9bb871c32e6cdfd2e99c4d5a6944e03e2739157effbcbe8",
   "nplurals": 2,
   "entries": [
     {
@@ -13531,6 +13531,19 @@
       ],
       "flags": [],
       "msgstr": "A fájl hiányzik.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3ad4c618ba",
+      "msgctxt": null,
+      "msgid": "A recording of several files cannot be copied to another item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Több fájlból álló felvétel nem másolható át másik elemhez.",
       "msgstr_plural": null
     },
     {

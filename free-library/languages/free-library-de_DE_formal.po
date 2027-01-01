@@ -26709,3 +26709,7 @@ msgstr ""
 #: src/utils/typeLabels.ts:91
 msgid "Audiobooks"
 msgstr "Hörbücher"
+
+#: free-library/includes/services/class-free-library-media-service.php:673
+msgid "A recording of several files cannot be copied to another item."
+msgstr "Eine Aufzeichnung aus mehreren Dateien kann nicht in einen anderen Eintrag kopiert werden."

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.205",
   "locale": "ja",
-  "po_sha256": "72272540fa148564d143bb895476e3cebf68e7ffc1187ef2a3337d58080c7d6c",
+  "po_sha256": "b7e835dfacf8883f88cab247d8da379aae24ba37c2b2a8d1c5b338bb4c581f28",
   "nplurals": 1,
   "entries": [
     {
@@ -13517,6 +13517,19 @@
       ],
       "flags": [],
       "msgstr": "ファイルが見つかりません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3ad4c618ba",
+      "msgctxt": null,
+      "msgid": "A recording of several files cannot be copied to another item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "複数のファイルでできている録音は、別のアイテムにコピーできません。",
       "msgstr_plural": null
     },
     {

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.205",
   "locale": "nl_NL",
-  "po_sha256": "c6632b63e925d83b02f4da7eaeeb300c1d09e608ef397724ab78ff65d0e80b29",
+  "po_sha256": "bdca44618a136b8a881f634d6f17b037e5fe8b50b6e3a841dab75a0db40e4de1",
   "nplurals": 2,
   "entries": [
     {
@@ -13531,6 +13531,19 @@
       ],
       "flags": [],
       "msgstr": "Het bestand ontbreekt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3ad4c618ba",
+      "msgctxt": null,
+      "msgid": "A recording of several files cannot be copied to another item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Een opname die uit meerdere bestanden bestaat, kan niet naar een ander item worden gekopieerd.",
       "msgstr_plural": null
     },
     {

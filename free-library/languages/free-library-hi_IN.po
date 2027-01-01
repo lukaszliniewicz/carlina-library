@@ -26709,3 +26709,7 @@ msgstr ""
 #: src/utils/typeLabels.ts:91
 msgid "Audiobooks"
 msgstr "ऑडियोबुक"
+
+#: free-library/includes/services/class-free-library-media-service.php:673
+msgid "A recording of several files cannot be copied to another item."
+msgstr "कई फ़ाइलों वाली रिकॉर्डिंग दूसरे आइटम में कॉपी नहीं की जा सकती।"

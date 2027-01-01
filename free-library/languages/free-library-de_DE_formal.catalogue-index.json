@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.205",
   "locale": "de_DE_formal",
-  "po_sha256": "c0f4a95a9f62f9824b89bd11597fe09b951809058878ada2181ad469cdb1d4bf",
+  "po_sha256": "5b11f8fb71044afda8c75fb0515b8542131aa84b2b4594078c1640e9fdc74bfd",
   "nplurals": 2,
   "entries": [
     {
@@ -13531,6 +13531,19 @@
       ],
       "flags": [],
       "msgstr": "Die Datei fehlt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3ad4c618ba",
+      "msgctxt": null,
+      "msgid": "A recording of several files cannot be copied to another item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Eine Aufzeichnung aus mehreren Dateien kann nicht in einen anderen Eintrag kopiert werden.",
       "msgstr_plural": null
     },
     {
