@@ -845,7 +845,7 @@ msgstr ""
 #: src/components/reader/ReaderNote.tsx:168
 #: src/components/reader/ReaderNotesPanel.tsx:630
 #: src/components/reader/ReaderSelectionToolbar.tsx:289
-#: src/components/reader/ReaderView.tsx:1541
+#: src/components/reader/ReaderView.tsx:1542
 msgid "Note"
 msgstr ""
 
@@ -9349,7 +9349,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:110
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:160
-#: src/components/reader/ReaderView.tsx:1639
+#: src/components/reader/ReaderView.tsx:1640
 #: src/components/toc/contributions/EntryKinds.tsx:97
 #: src/components/toc/contributions/SameWorkPicker.tsx:75
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
@@ -9477,7 +9477,7 @@ msgstr ""
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/people/AccountsList.tsx:268
 #: src/components/people/PrivateWorks.tsx:291
-#: src/components/reader/ReaderView.tsx:1277
+#: src/components/reader/ReaderView.tsx:1278
 msgid "Search"
 msgstr ""
 
@@ -9634,7 +9634,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:171
 #: src/components/reader/ReaderNotesPanel.tsx:581
 #: src/components/reader/ReaderSelectionToolbar.tsx:260
-#: src/components/reader/ReaderView.tsx:1552
+#: src/components/reader/ReaderView.tsx:1553
 msgid "Share"
 msgstr ""
 
@@ -13391,7 +13391,7 @@ msgstr ""
 
 #: src/components/ItemView.tsx:278
 #: src/components/reader/ReaderShortcutsDialog.tsx:78
-#: src/components/reader/ReaderView.tsx:1785
+#: src/components/reader/ReaderView.tsx:1786
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:56
 #: src/components/sharing/SharedWork.tsx:110
 msgid "Contents"
@@ -21217,8 +21217,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1565
-#: src/components/reader/ReaderView.tsx:1810
+#: src/components/reader/ReaderView.tsx:1566
+#: src/components/reader/ReaderView.tsx:1811
 msgid "Display"
 msgstr ""
 
@@ -22383,7 +22383,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1292
+#: src/components/reader/ReaderView.tsx:1293
 msgid "Bookmark"
 msgstr ""
 
@@ -24119,8 +24119,8 @@ msgstr ""
 
 #: src/components/reader/ReaderDisplayPanel.tsx:467
 #: src/components/reader/ReaderShortcutsDialog.tsx:77
-#: src/components/reader/ReaderView.tsx:1575
-#: src/components/reader/ReaderView.tsx:1580
+#: src/components/reader/ReaderView.tsx:1576
+#: src/components/reader/ReaderView.tsx:1581
 msgid "Full screen"
 msgstr ""
 
@@ -24324,10 +24324,10 @@ msgid "Languages and editions"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:279
-#: src/components/reader/ReaderView.tsx:1437
 #: src/components/reader/ReaderView.tsx:1438
-#: src/components/reader/ReaderView.tsx:1595
+#: src/components/reader/ReaderView.tsx:1439
 #: src/components/reader/ReaderView.tsx:1596
+#: src/components/reader/ReaderView.tsx:1597
 msgid "More"
 msgstr ""
 
@@ -24337,7 +24337,7 @@ msgid "Add a note here"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:298
-#: src/components/reader/ReaderView.tsx:1548
+#: src/components/reader/ReaderView.tsx:1549
 msgid "Share this place"
 msgstr ""
 
@@ -24765,60 +24765,60 @@ msgstr ""
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1291
+#: src/components/reader/ReaderView.tsx:1292
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1340
+#: src/components/reader/ReaderView.tsx:1341
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1352
+#: src/components/reader/ReaderView.tsx:1353
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1364
+#: src/components/reader/ReaderView.tsx:1365
 msgid "Click the middle of the page to hide or show the controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1370
+#: src/components/reader/ReaderView.tsx:1371
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1468
+#: src/components/reader/ReaderView.tsx:1469
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:67
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:168
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:241
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1469
+#: src/components/reader/ReaderView.tsx:1470
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1482
+#: src/components/reader/ReaderView.tsx:1483
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1485
-#: src/components/reader/ReaderView.tsx:1495
+#: src/components/reader/ReaderView.tsx:1486
+#: src/components/reader/ReaderView.tsx:1496
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1561
+#: src/components/reader/ReaderView.tsx:1562
 msgid "Display: theme, page and text (D)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1574
-#: src/components/reader/ReaderView.tsx:1579
+#: src/components/reader/ReaderView.tsx:1575
+#: src/components/reader/ReaderView.tsx:1580
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1634
+#: src/components/reader/ReaderView.tsx:1635
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1716
+#: src/components/reader/ReaderView.tsx:1717
 msgid "Reader controls"
 msgstr ""
 
