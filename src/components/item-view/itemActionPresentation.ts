@@ -11,6 +11,7 @@ export interface ItemActionPresentation {
     readonly title: string;
     readonly slug: string;
     readonly permalink: string;
+    readonly language: string;
     readonly summary: ContentSummary;
 }
 export interface ItemActionState {
@@ -64,6 +65,7 @@ export function readItemActionPresentation(value: unknown): ItemActionPresentati
         title: value.title,
         slug: text(value.slug),
         permalink,
+        language: typeof value.language_code === 'string' ? value.language_code : '',
         summary,
     });
 }

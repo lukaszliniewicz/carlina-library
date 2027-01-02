@@ -12,12 +12,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/class-free-library-stored-file.php';
 require_once __DIR__ . '/class-free-library-audio-mp3.php';
 require_once __DIR__ . '/class-free-library-audio-mp4.php';
+require_once __DIR__ . '/class-free-library-audio-ogg.php';
 
 /**
  * Read them wherever the file is stored and remember them for the same bytes.
  * Any trouble means no chapters: it never stops somebody from listening.
  */
 final class Free_Library_Audio_Chapters {
+	/** Formats whose files say how long they are, and who reads them. */
+	const PARSERS      = array(
+		'mp3'  => Free_Library_Audio_MP3::class,
+		'm4a'  => Free_Library_Audio_MP4::class,
+		'm4b'  => Free_Library_Audio_MP4::class,
+		'ogg'  => Free_Library_Audio_Ogg::class,
+		'oga'  => Free_Library_Audio_Ogg::class,
+		'opus' => Free_Library_Audio_Ogg::class,
+	);
 	const MAX_CHAPTERS = 1000;
 	const MAX_TITLE    = 300;
 	/** Seconds an answer about a file is remembered. */
@@ -56,12 +66,7 @@ final class Free_Library_Audio_Chapters {
 			'chapters' => array(),
 		);
 		$format  = free_library_audio_format_for_version( $version );
-		$parsers = array(
-			'mp3' => Free_Library_Audio_MP3::class,
-			'm4a' => Free_Library_Audio_MP4::class,
-			'm4b' => Free_Library_Audio_MP4::class,
-		);
-		if ( ! isset( $parsers[ $format ] ) ) {
+		if ( ! isset( self::PARSERS[ $format ] ) ) {
 			return $none;
 		}
 		$remembered = 'free_library_chapters_' . substr( hash( 'sha256', (int) $version->id . ':' . $fingerprint ), 0, 32 );
@@ -80,8 +85,9 @@ final class Free_Library_Audio_Chapters {
 				$ttl = self::FAILED_TTL;
 			} else {
 				$bytes  = Free_Library_Audio_Bytes::of_file( $file );
-				$parsed = ( new $parsers[ $format ]( $bytes ) )->read( self::MAX_CHAPTERS );
-				$found  = $this->admitted( $parsed['duration'], $parsed['chapters'] );
+				$parser = self::PARSERS[ $format ];
+				$parsed = ( new $parser( $bytes ) )->read( self::MAX_CHAPTERS );
+				$found  = self::admitted( $parsed['duration'], $parsed['chapters'] );
 			}
 		} catch ( Throwable $error ) {
 			// A file that is not what it says keeps having no chapters; a storage
@@ -106,7 +112,7 @@ final class Free_Library_Audio_Chapters {
 	 * @param list<array{start:float,title:string}> $chapters As read.
 	 * @return array{duration:float|null,chapters:list<array{start:float,title:string}>}
 	 */
-	private function admitted( ?float $duration, array $chapters ): array {
+	public static function admitted( ?float $duration, array $chapters ): array {
 		$kept = array();
 		$last = 0.0;
 		foreach ( $chapters as $chapter ) {

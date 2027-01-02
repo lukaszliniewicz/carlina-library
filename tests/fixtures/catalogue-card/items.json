@@ -1870,5 +1870,232 @@
             "en"
         ],
         "hierarchy_included": false
+    },
+    {
+        "id": 109,
+        "title": "A book read aloud (synthetic)",
+        "slug": "synthetic-109",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "status": "publish",
+        "date_created": "2026-10-26 06:00:00",
+        "date_modified": "2026-10-26 06:00:00",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "parent_id": 0,
+        "is_recommendation": false,
+        "tags": null,
+        "is_unlisted": false,
+        "access_level": "default",
+        "menu_order": "0",
+        "submission_reason": "",
+        "date_display": "",
+        "date_start": "2026-10-26 06:00:00",
+        "date_end": null,
+        "language_code": "en",
+        "publisher": "",
+        "container_title": "",
+        "identifier_1": "",
+        "identifier_2": "",
+        "part_detail_1": "",
+        "part_detail_2": "",
+        "extent": "",
+        "lms_mode": false,
+        "extra_data": {
+            "cover_derivatives": {
+                "status": "ready",
+                "source_path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-9aff537ca09dfbf4976d43f1f1c20357.jpg",
+                "processed_at": "2026-10-26 06:01:07",
+                "profiles": {
+                    "thumbnail": {
+                        "width": 300,
+                        "height": 450,
+                        "bytes": 5556,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+                        "profile": "thumbnail"
+                    },
+                    "og": {
+                        "width": 1200,
+                        "height": 1800,
+                        "bytes": 27596,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+                        "profile": "og"
+                    }
+                },
+                "converter": "wp_image_editor",
+                "last_error": ""
+            }
+        },
+        "visibility": "public",
+        "parent_title": null,
+        "parent_slug": null,
+        "content_summary": {
+            "readable": false,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Audiobook",
+                    "slug": "audiobook",
+                    "term_id": 12
+                }
+            ]
+        },
+        "media_type": "audio",
+        "type_config": {
+            "capabilities": [
+                "google_books_import"
+            ],
+            "marc_leader": "a",
+            "fields": {
+                "identifier_1": {
+                    "label": "ISBN",
+                    "marc": "020$a",
+                    "type": "text"
+                },
+                "publisher": {
+                    "label": "Publisher",
+                    "marc": "264$b",
+                    "type": "text"
+                },
+                "date_display": {
+                    "label": "Publication Date",
+                    "marc": "264$c",
+                    "type": "date"
+                },
+                "extent": {
+                    "label": "Pages",
+                    "marc": "300$a",
+                    "type": "number"
+                }
+            },
+            "custom_fields": [
+                {
+                    "key": "edition",
+                    "label": "Edition",
+                    "marc": "250$a",
+                    "type": "text"
+                },
+                {
+                    "key": "place_of_publication",
+                    "label": "Place of Publication",
+                    "marc": "264$a",
+                    "type": "text"
+                }
+            ]
+        },
+        "versions": [],
+        "assets": [
+            {
+                "id": 409,
+                "file_type": "mp3",
+                "source_type": "source_object",
+                "source_value": "7",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/409?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "01.mp3",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "source_version_id": null,
+                "readiness_status": "ready",
+                "playback_compatible": false,
+                "language_label": "English",
+                "edition": null,
+                "recording": {
+                    "files": 18,
+                    "duration": 20040,
+                    "chapters": 18
+                }
+            }
+        ],
+        "translations": [],
+        "subtitles": [],
+        "transcripts": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "bio": "<p>Nikolai Alexandrovich Berdyaev (1874–1948) was a Russian religious philosopher, born in Kyiv, whose thought centred on freedom, the dignity of the person, and creativity. Initially involved in Marxist politics, he was arrested and exiled under the Russian Empire before turning toward idealism and Christian philosophy. Expelled from Soviet Russia in 1922, he lived in Berlin and then moved to France in 1924. In the Paris region he became an influential voice in religious and philosophical debate and edited the journal <em>Put’</em> (<em>The Way</em>). He died in Clamart in 1948.</p>\n<p>Often associated with Christian existentialism and personalism, Berdyaev resisted reducing people to objects, social functions, or instruments of political and religious authority. He understood spiritual freedom and creative activity as central to human life. His writings address evil, suffering, history, community, and the tension between personal freedom and institutional power. Major works include <em>The Meaning of the Creative Act</em>, <em>The Destiny of Man</em>, <em>Slavery and Freedom</em>, and <em>The Russian Idea</em>.</p>\n<p>Sources: <a href=\"https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/berdyaev-nikolai-aleksandrovich-1874-1948\">Encyclopedia of Philosophy</a>; <a href=\"https://www.treccani.it/enciclopedia/nikolaj-aleksandrovic-berdjaev/\">Treccani</a>.</p>\n",
+                "slug": "nikolai-berdyaev",
+                "entity_type": "person",
+                "role": "author",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/nikolai-berdyaev/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/116_nikolai-berdyaev/photo.webp"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "bio": "<p>Mira Halvorsen is a fictional translator and editor invented for this catalogue fixture. Her record exists only to exercise contributor presentation, and any resemblance to a real person is unintended.</p>\n",
+                "slug": "mira-halvorsen",
+                "entity_type": "person",
+                "role": "translator",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/mira-halvorsen/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/145_mira-halvorsen/photo.webp"
+            }
+        ],
+        "submitter": null,
+        "references": [],
+        "library_permalink": "http://localhost/library/item/synthetic-104/",
+        "permalink": "http://localhost/library/item/synthetic-104/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "cover_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+        "source_url": null,
+        "download_url": null,
+        "source_type": null,
+        "source_value": null,
+        "is_encrypted": false,
+        "original_filename": null,
+        "youtube_id": null,
+        "subtitle_source_type": null,
+        "subtitle_source_value": null,
+        "subtitle_language": null,
+        "subtitle_filename": null,
+        "can_edit": false,
+        "can_delete": false,
+        "can_share": false,
+        "capabilities": {
+            "read_content": true,
+            "share": false,
+            "edit": false,
+            "delete": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "sibling_translations": [],
+        "language_label": "English",
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "fallback_used": false,
+        "media_tracks": [],
+        "available_languages": [
+            {
+                "language": "en",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "resource_languages": [
+            "en"
+        ],
+        "hierarchy_included": false,
+        "type_slug": "event-recording"
     }
 ]

@@ -44,7 +44,7 @@ jest.mock('../../../utils/libraryRestTransport', () => ({
 
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 const uuid = (number: number) => `${String(number).padStart(8, '0')}-0000-4000-8000-000000000000`;
-const ALLOWED_FORMATS = ['epub', 'pdf'];
+const ALLOWED_FORMATS = ['epub', 'pdf', 'mp3', 'm4b'];
 const inOtherFormat = (each: Proposal) =>
     ['new_work', 'new_version'].includes(each.kind) &&
     each.files.length > 0 &&
@@ -842,6 +842,49 @@ test('works of one folder can be put together, works of two cannot', async () =>
             ],
         },
     });
+});
+
+test('a recording of many files is told in short', async () => {
+    const part = (number: number, seconds: number | null = 1200) => ({
+        name: `${number}.mp3`,
+        format: 'mp3',
+        size_bytes: 9_000_000,
+        problem: seconds ? null : 'invalid_file',
+        seconds,
+    });
+    const parts = Array.from({ length: 44 }, (_, index) => part(index));
+    await show(
+        new Server([
+            work(1, {
+                title: 'The Long Walk',
+                authors: ['Ann Author'],
+                contributors: [{ name: 'Rita Reader', role: 'narrator' }],
+                item_type: 'audiobook',
+                files: [
+                    { ...work(1).files[0]!, name: 'a.epub' },
+                    ...parts,
+                    ...[90, 91, 92, 93].map((number) => part(number, null)),
+                ],
+            }),
+            work(2, { files: [{ ...part(1, 43_500), format: 'm4b', size_bytes: 320_000_000 }] }),
+            work(3, { files: [part(1, null)] }),
+        ]),
+    );
+    const [first, second, third] = [...host.querySelectorAll('li')].map((each) => each.textContent);
+    expect(first).toContain('EPUB 1.2 MB and 44 MP3 files (14 h 40 min) in Science fiction');
+    expect(first).toContain('Read by Rita Reader');
+    expect(first).toContain('the Library cannot play them: 90.mp3, 91.mp3, 92.mp3 …');
+    expect(first).not.toContain('could not be read in full');
+    expect(second).toContain('M4B 320 MB (12 h 5 min)');
+    expect(third).toContain('MP3 9 MB in');
+    await act(async () => {
+        host.querySelector<HTMLButtonElement>(`#fl-edit-${uuid(1)}`)?.click();
+    });
+    const names = host.querySelector('details');
+    expect(names?.querySelector('summary')?.textContent).toBe(
+        'EPUB 1.2 MB, 44 MP3 files (14 h 40 min)',
+    );
+    expect(names?.querySelectorAll('summary ~ span')).toHaveLength(49);
 });
 
 test('a new version of an item is neither put together nor separated', async () => {

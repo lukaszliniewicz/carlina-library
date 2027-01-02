@@ -145,6 +145,23 @@ analysis_store_same(
 );
 analysis_store_same( 'not_found', $store->counts( array( 'schema_version' => 1, 'source_uuid' => '22222222-2222-4222-8222-222222222222' ) )['reason_code'], 'an unknown source has no counts' );
 
+// Recordings and their details that were of no use to an older version are read once more, however their names are written.
+$db    = new Source_Store_Fake_WPDB();
+$store = $make( $db );
+$db->add_source();
+$names = array( 'a.mp3', 'Walk/b.Mp3', 'Walk/c.OPUS', 'metadata.json', 'Walk/Metadata.JSON', 'Walk/other-metadata.json', 'd.pdf', 'mp3', 'Walk/żółw.m4b' );
+foreach ( $names as $index => $name ) {
+	$db->add_object( $index + 1, $name );
+}
+$first  = $db->add_scan( 1 );
+$second = $db->add_scan( 2 );
+foreach ( array_keys( $names ) as $index ) {
+	$start( $store, $first, $index + 1 );
+	$finish( $store, $first, $index + 1, array_merge( $failed_outcome( 'unsupported_format' ), array( 'state' => 'unsupported' ) ) );
+}
+analysis_store_same( array(), $ids( $pending( $store, $first ) ), 'the scan that found them of no use does not ask again' );
+analysis_store_same( array( 1, 2, 3, 4, 5, 9 ), $ids( $pending( $store, $second ) ), 'a later one does' );
+
 // Start: attempts, folders and revision guards.
 $db = new Source_Store_Fake_WPDB();
 $db->add_source();

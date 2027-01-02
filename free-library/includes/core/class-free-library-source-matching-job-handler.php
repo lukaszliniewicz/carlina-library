@@ -283,7 +283,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 				continue;
 			}
 			try {
-				$grouped = Free_Library_Source_Work_Grouper::group( $loaded['files'], $loaded['fixed_groups'], $loaded['linked_items'] );
+				$grouped = Free_Library_Source_Work_Grouper::group( $loaded['files'], $loaded['fixed_groups'], $loaded['linked_items'], $loaded['folder'] );
 			} catch ( Throwable $exception ) {
 				continue;
 			}

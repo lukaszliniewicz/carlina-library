@@ -122,6 +122,9 @@ final class Free_Library_Catalogue_Export_Service {
 	/** What the public scope adds where versions are read: a waiting edition is not public. */
 	private const NOT_WAITING = "v.readiness_status <> 'waiting'";
 
+	/** Either scope lists a recording once, and not each of its files. */
+	private const NOT_A_PART = "v.readiness_status <> 'part'";
+
 	/**
 	 * Selected scope.
 	 *
@@ -627,7 +630,7 @@ final class Free_Library_Catalogue_Export_Service {
 				if ( null === $versions || null === $items ) {
 					return $this->error( 'catalogue_export_unavailable' );
 				}
-				$where = array();
+				$where = array( self::NOT_A_PART );
 				if ( $public ) {
 					$item = $this->public_item_where();
 					if ( is_wp_error( $item ) ) {
@@ -637,7 +640,7 @@ final class Free_Library_Catalogue_Export_Service {
 					$where[] = self::NOT_WAITING;
 				}
 				return array(
-					'sql'    => "SELECT COUNT(*) AS n, COALESCE(MAX(CONCAT(LPAD(v.item_id, 20, '0'), ':', LPAD(v.id, 20, '0'))), '') AS k FROM %i v INNER JOIN %i i ON i.id = v.item_id" . ( array() === $where ? '' : ' WHERE ' . implode( ' AND ', $where ) ),
+					'sql'    => "SELECT COUNT(*) AS n, COALESCE(MAX(CONCAT(LPAD(v.item_id, 20, '0'), ':', LPAD(v.id, 20, '0'))), '') AS k FROM %i v INNER JOIN %i i ON i.id = v.item_id WHERE " . implode( ' AND ', $where ),
 					'params' => array( $versions, $items ),
 				);
 			case 'item_relations':
@@ -1283,7 +1286,7 @@ final class Free_Library_Catalogue_Export_Service {
 		if ( null === $versions || null === $items ) {
 			return $this->error( 'catalogue_export_unavailable' );
 		}
-		$where  = array( '(v.item_id > %d OR (v.item_id = %d AND v.id > %d))' );
+		$where  = array( '(v.item_id > %d OR (v.item_id = %d AND v.id > %d))', self::NOT_A_PART );
 		$params = array( $versions, $items, $after[0] ?? 0, $after[0] ?? 0, $after[1] ?? 0 );
 		if ( 'public' === $this->scope ) {
 			$item = $this->public_item_where();
@@ -1890,7 +1893,7 @@ final class Free_Library_Catalogue_Export_Service {
 					'provider'      => 'source_type',
 					'source_prefix' => 'version',
 					// A linked version's value is the UUID of its source link, which stays on this site.
-					'where'         => array( 'v.source_value IS NOT NULL', "v.source_value <> ''", "( v.source_type IS NULL OR v.source_type <> 'source_object' )" ),
+					'where'         => array( 'v.source_value IS NOT NULL', "v.source_value <> ''", "( v.source_type IS NULL OR v.source_type <> 'source_object' )", self::NOT_A_PART ),
 					'public_where'  => $public ? $public_item . ' AND ' . self::NOT_WAITING : null,
 				);
 			default:

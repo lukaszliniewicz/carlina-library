@@ -19,6 +19,7 @@ if ( ! class_exists( 'Free_Library_Source_Link_Store', false ) ) {
 if ( ! class_exists( 'Free_Library_Source_Removal_Store', false ) ) {
 	require_once __DIR__ . '/class-free-library-source-removal-store.php';
 }
+require_once __DIR__ . '/class-free-library-recording-parts.php';
 
 /**
  * Database side of copying: what is left, what was done, and the switch of one version.
@@ -195,7 +196,7 @@ final class Free_Library_Source_Copy_Store {
 			}
 			$drive   = 'google_drive' === $stored['source_type'];
 			$exposed = 'private' === $item['visibility'] && $drive && ! $stored['is_encrypted'];
-			if ( $exposed || (int) $row['item_id'] !== (int) $item['id'] || 'source_object' !== $row['source_type'] || (string) $row['source_value'] !== $link['link_uuid'] || 'ready' !== $row['readiness_status'] ) {
+			if ( $exposed || (int) $row['item_id'] !== (int) $item['id'] || 'source_object' !== $row['source_type'] || (string) $row['source_value'] !== $link['link_uuid'] || ! in_array( $row['readiness_status'], array( 'ready', Free_Library_Recording_Parts::PART ), true ) ) {
 				return $this->undo( 'changed' );
 			}
 			$copied = $links->mark_copied(
@@ -278,12 +279,13 @@ final class Free_Library_Source_Copy_Store {
 	}
 
 	/**
-	 * The links of a source that are still read from it, of files that are ready.
+	 * The links of a source that are still read from it, of files that are ready
+	 * or belong to a recording.
 	 *
 	 * @param array<string,string> $tables Table names.
 	 */
 	private function linked( array $tables ): string {
-		return "FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id INNER JOIN {$tables['objects']} o ON o.id = l.source_object_id WHERE l.source_id = %d AND l.link_mode = 'in_place' AND v.source_type = 'source_object' AND v.readiness_status = 'ready'";
+		return "FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id INNER JOIN {$tables['objects']} o ON o.id = l.source_object_id WHERE l.source_id = %d AND l.link_mode = 'in_place' AND v.source_type = 'source_object' AND v.readiness_status IN ( 'ready', '" . Free_Library_Recording_Parts::PART . "' )";
 	}
 
 	/**

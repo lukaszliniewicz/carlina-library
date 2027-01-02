@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { withShareTokenFragment } from '../../hooks/useShareToken';
 import type { ReadingProgress } from '../../services/readingRecords';
 import { getReaderLocatorLocationLabel } from '../my-library/readingLocator';
+import { lengthLabel } from '../listen/listeningTime';
 import Icon from '../Icon';
 import type { ActionRecording } from './itemActionFiles';
 import { selectContinueTarget } from './itemReadPanel';
@@ -60,7 +61,10 @@ const ListenAction = ({
                       __('Continue listening', 'free-library'),
                       getReaderLocatorLocationLabel(target.progress.locator, 'audio'),
                   ].join(' · ')
-                : __('Listen', 'free-library')}
+                : [
+                      __('Listen', 'free-library'),
+                      ...(recording.seconds > 0 ? [lengthLabel(recording.seconds)] : []),
+                  ].join(' · ')}
         </Link>
     );
 };

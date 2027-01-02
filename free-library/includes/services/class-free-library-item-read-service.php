@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-own-works.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-recording-parts.php';
 if ( ! class_exists( 'Free_Library_Item_Edit_Read_Context' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-item-edit-read-context.php';
 }
@@ -3005,20 +3006,25 @@ class Free_Library_Item_Read_Service {
 
 	/**
 	 * Add `edition` to version rows: what a program made the file from and how
-	 * (ADR-0209), or null. One query for all rows.
+	 * (ADR-0209), or null. Add `recording` too: how many files a recording has
+	 * and how long it is (ADR-0238), or null. One query each for all rows.
 	 *
 	 * @param array<array-key,mixed>    $versions Version rows.
 	 * @param 'for_readers'|'for_editors' $audience How much is said.
 	 * @return array<array-key,mixed>|null The rows, or null when the records cannot be read.
 	 */
 	private function with_editions( array $versions, string $audience ): ?array {
-		$records = Free_Library_Derived_Editions::of_files( $versions );
-		if ( null === $records ) {
+		$records    = Free_Library_Derived_Editions::of_files( $versions );
+		$recordings = array_filter( $versions, static fn( $version ): bool => '' !== free_library_audio_format_for_version( $version ) );
+		$measures   = $recordings ? Free_Library_Recording_Parts::summaries( array_column( $recordings, 'id' ) ) : array();
+		if ( null === $records || null === $measures ) {
 			return null;
 		}
 		foreach ( $versions as &$version ) {
-			$record             = is_array( $version ) ? ( $records[ (int) ( $version['id'] ?? 0 ) ] ?? null ) : null;
-			$version['edition'] = null === $record ? null : Free_Library_Derived_Editions::$audience( $record );
+			$id                   = is_array( $version ) ? (int) ( $version['id'] ?? 0 ) : 0;
+			$record               = $records[ $id ] ?? null;
+			$version['edition']   = null === $record ? null : Free_Library_Derived_Editions::$audience( $record );
+			$version['recording'] = $measures[ $id ] ?? null;
 		}
 		unset( $version );
 		return $versions;
@@ -3353,10 +3359,14 @@ class Free_Library_Item_Read_Service {
 			}
 			foreach ( $editions as $ver ) {
 				// Trashed files are managed through the explicit trash/restore commands.
-				if ( 'trashed' === ( $ver['readiness_status'] ?? '' ) ) {
+				// The other files of a recording are heard with it and not listed.
+				if ( in_array( $ver['readiness_status'] ?? '', array( 'trashed', Free_Library_Recording_Parts::PART ), true ) ) {
 					continue;
 				}
-				$ver = array_intersect_key( $ver, self::VERSION_ROW_KEYS ) + array( 'edition' => $ver['edition'] );
+				$ver = array_intersect_key( $ver, self::VERSION_ROW_KEYS ) + array(
+					'edition'   => $ver['edition'],
+					'recording' => $ver['recording'],
+				);
 				if ( 'media_library_id' === $ver['source_type'] && $ver['source_value'] ) {
 					$ver['source_media_filename'] = basename( get_attached_file( intval( $ver['source_value'] ) ) );
 					$context_error                = $context->guard();
@@ -3938,7 +3948,7 @@ class Free_Library_Item_Read_Service {
 				array_filter(
 					(array) $versions,
 					static function ( $version ) {
-						return 'trashed' !== ( $version['readiness_status'] ?? '' );
+						return ! in_array( $version['readiness_status'] ?? '', array( 'trashed', Free_Library_Recording_Parts::PART ), true );
 					}
 				)
 			);
@@ -3947,7 +3957,10 @@ class Free_Library_Item_Read_Service {
 				return $context_error;
 			}
 			foreach ( $versions as &$ver ) {
-				$ver = array_intersect_key( $ver, self::VERSION_ROW_KEYS ) + array( 'edition' => $ver['edition'] );
+				$ver = array_intersect_key( $ver, self::VERSION_ROW_KEYS ) + array(
+					'edition'   => $ver['edition'],
+					'recording' => $ver['recording'],
+				);
 				if ( 'media_library_id' === $ver['source_type'] && $ver['source_value'] ) {
 					$ver['source_media_filename'] = basename( get_attached_file( intval( $ver['source_value'] ) ) );
 					$context_error                = $context->guard();
@@ -4253,6 +4266,7 @@ class Free_Library_Item_Read_Service {
 				'provider_managed'    => ! empty( $ver['provider_managed'] ),
 				'source_hash'         => $ver['source_hash'] ?? null,
 				'edition'             => $ver['edition'] ?? null,
+				'recording'           => $ver['recording'] ?? null,
 			);
 			// Replacement-superseded rows stay in the master versions list so
 			// edit history, old direct-reader links, annotations, and TOC
@@ -5453,7 +5467,10 @@ class Free_Library_Item_Read_Service {
 					if ( 'subtitle' === $role && ! $this->is_valid_public_subtitle_version( $version ) ) {
 						continue;
 					}
-					$public_versions[] = array_intersect_key( $version, self::VERSION_ROW_KEYS ) + array( 'edition' => $version['edition'] ?? null );
+					$public_versions[] = array_intersect_key( $version, self::VERSION_ROW_KEYS ) + array(
+						'edition'   => $version['edition'] ?? null,
+						'recording' => $version['recording'] ?? null,
+					);
 				}
 				$child_obj->versions = $public_versions;
 			}

@@ -46,6 +46,10 @@ every installation runs the same code and receives the same updates.
   them. An administrator can let people speak their notes: the text is written
   down on their own device, and no sound leaves it, or by a server that the
   administrator names and each person agrees to.
+- **Listening in the browser.** A folder of MP3, M4B or Opus files becomes one
+  audiobook with its chapters, its reader and its cover, and details that
+  Audiobookshelf wrote beside it are taken over. The player keeps your place on
+  every device, goes on behind a locked screen, and has a sleep timer.
 - **Your books in a reading app.** Members can browse, search and download from
   KOReader, Readest and other OPDS apps, with a password of its own for each app,
   and KOReader and Readest share your place in a book with the reader here. An

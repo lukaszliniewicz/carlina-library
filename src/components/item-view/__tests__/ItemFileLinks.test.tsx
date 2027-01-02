@@ -1,6 +1,7 @@
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
+import { MemoryRouter } from 'react-router-dom';
 import ItemFileLinks from '../ItemFileLinks';
 import Curriculum from '../CourseCurriculum';
 import { readItemStructure } from '../itemStructure';
@@ -60,6 +61,32 @@ const expand = () => {
     if (!opener) throw new Error('No curriculum opener rendered.');
     act(() => opener.click());
 };
+
+it('offers a recording of several files to be heard, as there is no one file to give', () => {
+    const recording = (files: number) =>
+        file({
+            id: 20 + files,
+            file_type: 'mp3',
+            language_label: 'English',
+            recording: { files, duration: 5400 },
+        });
+    render(
+        <MemoryRouter>
+            <ItemFileLinks
+                downloads={readItemFileLinks({ assets: [recording(1), recording(3)] })}
+            />
+        </MemoryRouter>,
+    );
+    expect(
+        [...mount.querySelectorAll('a')].map((link) => [
+            link.textContent,
+            link.getAttribute('href')?.replace(/\?.*/, ''),
+        ]),
+    ).toEqual([
+        ['Download MP3 - English', '/wp-json/free-library/v1/download/21'],
+        ['Listen - English', '/listen/23'],
+    ]);
+});
 
 it('labels safe emitted links with formats, variants and effective languages', () => {
     const row = file({ variant_label: 'Revised edition', language_label: 'English' });

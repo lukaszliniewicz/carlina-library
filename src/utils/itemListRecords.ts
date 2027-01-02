@@ -21,6 +21,8 @@ interface ListMedia {
     playback_compatible: boolean;
     timeline_group: string;
     readiness_status: 'ready';
+    /** How long a recording is and how many files it has; left out where nobody measured it. */
+    recording?: { files: number; duration: number };
 }
 
 /** Canonical list fields used by workspace and author resource cards/actions. */
@@ -126,6 +128,11 @@ function readMedia(value: unknown): ListMedia[] {
             timeline_group: optionalText(row.timeline_group) || 'original',
             readiness_status: 'ready',
             ...(row.language_label === undefined ? {} : { language_label: row.language_label }),
+            ...(isRecord(row.recording) &&
+            typeof row.recording.files === 'number' &&
+            typeof row.recording.duration === 'number'
+                ? { recording: { files: row.recording.files, duration: row.recording.duration } }
+                : {}),
         };
     });
 }

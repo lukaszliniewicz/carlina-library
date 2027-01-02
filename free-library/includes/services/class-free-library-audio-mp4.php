@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-free-library-audio-tags.php';
+
 require_once __DIR__ . '/class-free-library-audio-bytes.php';
 
 /**
@@ -22,6 +24,8 @@ final class Free_Library_Audio_MP4 {
 	const MAX_CHPL_BYTES = 68000;
 	/** Bytes of a title that are read: enough for 300 characters. */
 	const MAX_TITLE_BYTES = 1200;
+	/** Bytes of a tag that are read. */
+	const MAX_TAG_BYTES = 16384;
 
 	/**
 	 * The file.
@@ -38,6 +42,13 @@ final class Free_Library_Audio_MP4 {
 	private $visited = 0;
 
 	/**
+	 * Where the picture lies, or null.
+	 *
+	 * @var array{0:int,1:int}|null
+	 */
+	private $picture = null;
+
+	/**
 	 * Read one file.
 	 *
 	 * @param Free_Library_Audio_Bytes $bytes The file.
@@ -50,7 +61,7 @@ final class Free_Library_Audio_MP4 {
 	 * What the file says of itself.
 	 *
 	 * @param int $most Chapters wanted at most.
-	 * @return array{duration:float|null,chapters:list<array{start:float,title:string}>}
+	 * @return array{duration:float|null,chapters:list<array{start:float,title:string}>,tags:array<string,string>,picture:bool}
 	 * @throws RuntimeException When the file has no readable `moov` box.
 	 */
 	public function read( int $most ): array {
@@ -61,11 +72,13 @@ final class Free_Library_Audio_MP4 {
 		$duration = null;
 		$chpl     = null;
 		$tracks   = array();
+		$list     = null;
 		foreach ( $this->boxes( $moov[0], $moov[1] ) as list( $type, $start, $end ) ) {
 			if ( 'mvhd' === $type ) {
 				$duration = $this->duration( $start );
 			} elseif ( 'udta' === $type ) {
 				$chpl = $this->child( $start, $end, 'chpl' );
+				$list = $this->child( $start, $end, 'meta' );
 			} elseif ( 'trak' === $type ) {
 				$tracks[] = array( $start, $end );
 			}
@@ -78,18 +91,77 @@ final class Free_Library_Audio_MP4 {
 			$chapters = count( $track ) > count( $chapters ) ? $track : $chapters;
 		}
 
+		$tags = null === $list ? array() : $this->attempt( fn(): array => $this->tags( $list[0], $list[1] ) );
 		return array(
 			'duration' => $duration,
 			'chapters' => $chapters,
+			'tags'     => $tags,
+			'picture'  => null !== $this->picture,
 		);
+	}
+
+	/**
+	 * The picture, after read() found that there is one.
+	 *
+	 * @throws RuntimeException When it cannot be read.
+	 */
+	public function picture(): ?string {
+		return null === $this->picture ? null : $this->bytes->get( $this->picture[0], $this->picture[1] - $this->picture[0] );
+	}
+
+	/**
+	 * The tags in the list of a `meta` box.
+	 *
+	 * @param int $start Body of the box.
+	 * @param int $end   Byte after it.
+	 * @return array<string,string>
+	 */
+	private function tags( int $start, int $end ): array {
+		// Most programs give this box a version, QuickTime none.
+		$list = $this->child( $start + ( 'hdlr' === $this->bytes->get( $start + 4, 4 ) ? 0 : 4 ), $end, 'ilst' );
+		$tags = array();
+		foreach ( null === $list ? array() : $this->boxes( $list[0], $list[1] ) as list( $type, $from, $to ) ) {
+			$name = Free_Library_Audio_Tags::MP4[ $type ] ?? null;
+			if ( null === $name && '----' !== $type && 'covr' !== $type ) {
+				continue;
+			}
+			foreach ( $this->boxes( $from, $to ) as list( $part, $first, $last ) ) {
+				if ( 'name' === $part && $last - $first > 4 && $last - $first < 100 ) {
+					$name = Free_Library_Audio_Tags::COMMENTS[ strtoupper( $this->bytes->get( $first + 4, $last - $first - 4 ) ) ] ?? null;
+				}
+				if ( 'data' !== $part || $last - $first <= 8 ) {
+					continue;
+				}
+				if ( 'covr' === $type ) {
+					$this->picture ??= array( $first + 8, $last );
+				} elseif ( null !== $name ) {
+					$value = $this->bytes->get( $first + 8, min( self::MAX_TAG_BYTES, $last - $first - 8 ) );
+					// Kind 2 is text in UTF-16, which few programs write. Kind 1 is text in UTF-8.
+					if ( 2 === ( $this->bytes->number( $first, 4 ) & 0xffffff ) ) {
+						$value = (string) mb_convert_encoding( $value, 'UTF-8', 'UTF-16BE' );
+					}
+					if ( in_array( $type, array( 'trkn', 'disk' ), true ) ) {
+						$value = strlen( $value ) < 4 ? '' : (string) ( 256 * ord( $value[2] ) + ord( $value[3] ) );
+					} elseif ( "\xa9mvi" === $type ) {
+						$value = (string) (int) hexdec( bin2hex( substr( $value, 0, 4 ) ) );
+					}
+					if ( '' !== trim( $value ) && '0' !== $value ) {
+						$tags[ $name ] ??= $value;
+					}
+				}
+				break;
+			}
+		}
+		return $tags;
 	}
 
 	/**
 	 * One of the two places where chapters can be. A damaged one, or one that
 	 * would cost too much to read, does not take the other with it.
 	 *
-	 * @param callable():list<array{start:float,title:string}> $read Reads it.
-	 * @return list<array{start:float,title:string}>
+	 * @template T of array<array-key,mixed>
+	 * @param callable():T $read Reads it.
+	 * @return T|array{}
 	 * @throws RuntimeException When the storage failed, which says nothing about the file.
 	 */
 	private function attempt( callable $read ): array {

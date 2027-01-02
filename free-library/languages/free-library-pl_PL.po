@@ -26817,3 +26817,77 @@ msgstr "Na tej stronie nie ma tekstu do zakreślenia"
 #: src/components/reader/ReaderView.tsx:1364
 msgid "Click the middle of the page to hide or show the controls."
 msgstr "Kliknij środek strony, aby ukryć lub pokazać elementy sterujące."
+
+#: free-library/includes/free-library-first-paint.php:301
+#: src/utils/contributorRoles.ts:12
+msgid "Narrator"
+msgstr "Lektor"
+
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:155
+msgid "This recording consists of several files. It can be heard, but not downloaded."
+msgstr "To nagranie składa się z kilku plików. Można go słuchać, ale nie można go pobrać."
+
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:106
+msgid "Which file of a recording that has several, from 1."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-network-search-provider.php:294
+#: src/components/manage/sources/ProposalEdit.tsx:251
+#: src/utils/typeLabels.ts:37
+msgid "Audiobook"
+msgstr "Audiobook"
+
+#. translators: 1: hours, 2: minutes. The length of a recording.
+#: src/components/listen/listeningTime.ts:59
+#, js-format
+msgid "%1$d h %2$d min"
+msgstr "%1$d godz. %2$d min"
+
+#. translators: %d: minutes. The length of a recording.
+#: src/components/listen/listeningTime.ts:65
+#, js-format
+msgid "%d min"
+msgstr "%d min"
+
+#: src/components/listen/Player.tsx:225
+msgid "This part of the recording cannot be played here. You can go on with another chapter."
+msgstr "Tej części nagrania nie można tu odtworzyć. Możesz słuchać dalej od innego rozdziału."
+
+#: src/components/listen/Player.tsx:244
+msgid "Place in the whole recording"
+msgstr "Miejsce w całym nagraniu"
+
+#. translators: %s: a time in the recording, such as 1:04:05.
+#: src/components/listen/Player.tsx:278
+#, js-format
+msgid "Back to %s"
+msgstr "Wróć do %s"
+
+#. translators: 1: number of files, 2: file format such as MP3.
+#: src/components/manage/sources/proposalWords.tsx:53
+#, js-format
+msgid "%1$s %2$s file"
+msgid_plural "%1$s %2$s files"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: names of one or more people who read an audiobook aloud.
+#: src/components/manage/sources/proposalWords.tsx:96
+#, js-format
+msgid "Read by %s"
+msgstr ""
+
+#. translators: %s: names of files, such as "01.mp3, 02.mp3 …".
+#: src/components/manage/sources/proposalWords.tsx:404
+#, js-format
+msgid "Left out, because the Library cannot play them: %s"
+msgstr ""
+
+#: src/utils/typeLabels.ts:91
+msgid "Audiobooks"
+msgstr "Audiobooki"
+
+#: free-library/includes/services/class-free-library-media-service.php:673
+msgid "A recording of several files cannot be copied to another item."
+msgstr "Nagrania złożonego z kilku plików nie można skopiować do innego elementu."

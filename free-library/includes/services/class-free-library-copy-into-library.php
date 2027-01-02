@@ -171,7 +171,7 @@ final class Free_Library_Copy_Into_Library {
 		if ( null !== $link && 'copied' === $link['link_mode'] ) {
 			return self::outcome( 'copied' );
 		}
-		if ( null === $link || ! is_object( $version ) || 'source_object' !== $version->source_type || 'ready' !== $version->readiness_status ) {
+		if ( null === $link || ! is_object( $version ) || 'source_object' !== $version->source_type || ! in_array( $version->readiness_status, array( 'ready', Free_Library_Recording_Parts::PART ), true ) ) {
 			return self::outcome( 'unlinked' );
 		}
 		// A held file, like one that is gone or has changed, is refused here.
@@ -310,12 +310,13 @@ final class Free_Library_Copy_Into_Library {
 		if ( null === $accepted['full_hash'] && null === $accepted['sample_fingerprint'] ) {
 			return true;
 		}
+		$by_samples = Free_Library_Source_Link_Store::by_samples( $accepted );
 		$content = array(
 			'size_bytes'         => $accepted['size_bytes'],
-			'full_hash'          => null === $accepted['full_hash'] ? null : hash_file( 'xxh128', $path ),
+			'full_hash'          => $by_samples ? null : hash_file( 'xxh128', $path ),
 			'sample_fingerprint' => null,
 		);
-		if ( null === $accepted['full_hash'] ) {
+		if ( $by_samples ) {
 			$sample                        = Free_Library_Source_File_Reader::sample(
 				static function ( int $offset, int $length ) use ( $path ): ?string {
 					$bytes = 0 === $length ? '' : file_get_contents( $path, false, null, $offset, $length );

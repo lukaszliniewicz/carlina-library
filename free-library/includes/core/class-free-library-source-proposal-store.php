@@ -461,7 +461,7 @@ final class Free_Library_Source_Proposal_Store {
 			$listed  = json_decode( (string) $found[0]['payload'], true );
 			$members = array_values( array_intersect( array_column( $listed['files'] ?? array(), 'object_uuid' ), $members ) );
 		}
-		$wanted = 'merge' === $action ? array( $members ) : array_chunk( $members, 1 );
+		$wanted = 'merge' === $action ? array( $members ) : self::apart( $members, $folder['files'] );
 		$groups = array_filter(
 			$folder['fixed_groups'],
 			static function ( array $group ) use ( $members ): bool {
@@ -469,7 +469,7 @@ final class Free_Library_Source_Proposal_Store {
 			}
 		);
 		$works  = array();
-		foreach ( Free_Library_Source_Work_Grouper::group( $folder['files'], array_merge( $groups, $wanted ), $folder['linked_items'] ) as $work ) {
+		foreach ( Free_Library_Source_Work_Grouper::group( $folder['files'], array_merge( $groups, $wanted ), $folder['linked_items'], $folder['folder'] ) as $work ) {
 			foreach ( $wanted as $index => $group ) {
 				if ( array_intersect( array_column( $work['files'], 'object_uuid' ), $group ) ) {
 					$works[ $index ] = $work;
@@ -534,6 +534,29 @@ final class Free_Library_Source_Proposal_Store {
 			}
 		}
 		return array( 'proposal_ids' => $ids );
+	}
+
+	/**
+	 * The files of a work taken apart: each e-book by itself and the recording as
+	 * one, or each file of a work that is nothing but one recording.
+	 *
+	 * @param list<string>              $members Object uuids in the order the payload lists them.
+	 * @param list<array<string,mixed>> $files   Files of the folder.
+	 * @return list<non-empty-list<string>>
+	 */
+	private static function apart( array $members, array $files ): array {
+		$files      = array_column( $files, null, 'object_uuid' );
+		$recordings = array();
+		$texts      = array();
+		foreach ( $members as $uuid ) {
+			if ( isset( $files[ $uuid ] ) && Free_Library_Source_Recording_Grouper::is_recording( $files[ $uuid ] ) ) {
+				$recordings[ $files[ $uuid ]['format'] ][] = $uuid;
+			} else {
+				$texts[] = array( $uuid );
+			}
+		}
+		$parts = array_merge( $texts, array_values( $recordings ) );
+		return count( $parts ) > 1 ? $parts : array_chunk( $members, 1 );
 	}
 
 	/**
@@ -630,7 +653,7 @@ final class Free_Library_Source_Proposal_Store {
 		if ( array() === $rows ) {
 			return array( 'failure' => self::failure( 'not_found' ) );
 		}
-		$proposals = $this->rows( "SELECT id, proposal_state, proposal_kind, revision, payload, payload_fingerprint FROM {$tables['proposals']} WHERE proposal_state <> 'superseded' AND id IN ( {$members} ) ORDER BY id ASC{$lock}", $folder );
+		$proposals = $this->rows( "SELECT p.id, p.proposal_state, p.proposal_kind, p.revision, p.payload, p.payload_fingerprint, (SELECT MAX(r.item_id) FROM {$tables['reservations']} r INNER JOIN {$tables['items']} i ON i.id = r.item_id WHERE r.proposal_id = p.id AND r.reservation_state = 'applied') AS item_id FROM {$tables['proposals']} p WHERE p.proposal_state <> 'superseded' AND p.id IN ( {$members} ) ORDER BY p.id ASC{$lock}", $folder );
 		$files     = $this->rows( "SELECT po.proposal_id, po.source_object_id, po.object_role, o.object_uuid FROM {$tables['members']} po INNER JOIN {$tables['proposals']} p ON p.id = po.proposal_id INNER JOIN {$tables['objects']} o ON o.id = po.source_object_id WHERE p.proposal_state <> 'superseded' AND po.proposal_id IN ( {$members} ) ORDER BY po.proposal_id ASC, po.source_object_id ASC", $folder );
 		// Every link state still ties the file to its item: held and missing links await a person or a scan.
 		$links = $this->rows( "SELECT l.source_object_id, MIN(v.item_id) AS item_id FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE v.item_id > 0 AND l.source_object_id IN ( {$objects} ) GROUP BY l.source_object_id ORDER BY l.source_object_id ASC", $folder );
@@ -665,7 +688,7 @@ final class Free_Library_Source_Proposal_Store {
 	 *
 	 * @param string               $fingerprint Folder fingerprint.
 	 * @param array<int,RawRecord> $rows Objects of the folder with their analyses.
-	 * @param array<int,RawRecord> $proposals Proposals that have an object in the folder.
+	 * @param array<int,RawRecord> $proposals Proposals that have an object in the folder, with the item that came of them.
 	 * @param array<int,RawRecord> $members Objects of those proposals.
 	 * @param array<int,RawRecord> $links Item of each linked object.
 	 * @param array<int,RawRecord> $duplicates Twin of each object that has one.
@@ -690,6 +713,7 @@ final class Free_Library_Source_Proposal_Store {
 			}
 		}
 		$decided      = array();
+		$left_out     = array();
 		$fixed_groups = array();
 		$mutable      = array();
 		foreach ( $proposals as $proposal ) {
@@ -702,6 +726,12 @@ final class Free_Library_Source_Proposal_Store {
 			$files = $member_files[ $id ] ?? array();
 			if ( in_array( $proposal['proposal_state'], array( 'accepted', 'applied' ), true ) ) {
 				$decided += $files;
+				foreach ( $payload['files'] ?? array() as $file ) {
+					if ( Free_Library_Source_Recording_Grouper::is_recording( $file ) && null === ( $file['seconds'] ?? null ) ) {
+						// Of the item that came of it, also when the other files lie in another folder by now.
+						$left_out[ $file['object_uuid'] ] = (int) $proposal['item_id'];
+					}
+				}
 				continue;
 			}
 			// No scan writes an ignored proposal.
@@ -757,15 +787,18 @@ final class Free_Library_Source_Proposal_Store {
 			if ( hash( 'sha256', $parent ) === $fingerprint ) {
 				$folder = $parent;
 			}
-			if ( 'available' !== $row['observation_state'] || null !== $row['ignore_id'] || isset( $decided[ $id ] ) ) {
+			$metadata = null === $row['metadata'] ? null : json_decode( (string) $row['metadata'], true );
+			// A recording that was left out because nobody could tell its length is offered again when somebody can.
+			$again = isset( $left_out[ $row['object_uuid'] ], $metadata['duration'] );
+			// A file that an item has already stays, so that one which comes later is known to belong there.
+			if ( 'available' !== $row['observation_state'] || null !== $row['ignore_id'] || ( isset( $decided[ $id ] ) && ! $again && ! isset( $linked_items[ $row['object_uuid'] ] ) ) ) {
 				continue;
 			}
 			if ( (string) $row['observation_revision'] !== (string) $row['analysed_revision'] || Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION !== (int) $row['analyser_version'] || 'started' === $row['state'] ) {
 				$waiting = true;
 				continue;
 			}
-			$metadata = null === $row['metadata'] ? null : json_decode( (string) $row['metadata'], true );
-			$size     = $row['size_bytes'] ?? $row['observed_size_bytes'];
+			$size = $row['size_bytes'] ?? $row['observed_size_bytes'];
 			if ( null !== $row['metadata'] && ! is_array( $metadata ) ) {
 				return null;
 			}
@@ -781,7 +814,7 @@ final class Free_Library_Source_Proposal_Store {
 				'metadata'     => $metadata,
 				// A linked file is the original: calling it a copy too would make two files each other's duplicate.
 				'duplicate_of' => isset( $linked_items[ $row['object_uuid'] ] ) ? null : ( $twins[ $id ] ?? null ),
-			);
+			) + ( $again && $left_out[ $row['object_uuid'] ] > 0 ? array( 'belongs_to' => $left_out[ $row['object_uuid'] ] ) : array() );
 		}
 
 		return array(

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.205",
   "locale": "hi_IN",
-  "po_sha256": "84b578243443b6606d864a35b1f67be67d1622fa6daefa78da56a1bbfd5b0b96",
+  "po_sha256": "f7fcd9b224ecc920f95037595cff3a3496bd7403ec66bf7c5528e3940587eaeb",
   "nplurals": 2,
   "entries": [
     {
@@ -4902,6 +4902,23 @@
       ],
       "flags": [],
       "msgstr": "LMS में देखें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "14b10fc798",
+      "msgctxt": null,
+      "msgid": "%1$d h %2$d min",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: hours, 2: minutes. The length of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$d घंटे %2$d मिनट",
       "msgstr_plural": null
     },
     {
@@ -13517,6 +13534,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3ad4c618ba",
+      "msgctxt": null,
+      "msgid": "A recording of several files cannot be copied to another item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "कई फ़ाइलों वाली रिकॉर्डिंग दूसरे आइटम में कॉपी नहीं की जा सकती।",
+      "msgstr_plural": null
+    },
+    {
       "id": "3ad50e4914",
       "msgctxt": null,
       "msgid": "In the text: %s",
@@ -21003,6 +21033,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5cffe04d13",
+      "msgctxt": null,
+      "msgid": "Place in the whole recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पूरी रिकॉर्डिंग में स्थिति",
+      "msgstr_plural": null
+    },
+    {
       "id": "5d02b77d3c",
       "msgctxt": null,
       "msgid": "The author identity transaction could not be started.",
@@ -24656,6 +24699,20 @@
       ],
       "flags": [],
       "msgstr": "हाल की गतिविधि",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6cb7dad532",
+      "msgctxt": null,
+      "msgid": "Narrator",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/free-library-first-paint.php",
+        "src/utils/contributorRoles.ts"
+      ],
+      "flags": [],
+      "msgstr": "वाचक",
       "msgstr_plural": null
     },
     {
@@ -30417,6 +30474,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "852ba21220",
+      "msgctxt": null,
+      "msgid": "Back to %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: a time in the recording, such as 1:04:05."
+      ],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s पर वापस जाएँ",
+      "msgstr_plural": null
+    },
+    {
       "id": "8538807579",
       "msgctxt": null,
       "msgid": "You do not have permission to authorize Google services.",
@@ -30865,6 +30939,21 @@
       ],
       "flags": [],
       "msgstr": "लिखने के बाद कैटलॉग पेज का बदलाव सत्यापित नहीं हो सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8716cb3d80",
+      "msgctxt": null,
+      "msgid": "Audiobook",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-network-search-provider.php",
+        "src/components/manage/sources/ProposalEdit.tsx",
+        "src/utils/typeLabels.ts"
+      ],
+      "flags": [],
+      "msgstr": "ऑडियोबुक",
       "msgstr_plural": null
     },
     {
@@ -36292,6 +36381,23 @@
       ]
     },
     {
+      "id": "9f6b1f6f2c",
+      "msgctxt": null,
+      "msgid": "%d min",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: minutes. The length of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d मिनट",
+      "msgstr_plural": null
+    },
+    {
       "id": "9f6c6b32cd",
       "msgctxt": "translation review",
       "msgid": "What should be changed?",
@@ -36538,6 +36644,19 @@
       ],
       "flags": [],
       "msgstr": "एक पुनर्क्रमण अनुरोध में बहुत अधिक आइटम हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a01be1671e",
+      "msgctxt": null,
+      "msgid": "Audiobooks",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/typeLabels.ts"
+      ],
+      "flags": [],
+      "msgstr": "ऑडियोबुक",
       "msgstr_plural": null
     },
     {
@@ -39800,6 +39919,19 @@
       ],
       "flags": [],
       "msgstr": "लिंक तैयार हो रहा है…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ae48d53f22",
+      "msgctxt": null,
+      "msgid": "This recording consists of several files. It can be heard, but not downloaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-downloads-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "इस रिकॉर्डिंग में कई फ़ाइलें हैं। इसे सुना जा सकता है, लेकिन डाउनलोड नहीं किया जा सकता।",
       "msgstr_plural": null
     },
     {
@@ -56690,6 +56822,19 @@
       ],
       "flags": [],
       "msgstr": "ड्राफ़्ट के रूप में सहेजा गया, जिसे केवल आप देखते हैं। प्रकाशित करने के बाद चुनें कि इसे और कौन देखे।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fb1cd01889",
+      "msgctxt": null,
+      "msgid": "This part of the recording cannot be played here. You can go on with another chapter.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "रिकॉर्डिंग का यह भाग यहाँ नहीं चलाया जा सकता। आप किसी दूसरे अध्याय से आगे सुन सकते हैं।",
       "msgstr_plural": null
     },
     {

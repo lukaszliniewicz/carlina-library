@@ -110,6 +110,10 @@ class FL_Test_WPDB {
 	public function get_results( $query, $output = null ) {
 		return array();
 	}
+	/** No recording here has several files. */
+	public function get_col( $query ) {
+		return array();
+	}
 	/**
 	 * Return the native row shape required by the actual state probe.
 	 *

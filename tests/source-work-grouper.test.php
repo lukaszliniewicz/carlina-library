@@ -427,6 +427,109 @@ $work = grouper_group(
 )[0];
 grouper_assert_same( array( array( array( 'name' => 'Ann Author' ) ), $editor ), array( $work['fields']['authors'], $work['fields']['contributors'] ), 'The contributors of every source without an author are remembered.' );
 
+/**
+ * An audio file as the scan reads it: album, name, track and disc beside the fields of a book.
+ *
+ * @param string              $name  Base name.
+ * @param string              $album Album.
+ * @param int|null            $track Track.
+ * @param array<string,mixed> $more  Further metadata.
+ */
+function grouper_track( string $name, string $album = '', ?int $track = null, array $more = array() ): array {
+	$file             = grouper_file( $name );
+	$file['metadata'] = array_filter( array( 'album' => $album, 'track' => $track ) ) + $more + array( 'duration' => 60.0, 'origins' => array_fill_keys( array_keys( $more ), 'audio' ) );
+	return $file;
+}
+/** The files of each work, in order. */
+function grouper_names( array $works ): array {
+	return array_map( static fn( array $work ): array => array_column( $work['files'], 'object_uuid' ), $works );
+}
+
+// A folder of files of one album is one book, in the order of its tracks.
+$author = array( array( 'name' => 'Ann Author' ) );
+$reader = array( array( 'name' => 'Rita Reader', 'role' => 'narrator' ) );
+$parts  = array(
+	grouper_track( 'b.mp3', 'The Long Walk (CD 1)', 1, array( 'name' => 'Opening', 'authors' => $author ) ),
+	grouper_track( 'a.mp3', 'The Long Walk CD2', 1, array( 'name' => 'Third', 'disc' => 2 ) ),
+	grouper_track( 'c.mp3', 'The Long Walk (CD 1)', 2, array( 'name' => 'Second', 'has_cover' => true ) ),
+	grouper_track( 'extra.mp3', '', 3 ),
+);
+$work   = grouper_group( $parts );
+grouper_assert_same( array( array( 'b.mp3', 'c.mp3', 'extra.mp3', 'a.mp3' ) ), grouper_names( $work ), 'Discs and tracks give the order; a file without an album lies with the rest.' );
+grouper_assert_same( array( 'audiobook', 'The Long Walk', 'audio', $author, array( 'embedded_in' => 'c.mp3' ) ), array( $work[0]['item_type'], $work[0]['fields']['title'], $work[0]['origins']['title'], $work[0]['fields']['authors'], $work[0]['cover'] ), 'It is called after its album, not after its first chapter.' );
+
+// Numbers that do not tell are left aside.
+$names = array( 'Part 10.opus', 'Part 9.opus', 'Part 1.opus' );
+grouper_assert_same( array( array( 'Part 1.opus', 'Part 9.opus', 'Part 10.opus' ) ), grouper_names( grouper_group( array_map( static fn( string $name ): array => grouper_track( $name, 'Book', 1 ), $names ) ) ), 'With one number for all, names are read as people read them.' );
+$work = grouper_group( array_map( 'grouper_track', $names ), array(), array() )[0];
+grouper_assert_same( array( 'Part 1', 'file_name' ), array( $work['fields']['title'], $work['origins']['title'] ), 'Without any album the numbered files are one book still.' );
+$work = Free_Library_Source_Work_Grouper::group( array_map( 'grouper_track', $names ), array(), array(), 'Books/Ann Author - The long walk home (1999)' )[0];
+grouper_assert_same( array( 'The long walk home', $author, '1999' ), array( $work['fields']['title'], $work['fields']['authors'], $work['fields']['published'] ), 'It goes by the name of its folder.' );
+
+$work = Free_Library_Source_Work_Grouper::group( array_map( 'grouper_track', $names ), array(), array(), 'Books/The long walk home/CD 2' )[0];
+grouper_assert_same( 'The long walk home, CD 2', $work['fields']['title'], 'A folder that only names a disc is called after the one around it, too.' );
+
+// The disc goes first, also where the numbers on it are of no use; one that only some files name is not believed.
+$on = static fn( string $name, ?int $disc, ?int $number = null ): array => grouper_track( $name, 'Tales', $number, null === $disc ? array() : array( 'disc' => $disc ) );
+grouper_assert_same( array( array( 'Z.mp3', 'A.mp3', 'B.mp3' ) ), grouper_names( grouper_group( array( $on( 'A.mp3', 2 ), $on( 'Z.mp3', 1, 1 ), $on( 'B.mp3', 2 ) ) ) ), 'By disc, then by name.' );
+grouper_assert_same( array( array( 'b.mp3', 'a.mp3', 'c.mp3', 'd.mp3' ) ), grouper_names( grouper_group( array( $on( 'a.mp3', 1, 2 ), $on( 'b.mp3', 1, 1 ), $on( 'd.mp3', 2, 1 ), $on( 'c.mp3', 2, 1 ) ) ) ), 'The numbers of one disc hold though those of another do not.' );
+grouper_assert_same( array( array( '1.mp3', '2.mp3', '3.mp3' ) ), grouper_names( grouper_group( array( $on( '1.mp3', 2 ), $on( '2.mp3', null ), $on( '3.mp3', null ) ) ) ), 'One file that names a disc does not go behind the others.' );
+
+// What a recording has keeps its order when a file comes later.
+$named    = static fn( int $id, string $name, ?int $number ): array => array( 'version_id' => $id ) + grouper_track( $name, 'Tales', $number );
+$together = static fn( array $files, array $later ): array => array_column( Free_Library_Source_Recording_Grouper::together( $files, $later ), 'version_id' );
+$has      = array( $named( 1, 'b.mp3', 1 ), $named( 2, 'a.mp3', 3 ) );
+grouper_assert_same( array( 1, 9, 2 ), $together( $has, array( $named( 9, 'c.mp3', 2 ) ) ), 'It goes between them where the numbers say so.' );
+grouper_assert_same( array( 1, 2, 8, 9 ), $together( $has, array( $named( 9, 'd.mp3', null ), $named( 8, 'c.mp3', null ) ) ), 'It goes behind them where the whole would be ordered otherwise.' );
+
+// What is no one book stays apart.
+grouper_assert_same( 2, count( grouper_group( array( grouper_track( '2024-Gardening.mp3', '' ), grouper_track( '2025-Astronomy.mp3', '' ) ) ) ), 'A year is no number of a chapter.' );
+grouper_assert_same( 2, count( grouper_group( array( grouper_track( 'Talk 2024-03-01.mp3', '' ), grouper_track( 'Talk 20250301.mp3', '' ) ) ) ), 'Nor is a date.' );
+grouper_assert_same( 1, count( grouper_group( array( grouper_track( '1984-01.mp3', '' ), grouper_track( '1984-02.mp3', '' ) ) ) ), 'A year beside a number takes nothing from it.' );
+$by = static fn( string $name ): array => array( 'authors' => array( array( 'name' => $name ) ) );
+grouper_assert_same( array( array( '1984.mp3' ), array( 'Fahrenheit 451.mp3' ) ), grouper_names( grouper_group( array( grouper_track( '1984.mp3', '', null, $by( 'George Orwell' ) ), grouper_track( 'Fahrenheit 451.mp3', '', null, $by( 'Ray Bradbury' ) ) ) ) ), 'Numbers in the names make no book of what different people wrote.' );
+grouper_assert_same( array( array( 'Emma.mp3' ), array( 'The Hobbit.mp3' ) ), grouper_names( grouper_group( array( grouper_track( 'The Hobbit.mp3', 'The Hobbit', null, $by( 'J. R. R. Tolkien' ) ), grouper_track( 'Emma.mp3', '', null, $by( 'Jane Austen' ) ) ) ) ), 'Nor does the only album on a shelf.' );
+grouper_assert_same( array( array( 'a.mp3', 'b.mp3' ) ), grouper_names( grouper_group( array( grouper_track( 'a.mp3', 'Tales', null, $by( 'Ann' ) ), grouper_track( 'b.mp3', 'Tales', null, $by( 'Ben' ) ) ) ) ), 'An album of several authors is one book.' );
+$many = static fn( int $count ): array => array_map( static fn( int $number ): array => grouper_track( sprintf( 'Розділ %04d, довга назва частини.mp3', $number ), 'Радіо', $number ), range( 1, $count ) );
+grouper_assert_same( array( 1, 1001 ), array( count( grouper_group( $many( 1000 ) ) ), count( grouper_group( $many( 1001 ) ) ) ), 'What has more files than a recording may have is a collection.' );
+grouper_assert_same( array( array( 'a1.mp3', 'a2.mp3' ), array( 'b1.mp3' ), array( 'x.mp3' ) ), grouper_names( grouper_group( array( grouper_track( 'a1.mp3', 'One' ), grouper_track( 'b1.mp3', 'Two' ), grouper_track( 'a2.mp3', 'one' ), grouper_track( 'x.mp3' ) ) ) ), 'Each album is a book.' );
+grouper_assert_same( array( array( 'Dune 1.m4b' ), array( 'Dune 2.m4b' ) ), grouper_names( grouper_group( array( grouper_track( 'Dune 1.m4b' ), grouper_track( 'Dune 2.m4b' ) ) ) ), 'An M4B is a whole book.' );
+grouper_assert_same( array( array( 'Hello.mp3' ), array( 'World.mp3' ) ), grouper_names( grouper_group( array( grouper_track( 'Hello.mp3' ), grouper_track( 'World.mp3' ) ) ) ), 'So is a file without any number.' );
+$work = grouper_group( array( grouper_track( 'rec.m4b', '', null, array( 'name' => 'A Talk', 'authors' => $author ) ) ) )[0];
+grouper_assert_same( array( 'A Talk', 'audio' ), array( $work['fields']['title'], $work['origins']['title'] ), 'A file that is alone goes by its own title.' );
+
+// Details and pictures beside it.
+$json               = grouper_file( 'metadata.json', array( 'title' => 'The Long Walk Home', 'contributors' => $reader, 'series' => 'Walks', 'series_index' => '2' ) );
+$json['metadata']['origins'] = array_fill_keys( array( 'title', 'contributors', 'series', 'series_index' ), 'json' );
+$work               = grouper_group( array_merge( $parts, array( $json, grouper_file( 'metadata.opf', array( 'title' => 'Export' ) ), grouper_file( 'back.jpg' ), grouper_file( 'cover.jpg' ) ) ) )[0];
+grouper_assert_same( array( 'The Long Walk Home', 'json', $author, $reader, 'Walks', array( 'object_uuid' => 'cover.jpg' ), array( 'metadata.json', 'metadata.opf' ) ), array( $work['fields']['title'], $work['origins']['title'], $work['fields']['authors'], $work['fields']['contributors'], $work['fields']['series'], $work['cover'], $work['metadata_files'] ), 'The details file goes first, and the tags fill what it leaves out.' );
+$alien = grouper_file( 'metadata.json' );
+grouper_assert_same( array(), grouper_group( array_merge( $parts, array( $alien ) ) )[0]['metadata_files'], 'Another program’s metadata.json says nothing.' );
+
+// E-book and recording.
+$epub = grouper_file( 'book.epub', array( 'title' => 'The Long Walk: A Novel' ) );
+$work = grouper_group( array_merge( $parts, array( $epub ) ) );
+grouper_assert_same( array( array( 'book.epub', 'b.mp3', 'c.mp3', 'extra.mp3', 'a.mp3' ) ), grouper_names( $work ), 'One e-book beside one recording is one work.' );
+grouper_assert_same( array( null, 'The Long Walk: A Novel' ), array( $work[0]['item_type'], $work[0]['fields']['title'] ), 'Which is a book like others.' );
+grouper_assert_same( 2, count( grouper_group( array_merge( $parts, array( grouper_file( 'book.epub', array( 'title' => 'Gardening' ) ) ) ) ) ), 'Unless they are of different books.' );
+grouper_assert_same( array( array( 'One.epub', 'One.m4b' ), array( 'Two.epub', 'Two.m4b' ) ), grouper_names( grouper_group( array( grouper_file( 'One.epub' ), grouper_file( 'Two.epub' ), grouper_track( 'One.m4b' ), grouper_track( 'Two.m4b' ) ) ) ), 'Where there are several, the names tell.' );
+grouper_assert_same( array( array( 'x.m4b', 'b.mp3', 'c.mp3' ) ), grouper_names( grouper_group( array( $parts[0], $parts[2], grouper_track( 'x.m4b', 'The Long Walk' ) ) ) ), 'A book recorded in two formats has both, one after the other.' );
+
+// An agent reads the names of a few files, not of hundreds.
+$listed = array_map( static fn( int $number ): array => array( 'name' => "{$number}.mp3", 'format' => 'mp3', 'reason_code' => 5 === $number ? 'invalid_file' : null ), range( 1, 40 ) );
+$named  = static fn( array $files ): array => Free_Library_Source_Work_Payload::file_names( $files, static fn( array $file ): string => $file['name'] );
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-work-payload.php';
+grouper_assert_same( array( 'a.epub', '5.mp3', '1.mp3 … 40.mp3, 39 files' ), $named( array_merge( array( array( 'name' => 'a.epub', 'format' => 'epub', 'reason_code' => null ) ), $listed ) ), 'The first, the last and those that need a look.' );
+grouper_assert_same( array( '1.mp3', '2.mp3', '3.mp3' ), $named( array_slice( $listed, 0, 3 ) ), 'A few are all named.' );
+
+$whole = Free_Library_Source_Work_Payload::encode( array( 'kind' => 'new_work', 'files' => array_map( static fn( int $number ): array => array( 'format' => 'mp3', 'name' => str_repeat( 'Ж', 100 ) . $number . '.mp3', 'object_uuid' => sprintf( '10000000-0000-4000-8000-%012d', $number ), 'reason_code' => null, 'seconds' => 3600, 'size_bytes' => 50000000 ), range( 1, 1000 ) ) ), array(), true );
+grouper_assert_same( 'accepted', $whole['state'], 'A recording of a thousand files with long names can be kept.' );
+
+// What belongs to an item, and what a person arranged.
+$work = grouper_group( $parts, array(), array( 'b.mp3' => 5, 'c.mp3' => 5 ) )[0];
+grouper_assert_same( array( 'new_version', 5, array( 'extra.mp3', 'a.mp3' ) ), array( $work['kind'], $work['item_id'], array_column( $work['files'], 'object_uuid' ) ), 'A file that came later is offered for the item of the others.' );
+grouper_assert_same( array( array( 'x.mp3', 'y.mp3' ) ), grouper_names( grouper_group( array( grouper_track( 'y.mp3', 'B', 2 ), grouper_track( 'x.mp3', 'A', 1 ) ), array( array( 'y.mp3', 'x.mp3' ) ) ) ), 'Two albums that somebody joined are one book.' );
+
 // Scale.
 $files = array();
 for ( $index = 0; $index < 500; $index++ ) {

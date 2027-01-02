@@ -661,6 +661,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 							'format'     => $file['format'],
 							'size_bytes' => $file['size_bytes'],
 							'problem'    => $file['reason_code'],
+							// How long a recording is.
+							'seconds'    => $file['seconds'] ?? null,
 						);
 					},
 					$payload['files']

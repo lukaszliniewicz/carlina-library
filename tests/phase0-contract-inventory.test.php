@@ -3968,7 +3968,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 187 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 187.' );
+phase0_contract_inventory_assert( 188 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 188.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3980,12 +3980,12 @@ $runtime_hook_counts = array_count_values(
 ksort( $runtime_hook_counts );
 phase0_contract_inventory_assert(
 	array(
-		'action'       => 107,
+		'action'       => 108,
 		'activation'   => 2,
 		'deactivation' => 1,
 		'filter'       => 77,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 107 actions, 77 filters, two activation hooks (one refuses where PHP or WordPress lack something), and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 108 actions, 77 filters, two activation hooks (one refuses where PHP or WordPress lack something), and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(
@@ -4443,7 +4443,7 @@ preg_match_all( "/'name'\s*=>\s*'([^']+)'/", $database_seed_body_source, $databa
 $database_seed_slugs     = array_map( 'phase0_contract_inventory_seed_slug_from_name', $database_seed_name_matches[1] );
 $database_seed_inventory = $type_fields['terms']['database_service_seed_defaults'];
 phase0_contract_inventory_assert( $database_seed_inventory['seeded_type_slugs'] === $database_seed_slugs, 'Database-service seeded type slugs must exactly match insert_default_terms source order.' );
-phase0_contract_inventory_assert( 22 === count( $database_seed_slugs ), 'The database-service default type seed must contain exactly twenty-two type slugs.' );
+phase0_contract_inventory_assert( 23 === count( $database_seed_slugs ), 'The database-service default type seed must contain exactly twenty-three type slugs.' );
 phase0_contract_inventory_assert( array( 'Event', 'Course' ) === $database_seed_inventory['collection_type_defaults'], 'Database-service default collection types must remain Event and Course.' );
 phase0_contract_inventory_assert( false !== strpos( $database_seed_body_source, "'type'=>\$default_types" ) && false !== strpos( $database_seed_body_source, "'collection_type'=>array_map" ) && ( false !== strpos( $database_seed_body_source, "['Event','Course']" ) || false !== strpos( $database_seed_body_source, "array('Event','Course')" ) ), 'Database-service seeds must retain separate type and collection_type families with Event and Course defaults.' );
 phase0_contract_inventory_assert( false !== strpos( $database_seed_body_source, 'if(!$exists)' ) && false !== strpos( $database_seed_body_source, '$wpdb->insert($table_terms,$insert_data,$insert_formats)' ), 'Database-service default terms must retain their insert-if-absent branch.' );
@@ -4453,7 +4453,7 @@ foreach ( array( 'taxonomy', 'name', 'slug', 'media_type', 'allowed_formats', 'a
 }
 phase0_contract_inventory_assert( 11 === $type_fields['terms']['seed_overlap']['count'] && $type_fields['terms']['seed_overlap']['slugs'] === array_values( array_intersect( $seeded_type_slugs, $database_seed_slugs ) ), 'The two seed families must retain their exact eleven-slug overlap in migration source order.' );
 $database_only_slugs = array_values( array_diff( $database_seed_slugs, $seeded_type_slugs ) );
-phase0_contract_inventory_assert( 11 === $type_fields['terms']['seed_overlap']['database_service_only_count'] && $type_fields['terms']['seed_overlap']['database_service_only_slugs'] === $database_only_slugs, 'The database-service-only seed slugs must retain their exact eleven-slug source order.' );
+phase0_contract_inventory_assert( 12 === $type_fields['terms']['seed_overlap']['database_service_only_count'] && $type_fields['terms']['seed_overlap']['database_service_only_slugs'] === $database_only_slugs, 'The database-service-only seed slugs must retain their exact twelve-slug source order.' );
 phase0_contract_inventory_assert( in_array( 'lesson', $database_only_slugs, true ), 'Lesson must remain characterized as database-service-only, not globally unseeded.' );
 $youtube_alias_ownership = $inventory['storage_and_source_types']['youtube_alias_retirement'] ?? null;
 phase0_contract_inventory_assert(
@@ -7371,7 +7371,7 @@ phase0_contract_inventory_assert( array() === $migration_records_by_id['deactiva
 
 $canonical_ddl_source = phase0_contract_inventory_source( 'free-library/includes/class-free-library-database.php' );
 $legacy_ddl_source    = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-migration.php' );
-phase0_contract_inventory_assert( 43 === phase0_contract_inventory_literal_create_table_count( $canonical_ddl_source, 'Canonical database DDL' ), 'Canonical Database::create_tables must retain exactly forty-three literal CREATE TABLE statements.' );
+phase0_contract_inventory_assert( 44 === phase0_contract_inventory_literal_create_table_count( $canonical_ddl_source, 'Canonical database DDL' ), 'Canonical Database::create_tables must retain exactly forty-four literal CREATE TABLE statements.' );
 phase0_contract_inventory_assert( 13 === phase0_contract_inventory_literal_create_table_count( $legacy_ddl_source, 'Legacy migration DDL' ), 'Legacy Migration::create_tables must retain exactly thirteen literal CREATE TABLE statements.' );
 $reading_workspace_schema = phase0_contract_inventory_method_body_text( $canonical_ddl_source, 'ensure_reading_workspace_schema', 'Reading workspace schema ensure' );
 $reading_workspace_status = phase0_contract_inventory_method_body_text( $canonical_ddl_source, 'reading_workspace_schema_status', 'Reading workspace schema status' );
@@ -7392,7 +7392,7 @@ $reading_workspace_cli_source = phase0_contract_inventory_source( 'free-library/
 phase0_contract_inventory_assert( false !== strpos( $reading_workspace_cli_source, '@subcommand reading-workspace-migration' ) && false !== strpos( $reading_workspace_cli_source, 'Free_Library_Reading_Workspace_Migration::apply(' ) && false !== strpos( $reading_workspace_cli_source, "'apply' === \$phase && ! isset( \$assoc_args['yes'] )" ), 'Reading workspace maintenance must remain an explicit --yes WP-CLI command.' );
 $canonical_ddl = $migration_lifecycle['ddl_builders']['canonical_database_service'];
 $legacy_ddl    = $migration_lifecycle['ddl_builders']['legacy_migration_builder'];
-phase0_contract_inventory_assert( 43 === $canonical_ddl['literal_create_table_count'] && 44 === $canonical_ddl['table_mapping_count'], 'Canonical DDL inventory must retain the exact 43/44 statement-to-map split.' );
+phase0_contract_inventory_assert( 44 === $canonical_ddl['literal_create_table_count'] && 45 === $canonical_ddl['table_mapping_count'], 'Canonical DDL inventory must retain the exact 44/45 statement-to-map split.' );
 $canonical_mapping_keys = array_map(
 	static function ( $match ) {
 		return $match[1];

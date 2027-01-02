@@ -24,6 +24,7 @@ foreach (
 	array(
 		'Free_Library_Source_File_Format'                => 'class-free-library-source-file-format.php',
 		'Free_Library_Source_File_Metadata'              => 'class-free-library-source-file-metadata.php',
+		'Free_Library_Source_Recording_Metadata'         => 'class-free-library-source-recording-metadata.php',
 		'Free_Library_Source_Object_Analysis_Store'      => 'class-free-library-source-object-analysis-store.php',
 		'Free_Library_Source_Reconciliation_Job_Handler' => 'class-free-library-source-reconciliation-job-handler.php',
 	) as $free_library_class => $free_library_file
@@ -274,6 +275,10 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 		if ( $outside || null === $item['size_bytes'] || null === $item['stat_fingerprint'] ) {
 			return self::failed_outcome( 'read_failed' );
 		}
+		$recording = Free_Library_Source_Recording_Metadata::format( $locator );
+		if ( null !== $recording ) {
+			return $this->recording_outcome( $context['files'], $item, $recording );
+		}
 		$read = $context['files']->read( $locator, $item['size_bytes'], $item['stat_fingerprint'] );
 		if ( 'unreachable' === $read['state'] ) {
 			return null;
@@ -296,7 +301,8 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 				'metadata'    => 'keep',
 			) + $identity;
 		}
-		$format = Free_Library_Source_File_Format::detect( $read['head'], pathinfo( $locator, PATHINFO_EXTENSION ) );
+		$details = Free_Library_Source_Recording_Metadata::is_details( $locator );
+		$format  = $details ? Free_Library_Source_Recording_Metadata::DETAILS_FORMAT : Free_Library_Source_File_Format::detect( $read['head'], pathinfo( $locator, PATHINFO_EXTENSION ) );
 		// Too large to fetch from another server: its format and its name are all there is.
 		if ( null === $read['path'] ) {
 			return array(
@@ -306,7 +312,8 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 				'metadata'    => null,
 			) + $identity;
 		}
-		$extracted = Free_Library_Source_File_Metadata::extract( $format, $read['path'] );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A bounded local read of a proven file.
+		$extracted = $details ? Free_Library_Source_Recording_Metadata::of_details( (string) file_get_contents( $read['path'], false, null, 0, Free_Library_Source_Recording_Metadata::MAX_DETAILS_BYTES + 1 ) ) : Free_Library_Source_File_Metadata::extract( $format, $read['path'] );
 		// The file is here and proven, so its cover is made now.
 		$hash  = 'analysed' === $extracted['state'] ? $read['full_hash'] : null;
 		$cover = null === $this->covers || null === $hash ? null : $this->covers->make( $format, $read['path'], $context['remote'], $hash );
@@ -326,6 +333,45 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 			'reason_code' => $extracted['reason_code'],
 			'format'      => $format,
 			'metadata'    => $extracted['metadata'],
+		) + $identity;
+	}
+
+	/**
+	 * Look into a recording and say what it is.
+	 *
+	 * An audiobook may have hundreds of files and gigabytes, so none is read as a
+	 * whole. What tells it from others is its size and the samples of its beginning,
+	 * middle and end: they stand in for the hash of the whole file (ADR-0238).
+	 *
+	 * @param Free_Library_Source_Files $files  Files of the source.
+	 * @param array<string,mixed>       $item   Waiting object.
+	 * @param string                    $format Format by its name.
+	 * @return array<string,mixed>|null Outcome, or null when the source did not answer.
+	 */
+	private function recording_outcome( Free_Library_Source_Files $files, array $item, string $format ): ?array {
+		$size = $item['size_bytes'];
+		$read = $files->glance(
+			$item['locator_ref'],
+			$size,
+			$item['stat_fingerprint'],
+			static fn( array $pieces, callable $read_at ): array => Free_Library_Source_Recording_Metadata::read( $format, $size, $pieces, $read_at )
+		);
+		if ( 'ok' !== $read['state'] ) {
+			return 'unreachable' === $read['state'] ? null : self::failed_outcome( 'read_failed' );
+		}
+		$identity = array(
+			'size_bytes'         => $read['size'],
+			'sample_fingerprint' => $read['sample_fingerprint'],
+			'full_hash'          => $read['sample_fingerprint'],
+		);
+		$previous = $item['previous'];
+		$same     = null !== $previous && 'analysed' === $previous['state'] && $format === $previous['format'] && Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION === $previous['analyser_version'] && $read['size'] === $previous['size_bytes'] && $read['sample_fingerprint'] === $previous['sample_fingerprint'] && $read['sample_fingerprint'] === $previous['full_hash'];
+		return array(
+			'state'       => $read['found']['state'],
+			'reason_code' => $read['found']['reason_code'],
+			'format'      => $format,
+			// The same file, touched: what was found in it stands.
+			'metadata'    => $same && 'analysed' === $read['found']['state'] ? 'keep' : $read['found']['metadata'],
 		) + $identity;
 	}
 

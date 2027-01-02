@@ -145,7 +145,7 @@ final class Free_Library_Membership_Adapter {
 final class Free_Library_Local_Storage {
 	public function __construct( $create = true ) { unset( $create ); }
 	public function get_path() { return false; }
-	public static function is_protected_reference() { return false; }
+	public static function is_protected_reference( $reference = '' ) { $GLOBALS['looked_for'] = $reference; return false; }
 	public static function __callStatic( $name, $args ) { return false; }
 }
 final class Free_Library_Reading_Workspace_Migration {
@@ -268,6 +268,7 @@ function catalogue( bool $with_waiting ): void {
 		'items'               => 'id, parent_id, title, slug, status, visibility, access_level, lms_mode, extra_data, language_code, is_unlisted, author_id, content_revision',
 		'item_versions'       => 'id, item_id, author_id, file_type, source_type, source_value, source_hash, source_metadata, readiness_status, version_role, is_primary, source_version_id, original_filename, language_code, variant_label, timeline_group, is_encrypted, playback_compatible, provider_managed, date_created',
 		'derived_editions'    => 'id, item_id, version_id, request_hash, content_hash, size_bytes, kind, source_version_id, source_format, source_hash, tool, tool_version, model, voice, settings, made_at, brought_at, brought_by, brought_through, published_at, published_by, published_through',
+		'recording_parts'     => 'id, recording_id, version_id, position, duration, title, chapters',
 		'version_tocs'        => 'version_id, content_revision, draft_json, draft_source_kind, draft_source_fingerprint, draft_content_hash, draft_warnings_json, draft_updated_by, draft_updated_at, published_json, published_source_kind, published_source_fingerprint, published_content_hash, published_by, published_at, date_created, date_modified',
 		'reading_progress'    => 'id, user_id, item_id, version_id, format, locator_json, progress_percent, last_read_at, created_at, updated_at',
 		'reading_annotations' => 'id, user_id, item_id, version_id, format, annotation_type, locator_json, selected_text, note, color, citation_text, tags, visibility, sort_key, created_at, updated_at',
@@ -451,7 +452,7 @@ $GLOBALS['current'] = EDITOR;
 $heard              = routes( EPUB )['reader metadata']();
 check( ! is_wp_error( $heard ), 'An editor listens to a waiting recording: ' . answer( $heard ) );
 check( 'audio' === $heard->data['format'] && 'audio' === $heard->data['version']['format'] && null === $heard->data['toc'], 'It is answered as a recording without contents.' );
-check( array( 'duration' => null, 'chapters' => array(), 'cover' => array( 'url' => 'https://library.example/cover.jpg', 'srcset' => '' ) ) === $heard->data['audio'], 'A file that cannot be read has no chapters, and the request succeeds: ' . answer( $heard ) );
+check( array( 'duration' => null, 'chapters' => array(), 'parts' => array(), 'cover' => array( 'url' => 'https://library.example/cover.jpg', 'srcset' => '' ) ) === $heard->data['audio'], 'A file that cannot be read has no chapters, and the request succeeds: ' . answer( $heard ) );
 check( array( PDF ) === array_column( $heard->data['available_versions'], 'id' ), 'The text files stand beside it, and it is not among them.' );
 check( array( EPUB ) === array_column( $heard->data['recordings'], 'id' ) && array( 'audio' ) === array_column( $heard->data['recordings'], 'format' ), 'The opened recording is among the recordings.' );
 // The place in a recording: seconds, saved by its version and listed; notes stay refused.
@@ -516,6 +517,38 @@ foreach ( array( VISITOR, MEMBER ) as $user_id ) {
 	check( 'Listen' === $title( $user_id, EPUB ) && 'Listen' === $title( $user_id, 999 ), 'Anybody else is on a page called Listen.' );
 }
 check( 'Listen' === $title( EDITOR, PDF ), 'A text file has no player.' );
+$GLOBALS['waiting_type'] = 'epub';
+
+// A recording of several files (ADR-0238): one timeline for whoever may hear it, and no way to a file of it alone.
+$GLOBALS['waiting_type'] = 'mp3';
+catalogue( true );
+$pdo = $GLOBALS['wpdb']->pdo;
+$pdo->exec( "INSERT INTO wp_free_library_item_versions SELECT 13, item_id, author_id, file_type, source_type, 'books/second.mp3', source_hash, source_metadata, 'part', version_role, 0, NULL, 'second.mp3', language_code, variant_label, timeline_group, is_encrypted, playback_compatible, provider_managed, date_created FROM wp_free_library_item_versions WHERE id = " . EPUB );
+$pdo->exec( 'INSERT INTO wp_free_library_recording_parts VALUES (1, ' . EPUB . ", " . EPUB . ", 1, 60.5, 'Opening', NULL), (2, " . EPUB . ", 13, 2, 30, '', '[{\"start\":0,\"title\":\"Second\"},{\"start\":10,\"title\":\"Third\"}]')" );
+$GLOBALS['current'] = EDITOR;
+$heard              = routes( EPUB )['reader metadata']();
+check( ! is_wp_error( $heard ) && 90.5 === $heard->data['audio']['duration'] && array( 0.0, 60.5, 70.5 ) === array_column( $heard->data['audio']['chapters'], 'start' ), 'Its chapters lie on one timeline: ' . answer( $heard ) );
+check( array( array( 'start' => 0.0, 'duration' => 60.5 ), array( 'start' => 60.5, 'duration' => 30.0 ) ) === $heard->data['audio']['parts'], 'And the player learns where each file begins.' );
+check( array( EPUB ) === array_column( $heard->data['recordings'], 'id' ), 'It is one recording, whatever its number of files.' );
+$send = static fn( int $id, array $more = array() ): string => answer( ( new Free_Library_REST_Reader_Controller() )->stream_reader_asset( new Test_Request( array( 'id' => $id ) + $more ) ) );
+$kept = $pdo->query( 'SELECT source_value FROM wp_free_library_item_versions WHERE id = ' . EPUB )->fetchColumn();
+foreach ( array( 1 => $kept, 2 => 'books/second.mp3' ) as $part => $reference ) {
+	$GLOBALS['looked_for'] = null;
+	$answer                = $send( EPUB, array( 'part' => $part ) );
+	check( str_contains( $answer, 'file_not_found' ) && $reference === $GLOBALS['looked_for'], "File {$part} is looked for in the storage when somebody may hear the recording: {$answer}, " . json_encode( $GLOBALS['looked_for'] ) );
+}
+check( str_contains( $send( EPUB, array( 'part' => 3 ) ), 'reader_version_not_found' ), 'There is no third file.' );
+$fetch = ( new ReflectionMethod( Free_Library_REST_Downloads_Controller::class, 'deliver_file_download' ) )->invoke( new Free_Library_REST_Downloads_Controller(), new Test_Request( array( 'type' => 'version', 'id' => EPUB ) ) );
+check( is_wp_error( $fetch ) && 'recording_of_several_files' === $fetch->get_error_code(), 'A download would give one of its files for the whole.' );
+foreach ( array( VISITOR, MEMBER ) as $user_id ) {
+	$GLOBALS['current'] = $user_id;
+	check( str_contains( $send( EPUB, array( 'part' => 2 ) ), 'reader_version_not_found' ), 'Who may not hear the recording gets none of its files.' );
+}
+foreach ( array( VISITOR, MEMBER, EDITOR ) as $user_id ) {
+	$GLOBALS['current'] = $user_id;
+	check( str_contains( $send( 13 ), 'reader_version_not_found' ) && str_contains( answer( routes( 13 )['reader metadata']() ), 'reader_version_not_found' ), 'A file of a recording has no page and no address of its own.' );
+	check( false === routes( 13 )['download permission'](), 'Nor a download.' );
+}
 $GLOBALS['waiting_type'] = 'epub';
 
 // Ready files stay as they were for everybody, and a download by item never picks a waiting file.

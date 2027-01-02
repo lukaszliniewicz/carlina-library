@@ -298,6 +298,7 @@ function free_library_first_paint_role_label( string $role ): string {
 		'compiler'         => __( 'Compiler', 'free-library' ),
 		'contributor'      => __( 'Contributor', 'free-library' ),
 		'corporate_author' => __( 'Corporate author', 'free-library' ),
+		'narrator'         => __( 'Narrator', 'free-library' ),
 	);
 	if ( isset( $known[ $slug ] ) ) {
 		return $known[ $slug ];

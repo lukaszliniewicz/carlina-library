@@ -20,6 +20,9 @@ if ( ! class_exists( 'Free_Library_Source_Work_Grouper' ) ) {
  * Turn a grouped work and its catalogue matches into what is stored.
  */
 final class Free_Library_Source_Work_Payload {
+	/** Room for each file, beside what every work may take: a recording has up to a thousand, and each is named. */
+	const BYTES_PER_FILE = 1024;
+
 	/**
 	 * Make the proposal of one work, as the store saves it.
 	 *
@@ -36,14 +39,18 @@ final class Free_Library_Source_Work_Payload {
 		$listed      = array();
 		$duplicates  = array();
 		foreach ( $work['files'] as $file ) {
-			$uuid     = $file['object_uuid'];
-			$listed[] = array(
+			$uuid  = $file['object_uuid'];
+			$entry = array(
 				'object_uuid' => $uuid,
 				'name'        => $files[ $uuid ]['name'],
 				'format'      => $file['format'],
 				'size_bytes'  => $file['size_bytes'],
 				'reason_code' => $file['reason_code'],
 			);
+			if ( isset( $files[ $uuid ]['metadata']['duration'] ) ) {
+				$entry['seconds'] = (int) round( $files[ $uuid ]['metadata']['duration'] );
+			}
+			$listed[] = $entry;
 			if ( null !== $file['reason_code'] ) {
 				$needs_check = true;
 			}
@@ -95,6 +102,32 @@ final class Free_Library_Source_Work_Payload {
 	}
 
 	/**
+	 * The files of a work for an agent to read. A recording may have hundreds, of which the first and the last say enough.
+	 *
+	 * @param list<array<string,mixed>> $files Files as a payload lists them, or a row of the review.
+	 * @param callable                  $name  Names one.
+	 * @phpstan-param callable(array<string,mixed>):string $name
+	 * @return list<string>
+	 */
+	public static function file_names( array $files, callable $name ): array {
+		$names = array();
+		$whole = array();
+		foreach ( $files as $file ) {
+			if ( Free_Library_Source_Recording_Grouper::is_recording( $file ) && null === ( $file['problem'] ?? $file['reason_code'] ?? null ) ) {
+				$whole[ $file['format'] ][] = $file;
+			} else {
+				$names[] = $name( $file );
+			}
+		}
+		foreach ( $whole as $recording ) {
+			$shown = count( $recording ) > 3 ? array( $recording[0], $recording[ count( $recording ) - 1 ] ) : $recording;
+			$named = array_map( $name, $shown );
+			$names = array_merge( $names, $shown === $recording ? $named : array( $named[0] . ' … ' . $named[1] . ', ' . count( $recording ) . ' files' ) );
+		}
+		return $names;
+	}
+
+	/**
 	 * SQL condition for a work whose files are all in formats that the Library does not take.
 	 *
 	 * Only the entries of `files` have a key `format`: text in the fields, in the edits or in the record
@@ -127,12 +160,13 @@ final class Free_Library_Source_Work_Payload {
 	public static function encode( array $work, array $edits, bool $whole = false ): array {
 		unset( $work['kind'] );
 		$work['edits'] = $edits;
-		$encoded       = Free_Library_Source_Canonical_JSON::encode( $work );
+		$most          = Free_Library_Source_Canonical_JSON::MAX_ENCODED_BYTES + self::BYTES_PER_FILE * count( $work['files'] );
+		$encoded       = Free_Library_Source_Canonical_JSON::encode( $work, null, $most );
 		if ( $whole || 'payload_too_large' !== ( $encoded['reason'] ?? null ) ) {
 			return $encoded;
 		}
 		unset( $work['fields']['description'], $work['origins']['description'] );
-		$encoded = Free_Library_Source_Canonical_JSON::encode( $work );
+		$encoded = Free_Library_Source_Canonical_JSON::encode( $work, null, $most );
 		if ( 'payload_too_large' !== ( $encoded['reason'] ?? null ) ) {
 			return $encoded;
 		}
@@ -142,6 +176,6 @@ final class Free_Library_Source_Work_Payload {
 		$work['metadata_files'] = array();
 		$work['cover']          = null;
 		$work['needs_check']    = true;
-		return Free_Library_Source_Canonical_JSON::encode( $work );
+		return Free_Library_Source_Canonical_JSON::encode( $work, null, $most );
 	}
 }

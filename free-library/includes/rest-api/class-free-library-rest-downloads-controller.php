@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-derived-editions.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-recording-parts.php';
 
 require_once dirname( __DIR__ ) . '/services/class-free-library-stored-file.php';
 
@@ -148,6 +149,14 @@ class Free_Library_REST_Downloads_Controller {
 		$version               = $this->get_download_version( $request );
 		if ( is_wp_error( $version ) ) {
 			return $version;
+		}
+		$parts = '' === free_library_audio_format_for_version( $version ) ? array() : Free_Library_Recording_Parts::of( (int) $version->id );
+		if ( null === $parts ) {
+			return new WP_Error( 'db_error', __( 'The download could not be prepared. Please try again.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		if ( count( $parts ) > 1 ) {
+			// One of its files would look like the whole.
+			return new WP_Error( 'recording_of_several_files', __( 'This recording consists of several files. It can be heard, but not downloaded.', 'free-library' ), array( 'status' => 409 ) );
 		}
 
 		$filename = sanitize_file_name( preg_replace( '/\.enc$/i', '', (string) $version->original_filename ) );

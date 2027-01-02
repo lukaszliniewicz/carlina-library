@@ -633,7 +633,8 @@ final class Copy_World {
 	}
 
 	/**
-	 * A linked file of an item, as a draft made from a source leaves it.
+	 * A linked file of an item, as a draft made from a source leaves it. `full_hash` may be true, false (nobody
+	 * hashed it) or 'sample', as for a recording, whose sample stands in for the hash.
 	 *
 	 * @return int The version id, which is also the item id unless one is given.
 	 */
@@ -695,6 +696,7 @@ final class Copy_World {
 				'etag_fingerprint'     => $etag,
 			)
 		);
+		$sample = Free_Library_Source_File_Reader::sample( static fn( int $at, int $length ): string => substr( $content, $at, $length ), strlen( $content ) )['fingerprint'];
 		$this->insert(
 			'source_links',
 			array(
@@ -708,8 +710,8 @@ final class Copy_World {
 				'accepted_observation_revision' => 1,
 				'accepted_size_bytes'           => strlen( $content ),
 				'accepted_etag_fingerprint'     => $etag,
-				'accepted_sample_fingerprint'   => Free_Library_Source_File_Reader::sample( static fn( int $at, int $length ): string => substr( $content, $at, $length ), strlen( $content ) )['fingerprint'],
-				'accepted_full_hash'            => $with['full_hash'] ? hash( 'xxh128', $content ) : null,
+				'accepted_sample_fingerprint'   => $sample,
+				'accepted_full_hash'            => 'sample' === $with['full_hash'] ? $sample : ( $with['full_hash'] ? hash( 'xxh128', $content ) : null ),
 				'revision'                      => 1,
 				'created_by'                    => self::ACTOR,
 				'updated_by'                    => self::ACTOR,

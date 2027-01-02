@@ -98,6 +98,13 @@ foreach ( array( 'uploaded' => false, 'read twice' => true, 'another folder' => 
 	copy_check( is_file( $w->path( 1 ) ), 'nothing else is deleted' );
 }
 
+// The files behind the first one of a recording are copied as well, and stay behind it.
+$w = new Copy_World();
+$w->source();
+$w->file( 1 );
+$w->db->query( "UPDATE wp_free_library_item_versions SET readiness_status = 'part' WHERE id = 1" );
+copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && 'local_file' === $w->version( 1 )['source_type'] && 'part' === $w->version( 1 )['readiness_status'], 'a further file of a recording is copied too' );
+
 // In slices, going on at the length of the working file.
 $w = new Copy_World();
 $w->source();
@@ -157,12 +164,12 @@ $w->files->gives = -1;
 copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && 30 === end( $w->files->from ), 'the rest is read later' );
 
 // What arrives is not the file.
-foreach ( array( true, false ) as $full ) {
+foreach ( array( true, false, 'sample' ) as $full ) {
 	$w = new Copy_World();
 	$w->source();
 	$w->file( 1, array( 'content' => str_repeat( 'a', 100 ), 'full_hash' => $full ) );
 	$w->files->reads = str_repeat( 'a', 99 ) . 'b';
-	copy_check( failed( 'not_whole' ) === $w->copier()->copy( 1, 7, 2000.0 ), $full ? 'a wrong full hash is refused' : 'wrong samples are refused' );
+	copy_check( failed( 'not_whole' ) === $w->copier()->copy( 1, 7, 2000.0 ), true === $full ? 'a wrong full hash is refused' : 'wrong samples are refused' );
 	copy_check( array() === $w->partials() && array() === $w->files_kept->kept && 'in_place' === $w->link( 1 )['link_mode'], 'and nothing is kept' );
 	$w->files->reads = null;
 	copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ), 'the true file is copied' );

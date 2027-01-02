@@ -46,6 +46,8 @@ final class Free_Library_Source_Review_Store {
 	const DECIDE_SECONDS        = 10;
 	const FILTERS               = array( 'to_review', 'other_format', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added', 'by_agent', 'drafts' );
 	const ACTIONS               = array( 'skip', 'ignore', 'restore', 'accept', 'attach', 'take_back', 'publish' );
+	/** Types a work can be given. */
+	const ITEM_TYPES = array( 'book', 'article', 'audiobook' );
 	/** Actions that lead to items, and so ask for the right to create them. */
 	const ITEM_ACTIONS = array( 'accept', 'attach', 'take_back' );
 	const EDITABLE     = array( 'title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'series_index' );
@@ -1323,7 +1325,7 @@ final class Free_Library_Source_Review_Store {
 				$text = Free_Library_Bibliographic_Identifiers::isbn13( $text );
 			} elseif ( '' !== $text && 'doi' === $key ) {
 				$text = Free_Library_Bibliographic_Identifiers::doi( $text );
-			} elseif ( '' !== $text && 'item_type' === $key && ! in_array( $text, array( 'book', 'article' ), true ) ) {
+			} elseif ( '' !== $text && 'item_type' === $key && ! in_array( $text, self::ITEM_TYPES, true ) ) {
 				$text = null;
 			}
 			if ( null === $text ) {

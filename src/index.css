@@ -12,6 +12,7 @@
 @import './components/appearance/cover.css';
 @import './display/eink.css';
 @import './components/ui/skeleton.css';
+@import './components/listen/slider.css';
 /* The shared translation review styles come after the Library's own (anatomy 7.2), then
    the few host parts of the Translations tab. */
 @import '../free-library/includes/review-v1/ui/review.css';

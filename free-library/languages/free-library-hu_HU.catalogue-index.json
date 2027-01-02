@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.205",
   "locale": "hu_HU",
-  "po_sha256": "3669b330802ffaecadbbf3dc848c2531eef0ce605ddd1e054e9223ffea93c3cc",
+  "po_sha256": "d5cbd32bceac6cdaa9bb871c32e6cdfd2e99c4d5a6944e03e2739157effbcbe8",
   "nplurals": 2,
   "entries": [
     {
@@ -4902,6 +4902,23 @@
       ],
       "flags": [],
       "msgstr": "Megtekintés az LMS-ben",
+      "msgstr_plural": null
+    },
+    {
+      "id": "14b10fc798",
+      "msgctxt": null,
+      "msgid": "%1$d h %2$d min",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: hours, 2: minutes. The length of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$d ó %2$d p",
       "msgstr_plural": null
     },
     {
@@ -13517,6 +13534,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3ad4c618ba",
+      "msgctxt": null,
+      "msgid": "A recording of several files cannot be copied to another item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Több fájlból álló felvétel nem másolható át másik elemhez.",
+      "msgstr_plural": null
+    },
+    {
       "id": "3ad50e4914",
       "msgctxt": null,
       "msgid": "In the text: %s",
@@ -21003,6 +21033,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5cffe04d13",
+      "msgctxt": null,
+      "msgid": "Place in the whole recording",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Pozíció a teljes felvételen",
+      "msgstr_plural": null
+    },
+    {
       "id": "5d02b77d3c",
       "msgctxt": null,
       "msgid": "The author identity transaction could not be started.",
@@ -24656,6 +24699,20 @@
       ],
       "flags": [],
       "msgstr": "Legutóbbi tevékenység",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6cb7dad532",
+      "msgctxt": null,
+      "msgid": "Narrator",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/free-library-first-paint.php",
+        "src/utils/contributorRoles.ts"
+      ],
+      "flags": [],
+      "msgstr": "Felolvasó",
       "msgstr_plural": null
     },
     {
@@ -30417,6 +30474,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "852ba21220",
+      "msgctxt": null,
+      "msgid": "Back to %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: a time in the recording, such as 1:04:05."
+      ],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Vissza ide: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "8538807579",
       "msgctxt": null,
       "msgid": "You do not have permission to authorize Google services.",
@@ -30865,6 +30939,21 @@
       ],
       "flags": [],
       "msgstr": "A katalógusoldal módosítását írás után nem sikerült ellenőrizni.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8716cb3d80",
+      "msgctxt": null,
+      "msgid": "Audiobook",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-network-search-provider.php",
+        "src/components/manage/sources/ProposalEdit.tsx",
+        "src/utils/typeLabels.ts"
+      ],
+      "flags": [],
+      "msgstr": "Hangoskönyv",
       "msgstr_plural": null
     },
     {
@@ -36292,6 +36381,23 @@
       ]
     },
     {
+      "id": "9f6b1f6f2c",
+      "msgctxt": null,
+      "msgid": "%d min",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %d: minutes. The length of a recording."
+      ],
+      "files": [
+        "src/components/listen/listeningTime.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%d p",
+      "msgstr_plural": null
+    },
+    {
       "id": "9f6c6b32cd",
       "msgctxt": "translation review",
       "msgid": "What should be changed?",
@@ -36538,6 +36644,19 @@
       ],
       "flags": [],
       "msgstr": "Túl sok elem egyetlen átrendezési kérésben.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a01be1671e",
+      "msgctxt": null,
+      "msgid": "Audiobooks",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/utils/typeLabels.ts"
+      ],
+      "flags": [],
+      "msgstr": "Hangoskönyvek",
       "msgstr_plural": null
     },
     {
@@ -39800,6 +39919,19 @@
       ],
       "flags": [],
       "msgstr": "Hivatkozás előkészítése…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ae48d53f22",
+      "msgctxt": null,
+      "msgid": "This recording consists of several files. It can be heard, but not downloaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-downloads-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Ez a felvétel több fájlból áll. Meghallgatható, de nem tölthető le.",
       "msgstr_plural": null
     },
     {
@@ -56690,6 +56822,19 @@
       ],
       "flags": [],
       "msgstr": "Piszkozatként mentve, amelyet csak Ön lát. A közzététel után válassza ki, ki látja még.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fb1cd01889",
+      "msgctxt": null,
+      "msgid": "This part of the recording cannot be played here. You can go on with another chapter.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/listen/Player.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A felvételnek ez a része itt nem játszható le. Egy másik fejezettel folytathatja.",
       "msgstr_plural": null
     },
     {

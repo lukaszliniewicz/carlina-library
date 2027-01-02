@@ -366,6 +366,12 @@ class FL_Persistence_DB {
 	}
 	/** Records of files made by machine, as rows. */
 	public array $editions = array();
+	/** Other files of the recordings that are asked for. */
+	public $parts = array();
+	public function get_col( $sql ) {
+		flp_assert( str_contains( $sql, 'recording_parts' ), 'Only the files of recordings are read as a column.' );
+		return $this->parts;
+	}
 	public function get_results( $sql, $output = null ) {
 		flp_assert( str_contains( $sql, 'derived_editions' ) && ARRAY_A === $output, 'Only the records of editions are read as a list.' );
 		preg_match( '/version_id IN \(([0-9, ]+)\)/', $sql, $ids );
@@ -1809,6 +1815,18 @@ $drifts = array(
 		static function ( $db ) {
 				$db->versions[4]['source_type'] = 'source_object'; },
 		'media_version_linked_file',
+		409,
+	),
+	array(
+		static function ( $db ) {
+				$db->versions[4]['readiness_status'] = 'part'; },
+		'media_version_of_several_files',
+		409,
+	),
+	array(
+		static function ( $db ) {
+				$db->parts = array( 4, 99 ); },
+		'media_version_of_several_files',
 		409,
 	),
 	array(

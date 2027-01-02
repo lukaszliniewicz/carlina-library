@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/fixtures/test-sql-identifiers.php';
+require_once __DIR__ . '/fixtures/audio-format-helper.php';
 
 /**
  * Characterizes the five item-read metadata projection boundaries migrated to

@@ -260,16 +260,16 @@ function editorial_rehearsal_canonical_database_maintenance(): array {
 		editorial_rehearsal_assert( 1 === $inserted && '' === $database->last_error, 'Canonical customized term seed failed.' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Exact private seed preimage proves administrator-owned values survive real native lookup/insert behavior.
 		$custom = $database->get_row( $database->prepare( 'SELECT * FROM %i WHERE term_id = 41', $tables['terms'] ), ARRAY_A );
-		editorial_rehearsal_assert( is_array( $custom ) && '' === $database->last_error && null === $service->insert_default_terms(), 'Canonical default-term insertion failed.' );
+		editorial_rehearsal_assert( is_array( $custom ) && '' === $database->last_error && true === $service->insert_default_terms(), 'Canonical default-term insertion failed.' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Independent native rows prove completeness, customization preservation and replay without provider data.
 		$terms = $database->get_results( $database->prepare( 'SELECT * FROM %i ORDER BY term_id', $tables['terms'] ), ARRAY_A );
-		editorial_rehearsal_assert( is_array( $terms ) && '' === $database->last_error && 24 === count( $terms ) && $custom === $terms[0], 'Canonical seed completeness or exact customized row preservation failed.' );
-		editorial_rehearsal_assert( null === $service->insert_default_terms(), 'Canonical default-term replay did not complete.' );
+		editorial_rehearsal_assert( is_array( $terms ) && '' === $database->last_error && 25 === count( $terms ) && $custom === $terms[0], 'Canonical seed completeness or exact customized row preservation failed.' );
+		editorial_rehearsal_assert( true === $service->insert_default_terms(), 'Canonical default-term replay did not complete.' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Full postimage comparison proves the second seed pass writes no changed or duplicate rows.
 		$replayed_terms = $database->get_results( $database->prepare( 'SELECT * FROM %i ORDER BY term_id', $tables['terms'] ), ARRAY_A );
 		editorial_rehearsal_assert( $terms === $replayed_terms && '' === $database->last_error, 'Canonical term replay changed the seed postimage.' );
 		$types = $service->get_all_types();
-		editorial_rehearsal_assert( is_array( $types ) && 22 === count( $types ), 'Canonical type projection did not preserve the type-only family.' );
+		editorial_rehearsal_assert( is_array( $types ) && 23 === count( $types ), 'Canonical type projection did not preserve the type-only family.' );
 		$handout = array_values( array_filter( $types, static fn( array $row ): bool => 'handout' === $row['slug'] ) );
 		editorial_rehearsal_assert( 1 === count( $handout ) && 1 === (int) $handout[0]['is_subsidiary'] && 0 === (int) $handout[0]['show_in_catalogue'] && array_key_exists( 'parent_name', $handout[0] ), 'Canonical type projection lost subsidiary or parent-join fields.' );
 		editorial_rehearsal_assert( null === $service->get_table_name( 'unknown_fixture_family' ), 'Unknown canonical table keys must remain null.' );

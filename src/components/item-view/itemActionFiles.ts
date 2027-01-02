@@ -1,5 +1,6 @@
 import { isRecord as record } from '../../utils/records';
 import { readRootDownloads } from './rootDownloads';
+import { isInFiles } from './itemFileLinks';
 import { readItemPlayback } from './itemPlayback';
 import type { MadeByMachine } from '../../editions/edition';
 import type { ReadableLibraryFormat } from '../../utils/libraryFiles';
@@ -19,6 +20,8 @@ export interface ActionReadingCopy extends ActionCopy {
 /** A recording that opens in the Library's player. */
 export interface ActionRecording extends ActionCopy {
     readonly format: string;
+    /** How long it is; 0 where nobody measured it. */
+    readonly seconds: number;
 }
 type Download = ReturnType<typeof readRootDownloads>['groups'][number]['rows'][number];
 export interface ActionDownload extends Download {
@@ -85,7 +88,8 @@ export function readItemActionFiles(value: unknown, variants: boolean): ActionFi
         const listenable: ActionRecording[] = [];
         for (const group of root.groups) {
             for (const file of group.rows) {
-                downloads.push({ ...file, groupLanguage: group.language });
+                // A recording of several files is heard, not fetched: there is no one file to give.
+                if (!isInFiles(file)) downloads.push({ ...file, groupLanguage: group.language });
                 const copy: ActionCopy = {
                     id: file.id,
                     variant_label: file.variant,
@@ -95,7 +99,12 @@ export function readItemActionFiles(value: unknown, variants: boolean): ActionFi
                     machine: file.machine,
                 };
                 if (file.readerFormat) readable.push({ ...copy, format: file.readerFormat });
-                if (file.listenable) listenable.push({ ...copy, format: file.format });
+                if (file.listenable)
+                    listenable.push({
+                        ...copy,
+                        format: file.format,
+                        seconds: file.recording?.seconds ?? 0,
+                    });
             }
         }
         return {

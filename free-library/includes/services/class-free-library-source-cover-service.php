@@ -11,7 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 foreach (
 	array(
-		'Free_Library_Source_Opener' => 'class-free-library-source-opener.php',
+		'Free_Library_Source_Opener'             => 'class-free-library-source-opener.php',
+		'Free_Library_Source_Recording_Grouper'  => 'class-free-library-source-recording-grouper.php',
+		'Free_Library_Source_Recording_Metadata' => 'class-free-library-source-recording-metadata.php',
 	) as $free_library_class => $free_library_file
 ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
@@ -26,8 +28,8 @@ if ( ! class_exists( 'Free_Library_Source_Cover_Store', false ) ) {
 /**
  * Reads the cover a proposal names, when asked.
  *
- * A cover is an image file beside the book, the one inside an EPUB or the first
- * page of a PDF. One kept at analysis is given out without opening the source;
+ * A cover is an image file beside the book, the one inside an EPUB or a recording,
+ * or the first page of a PDF. One kept at analysis is given out without opening the source;
  * no path leaves this class.
  */
 final class Free_Library_Source_Cover_Service {
@@ -224,6 +226,9 @@ final class Free_Library_Source_Cover_Service {
 		if ( null !== $kept ) {
 			return $kept;
 		}
+		if ( $embedded && Free_Library_Source_Recording_Grouper::is_recording( $object ) ) {
+			return $this->from_recording( $read, $object );
+		}
 		// A PDF on another server is not fetched to draw its page each time, nor is a file that is just being read again.
 		if ( $embedded && ! in_array( $object['format'], array( 'epub', 'mobi', 'azw3' ), true ) && 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
 			return array( 'state' => 'none' );
@@ -240,6 +245,36 @@ final class Free_Library_Source_Cover_Service {
 	}
 
 	/**
+	 * Take the picture out of a recording, by short reads also on another server, and keep it.
+	 *
+	 * @param array<string,mixed> $read   Settings of the source.
+	 * @param array<string,mixed> $object Observed object.
+	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|array{state:'none'|'unavailable'}
+	 */
+	private function from_recording( array $read, array $object ): array {
+		return $this->with_files(
+			$read,
+			function ( Free_Library_Source_Files $files ) use ( $object ): array {
+				$size = (int) $object['size_bytes'];
+				$file = $files->glance(
+					(string) $object['locator_ref'],
+					$size,
+					(string) $object['etag_fingerprint'],
+					static fn( array $pieces, callable $read_at ): ?string => Free_Library_Source_Recording_Metadata::picture( (string) $object['format'], $size, $pieces, $read_at )
+				);
+				if ( 'ok' !== $file['state'] ) {
+					return array( 'state' => in_array( $file['state'], array( 'read_failed', 'unreachable' ), true ) ? 'unavailable' : 'none' );
+				}
+				$image = self::quietly( static fn(): ?array => Free_Library_Source_Cover_Store::describe( $file['found'] ) );
+				if ( null !== $image && $file['sample_fingerprint'] === $object['full_hash'] ) {
+					$this->covers->keep( $file['sample_fingerprint'], $image['bytes'] );
+				}
+				return $image ?? array( 'state' => 'none' );
+			}
+		);
+	}
+
+	/**
 	 * Open the source, prove the file and make an image of it.
 	 *
 	 * @param array<string,mixed> $read   Settings of the source.
@@ -248,38 +283,50 @@ final class Free_Library_Source_Cover_Service {
 	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|array{state:'none'|'unavailable'}
 	 */
 	private function from_file( array $read, array $object, callable $make ): array {
-		$size        = (int) $object['size_bytes'];
-		$fingerprint = (string) $object['etag_fingerprint'];
-		$none        = array( 'state' => 'none' );
-		$unavailable = array( 'state' => 'unavailable' );
+		return $this->with_files(
+			$read,
+			static function ( Free_Library_Source_Files $files ) use ( $object, $make ): array {
+				$size        = (int) $object['size_bytes'];
+				$fingerprint = (string) $object['etag_fingerprint'];
+				$none        = array( 'state' => 'none' );
+				// No full hash: the list asks for many covers at once, and books are large.
+				$file = $files->read( (string) $object['locator_ref'], $size, $fingerprint, false );
+				try {
+					if ( 'ok' !== $file['state'] ) {
+						return in_array( $file['state'], array( 'read_failed', 'unreachable' ), true ) ? array( 'state' => 'unavailable' ) : $none;
+					}
+					// Too large to fetch from another server.
+					if ( null === $file['path'] ) {
+						return $none;
+					}
+					$image = $make( $file['path'] );
+					// The file was opened again by name, after the proven read.
+					return null === $image || ! $files->unchanged( $size, $fingerprint ) ? $none : $image;
+				} finally {
+					$files->release();
+				}
+			}
+		);
+	}
+
+	/**
+	 * Open a source that answers and take an image from it.
+	 *
+	 * @param array<string,mixed> $read Settings of the source.
+	 * @param callable            $take Takes the files of the source and returns an image, or why there is none.
+	 * @phpstan-param callable(Free_Library_Source_Files):(array{state:'ok',bytes:string,mime:string,width:int,height:int}|array{state:'none'|'unavailable'}) $take
+	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|array{state:'none'|'unavailable'}
+	 */
+	private function with_files( array $read, callable $take ): array {
 		try {
 			$opened = $this->opener->open( $read['source'], $read['configuration'] );
 			if ( ! isset( $opened['files'] ) ) {
 				// Another kind of source, or settings that make no sense, has no image to show ever.
-				return in_array( $opened['refusal'] ?? null, array( 'unsupported_source_type', 'invalid_configuration' ), true ) ? $none : $unavailable;
+				return array( 'state' => in_array( $opened['refusal'] ?? null, array( 'unsupported_source_type', 'invalid_configuration' ), true ) ? 'none' : 'unavailable' );
 			}
-			$files = $opened['files'];
-			if ( 'ready' !== $files->answers() ) {
-				return $unavailable;
-			}
-			// No full hash: the list asks for many covers at once, and books are large.
-			$file = $files->read( (string) $object['locator_ref'], $size, $fingerprint, false );
-			try {
-				if ( 'ok' !== $file['state'] ) {
-					return in_array( $file['state'], array( 'read_failed', 'unreachable' ), true ) ? $unavailable : $none;
-				}
-				// Too large to fetch from another server.
-				if ( null === $file['path'] ) {
-					return $none;
-				}
-				$image = $make( $file['path'] );
-				// The file was opened again by name, after the proven read.
-				return null === $image || ! $files->unchanged( $size, $fingerprint ) ? $none : $image;
-			} finally {
-				$files->release();
-			}
+			return 'ready' === $opened['files']->answers() ? $take( $opened['files'] ) : array( 'state' => 'unavailable' );
 		} catch ( Throwable $exception ) {
-			return $unavailable;
+			return array( 'state' => 'unavailable' );
 		}
 	}
 
@@ -291,21 +338,31 @@ final class Free_Library_Source_Cover_Service {
 	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|null
 	 */
 	private static function image( string $path, bool $embedded ): ?array {
-		// A damaged file must not print a warning, and warnings would name its path.
-		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Restored before returning.
-		set_error_handler(
-			static function (): bool {
-				return true;
+		return self::quietly(
+			static function () use ( $path, $embedded ): ?array {
+				if ( $embedded ) {
+					$bytes = Free_Library_Source_Cover_Store::inside( $path );
+				} else {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A bounded local read.
+					$bytes = file_get_contents( $path, false, null, 0, self::MAX_BYTES + 1 );
+				}
+				return Free_Library_Source_Cover_Store::describe( is_string( $bytes ) ? $bytes : null );
 			}
 		);
+	}
+
+	/**
+	 * Look at bytes without a warning: a damaged file must not print one, and it would name its path.
+	 *
+	 * @param callable $step What to do.
+	 * @phpstan-param callable():(array{state:'ok',bytes:string,mime:string,width:int,height:int}|null) $step
+	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|null
+	 */
+	private static function quietly( callable $step ): ?array {
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Restored before returning.
+		set_error_handler( static fn(): bool => true );
 		try {
-			if ( $embedded ) {
-				$bytes = Free_Library_Source_Cover_Store::inside( $path );
-			} else {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A bounded local read.
-				$bytes = file_get_contents( $path, false, null, 0, self::MAX_BYTES + 1 );
-			}
-			return Free_Library_Source_Cover_Store::describe( is_string( $bytes ) ? $bytes : null );
+			return $step();
 		} finally {
 			restore_error_handler();
 		}

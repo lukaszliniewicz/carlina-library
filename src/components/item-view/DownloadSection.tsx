@@ -11,6 +11,8 @@ import {
 } from '../../utils/libraryFiles';
 import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
 import { readRootDownloads } from './rootDownloads';
+import { isInFiles } from './itemFileLinks';
+import { lengthLabel } from '../listen/listeningTime';
 import { getItemLanguageLabel } from './languagePresentation';
 import ContentAccessNotice from './ContentAccessNotice';
 import SectionHeading from './SectionHeading';
@@ -18,6 +20,18 @@ import Icon from '../Icon';
 import { machineNote } from '../../editions/edition';
 
 type Row = ReturnType<typeof readRootDownloads>['groups'][number]['rows'][number];
+/** Under the name: an address, or how long a recording is and in how many files. */
+const detail = (file: Row): string => {
+    if (file.external) return file.url;
+    if (!file.recording) return file.variant || file.format;
+    const { files, seconds } = file.recording;
+    return [
+        file.format,
+        lengthLabel(seconds),
+        /* translators: %d: number of files. */
+        ...(files > 1 ? [sprintf(_n('%d file', '%d files', files, 'free-library'), files)] : []),
+    ].join(' · ');
+};
 const fileIcon = (file: Row) => {
     if (file.external) return 'admin-links';
     if (file.format === 'PDF') return 'pdf';
@@ -121,9 +135,7 @@ function renderRows(model: ReturnType<typeof readRootDownloads>, shareToken: str
                                         {title}
                                         {file.formatTotal > 1 ? ` (${file.occurrence})` : ''}
                                     </h5>
-                                    <p className="truncate text-xs fl-text-muted">
-                                        {file.external ? file.url : file.variant || file.format}
-                                    </p>
+                                    <p className="truncate text-xs fl-text-muted">{detail(file)}</p>
                                     {file.machine && (
                                         <p className="mt-0.5 text-xs fl-text-muted">
                                             {machineNote(file.machine)}
@@ -154,15 +166,17 @@ function renderRows(model: ReturnType<typeof readRootDownloads>, shareToken: str
                                         {__('Listen', 'free-library')}
                                     </Link>
                                 )}
-                                <a
-                                    href={file.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={joinDownloadLabel(label, file.variant)}
-                                    className="button button-small fl-secondary-control justify-center text-center"
-                                >
-                                    {label}
-                                </a>
+                                {!isInFiles(file) && (
+                                    <a
+                                        href={file.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={joinDownloadLabel(label, file.variant)}
+                                        className="button button-small fl-secondary-control justify-center text-center"
+                                    >
+                                        {label}
+                                    </a>
+                                )}
                             </div>
                         </div>
                     );

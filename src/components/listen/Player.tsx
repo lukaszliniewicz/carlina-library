@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useId, useMemo, useRef } from '@wordpress/element';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { Undo2 } from 'lucide-react';
+import { quietButtonClass } from '../ui/buttonStyles';
 import SelectField from '../ui/SelectField';
 import { ChapterList, chapterName } from './ChapterList';
 import { chapterAt, stretchAt } from './chapters';
 import { LISTENING_SPEEDS } from './listeningPreferences';
 import { listeningPercent } from './listeningPlace';
-import { timeLeft } from './listeningTime';
+import { clockTime, timeLeft } from './listeningTime';
 import type { ListeningPayload } from './listeningPayload';
 import { PlayerControls } from './PlayerControls';
 import { PositionSlider } from './PositionSlider';
@@ -16,6 +18,10 @@ import { SLEEP_MINUTES, useSleepTimer, type SleepChoice } from './useSleepTimer'
 
 /** Pressed later than this in a chapter, "previous" means its beginning. */
 const CHAPTER_JUST_BEGUN = 4;
+/** A jump over more seconds than this can be taken back, */
+const FAR = 60;
+/** until so much was heard from where it led. */
+const SETTLED = 300;
 
 const select =
     'h-11 w-full rounded-md border fl-border-control-border fl-bg-surface ps-3 text-sm fl-text-text';
@@ -45,7 +51,7 @@ interface PlayerProps {
 }
 
 export function Player({ payload, byline, start, renew, place: saved }: PlayerProps) {
-    const { chapters, item, cover } = payload;
+    const { chapters, parts, item, cover } = payload;
     const fieldId = useId();
     const { elsewhere: ask } = saved;
     const landed = useRef<(chapter: number) => void>(() => undefined);
@@ -56,6 +62,7 @@ export function Player({ payload, byline, start, renew, place: saved }: PlayerPr
     }, [ask, chapters]);
     const recording = useRecording({
         address: payload.asset_url,
+        parts,
         renew,
         start,
         knownDuration: payload.duration,
@@ -70,21 +77,36 @@ export function Player({ payload, byline, start, renew, place: saved }: PlayerPr
         () => stretchAt(hasChapters ? chapters : [], chapter, duration),
         [hasChapters, chapters, chapter, duration],
     );
-    const sleep = useSleepTimer({ playing: status === 'playing', chapter, pause });
+    const whole = useMemo(() => stretchAt([], -1, duration), [duration]);
+    const sleep = useSleepTimer({
+        playing: status === 'playing',
+        wanted: playing,
+        chapter,
+        pause,
+    });
 
     const { jumpTo: moveTo } = recording;
     const { jumped } = sleep;
     landed.current = jumped;
+    const place = useRef({ seconds, chapter });
+    place.current = { seconds, chapter };
+    const [leap, setLeap] = useState<{ from: number; to: number } | null>(null);
+    const canReturn = leap !== null && Math.abs(seconds - leap.to) < SETTLED;
+    const returning = useRef(canReturn);
+    returning.current = canReturn;
     const jumpTo = useCallback(
         (value: number) => {
+            const from = place.current.seconds;
+            // Looking for a place takes several jumps: the way back leads to where it began.
+            setLeap((last) => {
+                const origin = last && returning.current ? last.from : from;
+                return Math.abs(value - origin) > FAR ? { from: origin, to: value } : null;
+            });
             jumped(chapterAt(chapters, Math.max(0, value)));
             moveTo(value);
         },
         [chapters, jumped, moveTo],
     );
-
-    const place = useRef({ seconds, chapter });
-    place.current = { seconds, chapter };
     const step = useCallback((by: number) => jumpTo(place.current.seconds + by), [jumpTo]);
     const toChapter = useCallback(
         (index: number) => {
@@ -110,6 +132,12 @@ export function Player({ payload, byline, start, renew, place: saved }: PlayerPr
     const hasNext = chapter + 1 < chapters.length;
 
     const name = hasChapters && chapter >= 0 ? chapterName(chapters, chapter) : '';
+    // Where some names need two lines all have the room: the sliders must not move under a thumb.
+    const nameHeight = useMemo(() => {
+        const longest = Math.max(0, ...chapters.map((_, at) => chapterName(chapters, at).length));
+        if (longest > 48) return 'min-h-[3.5rem]';
+        return longest > 24 ? 'min-h-[3.5rem] @md:min-h-0' : '';
+    }, [chapters]);
     useMediaSession({
         title: name || item.title,
         artist: byline,
@@ -153,15 +181,15 @@ export function Player({ payload, byline, start, renew, place: saved }: PlayerPr
                 {/* The words of a recording are not at hand; the book itself is offered beside it. */}
                 <audio ref={element} {...recording.elementProps} />
                 {hasChapters && (
-                    <div className="mb-1 flex items-baseline justify-between gap-4">
+                    <div className={`mb-1 flex items-end justify-between gap-4 ${nameHeight}`}>
                         <p
                             dir="auto"
-                            className="m-0 min-w-0 break-words text-lg font-bold fl-text-text"
+                            className="m-0 line-clamp-2 min-w-0 break-words text-lg font-bold fl-text-text"
                         >
                             {name}
                         </p>
                         {chapter >= 0 && (
-                            <p className="m-0 shrink-0 text-sm tabular-nums fl-text-muted">
+                            <p className="m-0 shrink-0 text-sm leading-7 tabular-nums fl-text-muted">
                                 {sprintf(
                                     /* translators: 1: number of the chapter, 2: number of all chapters. */
                                     __('%1$d of %2$d', 'free-library'),
@@ -198,17 +226,68 @@ export function Player({ payload, byline, start, renew, place: saved }: PlayerPr
                 {trouble && (
                     <p role="alert" className="m-0 mt-4 text-center fl-text-danger">
                         {trouble === 'unplayable'
-                            ? __(
-                                  'This browser cannot play the file. You can download it from its page.',
-                                  'free-library',
-                              )
+                            ? parts.length > 0
+                                ? __(
+                                      'This part of the recording cannot be played here. You can go on with another chapter.',
+                                      'free-library',
+                                  )
+                                : __(
+                                      'This browser cannot play the file. You can download it from its page.',
+                                      'free-library',
+                                  )
                             : __(
                                   'The recording stopped loading. Check your connection and press play again.',
                                   'free-library',
                               )}
                     </p>
                 )}
-                <div className="mt-6 grid grid-cols-[6rem_minmax(0,1fr)] gap-3 @sm:grid-cols-2 @sm:gap-4">
+                <div className="mt-5">
+                    {hasChapters && (
+                        <PositionSlider
+                            stretch={whole}
+                            seconds={seconds}
+                            label={__('Place in the whole recording', 'free-library')}
+                            name={(at) =>
+                                chapterName(chapters, Math.max(0, chapterAt(chapters, at)))
+                            }
+                            onJump={jumpTo}
+                        />
+                    )}
+                    {/* As high as the button, so that nothing moves when it comes and goes. */}
+                    <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 text-sm tabular-nums fl-text-muted">
+                        <span>
+                            {duration > 0 &&
+                                `${Math.round(listeningPercent(seconds, duration))}% · ${timeLeft(duration - seconds)}`}
+                        </span>
+                        {typeof sleep.choice === 'number' && (
+                            <span>
+                                {sprintf(
+                                    /* translators: %d: number of minutes until the recording stops by itself. */
+                                    __('Stops in %d min', 'free-library'),
+                                    Math.max(1, Math.ceil(sleep.left / 60)),
+                                )}
+                            </span>
+                        )}
+                        {leap && canReturn && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    jumpTo(leap.from);
+                                    setLeap(null);
+                                }}
+                                className={`${quietButtonClass} -me-3`}
+                            >
+                                <Undo2 aria-hidden="true" size={18} />
+                                {sprintf(
+                                    /* translators: %s: a time in the recording, such as 1:04:05. */
+                                    __('Back to %s', 'free-library'),
+                                    clockTime(leap.from),
+                                )}
+                            </button>
+                        )}
+                    </div>
+                </div>
+                <div className="mt-3 grid grid-cols-[6rem_minmax(0,1fr)] gap-3 @sm:grid-cols-2 @sm:gap-4">
                     <div>
                         <label htmlFor={`${fieldId}-speed`} className={fieldLabel}>
                             {__('Speed', 'free-library')}
@@ -254,21 +333,6 @@ export function Player({ payload, byline, start, renew, place: saved }: PlayerPr
                         </SelectField>
                     </div>
                 </div>
-                <p className="m-0 mt-4 flex flex-wrap justify-between gap-x-4 text-sm tabular-nums fl-text-muted">
-                    <span>
-                        {duration > 0 &&
-                            `${Math.round(listeningPercent(seconds, duration))}% · ${timeLeft(duration - seconds)}`}
-                    </span>
-                    {typeof sleep.choice === 'number' && (
-                        <span>
-                            {sprintf(
-                                /* translators: %d: number of minutes until the recording stops by itself. */
-                                __('Stops in %d min', 'free-library'),
-                                Math.max(1, Math.ceil(sleep.left / 60)),
-                            )}
-                        </span>
-                    )}
-                </p>
             </section>
             {hasChapters && (
                 <section aria-labelledby="fl-listen-chapters" className="mt-8">

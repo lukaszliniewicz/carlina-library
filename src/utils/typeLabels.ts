@@ -33,6 +33,8 @@ export function typeLabel(type: TypeLabelSource): string {
             return __('Film', 'free-library');
         case 'podcast':
             return __('Podcast', 'free-library');
+        case 'audiobook':
+            return __('Audiobook', 'free-library');
         case 'periodical':
             return __('Periodical', 'free-library');
         case 'periodical-issue':
@@ -85,6 +87,8 @@ export function typePluralLabel(type: TypeLabelSource): string {
             return __('Films', 'free-library');
         case 'podcast':
             return __('Podcasts', 'free-library');
+        case 'audiobook':
+            return __('Audiobooks', 'free-library');
         case 'periodical':
             return __('Periodicals', 'free-library');
         case 'periodical-issue':

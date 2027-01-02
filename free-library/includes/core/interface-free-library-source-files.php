@@ -60,6 +60,21 @@ interface Free_Library_Source_Files {
 	public function read( string $locator, int $size, string $fingerprint, bool $hash = true ): array;
 
 	/**
+	 * Look into one observed file without fetching or hashing the whole of it:
+	 * the samples that tell it from others, then whatever the caller asks for.
+	 *
+	 * @param string   $locator     File.
+	 * @param int      $size        Observed size in bytes.
+	 * @param string   $fingerprint Observed fingerprint.
+	 * @param callable $look        Called once the samples are read, with the pieces read so far, by where they begin, and
+	 *                              what gives exactly the bytes at an offset and of a length, or null. Its answer is `found`.
+	 * @phpstan-param callable(array<int,string>,callable(int,int):?string):mixed $look
+	 * @return array{state:'ok',head:string,size:int,sample_fingerprint:string,found:mixed}|array{state:'vanished'|'changed'|'read_failed'|'unreachable'}
+	 *         As read(). `ok` says that all of it came from the observed file.
+	 */
+	public function glance( string $locator, int $size, string $fingerprint, callable $look ): array;
+
+	/**
 	 * Whether the path of the last read() still holds the observed file, for a
 	 * caller that went on to read it by name.
 	 *

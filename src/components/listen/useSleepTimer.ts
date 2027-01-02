@@ -6,13 +6,15 @@ export const SLEEP_MINUTES = [15, 30, 45, 60] as const;
 
 interface Options {
     playing: boolean;
+    /** Also true while the next file of the recording loads, which is where a chapter often ends. */
+    wanted: boolean;
     /** The chapter one is in; -1 without chapters. */
     chapter: number;
     pause: () => void;
 }
 
 /** Stops the recording after a while. The time runs only while something plays. */
-export function useSleepTimer({ playing, chapter, pause }: Options) {
+export function useSleepTimer({ playing, wanted, chapter, pause }: Options) {
     const [choice, setChoice] = useState<SleepChoice>('off');
     const [left, setLeft] = useState(0);
     const stopAfter = useRef(-1);
@@ -47,12 +49,12 @@ export function useSleepTimer({ playing, chapter, pause }: Options) {
     useEffect(() => {
         if (choice !== 'chapter' || chapter === stopAfter.current) return;
         // Playing on into a later chapter ends it. A short one can be passed between two looks.
-        const next = chapter > stopAfter.current && playing;
+        const next = chapter > stopAfter.current && wanted;
         stopAfter.current = chapter;
         if (!next) return;
         setChoice('off');
         pause();
-    }, [choice, chapter, playing, pause]);
+    }, [choice, chapter, wanted, pause]);
 
     /** A jump only moves the end, also one into the next chapter. */
     const jumped = useCallback((to: number) => {

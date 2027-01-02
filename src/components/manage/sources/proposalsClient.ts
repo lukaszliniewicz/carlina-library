@@ -27,6 +27,8 @@ export interface ProposalFile {
     size_bytes: number;
     /** Why the file could not be read in full, or null. */
     problem: string | null;
+    /** How long a recording is. */
+    seconds?: number | null;
 }
 
 /** The fields a person can correct. */
@@ -37,7 +39,7 @@ export interface ProposalFields {
     language: string | null;
     isbn: string | null;
     doi: string | null;
-    item_type: 'book' | 'article' | null;
+    item_type: 'book' | 'article' | 'audiobook' | null;
     publisher: string | null;
     series: string | null;
     series_index: string | null;
@@ -57,7 +59,7 @@ export interface Checked {
 
 export interface Contributor {
     name: string;
-    role: 'editor' | 'translator' | 'contributor';
+    role: 'editor' | 'translator' | 'narrator' | 'contributor';
 }
 
 export interface Proposal extends ProposalFields {
